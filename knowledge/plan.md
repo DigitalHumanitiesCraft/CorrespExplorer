@@ -139,7 +139,7 @@ Die Durchsicht vom 2026-11-28 umfasste die elf Arbeitsansichten im Explorer sowi
 ## Listen und Vergleich
 
 - Listen und Vergleich zusammenlegen, im Schritt des [Registers](#register-aus-briefen-personen-und-orten). Herkunft: Operator.
-- Der Vergleich hat keinen adressierbaren Zustand, rechnet unter einem Filter der Seitenleiste und nennt das nur im Hinweis, schreibt „1 Briefe“. Herkunft: Durchsicht.
+- Der Personenvergleich übernimmt die gemeinsame Auswahl; die beiden Personen und das Vergleichsjahr sind adressierbar. Offen bleibt, aktive Filter in allen Darstellungen gleich lesbar zu benennen und die Singularformen im allgemeinen Vergleich zu prüfen.
 - Listenzeilen haben zwei, bei 360px drei bis vier Textzeilen. Die Dichtemessung meldet für die Listenansichten mehr Elemente, als das Arbeitsprofil erlaubt. Herkunft: Durchsicht.
 - „Person zum Korb“ im Personen-Dialog zieht den Stern der Zeile nicht nach. „Zum Wissenskorb“ legt ohne Hinweis die ganze Auswahl in den Korb. Die Korbseite zeigt unter „Jahre aktiv“ ein Jahr statt einer Anzahl und einen Reiter „Karte“ für Bestände ohne Koordinaten. Herkunft: Durchsicht.
 

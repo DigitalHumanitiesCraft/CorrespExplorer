@@ -190,7 +190,9 @@ class Task:
 
     def url(self, base: str = BASE) -> str | None:
         if self.page != "explore.html":
-            return base + self.page
+            return (
+                base + self.page + ("?" + urlencode(self.params) if self.params else "")
+            )
         if not self.view:
             return None
         query = {"json": JSON_PARAM, "view": self.view, "tour": "0", **self.params}
@@ -326,6 +328,7 @@ def _busiest_day(page) -> str:
 
 
 def _export(page, fmt: str) -> bytes:
+    page.get_by_role("button", name="Weitere Werkzeuge").click()
     page.click("#export-btn")
     with page.expect_download() as info:
         page.click(f'#export-modal .export-option[data-format="{fmt}"]')
@@ -341,6 +344,13 @@ def _csv_rows(page) -> str:
 def _json_persons(page) -> str:
     export = json.loads(_export(page, "json").decode("utf-8"))
     return f"{len(export['indices']['persons'])} Personen im Index"
+
+
+def _french_overview_selection(page) -> str:
+    mark = page.locator('#overview-view button[data-key="fr"]')
+    mark.click()
+    page.wait_for_selector('#overview-view button[data-key="fr"][aria-pressed="true"]')
+    return _drawer(page)
 
 
 def _postmark_figures(page) -> str:
@@ -536,6 +546,7 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
             "Wie viele Briefe des Archivs nennen erwähnte Personen?",
             f"{num(count(lambda lt: bool(lt['mentions']['persons'])))} Briefe",
             page="index.html",
+            params={"dataset": "hsa"},
             probe=Probe(
                 _text_contains(num(count(lambda lt: bool(lt["mentions"]["persons"])))),
                 (f"{num(count(lambda lt: bool(lt['mentions']['persons'])))} im Text",),
@@ -549,6 +560,7 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
             "Zeigt die Startseite des Archivs eine Figur zu Poststempeln?",
             "nein" if postmarks == 0 else f"ja, {num(postmarks)} Briefe haben postmark",
             page="index.html",
+            params={"dataset": "hsa"},
             probe=Probe(
                 _postmark_figures, ("0 Figuren",) if postmarks == 0 else ("1 Figuren",)
             ),
@@ -1002,8 +1014,10 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
             "Wählen Sie in der Startansicht die Sprache Französisch. Welche Zahl nennt die Auswahlzeile?",
             f"{num(count(lambda lt: language(lt) == 'fr'))} Briefe",
             "overview",
-            {"langs": "fr"},
-            drawer([str(count(lambda lt: language(lt) == "fr"))]),
+            probe=Probe(
+                _french_overview_selection,
+                (str(count(lambda lt: language(lt) == "fr")),),
+            ),
         )
     )
 
@@ -1140,7 +1154,7 @@ def run_browser(
                 seen = _normalise(task.probe.read(page))
                 found = all(_normalise(token) in seen for token in task.probe.tokens)
                 results[task.id] = ("yes" if found else "no", seen)
-            except Exception as error:  # one failing probe must not hide the others
+            except Exception as error:  # noqa: BLE001 - report each failed probe and run the rest
                 message = (
                     str(error).splitlines()[0] if str(error) else type(error).__name__
                 )
