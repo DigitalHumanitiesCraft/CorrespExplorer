@@ -18,7 +18,7 @@ Dieser Ordner lässt sich als eigener Obsidian-Vault öffnen. Er enthält den Ar
 
 ## Einstieg ohne Chatverlauf
 
-Der erste umgesetzte Versuch vergleicht innerhalb des HSA die Briefwechsel Schuchardt–Lacombe und Schuchardt–Urquijo. [Briefwechsel vergleichen](https://dhcraft.org/CorrespExplorer/briefwechsel.html). Der Vergleich über Editionsgrenzen bleibt eine eigene Variante.
+Der erste umgesetzte Versuch vergleicht innerhalb des HSA die Briefwechsel Schuchardt–Lacombe und Schuchardt–Urquijo. [Gemeinsames Vergleichsjahr 1913 öffnen](https://dhcraft.org/CorrespExplorer/briefwechsel.html?year=1913). Den Erkenntnisschritt nach der ersten Vergleichsansicht beschreibt [Ein Jahr in zwei Briefwechseln](project.md#ein-jahr-in-zwei-briefwechseln). Der Vergleich über Editionsgrenzen bleibt eine eigene Variante.
 
 Lies [Forschungsaufgabe und Erkenntnisse](project.md) und [Abnahme am Material](testing.md). Die dort angegebenen Quelldateien gehören zum Repository. Für eine Reproduktion zeigt `git show <Commit>:<Pfad>` den damaligen Dateiinhalt an. Die unveränderte Anwendung lässt sich aus dem Verzeichnis `docs/` dieses Commits mit einem lokalen HTTP-Server öffnen. Der Quellcode, die damalige Wissensbasis und die Browserprüfungen sind zusammen versioniert.
 

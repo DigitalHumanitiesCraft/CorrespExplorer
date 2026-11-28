@@ -152,6 +152,10 @@ Die Briefe der HSA-Datei haben bei Personen und Orten kein Feld `precision`. Par
 - Speicher: hochgeladene Datensätze in sessionStorage (etwa 5 bis 10 MB je Browser), vorprozessierte per Pfad, der Korb in localStorage.
 - Doppelte Haltung der Filter: Die Modulvariablen in `explore.js` sind die Arbeitskopie, der state-manager besitzt die Filterlogik, `applyFilters()` gleicht beide ab ([plan.md](plan.md#aufräumen)).
 
+## Jahresauswahl im Briefwechselvergleich
+
+`docs/js/briefwechsel.js` verwendet die bestehende Jahreszuordnung `axisYear` und die Versand- und Empfangsrollen derselben HSA-Briefe für beide Reihen. `briefwechsel.html?year=1913` bezeichnet das gemeinsame Kalenderjahr. Die Wahl des Partners für die Belegliste ist eine zweite, davon getrennte Entscheidung. Briefe ohne eindeutige Jahreszuordnung behalten ihren gesonderten Zugang. Das Datenmodell des Hauptdashboards bleibt die Grundlage.
+
 ## Grenzen
 
 - Ein Upload in sessionStorage scheitert am Kontingent des Browsers, große Datensätze werden vorprozessiert.

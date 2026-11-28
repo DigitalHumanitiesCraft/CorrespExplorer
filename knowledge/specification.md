@@ -357,6 +357,12 @@ Stand: geändert. „Vergleichen“ ist eine Handlung bei Personen, Orten und Ze
 
 Aufgabe: Welche Korrespondenten teilen Leo Spitzer und Georges Lacombe? Antwort: Schnittmenge der Personen, die mit VIAF 71397982 und mit VIAF 34446283 je einen Brief teilen.
 
+#### US-37 im HSA-Briefwechselvergleich
+
+Als Forschende möchte ich ein Jahr für beide Briefwechsel gemeinsam wählen, um die Schreibrichtung bei Lacombe und Urquijo im selben Jahr zu vergleichen und die zugrunde liegenden Briefe je Partner zu öffnen.
+
+Aufgabe: Vergleiche beide Richtungen für 1913, öffne aus jeder Reihe die Belege und wechsle anschließend zu 1912. Welche Beobachtung ändert sich? Die Erwartungswerte und Grenzen stehen in der [Abnahme am Material](variants/next-promptotype/testing.md#briefwechselvergleich-im-hsa). Der Auftrag gilt für die Vergleichsvariante innerhalb des HSA. Die fachliche Abnahme ist offen.
+
 ### Zeit
 
 #### US-05 Zeitliche Verteilung verstehen

@@ -36,3 +36,22 @@ main>p { margin:.25rem 0 1rem; }
 .record {display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.5rem 1rem; align-items:baseline; border-bottom:1px solid #d6d2c8;}
 #results .record details {border:0;}
 @media(max-width:650px){.record{display:block;padding-bottom:.5rem;}.record>a{font-size:.9rem;}}
+
+.year-control {display:inline-flex; align-items:center; gap:.6rem; font-weight:600;}
+.year-control input {font:inherit; font-variant-numeric:tabular-nums; min-height:44px; width:5.5rem; padding:0 .5rem; border:1px solid var(--color-border-control); color:var(--color-text); background:var(--color-bg);}
+.year-reading {display:flex; align-items:center; gap:.2rem 1rem; flex-wrap:wrap; font-variant-numeric:tabular-nums;}
+.year-records {min-height:44px; padding:0 .3rem; color:var(--color-link); background:transparent; border:0; text-decoration:underline; cursor:pointer;}
+.year-records:disabled {color:var(--color-text-light); text-decoration:none; cursor:default;}
+.bin[aria-current="true"] {outline:2px solid var(--color-text); outline-offset:-2px;}
+.bin[aria-current="true"]:focus-visible {outline-color:var(--color-info);}
+.current-tick {color:var(--color-text); font-weight:700;}
+@media(max-width:650px){
+    .comparison-tools {align-items:center; gap:0 .65rem;}
+    .filter-disclosure {order:1; min-width:0;}
+    .filter-disclosure[open] {flex-basis:100%;}
+    .filter-disclosure .filters {display:grid; grid-template-columns:minmax(0,1fr);}
+    .filters select {max-width:100%;}
+    .legend {order:2; flex-basis:100%;}
+    .year-reading {font-size:.85rem; gap:.1rem .3rem;}
+    .ticks span {justify-self:center;}
+}

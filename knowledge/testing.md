@@ -255,3 +255,7 @@ Läufe:
 ### README-Prüfung 2026-11-16
 
 Nach der reinen Dokumentationsänderung wurden 193 von 193 Modultests bestanden und die Antworten des festen Aufgabensatzes mit `verification/task_set.py --json` erneut berechnet. Kein neuer Browser-Aufgabenlauf und keine neue UI-Abnahme. Die bestehenden offenen Aufgaben und Grenzen der Abschlussrunde bleiben unverändert.
+
+## Gemeinsames Jahr im Briefwechselvergleich, 2026-11-28
+
+Die vier Richtungszahlen pro Jahr für 1912 und 1913 wurden am Versanddatum und den beiden Rollen im CMIF nachgezählt. Die Werte und zwei Einzelbelege stehen beim [Prüffall der Variante](variants/next-promptotype/testing.md#briefwechselvergleich-im-hsa). Der bestehende Aufgabensatz wurde mit `uv run verification/task_set.py --json` aus dem mitgelieferten HSA-Bestand neu berechnet. Diese Quellenkontrolle prüft die Zählregel. Die Gebrauchstauglichkeit beim freien Vergleich beurteilen Forschende an der Ansicht.

@@ -76,6 +76,10 @@ Der Auftrag fasst die drei Kartenimplementierungen zusammen und erhält die vorh
 
 Anlass war die getrennte Darstellung von Korrespondenzpartnern und Briefaufkommen im Forschungswerkzeug. Der Auftrag verbindet zwei Briefwechsel auf derselben Jahresskala. Die Vergleichsfigur gehört in den vorhandenen Personenvergleich. Die Gegenzählung gegen den Bestand und die Grenzen der Jahreszuordnung stehen in [testing.md](testing.md#jahresvergleich-der-briefwechsel). Die fachliche Abnahme am Bildschirm ist offen.
 
+### 2026-11-28 Gemeinsames Jahr als Vergleichseinheit
+
+Anlass: Der Operator will 1913 bei beiden Briefwechseln öffnen und den Erkenntnisgewinn des nächsten Promptotype nachvollziehen. Befund: Die vorige Fassung (`02dce30`) koppelte die Auswahl eines Jahres an einen einzelnen Partner. Entschieden: Das Jahr gilt für beide Paare, die Rolle wird relativ zu Schuchardt gezählt, die Einzelbriefe bleiben je Paar prüfbar. Der Wechsel auf 1912 liefert eine Gegenprobe mit abweichendem Richtungsverhältnis. Belege: [Ausgangsfrage und Rekonstruktion](variants/next-promptotype/project.md#ein-jahr-in-zwei-briefwechseln), [am CMIF nachgezählte Richtungen](variants/next-promptotype/testing.md#briefwechselvergleich-im-hsa).
+
 ### 2026-11-28, zwei Briefwechsel auf gemeinsamer Zeitachse
 
 Anlass: Der Operator möchte Schuchardts Briefwechsel mit Lacombe und Urquijo am Einzelbeleg vergleichen. Geändert: Vergleichsansicht mit gemeinsamer Skala, Schreibrichtung und Jahresauswahl. Prüfkriterien in [Abnahme am Material](variants/next-promptotype/testing.md). Ausgangsstand: d93f3e2.

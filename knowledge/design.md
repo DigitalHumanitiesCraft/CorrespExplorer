@@ -286,6 +286,12 @@ Die Befunde hat ein lesender Agent am 2026-11-14 aus den Volltexten zusammengetr
 
 ## Rückmeldungen des Operators
 
+„Ich will 1913 bei beiden Briefwechseln gezielt öffnen können, ohne dass wieder eine Menüebene dazukommt.“
+
+„wobei hadny version nciht der schwerpuntk ist sondenr wirklich den promptotpying prozess zum näcshtne proptoype abzubilden und der soll wirklich konzeptuell einen mehrwert haben!“
+
+Im Briefwechselvergleich ist das Jahr die gemeinsame Auswahl. Beide Reihen sollen im gewählten Jahr die Briefe von und an Schuchardt ausweisen, mit einem direkten Zugang zu den Belegen je Partner. Der Jahreslink hält diese Fragestellung für die Vorführung fest. Die [Forschungsaufgabe](variants/next-promptotype/project.md#ein-jahr-in-zwei-briefwechseln) dokumentiert, wie die Auswahl aus der Arbeit am ersten Vergleich entstand.
+
 „Ein Brief, daneben zuerst die Karte, und dann kann ich bei demselben Brief zwischen Orten, Personen und Zeit wechseln.“
 
 Umgesetzt auf der Startseite. Der Ansichtswechsel erhält die Brief-ID.

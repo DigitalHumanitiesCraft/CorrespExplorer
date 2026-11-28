@@ -11,7 +11,10 @@ const results = document.querySelector('#results');
 const place = document.querySelector('#place');
 const topic = document.querySelector('#topic');
 let rows, years, peak;
+const yearInput = document.querySelector('#compare-year');
+let comparisonYear;
 let selected = null;
+let returnControl = null;
 
 function element(tag, text, cls) {
     const el = document.createElement(tag);
@@ -34,7 +37,9 @@ function filtered(row) {
         (!topic.value || topics(letter).includes(topic.value)));
 }
 function openBucket(i, year, button) {
+    if (year !== null && year !== comparisonYear) setYear(year);
     selected = { i, year };
+    returnControl = button;
     chart.querySelectorAll('[aria-pressed="true"]').forEach(el => el.setAttribute('aria-pressed','false'));
     button.setAttribute('aria-pressed','true');
     showRecords();
@@ -48,7 +53,10 @@ function showRecords() {
     const heading = element('h2', people[i].name + ', ' + (year ?? 'Ohne eindeutiges Jahr') + ' (' + records.length + ')');
     heading.tabIndex = -1;
     const back = element('button','Zurück zum gewählten Jahr','back-to-plot');
-    back.onclick = () => chart.querySelector('[aria-pressed="true"]')?.focus();
+    back.onclick = () => {
+        if (returnControl?.isConnected) returnControl.focus();
+        else yearInput.focus();
+    };
     if (year === null) back.textContent = 'Zurück zur Auswahl';
     results.append(heading,back);
     for (const {letter} of records.sort((a,b) => (a.letter.date || '').localeCompare(b.letter.date || ''))) {
@@ -72,6 +80,41 @@ function showRecords() {
         details.append(summary,detail); results.append(item);
     }
 }
+function updateYearSummary(section, i, row) {
+    const bucket = row.filter(record => record.year === comparisonYear);
+    const out = bucket.filter(record => record.direction === 'out').length;
+    const button = section.querySelector('.year-records');
+    button.textContent = bucket.length + (bucket.length === 1 ? ' Brief öffnen' : ' Briefe öffnen');
+    button.setAttribute('aria-label', people[i].name + ', ' + comparisonYear + ' – ' + button.textContent);
+    button.disabled = bucket.length === 0;
+    section.querySelector('.year-directions').textContent =
+        out + ' von Schuchardt, ' + (bucket.length - out) + ' an Schuchardt';
+    const ticks = section.querySelectorAll('.ticks span');
+    ticks.forEach((tick, index) => {
+        const year = years[index];
+        const current = year === comparisonYear;
+        const usual = index === 0 || index === years.length - 1 ||
+            (year % 5 === 0 && index > 1 && index < years.length - 2);
+        tick.textContent = current || (usual && Math.abs(year - comparisonYear) > 1) ? year : '';
+        tick.classList.toggle('current-tick', current);
+    });
+    for (const bin of section.querySelectorAll('.bin')) {
+        if (Number(bin.dataset.year) === comparisonYear) bin.setAttribute('aria-current', 'true');
+        else bin.removeAttribute('aria-current');
+    }
+}
+
+function setYear(year) {
+    comparisonYear = year;
+    yearInput.value = year;
+    const url = new URL(location.href);
+    url.searchParams.set('year', year);
+    history.replaceState(null, '', url);
+    for (const [i, section] of chart.querySelectorAll('.plot').entries()) {
+        updateYearSummary(section, i, filtered(rows[i]));
+    }
+}
+
 function render() {
     chart.replaceChildren();
     people.forEach((person,i) => {
@@ -79,20 +122,21 @@ function render() {
         const section = element('section',undefined,'plot');
         section.style.setProperty('--years',years.length);
         const summary = element('div',undefined,'summary');
-        summary.append(element('h2',person.name),element('span',row.length + ' Briefe'));
+        summary.append(element('h2',person.name),element('span',row.length + ' Briefe insgesamt'));
         const undated = row.filter(v => v.year === null).length;
         if (undated) {
-            const btn = element('button',undated + ' ohne Jahr auf der Achse');
+            const btn = element('button',undated + ' ohne Jahr auf der Achse','undated');
             btn.onclick = () => openBucket(i,null,btn);
             btn.setAttribute('aria-pressed',String(selected?.i === i && selected.year === null));
             summary.append(btn);
         }
         const bins = element('div',undefined,'years'), ticks = element('div',undefined,'ticks');
-        years.forEach((year,index) => {
+        years.forEach(year => {
             const bucket = row.filter(v => v.year === year);
             const out = bucket.filter(v => v.direction === 'out').length;
             const incoming = bucket.length - out;
             const btn = element('button',undefined,'bin');
+            btn.dataset.year = year;
             btn.disabled = bucket.length === 0;
             btn.title = year + ': ' + out + ' von Schuchardt, ' + incoming + ' an Schuchardt';
             btn.setAttribute('aria-label',person.name + ', ' + btn.title);
@@ -102,10 +146,17 @@ function render() {
                 const bar = element('i',undefined,cls); bar.style.height = (100*count/peak) + '%'; btn.append(bar);
             }
             bins.append(btn);
-            ticks.append(element('span',index === 0 || index === years.length-1 || (year%5 === 0 && index > 1 && index < years.length-2) ? year : ''));
+            ticks.append(element('span'));
         });
-        section.append(summary,bins);
+        const reading = element('div', undefined, 'year-reading');
+        const directions = element('span', undefined, 'year-directions');
+        const records = element('button', undefined, 'year-records');
+        records.setAttribute('aria-controls', 'results');
+        records.onclick = () => openBucket(i, comparisonYear, records);
+        reading.append(directions, records);
+        section.append(summary, reading, bins);
         if (i === people.length - 1) section.append(ticks);
+        updateYearSummary(section, i, row);
         chart.append(section);
     });
     showRecords();
@@ -122,6 +173,24 @@ async function init() {
     const first = Math.min(...dated), last = Math.max(...dated);
     years = Array.from({length:last-first+1},(_,i) => first+i);
     peak = Math.max(1,...rows.flatMap(row => years.flatMap(year => ['in','out'].map(d => row.filter(v => v.year === year && v.direction === d).length))));
+    const requested = Number(new URL(location.href).searchParams.get('year'));
+    comparisonYear = years.includes(requested) ? requested : (years.includes(1913) ? 1913 : first);
+    yearInput.min = first;
+    yearInput.max = last;
+    yearInput.value = comparisonYear;
+    yearInput.disabled = false;
+    yearInput.oninput = () => {
+        const year = yearInput.valueAsNumber;
+        if (!years.includes(year) || year === comparisonYear) return;
+        selected = null;
+        chart.querySelectorAll('[aria-pressed="true"]').forEach(el => el.setAttribute('aria-pressed','false'));
+        setYear(year);
+        showRecords();
+    };
+    yearInput.onblur = () => { yearInput.value = comparisonYear; };
+    yearInput.onkeydown = event => {
+        if (event.key === 'Enter') yearInput.blur();
+    };
     document.querySelector('#scale').textContent = '0–' + peak + ' Briefe je Richtung und Jahr';
     for (const [select,values] of [[place,rows.flat().map(v => v.letter.place_sent?.name)], [topic,rows.flat().flatMap(v => topics(v.letter))]]) {
         for (const value of [...new Set(values.filter(Boolean))].sort((a,b) => a.localeCompare(b,'de'))) select.add(new Option(value,value));

@@ -38,3 +38,12 @@ Zwei Editionen getrennt einlesen, je Edition auf dieselbe Zeitspanne einschränk
 ## Briefwechselvergleich im HSA
 
 `uv run tests/browser/briefwechsel.py <Basisadresse>` prüft die erreichbaren Editionslinks gegen Absender und Empfänger der CMIF-Datei. Jeder Brief muss innerhalb seines Briefwechsels genau einmal erreichbar sein. Erwähnte Personen zählen nicht als Briefpartner. Kalenderjahre nutzen die bestehende Regel `axisYear`; alle übrigen Belege stehen außerhalb der Achse. Die fachliche Evaluation mit Forschenden ist offen.
+
+2026-11-28, am CMIF ohne Orts- oder Themenfilter nachgezählt. Die Zahlen geben Briefe von Schuchardt / an Schuchardt an.
+
+| Gemeinsames Jahr | Lacombe | Urquijo |
+| --- | --- | --- |
+| 1913 | 18 / 28 | 21 / 24 |
+| 1912 | 45 / 50 | 43 / 35 |
+
+1913 überwiegen in beiden Paaren die an Schuchardt adressierten Briefe. 1912 kehrt sich die Richtung im Urquijo-Paar um. Der [Brief vom 13. Juni 1913](https://gams.uni-graz.at/o:hsa.letter.654) nennt Lacombe in einem Registerverweis, während Versand und Empfang Urquijo und Schuchardt nennen. Er gehört allein in die Urquijo-Auswahl. Der [Brief vom 2. Januar 1912](https://gams.uni-graz.at/o:hsa.letter.5357) belegt die Gegenrichtung für Lacombe. Prüfe im Browser für jedes Jahr, ob beide sichtbaren Richtungszählungen am selben Jahr hängen und die Beleglisten zum gewählten Paar gehören. Ein Jahr mit null Treffern unter einem Filter und eine fehlende Jahreszuordnung sind getrennte Fälle.
