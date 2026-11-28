@@ -130,16 +130,47 @@
     }
 }
 
-/* The selection as one sentence of removable marks at the top of the sidebar filters */
+/* Shared selection, above the active representation. */
+.workspace-selection {
+    flex: none;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-lg);
+    padding: var(--space-xs) var(--space-lg);
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+.letters-drawer__evidence {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: var(--space-xs) var(--space-lg);
+}
+
+.letters-drawer__evidence h2 {
+    margin: 0;
+    font-size: var(--font-size-base);
+}
+
+.letters-drawer__evidence button {
+    min-height: 32px;
+    color: var(--color-link);
+    background: transparent;
+    border: 0;
+    text-decoration: underline;
+}
+
 .selection-sentence {
-    margin: 0 0 var(--space-md);
+    margin: 0;
     line-height: var(--line-height-base);
     color: var(--color-text);
     overflow-wrap: anywhere;
 }
 
 .selection-sentence__lead {
-    display: block;
     font-size: var(--font-size-xs);
     font-weight: 600;
     color: var(--color-primary-dark);

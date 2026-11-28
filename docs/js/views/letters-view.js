@@ -696,7 +696,7 @@ function letterRowHtml(letter, { centre = null, compactDate = false } = {}) {
  * their own: the star toggles the basket, the rest of a row opens the letter.
  * @param {HTMLElement|null} container
  */
-export function bindLetterRows(container) {
+export function bindLetterRows(container, resolveRecord) {
     if (!container || container.dataset.rowsBound) return;
     container.dataset.rowsBound = 'true';
     container.addEventListener('click', (e) => {
@@ -709,7 +709,7 @@ export function bindLetterRows(container) {
         if (!card || e.target.closest('a')) return;
         // The dialog returns focus to the element that had it, so the row's button takes it first
         card.querySelector('.letter-toggle')?.focus();
-        showLetterDetail(card.dataset.id);
+        showLetterDetail(resolveRecord?.(card.dataset.id) || card.dataset.id);
     });
 }
 

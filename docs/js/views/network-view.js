@@ -3,12 +3,12 @@
 // persons their letters mention, every node labelled. "Gesamt" is the earlier force-directed graph
 // of who wrote to whom, of contemporaries or of topics, kept because it serves other questions.
 
-import { debounce, motionMs, personKey, letterSenders, letterRecipients, escapeHtml, openModal, closeModal } from '../utils.js';
+import { debounce, motionMs, personKey, letterSenders, letterRecipients, escapeHtml } from '../utils.js';
 import { NETWORK_DEFAULTS } from '../constants.js';
 import { elements } from '../dom-cache.js';
-import { formatDateWithPrecision, formatNumber, plural } from '../formatters.js';
+import { formatNumber, plural } from '../formatters.js';
 import { state } from '../state-manager.js';
-import { showLetterDetail } from './letters-view.js';
+import { openLetterEvidence } from './letters-drawer.js';
 import { readTokens, renderDataTable } from './view-support.js';
 import { dominantLanguages, languageColor } from '../selection-ui.js';
 
@@ -2329,7 +2329,7 @@ function showPersonLetters(person) {
     const centreId = model.centre.id;
     const found = letters.filter(l => letterParties(l).has(centreId) &&
         (l.mentions?.persons || []).some(m => personKey(m) === person.id));
-    showLettersDialog(`${person.name} erwähnt in Briefen von und an ${model.centre.name}`, found);
+    openLetterEvidence(`${person.name} erwähnt in Briefen von und an ${model.centre.name}`, found);
 }
 
 // The letters exchanged between two persons become the selection and open below the circle. A tie
@@ -2340,51 +2340,4 @@ function showTieLetters(t) {
     const [person, partner] = t.b === centre ? [t.b, t.a] : [t.a, t.b];
     pinnedCentre = person === centre ? null : centre;
     showLettersBetween(person, partner);
-}
-
-const DIALOG_LIMIT = 100;
-
-/**
- * List of letters in the dialog form of the comparison and mentions views; a row opens the letter
- */
-function showLettersDialog(title, found) {
-    if (found.length === 0) return;
-    // By date, letters without a date at the end
-    const sorted = [...found].sort((x, y) => (!x.date - !y.date) || String(x.date || '').localeCompare(String(y.date || '')));
-    document.getElementById('network-letters-modal')?.remove();
-    const modal = document.createElement('div');
-    modal.className = 'modal';
-    modal.id = 'network-letters-modal';
-    modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-labelledby', 'network-letters-modal-title');
-    const rows = sorted.slice(0, DIALOG_LIMIT).map(letter => {
-        const recipients = letterRecipients(letter).map(r => r?.name).filter(Boolean).join('; ') || 'Unbekannt';
-        const place = letter.place_sent?.name || '';
-        return `<div class="common-letter-item" role="button" tabindex="0" data-letter-id="${escapeHtml(letter.id)}">
-                <span class="common-letter-date">${formatDateWithPrecision(letter)}</span>
-                <span class="common-letter-sender">${escapeHtml(letter.sender?.name || 'Unbekannt')}</span>
-                <i class="fas fa-arrow-right" aria-hidden="true"></i>
-                <span class="common-letter-recipient">${escapeHtml(recipients)}</span>
-                ${place ? `<span class="common-letter-place">(${escapeHtml(place)})</span>` : ''}
-            </div>`;
-    }).join('');
-    const more = sorted.length > DIALOG_LIMIT
-        ? `<div class="common-letters-more">Die ersten ${DIALOG_LIMIT} von ${formatNumber(sorted.length)} Briefen.</div>`
-        : '';
-    modal.innerHTML = `<div class="modal-content modal-lg">
-            <div class="modal-header">
-                <h3 id="network-letters-modal-title">${escapeHtml(title)} (${formatNumber(sorted.length)})</h3>
-                <button class="modal-close" aria-label="Schließen">&times;</button>
-            </div>
-            <div class="modal-body"><div class="common-letters-list">${rows}${more}</div></div>
-        </div>`;
-    document.body.appendChild(modal);
-    modal.addEventListener('click', event => {
-        const item = event.target.closest('[data-letter-id]');
-        if (!item) return;
-        closeModal(modal);
-        showLetterDetail(item.dataset.letterId);
-    });
-    openModal(modal);
 }

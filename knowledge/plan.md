@@ -67,12 +67,12 @@ Das Refactoring vom 2026-11-15 hat Tutorial und Tour, die Tagesansicht mit ihren
 - `style.display` in `mentions-view.js` und `places-view.js` gegen die Regel `.hidden`. `wissenskorb.css` und `test-runner.js` setzen einzelne Werte ohne Token. Herkunft: Durchsicht.
 - `explore.js` hält die Filtereingaben neben dem state-manager und gleicht beide ab ([ADR-003](specification.md#adr-003-ein-zentraler-filterzustand)). Ein Besitzer des Filterzustands würde den Abgleich ersparen, der Umbau ändert Verhalten. Herkunft: Bauende.
 
-## Vorschlag für den nächsten Umbau der Arbeitsfläche
+## Nächster Promptotype für die Arbeit mit einem Bestand
 
-Die Durchsicht vom 2026-11-28 umfasste die elf Arbeitsansichten im Explorer sowie Start, Projektinformation, Wissenskorb und den separaten HSA-Vergleich. Die Vorschläge sind noch nicht abgenommen.
+Die Durchsicht vom 2026-11-28 umfasste die elf Arbeitsansichten im Explorer sowie Start, Projektinformation, Wissenskorb und den separaten HSA-Vergleich. Der Operator hat die Erkundung eines Bestands als Hauptaufgabe und den integrierten Briefwechselvergleich beauftragt. Der neue Arbeitsstand führt die Filterzeile oberhalb der Ansichten und nutzt die gemeinsame Briefleiste auch für Vergleich, Netzwerkbelege und Erwähnungen. Die ausgewählten Briefwechsel zeigen pro Jahr auch die Schreibrichtungen. Die visuelle Abnahme und die Prüfung aller Ansichten stehen aus.
 
-- Auswahl und Navigation: Bestand, Zeit und Personen oberhalb der Figur lesbar zusammenführen. Darstellungswechsel wie Liste und Karte von Aktionen auf einer Auswahl wie Vergleichen unterscheiden. Direktlinks und Browser-Zurück anhand derselben Aufgaben prüfen.
-- Briefbeleg: Kalender, Zeitausschnitt, Netzwerkauswahl und Vergleich sollen für eine bestimmte Menge dieselbe Ergebnisliste öffnen. Erst die unterschiedlichen heutigen Wege und den Fokus bei der Rückkehr erfassen, dann die gemeinsame Komponente aus dem Bestand ableiten.
+- Auswahl und Navigation: Die aktive Auswahl steht oberhalb der Darstellung. Die Bestandsbezeichnung bleibt in der Kopfzeile. Darstellungswechsel wie Liste und Karte von Aktionen auf einer Auswahl wie Vergleichen unterscheiden. Direktlinks und Browser-Zurück anhand derselben Aufgaben prüfen.
+- Briefbeleg: Kalender und Belegleiste verwenden die Zeilen der Briefliste. Beim Kalender bleibt die Liste direkt am Tag. Für die gemeinsame Belegleiste sind die Rückkehr zum auslösenden Element, der Wechsel des Filters und das Verhalten mit eigenen CMIF-Dateien am Bildschirm zu prüfen.
 - Ansichten: Übersicht als Einstieg beibehalten. Absendeorte und erwähnte Orte, Korrespondenten und erwähnte Personen fachlich trennen. In der Zeitsicht Jahresverlauf und Einzelbriefe als Überblick und Detail zusammenführen. Die räumliche Ansicht der Orte und den Briefwechselvergleich an ihren verschiedenen Forschungsfragen prüfen.
 - Alter HSA-Vergleich: Bevor die separate Seite entfällt, die beiden Schreibrichtungen, Filter und Altlinks gegen die integrierte Ansicht testen. Der Jahresvergleich zeigt zunächst den Umfang je Briefwechsel. Eine kleinere Navigation allein ersetzt die Richtungsinformation nicht.
 

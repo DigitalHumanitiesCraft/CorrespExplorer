@@ -1,8 +1,8 @@
 // Mentions Flow View
 // Sankey diagram showing person mention relationships
 
-import { escapeHtml, motionMs, openModal, closeModal, personKey } from '../utils.js';
-import { formatDateWithPrecision } from '../formatters.js';
+import { escapeHtml, motionMs, personKey } from '../utils.js';
+import { openLetterEvidence } from './letters-drawer.js';
 import { elements } from '../dom-cache.js';
 import { bindCombobox, readTokens, renderDataTable } from './view-support.js';
 import { languageCategory, languageColor, languageName } from '../selection-ui.js';
@@ -13,7 +13,6 @@ let selectedMentionsPerson = null;
 
 // External dependencies - injected via init
 let getFilteredLetters = null;
-let showLetterDetail = null;
 let renderLanguageKey = null;
 
 // Below this width the side columns get short labels, the full name stays in a <title>
@@ -25,7 +24,6 @@ const NARROW_WIDTH = 480;
  */
 export function initMentionsView(deps) {
     getFilteredLetters = deps.getFilteredLetters;
-    showLetterDetail = deps.showLetterDetail;
     renderLanguageKey = deps.renderLanguageKey;
 
     initMentionsFlowViewInternal();
@@ -621,55 +619,5 @@ function showMentionLetters(senderId, mentionedId, senderName, mentionedName) {
         return;
     }
 
-    // The modal reuses the list classes of the comparison view's common letters dialog
-    let modal = document.getElementById('mention-letters-modal');
-    if (!modal) {
-        modal = document.createElement('div');
-        modal.id = 'mention-letters-modal';
-        modal.className = 'modal hidden';
-        modal.setAttribute('role', 'dialog');
-        modal.setAttribute('aria-modal', 'true');
-        modal.setAttribute('aria-labelledby', 'mention-modal-title');
-        modal.innerHTML = `
-            <div class="modal-content modal-lg">
-                <div class="modal-header">
-                    <h3 id="mention-modal-title"></h3>
-                    <button class="modal-close" aria-label="Schließen">&times;</button>
-                </div>
-                <div class="modal-body">
-                    <div class="common-letters-list" id="mention-modal-body"></div>
-                </div>
-            </div>
-        `;
-        document.body.appendChild(modal);
-        modal.addEventListener('click', (e) => {
-            const item = e.target.closest('[data-letter-id]');
-            if (item) {
-                closeModal(modal);
-                showLetterDetail(item.dataset.letterId);
-            }
-        });
-    }
-
-    document.getElementById('mention-modal-title').textContent =
-        `${senderName} erwähnt ${mentionedName} (${relevantLetters.length} Briefe)`;
-
-    const body = document.getElementById('mention-modal-body');
-    body.innerHTML = relevantLetters.slice(0, 50).map(letter => {
-        const recipient = letter.recipient?.name || 'Unbekannt';
-        const place = letter.place_sent?.name || '';
-        return `
-            <div class="common-letter-item" role="button" tabindex="0" data-letter-id="${escapeHtml(letter.id)}">
-                <span class="common-letter-date">${formatDateWithPrecision(letter)}</span>
-                <span class="common-letter-recipient">An: ${escapeHtml(recipient)}</span>
-                ${place ? `<span class="common-letter-place">(${escapeHtml(place)})</span>` : ''}
-            </div>
-        `;
-    }).join('');
-
-    if (relevantLetters.length > 50) {
-        body.innerHTML += `<p class="common-letters-more">... und ${relevantLetters.length - 50} weitere Briefe</p>`;
-    }
-
-    openModal(modal);
+    openLetterEvidence(senderName + ' erwähnt ' + mentionedName, relevantLetters);
 }

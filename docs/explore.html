@@ -231,6 +231,11 @@
 
             <!-- Main Content -->
             <main class="main-content" id="main-content" tabindex="-1">
+                <div class="workspace-selection hidden" id="workspace-selection">
+                        <!-- The selection as one sentence of removable marks, filled by explore.js -->
+                        <p class="selection-sentence hidden" id="selection-sentence"></p>
+                        <button type="button" id="reset-filters" class="letters-drawer__reset hidden">Filter aufheben</button>
+                </div>
                 <!-- Moved into the header of the active view by explore.js -->
                 <div class="view-switcher view-variants hidden" id="view-variants" role="group" aria-label="Darstellung">
                     <button class="view-btn active hidden" data-view="overview" aria-pressed="true" aria-label="Start" data-tooltip="Start" data-tooltip-desc="Bestand im Überblick">
@@ -805,6 +810,10 @@
                 <div class="letters-drawer" id="letters-drawer">
                     <div class="letters-drawer__panel hidden" id="letters-drawer-panel" role="region" aria-label="Briefe der Auswahl" tabindex="-1">
                         <div class="letters-drawer__grip" id="letters-drawer-grip" role="separator" aria-orientation="horizontal" aria-label="Höhe der Briefliste, Pfeiltasten ändern sie" aria-controls="letters-drawer-list" aria-valuemin="96" tabindex="0"></div>
+                        <div class="letters-drawer__evidence hidden" id="letters-drawer-evidence">
+                            <h2 id="letters-drawer-evidence-title"></h2>
+                            <button type="button" id="letters-drawer-evidence-back">Zur Ansicht</button>
+                        </div>
                         <div class="letters-drawer__list" id="letters-drawer-list"></div>
                     </div>
                     <!-- One place for the selection (design.md, rule 1): the count of its letters opens
@@ -814,9 +823,6 @@
                             <span id="letters-drawer-count"></span>
                             <i class="fas fa-chevron-up letters-drawer__chevron" aria-hidden="true"></i>
                         </button>
-                        <!-- The selection as one sentence of removable marks, filled by explore.js -->
-                        <p class="selection-sentence hidden" id="selection-sentence"></p>
-                        <button type="button" id="reset-filters" class="letters-drawer__reset hidden">Filter aufheben</button>
                         <button type="button" class="letters-drawer__all hidden" id="letters-drawer-all">Alle in der Liste</button>
                     </div>
                 </div>

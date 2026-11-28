@@ -181,7 +181,7 @@ function syncViewVariants() {
     if (!variants) return;
     let shown = 0;
     variants.querySelectorAll('.view-btn').forEach(btn => {
-        const compare = btn.dataset.view === 'comparison' && group in COMPARISON_MODE;
+        const compare = btn.dataset.view === 'comparison' && group !== 'persons' && group in COMPARISON_MODE;
         const visible = (VIEW_GROUPS[group]?.includes(btn.dataset.view) || compare) && !btn.disabled;
         btn.classList.toggle('hidden', !visible);
         if (visible) shown++;
@@ -433,7 +433,6 @@ async function init() {
         });
         initMentionsView({
             getFilteredLetters: () => state.getFilteredLetters(),
-            showLetterDetail,
             renderLanguageKey: renderViewLanguageKey
         });
         initComparisonView({
@@ -445,7 +444,6 @@ async function init() {
             applyPlaceFilter,
             applyFilters,
             switchView,
-            showLetterDetail,
             renderLanguageKey: renderViewLanguageKey
         });
         initLettersDrawer({
@@ -1023,16 +1021,11 @@ function hasActiveFilter() {
         f.quality?.preciseDates || f.quality?.knownPersons || f.quality?.locatedPlaces);
 }
 
-/**
- * The one place of the selection (design.md, rule 1): the line at the lower edge of every view
- * holds the count of its letters, which opens them, the filters as removable marks and the release
- * of all. It stands in the letter list as well, with the same count, which there leads to the list
- * itself instead of opening a drawer over it.
- */
+// The footer opens the letters while the header shows the active filters.
 function updateSelectionLine() {
     const inList = currentView === 'letters';
     if (inList) setDrawerOpen(false);
-    updateLettersDrawer({ hidden: false, inList });
+    updateLettersDrawer({ hidden: false, inList, view: currentView });
 }
 
 // What removing one mark of the selection sentence releases; each goes through the same inputs as
@@ -1083,6 +1076,7 @@ function renderSelectionSentence() {
     if (!sentence) return;
     const marks = selectionMarks(state.filters, allLetters);
     sentence.classList.toggle('hidden', marks.length === 0);
+    document.getElementById('workspace-selection')?.classList.toggle('hidden', marks.length === 0);
     // An unchanged sentence keeps its elements, so the focus on a mark survives a repeated filter
     const key = JSON.stringify(marks);
     if (sentence.dataset.marks === key) return;

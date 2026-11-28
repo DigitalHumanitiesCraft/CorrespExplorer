@@ -11,6 +11,9 @@ let isOpen = false;
 let visible = true;
 let inLetterList = false;
 let renderedFrom = null;
+let evidence = null;
+let currentView;
+let currentSelection;
 
 const el = id => document.getElementById(id);
 
@@ -42,6 +45,7 @@ export function initLettersDrawer(dependencies) {
     el('letters-drawer-toggle').addEventListener('click', () => {
         if (inLetterList) deps.openLetterList(); else setDrawerOpen(!isOpen, { focus: true });
     });
+    el('letters-drawer-evidence-back').addEventListener('click', () => setDrawerOpen(false, { focus: true }));
     el('letters-drawer-all').addEventListener('click', () => deps.openLetterList());
     // Escape inside the drawer closes it; dialogs over it take Escape first and mark it handled
     drawer.addEventListener('keydown', (e) => {
@@ -49,7 +53,7 @@ export function initLettersDrawer(dependencies) {
         e.preventDefault();
         setDrawerOpen(false, { focus: true });
     });
-    bindLetterRows(list);
+    bindLetterRows(list, id => evidence?.byId.get(id));
     bindGrip();
 }
 
@@ -95,29 +99,51 @@ function bindGrip() {
 }
 
 /**
- * Open or close the list. Opening moves focus to the first letter, closing back to the line, when
- * the reader asked for it with this control or a "show letters" action.
+ * Show the records behind a particular mark without changing the active filters.
  */
-export function setDrawerOpen(open, { focus = false } = {}) {
+export function openLetterEvidence(title, letters) {
+    if (!letters.length || !deps.getFilteredLetters || !el('letters-drawer-panel')) return;
+    const origin = document.activeElement;
+    evidence = { title, letters, byId: new Map(letters.map(letter => [String(letter.id), letter])), origin };
+    setDrawerOpen(true, { focus: true, showEvidence: true });
+}
+
+function syncEvidence() {
+    el('letters-drawer-evidence')?.classList.toggle('hidden', !evidence);
+    const title = el('letters-drawer-evidence-title');
+    if (title) title.textContent = evidence ? evidence.title : '';
+    el('letters-drawer-all')?.classList.toggle('hidden', !isOpen || Boolean(evidence));
+    if (evidence) {
+        el('letters-drawer-count').textContent = drawerCountText(evidence.letters.length, evidence.letters.length, false);
+    } else if (deps.getFilteredLetters && el('letters-drawer-count')) {
+        const letters = deps.getFilteredLetters();
+        el('letters-drawer-count').textContent = drawerCountText(letters.length, deps.getTotal(), deps.hasActiveFilter());
+    }
+}
+
+export function setDrawerOpen(open, { focus = false, showEvidence = false } = {}) {
+    const origin = !open && evidence?.origin;
+    const wasEvidence = Boolean(evidence);
+    if (!showEvidence) evidence = null;
     isOpen = open;
     const toggle = el('letters-drawer-toggle');
     if (!toggle) return;
     toggle.setAttribute('aria-expanded', String(open));
     el('letters-drawer')?.classList.toggle('letters-drawer--open', open);
     el('letters-drawer-panel')?.classList.toggle('hidden', !open);
-    el('letters-drawer-all')?.classList.toggle('hidden', !open);
+    syncEvidence();
     if (open) {
         renderList();
         const panel = el('letters-drawer-panel');
         el('letters-drawer-grip')?.setAttribute('aria-valuenow', String(Math.round(panel.getBoundingClientRect().height)));
     }
-    deps.onToggle?.(open);
+    if (open ? !showEvidence : !wasEvidence) deps.onToggle?.(open);
     if (!focus) return;
     if (open) {
         const first = el('letters-drawer-list')?.querySelector('.letter-toggle');
         (first || el('letters-drawer-panel'))?.focus();
     } else {
-        toggle.focus();
+        (origin?.isConnected && origin !== document.body ? origin : toggle).focus();
     }
 }
 
@@ -125,9 +151,15 @@ export function setDrawerOpen(open, { focus = false } = {}) {
  * Count of the line and, when open, the list; called after every change of filter or view
  * @param {{hidden: boolean}} options - hidden in the letter list itself
  */
-export function updateLettersDrawer({ hidden, inList = false }) {
+export function updateLettersDrawer({ hidden, inList = false, view }) {
     const drawer = el('letters-drawer');
     if (!drawer || !deps.getFilteredLetters) return;
+    const letters = deps.getFilteredLetters();
+    if (evidence && (currentView !== view || !sameLetters(currentSelection, letters))) {
+        setDrawerOpen(false);
+    }
+    currentView = view;
+    currentSelection = letters;
     visible = !hidden;
     inLetterList = inList;
     drawer.classList.toggle('hidden', hidden);
@@ -142,19 +174,22 @@ export function updateLettersDrawer({ hidden, inList = false }) {
         toggle.setAttribute('aria-expanded', String(isOpen));
         toggle.setAttribute('aria-controls', 'letters-drawer-panel');
     }
-    const letters = deps.getFilteredLetters();
-    el('letters-drawer-count').textContent = drawerCountText(letters.length, deps.getTotal(), deps.hasActiveFilter());
+    syncEvidence();
     if (isOpen && visible) renderList();
+}
+
+function sameLetters(previous, current) {
+    return previous && previous.length === current.length && current.every((letter, index) => letter === previous[index]);
 }
 
 function renderList() {
     const list = el('letters-drawer-list');
     if (!list) return;
-    const letters = deps.getFilteredLetters();
+    const letters = evidence?.letters || deps.getFilteredLetters();
     // A selection with the same letters keeps its rows, scroll position and focus. Setting a filter
     // to the value it has (the year slider repeats its value after a pause) hands out a new array
     // with the same letters
-    const same = renderedFrom && letters.length === renderedFrom.length && letters.every((l, i) => l === renderedFrom[i]);
+    const same = sameLetters(renderedFrom, letters);
     renderedFrom = letters;
     if (same) return;
     const hadFocus = list.contains(document.activeElement);

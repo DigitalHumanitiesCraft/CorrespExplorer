@@ -2,10 +2,11 @@
 // Side-by-side comparison of persons, periods, or places
 
 import { findEgo } from './network-view.js';
+import { openLetterEvidence } from './letters-drawer.js';
 import { renderExchangeYearChart } from './exchange-year-chart.js';
 import { languageLabel } from '../constants.js';
-import { closeModal, debounce, escapeHtml, isKnownPlace, letterSenders, letterRecipients, openModal, personKey, placeKey } from '../utils.js';
-import { formatDateWithPrecision, plural } from '../formatters.js';
+import { debounce, escapeHtml, isKnownPlace, letterSenders, letterRecipients, personKey, placeKey } from '../utils.js';
+import { plural } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { isLetterBetween, state } from '../state-manager.js';
 import { bindCombobox } from './view-support.js';
@@ -93,7 +94,6 @@ let applyPersonFilter = null;
 let applyPlaceFilter = null;
 let applyFilters = null;
 let switchView = null;
-let showLetterDetail = null;
 let renderLanguageKey = null;
 
 /**
@@ -109,7 +109,6 @@ export function initComparisonView(deps) {
     applyPlaceFilter = deps.applyPlaceFilter;
     applyFilters = deps.applyFilters;
     switchView = deps.switchView;
-    showLetterDetail = deps.showLetterDetail;
     renderLanguageKey = deps.renderLanguageKey;
 }
 
@@ -549,6 +548,9 @@ function renderComparisonResults() {
         }
         chart.hidden = false;
         const rows = [comparisonA, comparisonB].map((person, index) => ({
+            centreKey: focal.id,
+            centreName: focal.name,
+            partnerKey: person.id,
             label: focal.name + ' ↔ ' + person.name,
             letters: (index ? lettersB : lettersA).filter(l => isLetterBetween(l, focal.id, person.id))
         }));
@@ -557,7 +559,7 @@ function renderComparisonResults() {
             onSelectYear: year => { chartYear = year; changeUrl?.(); },
             onOpenLetters: (letters, {label, year}) => {
                 if (!chart.contains(document.activeElement)) chart.querySelector('select, button')?.focus();
-                showComparisonLetterDialog(letters, label + ', ' + (year ?? 'ohne eindeutiges Jahr'));
+                openLetterEvidence(label + ', ' + (year ?? 'ohne eindeutiges Jahr'), letters);
             }
         });
     } else {
@@ -751,71 +753,9 @@ function renderComparisonOverlap(overlap, lettersA, lettersB) {
     if (commonLettersEl && commonLetterIds.length > 0) {
         commonLettersEl.addEventListener('click', () => {
             const ids = new Set(commonLetterIds);
-            showComparisonLetterDialog(getFilteredLetters().filter(l => ids.has(l.id)), 'Gemeinsame Briefe');
+            openLetterEvidence('Gemeinsame Briefe', getFilteredLetters().filter(l => ids.has(l.id)));
         });
     }
-}
-
-/**
- * Shows modal with common letters
- */
-function showComparisonLetterDialog(letters, title) {
-    if (letters.length === 0) return;
-
-    // Create modal content
-    let html = `
-        <div class="modal-header">
-            <h3 id="common-letters-modal-title">${escapeHtml(title)} (${letters.length})</h3>
-            <button class="modal-close" aria-label="Schließen">&times;</button>
-        </div>
-        <div class="modal-body">
-            <div class="common-letters-list">
-    `;
-
-    for (const [index, letter] of letters.entries()) {
-        const sender = letterSenders(letter).map(p => p?.name).filter(Boolean).join(', ') || 'Unbekannt';
-        const recipient = letterRecipients(letter).map(p => p?.name).filter(Boolean).join(', ') || 'Unbekannt';
-        const place = letter.place_sent?.name || '';
-
-        html += `
-            <div class="common-letter-item" role="button" tabindex="0" data-letter-id="${escapeHtml(letter.id)}" data-index="${index}">
-                <span class="common-letter-date">${formatDateWithPrecision(letter)}</span>
-                <span class="common-letter-sender">${escapeHtml(sender)}</span>
-                <i class="fas fa-arrow-right"></i>
-                <span class="common-letter-recipient">${escapeHtml(recipient)}</span>
-                ${place ? `<span class="common-letter-place">(${escapeHtml(place)})</span>` : ''}
-            </div>
-        `;
-    }
-
-
-    html += `
-            </div>
-        </div>
-    `;
-
-    // One dialog element, rebuilt per opening; openModal binds close button and backdrop
-    document.getElementById('common-letters-modal')?.remove();
-    const modal = document.createElement('div');
-    modal.className = 'modal';
-    modal.id = 'common-letters-modal';
-    modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-labelledby', 'common-letters-modal-title');
-    modal.innerHTML = `<div class="modal-content modal-lg">${html}</div>`;
-    document.body.appendChild(modal);
-    openModal(modal);
-
-    // Click on letter opens detail
-    modal.querySelectorAll('.common-letter-item').forEach(item => {
-        item.addEventListener('click', () => {
-            const letter = letters[Number(item.dataset.index)];
-            if (letter) {
-                closeModal(modal);
-                showLetterDetail(letter);
-            }
-        });
-    });
 }
 
 /**

@@ -1,4 +1,4 @@
-import { axisYear } from '../utils.js';
+import { axisYear, letterRecipients, letterSenders, personKey } from '../utils.js';
 import { plural } from '../formatters.js';
 
 function groupLetters(letters) {
@@ -28,7 +28,7 @@ const chartResizes = new WeakMap();
 
 export function renderExchangeYearChart(container, { rows, selectedYear, onSelectYear, onOpenLetters }) {
     chartResizes.get(container)?.disconnect();
-    const series = rows.map(row => ({ label: row.label, byYear: groupLetters(row.letters) }));
+    const series = rows.map(row => ({ ...row, byYear: groupLetters(row.letters) }));
     const years = [...new Set(series.flatMap(row => [...row.byYear.keys()]))]
         .filter(Number.isInteger).sort((a, b) => a - b);
     const first = years[0];
@@ -55,6 +55,20 @@ export function renderExchangeYearChart(container, { rows, selectedYear, onSelec
         button.type = 'button';
         button.textContent = title;
         button.disabled = !letters.length;
+        if (bucketYear !== null && row.centreKey && letters.length) {
+            let outgoing = 0;
+            let incoming = 0;
+            for (const letter of letters) {
+                const senders = letterSenders(letter).map(personKey);
+                const recipients = letterRecipients(letter).map(personKey);
+                outgoing += Number(senders.includes(row.centreKey) && recipients.includes(row.partnerKey));
+                incoming += Number(senders.includes(row.partnerKey) && recipients.includes(row.centreKey));
+            }
+            const direction = document.createElement('small');
+            direction.className = 'exchange-years__direction';
+            direction.textContent = outgoing + ' von ' + row.centreName + ', ' + incoming + ' an ' + row.centreName;
+            button.append(direction);
+        }
         button.addEventListener('click', () => onOpenLetters(letters, { rowIndex, year: bucketYear, label: row.label }));
         parent.append(button);
     }

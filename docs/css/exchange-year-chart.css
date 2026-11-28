@@ -55,3 +55,8 @@
     color: var(--color-link);
     text-decoration: underline;
 }
+
+.exchange-years__direction {
+    display: block;
+    color: var(--color-text);
+}
