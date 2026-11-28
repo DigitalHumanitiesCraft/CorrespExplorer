@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CorrespExplorer – Briefbestände erkunden</title>
+<script src="start.js" defer></script>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #faf9f3;
+  --ink: #222222;
+  --muted: #55524a;
+  --blue: #2c5282;
+  --rust: #8b3d33;
+  --rule: #d4d0c0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 "Segoe UI", Arial, sans-serif; }
+h1, h2, p, figure { margin: 0; }
+.wrap { width: min(88rem, 92%); margin-inline: auto; }
+header { padding-block: 1.1rem; border-bottom: 1px solid var(--ink); }
+header .wrap, footer .wrap { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
+header small, footer a { margin-inline-start: auto; }
+header small, footer { color: var(--muted); }
+footer { padding-block: 1rem; border-top: 1px solid var(--rule); font-size: .9rem; }
+header span { font: bold 1.35rem Georgia, serif; letter-spacing: -.04em; }
+main { padding-block: clamp(2rem, 5vw, 5rem) 2rem; }
+h1, h2 { font-family: Georgia, serif; font-weight: 400; line-height: 1.05; letter-spacing: -.045em; }
+h1 { font-size: clamp(2.55rem, 6.2vw, 6.5rem); }
+.intro { max-width: 65ch; margin-block: 1rem 2.4rem; color: var(--muted); font-size: clamp(1rem, 1.5vw, 1.24rem); }
+.editions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2rem; }
+article { border-block-start: 3px solid var(--ink); display: grid; grid-template-rows: auto 1fr auto; align-content: start; min-width: 0; padding-block: 1.1rem; }
+h2 { font-size: clamp(1.7rem, 2.45vw, 2.65rem); }
+figure { margin-block: 1.1rem; color: var(--blue); }
+figcaption { color: var(--muted); font-size: .95rem; min-height: 2.9rem; }
+.graph { min-height: 7.2rem; display: grid; align-content: center; gap: .65rem; }
+.line { display: grid; grid-template-columns: 1fr auto; column-gap: .5rem; align-items: baseline; }
+.line strong { font: normal 1.35rem Georgia, serif; font-variant-numeric: tabular-nums; }
+.line i { display: block; height: 4px; background: var(--blue); grid-column: 1 / -1; }
+.lacombe { width: 100%; } .urquijo { width: 97.826%; }
+.anton { width: 100%; } .anna { width: 25%; }
+.tree { display: grid; grid-template-columns: max-content 2rem auto; grid-template-rows: 2.45rem 2.45rem; align-items: center; }
+.tree .source { grid-row: span 2; }
+.tree .branch { grid-row: span 2; width: 2rem; height: 2.5rem; border: 1px solid var(--blue); border-inline-end: 0; margin-inline-start: .6rem; width: 1rem; }
+.tree .target::before { content: "→ "; }
+a, summary { color: var(--rust); }
+a { width: fit-content; font-weight: 650; text-decoration-thickness: 1px; text-underline-offset: .25em; padding-block: .4rem; }
+a:hover, summary:hover { text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.import { border-block-start: 1px solid var(--ink); margin-block-start: 2.25rem; padding-block: 1.2rem; display: flex; align-items: baseline; gap: .75rem 1.3rem; flex-wrap: wrap; }
+.import h2 { margin-inline-end: auto; font-size: 1.65rem; }
+button, input { font: inherit; }
+button { cursor: pointer; padding: .55rem .95rem; background: var(--rust); color: white; border: 1px solid var(--rust); border-radius: 2px; }
+summary { cursor: pointer; padding-block: .55rem; }
+form { display: grid; gap: .45rem; align-items: start; }
+input { max-width: 100%; min-width: 0; width: 20ch; padding: .5rem; }
+[data-status] { flex-basis: 100%; }
+@media (max-width: 44rem) {
+  .editions { gap: 1rem; }
+  .import h2 { flex-basis: 100%; }
+  figcaption { min-height: 0; }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="/assets/dhcraft/dhcraft-mark-watercolor-128.png" width="28" height="32" alt=""><span>CorrespExplorer</span></div></header>
+<main class="wrap">
+<h1>Briefbestände erkunden</h1>
+<p class="intro">Wer schrieb wem, wann und von wo? Untersuchen Sie Briefwechsel und öffnen Sie die zugehörigen Briefnachweise.</p>
+<section class="import" aria-labelledby="import-heading"><h2 id="import-heading">Eigene Briefdaten</h2>
+<button type="button" data-open>Eigene CMIF-Datei öffnen</button>
+<details><summary>URL laden</summary><form data-url><label for="edition-url">URL der CMIF-Datei</label><input id="edition-url" type="url" required><button type="submit">Bestand laden</button></form></details>
+<p data-status role="status"></p>
+</section>
+<section class="editions" aria-label="Drei Briefbestände">
+<article>
+<h2>Hugo Schuchardt Archiv</h2>
+<figure>
+<figcaption>Briefwechsel im Jahr 1913</figcaption>
+<div class="graph"><div class="line"><span>Georges Lacombe</span><strong>46</strong><i aria-hidden="true" class="lacombe"></i></div>
+<div class="line"><span>Julio de Urquijo</span><strong>45</strong><i aria-hidden="true" class="urquijo"></i></div></div>
+</figure>
+<a href="?demo=hsa">Wie unterscheiden sich die beiden Briefwechsel? <span aria-hidden="true">↗</span></a>
+</article>
+<article>
+<h2>Nachlass Schönbach</h2>
+<figure>
+<figcaption>Empfänger der fünf Briefe</figcaption>
+<div class="graph"><div class="line"><span>Anton Emanuel Schönbach</span><strong>4</strong><i aria-hidden="true" class="anton"></i></div>
+<div class="line"><span>Anna Schönbach</span><strong>1</strong><i aria-hidden="true" class="anna"></i></div></div>
+</figure>
+<a href="?demo=schoenbach">Welche Briefe gingen an Anna Schönbach? <span aria-hidden="true">↗</span></a>
+</article>
+<article>
+<h2>Bullinger Digital</h2>
+<figure>
+<figcaption>Brief vom 13. November 1546</figcaption>
+<div class="graph"><div class="tree"><span class="source">Altieri</span><span class="branch" aria-hidden="true"></span><span class="target">Bullinger</span><span class="target">Gessner</span></div></div>
+</figure>
+<a href="?demo=bullinger">An wen schrieb Altieri? <span aria-hidden="true">↗</span></a>
+</article>
+</section>
+</main>
+<footer><div class="wrap"><span>Digital Humanities Craft</span><a href="https://github.com/DigitalHumanitiesCraft/CorrespExplorer">Quellcode</a></div></footer>
+</body></html>

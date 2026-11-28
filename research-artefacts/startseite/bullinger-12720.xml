@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://raw.githubusercontent.com/TEI-Correspondence-SIG/CMIF/master/schema/cmi-customization.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<TEI xmlns:tei="http://www.tei-c.org/ns/1.0">
+  <!--Auszug aus https://raw.githubusercontent.com/stazh/bullinger-korpus-tei/a59783856d5666adc8717aa7047226df604ff6b6/data/cmif/bullinger-korpus-cmif.xml ; Auswahl: file12720. Lizenz und Herausgabe im Originalheader.-->
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Bullinger Digital – Brief 12720 (Auswahl)</title>
+        <editor>Volk et al.<email>volk@cl.uzh.ch</email></editor>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>
+          <ref target="https://www.bullinger-digital.ch/">Bullinger Digital</ref>
+        </publisher>
+        <idno type="url">https://raw.githubusercontent.com/stazh/bullinger-korpus-tei/refs/heads/main/data/cmif/bullinger-korpus-cmif.xml</idno>
+        <date when="2025-06-11T14:30:51+00:00" />
+        <availability>
+          <licence target="http://creativecommons.org/licenses/by/4.0">This file is licensed under the terms of the Creative Commons Licence CC BY 4.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <bibl type="online" xml:id="f41ebc162-78c3-11ee-bec1-692d1852433b">Bullinger Digital (Version 3.3 vom 11. Juni 2025) <ref target="https://www.bullinger-digital.ch">https://www.bullinger-digital.ch</ref></bibl>
+      </sourceDesc>
+    </fileDesc>
+    <profileDesc>
+      <correspDesc ref="https://www.bullinger-digital.ch/file12720" source="#f41ebc162-78c3-11ee-bec1-692d1852433b">
+        <correspAction type="sent">
+          <persName ref="https://d-nb.info/gnd/1089478127">Altieri Baldassare</persName>
+          <placeName ref="https://www.geonames.org/3164603">Venedig</placeName>
+          <date when="1546-11-13" cert="high">
+          </date>
+        </correspAction>
+        <correspAction type="received">
+          <persName ref="https://d-nb.info/gnd/118517384">Bullinger (Reformator) Heinrich</persName>
+          <persName ref="https://d-nb.info/gnd/118694413">Gessner Konrad</persName>
+        </correspAction>
+      </correspDesc>
+    </profileDesc>
+  </teiHeader>
+</TEI>

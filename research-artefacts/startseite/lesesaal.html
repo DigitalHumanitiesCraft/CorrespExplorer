@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CorrespExplorer – Korrespondenzen erkunden</title>
+<style>
+:root {
+  --paper:#f5f3e8; --ink:#222; --quiet:#55524a; --rule:#d4d0c0;
+  --data:#2c5282; --link:#8b3d33; --wash:#e8e4d4;
+  font-family:"Segoe UI",Arial,sans-serif; color:var(--ink); background:var(--paper);
+}
+* {box-sizing:border-box}
+body {margin:0}
+.shell {max-width:90rem; margin:auto; padding:0 clamp(1.2rem,5vw,5rem)}
+header,footer {display:flex; align-items:center; gap:.75rem; color:var(--quiet); font-size:.85rem}
+header {min-height:5.5rem; border-bottom:1px solid var(--rule)}
+.brand {font-weight:650; letter-spacing:.015em}
+.brand-mark {width:2.3rem; height:2.3rem; object-fit:contain}
+main {display:grid; grid-template-columns:minmax(0, .85fr) minmax(0,1.4fr); gap:clamp(2rem,5vw,6rem); padding-block:clamp(3rem,8vh,7rem)}
+h1,h2 {font-family:Georgia,serif; font-weight:400; margin:0}
+h1 {font-size:clamp(3.8rem,6.5vw,7.5rem); line-height:.96; letter-spacing:-.06em; margin:0 0 1.6rem}
+h1 span {display:block}
+.intro p {font-size:clamp(1rem,1.4vw,1.32rem); line-height:1.5; max-width:28ch}
+.import {margin-top:2.25rem}
+button,input {font:inherit}
+button {border:0; border-radius:.2rem; background:var(--link); color:white; padding:.85rem 1.2rem; cursor:pointer; font-weight:600}
+button:hover {filter:brightness(.9)}
+details {margin-top:.75rem}
+summary {width:fit-content; cursor:pointer; padding:.55rem 0; color:var(--link)}
+form {margin-top:.5rem}
+label {display:block; margin-bottom:.35rem}
+input {max-width:100%; width:15rem; border:1px solid var(--quiet); background:transparent; padding:.7rem}
+form button {margin-top:.35rem}
+:focus-visible {outline:3px solid var(--data); outline-offset:4px}
+.kicker {display:block; font:600 .75rem/1.4 "Segoe UI",sans-serif; letter-spacing:.09em; text-transform:uppercase; color:var(--quiet)}
+.studies {border-top:2px solid var(--ink)}
+.study {display:grid; grid-template-columns:minmax(0,1fr) minmax(9rem,.8fr) 1rem; align-items:center; gap:1.15rem; min-height:9.7rem; padding:1.35rem .25rem; border-bottom:1px solid var(--rule); color:inherit; text-decoration:none}
+.study:hover {background:var(--wash)}
+h2 {font-size:clamp(1.35rem,2.05vw,2.1rem); letter-spacing:-.035em; line-height:1.12; margin-top:.65rem; text-wrap:balance}
+.go {font-size:1.25rem; color:var(--link)}
+figure {margin:0; font-size:.78rem; line-height:1.5; color:var(--data)}
+.bars {display:grid; grid-template-columns:auto 1fr auto; gap:.28rem .45rem; align-items:center}
+.bar {width:100%; height:.36rem; background:var(--data)}
+.b45 {width:97.826%}
+.dots {display:grid; grid-template-columns:auto 1fr; align-items:center; gap:.25rem .7rem}
+.marks {display:flex; gap:.24rem}
+.marks i {width:.59rem; height:.79rem; border:1px solid var(--data); background:var(--data)}
+.network {width:100%; display:block; overflow:visible; font:13px "Segoe UI",sans-serif; fill:currentColor}
+footer {padding:1.2rem 0 2rem; border-top:1px solid var(--rule)}
+@media(max-width:55rem){
+  main {grid-template-columns:1fr; gap:2.5rem; padding-block:2.5rem}
+  h1 span {display:inline} h1 {font-size:clamp(2.8rem,8.5vw,4.6rem)}
+  .intro p {max-width:36ch} .import {margin-top:1.35rem}
+  header {min-height:4rem}
+}
+@media(max-width:35rem){
+  .study {grid-template-columns:minmax(0,1fr) auto; gap:.9rem; min-height:0; padding-block:1.25rem}
+  figure {grid-area:2/1; width:min(100%,14rem)}
+  .go {grid-area:1/2} h2 {margin-top:.25rem}
+}
+</style>
+<script src="start.js" defer></script>
+</head>
+<body>
+<div class="shell">
+<header><img class="brand-mark" src="../../docs/assets/dhcraft/dhcraft-mark-watercolor-128.png" alt=""><span class="brand">Digital Humanities Craft</span></header>
+<main>
+<section class="intro" aria-labelledby="title">
+<h1 id="title">Corresp<span>Explorer</span></h1>
+<p>Briefmetadaten erkunden. Öffnen Sie Ihren eigenen Bestand oder steigen Sie mit einer Forschungsfrage ein.</p>
+<div class="import"><button type="button" data-open>Eigene CMIF-Datei öffnen</button>
+<details><summary>Über eine URL laden</summary><form data-url><label for="source">URL der Briefdaten</label><input id="source" type="url" required><button type="submit">Laden</button></form></details>
+<p data-status role="status"></p></div>
+</section>
+<section class="studies" aria-label="Forschungsfragen zu drei Beständen">
+<a class="study" href="?demo=hsa"><div><span class="kicker">Hugo Schuchardt Archiv</span><h2>Wie unterscheiden sich die Briefwechsel mit Lacombe und Urquijo 1913?</h2></div>
+<figure class="bars" aria-label="Zwei Korrespondenten im Vergleich, Anzahl der Briefe"><span>Lacombe</span><i class="bar"></i><span>46</span><span>Urquijo</span><i class="bar b45"></i><span>45</span></figure><span class="go" aria-hidden="true">↗</span></a>
+<a class="study" href="?demo=schoenbach"><div><span class="kicker">Nachlass Schönbach</span><h2>An wen gingen die fünf Briefe?</h2></div>
+<figure class="dots"><span>Anton</span><span class="marks" aria-label="Vier Briefe"><i></i><i></i><i></i><i></i></span><span>Anna</span><span class="marks" aria-label="Ein Brief"><i></i></span></figure><span class="go" aria-hidden="true">↗</span></a>
+<a class="study" href="?demo=bullinger"><div><span class="kicker">Bullinger-Briefwechsel</span><h2>An wen schrieb Altieri?</h2></div>
+<figure><svg class="network" viewBox="0 0 175 60" role="img" aria-label="Altieri schrieb an Bullinger und an Gessner"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M42 30 C68 30 70 13 98 13 m-5 -3 5 3 -5 3 M42 30 C68 30 70 46 98 46 m-5 -3 5 3 -5 3"/></g><text x="0" y="34">Altieri</text><text x="103" y="17">Bullinger</text><text x="103" y="50">Gessner</text></svg></figure><span class="go" aria-hidden="true">↗</span></a>
+</section>
+</main>
+<footer>CorrespExplorer ist ein Forschungsprototyp von Digital Humanities Craft.</footer>
+</div>
+</body>
+</html>
