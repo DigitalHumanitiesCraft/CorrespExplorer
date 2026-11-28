@@ -50,6 +50,31 @@ async function init() {
     loadingState = document.getElementById('loading-state');
     loadingText = document.getElementById('loading-text');
     datasetCards = document.querySelectorAll('.dataset-card');
+    if (!uploadZone) {
+        fileInput.addEventListener('change', async () => {
+            const files = [...fileInput.files];
+            fileInput.value = '';
+            if (!files.length) return;
+            lastTrigger = fileInput;
+            fileInput.disabled = true;
+            try {
+                if (!configModal) {
+                    const response = await fetch('index.html?dataset=hsa');
+                    if (!response.ok) throw new Error('Importdialog konnte nicht geladen werden.');
+                    const template = new DOMParser().parseFromString(await response.text(), 'text/html');
+                    configModal = document.importNode(template.getElementById('config-modal'), true);
+                    document.body.append(configModal);
+                    bindConfigModal();
+                }
+                await processFiles(files);
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                fileInput.disabled = false;
+            }
+        });
+        return;
+    }
     showLocalDataset();
     initStartFigure({ openOwn: (view, feat) => openOwnData(view, feat) });
     document.getElementById('own-open')?.addEventListener('click', () => openOwnData());
@@ -103,7 +128,10 @@ function setupEventListeners() {
         }
     });
 
-    // Config modal buttons
+    bindConfigModal();
+}
+
+function bindConfigModal() {
     if (configModal) {
         const closeBtn = configModal.querySelector('.modal-close');
         const skipBtn = document.getElementById('config-skip-btn');
@@ -313,7 +341,7 @@ async function presentDataset(data, sourceInfo) {
     try {
         // Coordinates from the table first, as the dialog adds them, so the maps can draw the places
         await addTableCoordinates(data);
-        showOwnDataset(data, ownName(data, sourceInfo));
+        if (uploadZone) showOwnDataset(data, ownName(data, sourceInfo));
     } catch (error) {
         // The figure is an addition; the way into the explorer must not depend on it
         console.error('Start figure could not show the loaded data:', error);

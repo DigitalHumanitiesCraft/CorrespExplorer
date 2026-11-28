@@ -1,0 +1,177 @@
+.config-summary {
+    display: flex;
+    justify-content: space-around;
+    padding: var(--space-lg);
+    background: var(--color-bg-light);
+    border: 2px solid var(--color-border-light);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-xl);
+}
+
+.config-stat {
+    text-align: center;
+    color: var(--color-text);
+}
+
+.config-stat i {
+    display: block;
+    font-size: var(--font-size-xl);
+    color: var(--color-text-light);
+    margin-bottom: var(--space-xs);
+}
+
+.config-stat span {
+    font-weight: 600;
+}
+
+/* Config Section */
+.config-section {
+    margin-bottom: var(--space-xl);
+}
+
+.config-section h4 {
+    font-size: var(--font-size-md);
+    color: var(--color-text);
+    margin-bottom: var(--space-sm);
+}
+
+.config-section h4 i {
+    color: var(--color-text-light);
+    margin-right: var(--space-xs);
+}
+
+.config-hint {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+    margin-bottom: var(--space-lg);
+}
+
+/* Config Checkbox */
+.config-option {
+    margin-bottom: var(--space-md);
+}
+
+.config-checkbox {
+    display: flex;
+    align-items: flex-start;
+    cursor: pointer;
+    user-select: none;
+}
+
+.config-checkbox input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.config-checkbox .checkmark {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    margin-right: var(--space-md);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-bg);
+    transition: var(--transition-fast);
+    transition-property: var(--transition-properties);
+}
+
+.config-checkbox input:checked ~ .checkmark {
+    background: var(--color-primary);
+    border-color: var(--color-primary-dark);
+}
+
+/* The native checkbox is invisible, so its focus ring is drawn on the custom box */
+.config-checkbox input:focus-visible ~ .checkmark {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.config-checkbox input:checked ~ .checkmark::after {
+    content: '\f00c';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    color: white;
+    font-size: var(--font-size-xs);
+}
+
+.config-label {
+    display: flex;
+    flex-direction: column;
+}
+
+.config-label strong {
+    color: var(--color-text);
+}
+
+.config-sublabel {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+    margin-top: var(--space-xs);
+}
+
+/* Config Warning */
+.config-warning {
+    background: var(--color-warning-light);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    margin-top: var(--space-md);
+    color: var(--color-primary);
+    font-size: var(--font-size-sm);
+}
+
+.config-warning i {
+    margin-right: var(--space-sm);
+}
+
+/* Config Actions */
+.config-actions {
+    display: flex;
+    gap: var(--space-md);
+    justify-content: flex-end;
+}
+
+/* Config Progress */
+.config-progress {
+    margin-top: var(--space-xl);
+}
+
+.progress-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    margin-bottom: var(--space-md);
+    justify-content: center;
+}
+
+.progress-header i {
+    font-size: 1.5rem;
+    color: var(--color-text-light);
+}
+
+.progress-bar {
+    height: 8px;
+    background: var(--color-bg-light);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: var(--color-primary);
+    width: 0%;
+    transition: width var(--transition-base);
+}
+
+.progress-text {
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    margin: 0;
+    font-weight: 500;
+}
+

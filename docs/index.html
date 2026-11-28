@@ -2,6 +2,9 @@
 <html lang="de" data-theme="light">
 <head>
     <meta charset="UTF-8">
+    <script>
+        if (!location.search) location.replace("explore.html?json=data/hsa-letters.json&view=overview");
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="CorrespExplorer - Interaktive Visualisierung von Korrespondenz-Metadaten im CMIF-Format">
     <title>CorrespExplorer - CMIF Visualisierung</title>
@@ -24,6 +27,7 @@
     <!-- Page-specific CSS -->
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/upload.css">
+    <link rel="stylesheet" href="css/import-dialog.css">
     <link rel="stylesheet" href="css/site-frame.css">
 </head>
 <body>

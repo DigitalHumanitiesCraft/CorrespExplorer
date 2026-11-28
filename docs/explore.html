@@ -59,13 +59,12 @@
     <nav class="navbar" aria-label="Hauptnavigation">
         <div class="nav-brand">
             <a href="index.html" class="nav-brand-link">
-                <i class="fas fa-arrow-left" aria-hidden="true"></i>
                 <span class="visually-hidden">Zur Startseite: </span>
                 <span class="brand-text" id="dataset-title">CorrespExplorer</span>
             </a>
         </div>
         <div class="view-groups" role="group" aria-label="Ansichten">
-            <button type="button" class="view-group-btn" data-group="overview" aria-pressed="true">Start</button>
+            <button type="button" class="view-group-btn" data-group="overview" aria-pressed="true">Übersicht</button>
             <button type="button" class="view-group-btn" data-group="letters" aria-pressed="false">Briefe</button>
             <button type="button" class="view-group-btn" data-group="persons" aria-pressed="false">Personen</button>
             <button type="button" class="view-group-btn" data-group="places" aria-pressed="false">Orte</button>
@@ -76,6 +75,11 @@
             <button id="sidebar-toggle" class="nav-link sidebar-toggle" aria-controls="explore-sidebar" aria-expanded="false" aria-label="Filter anzeigen" title="Filter">
                 <i class="fas fa-sliders-h" aria-hidden="true"></i>
             </button>
+            <input id="file-input" class="visually-hidden" type="file" accept=".xml,application/xml,text/xml" multiple>
+            <label for="file-input" class="dashboard-import">Eigene CMIF-Datei öffnen</label>
+            <button type="button" class="nav-link" popovertarget="dashboard-tools" aria-label="Weitere Werkzeuge">Mehr</button>
+            <div id="dashboard-tools" popover>
+            <a href="index.html?dataset=hsa" class="nav-link">Beispielbrief und URL-Import</a>
             <a href="wissenskorb.html" class="nav-link basket-nav-link" title="Wissenskorb" id="basket-nav-link">
                 <i class="fas fa-star" aria-hidden="true"></i>
                 <span class="nav-link-text">Korb</span>
@@ -88,8 +92,11 @@
                 <i class="fas fa-info-circle" aria-hidden="true"></i>
                 <span class="nav-link-text">About</span>
             </a>
+            </div>
         </div>
     </nav>
+    <div id="error-message" role="alert"></div>
+    <div id="loading-state" role="status"><span id="loading-text"></span></div>
 
     <!-- Main Container -->
     <div class="container">
@@ -921,6 +928,8 @@
     <script src="vendor/nouislider/nouislider.min.js"></script>
     <script src="vendor/d3/d3.v7.min.js"></script>
     <script src="vendor/d3-sankey/d3-sankey.min.js"></script>
+    <link rel="stylesheet" href="css/import-dialog.css">
+    <script src="js/upload.js" type="module"></script>
     <script src="js/explore.js" type="module"></script>
 </body>
 </html>

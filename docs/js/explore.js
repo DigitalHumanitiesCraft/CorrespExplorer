@@ -1567,6 +1567,7 @@ function initExport() {
                 : `${filterSentence() || `Alle ${filteredLetters.length.toLocaleString('de-DE')} Briefe.`} Exportiert wird genau diese Auswahl, mit allen Angaben der Quelle zu Datierung, Empfängern, Signatur, Poststempel und Anschrift.`;
         }
         exportOptions?.forEach(option => { option.disabled = empty; });
+        document.getElementById('dashboard-tools')?.hidePopover();
         openModal(modal);
     });
 

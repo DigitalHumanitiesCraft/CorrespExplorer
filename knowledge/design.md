@@ -70,6 +70,8 @@ Mit der Zeile sind der getönte Block „Gefiltert nach …“ in der Seitenleis
 
 ### Startseite
 
+Der öffentliche Einstieg öffnet die bestehende Arbeitsübersicht. Personen, Absendeorte und Zeit beruhen auf derselben Auswahl. Eine CMIF-Datei lässt sich direkt im Kopf öffnen. Unter „Mehr“ liegen Export, Wissenskorb, Projektinformation und der Beispielbrief mit URL-Import. Die nachstehende Einzelfigur bleibt als verlinktes Beispiel erhalten.
+
 Die Hauptaktion öffnet die Dateiauswahl für eine eigene CMIF-Datei. Die URL-Eingabe ist separat aufklappbar. Das vorausgewählte Archiv wird am Beispielbrief genannt. Die Perspektiven stehen an der Grafik, darunter führt „Im Dashboard untersuchen“ zur Arbeitsansicht.
 
 Die Startseite zeigt einen Beispielbrief und daneben eine Perspektive auf den Bestand. Bei Ortsangaben erscheint zuerst die Karte oder, ohne Koordinaten, die Ortsliste. Personen und Zeit lassen sich am selben Brief untersuchen. Der Quellenlink und die Briefwahl stehen am Briefkopf. Die folgenden Absätze dokumentieren die frühere Startfigur.

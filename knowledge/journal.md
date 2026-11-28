@@ -42,6 +42,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-28, Dashboard als Einstieg
+
+Anlass: Für die Exploration sollen Personenkreis, Karte und Zeit gleichzeitig die Auswahl zeigen. Geändert: Der öffentliche Einstieg öffnet die vorhandene Arbeitsübersicht. Ihr neuer Dateiöffner nutzt den bestehenden Import. Der nächste Promptotype bleibt als gesonderte Variante geplant. Ausgangsstand: `68a5142`.
+
 ### 2026-11-28, CMIF-Datei als Einstieg
 
 Anlass: Der Operator wollte das Werkzeug für eigene Editionen öffnen und das Archiv als Beispiel kennzeichnen. Geändert: Dateiauswahl im Kopf, kompakte Quellenangabe am Brief, größere Karte und direkter Zugang zum bestehenden Dashboard. Ausgangsstand: `621abea`.

@@ -2134,3 +2134,12 @@
     white-space: nowrap;
 }
 
+
+.dashboard-import { cursor: pointer; font-weight: 600; color: var(--color-link); white-space: nowrap; }
+#file-input:focus-visible + .dashboard-import { outline: 2px solid currentColor; outline-offset: 3px; }
+#dashboard-tools:popover-open { position: fixed; inset: var(--navbar-height, 3.5rem) 1rem auto auto; margin: 0; display: grid; padding: .5rem; border: 1px solid var(--color-border-control); background: var(--color-bg); }
+#dashboard-tools .nav-link { justify-content: start; }
+#dashboard-tools .nav-link-text { display: inline; }
+#loading-state:not(.active), #error-message:not(.active) { display: none; }
+#loading-state.active, #error-message.active { position: fixed; inset: auto 1rem 2.5rem; z-index: var(--z-raised); padding: .5rem 1rem; background: var(--color-bg); }
+@media (max-width: 680px) { .dashboard-import { font-size: .8rem; } }

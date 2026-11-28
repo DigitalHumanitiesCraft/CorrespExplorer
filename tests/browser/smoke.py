@@ -141,7 +141,7 @@ class Smoke:
             "els => Object.fromEntries(els.map(e => [e.dataset.key, "
             "getComputedStyle(e).getPropertyValue('--language').trim()]))"
         )
-        page.goto(self.base + "index.html")
+        page.goto(self.base + "index.html?dataset=hsa")
         page.get_by_role("button", name="Zeit", exact=True).click()
         page.wait_for_selector(".stmt-key .record-swatch", timeout=30_000)
         start_colours = page.locator(".stmt-key .record-swatch").evaluate_all(
@@ -249,7 +249,7 @@ class Smoke:
             "console", lambda m: errors.append(m.text) if m.type == "error" else None
         )
         page.goto(self.base + "explore.html?view=network&demo=true&tour=0")
-        page.wait_for_url("**/index.html", timeout=15_000)
+        page.locator("#overview-view.active").wait_for()
         notice = page.locator("#error-message").is_visible()
         page.goto(self.base + "index.html?demo=true")
         page.wait_for_selector("#model .stmt")
@@ -405,6 +405,7 @@ class Smoke:
             f"{self.base}explore.html?view=letters&{HSA}&yearMin=1890&yearMax=1890"
         )
         _loaded(page)
+        page.get_by_role("button", name="Weitere Werkzeuge").click()
         page.click("#export-btn")
         with page.expect_download() as info:
             page.click('#export-modal .export-option[data-format="csv"]')
@@ -427,6 +428,7 @@ class Smoke:
         timeline_rows = page.locator("#timeline-table tbody tr").count()
         # Days are part of the time view since 2026-11-14: its lower figure has its own table
         day_rows = page.locator("#tv-table tbody tr").count()
+        page.get_by_role("button", name="Weitere Werkzeuge").click()
         page.click("#export-btn")
         with page.expect_download() as info:
             page.click('#export-modal .export-option[data-format="json"]')
@@ -793,7 +795,7 @@ class Smoke:
     def correspsearch_share_link(self) -> None:
         ctx = self.context()
         page = ctx.new_page()
-        page.goto(self.base + "index.html")
+        page.goto(self.base + "index.html?dataset=hsa")
         page.locator("#own-data-panel summary").click()
         page.fill("#url-input", CS_QUERY)
         page.click("#url-submit")
@@ -818,6 +820,8 @@ class Smoke:
         ctx = self.context()
         page = ctx.new_page()
         page.goto(self.base + "index.html")
+        page.locator("#overview-view.active").wait_for()
+        page.goto(self.base + "index.html?dataset=hsa")
         page.wait_for_selector("#model .stmt")
         differs = page.evaluate(
             "async () => { const { summarizeLetters } = await import('./js/start-summary.js');"
