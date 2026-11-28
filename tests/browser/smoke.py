@@ -208,7 +208,7 @@ class Smoke:
         # not empty with the default threshold
         ctx = self.context()
         page = ctx.new_page()
-        page.goto(self.base + "index.html")
+        page.goto(self.base + "index.html?dataset=hsa")
         page.set_input_files("#file-input", str(DOCS / "data" / "demo-showcase.xml"))
         page.click("#config-skip-btn")
         page.wait_for_url("**/explore.html*")
@@ -486,7 +486,7 @@ class Smoke:
     def span_bin_and_map_hint(self) -> None:
         ctx = self.context()
         page = ctx.new_page()
-        page.goto(self.base + "index.html")
+        page.goto(self.base + "index.html?dataset=hsa")
         page.set_input_files("#file-input", str(DOCS / "data" / "test-uncertainty.xml"))
         page.click("#config-skip-btn")
         page.wait_for_url("**/explore.html*")
@@ -810,13 +810,75 @@ class Smoke:
         fresh.close()
         assert received == letters, f"receiver sees {received}, sender {letters}"
 
+
+    def atlas_workspace(self) -> None:
+        context = self.context()
+        try:
+            page = context.new_page()
+            page.goto(self.base + "index.html")
+            page.wait_for_url("**/atlas.html")
+            graz = page.locator('#map [data-geo="2778067"][data-year="1913"]')
+            graz.wait_for()
+            page.locator("#coverage").click()
+            assert page.get_by_role("dialog").is_visible()
+            assert page.locator("#quality-items button").count() == 3
+            page.locator("#dismiss-quality").click()
+
+            graz.press("Enter")
+            assert page.locator("#record-list li").count() == 59
+            page.locator("#search").fill("Lacombe")
+            page.locator('#record-list [data-record="o:hsa.letter.5744"]').click()
+            assert page.locator("#source").get_attribute("href") == (
+                "https://gams.uni-graz.at/o:hsa.letter.5744"
+            )
+            page.locator("#top").click()
+            assert page.locator("#top").get_attribute("aria-pressed") == "true"
+            assert page.locator("#detail").is_visible()
+            assert "1913" in page.locator("#reading").inner_text()
+            assert page.locator('#map .mark:not([data-year="1913"])').count() == 0
+            page.locator("#back").click()
+            page.locator("#search").fill("")
+            assert page.locator("#record-list li").count() == 59
+
+            page.locator("#sender").select_option(label="Hugo Schuchardt")
+            assert page.locator("#record-list li").count() == 48
+            page.locator("#export-menu summary").click()
+            with page.expect_download() as downloaded:
+                page.locator("#json").click()
+            contents = json.loads(downloaded.value.path().read_text(encoding="utf-8"))
+            assert contents["atlasFilters"]["sender"]
+            assert contents["letterCount"] == 48
+            assert any(
+                row["id"] == "o:hsa.letter.5744" and row["atlas"]["atlas_source"]
+                for row in contents["letters"]
+            ), "Atlas export omitted the filtered record's source"
+
+            page.goto(self.base + "atlas.html?dataset=triangle&open=1")
+            point = page.locator("#point-title")
+            point.wait_for()
+            assert point.text_content() == "Königsberg, 1835"
+            assert page.locator("#record-list li").count() == 2
+            page.get_by_role("button", name="Bessel → Humboldt").click()
+            assert "Brief Nr. 37" in page.locator("#letter-bib").inner_text()
+            page.locator("#back").click()
+            page.get_by_role("button", name="Bessel → Gauß").click()
+            assert "Brief Nr. 173" in page.locator("#letter-bib").inner_text()
+
+            page.locator("#cmif").set_input_files(
+                [str(DOCS / "data" / "schoenbach.xml"), str(DOCS / "data" / "test-uncertainty.xml")]
+            )
+            page.wait_for_function("document.querySelector('#dataset').value === 'imported'")
+            assert page.locator("#series input").count() == 2
+        finally:
+            context.close()
+
     def start_figure(self) -> None:
         # The archive's summary is generated in Python (preprocessing/build_examples.py) and
         # defined in JavaScript (start-summary.js); both must give the same figure
         ctx = self.context()
         page = ctx.new_page()
         page.goto(self.base + "index.html")
-        page.locator("#overview-view.active").wait_for()
+        page.wait_for_url("**/atlas.html")
         page.goto(self.base + "index.html?dataset=hsa")
         page.wait_for_selector("#model .stmt")
         differs = page.evaluate(
@@ -920,6 +982,7 @@ def _checks(
 ) -> list[tuple[str, Callable[[], None]]]:
     checks = [
         ("test runner without failure", smoke.test_runner),
+        ("map workspace: evidence, role filters, export and CMIF upload", smoke.atlas_workspace),
         (
             f"all views without errors, HSA under {args.load_limit} s",
             smoke.views_without_errors,

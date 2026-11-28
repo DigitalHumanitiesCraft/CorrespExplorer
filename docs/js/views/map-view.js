@@ -244,7 +244,7 @@ const categories = () => Object.keys(LANGUAGE_COLORS);
  * @param {string[]} order
  * @returns {number[]}
  */
-export function placeCategoryCounts(place, order) {
+function placeCategoryCounts(place, order) {
     const counts = order.map(() => 0);
     let withLanguage = 0;
     Object.entries(place.languageCounts).forEach(([code, n]) => {

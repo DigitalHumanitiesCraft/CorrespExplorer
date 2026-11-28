@@ -6,6 +6,9 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Open the rotatable space-time map as the default workspace. Load multiple CMIF files, filter separately by sender and recipient, and inspect editions at each map mark.
+- Explain which selected records are outside the map. Share selections for bundled data and export the current evidence with source references.
+
 - Retain explicitly recorded receiving places in imported CMIF, letter details and filtered CSV and JSON exports.
 - Explore a year in a letter calendar and open the underlying letters for a day. Where a central correspondent is known, the day distinguishes incoming and outgoing letters. A copied day link reopens its evidence.
 - Fit, pan and zoom the correspondence circle. Additional names appear as space permits.

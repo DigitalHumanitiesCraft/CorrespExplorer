@@ -267,7 +267,9 @@ async function init() {
             // Nothing uploaded and no ?json= path: the start page says why and offers the datasets.
             // A link of the retired tutorial (demo=true) never named a dataset, so it gets no notice
             const retiredTutorial = new URLSearchParams(window.location.search).has('demo');
-            window.location.href = retiredTutorial ? 'index.html' : 'index.html?notice=dataset-missing';
+            window.location.href = retiredTutorial
+                ? 'explore.html?json=data/hsa-letters.json&view=overview'
+                : 'index.html?notice=dataset-missing';
             return;
         }
 

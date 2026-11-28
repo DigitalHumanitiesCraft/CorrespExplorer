@@ -14,7 +14,7 @@ const TEI_NS = 'http://www.tei-c.org/ns/1.0';
  * @param {Function} [onProgress] - Progress callback for correspSearch API
  * @returns {Promise<Object>} Parsed data with letters, indices, and meta
  */
-export async function parseCMIF(source, onProgress = null, { merge = true } = {}) {
+export async function parseCMIF(source, onProgress = null, { merge = true, sourceReferences = false } = {}) {
     let xmlString;
 
     if (source instanceof File) {
@@ -74,11 +74,28 @@ export async function parseCMIF(source, onProgress = null, { merge = true } = {}
     }
 
     const records = extractLetters(doc);
+    if (sourceReferences) attachSourceReferences(doc, records);
     const letters = flagImplausibleYears(merge ? mergeRecords(records) : records);
     const indices = buildIndices(letters);
     const meta = extractMeta(doc, letters);
 
     return { letters, indices, meta };
+}
+
+// A printed edition may supply a letter number and a bibliography instead of a URL.
+function attachSourceReferences(doc, letters) {
+    const descriptions = doc.getElementsByTagNameNS(TEI_NS, 'correspDesc');
+    const citations = new Map([...doc.getElementsByTagNameNS(TEI_NS, 'sourceDesc')]
+        .flatMap(source => [...source.getElementsByTagNameNS(TEI_NS, 'bibl')])
+        .filter(bibl => xmlId(bibl))
+        .map(bibl => [xmlId(bibl), cleanText(bibl.textContent)]));
+    for (let index = 0; index < letters.length; index++) {
+        const desc = descriptions[index];
+        const key = desc.getAttribute('key');
+        const cited = desc.getAttribute('source')?.replace(/^#/, '');
+        if (key) letters[index].sourceKey = key;
+        if (cited && citations.has(cited)) letters[index].sourceCitation = citations.get(cited);
+    }
 }
 
 function recordSummary(letter) {

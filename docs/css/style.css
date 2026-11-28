@@ -385,13 +385,13 @@ button {
     min-height: 36px;
     color: var(--color-text);
     font-size: var(--font-size-sm);
+    font-weight: 600;
 }
 
 .workspace-view-controls .view-btn.active,
 .workspace-view-controls .view-btn.active:hover {
     background: var(--color-primary);
     color: var(--color-bg);
-    font-weight: 700;
 }
 
 .workspace-view-actions .view-btn:not(.active) {

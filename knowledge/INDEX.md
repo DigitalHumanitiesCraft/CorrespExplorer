@@ -41,6 +41,10 @@ Die Wissensbasis für den nächsten Promptotype steht als [benannte Variante](va
 | [plan.md](plan.md) | Planning | Was ist offen, woher kommt es, und was wartet auf den Operator? | bei neuen Befunden, Entscheidungen und nach deren Erledigung |
 | [network-figures.md](network-figures.md) | Domain knowledge | Was lässt sich bei Briefdaten als Netz in Beziehung setzen, und welche Daten braucht es? | vor jeder Arbeit am Netzwerk |
 
+## Raum-Zeit-Karte
+
+[Arbeitsfläche, Datenmodell und Prüfung](variants/next-promptotype/atlas.md) erschließt den Kartenstart und die Quellenpfade der neuen Fassung.
+
 ## Modulübersichten
 
 - [JavaScript](context-maps/js.md) erschließt die Einstiegspunkte und geteilten Module.

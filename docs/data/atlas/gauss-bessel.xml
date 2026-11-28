@@ -1,0 +1,2536 @@
+<tei:TEI xmlns:tei="http://www.tei-c.org/ns/1.0" version="5.0" xml:id="pa000018-0019">
+    <teiHeader xmlns="http://www.tei-c.org/ns/1.0">
+        <fileDesc>
+            <titleStmt>
+                <title>Briefwechsel zwischen Gauss und Bessel</title>
+                <editor>PDB18<email>zeid@ulb.tu-darmstadt.de</email>
+                </editor>
+            </titleStmt>
+            <publicationStmt>
+                <publisher>
+                    <ref target="https://www.pdb18.de/">Portal Der deutsche Brief im 18. Jahrhundert</ref>
+                </publisher>
+                <availability>
+                    <licence target="https://creativecommons.org/publicdomain/zero/1.0/">CC0</licence>
+                </availability>
+                <date when="2024-02-24T19:22:58.878745+01:00"/>
+                <idno type="url">https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0019</idno>
+            </publicationStmt>
+            <sourceDesc>
+                <bibl type="print" xml:id="uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed">Bessel, Friedrich Wilhelm; Gauß, Carl Friedrich (1880): Briefwechsel. Leipzig </bibl>
+            </sourceDesc>
+        </fileDesc>
+        <profileDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="1">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2945024">Braunschweig</placeName>
+                    <date when="1804-12-21"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="2">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2944388">Bremen</placeName>
+                    <date when="1804-12-29"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="3">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2945024">Braunschweig</placeName>
+                    <date when="1805-01-11"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="4">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2944388">Bremen</placeName>
+                    <date when="1805-03-16"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="5">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2944388">Bremen</placeName>
+                    <date when="1805-07-15"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="6">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2945024">Braunschweig</placeName>
+                    <date when="1805-09-03"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="7">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2944388">Bremen</placeName>
+                    <date when="1805-09-08"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="8">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2944388">Bremen</placeName>
+                    <date when="1805-09-19"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="9">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2945024">Braunschweig</placeName>
+                    <date when="1805-10-07"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="10">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2944388">Bremen</placeName>
+                    <date when="1805-10-23"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="11">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2944388">Bremen</placeName>
+                    <date when="1805-12-04"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="12">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2944388">Bremen</placeName>
+                    <date when="1806-01-11"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="13">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2944388">Bremen</placeName>
+                    <date when="1806-01-22"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="14">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2945024">Braunschweig</placeName>
+                    <date when="1806-02-03"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="15">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2945024">Braunschweig</placeName>
+                    <date when="1806-04-11"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="16">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2877709">Lilienthal</placeName>
+                    <date when="1806-04-30"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="17">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2877709">Lilienthal</placeName>
+                    <date when="1806-05-28"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="18">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2877709">Lilienthal</placeName>
+                    <date when="1806-06-06"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="19">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2945024">Braunschweig</placeName>
+                    <date when="1806-06-16"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="20">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2877709">Lilienthal</placeName>
+                    <date when="1806-09-27"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="21">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2877709">Lilienthal</placeName>
+                    <date when="1806-10-15"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="22">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2877709">Lilienthal</placeName>
+                    <date when="1806-12-23"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="23">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2945024">Braunschweig</placeName>
+                    <date when="1807-01-05"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="24">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2877709">Lilienthal</placeName>
+                    <date when="1807-03-26"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="25">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2871039">Minden</placeName>
+                    <date when="1807-04-07"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="26">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2877709">Lilienthal</placeName>
+                    <date when="1807-05-06"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="27">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2945024">Braunschweig</placeName>
+                    <date when="1807-05-12"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="28">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2877709">Lilienthal</placeName>
+                    <date when="1807-07-15"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="29">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2945024">Braunschweig</placeName>
+                    <date when="1807-07-24"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="30">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1807-12-06"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="31">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2877709">Lilienthal</placeName>
+                    <date when="1807-12-10"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="32">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2877709">Lilienthal</placeName>
+                    <date when="1807-12-17"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="33">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2877709">Lilienthal</placeName>
+                    <date when="1808-03-18"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="34">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1808-03-30"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="35">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2877709">Lilienthal</placeName>
+                    <date when="1808-07-20"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="36">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2877709">Lilienthal</placeName>
+                    <date when="1808-07-24"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="37">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1808-07-25"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="38">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2877709">Lilienthal</placeName>
+                    <date when="1808-08-11"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="39">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2877709">Lilienthal</placeName>
+                    <date when="1808-09-18"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="40">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="41">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2877709">Lilienthal</placeName>
+                    <date when="1808-11-23"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="42">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1808-12-04"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="43">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2877709">Lilienthal</placeName>
+                    <date when="1809-02-09"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="44">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1809-09-12"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="45">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2877709">Lilienthal</placeName>
+                    <date when="1809-12-16"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="46">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date notBefore="1810-01-07" notAfter="1810-01-14">den 7. Januar 1810|den 14. Januar 1810</date>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="47">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2877709">Lilienthal</placeName>
+                    <date when="1810-01-21"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="48">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1810-05-24"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="49">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1810-08-26"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="50">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1810-10-19"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="51">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1810-10-21"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="52">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1810-12-27"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="53">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1811-02-10"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="54">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1811-03-10"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="55">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1811-04-06"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="56">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1811-05-10"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="57">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1811-05-30"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="58">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1811-10-16"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="59">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1811-11-21"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="60">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1811-12-18"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="61">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1812-01-12"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="62">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1812-03-26"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="63">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1812-05-05"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="64">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1812-08-31"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="65">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1812-10-06"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="66">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1812-11-27"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="67">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1813-12-08"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="68">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1813-12-30"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="69">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1814-05-18"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="70">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1814-06-26"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="71">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1814-07-12"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="72">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1814-09-22"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="73">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1814-11-07"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="74">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1814-11-13"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="75">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1815-01-30"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="76">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1815-02-16"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="77">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1815-06-24"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="78">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1815-07-02"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="79">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1815-07-17"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="80">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1815-07-24"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="81">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1815-08-14"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="82">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1815-08-22"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="83">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1815-12-24"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="84">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1816-01-10"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="85">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1816-01-27"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="86">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1816-02-14"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="87">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1816-04-21"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="88">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1816-06-14"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="89">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1816-07-18"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="90">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1816-11-13"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="91">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1816-12-23"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="92">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1817-02-03"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="93">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1817-09-05"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="94">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1817-11-18"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="95">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1817-12-06"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="96">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1818-02-05"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="97">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1818-03-01"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="98">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1818-03-25"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="99">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1818-05-10"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="100">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1818-06-15"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="101">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1818-10-05"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="102">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <date cert="low" notBefore="1818-10-05" notAfter="1818-12-10">(Empfangen den 10. December 1818.)</date>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="103">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1818-12-23"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="104">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1819-01-14"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="105">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1819-01-27"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="106">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1819-04-01"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="107">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1819-05-20"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="108">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1819-06-10"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="109">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1819-06-30"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="110">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1819-09-12"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="111">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1819-12-09"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="112">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1820-01-10"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="113">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1820-02-10"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="114">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1820-03-05"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="115">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1820-03-05"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="116">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1820-03-20"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="117">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1820-04-30"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="118">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1820-05-12"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="119">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1820-06-01"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="120">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1820-06-28"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="121">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1820-07-10"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="122">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1820-08-17"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="123">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1820-09-11"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="124">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1820-11-20"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="125">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1820-12-07"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="126">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1820-12-28"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="127">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1821-03-11"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="128">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1821-04-19"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="129">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1821-06-18"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="130">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1821-10-18"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="131">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1821-12-26"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="132">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1822-01-28"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="133">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1822-04-14"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="134">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1822-11-07"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="135">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1822-11-15"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="136">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1822-12-16"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="137">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="138">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1823-03-14"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="139">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1823-04-17"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="140">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1823-11-05"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="141">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1823-12-07"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="142">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1823-12-11"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="143">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1824-03-14"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="144">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1824-06-14"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="145">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1824-10-23"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="146">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1824-11-20"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="147">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1825-01-15"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="148">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1825-02-12"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="149">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1825-03-21"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="150">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/2911296">Altona</placeName>
+                    <date when="1825-04-23"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="151">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2804642">Zeven</placeName>
+                    <date when="1825-04-25"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="152">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1825-06-19"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="153">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1826-03-12"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="154">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1826-11-20"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="155">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1826-12-12"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="156">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1827-04-01"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="157">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1827-11-30"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="158">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1828-03-30"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="159">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1828-04-07"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="160">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1828-07-02"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="161">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1828-08-27"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="162">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1829-01-02"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="163">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1829-01-27"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="164">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1829-02-10"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="165">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1830-01-24"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="166">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1830-04-09"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="167">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1831-12-01"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="168">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1831-12-31"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="169">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1832-11-17"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="170">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1833-01-15"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="171">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1833-07-13"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="172">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1834-07-10"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="173">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1835-09-24"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="174">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1837-05-28"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="175">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1839-01-04"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="176">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1839-02-28"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="177">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1839-06-28"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="178">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1840-05-12"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="179">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1841-01-07"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="180">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1841-01-20"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="181">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1841-09-11"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="182">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1841-09-17"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="183">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1841-10-10"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="184">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1841-10-19"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="185">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1842-11-24"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="186">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1843-02-14"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="187">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1843-03-21"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="188">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1843-10-17"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="189">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1843-10-29"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="190">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1843-11-08"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="191">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1844-01-15"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="192">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                    <placeName ref="https://www.geonames.org/2918632">Göttingen</placeName>
+                    <date when="1844-08-15"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+            <correspDesc source="#uuid-0d9a9800-c4cd-46be-abe4-78f1dcbd67ed" key="193">
+                <correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118510215">Bessel, Friedrich Wilhelm</persName>
+                    <placeName ref="https://www.geonames.org/554234">Königsberg</placeName>
+                    <date when="1844-08-21"/>
+                </correspAction>
+                <correspAction type="received">
+                    <persName ref="https://d-nb.info/gnd/104234644">Gauss, Carl Friedrich</persName>
+                </correspAction>
+                <note>
+                    <ref type="cmif:hasLanguage" target="https://tools.ietf.org/html/bcp47/de"/>
+                </note>
+            </correspDesc>
+        </profileDesc>
+    </teiHeader>
+    <text xmlns="http://www.tei-c.org/ns/1.0">
+        <body>
+            <p/>
+        </body>
+    </text>
+</tei:TEI>

@@ -6,7 +6,7 @@ CorrespExplorer is a research tool for exploring correspondence metadata. It con
 
 ## Explore a collection
 
-The public site opens the Hugo Schuchardt Archiv as a worked example. Use the overview to start with a year, person, place or topic. Open the resulting letters and follow the edition link from an individual record. To investigate another collection, choose **Eigene CMIF-Datei öffnen**. The interface is in German.
+The development version opens the Hugo Schuchardt Archiv on a rotatable space-time map. Switch between the oblique view and the top view, filter by place, year or role, and open records at the selected point. **CMIF-Dateien öffnen** loads one or more local collections. The bundled example Humboldt, Gauss and Bessel combines three correspondence indexes. The bottom of the map offers data coverage, exports and shareable links for bundled collections. [Data sources and licences](docs/data/atlas/SOURCES.html).
 
 The [1913 letter calendar](https://dhcraft.org/CorrespExplorer/explore.html?json=data/hsa-letters.json&view=letters&year=1913) also shows entries whose exact day is unknown. They remain accessible under **Ohne genauen Tag in 1913**. The [published HSA comparison](https://dhcraft.org/CorrespExplorer/briefwechsel.html) shows the documented exchanges with Georges Lacombe and Julio de Urquijo on the same timeline. Select a year in a row to inspect its letters.
 
