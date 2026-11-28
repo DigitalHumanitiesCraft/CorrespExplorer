@@ -1709,6 +1709,7 @@ function renderLevelSwitch(model, hasMentions) {
 function renderEgoNetwork() {
     const container = elements.getById('network-graph');
     if (!container) return;
+    const focusedPerson = container.querySelector('.ego-node:focus')?.dataset.id;
     const letters = egoScopeLetters();
     const hasMentions = letters.some(l => l.mentions?.persons?.length > 0);
     if (!hasMentions && egoLevel === 'mentions') {
@@ -2144,6 +2145,8 @@ function renderEgoNetwork() {
         container.querySelector('.ego-node--centre')?.focus();
     } else if (focusTarget === 'list') {
         elements.getById('network-ego-list')?.querySelector('.ego-row--centre button')?.focus();
+    } else if (focusedPerson) {
+        node.filter(person => person.id === focusedPerson).node()?.focus();
     }
 }
 
