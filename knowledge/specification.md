@@ -600,6 +600,12 @@ Der räumliche Arbeitsbereich bietet bei ausreichender Orts- und Jahresabdeckung
 
 Prüfaufgabe im HSA. Graz und Wien als Stadt für 1907–1913 wählen. Für 1913 beide Jahresmarken gegen die Ortskennungen im Datensatz prüfen. Einen Grazer Brief öffnen und zwischen beiden Perspektiven wechseln. Auswahl, Zeitraum, Beleg und räumliche Orientierung bleiben überprüfbar. `atlas_spatial_comparison` in `tests/browser/smoke.py` prüft den Ablauf.
 
+## Vorschläge für die Bestandsfindung und den Atlas
+
+- Als Forschende möchte ich auf der Startseite nach einem Briefverzeichnis suchen, um einen Bestand zu öffnen, dessen Namen ich nur ungefähr kenne. Abnahme: Eine Teilzeichenfolge liefert Vorschläge aus Titel und Datenanbieter. Die Auswahl lässt sich mit Pfeiltasten, Enter und Escape bedienen. Ohne Suchbegriff ist das Verzeichnis erreichbar. Bei einer begrenzten Abfrage ist der geladene Umfang am Eintritt in den Atlas nachvollziehbar.
+- Als Forschende möchte ich ein belegtes Briefpaar in einem geladenen Bestand wählen, um Veränderungen in der Schreibrichtung nachzuvollziehen und die Briefe dahinter zu prüfen. Abnahme: Im Beispiel Humboldt–Gauß–Bessel sind die Paare auffindbar. Zwei gewählte Paare verwenden dieselbe Jahresskala. Ein Jahr führt zu den Briefnachweisen des jeweiligen Paars und zum Editionsbeleg.
+- Vorschläge für eine getrennte Personensuche, den Vergleich mehrerer Bestände und datenabhängige Ansichten folgen dem [Befund zur Bestandsfindung](variants/next-promptotype/atlas.md#bestandssuche-und-weitere-ansichten).
+
 ## Lücken, Unsicherheit und Prüfstand
 
 - Unsichere Werte haben Farbe und Symbol, exakte bleiben unmarkiert ([ADR-002](#adr-002-unsicherheit-sichtbar-machen), [uncertainty-specification.md](uncertainty-specification.md)).

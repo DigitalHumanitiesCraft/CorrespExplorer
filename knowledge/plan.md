@@ -59,7 +59,7 @@ Kopf und Fuß der Startseite hat seit `8464b92` auch `about.html`. Für `explore
 
 Das Refactoring vom 2026-11-15 hat Tutorial und Tour, die Tagesansicht mit ihren Knöpfen und Regeln, die Maschinerie der Forschungspfade, tote Regeln, ungenutzte Exporte und Getter und `renderFilterNotice()` entfernt und gemeinsame Helfer zusammengeführt ([Journal](journal.md)). Was danach ungenutzt bleibt, führt [architecture.md](architecture.md#ungenutzt). Herkunft: Operator (Folge der Schritte), Bauende, kuratierende Session.
 
-- Dateien ohne Verweis einer Seite: `docs/favicon.svg`. Über die Löschung entscheidet der Operator ([Warten auf den Operator](#warten-auf-den-operator)). `hsa.xml` liest `verification/task_set.py` für die Antwort zu US-01 und US-02, ohne die Datei meldet es dort „hsa.xml fehlt“.
+- Der separate Briefwechselvergleich und die lokale Korpusprüfung verwenden `docs/favicon.svg`. Der Atlas und die Tests lesen `schoenbach.xml`. Der feste Aufgabensatz greift für US-01 und US-02 auf `hsa.xml` zu. Die technische Voraussetzung für eine Entfernung ist die Migration der jeweiligen Verbraucher.
 - Irreführende Modulnamen: `knowledge-path.js` enthält nur noch den Korb, `research-paths.js` nur noch die Zählung. Ein Umbenennen ändert Importe, Tests und die Context Maps.
 - Mehrfach gebaute Helfer: Hinweisfelder in Startansicht, Zeit, Raum-Zeit und Themen, Trefferprüfung auf Zeichenflächen, die zentrale Person in Briefliste (`rowCentre()`), Zeit und Netzwerk.
 - Weitere Token-Kandidaten (Breakpoints und Rahmen) erst nach Abgleich mit allen Laufzeit- und Druckstilen entfernen.
@@ -95,7 +95,11 @@ Die Durchsicht vom 2026-11-28 umfasste die elf Arbeitsansichten im Explorer sowi
 - Briefbeleg: Kalender und Belegleiste verwenden die Zeilen der Briefliste. Beim Kalender bleibt die Liste direkt am Tag. Für die gemeinsame Belegleiste sind die Rückkehr zum auslösenden Element, der Wechsel des Filters und das Verhalten mit eigenen CMIF-Dateien am Bildschirm zu prüfen.
 - Ansichten: Übersicht als Einstieg beibehalten. Absendeorte und erwähnte Orte, Korrespondenten und erwähnte Personen fachlich trennen. In der Zeitsicht Jahresverlauf und Einzelbriefe als Überblick und Detail zusammenführen. Die räumliche Ansicht der Orte und den Briefwechselvergleich an ihren verschiedenen Forschungsfragen prüfen.
 - Alter HSA-Vergleich: Bevor die separate Seite entfällt, die beiden Schreibrichtungen, Filter und Altlinks gegen die integrierte Ansicht testen. Der Jahresvergleich zeigt zunächst den Umfang je Briefwechsel. Eine kleinere Navigation allein ersetzt die Richtungsinformation nicht.
-- Der [räumliche Arbeitsbereich des Atlas](variants/next-promptotype/atlas.md#ortsvergleich-in-raum-und-zeit) steht lokal zur Abnahme. Die Aufgaben prüfen die räumliche und zeitliche Vergleichbarkeit zweier Absendeorte, den Perspektivwechsel und den Briefbeleg.
+- Der [räumliche Arbeitsbereich des Atlas](variants/next-promptotype/atlas.md#ortsvergleich-in-raum-und-zeit) steht zur Bildschirmabnahme. Die Aufgaben prüfen die räumliche und zeitliche Vergleichbarkeit zweier Absendeorte, den Perspektivwechsel und den Briefbeleg.
+
+## Bestandsfindung und Briefwechsel im Atlas
+
+Der [Befund und die Vorschläge](variants/next-promptotype/atlas.md#bestandssuche-und-weitere-ansichten) halten die aktuelle Katalogsuche, die vorgeschlagene Vervollständigung auf der Startseite und die Datenbedingungen für weitere Ansichten fest. Die nächste Prüfung folgt einer Aufgabe vom Auffinden eines Bestands über ein ausgewähltes Briefpaar bis zu einem Editionsbeleg. Der separate HSA-Vergleich liefert dafür einen Referenzweg. Entscheidungen zu einer weiteren Standardansicht bleiben offen.
 
 ## Warten auf den Operator
 
@@ -103,7 +107,7 @@ Die Durchsicht vom 2026-11-28 umfasste die elf Arbeitsansichten im Explorer sowi
 - Die verbleibenden Fragen aus dem Durchgang über die Ansichten, im Wortlaut im [Journal](journal.md#open).
 - Herkunft und Rechteinhaber des Logos des Werkzeugs ([data.md](data.md#rechte-und-lizenzen)).
 - Die Form des Netzwerks, fünf Fragen in [network-figures.md](network-figures.md).
-- Ob das Favicon ohne Seitenverweis gelöscht wird: `docs/favicon.svg` ([Aufräumen](#aufräumen)). Die Tutorial- und die Schönbach-Datei dienen als Testquellen.
+- Beim Favicon und bei den lokalen Korpusdateien sind vor einer Löschentscheidung die aktuellen Verbraucher zu berücksichtigen ([Aufräumen](#aufräumen)).
 - Ob der Dialog „Datensatz konfigurieren“ nach dem Laden eigener Daten entfällt. Er fragt vor dem ersten Blick nach der Anreicherung, setzt sie als Vorgabe, und sein Schließen-Kreuz verwirft den Bestand.
 - Ob der Fuß der Startseite unter dem ersten Bildschirm bleibt.
 - Ob das Raster eine fünfte Tönungsstufe bekommt und ob die Anteile, wie gebaut, hinter einem Schalter stehen dürfen, wo er „daneben“ sagte.

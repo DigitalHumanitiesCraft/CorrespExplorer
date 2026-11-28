@@ -6,6 +6,8 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Select a year once for both HSA correspondences and open each set of edition records from the comparison.
+
 - In the Atlas annual profile, show topic counts against the number of records with topic metadata in the same filtered period. Keep records without an assigned year accessible alongside the profile.
 - Keep the footer count, records and exports tied to the filtered selection when a map point is open. Offer a separate table and exports for the point. Group collection switching, search and import in the header and restore keyboard focus when closing the filters.
 

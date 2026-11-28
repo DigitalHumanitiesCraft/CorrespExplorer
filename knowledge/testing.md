@@ -256,6 +256,14 @@ Läufe:
 
 Nach der reinen Dokumentationsänderung wurden 193 von 193 Modultests bestanden und die Antworten des festen Aufgabensatzes mit `verification/task_set.py --json` erneut berechnet. Kein neuer Browser-Aufgabenlauf und keine neue UI-Abnahme. Die bestehenden offenen Aufgaben und Grenzen der Abschlussrunde bleiben unverändert.
 
+## Atlas und Briefwechselvergleich, 2026-11-28
+
+Der Browser-Smoke-Test am Atlas prüft Themenabdeckung, Bestand ohne Themenangaben, den kompakten Arbeitskopf, Tastaturfokus und die getrennten Auswahlumfänge. Die Gegenprobe im HSA vergleicht die Auswahlsumme für Graz und Wien mit dem Punkt Graz 1913 und öffnet einen Editionsbeleg. Die unabhängige Browserprüfung bestätigt JSON-Exporte für beide Umfänge und die Koordinatenprovenienz nach dem Perspektivwechsel. Die Zeitansicht bestand die automatisierte Accessibility-Prüfung in beiden Prüfformaten.
+
+Beim festen Aufgabensatz liefen die Browserproben US-27 und US-44 in verschiedenen Gesamtläufen jeweils einmal in ein Timeout. Im Einzeltest bestätigten beide Proben die aus den Daten berechnete Antwort. Manuelle Forschungsaufgaben und die fachliche Bildschirmabnahme stehen aus.
+
+Der separate Browser-Regressionslauf für den HSA-Vergleich prüft die Editionslinks der beiden Briefwechsel gegen das Original-CMIF, die Richtungen für 1912 und 1913, den Direktlink zum gemeinsamen Jahr und die Rückkehr zum auslösenden Element. Der unabhängige Lauf prüfte zusätzlich die schmale Ansicht und die Touch-Bedienung.
+
 ## Gemeinsames Jahr im Briefwechselvergleich, 2026-11-28
 
 Die vier Richtungszahlen pro Jahr für 1912 und 1913 wurden am Versanddatum und den beiden Rollen im CMIF nachgezählt. Die Werte und zwei Einzelbelege stehen beim [Prüffall der Variante](variants/next-promptotype/testing.md#briefwechselvergleich-im-hsa). Der bestehende Aufgabensatz wurde mit `uv run verification/task_set.py --json` aus dem mitgelieferten HSA-Bestand neu berechnet. Diese Quellenkontrolle prüft die Zählregel. Die Gebrauchstauglichkeit beim freien Vergleich beurteilen Forschende an der Ansicht.

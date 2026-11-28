@@ -43,7 +43,7 @@ Die Wissensbasis für den nächsten Promptotype steht als [benannte Variante](va
 
 ## Raum-Zeit-Karte
 
-[Arbeitsfläche, Datenmodell und Prüfung](variants/next-promptotype/atlas.md) erschließt den Kartenstart und die Quellenpfade der neuen Fassung.
+[Arbeitsfläche, Datenmodell und Prüfung](variants/next-promptotype/atlas.md) erschließt Zeit, Karte und Quellenpfade. [Bestandssuche und weitere Ansichten](variants/next-promptotype/atlas.md#bestandssuche-und-weitere-ansichten) führt den Katalogbefund und die Vorschläge für Suche und Briefwechsel zusammen.
 
 ## Modulübersichten
 

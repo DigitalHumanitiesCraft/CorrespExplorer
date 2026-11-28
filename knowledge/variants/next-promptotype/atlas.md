@@ -26,11 +26,11 @@ Zeit steht neben einem räumlichen Einstieg. Ein Bestand mit ausreichender gemei
 - Das Monatsprofil zählt Nachweise mit zuweisbarem Monat und öffnet die Auswahl mit derselben Fußzeile wie das Jahresprofil. Nachweise ohne Monatszuweisung stehen in der Datenlage und bleiben in der Brieftabelle zugänglich.
 - Die 2D-Karte zeigt Absendeorte als gefüllte Punkte. Ringe gruppieren nahe Orte, und ihre Zahlen summieren die Briefnachweise der Gruppe. Die Größe wächst mit der Zahl der zugeordneten Nachweise und hat eine lesbare Mindestgröße. Briefsprachen und Bestände lassen sich über die Seitenleiste filtern. In Raum–Zeit bleiben die Reihen farblich unterscheidbar.
 
-Raum–Zeit verwendet die Höhe für das Versandjahr und die Breite der Jahresmarke für die Zahl der Nachweise. Farbe kennzeichnet dort je nach Bestandskonfiguration Sprache, Bestand oder Briefwechsel. Eine Jahresmarke öffnet die Belege des Orts im gewählten Jahr. Zeit und der räumliche Arbeitsbereich teilen die Auswahl. Bei einem gewählten Ort mit Jahresbezug zeigt die Draufsicht die Absendeorte dieses Jahres und hält den Beleg offen. Die 2D-Kamera behält ihren Ausschnitt bei Filter- und Grundkartenwechsel.
+Raum–Zeit verwendet die Höhe für das Versandjahr und die Breite der Jahresmarke für die Zahl der Nachweise. Farbe kennzeichnet dort je nach Bestandskonfiguration Sprache, Bestand oder Briefwechsel. Eine Jahresmarke öffnet die Belege des Orts im gewählten Jahr. Zeit und der räumliche Arbeitsbereich teilen die Auswahl. Beim Perspektivwechsel zeigt die Draufsicht alle Absendeorte der gefilterten Auswahl. Ein gewählter Ort mit Jahresbezug behält seinen eigenen Belegumfang. Die 2D-Kamera behält ihren Ausschnitt bei Filter- und Grundkartenwechsel.
 
 Absender, Empfänger und erwähnte Person sind getrennte Rollen. Absende- und Empfangsort sind eigene Filter. Sprach- und Themenfilter erscheinen gemäß Bestand. Zeit zeichnet ein Jahresprofil aus derselben Vorauswahl. Ein Klick, Ziehen oder die Tastatur wählen einen Zeitraum. Ein Tagesdatum öffnet die taggenauen Nachweise. 2D nutzt kartierbare Nachweise auch ohne zuweisbares Jahr. Die 3D-Karte benötigt Ort und Jahr. Datenlage und gemeinsame Brieftabelle geben Zugang zu den ausgeschlossenen Nachweisen.
 
-CSV und JSON beziehen sich bei geöffnetem Ort auf dessen Auswahl, sonst auf die aktiven Bestandsfilter. Die Exportzeilen enthalten Editionsherkunft und Quellenangaben. JSON erhält außerdem den Filterzustand. Ein Link rekonstruiert die Auswahl für die mitgelieferten Bestände. Ein am Kartenpunkt geöffneter Brief kann im Link stehen. Die Detailauswahl aus der Brieftabelle und aus der Chronologie wird separat verwaltet. Eigene Dateien bleiben im Browser. Der Wiederaufruf eines importierten Bestands erfolgt über die ursprüngliche Datei oder Quelle.
+CSV und JSON im Fuß exportieren die aktive Auswahl. Der Punktdialog exportiert die Briefe des geöffneten Orts oder Orts und Jahrs. Die Exportzeilen enthalten Editionsherkunft und Quellenangaben. JSON enthält auch Filterzustand und Umfang. Ein Link rekonstruiert die Auswahl für die mitgelieferten Bestände. Ein am Kartenpunkt geöffneter Brief kann im Link stehen. Die Detailauswahl aus der Brieftabelle und aus der Chronologie wird separat verwaltet. Eigene Dateien bleiben im Browser. Der Wiederaufruf eines importierten Bestands erfolgt über die ursprüngliche Datei oder Quelle.
 
 ## Themen und Erschließung im Jahresprofil
 
@@ -41,6 +41,21 @@ Die Jahresbalken zeigen die Vergleichsmenge nach Sprache oder Bestand. Ein kurze
 Auswahlsumme, Datenlage und Export im Fuß beziehen sich auf die aktiven Filter. Eine gewählte Marke behält beim Perspektivwechsel ihre eigenen Briefbelege. Ihr Dialog bietet eine separate Tabelle und einen eigenen CSV- und JSON-Export. Der JSON-Export nennt den Umfang und führt den Punkt nur im Punktexport. Geteilte Ansichtslinks übernehmen den aktuellen Belegfokus. Das Öffnen der Sidebar über den Arbeitskopf setzt den Fokus in die Filter. Escape schließt sie und gibt den Fokus an den Schalter zurück. Der Arbeitskopf bündelt Bestandswechsel, Bestandssuche und lokalen Import.
 
 Der Browser-Smoke-Test prüft die Zählungen am HSA für 1908–1913 und 1914–1919, den unveränderten Nenner beim Themenwechsel und die Chronologie ohne Themensteuerung bei Schönbach. Die Aufgabe zum Ortsvergleich prüft die Zahl im Footer nach dem Öffnen eines Kartenpunkts und vergleicht sie mit dem JSON-Export. Der klassische Explorer lässt sich für den lokalen Vergleich aus Commit 02dce30 starten. Das HSA-JSON ist in beiden Ständen identisch.
+
+## Bestandssuche und weitere Ansichten
+
+Die Startseite bietet Beispiele sowie Einstiege für Datei, URL und Bestandskatalog. Die Katalogsuche steht im Atlas-Dialog. Ein lokal bereitgestellter Auszug aus dem CMIF-Verzeichnis von correspSearch enthält Titel, Datenanbieter und Quell-URL. Das Eingabefeld filtert Titel und Datenanbieter beim Tippen. Die Jahresfelder begrenzen die anschließende Abfrage von Briefnachweisen. Die Anwendung ruft die gewählten Quellen mit der correspSearch-API ab. Die aktuelle Abrufobergrenze steht in der Konfiguration und im Dialog. Der Katalog enthält registrierte Briefverzeichnisse. Weitere Dateien lassen sich per URL oder lokal laden.
+
+Als nächste Ausbaustufe ist ein Suchfeld auf der Startseite vorgeschlagen. Es bietet Titel und Datenanbieter als tastaturbedienbare Vorschläge an und erschließt über eine eigene Aktion auch ohne Suchbegriff die vollständige Liste. Erst beim Laden ruft die Anwendung Nachweise ab. Beim Import zeigt sie, ob ein gewählter Zeitraum oder die Abrufgrenze den Umfang einschränkt. Ein Personenmodus wäre eine eigene Forschungsaufgabe. Er setzt eine eindeutige Normdaten-ID und eine rollenbezogene Abfrage voraus.
+
+Für die nächste Atlas-Ansicht eignet sich ein Register der belegten Briefwechsel. Es führt von einem Paar über Jahreszahlen und Schreibrichtung bis zum Editionsbeleg. Ein zweites Paar nutzt dieselbe Jahresskala. Ein Vergleich mehrerer geladener Bestände ist als Folgeaufgabe vorgeschlagen. Er zeigt getrennte Reihen und kennzeichnet gemeinsame Personen anhand ihrer Normdaten. Gleichlautende Namen allein reichen für die Verknüpfung über Editionen nicht aus. Herkunft und Zähleinheit bleiben bei Mehrfachnachweisen sichtbar.
+
+Erwähnungen und Ortsverbindungen sind weitere datenabhängige Vorschläge. Erwähnte Personen sind von Absendern und Empfängern getrennt. Ortsverbindungen setzen zwei belegte und kartierbare Endpunkte voraus. Die Verbindung zeigt die erfassten Orte. Sie belegt keinen historischen Reiseweg. Im mitgelieferten HSA-Bestand fehlen Empfangsorte. Themen, Briefsprachen und Volltextlinks stehen je nach Edition zur Verfügung. Die Dokumentation des Standards beschreibt, welche zusätzlichen Angaben CMIF v2 unterstützt.
+
+- [CMIF-Verzeichnis](https://correspsearch.net/en/data.html?view=cmiFiles)
+- [correspSearch-API](https://correspsearch.net/en/api.html)
+- [CMIF-Dokumentation](https://correspsearch.net/en/documentation.html)
+- [Erschließung und Quellen des Atlas](../../data.md)
 
 ## Ortsvergleich in Raum und Zeit
 
