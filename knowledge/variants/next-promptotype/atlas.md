@@ -40,6 +40,14 @@ Die Auswahl eines zweiten kartierbaren Absendeorts nimmt die Nachweise beider Or
 
 „Schräg“ und „Draufsicht“ liegen im räumlichen Arbeitsbereich. Nach einer Kamerabewegung übernimmt die andere Perspektive den geografischen Fokus und einen angenäherten Maßstab. Die Schrägansicht behält ihre Drehstellung bei einem Wechsel ohne Kamerabewegung in der Draufsicht. Beide Filter, die Auswahl eines Ortes und Jahres sowie der offene Editionsbeleg sind beim Wechsel verfügbar. Alte Karten- und Kameraparameter bleiben als Direkteinstiege verwendbar.
 
+### Forschungsaufgabe und Nutzungsprüfung
+
+Wann verschiebt sich das zeitliche Aufkommen der Briefnachweise zwischen zwei Absendeorten, und welche Editionsbelege erklären die auffälligen Jahre? Die Aufgabe prüft, ob die Schrägansicht aufeinanderfolgende Schwerpunkte lesbar macht. Die Bezugsgröße ist der Briefnachweis des geladenen Bestands. Historische Ursachen werden am Brieftext geprüft.
+
+Der Referenzfall verwendet das gebündelte Hugo Schuchardt Archiv, die Ortskennungen Graz `2778067` und Wien-Stadt `2761369` und das Zeitfenster 1900–1919. Im geprüften [Datenstand](../../../docs/data/hsa-letters.json) liegt das Maximum für Graz 1912 bei 132 Nachweisen und für Wien-Stadt 1915 bei sieben. Für jedes Maximum soll ein Beleg aus dem richtigen Ort und Jahr geöffnet werden. Der zweite gleich beschriftete Wien-Eintrag bleibt eine eigene Kennung.
+
+Für den Nutzungsvergleich erhalten Forschende dieselbe Aufgabenform entweder in der Schrägansicht oder mit Karte und Jahresprofil. Bei einem Wechsel der Ansicht verwenden sie ein anderes Ortspaar oder Zeitfenster mit vorab berechneter Referenzlösung. Die Reihenfolge der Ansichten wird gewechselt. Erfasst werden die richtigen Jahre und Zahlen, der geöffnete Editionsbeleg und die Zeit bis zur belegten Antwort. Der automatisierte Ortsvergleich prüft bereits Zählung und Belegweg. Die Nutzungsprüfung erfordert noch Aufgabenbearbeitungen durch Personen.
+
 ## 2D-Karte im lokalen Atlas
 
 Als Forschende möchte ich die räumliche Verteilung meiner gefilterten Briefnachweise untersuchen, Kartenorte vergleichen und einen einzelnen Nachweis bis zur Edition verfolgen können. Die Kartenansicht soll auch bei einem Wechsel der Grundkarte dieselbe Frage und denselben Ausschnitt zeigen.
