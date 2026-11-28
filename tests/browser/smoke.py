@@ -39,7 +39,7 @@ from collections import Counter
 from collections.abc import Callable
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import parse_qs, urlencode, urlparse
 
 from playwright.sync_api import Browser, BrowserContext, Page, expect, sync_playwright
 
@@ -960,6 +960,120 @@ class Smoke:
         finally:
             context.close()
 
+    def atlas_discovery(self) -> None:
+        """Discover a registered corpus and use the documented person-query format."""
+        context = self.context()
+        try:
+            page = context.new_page()
+            page.set_viewport_size({"width": 360, "height": 740})
+            page.goto(self.base + "start.html")
+            search = page.get_by_role("combobox", name="Briefbestände suchen")
+            search.fill("Hugo Schuchardt")
+            expect(page.get_by_role("option", name="Correspondence Metadata", exact=False)).to_be_visible()
+            search.press("ArrowDown")
+            search.press("Enter")
+            catalogue = page.locator("#atlas-import-catalog")
+            expect(catalogue).to_be_visible()
+            expect(
+                catalogue.locator('input[value="https://gams.uni-graz.at/context:hsa/CMIF"]')
+            ).to_be_checked()
+            expect(catalogue.locator("#atlas-catalog-scope")).to_be_visible()
+
+            page.route("https://correspsearch.net/**", lambda route: route.abort())
+            page.goto(self.base + "atlas.html?import=people")
+            people = page.locator("#atlas-people")
+            expect(people).to_be_visible()
+            # This Goethe identifier is used in the official correspSearch API examples.
+            people.get_by_label("Person oder Institution").fill("118540238")
+            people.get_by_role("combobox", name="Rolle der ersten Person").select_option("sent")
+            people.get_by_label("Zweite Person (optional)").fill("11871483X")
+            people.get_by_role("combobox", name="Rolle der zweiten Person").select_option("received")
+            people.get_by_label("Ab Jahr").fill("1793")
+            people.get_by_label("Bis Jahr").fill("1794")
+            people.get_by_role("button", name="Briefnachweise laden").click()
+            page.wait_for_url("**/atlas.html?source=*")
+            address = parse_qs(urlparse(page.url).query)["source"][0]
+            assert urlparse(address).hostname == "correspsearch.net"
+            assert parse_qs(urlparse(address).query) == {
+                "s": ["https://d-nb.info/gnd/118540238::sent,https://d-nb.info/gnd/11871483X::received"],
+                "d": ["1793-01-01-1794-12-31"],
+            }
+        finally:
+            context.close()
+
+    def atlas_api_partial(self) -> None:
+        """Keep a recorded first API page when the next HTTP request fails."""
+        context = self.context()
+        try:
+            page = context.new_page()
+            fixture = DOCS / "data/test-correspsearch.json"
+            raw = json.loads(fixture.read_text(encoding="utf-8"))
+            expected = len(raw["teiHeader"]["profileDesc"]["correspDesc"])
+
+            def serve_page(route) -> None:
+                page_number = parse_qs(urlparse(route.request.url).query)["x"][0]
+                if page_number == "1":
+                    route.fulfill(path=fixture, content_type="application/json")
+                else:
+                    route.fulfill(status=503, body="")
+
+            page.route("https://correspsearch.net/api/**", serve_page)
+            page.goto(self.base + "atlas.html?" + urlencode({"source": CS_QUERY}))
+            expect(page.locator("#atlas-import-coverage")).to_be_visible()
+            expect(page.locator("#summary-count")).to_have_attribute("data-count", str(expected))
+            page.locator("#coverage").click()
+            expect(page.locator("#quality-import-coverage")).to_contain_text("unvollständig")
+        finally:
+            context.close()
+
+    def atlas_metadata_views(self) -> None:
+        """Compare letter pairs and source profiles and open the underlying records."""
+        context = self.context()
+        try:
+            page = context.new_page()
+            page.goto(self.base + "atlas.html?dataset=triangle&view=exchanges")
+            workspace = page.locator("#atlas-exchanges")
+            expect(workspace.get_by_role("heading", name="Briefwechsel", exact=True)).to_be_visible()
+            primary = page.locator("#atlas-exchange-primary")
+            expect(primary.locator("option")).to_have_count(3)
+            primary.select_option(index=1)
+            workspace.locator("#atlas-exchange-compare").press("Enter")
+            expect(workspace.locator(".atlas-exchanges__pair")).to_have_count(2)
+            year = workspace.locator("#atlas-exchange-year")
+            year.fill("1835")
+            year.press("Enter")
+            records = workspace.locator('.atlas-exchanges__records[data-year="1835"]')
+            records.first.press("Enter")
+            evidence = page.locator("#atlas-evidence")
+            expect(evidence).to_be_visible()
+            expect(evidence.locator("#evidence-heading")).to_contain_text("1835")
+            assert evidence.locator("tbody tr").count() > 0
+            page.keyboard.press("Escape")
+            page.reload()
+            expect(year).to_have_value("1835")
+            expect(workspace.locator(".atlas-exchanges__pair")).to_have_count(2)
+
+            page.goto(self.base + "atlas.html?dataset=triangle&view=collections")
+            contexts = page.locator("#atlas-contexts")
+            expect(contexts.locator(".atlas-contexts__source")).to_have_count(3)
+            shared = contexts.locator(".atlas-contexts__shared")
+            expect(shared).to_contain_text("Humboldt")
+            expect(shared).to_contain_text("Bessel")
+
+            page.goto(self.base + "atlas.html?dataset=schoenbach&view=connections")
+            expect(contexts.get_by_role("heading", name="Ortsverbindungen", exact=True)).to_be_visible()
+            connection = contexts.locator(".atlas-contexts__row").filter(has_text="Zdislavice")
+            expect(connection).to_contain_text("Graz")
+            connection.get_by_role("button").first.press("Enter")
+            evidence.locator("tbody button").first.press("Enter")
+            expect(evidence.locator('a[href$="schoenbach005.html"]')).to_be_visible()
+
+            page.goto(self.base + "atlas.html?dataset=hsa&view=connections")
+            expect(contexts.get_by_role("heading", name="Erwähnungen", exact=True)).to_be_visible()
+            expect(contexts.get_by_role("button", name="Ortsverbindungen")).to_have_count(0)
+        finally:
+            context.close()
+
     def atlas_topic_coverage(self) -> None:
         """Check stable coverage denominators and the compact filter keyboard route."""
         context = self.context()
@@ -1379,6 +1493,9 @@ def _checks(
             "Atlas topic coverage, compact filters and corpus switching",
             smoke.atlas_topic_coverage,
         ),
+        ("Atlas catalogue and authority-ID entry points", smoke.atlas_discovery),
+        ("Atlas retains a partial API import and discloses the gap", smoke.atlas_api_partial),
+        ("Atlas exchange, collection and connection views", smoke.atlas_metadata_views),
         ("Atlas map: coverage, camera, offline basemap and evidence", smoke.atlas_map),
         ("Atlas map: SVG fallback with keyboard evidence", smoke.atlas_map_fallback),
         ("classic space-time permalink restores map selection and letter evidence", smoke.spacetime_evidence),

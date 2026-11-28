@@ -29,9 +29,10 @@ export function isCorrespSearchUrl(url) {
  * documentation (100) and the observed responses (10) differ.
  * @param {string} url - Full API URL
  * @param {Function} [onProgress] - Progress callback (loaded, totalHits)
+ * @param {Object} [options] - Cancellation signal and whether to keep results on a later page failure
  * @returns {Promise<Object>} Parsed data in internal format
  */
-export async function fetchFromCorrespSearchUrl(url, onProgress = null, { signal } = {}) {
+export async function fetchFromCorrespSearchUrl(url, onProgress = null, { signal, keepPartial = false } = {}) {
     const urlObj = new URL(url);
 
     // The paging and the transform read the TEI-JSON structure; an XML endpoint would fail later
@@ -49,10 +50,18 @@ export async function fetchFromCorrespSearchUrl(url, onProgress = null, { signal
     let letterCount = 0;
     let totalHits = null;
     let truncated = false;
+    let incomplete = false;
 
     for (let page = 1; ; page++) {
         urlObj.searchParams.set('x', String(page));
-        const data = await fetchPage(urlObj.toString(), signal);
+        let data;
+        try {
+            data = await fetchPage(urlObj.toString(), signal);
+        } catch (error) {
+            if (signal?.aborted || !keepPartial || letterCount === 0) throw error;
+            incomplete = true;
+            break;
+        }
         const pageLetters = extractLettersFromResponse(data).length;
         pages.push(data);
         letterCount += pageLetters;
@@ -70,6 +79,7 @@ export async function fetchFromCorrespSearchUrl(url, onProgress = null, { signal
     const result = datasetFromPages(pages);
     result.meta.total_hits = totalHits;
     result.meta.truncated = truncated;
+    if (incomplete) result.meta.incomplete = true;
     return result;
 }
 

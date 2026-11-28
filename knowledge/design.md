@@ -175,6 +175,12 @@ Im Raster folgen die Themen, die Sprachen sind, den übrigen als eigene Gruppe u
 
 Der Operator hat zwei kleine Fassungen am selben gefilterten Bestand verglichen (`beeff53`) und gewählt: „Raster als Hauptfigur, Treemap als Anteile daneben“. Der Verlauf als Kammlinie, die vorige Themenansicht aus `34fedd9`, ist auf diese Wahl hin entfallen. Gebaut in `7cbe3c3`, den Endstand hat er nicht gesehen. Gebaut ist die Treemap als zweite Figur hinter dem Schalter, nicht gleichzeitig neben dem Raster. Ob das seinem „daneben“ entspricht, ist offen.
 
+### Bestandsfindung und zusätzliche Atlas-Ansichten
+
+Das Suchfeld ist der erste Arbeitsgegenstand der Startseite. Vorschläge zeigen Titel und Datenanbieter. Die vollständige Liste und die drei Ladewege führen in den Atlas. Dort teilen Zeit, Raum–Zeit und Briefwechsel einen Arbeitskopf. Weitere Ansichten erscheinen gemäß Bestand. Bei schmalem Fenster bedient ein Auswahlfeld dieselben Ansichten.
+
+Im Briefwechselregister führt die Jahreswahl durch dieselbe Achse für beide Paare. Der Bestandsvergleich verwendet je Quelle eine Zeile. Erwähnungen und Ortsverbindungen sind nach belegten Beziehungen benannt. Ein Ergebnis öffnet seine eigene Belegmenge. Fußzeile und Export verwenden die gemeinsamen Filter. [Atlas-Ansichten und Zählregeln](variants/next-promptotype/atlas.md#bestandssuche-und-weitere-ansichten)
+
 ## Gemeinsame Regeln aller Ansichten
 
 Diese Regeln fassen die Urteile des Operators vom 2026-11-14 zusammen, auf seinen Auftrag, sein Feedback über alle Ansichten zu vereinheitlichen ([Rückmeldungen](#rückmeldungen-des-operators)). Die Zusammenfassung stammt von der koordinierenden und der bauenden Session, er hat sie nicht einzeln bestätigt. Wo eine Regel etwas entfernen würde, das er gesehen und gutgeheißen hat, wird es benannt und ihm vorgelegt.

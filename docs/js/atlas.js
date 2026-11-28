@@ -5,6 +5,9 @@ import { renderAtlasTime, renderAtlasMonths, renderAtlasChronology } from './atl
 import { mountAtlasCatalog } from './atlas-catalog.js';
 import { mountAtlasRecords } from './atlas-records.js';
 import { mountAtlasMap } from './atlas-map.js';
+import { hasAtlasExchanges, mountAtlasExchanges } from './atlas-exchanges.js';
+import { atlasContextCapabilities, mountAtlasContexts } from './atlas-contexts.js';
+import { mountAtlasPeople } from './atlas-people.js';
 import { NO_LANGUAGE, computeLanguageColors, languageLabel, registerLanguageLabels } from './constants.js';
 
 const $ = id => document.getElementById(id);
@@ -12,7 +15,11 @@ const svg = $('map');
 const popover = $('records');
 const mapColor = getComputedStyle(svg).getPropertyValue('--color-data').trim();
 const params = new URLSearchParams(location.search);
-const viewButtons = { time: 'view-time', map: 'view-space', spacetime: 'view-spacetime' };
+const viewButtons = {
+    time: 'view-time', map: 'view-space', spacetime: 'view-spacetime',
+    exchanges: 'view-exchanges', collections: 'view-collections', connections: 'view-connections'
+};
+const isSpatial = mode => mode === 'map' || mode === 'spacetime';
 const datasets = {
     triangle: {
         bounds: [-1.8, 24, 44, 57], years: [1804, 1854], type: 'Briefwechsel',
@@ -51,6 +58,7 @@ function element(name, attrs, caption) {
     return node;
 }
 const data = Object.create(null);
+const incompleteImports = [];
 const baseResources = openAtlasData();
 let land, dataset, config, series, from, to, place, comparePlace;
 let sceneConfig, placeSites, comparisonKey;
@@ -58,7 +66,8 @@ let emphasizedSites = new Set();
 let spatialView = 'spacetime';
 let perspectiveCameras = {};
 let cameraTouched = false;
-let view = 'time', profile, currentFilterView;
+let view = 'time', profile, currentFilterView, hasExchanges, contextCapabilities;
+let exchangeState = {};
 let activeDay = '', activeMonth = '', timeRows = [], baseTimeRows = [], profileBase = [], undatedRows = [], importTask, loadingExample = 0;
 let selectedRows=[], dataGroups={}, excluded=null, qualityLimit=40;
 let point, rowsAtPoint = [], selectedLetter, hovered, focusKey;
@@ -106,7 +115,7 @@ function fillOptionField(id,options){
 }
 function requestedView(query) {
     const mode = query?.get('view');
-    if (mode === 'time' || mode === 'map' || mode === 'spacetime') return mode;
+    if (Object.hasOwn(viewButtons, mode)) return mode;
     if (query?.get('camera') === 'oblique') return 'spacetime';
     if (query?.get('camera') === 'top' || mode === 'space') return 'map';
     if (query?.get('open') === '1') return 'spacetime';
@@ -115,6 +124,9 @@ function requestedView(query) {
 }
 
 function availableView(mode) {
+    if (mode === 'exchanges') return hasExchanges ? mode : 'time';
+    if (mode === 'collections') return contextCapabilities.collections ? mode : 'time';
+    if (mode === 'connections') return contextCapabilities.mentions || contextCapabilities.places ? mode : 'time';
     if (mode === 'spacetime') return profile.spacetime ? mode : profile.map ? 'map' : 'time';
     if (mode === 'map') return profile.map ? mode : 'time';
     return mode || (profile.time === 'records' && profile.map ? 'map' : 'time');
@@ -208,8 +220,11 @@ function loadDataset(id, query = null) {
     sceneConfig = config;
     worldRings ||= countryRings(land.features, [-180, 180, -90, 90]);
     profile = atlasViewProfile(data[id], knownPlaces, cubePlaces);
+    hasExchanges = hasAtlasExchanges(data[id]);
+    contextCapabilities = atlasContextCapabilities(data[id]);
+    exchangeState = exchangeFrom(query);
     view = availableView(requestedView(query));
-    spatialView = view === 'time' ? (profile.spacetime ? 'spacetime' : 'map') : view;
+    spatialView = isSpatial(view) ? view : profile.spacetime ? 'spacetime' : 'map';
     resetCamera(spatialView !== 'spacetime');
     const firstLoad = !$('atlas-entry').hidden;
     $('atlas-entry').hidden = true;
@@ -217,7 +232,18 @@ function loadDataset(id, query = null) {
     for (const control of ['toggle', 'atlas-views', 'open-evidence', 'coverage', 'csv', 'json', 'share']) $(control).hidden = false;
     $('view-space').hidden = !profile.map || profile.spacetime;
     $('view-spacetime').hidden = !profile.spacetime;
+    $('view-exchanges').hidden = !hasExchanges;
+    $('view-collections').hidden = !contextCapabilities.collections;
+    $('view-connections').hidden = !contextCapabilities.mentions && !contextCapabilities.places;
+    $('atlas-more-views').hidden = $('view-collections').hidden && $('view-connections').hidden;
     text('view-time', profile.time === 'records' ? 'Briefe' : 'Zeit');
+    text('view-connections', contextCapabilities.mentions && contextCapabilities.places
+        ? 'Zusammenhänge' : contextCapabilities.mentions ? 'Erwähnungen' : 'Ortsverbindungen');
+    for (const option of $('atlas-view-select').options) {
+        option.hidden = $(viewButtons[option.value]).hidden;
+        option.disabled = option.hidden;
+        option.textContent = option.value === 'collections' ? 'Bestände' : $(viewButtons[option.value]).textContent;
+    }
     $('year-filter').hidden = config.years[0] === config.years[1] || profile.time === 'records';
     point = query?.get('open') === '1' && config.point ? {...config.point} : null;
     if(query){
@@ -236,7 +262,7 @@ function loadDataset(id, query = null) {
     selectedLetter=null;
     $('search').value='';
     filter();
-    if (view !== 'time') fitViewport();
+    if (isSpatial(view)) fitViewport();
 }
 function updateComparison() {
     const canCompare = profile.spacetime && placeSites.has(place) && placeSites.size > 1;
@@ -327,7 +353,8 @@ function mapStatus(row) {
 }
 
 function statusFor(row) {
-    if (view !== 'time') return mapStatus(row);
+    if (isSpatial(view)) return mapStatus(row);
+    if (view !== 'time') return 'mapped';
     if (profile.time === 'months') return atlasMonth(row) ? 'mapped' : 'month';
     return profile.time === 'years' && row.year === null ? 'year' : 'mapped';
 }
@@ -570,19 +597,26 @@ function refresh() {
     hovered = null;
     updateFilterLabel();
     document.body.dataset.atlasView = view;
-    document.body.dataset.atlasWorkspace = view === 'time' ? 'time' : 'space';
+    const showingSpace = isSpatial(view);
     const showingTime = view === 'time';
+    const showingExchanges = view === 'exchanges';
+    const showingContexts = view === 'collections' || view === 'connections';
+    document.body.dataset.atlasWorkspace = showingSpace ? 'space' : 'time';
     const topicHost = $(showingTime ? 'atlas-time-topic' : 'other-filters');
     if ($('topic-filter').parentElement !== topicHost) topicHost.append($('topic-filter'));
     $('atlas-time').hidden = !showingTime;
-    $('atlas-space-heading').hidden = showingTime;
+    $('atlas-space-heading').hidden = !showingSpace;
     text('atlas-space-heading', view === 'map' ? 'Karte der Absendeorte' : 'Absendeorte in Raum und Zeit');
-    $('stage').hidden = showingTime;
-    $('atlas-map-controls').hidden = showingTime;
+    $('stage').hidden = !showingSpace;
+    $('atlas-map-controls').hidden = !showingSpace;
+    $('atlas-exchanges').hidden = !showingExchanges;
+    $('atlas-contexts').hidden = !showingContexts;
+    const activeOption = view === 'map' && profile.spacetime ? 'spacetime' : view;
+    $('atlas-view-select').value = activeOption;
     for (const [mode, button] of Object.entries(viewButtons)) {
         $(button).setAttribute('aria-pressed', mode === view || (mode === 'spacetime' && view === 'map' && profile.spacetime));
     }
-    $('atlas-perspectives').hidden = showingTime || !profile.spacetime;
+    $('atlas-perspectives').hidden = !showingSpace || !profile.spacetime;
     $('perspective-oblique').setAttribute('aria-pressed', view === 'spacetime');
     $('perspective-top').setAttribute('aria-pressed', view === 'map');
     const selection = selectedRows;
@@ -607,7 +641,8 @@ function refresh() {
         atlasMap.setSelected(point?.geo ?? null);
         updateMapCounts();
     } else atlasMap.hide();
-    const visible = usingMap ? 0 : selection.filter(row => statusFor(row) === 'mapped').length;
+    const visible = showingSpace && !usingMap
+        ? selection.filter(row => statusFor(row) === 'mapped').length : 0;
     if (showingTime) {
         renderTopicProfile();
         const rows = timeRows;
@@ -632,14 +667,16 @@ function refresh() {
                 openRecord: row => records.open(selection, row)
             });
         }
-    } else {
+    } else if (showingSpace) {
         if (!canUseMapLibre) draw();
         paintPopover();
-    }
-    const empty = !showingTime && (usingMap ? placesForMap().length === 0 : groups.length === 0);
+    } else if (showingExchanges) exchanges.update(selection, exchangeState);
+    else if (showingContexts) contexts.update(selection, { view, capabilities: contextCapabilities });
+    const empty = showingSpace && (usingMap ? placesForMap().length === 0 : groups.length === 0);
     $('map-empty').hidden = !empty;
     if (empty) text('map-empty', !selectedRows.length ? 'Keine Briefnachweise für diese Auswahl.' :
         usingMap ? 'Für diese Auswahl fehlen kartierbare Absendeorte.' : 'Für diese Auswahl fehlen Absendeorte mit Koordinaten und Versandjahr im dargestellten Gebiet.');
+    $('atlas-import-coverage').hidden = dataset !== 'imported' || !incompleteImports.length;
     $('summary-count').dataset.count = selection.length;
     text('summary-count', num(selection.length) + (selection.length === 1 ? ' Briefnachweis' : ' Briefnachweise') + ' in der Auswahl');
     const activeFilters = [];
@@ -657,7 +694,7 @@ function refresh() {
     }
     $('atlas-active-filters').hidden = !$('sidebar').hidden || !activeFilters.length;
     text('atlas-active-filters', activeFilters.slice(0, 2).join(', ') + (activeFilters.length > 2 ? ' (+' + (activeFilters.length - 2) + ')' : ''));
-    text('coverage', !showingTime && !usingMap && visible < selection.length
+    text('coverage', showingSpace && !usingMap && visible < selection.length
         ? num(visible) + ' auf der Karte | Datenlage' : 'Datenlage');
     $('summary-count').hidden = showingTime && !$('atlas-topic-profile').hidden
         && (profile.time === 'records' || selection.every(row => Number.isInteger(row.year)));
@@ -669,8 +706,7 @@ function refresh() {
     const mapReading = mapAvailable ? 'Absendeorte öffnen Briefe. Ringe bündeln Nachweise.' : 'Kreisfläche nach Briefzahl';
     const cubeReading = 'Höhe = Versandjahr, Breite = Briefzahl';
     text('reading', showingTime ? (activeDay ? dateLabel({date: activeDay}) : activeMonth ? monthLabel.format(new Date(activeMonth + '-01T00:00:00Z')) : '')
-        : camera.top ? mapReading
-            : cubeReading);
+        : showingSpace ? (camera.top ? mapReading : cubeReading) : '');
     $('csv').disabled = !selection.length;
     $('json').disabled = !selection.length;
     $('atlas-day-controls').hidden = !showingTime || !['years', 'months'].includes(profile.time) || !timeRows.some(row => row.datePrecision === 'day');
@@ -803,30 +839,67 @@ svg.addEventListener('keydown',e=>{
         queueDraw();
     }
 });
+function exchangeFrom(query) {
+    const value = query?.get('exchangeYear');
+    return {
+        pair: query?.get('pair') || '',
+        comparePair: query?.get('comparePair') || '',
+        year: /^\d{1,4}$/.test(value || '') ? Number(value) : null
+    };
+}
+function updateExchangeQuery(query) {
+    for (const [key, value] of Object.entries({ pair: exchangeState.pair, comparePair: exchangeState.comparePair, exchangeYear: exchangeState.year })) {
+        if (value) query.set(key, value);
+        else query.delete(key);
+    }
+}
 function openView(next, updateHistory = true) {
     if (!config) return;
     const target = availableView(next);
-    if (target !== 'time') changePerspective(target);
+    if (isSpatial(target)) changePerspective(target);
     view = target;
     if (updateHistory) {
         const url = new URL(location.href);
         url.searchParams.set('view', view);
         url.searchParams.delete('camera');
+        if (view === 'exchanges') updateExchangeQuery(url.searchParams);
         if (url.href !== location.href) history.pushState(null, '', url);
     }
     refresh();
-    if (view !== 'time') fitViewport();
+    if (isSpatial(view)) fitViewport();
 }
 $('view-time').onclick = () => openView('time');
 $('view-space').onclick = () => openView('map');
 $('view-spacetime').onclick = () => openView(spatialView);
+$('view-exchanges').onclick = () => openView('exchanges');
+const moreViews = $('atlas-more-views');
+for (const mode of ['collections', 'connections']) {
+    $(viewButtons[mode]).onclick = () => {
+        moreViews.open = false;
+        openView(mode);
+        moreViews.querySelector('summary').focus({ preventScroll: true });
+    };
+}
+moreViews.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !moreViews.open) return;
+    event.preventDefault();
+    moreViews.open = false;
+    moreViews.querySelector('summary').focus({ preventScroll: true });
+});
+$('atlas-view-select').onchange = event => {
+    const mode = event.target.value;
+    openView(mode === 'spacetime' ? spatialView : mode);
+};
 $('perspective-oblique').onclick = () => openView('spacetime');
 $('perspective-top').onclick = () => openView('map');
 window.addEventListener('popstate', () => {
     const query = new URLSearchParams(location.search);
     const id = exampleFrom(query);
     if (id && id !== dataset) void chooseDataset(id, query).catch(error => report(error.message));
-    else openView(requestedView(query), false);
+    else {
+        exchangeState = exchangeFrom(query);
+        openView(requestedView(query), false);
+    }
 });
 $('atlas-undated').onclick = () => records.open(undatedRows, null, 'Briefe ohne Versandjahr');
 $('point-evidence').onclick = () => records.open(pointRows(), null, $('point-title').textContent);
@@ -973,7 +1046,7 @@ function renderQuality() {
     }));
 }
 $('coverage').onclick=()=>{
-    dataGroups = view === 'time' ? { year: [], coordinates: [] } : { year: [], coordinates: [], outside: [] };
+    dataGroups = isSpatial(view) ? { year: [], coordinates: [], outside: [] } : { year: [], coordinates: [] };
     if (view === 'time' && profile.time === 'months') dataGroups.month = [];
     const selection = selectedRows;
     const locationWindow = new Map();
@@ -989,6 +1062,9 @@ $('coverage').onclick=()=>{
         }
     }
     const mappable = selection.length - dataGroups.coordinates.length;
+    const importCoverage = dataset === 'imported' ? incompleteImports.join(' ') : '';
+    text('quality-import-coverage', importCoverage);
+    $('quality-import-coverage').hidden = !importCoverage;
     text('quality-overview', num(mappable) + ' von ' + num(selection.length) + ' Nachweisen haben einen kartierbaren Absendeort.');
     $('quality-items').replaceChildren(...Object.entries(reasonLabel).filter(([id]) => id in dataGroups).map(([id,label])=>{
         const item=element('li',{}), button=element('button',{type:'button'},label+' ('+num(dataGroups[id]?.length||0)+')');
@@ -1033,6 +1109,7 @@ $('share').onclick=async()=>{
         if(state[key])url.searchParams.set(key,state[key]);
     }
     url.searchParams.set('series',state.series.join(','));
+    if (view === 'exchanges') updateExchangeQuery(url.searchParams);
     if(point){
         url.searchParams.set('geo',point.geo);
         if(point.year!==null)url.searchParams.set('year',point.year);
@@ -1101,8 +1178,9 @@ async function loadSources(payload) {
             if (payload.progress) payload.progress(message);
             else report(message);
         }, request.signal);
-        const notices = [...outcome.failures.map(failure => failure.title + ': ' + failure.message), ...outcome.partial];
+        const notices = [...outcome.failures.map(failure => failure.title + ': ' + failure.message), ...outcome.partial, ...outcome.incomplete];
         if (!outcome.rows.length) throw new Error(notices.join(' ') || 'Keine Briefnachweise geladen.');
+        incompleteImports.push(...outcome.incomplete);
         data.imported = [...existing, ...outcome.rows];
         const palette = ['#25668c','#9b4635','#247561','#705aa2','#92630e'];
         const editions = new Map(data.imported.map(row => [row.series, row.collection]));
@@ -1126,6 +1204,19 @@ async function loadSources(payload) {
 }
 
 const records = mountAtlasRecords($('atlas-evidence'), { dateLabel, direction, fold, num });
+const openAnalysisRecords = (rows, title) => records.open(rows, null, title);
+const exchanges = mountAtlasExchanges($('atlas-exchanges'), {
+    openRecords: openAnalysisRecords,
+    onStateChange: next => {
+        exchangeState = next;
+        if (view !== 'exchanges') return;
+        const url = new URL(location.href);
+        updateExchangeQuery(url.searchParams);
+        if (url.href !== location.href) history.replaceState(null, '', url);
+    }
+});
+const contexts = mountAtlasContexts($('atlas-contexts'), { openRecords: openAnalysisRecords });
+const people = mountAtlasPeople($('atlas-people'));
 const catalogue = mountAtlasCatalog({ dialog: $('atlas-import'), onLoad: loadSources });
 $('open-evidence').onclick = () => { if (config) records.open(selectedRows); };
 for (const [button, mode] of [['open-catalog', 'catalog'], ['open-import', 'files']]) {
@@ -1134,6 +1225,10 @@ for (const [button, mode] of [['open-catalog', 'catalog'], ['open-import', 'file
         catalogue.open(mode);
     };
 }
+$('open-people').onclick = () => {
+    closeCollectionMenu();
+    people.open();
+};
 $('atlas-import').addEventListener('close', () => {
     if (!document.activeElement || document.activeElement === document.body
         || $('atlas-collection-actions').contains(document.activeElement)) {
@@ -1165,8 +1260,12 @@ function sharedSource(query) {
 baseResources.then(async loaded => {
     land = loaded.land;
     const mode = params.get('import');
+    if (mode === 'people') {
+        people.open($('atlas-collection-actions').querySelector('summary'));
+        return;
+    }
     if (['catalog', 'files', 'url'].includes(mode)) {
-        catalogue.open(mode);
+        catalogue.open(mode, { query: params.get('q'), source: params.get('catalogSource') });
         return;
     }
     const source = sharedSource(params);
@@ -1182,8 +1281,8 @@ baseResources.then(async loaded => {
     if (record || point) {
         const rows = point ? pointRows() : selectedRows;
         selectedLetter = rows.find(row => row.id === record);
-        if (view === 'time' && selectedLetter) records.open(rows, selectedLetter);
-        else if (view !== 'time') paintPopover();
+        if (!isSpatial(view) && selectedLetter) records.open(rows, selectedLetter);
+        else if (isSpatial(view)) paintPopover();
     }
 }).catch(error=>{
     text('coverage','Daten konnten nicht geladen werden');

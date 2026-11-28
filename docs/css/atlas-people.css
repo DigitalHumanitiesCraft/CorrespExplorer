@@ -1,0 +1,33 @@
+#atlas-people {
+    inline-size: min(42rem, calc(100% - 2 * var(--space-md)));
+    max-block-size: calc(100dvh - 2 * var(--space-md));
+    padding: 0;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-md);
+}
+#atlas-people::backdrop { background: var(--color-backdrop); }
+.atlas-people-form, .atlas-people-form label { display: grid; gap: var(--space-xs); }
+.atlas-people-form { gap: var(--space-md); }
+.atlas-people-form p { margin: 0; }
+.atlas-people-form p:empty { display: none; }
+.atlas-person-field, .atlas-person-years {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(min-content, 1fr);
+    gap: var(--space-md);
+}
+.atlas-person-years {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+.atlas-person-years legend { padding: 0; }
+.atlas-person-years input { inline-size: 100%; }
+.atlas-people-form :is(input, select) { inline-size: 100%; min-block-size: 40px; }
+.atlas-people-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
+.atlas-people-status { color: var(--color-primary-dark); }
+@media (max-width: 500px) {
+    .atlas-person-field { grid-template-columns: 1fr; gap: var(--space-xs); }
+}

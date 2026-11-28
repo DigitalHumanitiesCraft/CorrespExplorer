@@ -99,7 +99,7 @@ Die Durchsicht vom 2026-11-28 umfasste die elf Arbeitsansichten im Explorer sowi
 
 ## Bestandsfindung und Briefwechsel im Atlas
 
-Der [Befund und die Vorschläge](variants/next-promptotype/atlas.md#bestandssuche-und-weitere-ansichten) halten die aktuelle Katalogsuche, die vorgeschlagene Vervollständigung auf der Startseite und die Datenbedingungen für weitere Ansichten fest. Die nächste Prüfung folgt einer Aufgabe vom Auffinden eines Bestands über ein ausgewähltes Briefpaar bis zu einem Editionsbeleg. Der separate HSA-Vergleich liefert dafür einen Referenzweg. Entscheidungen zu einer weiteren Standardansicht bleiben offen.
+Die [Bestandssuche und die weiteren Ansichten](variants/next-promptotype/atlas.md#bestandssuche-und-weitere-ansichten) sind im Atlas umgesetzt. Die fachliche Prüfung folgt einer Aufgabe vom Auffinden eines Bestands über ein ausgewähltes Briefpaar bis zum Editionsbeleg. Die korpusübergreifende Namensauflösung beruht auf expliziten Normdaten. Entscheidungen über weitere Standardansichten stehen aus.
 
 ## Warten auf den Operator
 

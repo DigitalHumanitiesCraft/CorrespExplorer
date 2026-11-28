@@ -9,24 +9,34 @@
     <link rel="stylesheet" href="vendor/fonts/fonts.css">
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/workbench-home.css">
+    <link rel="stylesheet" href="css/start-catalogue.css">
+    <script type="module" src="js/start-catalog.js"></script>
 </head>
 <body class="workbench-site">
     <a class="workbench-skip" href="#main-content">Zum Inhalt</a>
     <header class="workbench-head">
         <div class="workbench-frame">
             <a class="workbench-brand" href="start.html" aria-current="page">CorrespExplorer</a>
-            <div class="workbench-head-actions">
-                <a href="atlas.html?import=files">CMIF-Dateien öffnen</a>
-            </div>
         </div>
     </header>
     <main class="workbench-page workbench-frame" id="main-content" tabindex="-1">
         <section aria-labelledby="start-title">
             <h1 id="start-title">Briefbestände erkunden</h1>
-            <p class="workbench-intro">Öffnen Sie ein Briefverzeichnis im CMIF-Format und untersuchen Sie, wer wann von wo schrieb.</p>
-            <div class="workbench-entry">
-                <a class="workbench-primary" href="atlas.html?import=files">Dateien auswählen</a>
-                <a href="atlas.html?import=catalog">Bestände suchen</a>
+            <p class="workbench-intro">Untersuchen Sie, wer wem wann und von wo schrieb. Nutzen Sie den Katalog oder öffnen Sie eigene CMIF-Dateien.</p>
+            <form class="start-catalogue" id="start-catalogue" action="atlas.html" method="get">
+                <input type="hidden" name="import" value="catalog">
+                <label for="start-catalogue-query">Briefbestände suchen</label>
+                <div class="start-catalogue-field">
+                    <input id="start-catalogue-query" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Titel oder Datenanbieter">
+                    <button type="submit">Suchen</button>
+                    <ul class="start-catalogue-options" id="start-catalogue-options" role="listbox" aria-label="Vorgeschlagene Briefbestände" hidden></ul>
+                </div>
+                <p class="start-catalogue-status" id="start-catalogue-status" role="status"></p>
+            </form>
+            <div class="workbench-entry start-catalogue-actions">
+                <a href="atlas.html?import=catalog">Alle Bestände durchsuchen</a>
+                <a href="atlas.html?import=people">Personen suchen</a>
+                <a href="atlas.html?import=files">CMIF-Dateien öffnen</a>
                 <a href="atlas.html?import=url">Über eine URL laden</a>
             </div>
         </section>

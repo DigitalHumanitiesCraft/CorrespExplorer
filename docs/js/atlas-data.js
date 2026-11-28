@@ -97,7 +97,7 @@ export async function openAtlasExample(id, cache) {
 }
 
 export async function importAtlasSources({ files = [], queries = [] }, cache, existing = [], onProgress, signal) {
-    const rows = [], failures = [], partial = [];
+    const rows = [], failures = [], partial = [], incomplete = [];
     const importedKeys = new Set(existing.map(row => row.importKey).filter(Boolean));
     const start = existing.length ? Math.max(...new Set(existing.map(row => Number(row.series)))) + 1 : 0;
     const sources = [...files.map(file => ({ input: file, title: file.name, file: file.name })),
@@ -118,7 +118,7 @@ export async function importAtlasSources({ files = [], queries = [] }, cache, ex
                 continue;
             }
             const dataset = metadataAPI
-                ? await fetchFromCorrespSearchUrl(entry.input, progress, { signal })
+                ? await fetchFromCorrespSearchUrl(entry.input, progress, { signal, keepPartial: true })
                 : await parseCMIF(entry.input, null, { merge: false, sourceReferences: true });
             if (signal?.aborted) throw signal.reason;
             const usable = dataset.letters.filter(letter => letter.url || letter.sourceKey || letter.signature || letter.date || letter.dateText
@@ -130,13 +130,18 @@ export async function importAtlasSources({ files = [], queries = [] }, cache, ex
             const loaded = rowsOf({ ...dataset, letters: usable, meta: { ...dataset.meta, sourceProvider: entry.provider } }, source, entry.title, String(start + index), cache, entry.file, metadataAPI ? entry.title : '');
             for (const row of loaded) rows.push({ ...row, importKey });
             if (importKey) importedKeys.add(importKey);
+            if (dataset.meta?.incomplete) {
+                const total = dataset.meta.total_hits;
+                const coverage = total ? usable.length + ' von ' + total : String(usable.length);
+                incomplete.push(entry.title + ': ' + coverage + ' Nachweisen geladen. Eine Folgeseite war nicht erreichbar. Der Bestand ist unvollständig.');
+            }
             if (dataset.meta?.truncated) partial.push(entry.title + ': ' + usable.length + ' Treffer geladen. Zeitraum eingrenzen, um die Abfrage zu vervollständigen.');
         } catch (error) {
             if (signal?.aborted) throw error;
             failures.push({ title: entry.title, message: error.message });
         }
     }
-    return { rows, failures, partial };
+    return { rows, failures, partial, incomplete };
 }
 
 export function authorityOptions(rows, role) {

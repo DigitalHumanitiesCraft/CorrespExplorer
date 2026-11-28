@@ -273,6 +273,10 @@ Für das Archiv sind `postmarkYears` leer und `recordsDiffer` null, weil es kein
 
 `docs/assets/dhcraft/` enthält Kopf und Fuß der Projektseiten von Digital Humanities Craft, am 2026-11-14 unverändert kopiert aus dem Repository `DigitalHumanitiesCraft/brand-assets`, Ordner `web/`, bei Commit `b0641cc` (`PROVENANCE.md` im Ordner): `dhcraft-tokens.css`, `dhcraft-components.css`, `dhcraft-mark-watercolor-128.png`, `LICENSE.md` und vier WOFF2-Schriften (Sora, Instrument Sans) mit ihren OFL-Texten unter `fonts/`. Nach `LICENSE.md` stehen die Stylesheets unter MIT, die Schriften unter der SIL Open Font License 1.1, das DHCraft-Zeichen bleibt geschützt und darf auf DHCraft-Seiten gezeigt werden, die den Ordner kopieren. Eine neuere Fassung wird durch erneutes Kopieren übernommen, das Werkzeug passt die Bausteine nur in `docs/css/site-frame.css` an. Eingebunden sind sie in `index.html` und seit `8464b92` in `about.html`.
 
+### Namensvorschläge für die Personensuche
+
+`preprocessing/build_atlas_people.mjs` erzeugt `docs/data/atlas/people.json` aus den Beteiligten im mitgelieferten HSA-JSON. Pro expliziter Normdaten-URI steht ein Vorschlag. Der [Quellennachweis](../docs/data/atlas/SOURCES.html) nennt Herausgeber und Lizenz. Der Suchmodus kann weitere Normdaten-URIs direkt übernehmen. Eine Namensübereinstimmung setzt keine Übereinstimmung der Personen voraus. Bei einem Ausfall nach der ersten API-Seite bleiben die erfolgreich geladenen Nachweise als Teilbestand mit Abdeckungsangabe in der Datenlage zugänglich.
+
 ## Grenzen
 
 - Normdatenabdeckung: Personen und Orte ohne URI lassen sich nur über Name oder Registerkennung zusammenführen. Varianten derselben Person erscheinen dann getrennt, alle Einträge „Unbekannt“ eines Bestands bilden eine Person.

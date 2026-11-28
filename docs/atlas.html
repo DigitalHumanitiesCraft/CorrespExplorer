@@ -5,6 +5,9 @@
 <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
 <link rel="stylesheet" href="css/atlas.css">
 <link rel="stylesheet" href="css/atlas-catalog.css">
+<link rel="stylesheet" href="css/atlas-exchanges.css">
+<link rel="stylesheet" href="css/atlas-contexts.css">
+<link rel="stylesheet" href="css/atlas-people.css">
 <link rel="stylesheet" href="css/atlas-timeline.css"><script defer src="vendor/maplibre-gl/maplibre-gl.js"></script><script type="module" src="js/atlas.js"></script></head>
 <body>
 <header class="workbench-head atlas-head">
@@ -14,6 +17,25 @@
             <button type="button" id="view-time" aria-pressed="false">Zeit</button>
             <button type="button" id="view-space" aria-pressed="false" hidden>Karte</button>
             <button type="button" id="view-spacetime" aria-pressed="false" hidden>Raum–Zeit</button>
+            <button type="button" id="view-exchanges" aria-pressed="false" hidden>Briefwechsel</button>
+            <details class="atlas-view-menu" id="atlas-more-views" hidden>
+                <summary>Weitere Ansichten</summary>
+                <div>
+                    <button type="button" id="view-collections" aria-pressed="false" hidden>Bestände vergleichen</button>
+                    <button type="button" id="view-connections" aria-pressed="false" hidden>Erwähnungen und Ortsverbindungen</button>
+                </div>
+            </details>
+            <div class="atlas-view-picker">
+                <label class="sr" for="atlas-view-select">Ansicht</label>
+                <select id="atlas-view-select">
+                    <option value="time">Zeit</option>
+                    <option value="map">Karte</option>
+                    <option value="spacetime">Raum–Zeit</option>
+                    <option value="exchanges">Briefwechsel</option>
+                    <option value="collections">Bestände vergleichen</option>
+                    <option value="connections">Zusammenhänge</option>
+                </select>
+            </div>
         </nav>
         <div class="workbench-head-actions atlas-head-actions">
             <details id="atlas-collection-actions" class="atlas-collection-actions">
@@ -27,6 +49,7 @@
                         <option value="schoenbach">Nachlass Schönbach</option>
                     </select>
                     <button type="button" id="open-catalog">Bestände suchen</button>
+                    <button type="button" id="open-people">Personen suchen</button>
                     <button type="button" id="open-import">CMIF-Datei öffnen</button>
                 </div>
             </details>
@@ -109,10 +132,13 @@
         <button type="button" id="clear-day" hidden>Tag aufheben</button>
     </div>
 </section>
+<section id="atlas-exchanges" class="atlas-analysis" aria-label="Briefwechsel" hidden></section>
+<section id="atlas-contexts" class="atlas-analysis" aria-label="Bestände und Zusammenhänge" hidden></section>
 <p id="map-empty" class="map-empty" hidden></p>
 <footer class="map-foot" aria-label="Auswahl und Quellen">
     <div class="map-foot-state">
         <span id="summary-count" role="status"></span>
+        <span id="atlas-import-coverage" hidden>Teilbestand</span>
         <span id="atlas-map-counts" hidden></span>
         <span id="reading"></span>
         <span id="atlas-active-filters" hidden></span>
@@ -132,8 +158,9 @@
     </div>
 </footer>
 <dialog id="atlas-import"></dialog>
+<dialog id="atlas-people"></dialog>
 <dialog id="atlas-evidence" aria-labelledby="evidence-heading"></dialog>
-<dialog id="quality"><header><h2>Datenlage der aktiven Filter</h2><button id="dismiss-quality" type="button">Schließen</button></header><p id="quality-overview"></p><ul id="quality-items"></ul><p><a href="data/atlas/SOURCES.html">Quellen und Lizenzen der Karte</a></p><div id="quality-selection" hidden><label for="quality-search">Nachweise durchsuchen</label><input id="quality-search" type="search"><p id="quality-count"></p><ol id="quality-results"></ol><button id="quality-more" hidden>Mehr Nachweise anzeigen</button></div></dialog><p id="message" role="status" class="atlas-notice" hidden></p>
+<dialog id="quality"><header><h2>Datenlage der aktiven Filter</h2><button id="dismiss-quality" type="button">Schließen</button></header><p id="quality-overview"></p><p id="quality-import-coverage" hidden></p><ul id="quality-items"></ul><p><a href="data/atlas/SOURCES.html">Quellen und Lizenzen der Karte</a></p><div id="quality-selection" hidden><label for="quality-search">Nachweise durchsuchen</label><input id="quality-search" type="search"><p id="quality-count"></p><ol id="quality-results"></ol><button id="quality-more" hidden>Mehr Nachweise anzeigen</button></div></dialog><p id="message" role="status" class="atlas-notice" hidden></p>
 </section>
 </main>
 </body></html>

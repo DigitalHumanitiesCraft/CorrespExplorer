@@ -1,5 +1,5 @@
 import { API_DEFAULTS } from './constants.js';
-import { foldText } from './utils.js';
+import { openCatalogueIndex, searchCatalogueIndex } from './catalogue-index.js';
 
 const INVENTORY = 'https://correspsearch.net/en/data.html?view=cmiFiles';
 const API = 'https://correspsearch.net/api/v2.0/tei-json.xql';
@@ -61,9 +61,11 @@ export function mountAtlasCatalog({ dialog, onLoad }) {
     const selectedSummary = element('p', { className: 'atlas-catalog-selected' });
     selectedSummary.setAttribute('aria-live', 'polite');
     const load = element('button', { type: 'submit', className: 'atlas-import-primary', disabled: true }, 'Auswahl laden');
-    const scope = element('small', { className: 'atlas-catalog-scope' },
+    const scope = element('small', { className: 'atlas-catalog-scope', id: 'atlas-catalog-scope' },
         'Bis zu ' + new Intl.NumberFormat('de-AT').format(API_DEFAULTS.correspSearchMaxLetters)
         + ' Nachweise je API-Abfrage. Bei großen Beständen den Zeitraum eingrenzen.');
+    from.setAttribute('aria-describedby', scope.id);
+    to.setAttribute('aria-describedby', scope.id);
     const external = element('a', { href: INVENTORY, target: '_blank', rel: 'noopener noreferrer' }, 'Verzeichnis bei correspSearch');
     const catalog = element('form', { className: 'atlas-catalog-form', id: 'atlas-import-catalog' },
         element('div', { className: 'atlas-catalog-controls' },
@@ -92,6 +94,7 @@ export function mountAtlasCatalog({ dialog, onLoad }) {
     ]);
     let entries;
     let catalogueRequest;
+    let launchSource;
     let currentMode;
     let opener;
     let busy = false;
@@ -106,9 +109,9 @@ export function mountAtlasCatalog({ dialog, onLoad }) {
 
     function renderResults() {
         if (!entries) return;
-        const query = foldText(search.value.trim()).toLocaleLowerCase('de');
-        const tokens = query.split(/\s+/).filter(Boolean);
-        const hits = entries.filter(entry => tokens.every(token => entry.search.includes(token)));
+        let hits = searchCatalogueIndex(entries, search.value.trim());
+        const featured = selected.get(launchSource);
+        if (featured) hits = [featured, ...hits.filter(entry => entry.source !== launchSource)];
         summary.textContent = hits.length ? hits.length + (hits.length === 1 ? ' Bestand' : ' Bestände') : 'Keine Bestände gefunden.';
         list.replaceChildren(...hits.slice(0, visibleCount).map(entry => {
             const checkbox = element('input', { type: 'checkbox', value: entry.source, checked: selected.has(entry.source) });
@@ -128,24 +131,29 @@ export function mountAtlasCatalog({ dialog, onLoad }) {
     async function loadCatalogue() {
         if (entries || catalogueRequest) return;
         summary.textContent = 'Bestandsverzeichnis wird geladen …';
-        catalogueRequest = fetch('data/atlas/catalog.json').then(response => {
-            if (!response.ok) throw new Error('Der Katalog ist gerade nicht verfügbar.');
-            return response.json();
-        });
+        catalogueRequest = openCatalogueIndex();
         try {
             const data = await catalogueRequest;
-            entries = data.entries.map(entry => ({
-                ...entry, search: foldText(entry.title + ' ' + entry.provider).toLocaleLowerCase('de')
-            }));
-            external.textContent = 'Verzeichnis bei correspSearch (' +
-                new Intl.DateTimeFormat('de-AT', { dateStyle: 'medium', timeZone: 'UTC' })
-                    .format(new Date(data.retrieved)) + ')';
+            entries = data.entries;
+            const date = new Date(data.retrieved);
+            if (Number.isFinite(date.valueOf())) {
+                external.textContent = 'Verzeichnis bei correspSearch (' +
+                    new Intl.DateTimeFormat('de-AT', { dateStyle: 'medium', timeZone: 'UTC' }).format(date) + ')';
+            }
+            preselectSource();
             renderResults();
         } catch {
             summary.textContent = 'Der Katalog ist gerade nicht verfügbar. Das Verzeichnis bleibt bei correspSearch erreichbar.';
         } finally {
             catalogueRequest = null;
         }
+    }
+
+    function preselectSource() {
+        if (!entries || !launchSource) return;
+        const entry = entries.find(item => item.source === launchSource);
+        if (entry) selected.set(entry.source, entry);
+        updateSelection();
     }
 
     function setMode(mode) {
@@ -190,7 +198,11 @@ export function mountAtlasCatalog({ dialog, onLoad }) {
         mode.button.addEventListener('click', () => setMode(name));
         actions.append(mode.button);
     }
-    search.addEventListener('input', () => { visibleCount = PAGE_SIZE; renderResults(); });
+    search.addEventListener('input', () => {
+        launchSource = null;
+        visibleCount = PAGE_SIZE;
+        renderResults();
+    });
     more.addEventListener('click', () => {
         const next = visibleCount;
         visibleCount += PAGE_SIZE;
@@ -228,7 +240,14 @@ export function mountAtlasCatalog({ dialog, onLoad }) {
     dialog.addEventListener('close', () => { if (opener instanceof HTMLElement) opener.focus(); });
 
     return {
-        open(mode = 'catalog') {
+        open(mode = 'catalog', { query, source } = {}) {
+            if (mode === 'catalog' && (query != null || source != null)) {
+                search.value = typeof query === 'string' ? query.trim() : '';
+                launchSource = typeof source === 'string' ? source : null;
+                visibleCount = PAGE_SIZE;
+                preselectSource();
+                renderResults();
+            }
             if (!dialog.open) {
                 opener = document.activeElement;
                 dialog.showModal();

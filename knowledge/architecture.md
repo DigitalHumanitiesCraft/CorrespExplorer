@@ -88,6 +88,12 @@ Einzelne Ansichten:
 
 `explore.js` orchestriert: Es lädt den Datensatz, hält die Filtereingaben der Schiene, das gewählte Jahr und das Gegenüber als Arbeitskopie, wechselt die Ansicht, füllt die Auswahlzeile, richtet die Schiene ein (`initRail()`, `openRailPanel()`, `syncRail()`) und öffnet den Export. Die Ansichtsmodule erhalten ihre Abhängigkeiten über `init*View(deps)` und importieren `explore.js` nicht.
 
+### Bestandssuche und Atlas-Ansichten
+
+Die Startseite und der Katalogdialog verwenden denselben lokalen Katalogindex aus `catalogue-index.js`. Ein Direktlink übergibt Suchbegriff und Quellen-URL an den Dialog. `atlas-people.js` baut aus geprüften Normdaten-URIs und Rollen den bestehenden correspSearch-Ladeweg auf.
+
+`atlas-exchanges.js` gruppiert die aktive Auswahl nach Briefpaar und Jahr. `atlas-contexts.js` berechnet Quellenprofile, gemeinsame Normdaten, dokumentierte Erwähnungen und Paare von Absende- und Empfangsorten. Die Komponenten erhalten die Auswahl aus `atlas.js` und öffnen über dessen Belegtabelle die jeweils zugehörigen Nachweise.
+
 ## Stylesheets
 
 Ladereihenfolge und Zuständigkeit führt `knowledge/context-maps/css.md`. Seit dem 2026-11-14 hinzugekommen:
