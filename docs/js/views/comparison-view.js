@@ -7,7 +7,7 @@ import { languageLabel } from '../constants.js';
 import { closeModal, debounce, escapeHtml, isKnownPlace, letterSenders, letterRecipients, openModal, personKey, placeKey } from '../utils.js';
 import { formatDateWithPrecision, plural } from '../formatters.js';
 import { elements } from '../dom-cache.js';
-import { state } from '../state-manager.js';
+import { isLetterBetween, state } from '../state-manager.js';
 import { bindCombobox } from './view-support.js';
 
 // A letter involves a person as sender or as any of its recipients
@@ -56,13 +56,6 @@ export function getComparisonCentre() {
         centre = findEgo(holding);
     }
     return centre;
-}
-
-function exchangedWith(letter, centreKey, partnerKey) {
-    const senders = letterSenders(letter).map(personKey);
-    const recipients = letterRecipients(letter).map(personKey);
-    return (senders.includes(centreKey) && recipients.includes(partnerKey)) ||
-        (senders.includes(partnerKey) && recipients.includes(centreKey));
 }
 
 export function restoreComparison(params) {
@@ -557,7 +550,7 @@ function renderComparisonResults() {
         chart.hidden = false;
         const rows = [comparisonA, comparisonB].map((person, index) => ({
             label: focal.name + ' ↔ ' + person.name,
-            letters: (index ? lettersB : lettersA).filter(l => exchangedWith(l, focal.id, person.id))
+            letters: (index ? lettersB : lettersA).filter(l => isLetterBetween(l, focal.id, person.id))
         }));
         renderExchangeYearChart(chart, {
             rows, selectedYear: chartYear ?? state.filters.year ?? undefined,

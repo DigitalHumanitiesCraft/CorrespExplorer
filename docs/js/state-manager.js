@@ -1,7 +1,7 @@
 // State manager: one filter state for all views (ADR-003), so every view and the URL see the same
 // letter set, and subscribers learn about changes without importing each other
 
-import { personKey, placeKey, letterRecipients, axisYear, isOffYearAxis } from './utils.js';
+import { personKey, placeKey, letterSenders, letterRecipients, axisYear, isOffYearAxis } from './utils.js';
 
 const LEGACY_PLACE_PREFIX = 'name:';
 import { NO_LANGUAGE, LETTER_FEATURES } from './constants.js';
@@ -16,10 +16,9 @@ import { NO_LANGUAGE, LETTER_FEATURES } from './constants.js';
  * @returns {boolean}
  */
 export function isLetterBetween(letter, a, b) {
-    const from = personKey(letter.sender);
-    if (from !== a && from !== b) return false;
-    const other = from === a ? b : a;
-    return letterRecipients(letter).some(r => personKey(r) === other);
+    const senders = letterSenders(letter).map(personKey);
+    const recipients = letterRecipients(letter).map(personKey);
+    return (senders.includes(a) && recipients.includes(b)) || (senders.includes(b) && recipients.includes(a));
 }
 
 /**
@@ -277,7 +276,7 @@ class AppState {
             if (filters.person && filters.partner) {
                 if (!isLetterBetween(letter, filters.person, filters.partner)) return false;
             } else if (filters.person) {
-                if (personKey(letter.sender) !== filters.person &&
+                if (!letterSenders(letter).some(p => personKey(p) === filters.person) &&
                     !letterRecipients(letter).some(r => personKey(r) === filters.person)) {
                     return false;
                 }
