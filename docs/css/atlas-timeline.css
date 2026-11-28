@@ -1,0 +1,90 @@
+#atlas-time {
+    min-inline-size: 0;
+    padding: var(--space-lg) var(--space-lg) var(--space-md);
+}
+
+#atlas-time .atlas-time__figure {
+    display: block;
+    inline-size: 100%;
+    block-size: clamp(16rem, 48vh, 28rem);
+    min-block-size: 0;
+    min-height: 0;
+    overflow: visible;
+    cursor: crosshair;
+    touch-action: pan-y;
+    user-select: none;
+}
+
+.atlas-time__axis {
+    font: var(--font-size-xs) var(--font-base);
+    fill: var(--color-text-light);
+}
+
+.atlas-time__axis line {
+    stroke: var(--color-border-light);
+}
+
+.atlas-time__bar--outside {
+    opacity: 0.28;
+}
+
+.atlas-time__selection {
+    fill: var(--color-primary-light);
+    stroke: var(--color-primary-dark);
+    stroke-width: 1px;
+}
+
+.atlas-time__cursor {
+    fill: none;
+    stroke: var(--color-primary-dark);
+    stroke-width: 2px;
+    pointer-events: none;
+}
+
+.atlas-time__current,
+.atlas-time__instructions {
+    margin: 0;
+    padding-inline: min(50px, 10%);
+    font-size: var(--font-size-sm);
+}
+
+.atlas-time__current {
+    min-block-size: 1.5em;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.atlas-time__instructions {
+    margin-block-start: var(--space-xs);
+    color: var(--color-text-light);
+}
+
+
+#atlas-time [hidden] {
+    display: none;
+}
+
+.atlas-time__chosen {
+    stroke: var(--color-primary-dark);
+    stroke-width: 3px;
+}
+
+#atlas-time .atlas-time__figure[aria-disabled="true"] {
+    cursor: default;
+}
+
+.atlas-time__keyboard {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.atlas-time__figure:focus-visible ~ .atlas-time__instructions .atlas-time__keyboard {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    display: block;
+    clip-path: none;
+}

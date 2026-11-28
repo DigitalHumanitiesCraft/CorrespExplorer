@@ -1,0 +1,158 @@
+#atlas-import {
+    inline-size: min(44rem, calc(100% - 2 * var(--space-md)));
+    max-block-size: calc(100dvh - 2 * var(--space-md));
+    padding: 0;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-md);
+}
+
+#atlas-import::backdrop { background: var(--color-backdrop); }
+
+.atlas-import-shell { padding: clamp(var(--space-lg), 4vw, var(--space-2xl)); }
+
+.atlas-import-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-md);
+    margin-block-end: var(--space-md);
+}
+
+.atlas-import-head h2 {
+    margin: 0;
+    font: 700 var(--font-size-xl)/1.2 var(--font-headings);
+}
+
+.atlas-import-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-block-end: var(--space-lg);
+    border-block-end: 1px solid var(--color-border-light);
+}
+
+.atlas-import-modes button,
+.atlas-import-close,
+.atlas-import-more {
+    min-block-size: 2.5rem;
+    border: 0;
+    background: transparent;
+    color: var(--color-link);
+    padding-inline: var(--space-sm);
+}
+
+.atlas-import-modes button[aria-pressed="true"] {
+    font-weight: 700;
+    box-shadow: inset 0 -2px var(--color-primary);
+}
+
+.atlas-import-panes label {
+    display: grid;
+    gap: var(--space-xs);
+    font-size: var(--font-size-sm);
+}
+
+.atlas-import-panes input:not([type="checkbox"]) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: 2.5rem;
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    background: var(--atlas-surface, var(--color-bg));
+}
+
+.atlas-catalog-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5.5rem 5.5rem;
+    gap: var(--space-sm);
+}
+
+.atlas-catalog-scope,
+.atlas-catalog-summary,
+.atlas-catalog-source {
+    color: var(--color-text-light);
+    font-size: var(--font-size-sm);
+}
+
+.atlas-catalog-scope { display: block; margin-block-start: var(--space-sm); }
+.atlas-catalog-summary { margin-block: var(--space-md) var(--space-xs); }
+.atlas-catalog-source { margin-block: var(--space-md) 0; }
+
+.atlas-catalog-list {
+    max-block-size: min(20rem, 34dvh);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.atlas-catalog-list label {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+    border-block-start: 1px solid var(--color-border-light);
+    cursor: pointer;
+}
+
+.atlas-catalog-list label:has(:checked) { background: var(--color-primary-light); }
+
+.atlas-catalog-list input {
+    block-size: 1rem;
+    inline-size: 1rem;
+    margin: .15rem 0 0;
+    accent-color: var(--color-primary-dark);
+}
+
+.atlas-catalog-label { display: grid; overflow-wrap: anywhere; }
+
+.atlas-catalog-label small {
+    color: var(--color-text-light);
+    font-size: var(--font-size-xs);
+}
+
+.atlas-catalog-submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-md);
+    border-block-start: 1px solid var(--color-border-light);
+    padding-block-start: var(--space-md);
+}
+
+.atlas-catalog-selected { margin: 0 auto 0 0; }
+
+.atlas-import-primary {
+    min-block-size: 2.5rem;
+    min-inline-size: 9rem;
+    padding-inline: var(--space-md);
+    background: var(--color-primary-dark);
+    color: var(--atlas-surface, var(--color-bg));
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+}
+
+.atlas-import-primary:disabled { opacity: .55; cursor: default; }
+
+.atlas-simple-import {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-md);
+}
+
+.atlas-simple-import label { inline-size: 100%; }
+
+.atlas-import-status { margin-block: var(--space-sm) 0; }
+.atlas-import-status:empty, .atlas-catalog-selected:empty { display: none; }
+
+@media (max-width: 34rem) {
+    .atlas-catalog-controls { grid-template-columns: 1fr 1fr; }
+    .atlas-catalog-controls label:first-child { grid-column: 1 / -1; }
+}

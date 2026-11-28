@@ -42,6 +42,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-28 Gemeinsame Arbeitsfläche für Raum und Zeit
+
+Die nächste lokale Fassung verbindet den Start mit mehreren Beispielen, den Bestandsimport und eine Arbeitsfläche mit den Ansichten Raum und Zeit. Beide nutzen dieselbe Auswahl, ihre Darstellungen lassen unterschiedliche Nachweise zu. Die unabhängige Prüfung fand überlagerte Zählungen in der 2D-Karte. Die Karte priorisiert seither die Zahlen ausgewählter und großer Marken. Der Katalog stammt aus dem offiziellen CMIF-Verzeichnis, die Briefdaten aus der gewählten Quelle. Der Einstiegs- und Prüfpfad steht in [atlas.md](variants/next-promptotype/atlas.md). Der neue Stand steht zur Rückmeldung bereit.
+
 ### 2026-11-28 Gemeinsamer Raum-Zeit-Renderer
 
 Der Auftrag fasst die drei Kartenimplementierungen zusammen und erhält die vorhandenen Belegwege. Atlas und Editionsvergleich teilen die Punktzeichnung. Der klassische Explorer zeichnet seine Jahresprofile über denselben Renderer. Die Browserprüfung verfolgt Graz 1913 bis zum Originalbrief und überprüft den Editionsvergleich mit dem Ortskonflikt in Habrovan, zwei gleichdatierten Nachweisen und dem unkartierten Brief. Die unabhängige Durchsicht fand einen mobilen Überhang in der Kopfzeile des Atlas. Bestand, Import und Filter sind in der korrigierten Kopfzeile auch bei 360 Pixeln erreichbar. Einzelheiten stehen in [atlas.md](variants/next-promptotype/atlas.md), [edition-cube.md](variants/next-promptotype/edition-cube.md) und im Test `spacetime_evidence`.

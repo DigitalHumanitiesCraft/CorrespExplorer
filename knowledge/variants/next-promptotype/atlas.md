@@ -17,11 +17,11 @@ related: [project, design, specification, testing]
 
 ## Bedienung und Forschungsaufgaben
 
-Der Einstieg ohne Parameter öffnet die Karte mit dem Hugo Schuchardt Archiv. Der Bestandswähler bietet auch die drei Briefwechsel zwischen Humboldt, Gauß und Bessel. Einige Bestände lassen sich über mehrere CMIF-Dateien erfassen. Die Dateien können gleichzeitig oder nacheinander im Browser geöffnet werden. Sie behalten ihre Quellen und ihre Zuordnung zum jeweiligen Import.
+Die Startseite führt zu eigenen CMIF-Dateien, zum correspSearch-Katalog und zu drei Beispielen. Die Beispiele öffnen Raum mit der 2D-Karte. Raum und Zeit sind Arbeitsansichten derselben Auswahl. Über CorrespExplorer erschließt https://correspsearch.net, Datenquellen, Lizenzen und Zählregeln. Die bekannten Explorer-Links bleiben verfügbar.
 
 Die Karte zeigt Absendeorte. Höhe bedeutet Versandjahr. Die Breite der Jahresmarken wächst mit der Zahl der Nachweise. In der Draufsicht ist die Kreisfläche proportional zur Zahl der Nachweise je Ort innerhalb der aktiven Filter. Die Anteile im Kreis zeigen Sprachen, Bestände oder Briefwechsel gemäß Kontext. Die Bezugsgröße des größten Kreises steht im Fuß. Ein Punkt öffnet die Belege daneben. Die Auswahl bleibt beim Perspektivwechsel erhalten. Mit einem ausgewählten Jahr bezieht sich in der Draufsicht auch die Karte auf dieses Jahr. Ein farbiger Streifen an der Marke verweist auf die Sidebar, die zugleich filtert und die Farben erklärt.
 
-Absender, Empfänger und erwähnte Person sind getrennte Rollen. Themen bleiben bei den Beständen auswählbar, die Themen erschließen. Bei eingeschränkten Versandjahren enthält die Auswahl nur Nachweise mit einem zugewiesenen Jahr im Zeitraum. Der Dialog zur Datenlage zeigt die jeweils fehlenden Absendeorte, unzugewiesenen Jahre und Nachweise außerhalb des geografischen Ausschnitts jeweils mit Zugriff auf ihre Belege.
+Absender, Empfänger und erwähnte Person sind getrennte Rollen. Absende- und Empfangsort sind eigene Filter. Sprach- und Themenfilter erscheinen gemäß Bestand. Zeit zeichnet ein Jahresprofil aus derselben Vorauswahl. Ein Klick, Ziehen oder die Tastatur wählen einen Zeitraum. Ein Tagesdatum öffnet die taggenauen Nachweise. 2D nutzt kartierbare Nachweise auch ohne zuweisbares Jahr. Die 3D-Karte benötigt Ort und Jahr. Datenlage und gemeinsame Brieftabelle geben Zugang zu den ausgeschlossenen Nachweisen.
 
 CSV und JSON beziehen sich bei geöffnetem Ort auf dessen Auswahl, sonst auf die aktiven Bestandsfilter. Die Exportzeilen enthalten Editionsherkunft und Quellenangaben. JSON erhält außerdem den Filterzustand. Ein Link rekonstruiert diese Filter für die mitgelieferten Bestände. Eigene Dateien bleiben im Browser und können mit anderen Mitteln erneut bereitgestellt werden.
 
@@ -42,3 +42,11 @@ Atlas, klassische Explorer-Ansicht und fokussierter Editionsvergleich verwenden 
 Der Atlas zählt Nachweise außerhalb seines Ausschnitts separat. Der Explorer markiert weiter entfernte Orte hohl am Kartenrand. Der Editionsvergleich bietet regionale Sicht und Gesamtausdehnung. Die direkten URLs zu Bestand, Ort, Jahr, Briefauszug oder Editionsbeleg bleiben gültig.
 
 Die Browserprüfung stellt den klassischen Link mit Graz 1913 und geöffnetem Briefauszug nach und öffnet den Brief aus dem HSA. Der Atlas-Test prüft den Wechsel zwischen Schrägansicht und Draufsicht, den Export und den lokalen CMIF-Import. Der Editionsvergleichstest prüft den Ortskonflikt von Habrovan, die zwei gleichdatierten Graz-Briefe, den unkartierten Brief und die Gesamtsicht mit Kairo.
+
+## Start, Import und Briefnachweise
+
+Bestände suchen lädt eine aus dem offiziellen CMIF-Verzeichnis erzeugte Liste. Der Refresh läuft über preprocessing/build_atlas_catalog.py. Erst nach Bestandswahl fragt der Browser die Briefmetadaten der correspSearch API v2 ab. Der schon vorhandene Ladeweg begrenzt die Zahl der geladenen Briefe je Abfrage. Ein Teilresultat wird angezeigt. Bei mehreren gewählten Quellen bleiben die Anbieter und ursprünglichen CMIF-Adressen erhalten. Ein ungültiger Upload wird einzeln gemeldet. Die übrigen Dateien werden geöffnet. Der aktive Import liegt im Arbeitsspeicher. Identische Dateiimporte und identische Quellabfragen werden in derselben Sitzung erkannt.
+
+Die Brieftabelle in der gemeinsamen Fußzeile folgt der Auswahl. Der einzelne Brief nennt Rollen, Zeit, Orte, Quelle, Drucknachweis und, soweit vorhanden, einen TEI-Volltextlink. Die Link-Suche führt zur Volltextsuche von correspSearch. Eine Volltextindizierung innerhalb des CorrespExplorers ist offen. Die Metadatensuche der Brieftabelle arbeitet lokal.
+
+Die neue Startseite und Arbeitsfläche werden lokal zur Abnahme vorgelegt. Die alte Fallstudien- und Explorer-Navigation bleibt über ihre direkten Adressen erreichbar.

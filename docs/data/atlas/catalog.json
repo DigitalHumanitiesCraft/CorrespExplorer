@@ -1,0 +1,2566 @@
+{
+  "source": "https://correspsearch.net/en/data.html?view=cmiFiles",
+  "retrieved": "2026-11-28",
+  "entries": [
+    {
+      "title": "1954_Schnitzler-an-Friedell",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1954_Schnitzler-an-Friedell.xml"
+    },
+    {
+      "title": "1971 Der Briefwechsel Arthur Schnitzlers mit Max Reinhardt und dessen Mitarbeitern",
+      "provider": "Paul Schömann",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1971_Schnitzler_Reinhardt.xml"
+    },
+    {
+      "title": "2006_juenger_1949-1956",
+      "provider": "Stephan Kraft",
+      "source": "https://raw.githubusercontent.com/gottfried-benn/benn_cmif/refs/heads/main/2006_juenger_1949-1956.xml"
+    },
+    {
+      "title": "2011_Medardus-Affairen",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/2011_Medardus-Affairen.xml"
+    },
+    {
+      "title": "2023_Das-Zeitlose-ist-von-kuerzester-Dauer",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/2023_Das-Zeitlose-ist-von-kuerzester-Dauer.xml"
+    },
+    {
+      "title": "2025_schiratzki_1924-1928",
+      "provider": "Stephan Kraft",
+      "source": "https://raw.githubusercontent.com/gottfried-benn/benn_cmif/refs/heads/main/2025_schiratzki_1924-1928.xml"
+    },
+    {
+      "title": "2025_weitbrecht_1924-1930",
+      "provider": "Stephan Kraft",
+      "source": "https://raw.githubusercontent.com/gottfried-benn/benn_cmif/refs/heads/main/2025_weitbrecht_1924-1930.xml"
+    },
+    {
+      "title": "A digital index to “The Letters of J.R.R. Tolkien. Edited by Humphrey Carpenter.” – work in progress",
+      "provider": "Julian Jarosch",
+      "source": "https://tolkien.pages.gitlab.rlp.net/letters-metadata/cmif.xml"
+    },
+    {
+      "title": "Acta Pacis Westphalicae Serie II, Abt. A, Bd. 10",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/Acta_Pacis_Westphalicae_II_A_10.xml"
+    },
+    {
+      "title": "Adele Sandrock und Arthur Schnitzler",
+      "provider": "Paul Schömann",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1975_Sandrock-Schnitzler.xml"
+    },
+    {
+      "title": "Adlige und bäuerliche Lebenswelten in den Akten ostpreußischer Gutsarchive",
+      "provider": "Berlin-Brandenburg Academy of Sciences and Humanities",
+      "source": "https://lebenswelten-digital.bbaw.de/api/cmif.xql"
+    },
+    {
+      "title": "Adolf von Sonnenthals Briefwechsel (Fünf Briefe von und an Arthur Schnitzler)",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1912_Sonnenthals-Briefwechsel.xml"
+    },
+    {
+      "title": "Alexander Rollett. Seine Welt in Briefen 1844-1903",
+      "provider": "Center for Information Modelling, University of Graz",
+      "source": "http://gams.uni-graz.at/context:rollett/CMI"
+    },
+    {
+      "title": "Alexander v. Humboldt - Samuel Heinrich Spiker",
+      "provider": "Berlin-Brandenburg Academy of Sciences and Humanities",
+      "source": "https://correspsearch.net/storage/avhumboldt/Spiker.xml"
+    },
+    {
+      "title": "Alexander v. Humboldt und die USA",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/avhumboldt/USA.xml"
+    },
+    {
+      "title": "Alexander von Humboldt - Achille Valenciennes",
+      "provider": "Berlin-Brandenburg Academy of Sciences and Humanities",
+      "source": "https://correspsearch.net/storage/avhumboldt/Valenciennes.xml"
+    },
+    {
+      "title": "Alexander von Humboldt - Aimé Bonpland",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/avhumboldt/Bonpland.xml"
+    },
+    {
+      "title": "Alexander von Humboldt - August Boeckh",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/avhumboldt/Boeckh.xml"
+    },
+    {
+      "title": "Alexander von Humboldt - Briefe aus Amerika 1799-1804",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/avhumboldt/Amerika.xml"
+    },
+    {
+      "title": "Alexander von Humboldt - C. K. J. Bunsen",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspSearch.net/storage/avhumboldt/Bunsen.xml"
+    },
+    {
+      "title": "Alexander von Humboldt - Carl Friedrich Gauss",
+      "provider": "Akademievorhaben \"Alexander von Humboldt auf Reisen - Wissenschaft aus der Bewegung",
+      "source": "https://correspsearch.net/storage/avhumboldt/Gauss.xml"
+    },
+    {
+      "title": "Alexander von Humboldt - Carl Gustav Jacobi",
+      "provider": "Berlin-Brandenburg Academy of Sciences and Humanities",
+      "source": "https://correspsearch.net/storage/avhumboldt/Jacobi.xml"
+    },
+    {
+      "title": "Alexander von Humboldt - Carl Ritter",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/avhumboldt/Ritter.xml"
+    },
+    {
+      "title": "Alexander von Humboldt - Christian Daniel Rauch",
+      "provider": "Berlin-Brandenburg Academy of Sciences and Humanities",
+      "source": "https://correspsearch.net/storage/avhumboldt/Rauch.xml"
+    },
+    {
+      "title": "Alexander von Humboldt - Claire de Duras",
+      "provider": "Berlin-Brandenburg Academy of Sciences and Humanities",
+      "source": "https://correspsearch.net/storage/avhumboldt/Duras.xml"
+    },
+    {
+      "title": "Alexander von Humboldt - Cotta",
+      "provider": "Berlin-Brandenburg Academy of Sciences and Humanities",
+      "source": "https://correspsearch.net/storage/avhumboldt/Cotta.xml"
+    },
+    {
+      "title": "Alexander von Humboldt - Familie Mendelssohn",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "http://correspSearch.net/storage/avhumboldt/Mendelssohn.xml"
+    },
+    {
+      "title": "Alexander von Humboldt - François Arago",
+      "provider": "BBAW",
+      "source": "https://correspsearch.net/storage/avhumboldt/Arago.xml"
+    },
+    {
+      "title": "Alexander von Humboldt - Friedrich Wilhelm IV.",
+      "provider": "Berlin-Brandenburg Academy of Sciences and Humanities",
+      "source": "https://correspsearch.net/storage/avhumboldt/FriedrichWilhelmIV.xml"
+    },
+    {
+      "title": "Alexander von Humboldt - Georg von Cancrin",
+      "provider": "BBAW",
+      "source": "https://correspsearch.net/storage/avhumboldt/Cancrin.xml"
+    },
+    {
+      "title": "Alexander von Humboldt - Heinrich Berghaus",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/avhumboldt/Berghaus.xml"
+    },
+    {
+      "title": "Alexander von Humboldt - Ignaz von Olfers (Briefverzeichnis)",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/avhumboldt/Olfers.xml"
+    },
+    {
+      "title": "Alexander von Humboldt - Jean-Baptiste Boussingault",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/avhumboldt/Boussingault.xml"
+    },
+    {
+      "title": "Alexander von Humboldt - Johann David Erdmann Preuss",
+      "provider": "Berlin-Brandenburg Academy of Sciences and Humanities",
+      "source": "https://correspsearch.net/storage/avhumboldt/Preuss.xml"
+    },
+    {
+      "title": "Alexander von Humboldt an Eduard Buschmann",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/avhumboldt/Buschmann.xml"
+    },
+    {
+      "title": "Alexander von Humboldt und Coenraad Jacob Temminck",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/avhumboldt/Temminck.xml"
+    },
+    {
+      "title": "Alexander von Humboldt und Friedrich Argelander",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/avhumboldt/Argelander.xml"
+    },
+    {
+      "title": "Alexander von Humboldt  Friedrich Wilhelm Bessel",
+      "provider": "Berlin-Brandenburg Academy of Sciendes and Humanities",
+      "source": "https://correspsearch.net/storage/avhumboldt/Bessel.xml"
+    },
+    {
+      "title": "Alexander von Humboldt — Emil du Bois-Reymond",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/avhumboldt/Bois-Reymond.xml"
+    },
+    {
+      "title": "Alexander von Humboldt — Heinrich Christian Schumacher",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/avhumboldt/Schumacher.xml"
+    },
+    {
+      "title": "Alexander von Humboldt — Preußisches Kultusministerium",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/avhumboldt/Kultusministerium.xml"
+    },
+    {
+      "title": "Alexander von Humboldt. Briefe aus Russland 1829",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/avhumboldt/Russlandbriefe.xml"
+    },
+    {
+      "title": "Alexander von Humboldts Berliner Briefe (1830–1859) und ihre Kontexte",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/avhumboldt/BerlinerBriefe.xml"
+    },
+    {
+      "title": "Alexander von Humboldts Jugendbriefe",
+      "provider": "Berlin-Brandenburg Academy of Sciences and Humanities",
+      "source": "https://correspsearch.net/storage/avhumboldt/Jugendbriefe.xml"
+    },
+    {
+      "title": "Alfred Escher-Briefedition: Briefverzeichnis im CMI-Format",
+      "provider": "Jung, Joseph (Hrsg.) (2015), Digitale Briefedition Alfred Escher. Version: Juli 2015, Zürich: Alfred Escher-Stiftung",
+      "source": "https://www.briefedition.alfred-escher.ch/cmi/CMI-AES.xml"
+    },
+    {
+      "title": "Aloys Hirt - Verzeichnis der Briefe und amtlichen Schriften",
+      "provider": "Berlin-Brandenburg Academy of Sciences and Humanities",
+      "source": "https://aloys-hirt.bbaw.de/api/cmif.xql"
+    },
+    {
+      "title": "Altenstein 2009",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0079"
+    },
+    {
+      "title": "Angelika Kauffmann 1966",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0067"
+    },
+    {
+      "title": "Anna Louisa Karsch 1981",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0060"
+    },
+    {
+      "title": "Anna Schulthess Heinrich Pestalozzi 1996",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0051"
+    },
+    {
+      "title": "Annette von Droste-Hülshoff - Briefwechsel Bd. 8,1",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/droste-huelshoff/band8.xml"
+    },
+    {
+      "title": "Annette von Droste-Hülshoff - Briefwechsel Bd. 9,1",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/droste-huelshoff/band9.xml"
+    },
+    {
+      "title": "Annette von Droste-Hülshoff: Historisch-Kritische Ausgabe: Werke, Briefwechsel Bd. 11,1",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/droste-huelshoff/band11.xml"
+    },
+    {
+      "title": "Annette von Droste-Hülshoff: Historisch-Kritische Ausgabe: Werke, Briefwechsel Bd. 12,1",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/droste-huelshoff/band12.xml"
+    },
+    {
+      "title": "Annette von Droste-Hülshoff: Historisch-Kritische Ausgabe: Werke, Briefwechsel Bd. Bd. 10,1",
+      "provider": "BBAW",
+      "source": "https://correspsearch.net/storage/droste-huelshoff/band10.xml"
+    },
+    {
+      "title": "Antje Brons Briefwechsel – Das Ringen um Integration und Selbstbehauptung",
+      "provider": "Akademie der Wissenschaften und der Literatur | Mainz",
+      "source": "https://antjebrons.de/api/content/assets/corresp.xml"
+    },
+    {
+      "title": "Arnim Savigny 1982",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0108"
+    },
+    {
+      "title": "Arnold Schoenberg und Roberto Gerhard: Briefwechsel",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/schoenberg-gerhard.xml"
+    },
+    {
+      "title": "Arthur Schnitzler Briefe 1875 1912",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1981_Arthur_Schnitzler_Briefe-1875-1912.xml"
+    },
+    {
+      "title": "Arthur Schnitzler Briefe 1913–1931",
+      "provider": "Walter Obweger",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1984_Arthur_Schnitzler_Briefe-1913-1931.xml"
+    },
+    {
+      "title": "Arthur Schnitzler in: Samuel Fischer, Hedwig Fischer: Briefwechsel mit Autoren",
+      "provider": "Paul Schömann",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1989_Fischer_Schnitzler.xml"
+    },
+    {
+      "title": "Arthur Schnitzler und Rädda Barnen",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/2014_Schnitzler_Raeddabarnen.xml"
+    },
+    {
+      "title": "Arthur Schnitzler – Briefwechsel mit Autorinnen und Autoren CMIF",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/schnitzler-briefe-cmif.xml"
+    },
+    {
+      "title": "Arthur Schnitzler – Gustaf Linden",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/2005_Schnitzler_Linden.xml"
+    },
+    {
+      "title": "August Boeckh: Wissenschaftliche Briefwechsel (Hoffmann 1901)",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/boeckh_hoffmann_1901.xml"
+    },
+    {
+      "title": "Aus Schellings Leben",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0003"
+    },
+    {
+      "title": "Aus den Briefen der Herzogin Elisabeth Charlotte von Orléans an Étienne Polier de Bottens",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0017"
+    },
+    {
+      "title": "Automatically created letter index of the digital scholarly edition “Briefwechsel von Alice und Ludwig Klein – digital”",
+      "provider": "Heidelberg University Library",
+      "source": "https://digi.ub.uni-heidelberg.de/editionService/cmif/Klein"
+    },
+    {
+      "title": "Automatically created letter index of the digital scholarly edition “Briefwechsel von Ulrich und Ulrike von Wilamowitz-Moellendorff – digital”",
+      "provider": "Heidelberg University Library",
+      "source": "https://digi.ub.uni-heidelberg.de/editionService/cmif/WilamowitzMoellendorff"
+    },
+    {
+      "title": "Beethoven 1924",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0033"
+    },
+    {
+      "title": "Beethoven1865",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0025"
+    },
+    {
+      "title": "Bellini Digital Correspondence",
+      "provider": "CNR Edizioni",
+      "source": "https://bellinicorrespondence.cnr.it/cmif/bdc-cmif.xml"
+    },
+    {
+      "title": "Benn - Absinth Briefe 1904-1956",
+      "provider": "Stephan Kraft",
+      "source": "https://raw.githubusercontent.com/gottfried-benn/benn_cmif/refs/heads/main/2017_absinth_1904-1956.xml"
+    },
+    {
+      "title": "Benn - Ausgewählte Briefe 1957",
+      "provider": "Stephan Kraft",
+      "source": "https://raw.githubusercontent.com/gottfried-benn/benn_cmif/refs/heads/main/1957_ausgewaehlte_briefe_1900-1956.xml"
+    },
+    {
+      "title": "Benn - Oelze Briefwechsel Band 1",
+      "provider": "Stephan Kraft",
+      "source": "https://raw.githubusercontent.com/gottfried-benn/benn_cmif/refs/heads/main/2016_oelze-bd1_1932-1941.xml"
+    },
+    {
+      "title": "Benn - Oelze. Briefwechsel Band 3",
+      "provider": "Stephan Kraft",
+      "source": "https://raw.githubusercontent.com/gottfried-benn/benn_cmif/refs/heads/main/2016_oelze-bd3_1949-1950.xml"
+    },
+    {
+      "title": "Benn - Oelze. Briefwechsel Band 4",
+      "provider": "Stephan Kraft",
+      "source": "https://raw.githubusercontent.com/gottfried-benn/benn_cmif/refs/heads/main/2016_oelze-bd4_1951-1956.xml"
+    },
+    {
+      "title": "Benn - Oelze: Briefwechsel Band 2",
+      "provider": "Stephan Kraft",
+      "source": "https://raw.githubusercontent.com/gottfried-benn/benn_cmif/refs/heads/main/2016_oelze-bd2_1942-1948.xml"
+    },
+    {
+      "title": "Besser sublimiert als verdrängt.",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1992_Schnitzler_an_Freud.xml"
+    },
+    {
+      "title": "Blücher 1912",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0131"
+    },
+    {
+      "title": "Bonnet 1774",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0002"
+    },
+    {
+      "title": "Brentano Mereau 1981",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0088"
+    },
+    {
+      "title": "Brief Heinrich Mann an Ludwig Jacobowski",
+      "provider": "Ariane Martin",
+      "source": "https://correspsearch.net/storage/hmann/Jacobowski.xml"
+    },
+    {
+      "title": "Brief Johann Christoph Freieisen an August Stoeber",
+      "provider": "Ariane Martin",
+      "source": "https://correspsearch.net/storage/freieisen-stoeber.xml"
+    },
+    {
+      "title": "Briefe Adele Polotsky-Wolin an Heinrich Mann",
+      "provider": "Ariane Martin",
+      "source": "https://correspsearch.net/storage/hmann/Polotsky-Wolin.xml"
+    },
+    {
+      "title": "Briefe Alexander von Humboldt / Varnhagen von Ense 1827-1848",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/avhumboldt/Varnhagen.xml"
+    },
+    {
+      "title": "Briefe Boie an Luise",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0029"
+    },
+    {
+      "title": "Briefe Franziska Lawners an Arthur Schnitzler",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/2015_Lawner_an_Schnitzler.xml"
+    },
+    {
+      "title": "Briefe Friedrich Wilhelm Joseph Schelling 1786-1802",
+      "provider": "Projekt \"Schelling - Edition und Archiv\" BAdW",
+      "source": "https://schelling.badw.de/fileadmin/user_upload/Files/Schelling/digital/Briefe_Friedrich_Wilhelm_Joseph_Schelling_1786-1802.xml"
+    },
+    {
+      "title": "Briefe Heinrich Mann an Kurt Martens",
+      "provider": "Ariane Martin",
+      "source": "https://correspsearch.net/storage/hmann/Martens.xml"
+    },
+    {
+      "title": "Briefe Heinrich Mann an Waldemar Bonsels und Tilly Wedekind",
+      "provider": "Ariane Martin",
+      "source": "https://correspsearch.net/storage/hmann/Bonsels_Wedekind.xml"
+    },
+    {
+      "title": "Briefe Irmgard Keun an Heinrich Mann",
+      "provider": "Ariane Martin",
+      "source": "https://correspsearch.net/storage/hmann/Keun.xml"
+    },
+    {
+      "title": "Briefe Irmgard Keun an Hermann Kesten",
+      "provider": "Ariane Martin",
+      "source": "https://correspsearch.net/storage/keun-kesten.xml"
+    },
+    {
+      "title": "Briefe Johann Ernst Bergmann",
+      "provider": "Franckesche Stiftungen, Studienzentrum A. H. Francke, Archiv",
+      "source": "https://francke-halle.de/beacon/briefe_johann_ernst_bergmann.xml"
+    },
+    {
+      "title": "Briefe Sophie von La Roches an Johann Wilhelm Ludwig Gleim",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/la_roche/1998_pott.xml"
+    },
+    {
+      "title": "Briefe Sophie von La Roches in dilibri",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/la_roche/2024_dilibri-rlp.xml"
+    },
+    {
+      "title": "Briefe an Arthur Schnitzler in: Theodor Herzl: Briefe und autobiographische Notizen 1866–1895",
+      "provider": "martin.anton.mueller@oeaw.ac.at",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1983_Herzl_an_Schnitzler.xml"
+    },
+    {
+      "title": "Briefe an Arthur Schnitzler in: Theodor Herzl: Briefe. Anfang Dezember 1898 – Mitte August 1900",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1991_Herzl_an_Schnitzler.xml"
+    },
+    {
+      "title": "Briefe an Arthur Schnitzler in: Theodor Herzl: Briefe. Anfang Mai 1895–Anfang Dezember 1898",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1990_Herzl_an_Schnitzler.xml"
+    },
+    {
+      "title": "Briefe an Arthur Schnitzler in: Theodor Herzl: Briefe. Ende August 1900 – Ende Dezember 1902",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1993_Herzl_an_Schnitzler.xml"
+    },
+    {
+      "title": "Briefe an Helmina von Chézy im BBAW-Archiv",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/chezy/chezy-an-briefe.xml"
+    },
+    {
+      "title": "Briefe an Johann Wolfgang Goethe (1762–1824)",
+      "provider": "Klassik Stiftung Weimar",
+      "source": "https://zenodo.org/record/14998880/files/ra-cmif.xml"
+    },
+    {
+      "title": "Briefe an Marie Reinhard",
+      "provider": "Paul Schömann",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1977_Schnitzler_Reinhard.xml"
+    },
+    {
+      "title": "Briefe aus G. Chr. Lichtenbergs englischem Freundeskreis",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0012"
+    },
+    {
+      "title": "Briefe aus der Edition \"Philipp Hainhofer: Reiseberichte und Sammlungsbeschreibungen 1594–1636\"",
+      "provider": "Herzog August Bibliothek Wolfenbüttel",
+      "source": "https://hainhofer.hab.de/cms/uploads/cmif.xml"
+    },
+    {
+      "title": "Briefe aus der Mainzer Republik",
+      "provider": "Franz Dumont",
+      "source": "https://zenodo.org/record/4664447/files/briefe-mainzer-republik.xml"
+    },
+    {
+      "title": "Briefe der Bach-Familie",
+      "provider": "Sächsische Akademie der Wissenschaften zu LeipzigData provider: Bach-Archiv Leipzig",
+      "source": "https://www.bach-digital.de/letters/BachLetters.xml"
+    },
+    {
+      "title": "Briefe der Fruchtbringenden Gesellschaft und Beilagen. Die Zeit Fürst Ludwigs von Anhalt-Köthen 1617–1650.",
+      "provider": "Herzog August Bibliothek Wolfenbüttel",
+      "source": "http://diglib.hab.de/edoc/ed000213/download/cmi.xml"
+    },
+    {
+      "title": "Briefe der Gebrüder Humboldt an Johann Reinhold Forster",
+      "provider": "Public Domain",
+      "source": "https://correspsearch.net/storage/avhumboldt/Forster.xml"
+    },
+    {
+      "title": "Briefe der Juliane Franziska von Buchwald an Christoph Dietrich von Keller",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/buchwald-keller.xml"
+    },
+    {
+      "title": "Briefe in der \"Digitalen Edition des lexikographischen Nachlasses Franz Brümmer (1836–1923)\"",
+      "provider": "Staatsbibliothek zu BerlinData provider: Humboldt-Universität zu Berlin",
+      "source": "https://correspsearch.net/storage/bruemmer_nachlass.xml"
+    },
+    {
+      "title": "Briefe von Adolf von Zerzog aus Frankfurter Nationalversammlung 1848/49",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/zerzog.xml"
+    },
+    {
+      "title": "Briefe von Aubin-Louis Millin an Karl August Böttiger 1797-1817",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/boettiger/Millin.xml"
+    },
+    {
+      "title": "Briefe von Edith Smith an Heinrich Mann, 1901-1904",
+      "provider": "Paul Whitehead",
+      "source": "https://correspsearch.net/storage/hmann/EdithSmith.xml"
+    },
+    {
+      "title": "Briefe von Friedrich Meinecke",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspSearch.net/storage/meinecke.xml"
+    },
+    {
+      "title": "Briefe von Helmina von Chézy im BBAW-Archiv",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/chezy/chezy-von-briefe.xml"
+    },
+    {
+      "title": "Briefe von Johann Wolfgang Goethe (1764-1832)",
+      "provider": "Klassik Stiftung Weimar",
+      "source": "https://zenodo.org/record/17974910/files/gb-cmif.xml"
+    },
+    {
+      "title": "Briefe von Rainer Maria Rilke und Franz Xaver Kappus",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/rilke-kappus.xml"
+    },
+    {
+      "title": "Briefe von Robert Volkmann",
+      "provider": "Klaus Rettinghaus",
+      "source": "https://raw.githubusercontent.com/rettinghaus/VolkmannLetters/refs/heads/main/VolkmannBriefe.xml"
+    },
+    {
+      "title": "Briefe von Ulrich von Wilamowitz-Moellendorff an Walther Kranz",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/wilamowitz-moellendorff-kranz.xml"
+    },
+    {
+      "title": "Briefe von Werner Sombart",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/sombart.xml"
+    },
+    {
+      "title": "Briefe von deutschen Sozialisten 1945-1949",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/deutsche-sozialisten.xml"
+    },
+    {
+      "title": "Briefe von und an Julie Elias",
+      "provider": "Klaus Rettinghaus",
+      "source": "https://codeberg.org/rettinghaus/JulieEliasLetters/raw/branch/main/JulieEliasLetters.xml"
+    },
+    {
+      "title": "Briefe zur Kirchenpolitik Friedrichs des Weisen und Johanns des Beständigen",
+      "provider": "Saxon Academy of Sciences in Leipzig",
+      "source": "https://bakfj.saw-leipzig.de/api/cmif"
+    },
+    {
+      "title": "Briefe zur Wirkungsgeschichte von Goethes Werk „Zur Farbenlehre“ in Berlin 1810–1832",
+      "provider": "Niedersächsische Staats- und Universitätsbibliothek Göttingen",
+      "source": "https://textgridlab.org/1.0/tgcrud-public/rest/textgrid:40q4r/data"
+    },
+    {
+      "title": "Briefe_Johann_Christoph_Kunze",
+      "provider": "Franckesche Stiftungen zu Halle",
+      "source": "https://francke-halle.de/beacon/briefe_johann_christoph_kunze.xml"
+    },
+    {
+      "title": "Briefe_Johann_Gottlob_Schmeisser",
+      "provider": "Franckesche Stiftungen zu Halle",
+      "source": "https://francke-halle.de/beacon/briefe_johann_gottlob_schmeisser.xml"
+    },
+    {
+      "title": "Briefkorrespondenz von Mathilde Franziska Anneke",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/anneke.xml"
+    },
+    {
+      "title": "Briefmetadaten Winckelmann",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0015"
+    },
+    {
+      "title": "Briefmetadaten hardenberg1901",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0023"
+    },
+    {
+      "title": "Briefmetadaten kleist1884",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0024"
+    },
+    {
+      "title": "Briefportal Leibniz. Ausgewählte Briefe",
+      "provider": "Akademie der Wissenschaften zu Göttingen",
+      "source": "https://leibniz-briefportal.adw-goe.de/adw_goettingen_leibniz_briefportal.xml"
+    },
+    {
+      "title": "Briefsammlung Trew",
+      "provider": "Universitätsbibliothek Erlangen-Nürnberg",
+      "source": "https://ub.fau.de/pub/briefsammlung_trew.cmif.xml"
+    },
+    {
+      "title": "Briefverkehr der Stadt St. Gallen: Index der Briefe",
+      "provider": "Stadtarchiv und Vadianische Sammlung der Ortsbürgergemeinde St. Gallen",
+      "source": "https://missiven.stadtarchiv.ch/api/cmif"
+    },
+    {
+      "title": "Briefverzeichnis der \"Digitalen Edition der Briefe Erdmuthe Benignas von Reuß-Ebersdorf (1670-1732)\"",
+      "provider": "Digitale Edition der Briefe Erdmuthe Benignas von Reuß-Ebersdorf (1670-1732)",
+      "source": "https://www.db-thueringen.de/servlets/MCRFileNodeServlet/dbt_derivate_00059921/erdmuthe_edition/cmiferdmuthe.xml"
+    },
+    {
+      "title": "Briefverzeichnis zu Johannes Kepler, Gesammelte Werke, Band XIII: Briefe 1590–1599",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/kepler_band1.xml"
+    },
+    {
+      "title": "Briefwechsel Alexander von Humboldt - Gabriele von Bülow",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/avhumboldt/Buelow.xml"
+    },
+    {
+      "title": "Briefwechsel Alfred Kerr – Arthur Schnitzler",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/2017_Kerr_Schnitzler.xml"
+    },
+    {
+      "title": "Briefwechsel Daniel Sanders",
+      "provider": "Deutsches Textarchiv",
+      "source": "http://www.deutschestextarchiv.de/sanders-briefe/cs.xml"
+    },
+    {
+      "title": "Briefwechsel Friedrich Gundolf und Elisabeth Salomon",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/gundolf-salomon.xml"
+    },
+    {
+      "title": "Briefwechsel Hedy Kempny Arthur Schnitzler",
+      "provider": "Carmen Reisinger",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1984_Kempny_Schnitzler.xml"
+    },
+    {
+      "title": "Briefwechsel Heinrich Mann mit Inés Schmied",
+      "provider": "Ariane Martin",
+      "source": "https://correspsearch.net/storage/hmann/Schmied.xml"
+    },
+    {
+      "title": "Briefwechsel Heinrich Mann mit Maximilian Harden",
+      "provider": "Ariane Martin",
+      "source": "https://correspsearch.net/storage/hmann/Harden.xml"
+    },
+    {
+      "title": "Briefwechsel Hugo von Hofmannsthals mit Yella, Felix und Mysa Oppenheimer",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/hofmannsthal/hofmannsthal-oppenheimer.xml"
+    },
+    {
+      "title": "Briefwechsel Irmgard Keun mit Kurt Tucholsky",
+      "provider": "Ariane Martin",
+      "source": "https://correspsearch.net/storage/keun-tucholsky.xml"
+    },
+    {
+      "title": "Briefwechsel Jean Henri Samuel Formey - Elie Bertrand",
+      "provider": "Annelie Große",
+      "source": "https://correspsearch.net/storage/Formey-Bertrand.xml"
+    },
+    {
+      "title": "Briefwechsel Lou Andreas-Salomé und Ellen Key",
+      "provider": "MedienEdition Welsch",
+      "source": "https://correspsearch.net/storage/andreas-salome/ellen-key.xml"
+    },
+    {
+      "title": "Briefwechsel Max Liebermann mit Alfred Lichtwark",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/liebermann-lichtwark.xml"
+    },
+    {
+      "title": "Briefwechsel Rainer Maria Rilke – Arthur Schnitzler",
+      "provider": "Carmen Reisinger",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1958_Rilke_Schnitzler.xml"
+    },
+    {
+      "title": "Briefwechsel Rainer Maria Rilke – Arthur Schnitzler",
+      "provider": "Carmen Reisinger",
+      "source": "https://shared.acdh.oeaw.ac.at/schnitzler-briefe/cmif/Rilke_Schnitzler.xml"
+    },
+    {
+      "title": "Briefwechsel Sauer-Seuffert, Digitale Edition",
+      "provider": "Hans Harald Müller, Bernhard Fetz, Marcel Illetschko, Mirko Nottscheid und Desiree Hebenstreit",
+      "source": "http://sauer-seuffert.onb.ac.at/cmif.xml"
+    },
+    {
+      "title": "Briefwechsel Thomas Mann mit Maximilian Harden",
+      "provider": "Ariane Martin",
+      "source": "https://correspsearch.net/storage/tmann-harden.xml"
+    },
+    {
+      "title": "Briefwechsel des Ehepaares Schumann mit der Familie Mendelssohn",
+      "provider": "Sächsische Akademie der Wissenschaften zu Leipzig",
+      "source": "https://correspsearch.net/storage/schumann-II-1.xml"
+    },
+    {
+      "title": "Briefwechsel von Günther Anders mit Theodor W. Adorno, Ernst Bloch, Max Horkheimer, Herbert Marcuse und Helmuth Plessner",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/anders.xml"
+    },
+    {
+      "title": "Briefwechsel von Moritz Hauptmann und Franz Hauser",
+      "provider": "Klaus Rettinghaus",
+      "source": "https://codeberg.org/rettinghaus/HauptmannHauser/raw/branch/main/HauptmannHauser.xml"
+    },
+    {
+      "title": "Briefwechsel zwische Hugo von Hofmannsthal und Robert Michel",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/hofmannsthal/hofmannsthal-michel.xml"
+    },
+    {
+      "title": "Briefwechsel zwischen Adalbert Carl Friedrich Hellwig Schnizlein und Carl Friedrich Philipp von Martius",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/schnizlein-martius.xml"
+    },
+    {
+      "title": "Briefwechsel zwischen Alexander Lernet-Holenia und Maria Charlotte Sweceny",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/lernet-holenia-swenceny.xml"
+    },
+    {
+      "title": "Briefwechsel zwischen Alexander von Humboldt und Martin Hinrich Lichtenstein",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/avhumboldt/Lichtenstein.xml"
+    },
+    {
+      "title": "Briefwechsel zwischen Alexius Meinong und Kazimierz Twardowski",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/meinorg-twardowski.xml"
+    },
+    {
+      "title": "Briefwechsel zwischen Bettine Brentano und Max Prokop von Freyberg",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/bettine-brentano-prokop.xml"
+    },
+    {
+      "title": "Briefwechsel zwischen Carl Friedrich Gauss und Wolfgang Bolyai",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0020"
+    },
+    {
+      "title": "Briefwechsel zwischen Christian Wolff und Ernst Christoph von Manteuffel 1738-1748",
+      "provider": "Interdisziplinäres Zentrum für die Erforschung der Europäischen Aufklärung",
+      "source": "https://gitlab.informatik.uni-halle.de/dikon/woma-cmif/-/raw/master/data/briefverzeichnis-print.xml"
+    },
+    {
+      "title": "Briefwechsel zwischen Ernst-Wolfgang Böckenförde und Carl Schmitt",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/boeckenfoerde-schmitt.xml"
+    },
+    {
+      "title": "Briefwechsel zwischen Franz und Marianne Pirker",
+      "provider": "Berlin-Brandenburgischen Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/pirker.xml"
+    },
+    {
+      "title": "Briefwechsel zwischen Gauss und Bessel",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0019"
+    },
+    {
+      "title": "Briefwechsel zwischen Gertrud von le Fort und Friedrich Gogarten",
+      "provider": "Berlin-Brandenburgischen Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/le_fort-gogarten.xml"
+    },
+    {
+      "title": "Briefwechsel zwischen Großherzogin Alexandrine von Mecklenburg-Schwerin und Königin Elisabeth von Preußen",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/schwestern_im_geiste_II.xml"
+    },
+    {
+      "title": "Briefwechsel zwischen Großherzogin Alexandrine von Mecklenburg-Schwerin und Königin Elisabeth von Preußen (Teil 1)",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/schwestern_im_geiste_I.xml"
+    },
+    {
+      "title": "Briefwechsel zwischen Ludwig Börne und Jeanette Wohl",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/boerne-wohl.xml"
+    },
+    {
+      "title": "Briefwechsel zwischen Marie von Ebner-Eschenbach und Josephine von Knorr",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/ebner-eschenbach-knorr.xml"
+    },
+    {
+      "title": "Briefwechsel zwischen Oscar Levy und Elisabeth Förster-Nietzsche",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/foerster-nietzsche_und_levy.xml"
+    },
+    {
+      "title": "Briefwechsel zwischen Paul Klee und Hans Bloesch",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/klee-bloesch.xml"
+    },
+    {
+      "title": "Briefwechsel zwischen Rainer Maria Rilke und Agnes Therese Brumof",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/rilke-brumof.xml"
+    },
+    {
+      "title": "Briefwechsel zwischen Richard Dedekind und Heinrich Weber",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/dedekind-weber.xml"
+    },
+    {
+      "title": "Briefwechsel zwischen Rudolf Bultmann und Oscar Cullmann",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/bultmann-cullmann.xml"
+    },
+    {
+      "title": "Briefwechsel zwischen Theodor Mommsen und Wolfgang Helbig",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/mommsen-helbig.xml"
+    },
+    {
+      "title": "Briefwechsel zwischen Wilhelm Storck und Joaquim de Vasconcelos",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/storck-vasconcelos.xml"
+    },
+    {
+      "title": "Buber-Korrespondenzen Digital – Briefe ohne Modulzuordnung",
+      "provider": "Akademie der Wissenschaften und der Literatur | Mainz",
+      "source": "https://gitlab.rlp.net/adwmainz/digicademy/bkd/cmif/-/raw/main/cmif-module-0.xml"
+    },
+    {
+      "title": "Buber-Korrespondenzen Digital – Modul 1: Jüdische Renaissance – Kulturzionismus – Palästina/Staat Israel",
+      "provider": "Akademie der Wissenschaften und der Literatur | Mainz",
+      "source": "https://gitlab.rlp.net/adwmainz/digicademy/bkd/cmif/-/raw/main/cmif-module-1.xml"
+    },
+    {
+      "title": "Buber-Korrespondenzen Digital – Modul 2: Religion(en) und Religionswissenschaft",
+      "provider": "Akademie der Wissenschaften und der Literatur | Mainz",
+      "source": "https://gitlab.rlp.net/adwmainz/digicademy/bkd/cmif/-/raw/main/cmif-module-2.xml"
+    },
+    {
+      "title": "Buber-Korrespondenzen Digital – Modul 3: Dialogisches Denken ─ Religionsphilosophie",
+      "provider": "Akademie der Wissenschaften und der Literatur | Mainz",
+      "source": "https://gitlab.rlp.net/adwmainz/digicademy/bkd/cmif/-/raw/main/cmif-module-3.xml"
+    },
+    {
+      "title": "Buber-Korrespondenzen Digital – Modul 4: Sprachphilosophie ─ Übersetzung ─ Bibelkommentar",
+      "provider": "Akademie der Wissenschaften und der Literatur | Mainz",
+      "source": "https://gitlab.rlp.net/adwmainz/digicademy/bkd/cmif/-/raw/main/cmif-module-4.xml"
+    },
+    {
+      "title": "Buber-Korrespondenzen Digital – Modul 5: Herausforderungen an das Christentum und kritischer Dialog mit der christlichen Theologie",
+      "provider": "Akademie der Wissenschaften und der Literatur | Mainz",
+      "source": "https://gitlab.rlp.net/adwmainz/digicademy/bkd/cmif/-/raw/main/cmif-module-5.xml"
+    },
+    {
+      "title": "Buber-Korrespondenzen Digital – Modul 6: Literatur ─ Kunst ─ Theater",
+      "provider": "Akademie der Wissenschaften und der Literatur | Mainz",
+      "source": "https://gitlab.rlp.net/adwmainz/digicademy/bkd/cmif/-/raw/main/cmif-module-6.xml"
+    },
+    {
+      "title": "Buber-Korrespondenzen Digital – Modul 7: Politische Philosophie und Sozialphilosophie",
+      "provider": "Akademie der Wissenschaften und der Literatur | Mainz",
+      "source": "https://gitlab.rlp.net/adwmainz/digicademy/bkd/cmif/-/raw/main/cmif-module-7.xml"
+    },
+    {
+      "title": "Buber-Korrespondenzen Digital – Modul 8: Philosophische Anthropologie ─ Pädagogik ─ Psychologie / Psychotherapie",
+      "provider": "Akademie der Wissenschaften und der Literatur | Mainz",
+      "source": "https://gitlab.rlp.net/adwmainz/digicademy/bkd/cmif/-/raw/main/cmif-module-8.xml"
+    },
+    {
+      "title": "Buerger Bd 1 bis 4",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0018"
+    },
+    {
+      "title": "Bullinger Digital, Online-Ausgabe",
+      "provider": "Bullinger Digital",
+      "source": "https://raw.githubusercontent.com/stazh/bullinger-korpus-tei/refs/heads/main/data/cmif/bullinger-korpus-cmif.xml"
+    },
+    {
+      "title": "CMIF Dehmel Digital",
+      "provider": "Staats- und Universitätsbibliothek Hamburg",
+      "source": "http://data.dehmel.digital/cmif.xml"
+    },
+    {
+      "title": "CMIF from the Berlin Intellectuals corpus",
+      "provider": "Digital Scholarly Editions",
+      "source": "https://raw.githubusercontent.com/FloChiff/DAHNProject/master/Correspondence/Berlin_Intellectuals/cmif_bi.xml"
+    },
+    {
+      "title": "CMIF from the d'Estournelles de Constant corpus",
+      "provider": "Digital Scholarly Editions",
+      "source": "https://raw.githubusercontent.com/FloChiff/DAHNProject/master/Correspondence/Paul_d_Estournelles_de_Constant/cmif_pec.xml"
+    },
+    {
+      "title": "CMIF Ǧibrān Love Letters",
+      "provider": "Lukas Kegel, Marie Westphal, Marie Stehr, Leo Pastoors, Frederik Torti",
+      "source": "https://zenodo.org/records/10636132/files/Gibran_Loveletters-2024-01-19T12 04 05.231-01 00.xml"
+    },
+    {
+      "title": "CMIF Ǧibrān Love Letters",
+      "provider": "Lukas Kegel, Marie Westphal, Marie Stehr, Leo Pastoors, Frederik Torti",
+      "source": "https://zenodo.org/records/10638878/files/Gibran_Loveletters.xml"
+    },
+    {
+      "title": "CMIF: Briefwechsel Hermann Bahr, Arthur Schnitzler (1891–1931)",
+      "provider": "Arthur Schnitzler, Hermann Bahr: Briefwechsel, Materialien, Dokumente 1891–1931. Hrsg. v. Kurt Ifkovits u. Martin Anton Müller.",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/2018_Bahr_Schnitzler.xml"
+    },
+    {
+      "title": "Caroline Schlegel 1913 Bd 1 und 2",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0084"
+    },
+    {
+      "title": "Caroline von Humboldt Friederike Brun 1975",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0050"
+    },
+    {
+      "title": "Casanova Lamberg 1935",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0043"
+    },
+    {
+      "title": "Castell Zinzendorf 1984",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0064"
+    },
+    {
+      "title": "CatCor: The Correspondence of Catherine the Great",
+      "provider": "CatCor Project",
+      "source": "https://catcor.seh.ox.ac.uk/data/CatCor_correspSearch/CatCor_CMIF.xml"
+    },
+    {
+      "title": "Christian Gottfried Nees von Esenbeck",
+      "provider": "Berlin-Brandenburgischen Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/nees.xml"
+    },
+    {
+      "title": "Christian Thomasius Briefwechsel 1679–1692",
+      "provider": "Interdisziplinäres Zentrum für die Erforschung der Europäischen Aufklärung",
+      "source": "https://gitlab.informatik.uni-halle.de/dikon/tbw-cmif/-/raw/master/data/briefverzeichnis.xml"
+    },
+    {
+      "title": "Claus Harms 1909",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0128"
+    },
+    {
+      "title": "CoEg_Mariette_CMIF",
+      "provider": "Thomas Lebée",
+      "source": "https://thlebee.github.io/CoEg/doc/CoEg_Mariette_CMIF.xml"
+    },
+    {
+      "title": "Conrad Ferdinand Meyer, Betsy Meyer – Hermann Haessel mit zugehörigen Briefwechseln und Verlagsdokumenten Briefe 1895 bis 1908",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/meyer_meyer_und_haessel.xml"
+    },
+    {
+      "title": "Correspondence Christian Gottlob Heyne – Karl August Böttiger",
+      "provider": "Berlin-Brandenburg Academy of Sciences and Humanities",
+      "source": "https://correspsearch.net/storage/boettiger/Heyne.xml"
+    },
+    {
+      "title": "Correspondence Metadata Interchange Format für: Die Korrespondenz von Leo von Thun-Hohenstein",
+      "provider": "Die Korrespondenz von Leo von Thun-Hohenstein",
+      "source": "http://hdl.handle.net/21.11115/0000-000B-D983-C https://thun-korrespondenz.acdh.oeaw.ac.at/cmif.xml"
+    },
+    {
+      "title": "Correspondence Metadata Interchange Format für: Familiensache. Dynastische Handlungsspielräume in der Korrespondenz von Kaiserin Eleonora Magdalena von Pfalz-Neuburg (1655-1720)",
+      "provider": "Institut für die Erforschung der Habsburgermonarchie und des Balkanraumes",
+      "source": "https://kaiserin-eleonora.oeaw.ac.at/cmif.xml"
+    },
+    {
+      "title": "Correspondence Metadata for Hugo Schuchardt Archive",
+      "provider": "Centre for Information Modelling - Austrian Centre for Digital Humanities, University of Graz",
+      "source": "https://gams.uni-graz.at/context:hsa/CMIF"
+    },
+    {
+      "title": "Correspondence Metadata for Joseph von Hammer-Purgstall: Correspondence",
+      "provider": "Department of Digital Humanities, University of Graz",
+      "source": "https://gams.uni-graz.at/context:hpe/CMIF"
+    },
+    {
+      "title": "Correspondence Metadata for The Legation of Johann Jakob Kurtz von Senftenau to Constantinople (1623–1624)",
+      "provider": "Austrian Academy of Sciences, Institute for Habsburg and Balkan Studies",
+      "source": "https://gams.uni-graz.at/context:kuse.l/CMIF"
+    },
+    {
+      "title": "Correspondence Metadata for The Legation of Johann Rudolf Schmid zum Schwarzenhorn (1649)",
+      "provider": "Austrian Academy of Sciences, Institute for Habsburg and Balkan Studies",
+      "source": "https://gams.uni-graz.at/context:dipko.l/CMIF"
+    },
+    {
+      "title": "Correspondence Metadata for The Ottoman Grand Vizierate 1560s to 1760s",
+      "provider": "Austrian Academy of Sciences, Institute for Habsburg and Balkan Studies",
+      "source": "https://gams.uni-graz.at/context:graviz.l/CMIF"
+    },
+    {
+      "title": "Correspondence Metadata for The grand embassies of Damian Hugo von Virmont and Ibrahim Pascha (1719/20)",
+      "provider": "Austrian Academy of Sciences, Institute for Habsburg and Balkan Studies",
+      "source": "https://gams.uni-graz.at/context:vipa.l/CMIF"
+    },
+    {
+      "title": "Correspondence descriptions from Theologenbriefwechsel im Südwesten des Reichs in der Frühen Neuzeit (1550-1620)",
+      "provider": "Heidelberger Akademie der Wissenschaften. Theologenbriefwechsel im Südwesten des Reichs in der Frühen Neuzeit (1550-1620)",
+      "source": "https://thbw.hadw-bw.de/cmif.xml"
+    },
+    {
+      "title": "Correspondence descriptions from the digitale Historisch-Kritische Gesamtedition der Werke und Briefe von Jeremias Gotthelf",
+      "provider": "Digitale Jeremias Gotthelf Edition",
+      "source": "https://gotthelf-digital.ch/exist/rest/db/gotthelf-digital/gotthelf_correspSearch.xml"
+    },
+    {
+      "title": "Correspondence index for Mozart Letters and Documents - Online Edition",
+      "provider": "Internationale Stiftung Mozarteum Salzburg",
+      "source": "http://dme.mozarteum.at/DME/briefe/ressources/mobri_correspSearch.xml"
+    },
+    {
+      "title": "Correspondence-Metadata from jeanpaul-edition.de.",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://www.jeanpaul-edition.de/correspSearch/jeanpaul-von_CMIF.xml"
+    },
+    {
+      "title": "Correspondence-Metadata from the Jean Paul correspondence (letters to Jean Paul).",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://www.jeanpaul-edition.de/correspSearch/jeanpaul-an_CMIF.xml"
+    },
+    {
+      "title": "Correspondence-Metadata of \"context letters\" from jeanpaul-edition.de.",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://www.jeanpaul-edition.de/correspSearch/jeanpaul-umfeld_CMIF.xml"
+    },
+    {
+      "title": "Creuzer Savigny 1972",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0078"
+    },
+    {
+      "title": "DER STURM. Digitale Quellenedition zur Geschichte der internationalen Avantgarde, Abteilung I, Briefe.",
+      "provider": "Akademie der Wissenschaften und der Literatur | Mainz",
+      "source": "https://sturm-edition.de/cmif/corresp.xml"
+    },
+    {
+      "title": "Der Briefwechsel Alma Mahler – Walter Gropius 1910–1964. Digitale Edition. Teil 1: 1910-1914",
+      "provider": "Bauhaus-Archiv / Museum für Gestaltung, BerlinData provider: Eberhard Karls Universität Tübingen, Musikwissenschaftliches Institut",
+      "source": "https://mahler_gropius.bauhaus.de/exist/restxq/amwg/corresp.xml"
+    },
+    {
+      "title": "Der Briefwechsel Arthur Schnitzler – Otto Brahm",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1975_Brahm_Schnitzler.xml"
+    },
+    {
+      "title": "Der Briefwechsel Fritz von Unruhs mit Arthur Schnitzler",
+      "provider": "Paul Schömann",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1977_Schnitzler_Unruh.xml"
+    },
+    {
+      "title": "Der Briefwechsel des Königspaares Carol I. und Elisabeth von Rumänien mit Fürst Karl Anton von Hohenzollern-Sigmaringen",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/rumaenien_koenigspaar.xml"
+    },
+    {
+      "title": "Der komplette Briefwechsel von Carl Friedrich Gauß",
+      "provider": "Akademie der Wissenschaften zu Göttingen",
+      "source": "https://gauss.adw-goe.de/static/documents/adw_goettingen_gauss_komplett.xml"
+    },
+    {
+      "title": "Die Briefe Johann Heinrich Schulzes an Christoph Jacob Trew",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/schulze-trew.xml"
+    },
+    {
+      "title": "Die Korrespondenz der Constance de Salm (1767-1845)",
+      "provider": "Deutsches Historisches Institut Paris",
+      "source": "https://raw.githubusercontent.com/dhi-digital-humanities/constance-de-salm/main/CorrespSearch/CdsCMIF.xml"
+    },
+    {
+      "title": "Die Korrespondenz des Naturphilosophen Henrik Steffens",
+      "provider": "Nordeuropa-Institut",
+      "source": "https://henrik-steffens-edition.de/cmif.xml"
+    },
+    {
+      "title": "Die Korrespondenz von Arthur Schnitzler mit Isabella Vengerova und Zinaida Vengerova",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/2022_Schnitzler-Vengerova.xml"
+    },
+    {
+      "title": "Die Korrespondenzen der Malwida von Meysenbug",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/meysenbug/gesamt.xml"
+    },
+    {
+      "title": "Die junge Bettina. Briefwechsel 1796-1811",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/bettina-brentano-1796-1811.xml"
+    },
+    {
+      "title": "Die sozinianischen Briefwechsel",
+      "provider": "Akademie der Wissenschaften und der Literatur | Mainz",
+      "source": "https://gitlab.rlp.net/adwmainz/digicademy/sbw/csv-data-dump/-/raw/main/data/cmif/corresp.xml"
+    },
+    {
+      "title": "Die sozinianischen Briefwechsel – beigelegte und weitergeleitete Briefe",
+      "provider": "Akademie der Wissenschaften und der Literatur | Mainz",
+      "source": "https://gitlab.rlp.net/adwmainz/digicademy/sbw/csv-data-dump/-/raw/main/data/cmif/corresp-attachments.xml"
+    },
+    {
+      "title": "Die wissenschaftliche Korrespondenz des Historikers Karl Hegel.",
+      "provider": "Marion Kreis; Helmut Neuhaus",
+      "source": "https://karl-hegel-briefe.de/api/cmif.xml"
+    },
+    {
+      "title": "Digital index of letters from Fanny Lewald (and Adolf Stahr) to Hermann Hettner, 1847-1857",
+      "provider": "Frederike Neuber",
+      "source": "https://zenodo.org/record/4666039/files/lewald-hettner-1847.xml"
+    },
+    {
+      "title": "Digitale Edition der Korrespondenz Albrecht von Hallers",
+      "provider": "Editions- und Forschungsplattform hallerNet",
+      "source": "https://hallernet.org/lod/cmif/hallerNet_AvH.xml"
+    },
+    {
+      "title": "Digitale Edition der Korrespondenz August Wilhelm Schlegels",
+      "provider": "Jochen Strobel und Claudia Bamberg",
+      "source": "https://august-wilhelm-schlegel.de/briefedigital/api/cmif"
+    },
+    {
+      "title": "Dirichlet-Humboldt Briefwechsel",
+      "provider": "Akademievorhaben \"Alexander von Humboldt auf Reisen - Wissenschaft aus der Bewegung\"",
+      "source": "https://correspsearch.net/storage/avhumboldt/Dirichlet.xml"
+    },
+    {
+      "title": "Dolomieu 1792",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0038"
+    },
+    {
+      "title": "Duvinage-Humboldt Briefwechsel",
+      "provider": "Akademienvorhaben \"Alexander von Humboldt auf Reisen – Wissenschaft aus der Bewegung",
+      "source": "https://correspsearch.net/storage/avhumboldt/Duvinage.xml"
+    },
+    {
+      "title": "Edierte Briefe in „HiN - Alexander von Humboldt im Netz. Internationale Zeitschrift für Humboldtstudien‟",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/avhumboldt/HiN.xml"
+    },
+    {
+      "title": "Edition der Korrespondenz zwischen Benedikt Bahnsen (Amsterdam) und Herzog August d.J. (Wolfenbüttel)",
+      "provider": "Herzog August Bibliothek Wolfenbüttel Data provider: Forschungsverbund Marbach Weimar Wolfenbüttel",
+      "source": "http://diglib.hab.de/edoc/ed000233/download/cmif.xml"
+    },
+    {
+      "title": "Eduard Pflüger - Hermann von Helmholtz",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/helmholtz/Pflueger.xml"
+    },
+    {
+      "title": "Ein Briefwechsel aus Göttingens empfindsamer Zeit",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0013"
+    },
+    {
+      "title": "Ein bisher unbekannter Brief Arthur Schnitzlers an Otto Brahm",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1977_Schnitzler_Brahm.xml"
+    },
+    {
+      "title": "Einzelbriefe von Heinrich Zschokke",
+      "provider": "Zentralbibliothek Zürich",
+      "source": "https://gitlab.uzh.ch/api/v4/projects/zentralbibliothek-zuerich/zb-corresp-search/repository/files/raw/master/emanu_zschokke.xml/raw?ref=master"
+    },
+    {
+      "title": "Elisabeth Charlotte von Orleans Sophie von Hannover 1891 Bd 1 und 2",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0122"
+    },
+    {
+      "title": "Else Lasker-Schüler Bd. 6",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/lasker-schueler/band6.xml"
+    },
+    {
+      "title": "Else Lasker-Schüler Bd. 7.",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/lasker-schueler/band7.xml"
+    },
+    {
+      "title": "Else Lasker-Schüler Bd. 8",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/lasker-schueler/band8.xml"
+    },
+    {
+      "title": "Ernst Haeckel (1834-1919): Briefedition",
+      "provider": "Friedrich Schiller University Jena",
+      "source": "https://haeckel-briefwechsel-projekt.uni-jena.de/downloads/cmif.xml"
+    },
+    {
+      "title": "Eugen Deimel und Arthur Schnitzler Briefwechsel",
+      "provider": "Carmen Reisinger",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/2003_Deimel_Schnitzler.xml"
+    },
+    {
+      "title": "Exile Letters Korrespondenz",
+      "provider": "Institut für vergleichende Städtegeschichte, Münster",
+      "source": "https://exileletters.de/api/document/context/correspSearch.xml"
+    },
+    {
+      "title": "F. Liman mit R. L. Varnhagen und K. G. von Brinckmann",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/liman-varnhagen.xml"
+    },
+    {
+      "title": "Fanny Lewald und Berthold Auerbach",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/lewald-auerbach.xml"
+    },
+    {
+      "title": "Ferber Nicolai 1974",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0071"
+    },
+    {
+      "title": "Ferdinand Gregorovius Correspondence Edition CMIF API",
+      "provider": "German Historical Institute Rome",
+      "source": "https://gregorovius-edition.dhi-roma.it/api/cmif"
+    },
+    {
+      "title": "Ferdinand Tönnies-Briefedition | FTBE",
+      "provider": "Dörk, Uwe u. Wierzock, Alexander",
+      "source": "https://ftbe.de/cmif.xml"
+    },
+    {
+      "title": "Flacius Briefwechsel. Digital: Briefindex",
+      "provider": "Akademie der Wissenschaften und der Literatur | Mainz",
+      "source": "https://flacius-briefwechsel.digital/xml/briefe/correspSearch.xml"
+    },
+    {
+      "title": "Forkel's letters to Hoffmeister",
+      "provider": "Sächsische Akademie der Wissenschaften zu LeipzigData provider: Bach-Archiv Leipzig",
+      "source": "https://www.bach-digital.de/letters/ForkelLetters.xml"
+    },
+    {
+      "title": "Frank Wedekinds Korrespondenz digital",
+      "provider": "Frank Wedekinds Korrespondenz digital",
+      "source": "https://briefedition.wedekind.fernuni-hagen.de/export/cmif"
+    },
+    {
+      "title": "Friedrich Dorothea Schlegel 1923",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0115"
+    },
+    {
+      "title": "Friedrich Ludwig Jahn 1913",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0104"
+    },
+    {
+      "title": "Friedrich Ludwig Schröder 1933",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0127"
+    },
+    {
+      "title": "Friedrich Schiller 1955",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0123"
+    },
+    {
+      "title": "Friedrich Schlegel 1959 Bd 23 bis 26",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0085"
+    },
+    {
+      "title": "Friedrich Weinbrenner 1926",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0097"
+    },
+    {
+      "title": "Friedrich Wilhelm IV. und Carl Wilhelm Saegert",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/friedrich_wilhelm_IV-saegert.xml"
+    },
+    {
+      "title": "Friedrich der Große 1942",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0062"
+    },
+    {
+      "title": "Fünf Briefe aus dem Nachlass von Anton Emanuel Schönbach",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/acdh-oeaw/schoenbach/main/cmif_schoenbach.xml"
+    },
+    {
+      "title": "Fürstenberg Gallitzin 1962",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0124"
+    },
+    {
+      "title": "Fürstenbriefe Napoleon 1929",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0080"
+    },
+    {
+      "title": "Garve 1803",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0030"
+    },
+    {
+      "title": "Georg Forsters Briefwechsel",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/forster/gesamt.xml"
+    },
+    {
+      "title": "Gneisenau 1913",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0133"
+    },
+    {
+      "title": "Gneisenau 1939",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0106"
+    },
+    {
+      "title": "Gontard 1921",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0040"
+    },
+    {
+      "title": "Gottfried Benn - Briefe an Astrid Claes 1951-1956",
+      "provider": "Stephan Kraft",
+      "source": "https://raw.githubusercontent.com/gottfried-benn/benn_cmif/refs/heads/main/2002_claes_1951-1956.xml"
+    },
+    {
+      "title": "Gottfried Benn - Briefe an Elinor Büller 1930-1937",
+      "provider": "Stephan Kraft",
+      "source": "https://raw.githubusercontent.com/gottfried-benn/benn_cmif/refs/heads/main/1992_bueller_1930-1937.xml"
+    },
+    {
+      "title": "Gottfried Benn - Briefe an Tilly Wedekind 1930-1955",
+      "provider": "Stephan Kraft",
+      "source": "https://raw.githubusercontent.com/gottfried-benn/benn_cmif/refs/heads/main/1986_wedekind_1930-1955.xml"
+    },
+    {
+      "title": "Gottfried Benn - Briefe an Ursula Ziebarth",
+      "provider": "Stephan Kraft",
+      "source": "https://raw.githubusercontent.com/gottfried-benn/benn_cmif/refs/heads/main/2001_ziebarth_1954-1956.xml"
+    },
+    {
+      "title": "Gottfried Benn - Gertrud Zenzes: Briefwechsel",
+      "provider": "Stephan Kraft",
+      "source": "https://raw.githubusercontent.com/gottfried-benn/benn_cmif/refs/heads/main/2021_2023_zenzes_1921-1956.xml"
+    },
+    {
+      "title": "Grimm Savigny 1953",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0109"
+    },
+    {
+      "title": "Grisebach 1891",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0016"
+    },
+    {
+      "title": "Gräfin Hahn-Hahn mit Königin M. von Sachsen, Königin A. v. Sachsen und Erzherzogin S. v. Österreich",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/hahn-hahn/vol1.xml"
+    },
+    {
+      "title": "Göschen 1918",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0132"
+    },
+    {
+      "title": "H. Helmholtz und W. Thomson : Begegnungen und Briefe von 1855 - 1871",
+      "provider": "BBAW",
+      "source": "https://correspsearch.net/storage/helmholtz/Thomson.xml"
+    },
+    {
+      "title": "Hallesche_Pastoren_in_Pennsylvania_3",
+      "provider": "Franckesche Stiftungen zu Halle",
+      "source": "https://francke-halle.de/beacon/hallesche_pastoren_in_pennsylvania_3.xml"
+    },
+    {
+      "title": "Hallesche_Pastoren_in_Pennsylvania_4",
+      "provider": "Franckesche Stiftungen zu Halle",
+      "source": "https://francke-halle.de/beacon/hallesche_pastoren_in_pennsylvania_4.xml"
+    },
+    {
+      "title": "Hallesche_Pastoren_in_Pennsylvania_5",
+      "provider": "Franckesche Stiftungen zu Halle",
+      "source": "https://francke-halle.de/beacon/hallesche_pastoren_in_pennsylvania_5.xml"
+    },
+    {
+      "title": "Hallesche_Pastoren_in_Pennsylvania_6",
+      "provider": "Franckesche Stiftungen zu Halle",
+      "source": "https://francke-halle.de/beacon/hallesche_pastoren_in_pennsylvania_6.xml"
+    },
+    {
+      "title": "Hallesche_Pastoren_in_Pennsylvania_7",
+      "provider": "Franckesche Stiftungen zu Halle",
+      "source": "https://francke-halle.de/beacon/hallesche_pastoren_in_pennsylvania_7.xml"
+    },
+    {
+      "title": "Hardenberg Wittgenstein 1972",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0107"
+    },
+    {
+      "title": "Hebel 1939",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0077"
+    },
+    {
+      "title": "Helene Marie von Kügelgen, geb. Zoege von Manteuffel",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0005"
+    },
+    {
+      "title": "Herder 1988",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0063"
+    },
+    {
+      "title": "Herder's Briefwechsel mit (Friedrich) Nicolai",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0010"
+    },
+    {
+      "title": "Hermann von Helmholtz - Emil du Bois-Reymond 1846-1894",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/helmholtz/Bois-Reymond.xml"
+    },
+    {
+      "title": "Hugo von Hofmannsthal und Karl Graf Lanckoroński",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/hofmannsthal/hofmannsthal-lanckoronski.xml"
+    },
+    {
+      "title": "Hugo von Hofmannsthal – Hermann Bahr",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/2013_Hofmannsthal_Bahr.xml"
+    },
+    {
+      "title": "Hugo von Hofmannsthal – Richard Beer-Hofmann",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1972_Hofmannsthal_Beer-Hofmann.xml"
+    },
+    {
+      "title": "Humboldt Diede 1986",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0090"
+    },
+    {
+      "title": "Ifflands Archiv - Briefverzeichnis",
+      "provider": "Berlin-Brandenburg Academy of Sciences and Humanities",
+      "source": "https://iffland.bbaw.de/api/cmif.xql"
+    },
+    {
+      "title": "In Reife und Überreife",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/2004_In-Reife-und-Ueberreife.xml"
+    },
+    {
+      "title": "Index de la correspondance de Charles de Foucauld à René Basset – correspondance scientifique (1907–1916)",
+      "provider": "Julian Jarosch",
+      "source": "https://gitlab.rlp.net/sahara/foucauld/correspondance-foucauld-basset/-/raw/main/cmif.xml"
+    },
+    {
+      "title": "Index numérique de « Lettres au Marabout », messages touaregs à Charles de Foucauld",
+      "provider": "Julian Jarosch",
+      "source": "https://gitlab.rlp.net/sahara/foucauld/messages-touaregs-foucauld/-/raw/main/cmif.xml"
+    },
+    {
+      "title": "Index of Friedrich Schleiermachers Correspondence 1774-1834",
+      "provider": "Berlin-Brandenburg Academy of Sciences and Humanities",
+      "source": "https://schleiermacher-digital.de/api/cmif.xql"
+    },
+    {
+      "title": "Index of Letters in Steig's essay \"Zeugnisse zur Pflege der deutschen Literatur in den Heidelberger Jahrbüchern.\"",
+      "provider": "Public Domain",
+      "source": "https://correspsearch.net/storage/steigreinhold.xml"
+    },
+    {
+      "title": "Index: Correspondance between Ivar Kleiven and Kristian Prestgard in Lokalhistoriewiki",
+      "provider": "Nasjonalbiblioteket Data provider: Norsk lokalhistorisk institutt",
+      "source": "http://www.bokselskap.no/NorKorr/NLI_Kleiven-Prestgard_CMIF.xml"
+    },
+    {
+      "title": "Index: Letters between Kitty L. Kielland and Arne Garborg 1885-1906",
+      "provider": "Nasjonalbiblioteket (National Library of Norway) Data provider: bokselskap.no",
+      "source": "http://www.bokselskap.no/NorKorr/NBkilder_LettersALK-AG_1885-1906_CMIF.xml"
+    },
+    {
+      "title": "Index: Letters between Kitty L. Kielland and Dagmar Skavlan 1879–1905",
+      "provider": "Nasjonalbiblioteket (National Library of Norway) Data provider: bokselskap.no",
+      "source": "http://www.bokselskap.no/NorKorr/NBkilder_LettersKLK-DS_1879-1905_CMIF.xml"
+    },
+    {
+      "title": "Index: Letters between Kitty L. Kielland and Eilif Peterssen 1874â€“1908",
+      "provider": "Nasjonalbiblioteket (National Library of Norway) Data provider: bokselskap.no",
+      "source": "http://www.bokselskap.no/NorKorr/NBkilder_LettersKLK-EP_1874-1908_CMIF.xml"
+    },
+    {
+      "title": "Index: Letters by Camilla Collett 1841–51",
+      "provider": "Nasjonalbiblioteket Data provider: bokselskap.no",
+      "source": "http://www.bokselskap.no/NorKorr/NBkilder_LettersCC1841-51_CMIF.xml"
+    },
+    {
+      "title": "Index: Letters by Camilla Collett 1852-63",
+      "provider": "Nasjonalbiblioteket Data provider: bokselskap.no",
+      "source": "http://www.bokselskap.no/NorKorr/NBkilder_LettersCC1852-63_CMIF.xml"
+    },
+    {
+      "title": "Index: Letters from Camilla Collett to Bjørnstjerne Bjørnson",
+      "provider": "Nasjonalbiblioteket (National Library of Norway) Data provider: bokselskap.no",
+      "source": "http://www.bokselskap.no/NorKorr/NBkilder_LettersCC-BB_CMIF.xml"
+    },
+    {
+      "title": "Index: Letters from Camilla Collett to Henrik and Susanna Ibsen",
+      "provider": "Nasjonalbiblioteket (National Library of Norway) Data provider: bokselskap.no",
+      "source": "http://www.bokselskap.no/NorKorr/NBkilder_LettersCC-HI-SI_CMIF.xml"
+    },
+    {
+      "title": "Index: Letters from Camilla Collett to Jonas Lie",
+      "provider": "Nasjonalbiblioteket (National Library of Norway) Data provider: bokselskap.no",
+      "source": "http://www.bokselskap.no/NorKorr/NBkilder_LettersCC-JL_CMIF.xml"
+    },
+    {
+      "title": "Index: Letters from Henrik Ibsen to Bjørnstjerne Bjørnson",
+      "provider": "bokselskap.no Data provider: Henrik Ibsens skrifter",
+      "source": "http://www.bokselskap.no/NorKorr/Bokselskap_LettersHI-BB_CMIF.xml"
+    },
+    {
+      "title": "Index: Letters from Henrik Ibsen to Camilla Collett",
+      "provider": "bokselskap.no Data provider: Henrik Ibsens skrifter",
+      "source": "http://www.bokselskap.no/NorKorr/Bokselskap_LettersHI-CC_CMIF.xml"
+    },
+    {
+      "title": "Index: Letters from Henrik Ibsen to Jonas Lie",
+      "provider": "bokselskap.no Data provider: Henrik Ibsens skrifter",
+      "source": "http://www.bokselskap.no/NorKorr/Bokselskap_LettersHI-JL_CMIF.xml"
+    },
+    {
+      "title": "Index: Letters to and from Edvard Munch 1874-1944",
+      "provider": "MUNCH",
+      "source": "https://emunch.no/CMIF_Output_Default.xml"
+    },
+    {
+      "title": "Index: Norgesbrev in Lokalhistoriewiki",
+      "provider": "Nasjonalbiblioteket Data provider: Norsk lokalhistorisk institutt",
+      "source": "http://www.bokselskap.no/NorKorr/NLI_Norgesbrev_CMIF.xml"
+    },
+    {
+      "title": "Internationale Geschäftskorrespondenz von L. Kniffler & Co. (1859-1876) - Briefverzeichnis",
+      "provider": "Ruhr-Universität Bochum, Fakultät für Ostasienwissenschaften, Sektion Geschichte Japans",
+      "source": "https://kniffler.ub.rub.de/exist/apps/Kniffler/Kniffler.cmif"
+    },
+    {
+      "title": "Inventory of Johann Albrecht Widmanstetter's Correspondence",
+      "provider": "Maximilian de Molière",
+      "source": "https://raw.githubusercontent.com/mMoliere/Widmanstetter-Correspondence/v1.0.1/Widmanstetter-Correspondence-Inventory.xml"
+    },
+    {
+      "title": "Inventory of the Digital Corpus of Moses Zacuto's Correspondence",
+      "provider": "Digital Corpus of Moses Zacuto's Correspondence",
+      "source": "https://raw.githubusercontent.com/moses-zacuto/letter-inventory/refs/heads/main/Zacuto-Letters-Inventory.xml"
+    },
+    {
+      "title": "Jean Pauls Briefe und bevorstehender Lebenslauf",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0006"
+    },
+    {
+      "title": "Joachim Raff und Hans von Bülow",
+      "provider": "Simon Kannenberg",
+      "source": "https://my.hidrive.com/api/sharelink/download?id=zqLuqH2y"
+    },
+    {
+      "title": "Johann Caspar Lavater: Historisch-krititsche Edition ausgewählter Briefwechsel (JCLB)",
+      "provider": "Forschungsstiftung Johann Caspar Lavater",
+      "source": "https://jclavater-briefwechsel.ch/cmif.xml"
+    },
+    {
+      "title": "Johann Christoph und Luise Adelgunde Victorie Gottsched: Briefwechsel",
+      "provider": "Sächsische Akademie der Wissenschaften zu Leipzig",
+      "source": "https://raw.githubusercontent.com/saw-leipzig/cmif-gottsched/master/letters.xml"
+    },
+    {
+      "title": "Johann Georg Hamann: Kommentierte Briefausgabe (HKB)",
+      "provider": "Theodor-Springmann-StiftungData provider: Germanistisches Seminar der Universität Heidelberg",
+      "source": "https://hamann-ausgabe.de/HKB/CMIF"
+    },
+    {
+      "title": "Johann Georg Hamanns Briefwechsel mit Friedrich Heinrich Jacobi",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0011"
+    },
+    {
+      "title": "Johann Georg Sulzer - Johann Jakob Bodmer. Briefwechsel. Kritische Ausgabe",
+      "provider": "Jana Kittelmann und Christoph Wernhard",
+      "source": "https://sulzer-briefe.uni-halle.de/sb/metadata_correspsearch.xml"
+    },
+    {
+      "title": "Johann Gottfried Walther: Briefe",
+      "provider": "Sächsische Akademie der Wissenschaften zu LeipzigData provider: Bach-Archiv Leipzig",
+      "source": "https://www.bach-digital.de/letters/WaltherLetters.xml"
+    },
+    {
+      "title": "Johann Jakob Scheuchzers \"Lettres de Grisons\"",
+      "provider": "Editions- und Forschungsplattform hallerNet",
+      "source": "https://hallernet.org/lod/cmif/Boscani_2018_Scheuchzer.xml"
+    },
+    {
+      "title": "Johann Wolfgang von Goethe. Briefwechsel mit Friedrich Wilhelm Riemer",
+      "provider": "Klassik Stiftung Weimar, Goethe- und Schiller-Archiv",
+      "source": "https://ores.klassik-stiftung.de/ksw/GSA/Riemer/riemer_correspsearch.xml"
+    },
+    {
+      "title": "Johanna Schopenhauer 1986",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0125"
+    },
+    {
+      "title": "Johannes von Müller 1954",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0045"
+    },
+    {
+      "title": "Joseph Görres 2009 Bd 1 bis 3",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0118"
+    },
+    {
+      "title": "Julius Klaproth",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/Klaproth.xml"
+    },
+    {
+      "title": "Julius Klaproth: Briefwechsel mit Gelehrten, großenteils aus dem Akademiearhiv in St. Petersburg",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspSearch.net/storage/Klaproth-Gelehrte.xml"
+    },
+    {
+      "title": "Julius Pflug – Die Korrespondenz (1510–1564)",
+      "provider": "Bärbel Kröger, Christian Popp, Germania Sacra",
+      "source": "http://julius-pflug.uni-goettingen.de/julius-pflug5.xml"
+    },
+    {
+      "title": "Julius und Barbara. Ein rheinischer Familienbriefwechsel",
+      "provider": "Stefan Dumont",
+      "source": "http://julius-und-barbara.de/cmif.xml"
+    },
+    {
+      "title": "Kant 1986",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0099"
+    },
+    {
+      "title": "Kants Briefe",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0001"
+    },
+    {
+      "title": "Karl August 1883",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0048"
+    },
+    {
+      "title": "Karl August Böttiger - Auguste Duvau. Briefwechsel.",
+      "provider": "Berlin-Brandenburg Academy of Sciences and Humanities",
+      "source": "https://correspsearch.net/storage/boettiger/Duvau.xml"
+    },
+    {
+      "title": "Karl August Böttiger – Désiré Raoul-Rochette",
+      "provider": "Berlin-Brandenburg Academy of Sciences and Humanities",
+      "source": "https://correspsearch.net/storage/boettiger/Rochette.xml"
+    },
+    {
+      "title": "Karl August Varnhagen von Ense - Friedrich de la Motte-Fouqué Briefwechsel 1806-1834",
+      "provider": "Erich H. Fuchs, Antonie Magen",
+      "source": "https://correspsearch.net/storage/Varnhagen_Fouque.xml"
+    },
+    {
+      "title": "Karl Barth Gesamtausgabe: Index der Briefe",
+      "provider": "Karl Barth-Archiv",
+      "source": "https://meta.karl-barth.ch/download/kbga-cmif.xml"
+    },
+    {
+      "title": "Katharina Elisabeth Goethe 1996",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0054"
+    },
+    {
+      "title": "Kleist Werdeck 1993",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0075"
+    },
+    {
+      "title": "Knigge 1996",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0066"
+    },
+    {
+      "title": "Konstanze Mozart 1922",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0034"
+    },
+    {
+      "title": "Korrespondenz des Grazer Nuntius 1580-1602 (2040 Briefe, die von, an oder im Umfeld des Grazer Nuntius verfasst wurden)",
+      "provider": "Martin Kroißenbrunner",
+      "source": "https://raw.githubusercontent.com/nuntiaturberichte/nbr-graz-data/main/cmif/gn_cmif.xml"
+    },
+    {
+      "title": "Korrespondenz von Emil Lask",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/lask.xml"
+    },
+    {
+      "title": "Korrespondenz von Fritz Hartung",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/hartung.xml"
+    },
+    {
+      "title": "Korrespondenz zwischen Johann Balthasar Ehrhart und Christoph Jacob Trew",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/ehrhart-trew.xml"
+    },
+    {
+      "title": "Korrespondenzbeschreibungen aus Henze-Digital",
+      "provider": "Henze-Digital",
+      "source": "https://henze-digital.zenmem.de/correspDesc.xml"
+    },
+    {
+      "title": "Korrespondenzbeschreibungen aus dem Projekt \"Arnold Schönberg: Briefwechsel mit den Verlagen Universal-Edition und Dreililien\"",
+      "provider": "Arnold Schönberg Center Data provider: Wissenschaftszentrum Arnold Schönberg und die Wiener Schule an der Universität für Musik und darstellende Kunst Wien",
+      "source": "https://schoenberg-ue.at/ue/correspDesc.xml"
+    },
+    {
+      "title": "Korrespondenzbeschreibungen aus dem Projekt \"Korrespondenz zwischen Arnold Schönberg und den Musikverlagen C. F. Peters und C. F. Peters Corporation\"",
+      "provider": "Arnold Schönberg Center",
+      "source": "https://schoenberg-peters.at/cfp/correspDesc.xml"
+    },
+    {
+      "title": "Korrespondenzbeschreibungen aus der Carl-Maria-von-Weber-Gesamtausgabe",
+      "provider": "Carl-Maria-von-Weber-Gesamtausgabe",
+      "source": "https://weber-gesamtausgabe.de/cmif_v2.xml"
+    },
+    {
+      "title": "Korrespondenzbeschreibungen aus der digitalen Edition «Ferruccio Busoni – Briefe und Schriften»",
+      "provider": "Digitale Edition «Ferruccio Busoni – Briefe und Schriften»",
+      "source": "https://busoni-nachlass.org/correspDesc.xml"
+    },
+    {
+      "title": "Korrespondenzbeschreibungen der Briefe Albert Lortzings",
+      "provider": "Virtueller Forschungsverbund Edirom (ViFE)",
+      "source": "https://edirom.de/downloads/lortzing-cmif.xml"
+    },
+    {
+      "title": "Kotzebue Böttiger 1987",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0061"
+    },
+    {
+      "title": "Kratzenstein 1746",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0037"
+    },
+    {
+      "title": "Krause 2009",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0092"
+    },
+    {
+      "title": "La Roche Petersen 2016",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0091"
+    },
+    {
+      "title": "Lavater Bonnet 1997",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0093"
+    },
+    {
+      "title": "Leibniz 1889",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0049"
+    },
+    {
+      "title": "Leibnizens und Huygens' Briefwechsel mit Papin",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0022"
+    },
+    {
+      "title": "Lenz 1918 Bd 1 und 2",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0116"
+    },
+    {
+      "title": "Leopoldo Maggi to Ernst Haeckel",
+      "provider": "Stefan Dumont",
+      "source": "https://correspsearch.net/storage/maggi-haeckel.xml"
+    },
+    {
+      "title": "Lessing 1986",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0089"
+    },
+    {
+      "title": "Lessing 2007",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0094"
+    },
+    {
+      "title": "Lessing Ebert 1970",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0072"
+    },
+    {
+      "title": "Lettere di Abramo Bartolomeo Massalongo a Roberto De Visiani (1854 – 1860)",
+      "provider": "Phaidra University of Padua",
+      "source": "https://phaidra.cab.unipd.it/api/object/o:535316/diss/Content/download"
+    },
+    {
+      "title": "Lettere di Antonio Bertoloni a Roberto De Visiani",
+      "provider": "Phaidra University of Padua",
+      "source": "https://edition-humboldt.de/bertoloni.xml"
+    },
+    {
+      "title": "Lettere di Antonio Bertoloni a Roberto De Visiani (1823 – 1869)",
+      "provider": "Phaidra University of Padua",
+      "source": "https://phaidra.cab.unipd.it/api/object/o:535312/diss/Content/download"
+    },
+    {
+      "title": "Lettere di Josif Pančić a Roberto De Visiani (1857 – 1875)",
+      "provider": "Phaidra University of Padua",
+      "source": "https://phaidra.cab.unipd.it/api/object/o:535317/diss/Content/download"
+    },
+    {
+      "title": "Lettere di Muzio Tommasini a Roberto De Visiani (1827 – 1878)",
+      "provider": "Phaidra University of Padua",
+      "source": "https://phaidra.cab.unipd.it/api/object/o:535319/diss/Content/download"
+    },
+    {
+      "title": "Lettere di Niccolò Tommaseo a Roberto De Visiani (1841 – 1873)",
+      "provider": "Phaidra University of Padua",
+      "source": "https://phaidra.cab.unipd.it/api/object/o:535318/diss/Content/download"
+    },
+    {
+      "title": "Leuchsenring 1976",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0057"
+    },
+    {
+      "title": "Lieven Metternich 1973",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0070"
+    },
+    {
+      "title": "Lippert 1972",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0065"
+    },
+    {
+      "title": "Liselotte von der Pfalz 1914",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0121"
+    },
+    {
+      "title": "Lorenz von Pansners Korrespondenzen",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/pansner.xml"
+    },
+    {
+      "title": "Ludwig Boltzmann: Leben und Briefe",
+      "provider": "Zentrum für Informationsmodellierung. Universität Graz",
+      "source": "http://gams.uni-graz.at/context:bom/CMIF"
+    },
+    {
+      "title": "Ludwig Feuerbach : Gesammelte Werke Werke, Bd. 18 : Briefwechsel II (1840-1844)",
+      "provider": "BBAW",
+      "source": "https://correspsearch.net/storage/feuerbach/2.xml"
+    },
+    {
+      "title": "Ludwig Feuerbach Bd. 17: Briefwechsel I (1817-1839)",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/feuerbach/1.xml"
+    },
+    {
+      "title": "Ludwig Feuerbach Bd. 19: Briefwechsel III (1845-1852)",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/feuerbach/3.xml"
+    },
+    {
+      "title": "Ludwig Feuerbach Bd. 20: Briefwechsel IV (1853-1861)",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/feuerbach/4.xml"
+    },
+    {
+      "title": "Ludwig Feuerbach Bd. 21: Briefwechsel V (1862-1868). Nachträge (1828-1861)",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/feuerbach/5.xml"
+    },
+    {
+      "title": "Ludwig von Bayern Dillis 1966",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0120"
+    },
+    {
+      "title": "Luise Friedrich Wilhelm 1929",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0113"
+    },
+    {
+      "title": "Luise Mejer. Briefe 1778 bis 1786",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften (BBAW)",
+      "source": "https://correspsearch.net/storage/lmejer/egger_2022.xml"
+    },
+    {
+      "title": "MEGAdigital - Briefe",
+      "provider": "Berlin-Brandenburg Academy of Sciences and Humanities",
+      "source": "https://megadigital.bbaw.de/api/v2/cmif.xql"
+    },
+    {
+      "title": "Mainzer Briefe von Ida Gräfin Hahn-Hahn an Christoph Moufang",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/hahn-hahn/vol2.xml"
+    },
+    {
+      "title": "Marburger-Büchner-Ausgabe digital",
+      "provider": "Philipps-Universität Marburg",
+      "source": "https://www.marburger-buechner-ausgabe.de/cmif.xml"
+    },
+    {
+      "title": "Maria Theresia 1916",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0042"
+    },
+    {
+      "title": "Maria Theresia 1968",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0129"
+    },
+    {
+      "title": "Maria Theresia Marie Antoinette 1953",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0052"
+    },
+    {
+      "title": "Marie Antoinette, Joseph II. und Leopold II",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0004"
+    },
+    {
+      "title": "Marie Louise Napoleon 1960",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0044"
+    },
+    {
+      "title": "Martin Buber: Briefwechsel aus sieben Jahrzehnten. Digitaler Briefindex erstellt von Buber-Korrespondenzen Digital.",
+      "provider": "Buber-Korrespondenzen Digital",
+      "source": "https://gitlab.rlp.net/adwmainz/digicademy/bkd/cmif/-/raw/main/print/cmif-schaeder.xml"
+    },
+    {
+      "title": "Martin Bucer - Einzelne Briefe 1545-1546",
+      "provider": "Susanne Haaf",
+      "source": "https://correspsearch.net/storage/bucer1-15.xml"
+    },
+    {
+      "title": "Maus Isaak 1786",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0135"
+    },
+    {
+      "title": "Max Haberich: Arthur Schnitzler. Anatom des Fin de Siècle",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/2017_Haberich.xml"
+    },
+    {
+      "title": "Melanchthon-Briefwechsel",
+      "provider": "Heidelberger Akademie der Wissenschaften",
+      "source": "https://melanchthon.hadw-bw.de/correspsearch"
+    },
+    {
+      "title": "Merkel Böttiger 1987",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0086"
+    },
+    {
+      "title": "Meta Klopstock 1962",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0056"
+    },
+    {
+      "title": "Meta Klopstock 1980",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0082"
+    },
+    {
+      "title": "Metadata of letters transcribed during the project \"Frauen* im Fokus. Citizen Science-Werkstatt zu Zeugnissen der Frauenbewegung \", hosted at Berlin State Library in 2023/24",
+      "provider": "Stabi Lab (Staatsbibliothek zu Berlin)",
+      "source": "https://labcontent.sbb.berlin/datenset-frauen-im-fokus/CMIF-FrauenImFokus.xml"
+    },
+    {
+      "title": "Metadata of the correspondence between Fanny Lewald(-Stahr) and Adolf Stahr 1850-1852",
+      "provider": "Frederike Neuber",
+      "source": "https://zenodo.org/record/4697404/files/lewald-stahr-v3-1850.xml"
+    },
+    {
+      "title": "Metadata of the correspondence between Fanny Lewald(-Stahr) and Adolf Stahr, 1846-1847",
+      "provider": "Frederike Neuber",
+      "source": "https://zenodo.org/record/4697404/files/lewald-stahr-v1-1846.xml"
+    },
+    {
+      "title": "Metadata of the correspondence between Fanny Lewald(-Stahr) and Adolf Stahr, 1848-1849",
+      "provider": "Frederike Neuber",
+      "source": "https://zenodo.org/record/4697404/files/lewald-stahr-v2-1848.xml"
+    },
+    {
+      "title": "Miller Voß 2012",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0119"
+    },
+    {
+      "title": "Mozart Nohl 1877",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0035"
+    },
+    {
+      "title": "Mozart Storck 1906",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0036"
+    },
+    {
+      "title": "Nachlass Hermann von Helmholtz, Korrespondenz",
+      "provider": "Archiv der Berlin-Brandenburgischen Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/helmholtz/Nachlass.xml"
+    },
+    {
+      "title": "Napoleon Josephine 1983",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0081"
+    },
+    {
+      "title": "Napoleon-Briefe",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0007"
+    },
+    {
+      "title": "Neruda Archives: Absinthe Collection Correspondence Index",
+      "provider": "Neruda Archives",
+      "source": "https://archive.neruda-archives.org/research-data/authorities/v1/cmif.xml"
+    },
+    {
+      "title": "Neumann Schönborn 1921",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0102"
+    },
+    {
+      "title": "Nicolay Nicolai 1989",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0087"
+    },
+    {
+      "title": "Novalis 1975",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://correspsearch.net/storage/Novalis_1975.xml"
+    },
+    {
+      "title": "Paula, Josef und Frieda Fruchter: Briefe einer Wiener Musikerfamilie aus dem Shanghaier Exil 1941–1949",
+      "provider": "Sophie Fetthauer",
+      "source": "http://sophie.fetthauer.de/content/1-publikationen/fruchter-cmif.xml"
+    },
+    {
+      "title": "Peter Nansen – Arthur Schnitzler. Ein Briefwechsel zweier Geistesverwandter",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/2005_Nansen_Schnitzler.xml"
+    },
+    {
+      "title": "Pfeffel Schweighäuser 1992",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0058"
+    },
+    {
+      "title": "Philipp Jakob Spener: Briefwechsel",
+      "provider": "Sächsische Akademie der Wissenschaften zu Leipzig",
+      "source": "https://raw.githubusercontent.com/saw-leipzig/cmif-spener/master/letters.xml"
+    },
+    {
+      "title": "Pogwisch Schopenhauer 1964",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0068"
+    },
+    {
+      "title": "Politische Korrespondenz des Herzogs und Kurfürsten Moritz von Sachsen",
+      "provider": "Sächsische Akademie der Wissenschaften zu Leipzig",
+      "source": "https://raw.githubusercontent.com/saw-leipzig/cmif-moritz/master/letters.xml"
+    },
+    {
+      "title": "Prinz Eugen",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0021"
+    },
+    {
+      "title": "Reisebriefe Lady Montague",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0014"
+    },
+    {
+      "title": "Richard Beer-Hofmann to Hermann Bahr",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1986_Beer-Hofmann_to_Bahr.xml"
+    },
+    {
+      "title": "Richard Schaukal – Arthur Schnitzler, Briefwechsel (1900-1902)",
+      "provider": "Paul Schömann",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1975_Schaukal_Schnitzler.xml"
+    },
+    {
+      "title": "Richard Strauss Werke. Kritische Ausgabe – Online-Plattform (Korrespondenz)",
+      "provider": "Bayerische Akademie der Wissenschaften",
+      "source": "https://www.richard-strauss-ausgabe.de/export/cmif.xml"
+    },
+    {
+      "title": "Rilke und die Violinistin Alma Moodie",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/rilke-moodie.xml"
+    },
+    {
+      "title": "Ritter Frommann 1988",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0101"
+    },
+    {
+      "title": "Robert Blum. Briefe und Dokumente",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/robert-blum.xml"
+    },
+    {
+      "title": "Rosa Maria Assing, Briefwechsel und Lebenszeugnisse, T. 1",
+      "provider": "Paweł Zarychta",
+      "source": "https://correspsearch.net/storage/assing/band1.xml"
+    },
+    {
+      "title": "Rosa Maria Assing, Briefwechsel und Lebenszeugnisse, T. 2",
+      "provider": "Paweł Zarychta",
+      "source": "https://correspsearch.net/storage/assing/band2.xml"
+    },
+    {
+      "title": "Rudolf Alexander Schröder und Eberhard von Bodenhausen",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/schroeder-von-bodenhausen.xml"
+    },
+    {
+      "title": "Rudolf Carnap und Otto Neurath Briefwechsel",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/carnap-neurath.xml"
+    },
+    {
+      "title": "Rudolf Mehmke Briefwechsel",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/mehmke.xml"
+    },
+    {
+      "title": "Rudolf Virchow und Emil du Bois-Reymond : Briefe 1864 - 1894",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/virchow-bois-reymond.xml"
+    },
+    {
+      "title": "Runge 1939",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0098"
+    },
+    {
+      "title": "Runge 1982",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0111"
+    },
+    {
+      "title": "Samuel Thomas Soemmerring's Correspondence 1792 - 1805",
+      "provider": "Akademie der Wissenschaften und der Literatur Mainz",
+      "source": "http://correspsearch.bbaw.de/storage/soemmerring/1792-1805.xml"
+    },
+    {
+      "title": "Samuel Thomas Soemmerring's Correspondence Janaury 1787 - Ocotober 1792",
+      "provider": "Akademie der Wissenschaften und der Literatur Mainz",
+      "source": "https://correspsearch.net/storage/soemmerring/1787-1792.xml"
+    },
+    {
+      "title": "Samuel Thomas Soemmerring's Correspondence November 1784 - December 1786",
+      "provider": "Akademie der Wissenschaften und der Literatur Mainz",
+      "source": "http://correspsearch.bbaw.de/storage/soemmerring/1784-1786.xml"
+    },
+    {
+      "title": "Schiller 1969",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0059"
+    },
+    {
+      "title": "Schiller Humboldt 1962 Bd1und2",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0074"
+    },
+    {
+      "title": "Schlegel Dorothea 1913",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0136"
+    },
+    {
+      "title": "Schubert1918",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0026"
+    },
+    {
+      "title": "Scofield Thayer und Hugo von Hofmannsthal",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/hofmannsthal/thayer-hofmannsthal.xml"
+    },
+    {
+      "title": "Sigmund Freuds Briefwechsel (Zehn Briefe an Arthur Schnitzler)",
+      "provider": "Laura Untner",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1955_Freud_an_Schnitzler.xml"
+    },
+    {
+      "title": "Soemmerring-Briefwechsel 1761/65-1784",
+      "provider": "Akademie der Wissenschaften und der Literatur Mainz",
+      "source": "https://correspSearch.net/storage/soemmerring/1761-1784.xml"
+    },
+    {
+      "title": "Soldatenbriefe des 18. und 19. Jahrhunderts",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://raw.githubusercontent.com/deutschestextarchiv/soldatenbriefe/main/scripts/CMIF.xml"
+    },
+    {
+      "title": "Sophie Brentano Henriette von Arnstein 1985",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0100"
+    },
+    {
+      "title": "Sophie von La Roche Briefe an Johann Friedrich Christian Petersen (1788–1806)",
+      "provider": "Berlin-Brandenburgischen Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/la_roche.xml"
+    },
+    {
+      "title": "Spohr Briefe",
+      "provider": "Internationale Louis Spohr Gesellschaft e.V.",
+      "source": "http://www.spohr-briefe.de/SpohrTEI.xml"
+    },
+    {
+      "title": "Stael 1989",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0114"
+    },
+    {
+      "title": "Stein 1907",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0095"
+    },
+    {
+      "title": "Stolberg 1912",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0028"
+    },
+    {
+      "title": "Telemann Briefwechsel",
+      "provider": "Klaus Rettinghaus",
+      "source": "https://codeberg.org/rettinghaus/TelemannLetters/raw/branch/main/TelemannLetters.xml"
+    },
+    {
+      "title": "The Correspondence of Arthur Schnitzler and Raoul Auernheimer",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1972_Schnitzler_Auernheimer.xml"
+    },
+    {
+      "title": "The Correspondence of Otto Nicolai",
+      "provider": "Klaus Rettinghaus",
+      "source": "https://rettinghaus.github.io/NicolaiLetters/NicolaiLetters.xml"
+    },
+    {
+      "title": "The Correspondence of William Wilberforce - Vol. II.",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/wilberforce-2.xml"
+    },
+    {
+      "title": "The Mary Hamilton Papers",
+      "provider": "John Rylands Research Institute and Library Data provider: John Rylands Research Institute and Library",
+      "source": "https://services.digitalcollections.manchester.ac.uk/v1/static/Hamilton_Papers_indexed_for_CMIF.xml"
+    },
+    {
+      "title": "The correspondence of William Wilberforce",
+      "provider": "Berlin-Brandenburgische Akademie der Wisseschaften",
+      "source": "https://correspsearch.net/storage/wilberforce-1.xml"
+    },
+    {
+      "title": "Theodor Fontane Briefdatenbank",
+      "provider": "Theodor-Fontane-Archiv",
+      "source": "https://www.fontanearchiv.de/briefdatenbank_cmif.xml"
+    },
+    {
+      "title": "Therese Huber 1989",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0055"
+    },
+    {
+      "title": "Thomas Gray Archive : Texts : Letters - a TEI/XML-encoded edition",
+      "provider": "Thomas Gray Archive",
+      "source": "https://www.thomasgray.org/texts/letters/correspSearch.xml"
+    },
+    {
+      "title": "Tieck 1937",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0110"
+    },
+    {
+      "title": "Ungedruckte Briefe von und an Johann Georg Jacobi",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0009"
+    },
+    {
+      "title": "Unveröffentlichtes aus Arthur Schnitzlers Nachlaß",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1966_Unveroeffentlichtes-aus-Arthur-Schnitzlers-Nachlass.xml"
+    },
+    {
+      "title": "Varnhagen 1912",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0027"
+    },
+    {
+      "title": "Vaughan 1794",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0039"
+    },
+    {
+      "title": "Verzeichnis der Briefe Goethes nach der Weimarer Ausgabe, IV. Abteilung (Auswahl)",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften (Berlin-Brandenburg Academy of Sciences and Humanities)",
+      "source": "https://correspsearch.net/storage/gw10.xml"
+    },
+    {
+      "title": "Verzeichnis der Briefe Goethes nach der Weimarer Ausgabe, IV. Abteilung (Auswahl)",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften (Berlin-Brandenburg Academy of Sciences and Humanities)",
+      "source": "https://correspsearch.net/storage/gw9.xml"
+    },
+    {
+      "title": "Verzeichnis der Briefe von und an Friedrich Heinrich Jacobi der Jahre 1792 bis 1793",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/Verzeichnis_der_Briefe_von_und_an_Friedrich_Heinrich_Jacobi_der_Jahre_1792_bis_1793-2018-08-17T15_01_27_378-02_00.xml"
+    },
+    {
+      "title": "Verzeichnis der Briefe von und an Friedrich Heinrich Jacobi der Jahre 1792 bis 1793",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/Verzeichnis_der_Briefe_von_und_an_Friedrich_Heinrich_Jacobi_der_Jahre_1792_bis_1793-2018-09-06T12_23_50.173-02_00-6.xml"
+    },
+    {
+      "title": "Vier Briefe Arthur Schnitzlers an Ernst Hardt",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1975_Briefe-an-Ernst-Hardt.xml"
+    },
+    {
+      "title": "Vier unveröffentlichte Briefe Arthur Schnitzlers an den Psychoanalytiker Theodor Reik",
+      "provider": "Paul Schömann",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1975_Schnitzler_Reik.xml"
+    },
+    {
+      "title": "Voltaire 1995",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0053"
+    },
+    {
+      "title": "Wackenroder 1991",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0126"
+    },
+    {
+      "title": "Wagner Studnitz 1942",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0096"
+    },
+    {
+      "title": "Waissnix, Olga und Arthur Schnitzler Briefwechsel",
+      "provider": "Carmen Reisinger",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1970_Schnitzler_Waissnix.xml"
+    },
+    {
+      "title": "Wessenberg Zschokke 1990",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0076"
+    },
+    {
+      "title": "Wieland Martin Kuenzl 1891",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0134"
+    },
+    {
+      "title": "Wielands Briefwechsel",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/wieland/gesamt.xml"
+    },
+    {
+      "title": "Wilhelm Bölsche. Briefwechsel mit Carl und Gerhart Hauptmann",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/2018_Boelsche_Hauptmann.xml"
+    },
+    {
+      "title": "Wilhelm Bölsche: Briefwechsel mit Autoren der Freien Bühne.",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/2010_Boelsche_Freie-Buehne.xml"
+    },
+    {
+      "title": "Wilhelm Caroline Humboldt 1956",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0117"
+    },
+    {
+      "title": "Wilhelm Caroline Humboldt 1963",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0073"
+    },
+    {
+      "title": "Wilhelm Leibl. Briefe 1853-1900",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/leibl.xml"
+    },
+    {
+      "title": "Wilhelm Wieprecht Korrespondenz",
+      "provider": "Klaus Rettinghaus",
+      "source": "https://codeberg.org/rettinghaus/WilhelmWieprechtCorrespondence/raw/branch/main/WieprechtLetters.xml"
+    },
+    {
+      "title": "Wilhelm von Humboldt Band 1",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/wvhumboldt/briefe1.xml"
+    },
+    {
+      "title": "Wilhelm von Humboldt Band 2",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/wvhumboldt/briefe2.xml"
+    },
+    {
+      "title": "Wilhelm von Humboldt Band 3",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/wvhumboldt/briefe3.xml"
+    },
+    {
+      "title": "Wilhelm von Humboldt: Sprachwissenschaftliche Korrespondenz",
+      "provider": "Berlin-Brandenburg Academy of Sciences and Humanities",
+      "source": "https://wvh-briefe.bbaw.de/cmif"
+    },
+    {
+      "title": "Wilhelm von Humboldts Briefe an Karl Gustav von Brinkmann",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0008"
+    },
+    {
+      "title": "Wilhelm von Wymetal an Conrad Ansorge",
+      "provider": "Heitler, Christian",
+      "source": "https://raw.githubusercontent.com/conrad-ansorge/ansorge-data/refs/heads/main/cmif/2017_Conrad-Ansorge.xml"
+    },
+    {
+      "title": "Zach 1993",
+      "provider": "Portal Der deutsche Brief im 18. Jahrhundert",
+      "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0103"
+    },
+    {
+      "title": "Zweig_Bahr",
+      "provider": "Paul Schömann",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/1987_Zweig-Bahr-Schnitzler.xml"
+    },
+    {
+      "title": "avhr_encke-briefwechsel",
+      "provider": "Berlin-Brandenburg Academy of Sciences and Humanities",
+      "source": "https://correspsearch.net/storage/avhumboldt/Encke.xml"
+    },
+    {
+      "title": "diels-usener-zeller",
+      "provider": "Berlin-Brandenburgische Akademie der Wissenschaften",
+      "source": "https://correspsearch.net/storage/diels-usener-zeller.xml"
+    },
+    {
+      "title": "edition humboldt digital - Briefverzeichnis",
+      "provider": "Berlin-Brandenburg Academy of Sciences and Humanities",
+      "source": "https://edition-humboldt.de/api/v1.2/cmif.xql"
+    },
+    {
+      "title": "رسائل الحرب",
+      "provider": "Jonas Müller-Laackman",
+      "source": "https://correspsearch.net/storage/arabic-test.xml"
+    },
+    {
+      "title": "„Wo wäre ich heute“",
+      "provider": "Martin Anton Müller",
+      "source": "https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-cmif/main/2002_Wo-waere-ich-heute.xml"
+    }
+  ]
+}

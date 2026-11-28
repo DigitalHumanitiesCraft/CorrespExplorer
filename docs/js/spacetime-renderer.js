@@ -141,7 +141,7 @@ function projector(config,camera,viewport) {
     };
 }
 function markSize(count,max,top){
-    return top?areaRadius(count,max,42):3.2+areaRadius(count,1,1.6);
+    return top?areaRadius(count,max,54):3.2+areaRadius(count,1,1.6);
 }
 function segmentsForRows(rows, series) {
     const counts = new Map();
@@ -163,6 +163,8 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
     const base=makeSvg('g');
     const axis=makeSvg('g',{'pointer-events':'none'});
     const marks=makeSvg('g');
+    const counts = [];
+    const numbers = new Intl.NumberFormat('de');
     function line(on,a,b,stroke,width=1) {
         on.append(makeSvg('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke,'stroke-width':width}));
     }
@@ -194,15 +196,17 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
     }
     const scenePoints=new Map();
     const bySite=[...rowsBySite].sort((a,b)=>b[1].length-a[1].length);
-    const drawSites=new Set(bySite.slice(0,dataset==='hsa'?30:20).map(([k])=>k));
+    const datedSites = bySite.filter(([, rows]) => rows.some(row => Number.isFinite(row.year)));
+    const drawnSites = camera.top ? bySite : datedSites;
+    const drawSites = new Set(drawnSites.slice(0,dataset==='hsa'?30:20).map(([key])=>key));
     const labelPositions=[];
     const narrowLabels=viewport.width<700;
     const labelSite=point&&knownPlaces.get(point.geo);
     if(labelSite)labelPositions.push(project(labelSite.lon,labelSite.lat));
-    for(const [geo,rows] of bySite) {
+    for(const [geo,rows] of drawnSites) {
         const site=knownPlaces.get(geo);
         const a=project(site.lon,site.lat);
-        if(!camera.top && drawSites.has(geo))line(base,a,project(site.lon,site.lat,Math.max(...rows.map(r=>r.year))),'#92978c',.7);
+        if(!camera.top && drawSites.has(geo))line(base,a,project(site.lon,site.lat,Math.max(...rows.map(r=>r.year ?? -Infinity))),'#92978c',.7);
         const labelIsClear=!labelPositions.some(([x,y])=>Math.abs(a[0]-x)<(narrowLabels?70:53)&&Math.abs(a[1]-y)<(narrowLabels?24:16));
         if(geo===point?.geo || (config.labels.includes(site.name)&&labelIsClear)){
             const nearRightEdge = a[0] > viewport.width - 110;
@@ -219,7 +223,8 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
     const plotted=camera.top
         ? (point?.year ? groups.filter(group=>group.year===point.year) : bySite.map(([geo,rows])=>({geo,year:null,rows})))
         : [...groups];
-    if(!camera.top && point?.year===null) plotted.push({geo:point.geo,year:null,rows:pointRows});
+    const datedAtPoint = pointRows?.filter(row => Number.isFinite(row.year));
+    if (!camera.top && point?.year === null && datedAtPoint?.length) plotted.push({ geo: point.geo, year: null, rows: datedAtPoint });
     const maxCount=plotted.reduce((max,mark)=>Math.max(max,mark.rows.length),0);
     svg.dataset.maxCount=String(maxCount);
     svg.dataset.plotted=String(plotted.reduce((sum,group)=>sum+group.rows.length,0));
@@ -247,6 +252,7 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
             }else group.append(makeSvg('rect',{x:offset,y:y-(active?3.5:2),width:w,height:active?7:4,...style}));
             offset+=w;
         }
+        if (camera.top && width >= 26) counts.push({ x, y, count: rows.length, active });
         if(active){
             const border=camera.top?makeSvg('circle',{cx:x,cy:y,r:width/2+4,fill:'none',stroke:'#273a3e','stroke-width':1.5,'pointer-events':'none'}):makeSvg('rect',{x:x-width/2-4,y:y-7,width:width+8,height:14,rx:4,fill:'none',stroke:'#273a3e','stroke-width':1.5,'pointer-events':'none'});
             group.append(border);
@@ -267,7 +273,16 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
             'text-anchor': leftOfMark ? 'end' : 'start', class: 'map-label active'
         }, placeAndYear));
     }
-    svg.replaceChildren(base,axis,marks);
+    const countsLayer = makeSvg('g', { 'pointer-events': 'none', 'aria-hidden': 'true' });
+    const taken = [];
+    counts.sort((a,b) => Number(b.active) - Number(a.active) || b.count - a.count);
+    for (const label of counts) {
+        if (taken.some(other => Math.abs(other.x - label.x) < 35 && Math.abs(other.y - label.y) < 14)) continue;
+        taken.push(label);
+        countsLayer.append(makeSvg('text', { x: label.x, y: label.y + 3.5,
+            'text-anchor': 'middle', class: 'map-count' }, numbers.format(label.count)));
+    }
+    svg.replaceChildren(base, axis, marks, countsLayer);
     return scenePoints;
 }
 export function prepareAtlasMotion({config,groups,knownPlaces,bySite,dataset}) {
@@ -278,7 +293,8 @@ export function prepareAtlasMotion({config,groups,knownPlaces,bySite,dataset}) {
     const bands=groups.map(band);
     const locations=[...bySite].sort((a,b)=>b[1].length-a[1].length);
     const sites=locations.map(([geo,rows])=>band({geo,year:null,rows}));
-    const stems=locations.slice(0,dataset==='hsa'?30:20).map(([geo,rows])=>({
+    const stems=locations.filter(([, rows]) => rows.some(row => Number.isFinite(row.year)))
+        .slice(0,dataset==='hsa'?30:20).map(([geo,rows])=>({
         ...knownPlaces.get(geo),last:Math.max(...rows.map(r=>r.year))
     }));
     return {bands,sites,stems};

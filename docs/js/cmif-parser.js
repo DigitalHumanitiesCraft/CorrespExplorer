@@ -93,6 +93,9 @@ function attachSourceReferences(doc, letters) {
         const desc = descriptions[index];
         const key = desc.getAttribute('key');
         const cited = desc.getAttribute('source')?.replace(/^#/, '');
+        const textUrl = safeUrl(noteRefs(directChildren(desc, 'note'))
+            .find(ref => ref.getAttribute('type')?.includes('isAvailableAsTEIfile'))?.getAttribute('target'));
+        if (textUrl) letters[index].textUrl = textUrl;
         if (key) letters[index].sourceKey = key;
         if (cited && citations.has(cited)) letters[index].sourceCitation = citations.get(cited);
     }

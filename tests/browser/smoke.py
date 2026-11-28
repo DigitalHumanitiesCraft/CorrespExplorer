@@ -837,7 +837,8 @@ class Smoke:
         try:
             page = context.new_page()
             page.goto(self.base + "index.html")
-            page.wait_for_url("**/atlas.html")
+            page.wait_for_url("**/start.html")
+            page.goto(self.base + "atlas.html?camera=oblique")
             graz = page.locator('#map [data-geo="2778067"][data-year="1913"]')
             graz.wait_for()
             page.locator("#coverage").click()
@@ -869,6 +870,16 @@ class Smoke:
             contents = json.loads(downloaded.value.path().read_text(encoding="utf-8"))
             assert contents["atlasFilters"]["sender"]
             assert contents["letterCount"] == 48
+            page.locator("#view-time").click()
+            assert "48 Briefe" in page.locator("#summary-count").inner_text()
+            assert page.locator(".atlas-time__figure").is_visible()
+            page.locator("#open-evidence").click()
+            page.locator("#atlas-evidence input").fill("Lacombe")
+            page.locator('#atlas-evidence [data-record="o:hsa.letter.5744"]').click()
+            assert page.locator('#atlas-evidence a[href$="o:hsa.letter.5744"]').is_visible()
+            page.keyboard.press("Escape")
+            page.locator("#view-space").click()
+            assert page.locator("#point-title").inner_text() == "Graz, 1913"
             assert any(
                 row["id"] == "o:hsa.letter.5744" and row["atlas"]["atlas_source"]
                 for row in contents["letters"]
@@ -890,6 +901,16 @@ class Smoke:
             )
             page.wait_for_function("document.querySelector('#dataset').value === 'imported'")
             assert page.locator("#series input").count() == 2
+            page.locator("#cmif").set_input_files([
+                {
+                    "name": "test-letter-records.xml",
+                    "mimeType": "application/xml",
+                    "buffer": (DOCS / "data" / "test-letter-records.xml").read_bytes(),
+                },
+                {"name": "broken.xml", "mimeType": "application/xml", "buffer": b"<TEI>"},
+            ])
+            page.locator("#message").filter(has_text="broken.xml").wait_for()
+            assert page.locator("#series input").count() == 3
         finally:
             context.close()
 
@@ -899,7 +920,7 @@ class Smoke:
         ctx = self.context()
         page = ctx.new_page()
         page.goto(self.base + "index.html")
-        page.wait_for_url("**/atlas.html")
+        page.wait_for_url("**/start.html")
         page.goto(self.base + "index.html?dataset=hsa")
         page.wait_for_selector("#model .stmt")
         differs = page.evaluate(

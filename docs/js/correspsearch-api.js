@@ -5,6 +5,8 @@
 import { parseAuthorityRef, parseGeoNamesRef, safeUrl, classifyDate, cleanId, buildIndices } from './utils.js';
 import { API_DEFAULTS } from './constants.js';
 
+const list = value => Array.isArray(value) ? value : value == null ? [] : [value];
+
 /**
  * Check if a URL is a correspSearch API URL
  * @param {string} url - URL to check
@@ -29,7 +31,7 @@ export function isCorrespSearchUrl(url) {
  * @param {Function} [onProgress] - Progress callback (loaded, totalHits)
  * @returns {Promise<Object>} Parsed data in internal format
  */
-export async function fetchFromCorrespSearchUrl(url, onProgress = null) {
+export async function fetchFromCorrespSearchUrl(url, onProgress = null, { signal } = {}) {
     const urlObj = new URL(url);
 
     // The paging and the transform read the TEI-JSON structure; an XML endpoint would fail later
@@ -39,7 +41,7 @@ export async function fetchFromCorrespSearchUrl(url, onProgress = null) {
     }
 
     if (urlObj.searchParams.has('x')) {
-        return datasetFromPages([await fetchPage(urlObj.toString())]);
+        return datasetFromPages([await fetchPage(urlObj.toString(), signal)]);
     }
 
     const maxLetters = API_DEFAULTS.correspSearchMaxLetters;
@@ -50,7 +52,7 @@ export async function fetchFromCorrespSearchUrl(url, onProgress = null) {
 
     for (let page = 1; ; page++) {
         urlObj.searchParams.set('x', String(page));
-        const data = await fetchPage(urlObj.toString());
+        const data = await fetchPage(urlObj.toString(), signal);
         const pageLetters = extractLettersFromResponse(data).length;
         pages.push(data);
         letterCount += pageLetters;
@@ -71,8 +73,8 @@ export async function fetchFromCorrespSearchUrl(url, onProgress = null) {
     return result;
 }
 
-async function fetchPage(url) {
-    const response = await fetchWithRetry(url);
+async function fetchPage(url, signal) {
+    const response = await fetchWithRetry(url, signal);
     if (!response.ok) {
         throw new Error(`correspSearch-API antwortet mit Fehler ${response.status}. Bitte prüfen Sie die Parameter der URL.`);
     }
@@ -118,16 +120,17 @@ function hasNextPage(data) {
 /**
  * Fetch with retry logic
  */
-async function fetchWithRetry(url, retries = 3) {
+async function fetchWithRetry(url, signal, retries = 3) {
     for (let i = 0; i < retries; i++) {
         try {
             const response = await fetch(url, {
                 headers: {
                     'Accept': 'application/json'
-                }
+                }, signal
             });
             return response;
         } catch (error) {
+            if (signal?.aborted) throw signal.reason;
             if (i === retries - 1) {
                 // fetch rejects without detail on network and CORS failures (US-02 asks for a hint)
                 console.error('correspSearch request failed:', error);
@@ -174,7 +177,14 @@ function extractLettersFromResponse(data) {
  * @returns {{letters: Array, indices: Object, meta: Object}}
  */
 export function datasetFromPages(pages) {
-    const csLetters = pages.flatMap(extractLettersFromResponse);
+    const csLetters = pages.flatMap(page => {
+        const sources = list(page?.teiHeader?.fileDesc?.sourceDesc?.bibl);
+        const byId = new Map(sources.filter(source => source?.id || source?.['xml:id'])
+            .map(source => [source.id || source['xml:id'], source['#text'] || source.title?.['#text'] || source.title]));
+        return extractLettersFromResponse(page).map(letter => ({ ...letter,
+            sourceCitation: typeof letter?.source === 'string' ? byId.get(letter.source.replace(/^#/, '')) : null
+        }));
+    });
     // A query without hits is no dataset; the start page reports it instead of opening an empty explorer
     if (csLetters.length === 0) {
         throw new Error('Die correspSearch-Abfrage liefert keine Briefe. Bitte prüfen Sie die Parameter der URL, etwa Zeitraum, Person oder Ort.');
@@ -216,23 +226,33 @@ function transformLetter(csLetter, index) {
     if (!csLetter) return null;
 
     // Handle different field naming conventions
-    const sent = csLetter.correspAction?.find(a => a.type === 'sent') ||
-                 csLetter.sent ||
-                 { persName: csLetter.sender, placeName: csLetter.place, date: csLetter.date };
-
-    const received = csLetter.correspAction?.find(a => a.type === 'received') ||
-                     csLetter.received ||
-                     { persName: csLetter.receiver || csLetter.addressee };
+    const actions = list(csLetter.correspAction);
+    const sentActions = actions.filter(action => action.type === 'sent');
+    const receivedActions = actions.filter(action => action.type === 'received');
+    if (!sentActions.length) sentActions.push(csLetter.sent || { persName: csLetter.sender, placeName: csLetter.place, date: csLetter.date });
+    if (!receivedActions.length) receivedActions.push(csLetter.received || { persName: csLetter.receiver || csLetter.addressee });
+    const [sent] = sentActions;
 
     // Fallback id from result position, so ids stay stable across reloads and URL state
     const id = csLetter.ref || csLetter.key || csLetter.id || `cs-${index + 1}`;
     const url = safeUrl(csLetter.ref) || null;
 
-    // Extract sender
-    const senderData = extractPersonFromAction(sent);
-
-    // Extract recipient
-    const recipientData = extractPersonFromAction(received);
+    const actors = group => group.flatMap(action => {
+        const names = [...list(action.persName), ...list(action.orgName)];
+        return (names.length ? names.map(persName => ({ ...action, persName })) : [action])
+            .map(extractPersonFromAction).filter(Boolean);
+    });
+    const senders = actors(sentActions), recipients = actors(receivedActions);
+    const receivingPlaces = receivedActions.flatMap(action => list(action.placeName).map(placeName =>
+        extractPlaceFromAction({ ...action, placeName }))).filter(Boolean);
+    const notes = list(csLetter.note).flatMap(note => list(note?.ref));
+    const textUrl = safeUrl(notes.find(ref => ref?.type?.includes('isAvailableAsTEIfile'))?.target);
+    const language = notes.find(ref => ref?.type?.includes('hasLanguage'));
+    const code = typeof language?.target === 'string' && language.target.split(/[:/#]/).at(-1);
+    const mentions = notes.filter(ref => ref?.type?.includes('mentionsPerson')).map(ref => {
+        const authority = parseAuthorityRef(ref.target);
+        return { name: ref['#text'] || '', id: authority?.id || null, authority: authority?.type || null };
+    });
 
     // Extract place
     const placeData = extractPlaceFromAction(sent);
@@ -248,11 +268,17 @@ function transformLetter(csLetter, index) {
         year: dateData.year,
         datePrecision: dateData.precision,
         dateCertainty: dateData.certainty,
-        sender: senderData,
-        recipient: recipientData,
+        sender: senders[0] || null,
+        recipient: recipients[0] || null,
+        ...(senders.length > 1 && { senders }),
+        ...(recipients.length > 1 && { recipients }),
         place_sent: placeData,
-        language: null, // correspSearch does not provide language info
-        mentions: { subjects: [], persons: [], places: [] }
+        ...(receivingPlaces.length && { places_received: receivingPlaces }),
+        ...(csLetter.key && { sourceKey: String(csLetter.key) }),
+        ...(typeof csLetter.sourceCitation === 'string' && { sourceCitation: csLetter.sourceCitation }),
+        ...(textUrl && { textUrl }),
+        language: code ? { code, label: language['#text'] || code } : null,
+        mentions: { subjects: [], persons: mentions, places: [] }
     };
 }
 
