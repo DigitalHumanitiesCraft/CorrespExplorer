@@ -100,7 +100,7 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num }) {
     search.oninput = () => { limit = 45; render(); };
     more.onclick = () => { limit += 45; render(); };
     return {
-        open(rows) {
+        open(rows, record = null) {
             selection = rows.map(row => ({ row, search: fold([
                 direction(row), dateLabel(row), row.place, row.key, row.bib,
                 ...(row.letter.places_received || []).map(place => place.name)
@@ -112,6 +112,10 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num }) {
             render();
             dialog.showModal();
             heading.focus();
+            if (record) {
+                const button = list.querySelector('[data-record="' + CSS.escape(record.id) + '"]');
+                showRecord(record, button || search);
+            }
         }
     };
 }

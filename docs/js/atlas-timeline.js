@@ -1,4 +1,230 @@
 import { formatNumber, plural } from './formatters.js';
+import { atlasMonth } from './atlas-data.js';
+
+const MONTHS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+const fullMonth = new Intl.DateTimeFormat('de', { month: 'long', timeZone: 'UTC' });
+
+export function renderAtlasMonths(stage, { rows, year, selected, selectMonth }) {
+    const previous = stage.querySelector('[role="listbox"]:focus')?.getAttribute('aria-activedescendant');
+    const counts = Array(12).fill(0);
+    for (const row of rows) {
+        const month = atlasMonth(row);
+        if (month && row.year === year) counts[Number(month.slice(5)) - 1]++;
+    }
+    const heading = document.createElement('h1');
+    heading.textContent = 'Briefnachweise ' + year;
+    const chart = document.createElement('div');
+    chart.className = 'atlas-months';
+    chart.tabIndex = 0;
+    chart.setAttribute('role', 'listbox');
+    chart.setAttribute('aria-label', 'Versandmonate ' + year);
+    chart.setAttribute('aria-orientation', 'horizontal');
+    const available = [];
+    const peak = Math.max(1, ...counts);
+    for (const [index, count] of counts.entries()) {
+        const key = year + '-' + String(index + 1).padStart(2, '0');
+        const button = document.createElement('div');
+        button.id = 'atlas-month-' + key;
+        button.dataset.month = key;
+        button.setAttribute('role', 'option');
+        button.setAttribute('aria-disabled', String(count === 0));
+        button.setAttribute('aria-selected', String(selected === key));
+        const label = fullMonth.format(new Date(Date.UTC(2000, index, 1)));
+        button.setAttribute('aria-label', label + ' ' + year + ', ' + plural(count, 'Nachweis', 'Nachweise'));
+        const barHeight = count / peak * 100;
+        const name = document.createElement('span');
+        name.textContent = MONTHS[index];
+        const value = document.createElement('span');
+        value.textContent = formatNumber(count);
+        const track = document.createElement('span');
+        track.className = 'atlas-months__track';
+        const bar = svg('svg', { viewBox: '0 0 4 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+        bar.append(svg('rect', { x: 0, y: 100 - barHeight, width: 4, height: barHeight }));
+        track.append(bar);
+        button.append(value, track, name);
+        if (count) {
+            available.push(button);
+            button.onclick = () => {
+                chart.focus();
+                setActive(button);
+                selectMonth(key === selected ? '' : key);
+            };
+        }
+        chart.append(button);
+    }
+    function setActive(option) {
+        chart.querySelector('[data-cursor]')?.removeAttribute('data-cursor');
+        if (!option) return;
+        option.dataset.cursor = '';
+        chart.setAttribute('aria-activedescendant', option.id);
+    }
+
+    function currentOption() {
+        return chart.querySelector('[data-cursor]');
+    }
+
+    setActive(available.find(option => option.id === previous || option.dataset.month === selected) || available[0]);
+    chart.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && selected) {
+            event.preventDefault();
+            selectMonth('');
+            return;
+        }
+        if (!available.length) return;
+        const index = available.indexOf(currentOption());
+        const targets = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: available.length - 1 };
+        if (Object.hasOwn(targets, event.key)) {
+            event.preventDefault();
+            setActive(available[Math.min(available.length - 1, Math.max(0, targets[event.key]))]);
+        } else if (event.key === ' ' || event.key === 'Enter') {
+            event.preventDefault();
+            currentOption()?.click();
+        }
+    });
+    const instruction = document.createElement('p');
+    instruction.className = 'atlas-months__instruction';
+    instruction.textContent = 'Monat anklicken, um die Briefauswahl einzugrenzen.';
+    stage.replaceChildren(heading, chart, instruction);
+    if (previous) chart.focus({ preventScroll: true });
+}
+
+function dateExtent(value) {
+    const parts = /^(\d{4})(?:-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?)?$/.exec(value || '');
+    if (!parts) return null;
+    const [, y, m, d] = parts;
+    const year = Number(y);
+    const month = Number(m || 1) - 1;
+    const first = Date.UTC(year, month, Number(d || 1));
+    if (d && new Date(first).getUTCDate() !== Number(d)) return null;
+    const last = d ? first : m ? Date.UTC(year, month + 1, 0) : Date.UTC(year, 11, 31);
+    return [first, last];
+}
+
+function eventExtent(row) {
+    if (row.letter.dateBound || row.letter.dateImplausible) return null;
+    if (row.datePrecision === 'range') {
+        const [from, to] = (row.date || '').split('–').map(dateExtent);
+        return from && to && from[0] <= to[1] ? [from[0], to[1]] : null;
+    }
+    return ['day', 'month', 'year'].includes(row.datePrecision) ? dateExtent(row.date) : null;
+}
+
+function chronologyPlot(events, { dateLabel, direction, openRecord }) {
+    const chart = document.createElement('div');
+    chart.className = 'atlas-events';
+    const groups = new Map();
+    for (const event of events) {
+        const key = direction(event.row);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(event);
+    }
+    const firstYear = new Date(Math.min(...events.map(event => event.extent[0]))).getUTCFullYear();
+    const lastYear = new Date(Math.max(...events.map(event => event.extent[1]))).getUTCFullYear();
+    const firstDay = Date.UTC(firstYear, 0, 1);
+    const span = Date.UTC(lastYear + 1, 0, 1) - firstDay;
+    const position = timestamp => 100 * (timestamp - firstDay) / span;
+    const axis = document.createElement('div');
+    axis.className = 'atlas-events__axis';
+    const ticks = [firstYear];
+    const step = axisStep(lastYear - firstYear + 1, 5);
+    for (let year = Math.ceil((firstYear + 1) / step) * step; year < lastYear; year += step) {
+        if (position(Date.UTC(year, 0, 1)) > 12 && position(Date.UTC(lastYear, 0, 1)) - position(Date.UTC(year, 0, 1)) > 12) ticks.push(year);
+    }
+    if (lastYear !== firstYear) ticks.push(lastYear);
+    for (const year of ticks) {
+        const tick = document.createElement('span');
+        tick.textContent = year;
+        tick.style.left = position(Date.UTC(year, 0, 1)) + '%';
+        axis.append(tick);
+    }
+    chart.append(axis);
+    for (const [name, group] of groups) {
+        const label = document.createElement('p');
+        label.className = 'atlas-events__label';
+        label.textContent = name;
+        const tracks = document.createElement('div');
+        tracks.className = 'atlas-events__track';
+        const lastRight = [];
+        for (const { row, extent: [first, last] } of group.sort((a, b) => a.extent[0] - b.extent[0])) {
+            const left = position(first);
+            const right = position(last);
+            const free = lastRight.findIndex(previous => left - previous >= 8);
+            const index = free < 0 ? lastRight.length : free;
+            lastRight[index] = right;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'atlas-event';
+            button.dataset.record = row.id;
+            button.toggleAttribute('data-interval', first !== last);
+            button.style.setProperty('--event-left', left + '%');
+            button.style.setProperty('--event-width', right - left + '%');
+            button.style.setProperty('--event-track', index);
+            const caption = [dateLabel(row), name, row.place].filter(Boolean).join(', ');
+            button.setAttribute('aria-label', caption);
+            button.title = caption;
+            button.onclick = () => openRecord(row);
+            tracks.append(button);
+        }
+        tracks.style.setProperty('--event-tracks', lastRight.length);
+        const lane = document.createElement('div');
+        lane.className = 'atlas-events__lane';
+        lane.append(label, tracks);
+        chart.append(lane);
+    }
+    return chart;
+}
+
+export function renderAtlasChronology(stage, rows, { title, timeline, dateLabel, direction, openRecord }) {
+    const heading = document.createElement('h1');
+    heading.textContent = title;
+    const list = document.createElement('ol');
+    list.className = 'atlas-chronology';
+    const ordered = [...rows].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || a.id.localeCompare(b.id));
+    for (const row of ordered.slice(0, 12)) {
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.record = row.id;
+        const date = document.createElement('span');
+        date.textContent = dateLabel(row);
+        const names = document.createElement('strong');
+        names.textContent = direction(row);
+        button.append(date, names);
+        if (row.place) {
+            const place = document.createElement('span');
+            place.className = 'atlas-chronology__place';
+            place.textContent = row.place;
+            button.append(place);
+        }
+        button.onclick = () => openRecord(row);
+        item.append(button);
+        list.append(item);
+    }
+    const events = timeline
+        ? ordered.flatMap(row => {
+            const extent = eventExtent(row);
+            return extent ? [{ row, extent }] : [];
+        }) : [];
+    if (events.length) {
+        const chart = chronologyPlot(events, { dateLabel, direction, openRecord });
+        const detail = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = 'Briefliste';
+        detail.append(summary, list);
+        const note = document.createElement('p');
+        note.className = 'atlas-months__instruction';
+        const partial = events.some(({ extent }) => extent[0] !== extent[1]);
+        const missing = ordered.length - events.length;
+        note.textContent = (partial ? 'Ein Punkt bezeichnet einen Tag, eine Linie einen Datumsbereich.' : 'Ein Punkt steht für einen Brief. Öffnen Sie ihn für den Beleg.')
+            + (missing ? ' Nachweise ohne zuweisbaren Zeitraum stehen in der Briefliste.' : '');
+        stage.replaceChildren(heading, chart, note, detail);
+    } else stage.replaceChildren(heading, list);
+    if (ordered.length === 0 || ordered.length > list.childElementCount) {
+        const note = document.createElement('p');
+        note.textContent = ordered.length ? 'Alle Nachweise sind unter „Briefe“ zugänglich.' : 'Keine Briefe für diese Auswahl.';
+        stage.append(note);
+    }
+}
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const charts = new WeakMap();
@@ -110,7 +336,9 @@ function createChart(stage) {
     current.id = 'atlas-time-current';
     current.className = 'atlas-time__current';
     current.setAttribute('aria-live', 'polite');
-    stage.replaceChildren(figure, current, instruction);
+    const heading = document.createElement('h1');
+    heading.textContent = 'Briefnachweise nach Jahr';
+    stage.replaceChildren(heading, figure, current, instruction);
     let state, geometry, drag, active, rangeStart;
 
     function announce(first, last = first) {

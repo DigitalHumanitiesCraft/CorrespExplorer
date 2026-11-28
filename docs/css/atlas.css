@@ -4,14 +4,14 @@ body {margin:0;background:var(--paper);color:var(--ink);font:var(--font-size-md)
 .layout {display:grid;grid-template-columns:auto minmax(0,1fr);min-height:calc(100vh - var(--navbar-height))}
 #sidebar {width:226px;border-right:1px solid var(--line);padding:16px 19px}
 .side-head,.point-heading {display:flex;justify-content:space-between;align-items:center;gap:14px}
-.side-head h1,.point-heading h2 {font:normal 22px var(--font-headings);margin:0}
+.side-head h2,.point-heading h2 {font:normal 22px var(--font-headings);margin:0}
 fieldset {padding:0;border:0;margin:19px 0 21px}
 legend,.place-label {font-size:14px;font-weight:600;margin-bottom:7px}
 #series label {display:flex;align-items:center;gap:7px;min-height:33px;font-size:14px}
 #series input {accent-color:var(--accent)}
 .swatch {width:9px;height:9px;flex:none;border-radius:50%;background:var(--swatch);display:inline-block}
 .years {display:flex;gap:10px}
-.years label {font-size:13px;color:var(--muted)}
+.years label {font-size:var(--font-size-sm);color:var(--ink)}
 input,select,button {font:inherit;color:inherit}
 button {cursor:pointer}
 input[type=number],input[type=search],select {border:1px solid var(--color-border-control);border-radius:3px;background:var(--atlas-surface);padding:5px 7px}
@@ -23,9 +23,6 @@ input[type=number] {width:77px}
 .map-area {display:flex;flex-direction:column;min-width:0;position:relative}
 .controls {display:flex;align-items:center;justify-content:space-between;padding:15px 20px 0;position:absolute;z-index:2;top:0;left:0;right:0;pointer-events:none}
 .controls button {pointer-events:auto}
-.switch {display:flex;gap:2px;padding:2px;border:1px solid var(--color-border-control);border-radius:4px;background:var(--paper)}
-.switch button {font-size:14px;padding:4px 10px;border:0;background:transparent;border-radius:2px}
-.switch button[aria-pressed=true] {background:var(--color-primary-light);color:var(--color-primary-dark);font-weight:700}
 .stage {position:relative;margin:0 8px;min-height:0;flex:1;display:flex;align-items:center}
 svg {display:block;width:100%;height:calc(100dvh - 100px);min-height:400px;touch-action:none}
 .mark {cursor:pointer}.mark:focus-visible .target {stroke:var(--focus);stroke-width:2}
@@ -107,9 +104,24 @@ a {color:var(--accent);text-underline-offset:3px}
 #toggle { display: inline-flex; align-items: center; }
 #sidebar { width: 242px; }
 #sidebar .extra-filter { display: grid; gap: var(--space-xs); margin-top: var(--space-md); }
-#sidebar .extra-filter label { font-size: var(--font-size-sm); }
 #sidebar .extra-filter select { width: 100%; }
-.controls { padding-top: var(--space-lg); }
+#other-filters { margin-block-start: var(--space-lg); }
+#sidebar :is(legend, #other-filters summary, #series details summary, .extra-filter label) {
+    color: var(--ink);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+}
+#collapse, #reset-camera, .map-foot .output :is(a, button) {
+    font-size: var(--font-size-sm);
+}
+#collapse { min-inline-size: 32px; }
+.atlas-day > label {
+    color: var(--muted);
+    font-size: var(--font-size-sm);
+}
+body[data-atlas-view="map"] #series .swatch { display: none; }
+.controls { justify-content: end; padding-top: var(--space-lg); }
+.map-area { grid-column: 2; }
 #map { height: calc(100dvh - 112px); }
 .map-count {
     fill: var(--color-text);
@@ -214,6 +226,15 @@ a {color:var(--accent);text-underline-offset:3px}
     #atlas-time { padding: var(--space-md); }
     .map-foot { padding-inline: var(--space-md); }
 }
+@media (max-width: 530px) {
+    .atlas-head > .workbench-frame {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "brand" "views" "actions";
+    }
+    .atlas-head .workbench-brand { margin-block-start: var(--space-sm); }
+    .atlas-head .workbench-nav { flex-wrap: wrap; }
+}
+
 @media (max-width: 450px) {
     .atlas-head select { width: 100%; flex-basis: 100%; }
     .atlas-head-actions button { padding-inline: 0; }

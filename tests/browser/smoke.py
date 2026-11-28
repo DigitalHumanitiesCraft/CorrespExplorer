@@ -38,6 +38,7 @@ import time
 from collections.abc import Callable
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlencode
 
 from playwright.sync_api import Browser, BrowserContext, Page, sync_playwright
 
@@ -57,6 +58,7 @@ VIEWS = (
 )
 HSA = "json=data/hsa-letters.json"
 CS_QUERY = "https://correspsearch.net/api/v2.0/tei-json.xql?d=1890-01-01"
+BULLINGER_CMIF = "https://raw.githubusercontent.com/stazh/bullinger-korpus-tei/refs/heads/main/data/cmif/bullinger-korpus-cmif.xml"
 
 
 class _QuietHandler(SimpleHTTPRequestHandler):
@@ -838,6 +840,31 @@ class Smoke:
             page = context.new_page()
             page.goto(self.base + "index.html")
             page.wait_for_url("**/start.html")
+            page.get_by_role("link", name="Fünf Briefe", exact=False).click()
+            page.locator(".atlas-event").first.wait_for()
+            assert page.locator("#view-time").get_attribute("aria-pressed") == "true"
+            assert not page.locator("#view-space").is_visible()
+            assert not page.locator("#view-spacetime").is_visible()
+            entries = page.locator(".atlas-event")
+            assert entries.count() == 5
+            assert page.locator(".atlas-events__lane").count() == 2
+            assert "03.01.1888" in entries.first.get_attribute("aria-label")
+            assert "01.09.1911" in entries.last.get_attribute("aria-label")
+            positions = entries.evaluate_all(
+                "(marks) => marks.map(mark => Number.parseFloat(mark.style.getPropertyValue('--event-left')))"
+            )
+            assert positions == sorted(positions)
+            assert 0 < positions[1] - positions[0] < positions[2] - positions[1]
+            entries.last.press("Enter")
+            origin = page.locator('#atlas-evidence a[href$="schoenbach005.html"]')
+            assert origin.is_visible()
+            page.keyboard.press("Escape")
+            page.locator("#dataset").select_option("hsa")
+            page.locator(".atlas-time__figure [data-year='1913']").wait_for()
+            assert page.locator("#view-time").get_attribute("aria-pressed") == "true"
+            assert page.locator("#view-space").is_visible()
+            assert page.locator("#view-spacetime").is_visible()
+
             page.goto(self.base + "atlas.html?camera=oblique")
             graz = page.locator('#map [data-geo="2778067"][data-year="1913"]')
             graz.wait_for()
@@ -853,8 +880,8 @@ class Smoke:
             assert page.locator("#source").get_attribute("href") == (
                 "https://gams.uni-graz.at/o:hsa.letter.5744"
             )
-            page.locator("#top").click()
-            assert page.locator("#top").get_attribute("aria-pressed") == "true"
+            page.locator("#view-space").click()
+            assert page.locator("#view-space").get_attribute("aria-pressed") == "true"
             assert page.locator("#detail").is_visible()
             assert "1913" in page.locator("#reading").inner_text()
             assert page.locator('#map .mark:not([data-year="1913"])').count() == 0
@@ -862,6 +889,7 @@ class Smoke:
             page.locator("#search").fill("")
             assert page.locator("#record-list li").count() == 59
 
+            page.locator("#other-filters summary").click()
             page.locator("#sender").select_option(label="Hugo Schuchardt")
             assert page.locator("#record-list li").count() == 48
             page.locator("#export-menu summary").click()
@@ -911,6 +939,39 @@ class Smoke:
             ])
             page.locator("#message").filter(has_text="broken.xml").wait_for()
             assert page.locator("#series input").count() == 3
+        finally:
+            context.close()
+
+    def atlas_bullinger_months(self) -> None:
+        query = urlencode({"c": BULLINGER_CMIF, "d": "1545-01-01-1545-12-31"})
+        source = "https://correspsearch.net/api/v2.0/tei-json.xql?" + query
+        context = self.context()
+        try:
+            page = context.new_page()
+            page.goto(self.base + "atlas.html?" + urlencode({"source": source}))
+            page.locator("#atlas-month-chart").wait_for(timeout=150_000)
+            assert (
+                page.locator("#atlas-month-chart h1").inner_text()
+                == "Briefnachweise 1545"
+            )
+            assert page.locator("#atlas-month-chart [data-month]").count() == 12
+            assert page.locator("#view-time").get_attribute("aria-pressed") == "true"
+            assert page.locator("#view-space").is_visible()
+            assert not page.locator("#view-spacetime").is_visible()
+            month = page.locator('#atlas-month-chart [aria-disabled="false"]').first
+            key = month.get_attribute("data-month")
+            page.locator("#atlas-month-chart [role='listbox']").press("Enter")
+            assert month.get_attribute("aria-selected") == "true"
+            selection = page.locator("#summary-count").inner_text()
+            page.locator("#view-space").click()
+            assert page.locator("#summary-count").inner_text() == selection
+            page.locator("#view-time").click()
+            assert (
+                page.locator(f'[data-month="{key}"]').get_attribute("aria-selected")
+                == "true"
+            )
+            page.locator("#open-evidence").click()
+            assert page.locator("#atlas-evidence tbody tr").count() > 0
         finally:
             context.close()
 
@@ -1102,6 +1163,12 @@ def _checks(
         ),
     ]
     if args.online:
+        checks.append(
+            (
+                "Bullinger 1545: live import and month selection",
+                smoke.atlas_bullinger_months,
+            )
+        )
         checks.append(
             (
                 "shared correspSearch link reloads the query",

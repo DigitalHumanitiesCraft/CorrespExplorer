@@ -9,43 +9,47 @@
 <header class="workbench-head atlas-head">
     <div class="workbench-frame">
         <a href="start.html" class="workbench-brand">CorrespExplorer</a>
-        <nav class="workbench-nav" aria-label="Ansichten">
-            <button type="button" id="view-space" aria-pressed="true">Raum</button>
+        <nav class="workbench-nav" id="atlas-views" aria-label="Darstellung" hidden>
             <button type="button" id="view-time" aria-pressed="false">Zeit</button>
+            <button type="button" id="view-space" aria-pressed="false" hidden>Karte</button>
+            <button type="button" id="view-spacetime" aria-pressed="false" hidden>Raum–Zeit</button>
         </nav>
         <div class="workbench-head-actions atlas-head-actions">
             <label class="sr" for="dataset">Bestand</label>
             <select id="dataset">
+                <option value="" disabled selected>Bestand wählen</option>
                 <option value="hsa">Hugo Schuchardt Archiv</option>
                 <option value="triangle">Humboldt, Gauß und Bessel</option>
                 <option value="schoenbach">Nachlass Schönbach</option>
             </select>
             <button type="button" id="open-catalog">Bestände suchen</button>
-            <button type="button" id="open-import">CMIF öffnen</button>
-            <button type="button" id="toggle" aria-expanded="true" aria-controls="sidebar">Filter</button>
+            <button type="button" id="open-import">Datei öffnen</button>
+            <button type="button" id="toggle" aria-expanded="false" hidden aria-controls="sidebar">Filter</button>
         </div>
     </div>
 </header>
 <input id="cmif" hidden type="file" multiple accept=".xml,.tei,.cmif,text/xml,application/xml">
 <main class="layout">
-<aside id="sidebar" aria-label="Kartenfilter">
-<div class="side-head"><h1>Filter</h1><button id="collapse" aria-label="Filter einklappen">‹</button></div>
-<fieldset><legend id="filter-title">Briefwechsel</legend><div id="series"></div></fieldset>
-<fieldset><legend>Versandjahre</legend><div class="years"><label>Von<input type="number" id="from"></label><label>Bis<input type="number" id="to"></label></div></fieldset>
-<label class="place-label" for="place">Absendeort</label><select id="place"><option value="">Alle Orte</option></select>
+<aside id="sidebar" aria-label="Bestandsfilter" hidden>
+<div class="side-head"><h2>Filter</h2><button id="collapse" aria-label="Filter einklappen">‹</button></div>
+<fieldset id="series-filter"><legend id="filter-title">Briefwechsel</legend><div id="series"></div></fieldset>
+<fieldset id="year-filter"><legend>Versandjahre</legend><div class="years"><label>Von<input type="number" id="from"></label><label>Bis<input type="number" id="to"></label></div></fieldset>
+<div class="extra-filter" id="place-filter"><label for="place">Absendeort</label><select id="place"><option value="">Alle Orte</option></select></div>
+<details id="other-filters"><summary>Weitere Filter</summary>
 <div class="extra-filter" id="receiving-filter" hidden><label for="receiving">Empfangsort</label><select id="receiving"></select></div>
 <div class="extra-filter" id="language-filter" hidden><label for="language">Briefsprache</label><select id="language"></select></div>
-<fieldset><legend>Personen und Themen</legend>
+<fieldset><legend id="people-filter-title">Personen</legend>
 <label for="sender">Absender</label><select id="sender"></select>
 <label for="recipient">Empfänger</label><select id="recipient"></select>
 <div id="mention-filter"><label for="mention">Erwähnte Person</label><select id="mention"></select></div>
 <div id="topic-filter"><label for="topic">Thema</label><select id="topic"></select></div>
 </fieldset>
+</details>
 <button id="reset">Filter zurücksetzen</button>
 </aside>
 <section class="map-area" aria-label="Absendeorte und Versandjahre">
-<div class="controls" id="atlas-map-controls"><div class="switch" role="group" aria-label="Perspektive"><button id="top" aria-pressed="true">2D</button><button id="oblique" aria-pressed="false">3D</button></div><button id="reset-camera" aria-label="Blickrichtung und Zoom zurücksetzen" title="Kamera zurücksetzen">↺</button></div>
-<div class="stage" id="stage">
+<div class="controls" id="atlas-map-controls" hidden><button id="reset-camera">Ansicht zurücksetzen</button></div>
+<div class="stage" id="stage" hidden>
 <canvas id="motion" aria-hidden="true"></canvas>
 <svg id="map" viewBox="0 0 1080 650" tabindex="0" aria-label="Karte, mit den Pfeiltasten drehen oder verschieben. Plus und Minus zoomen."></svg>
 <div id="hover" role="tooltip" hidden></div>
@@ -55,8 +59,11 @@
 <div id="detail" hidden><button id="back">‹ Zu den Briefen</button><h3 id="letter-title"></h3><p id="letter-date"></p><p id="letter-bib"></p><p id="precision"></p><p id="coord"></p><a id="source"></a></div>
 </aside>
 </div>
-<section id="atlas-time" aria-label="Zeit" hidden>
+<div id="atlas-entry"><h1>Bestand öffnen</h1><p>Wählen Sie einen Beispielbestand, suchen Sie in correspSearch oder öffnen Sie eine CMIF-Datei.</p></div>
+<section id="atlas-time" aria-label="Zeit und Briefnachweise" hidden>
     <div id="atlas-time-chart"></div>
+    <div id="atlas-month-chart" hidden></div>
+    <div id="atlas-chronology" hidden></div>
     <div class="atlas-day" id="atlas-day-controls" hidden>
         <label for="atlas-day">Tagesbelege</label>
         <input id="atlas-day" type="date">
@@ -65,11 +72,11 @@
 </section>
 <p id="map-empty" class="map-empty" hidden>Für diese Auswahl gibt es in dieser Perspektive keine kartierbaren Briefe. Die Briefnachweise bleiben unten zugänglich.</p>
 <footer class="map-foot" aria-label="Auswahl und Quellen">
-    <div class="map-foot-state"><span id="summary-count" role="status">Bestand wird geladen …</span><span id="reading"></span><button id="point-filter" type="button" hidden></button></div>
+    <div class="map-foot-state"><span id="summary-count" role="status"></span><span id="reading"></span><button id="point-filter" type="button" hidden></button></div>
     <div class="output">
-        <button id="open-evidence" type="button">Briefe</button>
-        <button id="coverage" type="button">Datenlage</button>
-        <details id="export-menu"><summary>Export</summary><div><button id="csv">CSV herunterladen</button><button id="json">JSON herunterladen</button><button id="share">Link kopieren</button></div></details>
+        <button id="open-evidence" type="button" hidden>Briefe</button>
+        <button id="coverage" type="button" hidden>Datenlage</button>
+        <details id="export-menu" hidden><summary>Export</summary><div><button id="csv">CSV herunterladen</button><button id="json">JSON herunterladen</button><button id="share">Link kopieren</button></div></details>
         <a href="about.html">Über CorrespExplorer</a>
     </div>
 </footer>

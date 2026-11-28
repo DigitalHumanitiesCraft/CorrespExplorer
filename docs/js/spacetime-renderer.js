@@ -155,7 +155,7 @@ function pieWedge(x,y,r,start,end){
     return 'M'+x+' '+y+' L'+a.join(' ')+' A'+r+' '+r+' 0 '+(end-start>Math.PI?1:0)+' 1 '+b.join(' ')+' Z';
 }
 export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, floorRings, knownPlaces,
-    point, bySite: rowsBySite, groups, pointRows, axisLabel = "Versandjahr", countLabel = "Nachweise", controlsId = "records", selectionLabel }) {
+    point, bySite: rowsBySite, groups, pointRows, axisLabel = "Versandjahr", countLabel = "Nachweise", controlsId = "records", selectionLabel, topColor }) {
     const project=projector(config,camera,viewport);
     const corners = mapCorners(config.bounds);
     const floor=corners.map(p=>project(...p));
@@ -208,7 +208,7 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
         const a=project(site.lon,site.lat);
         if(!camera.top && drawSites.has(geo))line(base,a,project(site.lon,site.lat,Math.max(...rows.map(r=>r.year ?? -Infinity))),'#92978c',.7);
         const labelIsClear=!labelPositions.some(([x,y])=>Math.abs(a[0]-x)<(narrowLabels?70:53)&&Math.abs(a[1]-y)<(narrowLabels?24:16));
-        if(geo===point?.geo || (config.labels.includes(site.name)&&labelIsClear)){
+        if((!camera.top || !topColor) && (geo===point?.geo || (config.labels.includes(site.name)&&labelIsClear))){
             const nearRightEdge = a[0] > viewport.width - 110;
             const activeTopLabel = camera.top && geo === point?.geo;
             base.append(makeSvg('text', {
@@ -229,6 +229,7 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
     svg.dataset.maxCount=String(maxCount);
     svg.dataset.plotted=String(plotted.reduce((sum,group)=>sum+group.rows.length,0));
     const ordering=[...plotted].sort((a,b)=>Number(a.geo===point?.geo&&(camera.top||a.year===point.year))-Number(b.geo===point?.geo&&(camera.top||b.year===point.year)));
+    const placeLabels = [];
     for(const record of ordering){
         const {geo,year,rows}=record;
         const site=knownPlaces.get(geo);
@@ -241,7 +242,8 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
         group.append(makeSvg('rect',{class:'target',x:x-Math.max(7,width/2+2),y:y-hitHeight/2,width:Math.max(14,width+4),height:hitHeight,rx:3,fill:'transparent'}));
         let offset=x-width/2;
         let angle=-Math.PI/2;
-        for(const [color, fraction] of segmentsForRows(rows, config.series)) {
+        const segments = camera.top && topColor ? [[topColor, 1]] : segmentsForRows(rows, config.series);
+        for(const [color, fraction] of segments) {
             const w=width*fraction;
             const style={fill:color,'pointer-events':'none',opacity:point&&!active?.57:1};
             if(camera.top){
@@ -253,6 +255,9 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
             offset+=w;
         }
         if (camera.top && width >= 26) counts.push({ x, y, count: rows.length, active });
+        if (camera.top && topColor && (active || config.labels.includes(site.name))) {
+            placeLabels.push({ x, y, radius: width / 2, name: site.name, active, count: rows.length });
+        }
         if(active){
             const border=camera.top?makeSvg('circle',{cx:x,cy:y,r:width/2+4,fill:'none',stroke:'#273a3e','stroke-width':1.5,'pointer-events':'none'}):makeSvg('rect',{x:x-width/2-4,y:y-7,width:width+8,height:14,rx:4,fill:'none',stroke:'#273a3e','stroke-width':1.5,'pointer-events':'none'});
             group.append(border);
@@ -282,7 +287,28 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
         countsLayer.append(makeSvg('text', { x: label.x, y: label.y + 3.5,
             'text-anchor': 'middle', class: 'map-count' }, numbers.format(label.count)));
     }
-    svg.replaceChildren(base, axis, marks, countsLayer);
+    const placesLayer = makeSvg('g', { 'pointer-events': 'none', 'aria-hidden': 'true' });
+    const boxes = [];
+    placeLabels.sort((a, b) => Number(b.active) - Number(a.active) || b.count - a.count);
+    for (const label of placeLabels) {
+        const width = label.name.length * (narrowLabels ? 8.5 : 7.4);
+        const offset = label.radius + (label.active ? 9 : 5);
+        for (const side of [1, -1]) {
+            const x = label.x + side * offset;
+            const left = side === 1 ? x : x - width;
+            const right = left + width;
+            if (left < 4 || right > viewport.width - 4 || label.y < 14 || label.y > viewport.height - 6) continue;
+            if (boxes.some(box => left < box.right + 4 && right > box.left - 4 && Math.abs(label.y - box.y) < 17)) continue;
+            if (counts.some(mark => mark.x !== label.x && mark.x >= left - 12 && mark.x <= right + 12 && Math.abs(mark.y - label.y) < 15)) continue;
+            placesLayer.append(makeSvg('text', {
+                x, y: label.y + 5, 'text-anchor': side === 1 ? 'start' : 'end',
+                class: label.active ? 'map-label active' : 'map-label'
+            }, label.name));
+            boxes.push({ left, right, y: label.y });
+            break;
+        }
+    }
+    svg.replaceChildren(base, axis, marks, placesLayer, countsLayer);
     return scenePoints;
 }
 export function prepareAtlasMotion({config,groups,knownPlaces,bySite,dataset}) {
@@ -299,7 +325,7 @@ export function prepareAtlasMotion({config,groups,knownPlaces,bySite,dataset}) {
     }));
     return {bands,sites,stems};
 }
-export function drawAtlasMotion(canvas,{config,camera,viewport,floorRings,point,dataset,motion}) {
+export function drawAtlasMotion(canvas,{config,camera,viewport,floorRings,point,dataset,motion,topColor}) {
     const project=projector(config,camera,viewport);
     const ctx=canvas.getContext('2d');
     const {width,height,ratio}=viewport;
@@ -335,7 +361,8 @@ export function drawAtlasMotion(canvas,{config,camera,viewport,floorRings,point,
         let left=x-w/2;
         ctx.globalAlpha=point&&!active?.57:1;
         let angle=-Math.PI/2;
-        for(const [color,fraction] of band.segments){
+        const segments = camera.top && topColor ? [[topColor, 1]] : band.segments;
+        for(const [color,fraction] of segments){
             const part=w*fraction;
             ctx.fillStyle=color;
             if(camera.top){

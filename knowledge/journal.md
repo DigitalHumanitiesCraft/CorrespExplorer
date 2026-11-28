@@ -42,6 +42,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-28 Darstellung nach Bestandsprofil
+
+Anlass: Die Fassung soll mit Zeit beginnen und Karte sowie Raum–Zeit nach Bestand anbieten. Befund: Die Briefliste allein verdeckt bei Schönbach Zeitabstände und Unterschiede zwischen den zwei Briefwechseln. Die lineare Achse zeigt die fünf Briefnachweise als einzeln anwählbare Marken. Bei Bullinger 1545 verteilen sich die zuweisbaren Nachweise auf Monate, bei Schuchardt auf Jahre. Ein Umschalter verbindet die Darstellungen und erhält die Auswahl. Die Bullinger-Live-Abfrage lieferte 310 Nachweise, davon 247 mit Monatszuweisung. Wiederholte API-Aufrufe stießen auf Ratenbegrenzung. Das fertige Monatsprofil wurde unabhängig davon mit einem temporären XML-Auszug aus dem Originalexport und dessen 247 auf 1545 datierten Nachweisen geprüft. [Bestandsregeln und Prüffälle](variants/next-promptotype/atlas.md#prüffälle-für-die-wahl-der-darstellung).
+
 ### 2026-11-28 Verknüpfte Auswahl als Entwurfsreferenz
 
 Anlass: Rückmeldung zur klassischen Explorer-Übersicht mit gewähltem Zeitraum. Befund: Zeit, Personen, Orte, Sprachen und Themen reagieren auf dieselbe Auswahl und zeigen den Gesamtbestand als Bezug. Die [Entwurfsnotiz](design.md#startansicht-des-explorers) hält die Interaktion für spätere Fassungen fest. Belege: Bildschirmfoto des Operators und `docs/js/views/overview-view.js` im Stand `5f28d4f`.

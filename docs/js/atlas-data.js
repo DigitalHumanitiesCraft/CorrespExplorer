@@ -60,6 +60,13 @@ function rowsOf(dataset, source, fallback, grouping, cache, file = '', displayTi
     });
 }
 
+export async function describeAtlasSource(url) {
+    const original = new URL(url).searchParams.get('c');
+    if (!original) return null;
+    const catalogue = await loadJson('data/atlas/catalog.json').catch(() => null);
+    return catalogue?.entries?.find(entry => entry.source === original) || null;
+}
+
 export async function openAtlasData() {
     const resources = await Promise.allSettled([
         loadJson('data/geonames_coordinates.json'),
@@ -141,6 +148,40 @@ export function authorityOptions(rows, role) {
     return [...options].sort((a,b)=>a[1].localeCompare(b[1],'de'));
 }
 
+export function atlasViewProfile(rows, sites) {
+    let located = 0;
+    let joint = 0;
+    const mappedSites = new Map();
+    const years = new Set();
+    let months = false;
+    for (const row of rows) {
+        if (Number.isInteger(row.year)) {
+            years.add(row.year);
+            months ||= Boolean(atlasMonth(row));
+        }
+        if (!row.coordinate || !sites.has(row.geo)) continue;
+        located++;
+        if (!mappedSites.has(row.geo)) mappedSites.set(row.geo, new Set());
+        if (Number.isInteger(row.year)) {
+            joint++;
+            mappedSites.get(row.geo).add(row.year);
+        }
+    }
+    // Keep small sets in the chronology. A map or cube should support comparison.
+    const map = located >= 10 && mappedSites.size >= 2;
+    const repeatedSites = [...mappedSites.values()].filter(siteYears => siteYears.size > 1).length;
+    const spacetime = map && joint >= 10 && repeatedSites >= 2;
+    const time = years.size === 0 ? 'records' : rows.length <= 12 ? 'chronology'
+        : years.size === 1 ? (months ? 'months' : 'chronology') : 'years';
+    return { time, map, spacetime, year: years.size === 1 ? [...years][0] : null };
+}
+
+export function atlasMonth(row) {
+    if (!Number.isInteger(row.year) || !['day', 'month'].includes(row.datePrecision)) return '';
+    const month = row.date?.slice(0, 7) || '';
+    return /^\d{4}-(0[1-9]|1[0-2])$/.test(month) && Number(month.slice(0, 4)) === row.year ? month : '';
+}
+
 export function fitImportedData(rows) {
     const years=datedYearRange(rows.map(r=>r.letter));
     let west=Infinity,east=-Infinity,south=Infinity,north=-Infinity;
@@ -155,7 +196,7 @@ export function fitImportedData(rows) {
         Math.max(-180,west-4),Math.min(180,east+4),
         Math.max(-90,south-3),Math.min(90,north+3)
     ]:[-13,31,35,58];
-    const range=years?[years.min,Math.max(years.min+1,years.max)]:[1850,1950];
+    const range=years?[years.min,years.max]:[1850,1950];
     return {bounds,years:range};
 }
 
