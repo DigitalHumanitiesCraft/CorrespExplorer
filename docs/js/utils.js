@@ -79,7 +79,7 @@ export function ignoreMissingStyleImages(map) {
 }
 
 // Parameters that select the dataset, the shared basket or a one-time notice, not the filter state
-const NON_FILTER_PARAMS = new Set(['view', 'variant', 'dataset', 'json', 'cs', 'notice']);
+const NON_FILTER_PARAMS = new Set(['view', 'variant', 'day', 'dayDirection', 'dataset', 'json', 'cs', 'notice']);
 
 /**
  * Whether two URLs carry the same filters, ignoring view, dataset and basket parameters. The

@@ -166,45 +166,39 @@
 /* List View Header */
 .list-header {
     display: flex;
-    gap: var(--space-md);
-    padding: var(--space-md);
-    background: var(--color-bg-light);
-    border-bottom: 1px solid var(--color-border);
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-lg);
     align-items: center;
     flex-wrap: wrap;
 }
 
 .list-search {
-    flex: 1;
-    min-width: 200px;
-    padding: var(--space-sm) var(--space-md);
-    border: 2px solid var(--color-border);
-    border-radius: var(--radius-md);
-    font-size: var(--font-size-base);
+    flex: 0 1 24rem;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.list-search,
+.list-sort select {
+    min-height: 2.25rem;
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    font: inherit;
+    color: var(--color-text);
     background: var(--color-bg);
 }
 
-.list-search:focus {
-    border-color: var(--color-primary);
+.list-search:focus-visible,
+.list-sort select:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
 }
 
 .list-sort {
     display: flex;
     align-items: center;
     gap: var(--space-sm);
-}
-
-.list-sort label {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-light);
-}
-
-.list-sort select {
-    padding: var(--space-sm) var(--space-md);
-    border: 2px solid var(--color-border);
-    border-radius: var(--radius-md);
-    font-size: var(--font-size-sm);
-    background: var(--color-bg);
 }
 
 /* Entity List */
@@ -904,12 +898,11 @@
 /* Responsive */
 @media (max-width: 767px) {
     .list-header {
-        flex-direction: column;
-        align-items: stretch;
+        padding-inline: var(--space-md);
     }
 
     .list-search {
-        width: 100%;
+        flex: 1 1 10rem;
     }
 
     .person-card {

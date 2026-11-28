@@ -41,6 +41,7 @@ let networkMode = 'ego'; // 'ego' or 'whole'
 let egoLevel = 'correspondence'; // 'correspondence' or 'mentions'
 let egoHistory = []; // earlier centres as {filter, name}, for the way back
 let egoFocusAfterRender = null; // 'figure' or 'list': where focus goes after a choice re-renders
+let egoResizeObserver = null;
 let egoDrawn = null; // model and helpers of the drawn figure, for level switches without redraw
 
 // External dependencies - injected via init
@@ -625,6 +626,7 @@ function networkData(letters) {
  * Render the network view in its current mode
  */
 export function renderNetwork() {
+    egoResizeObserver?.disconnect();
     syncModeParts();
     if (networkMode === 'ego') {
         renderEgoNetwork();
@@ -1545,6 +1547,9 @@ function egoCentreId(letters) {
 }
 
 function setupEgoControls() {
+    window.addEventListener('resize', debounce(() => {
+        if (networkMode === 'ego' && elements.getById('network-view')?.classList.contains('active')) renderNetwork();
+    }, 150));
     // One switch for the two levels of the ego network and the whole network; a level switch
     // inside the ego network fades instead of redrawing
     bindSegmented(elements.getById('network-levels'), value => {
@@ -1736,8 +1741,18 @@ function renderEgoNetwork() {
         return;
     }
 
+    const bar = document.createElement('div');
+    bar.className = 'ego-zoom-bar';
+    bar.innerHTML = `<span class="ego-axis-key">Nach innen: mehr Briefe. Im Uhrzeigersinn: Jahr des ersten datierten Briefs.<span data-ring-key> Außenring: nur im Briefwechsel erwähnte Personen.</span></span>
+        <div role="group" aria-label="Bildausschnitt">
+            <button type="button" class="ego-corner__btn" data-zoom="in" aria-label="Vergrößern">+</button>
+            <button type="button" class="ego-corner__btn" data-zoom="out" aria-label="Verkleinern">−</button>
+            <button type="button" class="ego-corner__btn" data-zoom="fit">Einpassen</button>
+        </div>`;
+    bar.querySelector('[data-ring-key]').hidden = egoLevel !== 'mentions' || !model.outer.length;
+    container.append(bar);
     const width = container.clientWidth || 800;
-    const height = container.clientHeight || 560;
+    const height = Math.max(1, (container.clientHeight || 560) - bar.offsetHeight);
     const g = egoGeometry(width, height, { hasOuter: model.outer.length > 0 });
     const { pos, scales } = egoLayout(model, g);
     const people = new Map([model.centre, ...model.inner, ...model.outer].map(p => [p.id, p]));
@@ -1748,12 +1763,14 @@ function renderEgoNetwork() {
     const svg = d3.select(container).append('svg')
         .attr('class', 'ego-svg')
         .attr('width', '100%')
-        .attr('height', '100%')
+        .attr('height', height)
+        .attr('tabindex', 0)
         .attr('viewBox', [0, 0, width, height])
         .attr('role', 'group');
 
     // Reference rings and the rim with the years; the centre name, the ring names and the year
     // labels are reserved before any person gets a name
+    const scene = svg.append('g').attr('class', 'ego-scene');
     const reserved = [];
     const textBox = (x, y, w, anchor) => {
         const x0 = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
@@ -1763,9 +1780,9 @@ function renderEgoNetwork() {
     const centreY = g.cy + pos.get(model.centre.id).r + fontPx;
     reserved.push(textBox(g.cx, centreY, boldMeasure(centreText), 'middle'));
 
-    const frame = svg.append('g').attr('class', 'ego-frame').attr('aria-hidden', 'true');
+    const frame = scene.append('g').attr('class', 'ego-frame').attr('aria-hidden', 'true');
     // Ring and year names move above the marks at the end, so their halo keeps them legible
-    const frameText = svg.append('g').attr('class', 'ego-frame-text').attr('aria-hidden', 'true');
+    const frameText = scene.append('g').attr('class', 'ego-frame-text').attr('aria-hidden', 'true');
     const rings = egoRings(scales.maxN);
     rings.forEach(n => {
         const d = scales.distance(n);
@@ -1815,7 +1832,7 @@ function renderEgoNetwork() {
         const my = (a.y + b.y) / 2 * 0.5 + g.cy * 0.5;
         return `M${a.x},${a.y}Q${mx},${my} ${b.x},${b.y}`;
     };
-    const chord = svg.append('g').attr('class', 'ego-chords').attr('aria-hidden', 'true')
+    const chord = scene.append('g').attr('class', 'ego-chords').attr('aria-hidden', 'true')
         .selectAll('g').data(chordPaintOrder(model.chords), c => c.key).join('g').attr('class', 'ego-chord')
         // The tie whose letters are the selection carries the selection colour
         .classed('is-chosen', c => Boolean(state.filters.partner) &&
@@ -1827,17 +1844,17 @@ function renderEgoNetwork() {
         .style('stroke-width', c => `${chordHitWidth(chordWidth(c.letters))}px`);
 
     // Lines of mentions appear only for the person under the pointer or in focus
-    const hoverLines = svg.append('g').attr('class', 'ego-mention-lines').attr('aria-hidden', 'true');
+    const hoverLines = scene.append('g').attr('class', 'ego-mention-lines').attr('aria-hidden', 'true');
 
     // Mentioned persons: one pass of plain marks, reachable by pointer and through the list
-    const band = svg.append('g').attr('class', 'ego-band').attr('data-level', 'mentions')
+    const band = scene.append('g').attr('class', 'ego-band').attr('data-level', 'mentions')
         .selectAll('circle').data(model.outer, p => p.id).join('circle')
         .attr('class', p => `ego-out ${p.writesLetters ? 'ego-out--filled' : 'ego-out--hollow'}`)
         .attr('cx', p => pos.get(p.id).x).attr('cy', p => pos.get(p.id).y).attr('r', p => pos.get(p.id).r);
 
     // Correspondents and centre: one tab stop, arrows walk them by angle
     const nodeData = [model.centre, ...[...model.inner].sort((a, b) => pos.get(a.id).angle - pos.get(b.id).angle || b.letters - a.letters)];
-    const node = svg.append('g').attr('class', 'ego-nodes').selectAll('g').data(nodeData, d => d.id).join('g')
+    const node = scene.append('g').attr('class', 'ego-nodes').selectAll('g').data(nodeData, d => d.id).join('g')
         // "node" as in the whole network, so checks and styles that look for nodes find both modes
         .attr('class', d => `node ego-node ego-node--${d.ring}`)
         .attr('data-id', d => d.id)
@@ -1871,7 +1888,7 @@ function renderEgoNetwork() {
         ...[...innerLabels].map(([id, l]) => ({ id, ...l, ring: 'inner' })),
         ...[...outerLabels].map(([id, l]) => ({ id, ...l, ring: 'outer' }))
     ];
-    const labelLayer = svg.append('g').attr('class', 'ego-labels').attr('aria-hidden', 'true');
+    const labelLayer = scene.append('g').attr('class', 'ego-labels').attr('aria-hidden', 'true');
     labelLayer.selectAll('line').data(labelData.filter(l => l.leader)).join('line')
         .attr('class', 'ego-leader')
         .attr('data-level', l => (l.ring === 'outer' ? 'mentions' : null))
@@ -1884,7 +1901,47 @@ function renderEgoNetwork() {
         .attr('x', l => l.x).attr('y', l => l.y).attr('dy', '0.35em')
         .attr('text-anchor', l => l.anchor)
         .text(l => l.text);
-    svg.node().append(frameText.node());
+    scene.node().append(frameText.node());
+    const details = svg.append('g').attr('class', 'ego-details').attr('aria-hidden', 'true');
+    let transform = d3.zoomIdentity;
+    // At reading scale place extra names in screen pixels, only for marks visible in this crop.
+    const updateDetails = () => {
+        let labels = [];
+        if (transform.k >= 1.5) {
+            const visible = new Map();
+            for (const [id, point] of pos) {
+                if (point.ring === 'outer' && egoLevel !== 'mentions') continue;
+                const [x, y] = transform.apply([point.x, point.y]);
+                if (x >= 0 && y >= 0 && x <= width && y <= height) {
+                    visible.set(id, { ...point, x, y, r: point.r * transform.k });
+                }
+            }
+            const screen = { width, height, cx: transform.applyX(g.cx), cy: transform.applyY(g.cy) };
+            const candidates = [...visible.keys()].filter(id => id !== model.centre.id).map(id => people.get(id));
+            const pinned = reserved.map(b => ({ x0: transform.applyX(b.x0), x1: transform.applyX(b.x1),
+                y0: transform.applyY(b.y0), y1: transform.applyY(b.y1) }));
+            const placed = placeEgoLabels(candidates, visible, screen, measure, { limit: limits.inner * 2, reserved: pinned, fontPx });
+            labels = [...placed.values()];
+            // In a dense phone crop the marks can occupy every candidate box. Give one
+            // prominent visible person a haloed name, still clear of the axes and centre.
+            if (!labels.length) {
+                for (const person of candidates.slice(0, limits.inner)) {
+                    const point = new Map([[person.id, visible.get(person.id)]]);
+                    const single = placeEgoLabels([person], point, screen, measure, { limit: 1, reserved: pinned, fontPx });
+                    if (single.size) {
+                        labels = [...single.values()];
+                        break;
+                    }
+                }
+            }
+        }
+        details.selectAll('line').data(labels.filter(l => l.leader)).join('line').attr('class', 'ego-leader')
+            .attr('x1', l => l.leader.x1).attr('y1', l => l.leader.y1)
+            .attr('x2', l => l.leader.x2).attr('y2', l => l.leader.y2);
+        details.selectAll('text').data(labels).join('text').attr('class', 'ego-label')
+            .attr('x', l => l.x).attr('y', l => l.y).attr('text-anchor', l => l.anchor)
+            .attr('dy', '0.35em').text(l => l.text);
+    };
 
     // Tooltip for pointer and keyboard focus; its text also stands in the accessible names
     const tip = document.createElement('div');
@@ -1895,7 +1952,7 @@ function renderEgoNetwork() {
         const box = tip.getBoundingClientRect();
         const left = x > width * 0.55 ? x - 14 - box.width : x + 14;
         tip.style.left = `${Math.max(4, Math.min(width - box.width - 4, left))}px`;
-        tip.style.top = `${Math.max(4, Math.min(height - box.height - 4, y + 14))}px`;
+        tip.style.top = `${Math.max(4, Math.min(height - box.height - 4, y + 14)) + bar.offsetHeight}px`;
     };
     const showTip = (lines, x, y) => {
         tip.replaceChildren(...lines.map((line, i) => {
@@ -1948,10 +2005,52 @@ function renderEgoNetwork() {
         showTip(lines, x, y);
     };
 
+    const zoom = d3.zoom().scaleExtent([1, 8]).extent([[0, 0], [width, height]])
+        .translateExtent([[0, 0], [width, height]]).clickDistance(4)
+        .on('start', () => details.attr('visibility', 'hidden'))
+        .on('zoom', event => {
+            transform = event.transform;
+            svg.classed('ego--detail', transform.k >= 1.5);
+            scene.attr('transform', transform);
+            clearEmphasis();
+        }).on('end', () => {
+            updateDetails();
+            details.attr('visibility', null);
+        });
+    svg.call(zoom).on('dblclick.zoom', null);
+    const changeZoom = action => {
+        if (action === 'fit') svg.call(zoom.transform, d3.zoomIdentity);
+        else svg.call(zoom.scaleBy, action === 'in' ? 1.6 : 1 / 1.6);
+    };
+    bar.addEventListener('click', event => {
+        const action = event.target.closest('button')?.dataset.zoom;
+        if (action) changeZoom(action);
+    });
+    svg.on('keydown.zoom', event => {
+        const action = { '+': 'in', '=': 'in', '-': 'out', '0': 'fit' }[event.key];
+        if (action) {
+            event.preventDefault();
+            changeZoom(action);
+        } else if (event.target === svg.node() && event.key.startsWith('Arrow')) {
+            const dx = { ArrowLeft: 1, ArrowRight: -1 }[event.key] || 0;
+            const dy = { ArrowUp: 1, ArrowDown: -1 }[event.key] || 0;
+            event.preventDefault();
+            svg.call(zoom.translateBy, dx * width / (4 * transform.k), dy * height / (4 * transform.k));
+        }
+    });
+    const showPerson = (person, focus = false) => {
+        const point = pos.get(person.id);
+        let [x, y] = transform.apply([point.x, point.y]);
+        if (focus && (x < 8 || y < 8 || x > width - 8 || y > height - 8)) {
+            svg.call(zoom.translateTo, point.x, point.y);
+            [x, y] = transform.apply([point.x, point.y]);
+        }
+        emphasise(person.id, x, y, personLines(person, model.centre));
+    };
     const nameOf = id => people.get(id)?.name || id;
-    node.on('mouseenter', (event, d) => emphasise(d.id, pos.get(d.id).x, pos.get(d.id).y, personLines(d, model.centre)))
+    node.on('mouseenter', (event, d) => showPerson(d))
         .on('mouseleave', clearEmphasis)
-        .on('focus', (event, d) => emphasise(d.id, pos.get(d.id).x, pos.get(d.id).y, personLines(d, model.centre)))
+        .on('focus', (event, d) => showPerson(d, true))
         .on('blur', clearEmphasis)
         .on('click', (event, d) => {
             event.stopPropagation();
@@ -1975,7 +2074,7 @@ function renderEgoNetwork() {
             next.setAttribute('tabindex', 0);
             next.focus();
         });
-    band.on('mouseenter', (event, p) => emphasise(p.id, pos.get(p.id).x, pos.get(p.id).y, personLines(p, model.centre)))
+    band.on('mouseenter', (event, p) => showPerson(p))
         .on('mouseleave', clearEmphasis)
         .on('click', (event, p) => {
             event.stopPropagation();
@@ -2001,7 +2100,29 @@ function renderEgoNetwork() {
 
     renderCorner();
 
-    egoDrawn = { model, g, pos, people, letters, svg, node, label, nameOf, languageOf };
+    egoDrawn = { model, g, pos, people, letters, svg, node, label, nameOf, languageOf, updateDetails };
+    // Leave the selection line visible on desktop. On a phone the document scrolls instead.
+    const fitToView = () => {
+        if (!view?.classList.contains('active') || !container.isConnected) return;
+        const top = container.getBoundingClientRect().top + view.scrollTop + window.scrollY;
+        const drawer = document.querySelector('.letters-drawer__line')?.getBoundingClientRect();
+        const bottom = Math.min(window.innerHeight, view.getBoundingClientRect().bottom + window.scrollY,
+            drawer?.height ? drawer.top : Infinity);
+        container.style.setProperty('--ego-fit-height', Math.max(240, Math.floor(bottom - top)) + 'px');
+    };
+    const initialWidth = container.clientWidth;
+    const initialHeight = container.clientHeight;
+    egoResizeObserver = new ResizeObserver(() => {
+        fitToView();
+        if (container.clientWidth && container.clientHeight &&
+            (container.clientWidth !== initialWidth || container.clientHeight !== initialHeight ||
+                container.clientHeight - bar.offsetHeight !== height)) renderNetwork();
+    });
+    egoResizeObserver.observe(container);
+    for (const part of view.querySelectorAll('.view-header, .net-bar, #network-key')) {
+        egoResizeObserver.observe(part);
+    }
+    egoResizeObserver.observe(bar);
     renderEgoList(model);
     applyEgoLevel();
 
@@ -2108,10 +2229,13 @@ function applyEgoLevel() {
     const { svg, node, model } = egoDrawn;
     const mentions = egoLevel === 'mentions';
     svg.classed('ego--mentions', mentions);
+    const key = elements.getById('network-graph')?.querySelector('[data-ring-key]');
+    if (key) key.hidden = !mentions || !model.outer.length;
+    egoDrawn.updateDetails();
     node.attr('aria-label', d => personLines(d, model.centre).join('. '));
     svg.attr('aria-label', `${model.centre.name} im Zentrum mit ${plural(model.inner.length, 'Korrespondenzpartner', 'Korrespondenzpartnern')}` +
         (mentions && model.outer.length ? ` und ${plural(model.outer.length, 'nur erwähnten Person', 'nur erwähnten Personen')} am Rand` : '') +
-        `. ${EGO_DESCRIPTION} Pfeiltasten wechseln die Person, Enter rückt sie ins Zentrum.`);
+        `. ${EGO_DESCRIPTION} Plus und Minus zoomen, 0 passt die Figur ein. Pfeiltasten verschieben den Bildausschnitt. Auf einer Person wechseln sie die Person, Enter rückt sie ins Zentrum.`);
 
     elements.getById('network-ego-list')?.querySelectorAll('.ego-row--outer').forEach(row => {
         row.classList.toggle('hidden', !mentions);

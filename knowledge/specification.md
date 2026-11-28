@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-11-16
+updated: 2026-11-28
 authors: [Christopher Pollin]
 template:
   name: Vorlage Specification
@@ -223,6 +223,12 @@ Als Forschende möchte ich in der Seitenleiste nach Themen filtern.
 Stand: nicht mehr bedient. Die Themenliste der Seitenleiste ist seit 2026-11-14 entfernt, ein Thema wählt man in der Themenansicht oder in der Startansicht. Die Story geht in US-24 und US-26 auf und ist ein Kandidat zur Streichung.
 
 Aufgabe: entfällt mit der Story.
+
+#### Bedienaufgaben zur lokalen Überarbeitung vom 2026-11-28
+
+- Die Auswahl der Briefe für 1913 öffnen. Einen belegten Dezembertag wählen und die angezeigten Briefe nach Datum und Richtung prüfen. Datierungen mit geringerer Präzision müssen als solche erkennbar bleiben.
+- Im Personenkreis eine dicht belegte Stelle vergrößern, die Position einer Person anhand beider Skalen erklären und den ganzen Kreis wieder einpassen.
+- In den Themenanteilen ein kleines Thema suchen, seine Gruppe untersuchen und die zugehörigen Briefe aufrufen.
 
 #### US-44 Themen als Verläufe über die Zeit
 

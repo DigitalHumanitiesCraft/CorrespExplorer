@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-11-16
+updated: 2026-11-28
 authors: [Christopher Pollin]
 template:
   name: Vorlage Design
@@ -106,6 +106,8 @@ Der Operator hat diese Ansicht im Stand von `b189cb5` am Hugo Schuchardt Archiv 
 
 ### Briefe
 
+Bei einem einzelnen gefilterten Jahr öffnet der Briefkalender direkt. Er ordnet taggenau datierte Briefe den Kalendertagen zu. Die Zahl einer Zelle zählt die Briefe, zwei Marken zeigen Eingang und Ausgang bei der Bezugsperson. Eine Wahl öffnet die Briefbelege. Briefe ohne zuweisbaren Tag bleiben gesondert erreichbar.
+
 Die Zahl der Briefe nennt die Auswahlzeile. Über der Liste stehen nur die Treffer einer Suche („x von y Briefen enthalten den Suchbegriff“) und, wo die Zeilen von einer Person aus erzählt werden, der Satz „Mit [Person]: „von“ nennt den Absender, „an“ den Empfänger“. Darüber stehen Suche und Sortierung nach Datum (neueste oder älteste zuerst), Person und Ort, unter dem Jahresprofil die Sprachlegende.
 
 - Zeilen relativ zur zentralen Person: Das ist die Person des Personenfilters, sonst die Person, die an mindestens der Hälfte aller Briefe beteiligt ist. Eine Zeile nennt dann nur die Gegenseite mit „von“ oder „an“. Ohne zentrale Person steht Absender, Pfeil und Empfänger.
@@ -117,6 +119,8 @@ Die Zahl der Briefe nennt die Auswahlzeile. Über der Liste stehen nur die Treff
 Erschlossenes steht in eckigen Klammern mit einer Legendenzeile darüber. Der Dialog zeigt alles, was die Quelle zu dem Brief verzeichnet, auch was die Zeile schon sagt (Entscheidung des Operators vom 2026-11-14), mit Link zur Quelle und Weg zu correspSearch. Seit `65ea4b8` nennt er das ergänzte Datum neben dem gelesenen, weitere Absendeorte, jede Anschrift auf eigener Zeile und unter „Unter derselben Signatur“ die Briefe, die die Quelle unter derselben Signatur mit anderem Datum führt, jeder an Ort und Stelle zu öffnen. Gebaut in `c6185bc` und den folgenden Commits, vom Operator nicht gesehen.
 
 ### Personen und der Korrespondenzkreis
+
+Der Einstieg zeigt den ganzen Kreis. Beim Vergrößern und Verschieben werden zusätzliche Namen lesbar. An der Figur stehen die Bedeutung der Zeitrichtung, der Briefzahl und des Außenrings. Ein Bedienelement stellt die Gesamtansicht wieder her.
 
 Das Netzwerk öffnet als Korrespondenzkreis um eine Person, um die gewählte Person oder ohne Wahl um die Person mit den meisten Korrespondenten. Jeder Korrespondent steht in einem Abstand zur Mitte nach der Zahl der Briefe und in einem Winkel nach seinem ersten datierten Brief, Jahresmarken am Rand machen den Winkel lesbar. Jeder Punkt hat die Farbe der häufigsten Sprache seiner Briefe mit der Mitte, Organisationen ebenso, von Personen nur durch die quadratische Form unterschieden. Linien verbinden nur Korrespondenten, die einander schreiben, ihre Breite folgt der Zahl der Briefe. Die breitere Linie liegt oben und hat eine breitere unsichtbare Trefferfläche, damit ein Klick auf sie nicht die schmale daneben trifft (`chordPaintOrder()`, `chordHitWidth()`, seit `7e04269`). Eine Zeile über der Figur hält den Schalter der Stufen, Korrespondenz oder Erwähnte, jede mit ihrer Zahl, und als dritten Wert „Gesamt“, das ganze Netzwerk als Kräftelayout mit den Arten Briefwechsel, Zeitgenossen und Themen, dazu das Info-Zeichen zu Abstand und Winkel, den Weg zurück und „Auswahl aufheben“. Darunter steht die Sprachlegende. In der Stufe Erwähnte stehen die Personen, die in den Briefen genannt werden, ohne Korrespondenten der Mitte zu sein, auf einem äußeren Ring in Tinte, hohl, wer im Bestand nie einen Brief schreibt. Die Legende nennt diese Farbe als „Nur erwähnte Person“, solange der Ring steht. Im ganzen Netzwerk färbt die Figur nach Art oder Jahr mit eigener Legende, die Sprachlegende ist dort nur Filter. Ein Klick auf einen Korrespondenten wählt die Briefe zwischen ihm und der Mitte.
 
@@ -157,7 +161,7 @@ Seit `7e04269` hat die Ansicht keinen eigenen Knopf „Briefe zeigen“ mehr, di
 Die Themenansicht hat zwei Figuren derselben Themen, zwischen denen ein Schalter „Raster“ und „Anteile“ im Kopf der Ansicht wechselt (`topics-view.js`).
 
 - Raster, die Vorgabe: eine Zeile je Thema, eine Zelle je Jahr. Die Tönung zeigt die Zahl der Briefe auf einer festen Skala in vier Stufen (1, 2 bis 3, 4 bis 9, ab 10 Briefen), die für jede Figur und jeden Filter gilt. Ein Balken am Ende der Zeile zählt alle Briefe des Themas. Die Zeilen, die auf den Bildschirm passen, sind die häufigsten Themen, geordnet nach ihrem Höhepunkt, nach Umfang oder nach erstem Auftreten. Scrollen führt zum nächsten Block, die Suche erreicht jedes Thema.
-- Anteile: eine Treemap, in der jedes Thema eine Fläche nach seinen Briefen ist, gruppiert nach der Art des Themas, die die Daten angeben. Kleine Themen liegen in einer Restfläche, die sich öffnen lässt. Der Verlauf eines gewählten Themas steht unter der Karte als seine Zeile des Rasters.
+- Anteile: eine Treemap, in der jedes Thema eine Fläche nach seinen Briefen ist, gruppiert nach der Art des Themas, die die Daten angeben. Auch seltene Themen behalten ihre eigene Fläche. Gruppe und Suche vergrößern die passenden Themen. Die vollständigen Namen sind über Fokus und Tabelle erreichbar. Der Verlauf eines gewählten Themas steht unter der Karte als seine Zeile des Rasters.
 
 Im Raster folgen die Themen, die Sprachen sind, den übrigen als eigene Gruppe unter einer Linie in Tinte, in derselben Ordnung (seit `7e04269`, Kriterium von US-44). Sie folgen, weil ein Archiv Hunderte von Dialekten nennen kann, die sonst jedes andere Thema vom ersten Bildschirm drängten. Einen sichtbaren Gruppennamen gibt es nicht, der zugängliche Name jeder Zeile nennt „(Sprache)“. Ein Thema zu wählen setzt den Themenfilter. Ein Streifen unter der Figur nennt dann Korrespondenten, Orte und benachbarte Themen der Wahl, jede ein eigener Filter. Das Raster liegt auf einer Zeichenfläche, die Namen sind HTML-Optionen darüber, Pfeiltasten wechseln, Enter wählt, Escape gibt frei. Ein Thema, das wie eine Sprache der Briefe heißt, steht in Raster und Treemap in deren Farbe in denselben vier Stufen, ein Sprachthema ohne eigene Farbe im Grau der übrigen Sprachen, alle anderen Themen im Datenton, Rostrot nur das gewählte (Regel 5). Die Sprachlegende über der Figur nennt den Datenton an ihrem Ende als „Übrige Themen“. Die Werte stehen auch als Tabelle unter der Figur.
 
@@ -269,6 +273,14 @@ Die Befunde hat ein lesender Agent am 2026-11-14 aus den Volltexten zusammengetr
 - W3C. Understanding SC 1.4.1 Use of Color, Technique G183 und Understanding SC 1.4.11 Non-text Contrast, WCAG 2.2.
 
 ## Rückmeldungen des Operators
+
+2026-11-28, zur Briefansicht: „Und hier ist ja eigentlich nur eine Liste. Das ist keine Informationsvisualisierung.“ Zur Oberfläche: „Mir kommt es ein bisschen zu überladen vor.“
+
+Folge: Die Jahresauswahl erhält einen Briefkalender mit Zugang zu den Belegen. In den Registern stehen Suche und Sortierung nebeneinander, soweit der Platz reicht. Die Suche bekommt eine begrenzte Breite, Kopf und Seitenleiste eine feine Trennlinie. Die Abnahme erfolgt an der lokalen Fassung.
+
+2026-11-28, zum Personenkreis: „Zeit und die Anzahl: Diese Achsen müssen noch irgendwie klarer formuliert werden“. Zu den Themen: „Bei der Tree Map bin ich mir noch nicht ganz sicher.“
+
+Folge: Der Kreis soll in den verfügbaren Ausschnitt passen und dort vergrößerbar sein. Die Themenanteile sollen auch die kleinen Themen einzeln zeigen.
 
 Die Sätze des Operators stehen hier wörtlich und vollständig, in der Folge, in der er sie gab, damit sie jeden Umbau überleben. Die Sätze vom 2026-11-14 stammen aus diktierten Eingaben, „Fuse“ ist als „Views“ zu lesen, „Staat“ als „Start“, Namen in eckigen Klammern sind ergänzt. Jeder Satz hat eine Zeile dazu, was daraus folgte und ob es am Bildschirm steht. „Am Bildschirm“ heißt im Code am Stand `65ea4b8` vorhanden. Abgenommen hat der Operator nichts davon, seine Zustimmungen sind als solche genannt.
 

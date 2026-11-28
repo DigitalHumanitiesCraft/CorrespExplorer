@@ -1,8 +1,8 @@
 // Test Suite: topics view, the pure parts: profiles per subject, peak, order of the grid's rows,
-// search, marks, the grid's shade steps, and the treemap's tail rule, groups and tail labels
+// search, marks, the grid's shade steps, and the treemap's groups and leaf weights
 
 import { assert } from './test-runner.js';
-import { subjectProfiles, orderSubjects, matchSubjects, topEntries, shadeStep, splitTail, mapGroups, restLabel, restShare } from '../views/topics-view.js';
+import { subjectProfiles, orderSubjects, matchSubjects, topEntries, shadeStep, mapGroups } from '../views/topics-view.js';
 
 const assertEqual = (actual, expected, label) => assert(actual === expected, `${label}: ${actual} statt ${expected}`);
 const subject = (key, label, category = 'hsa_subject') => ({ uri: key, label, category });
@@ -123,42 +123,17 @@ export const TopicsTests = {
             }
         },
         {
-            name: 'splitTail: Flächen summieren die Nennungen, Einzelbriefe und kleine Flächen gehen in den Rest',
-            run() {
-                const s = (key, total) => ({ key, label: key, total });
-                const subjects = [s('a', 10), s('b', 5), s('c', 1), s('d', 1), s('e', 2)];
-                const split = splitTail(subjects, 1000, { minArea: 100 });
-                assertEqual(split.shown.map(x => x.key).join(), 'a,b,e', 'eigene Flächen');
-                assertEqual(split.rest.map(x => x.key).join(), 'c,d', 'Rest');
-                const sum = list => list.reduce((n, x) => n + x.total, 0);
-                assertEqual(sum(split.shown) + sum(split.rest), split.mentions, 'Summe');
-                assertEqual(split.mentions, 19, 'Nennungen');
-                // 2 of 19 mentions on 1000 px² are 105 px²: with a larger minimum it joins the rest
-                assertEqual(splitTail(subjects, 1000, { minArea: 110 }).rest.map(x => x.key).join(), 'e,c,d', 'Schwelle');
-                assertEqual(splitTail(subjects, 1000, { minArea: 10, singlesApart: false }).rest.length, 0, 'geöffneter Rest');
-            }
-        },
-        {
-            name: 'mapGroups: Gruppen nur nach der Art, die in den Daten vorkommt, Anteil am Ganzen',
-            run() {
-                const s = (key, total, kind) => ({ key, label: key, total, kind });
-                const groups = mapGroups([s('a', 6, 'topic'), s('b', 3, 'language'), s('c', 1, 'language')], 1000, { minArea: 250 });
-                assertEqual(groups.map(g => g.name).join(), 'Sprachen,Übrige Themen', 'zwei Gruppen');
-                // b has 3 of 10 mentions of the whole map, 300 px², not 3 of 4 of its group
-                assertEqual(groups[0].shown.map(x => x.key).join(), 'b', 'Sprache mit eigener Fläche');
-                assertEqual(groups[0].rest.map(x => x.key).join(), 'c', 'Sprache im Rest');
-                assertEqual(mapGroups([s('a', 6, 'topic')], 1000).length, 1, 'eine Art, keine Gruppen');
-                assertEqual(mapGroups([s('a', 6, 'topic')], 1000)[0].name, null, 'ohne Gruppenname');
-            }
-        },
-        {
-            name: 'restLabel und restShare: nennen Zahl, Spanne und Anteil der Nennungen',
-            run() {
-                const s = total => ({ total });
-                assertEqual(restLabel([s(1), s(1)]), '2 weitere Themen mit je einem Brief', 'Einzelbriefe');
-                assertEqual(restLabel([s(1)]), '1 weiteres Thema mit einem Brief', 'eins');
-                assertEqual(restLabel([s(1), s(2), s(2)]), '3 weitere Themen mit je 1 bis 2 Briefen', 'Spanne');
-                assertEqual(restShare([s(1), s(2), s(2)], 23020), 'zusammen 5 von 23.020 Nennungen', 'Anteil am Ganzen');
+            name: 'Treemap: auch Themen mit einem Brief behalten im HSA eine eigene Fläche',
+            async run() {
+                const data = await (await fetch('data/hsa-letters.json')).json();
+                const subjects = subjectProfiles(data.letters).subjects;
+                const groups = mapGroups(subjects);
+                const leaves = groups.flatMap(g => g.subjects);
+                assertEqual(groups.map(g => g.name).join(), 'Übrige Themen,Sprachen als Thema', 'Gruppen in der Reihenfolge ihrer Flächen');
+                assertEqual(new Set(leaves.map(s => s.key)).size, subjects.length, 'jedes Thema');
+                assertEqual(leaves.length, subjects.length, 'jede Fläche genau einmal');
+                assertEqual(leaves.reduce((n, s) => n + s.total, 0), 23020, 'Nennungen im HSA');
+                assert(leaves.some(s => s.total === 1), 'Thema mit einem Brief');
             }
         },
         {

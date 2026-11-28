@@ -87,6 +87,7 @@ function recordSummary(letter) {
         sender: letter.sender?.name || null,
         recipients: letterRecipients(letter).map(r => r.name),
         place: letter.place_sent?.name || null,
+        ...(letter.places_received && { places_received: letter.places_received }),
         date: letter.date || letter.dateText || null
     };
 }
@@ -141,6 +142,8 @@ function mergePart(group) {
     const lead = group.find(l => l.date) || group[0];
     const distinct = pick => new Set(group.map(pick).filter(Boolean)).size > 1;
     const letter = { ...lead, records: group.map(recordSummary) };
+    const received = new Map(group.flatMap(l => l.places_received || []).map(p => [JSON.stringify(p), p]));
+    if (received.size) letter.places_received = [...received.values()];
     for (const other of group) {
         if (other === lead) continue;
         for (const field of FILLED_FIELDS) {
@@ -171,7 +174,7 @@ function mergePart(group) {
     // same name do not disagree
     if (distinct(l => l.sender?.name) ||
         distinct(l => letterRecipients(l).map(r => r.name).sort().join('|')) ||
-        distinct(l => l.place_sent?.name)) {
+        distinct(l => l.place_sent?.name) || distinct(l => l.places_received?.map(p => p.name).sort().join('|'))) {
         letter.recordsDiffer = true;
     }
     return letter;
@@ -372,7 +375,13 @@ function extractLetter(desc, index) {
 
     const sentAction = getCorrespAction(desc, 'sent');
 
-    const recipients = getCorrespActions(desc, 'received').flatMap(extractPersons);
+    const receivedActions = getCorrespActions(desc, 'received');
+    const recipients = receivedActions.flatMap(extractPersons);
+    const receivedPlaces = receivedActions.flatMap(action => directChildren(action, 'placeName'))
+        .filter(el => !isPostmark(el))
+        .map(el => ({ ...readPlaceName(el), ...(el.getAttribute('ref') && { ref: el.getAttribute('ref') }),
+            ...(el.getAttribute('type') && { type: el.getAttribute('type') }) }))
+        .filter(place => place.name || place.ref);
     const recipient = recipients[0] || null;
     const { sender, senders } = extractSenders(sentAction, recipients);
     const { place: placeSent, postmark, placeText, alternatives } = extractPlace(sentAction);
@@ -406,6 +415,7 @@ function extractLetter(desc, index) {
         recipient,
         ...(recipients.length > 1 && { recipients }),
         place_sent: placeSent,
+        ...(receivedPlaces.length && { places_received: receivedPlaces }),
         ...(alternatives?.length && { placeAlternatives: alternatives }),
         ...(placeText && { placeText }),
         ...(postmark && { postmark }),
@@ -641,6 +651,23 @@ function getPlacePrecision(name, geonamesId) {
     return 'region';
 }
 
+const isPostmark = el => /^post(mark|alstamp|stempel)$/i.test(el.getAttribute('type') || '');
+
+function placeNameOf(el) {
+    return cleanText(el.textContent).replace(/^\[([^\]]+)\]$/, '$1');
+}
+
+function readPlaceName(el) {
+    const name = placeNameOf(el);
+    const geonames = parseGeoNamesRef(el.getAttribute('ref'));
+    return {
+        name,
+        geonames_id: geonames?.id || null,
+        precision: getPlacePrecision(name, geonames?.id),
+        ...(isInferred(el) && { inferred: true })
+    };
+}
+
 /**
  * Sending place and postmark of a correspAction. A placeName of type postmark is the stamp, not
  * the place of writing, and one of type original repeats the wording of the letter; the sending
@@ -655,7 +682,6 @@ function extractPlace(action) {
     if (!action) return { place: null, postmark: null };
 
     const placeNames = directChildren(action, 'placeName');
-    const isPostmark = el => /^post(mark|alstamp|stempel)$/i.test(el.getAttribute('type') || '');
     const stamps = [
         ...placeNames.filter(isPostmark),
         ...directChildren(action, 'note').filter(isPostmark)
@@ -673,17 +699,13 @@ function extractPlace(action) {
     }
 
     // Brackets are the marker, not part of the name, so "[Wien]" and "Wien" are one place
-    const placeNameOf = el => cleanText(el.textContent).replace(/^\[([^\]]+)\]$/, '$1');
-    const geonames = parseGeoNamesRef(placeName.getAttribute('ref'));
-    const inferred = isInferred(placeName);
-    const name = placeNameOf(placeName);
-    const precision = getPlacePrecision(name, geonames?.id);
+    const place = readPlaceName(placeName);
 
     // A repeat of the chosen name, as in a second language, is no alternative
     const alternatives = [];
     for (const el of candidates) {
         const other = placeNameOf(el);
-        if (el === placeName || isOriginal(el) || !other || other === name || alternatives.some(a => a.name === other)) continue;
+        if (el === placeName || isOriginal(el) || !other || other === place.name || alternatives.some(a => a.name === other)) continue;
         alternatives.push({
             name: other,
             geonames_id: parseGeoNamesRef(el.getAttribute('ref'))?.id || null,
@@ -692,14 +714,7 @@ function extractPlace(action) {
     }
 
     return {
-        place: {
-            name,
-            geonames_id: geonames?.id || null,
-            lat: null,
-            lon: null,
-            precision,
-            ...(inferred && { inferred: true })
-        },
+        place: { ...place, lat: null, lon: null },
         postmark,
         alternatives
     };

@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-11-16
+updated: 2026-11-28
 authors: [Christopher Pollin]
 template:
   name: Vorlage Architecture
@@ -51,7 +51,7 @@ Kopf und Fuß in der Form der Projektseiten haben `index.html` und seit `8464b92
 
 ## Module
 
-Die Module stehen in `docs/js/`, die Ansichten in `docs/js/views/`.
+Die Module stehen in `docs/js/`, die Ansichten in `docs/js/views/`. In der Briefansicht halten die URL-Parameter `day` und, falls gewählt, `dayDirection` den geöffneten Tag und die Richtung fest. Die globalen Filter begrenzen die erreichbaren Belege. Das Modul `letters-calendar.js` ordnet Briefe nach der Datierungspräzision Kalendertagen und gesonderten Beleggruppen zu. Die Briefansicht verwendet dafür ihre vorhandene Auswahl und Zeilendarstellung.
 
 - Daten: `cmif-parser.js` liest CMIF und TEI-Briefsätze, auch mehrere Dateien als einen Bestand (`parseCMIF()`, `parseCMIFFiles()`), führt Einträge gleicher Signatur zusammen, markiert Entsprechungen und unplausible Jahre ([data.md](data.md#was-der-parser-liest)). `correspsearch-api.js` lädt die correspSearch-API seitenweise. Beide bilden die Indizes mit `buildIndices()` aus `utils.js`.
 - Zustand: `state-manager.js` hält Daten, Filter und Darstellungszustand. `toURLParams()` und `fromURLParams()` übersetzen den gemeinsamen Zustand in URL-Parameter und zurück. Die Browseradresse und den Verlauf führt `explore.js`. Filter: `temporal` (Zeitraum oder undatiert), `year` (ein in einer Figur gewähltes Jahr neben dem Zeitraum), `languages`, `person` und `partner` (die Briefe zwischen zwei Personen), `subject`, `place`, `features` (Merkmale der Überlieferung) und `quality`. Darstellung: `currentView` und `drawerOpen`. `filterLetters()` filtert einen beliebigen Filtersatz, damit eine Ansicht die Briefe aller Filter außer ihrem eigenen zeichnen kann.
@@ -79,7 +79,7 @@ Einzelne Ansichten:
 - `letters-drawer.js` zeigt die Briefe der Auswahl über jeder Ansicht, mit Zeilen und Dialog aus `letters-view.js`. In der Briefliste führt dieselbe Zahl zur Liste selbst (`updateLettersDrawer({inList})`). `drawerCountText()` bildet die Zahl der Auswahlzeile.
 - `timeline-view.js` ist die eine Zeitansicht mit dem Profil je Jahr oben und dem gewählten Zeitraum unten in der feinsten lesbaren Auflösung (`timeResolution()`, `binLetters()`, `periodLetters()`, `axisInterval()`, `letterSide()`), einzelne Briefe bis `LETTER_LIMIT`. Hinter dem Profil zeichnet sie den ganzen Bestand je Jahr blass (`wholeYears()`). Stelle im Briefwechsel, Lebensdaten und Alter liest sie aus `chronik-view.js`.
 - `chronik-view.js` hält nur noch den Index der Briefwechsel (`buildCorrespondenceIndex()`, `correspondenceContext()`, `contextText()`) und die Anreicherung mit Lebensdaten auf Aktion (`personAge()`, `lifeDatesOf()`), die die Zeitansicht von der Chronik übernimmt.
-- `topics-view.js` zeichnet das Raster aus Themen und Jahren auf eine Zeichenfläche, die Namen sind HTML-Optionen darüber (`subjectProfiles()`, `orderSubjects()` mit `languagesApart` für die Sprachen als eigene Gruppe, `matchSubjects()`, `topEntries()`, `shadeStep()` mit `SHADE_BOUNDS`), und die Treemap „Anteile“ (`mapGroups()`, `splitTail()`, `restLabel()`, `restShare()`, `MIN_AREA`).
+- `topics-view.js` zeichnet das Raster aus Themen und Jahren auf eine Zeichenfläche, die Namen sind HTML-Optionen darüber (`subjectProfiles()`, `orderSubjects()` mit `languagesApart` für die Sprachen als eigene Gruppe, `matchSubjects()`, `topEntries()`, `shadeStep()` mit `SHADE_BOUNDS`), und die Treemap „Anteile“ (`mapGroups()` gruppiert jeden Themeneintrag, der Gruppenzoom und die Suche grenzen die sichtbaren Flächen ein).
 
 `explore.js` orchestriert: Es lädt den Datensatz, hält die Filtereingaben der Schiene, das gewählte Jahr und das Gegenüber als Arbeitskopie, wechselt die Ansicht, füllt die Auswahlzeile, richtet die Schiene ein (`initRail()`, `openRailPanel()`, `syncRail()`) und öffnet den Export. Die Ansichtsmodule erhalten ihre Abhängigkeiten über `init*View(deps)` und importieren `explore.js` nicht.
 

@@ -15,6 +15,28 @@ export const CMIFParserTests = {
 
     tests: [
         {
+            name: 'Empfangsorte aus allen Empfangsaktionen, ohne Zuordnung zu Personen',
+            async run() {
+                const xml = await (await fetch('data/schoenbach.xml')).text();
+                const original = await parseCMIF(xml);
+                assert(original.letters.filter(l => l.places_received).length === 1, 'Genau ein Schönbach-Brief enthält einen Empfangsort');
+                const record = original.letters.find(l => l.places_received);
+                const graz = record.places_received[0];
+                assert(graz.name === 'Graz' && graz.geonames_id === '2778067', 'Empfangsort samt GeoNames-ID');
+                const doc = new DOMParser().parseFromString(xml, 'application/xml');
+                const action = [...doc.querySelectorAll('correspAction[type="received"]')].find(el => el.querySelector('placeName'));
+                const extra = action.cloneNode(false);
+                const other = doc.querySelector('correspAction[type="sent"] placeName').cloneNode(true);
+                extra.append(other);
+                action.after(extra);
+                const repeated = await parseCMIF(new XMLSerializer().serializeToString(doc));
+                const expanded = repeated.letters.find(l => l.id === record.id);
+                assert(expanded.places_received.length === 2 && expanded.places_received[1].name === other.textContent, 'Auch zusätzlicher Ort ohne weitere Person bleibt erhalten');
+                assert(letterExportRow(expanded).places_received === 'Graz; ' + other.textContent, 'Beide Empfangsorte im CSV');
+                assert(letterExportRow(original.letters.find(l => !l.places_received)).places_received === '', 'Briefe ohne Empfangsort bleiben im Export leer');
+            }
+        },
+        {
             name: 'CSV und Import unterscheiden fehlende und explizite Datumsgewissheit',
             async run() {
                 const { letters } = await parseCMIF('data/test-uncertainty.xml');

@@ -345,6 +345,8 @@
 /* Treemap: areas in the neutral data tone; the kind of subject is a group with its name, not a
    hue, because hues mean the language of letters in every other figure */
 .tp-map {
+    display: flex;
+    flex-direction: column;
     position: relative;
     flex: 1;
     min-height: 240px;
@@ -352,8 +354,8 @@
 }
 
 .tp-map__areas {
-    position: absolute;
-    inset: 0;
+    flex: 1;
+    position: relative;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -362,7 +364,8 @@
 .tp-area {
     position: absolute;
     overflow: hidden;
-    padding: 2px var(--space-xs);
+    padding: 0;
+    box-shadow: inset 0 0 0 .5px var(--color-bg);
     /* --tp-hue: the colour of a subject named like a language (topics-view.js, rule 5) */
     background: color-mix(in srgb, var(--tp-hue, var(--color-role-topic)) 22%, var(--color-bg));
     font-size: var(--font-size-xs);
@@ -380,18 +383,11 @@
 }
 
 .tp-area__name {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    margin: 2px var(--space-xs);
+    display: block;
+    white-space: nowrap;
     overflow: hidden;
-    hyphens: auto;
-    overflow-wrap: break-word;
-}
-
-/* The tail: paler, so it reads as many small subjects together */
-.tp-area--rest {
-    background: var(--color-bg-light);
-    color: var(--color-text-light);
+    text-overflow: ellipsis;
 }
 
 .tp-area--chosen,
@@ -402,19 +398,26 @@
 }
 
 .tp-map__groups {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
+    display: flex;
+    gap: var(--space-sm);
 }
 
 .tp-map__group {
-    position: absolute;
-    overflow: hidden;
+    min-height: 28px;
+    margin-bottom: var(--space-xs);
+    padding: 0 var(--space-xs);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-link);
+    font: inherit;
     font-size: var(--font-size-xs);
-    line-height: 18px;
-    color: var(--color-text-light);
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.tp-map__group[aria-pressed="true"] {
+    text-decoration: underline;
+    font-weight: bold;
 }
 
 .tp-map__note {

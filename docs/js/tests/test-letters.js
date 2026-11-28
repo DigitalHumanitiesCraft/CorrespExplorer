@@ -4,6 +4,7 @@
 
 import { assert } from './test-runner.js';
 import { offAxisReason, compareByDate, letterDirection, sortLetters, groupLetters, selectionProfile } from '../views/letters-view.js';
+import { calendarBuckets, mountCalendar } from '../views/letters-calendar.js';
 import { findEgo } from '../views/network-view.js';
 
 const assertEqual = (actual, expected, label) => assert(actual === expected, `${label}: ${actual} statt ${expected}`);
@@ -23,6 +24,52 @@ export const LettersTests = {
     setup() {},
 
     tests: [
+        {
+            name: 'Briefkalender: Richtungen, Teilmengen und Belege des 30. Dezember 1913',
+            async run() {
+                const { letters } = await loadHsa();
+                const centre = findEgo(letters);
+                const host = document.createElement('div');
+                const anchor = host.appendChild(document.createElement('div'));
+                let hits = [];
+                const update = mountCalendar(anchor, {
+                    directionOf: letterDirection, renderEvidence: (_, rows) => { hits = rows; },
+                    bindRows() {}, clearEvidence() {}
+                });
+                update(letters.filter(l => l.year === 1913), { key: centre.id, name: centre.name }, 1913);
+                assert(host.querySelector('details').open, 'Ein einzelnes gewähltes Jahr öffnet den Kalender');
+                const day = host.querySelector('[data-calendar-key="1913-12-30"]');
+                assert(day.getAttribute('aria-label').includes('3 eingehend, 1 ausgehend'), 'Beide Richtungen sind vor dem Öffnen lesbar');
+                day.click();
+                assertEqual(hits.length, 4, 'Alle vier Belege des Tages');
+                assert(hits.every(l => l.date === '1913-12-30'), 'Jeder geöffnete Beleg gehört zum gewählten Tag');
+                const direction = host.querySelector('[data-calendar-control="direction"]');
+                direction.value = 'from';
+                direction.dispatchEvent(new Event('change', { bubbles: true }));
+                host.querySelector('[data-calendar-key="1913-12-30"]').click();
+                assertEqual(hits.length, 3, 'Eingehende Briefe an die Bezugsperson');
+                update(letters.filter(l => l.year === 1913), null, 1913);
+                assert(!host.querySelector('.lc-bars, [data-calendar-control="direction"]'), 'Ohne Bezugsperson zeigt der Kalender nur Anzahlen');
+            }
+        },
+        {
+            name: 'Briefkalender: Jeder HSA-Brief genau einmal, 23 Briefe am 4. Februar 1912',
+            async run() {
+                const { letters } = await loadHsa();
+                const { years, outside } = calendarBuckets(letters);
+                const records = [...outside];
+                for (const group of years.values()) {
+                    records.push(...group.partial);
+                    for (const [date, hits] of group.days) {
+                        assert(hits.every(l => l.datePrecision === 'day' && l.date === date), 'Nur taggenaue Angaben erhalten eine Tageszelle');
+                        records.push(...hits);
+                    }
+                }
+                assertEqual(new Set(records).size, letters.length, 'Vollständige Zuordnung');
+                assertEqual(records.length, letters.length, 'Jeder Brief genau einmal');
+                assertEqual(years.get(1912).days.get('1912-02-04').length, 23, 'Belegte Aufgabe des Archivs');
+            }
+        },
         {
             name: 'offAxisReason: ohne Datum, nur als Text, unplausibel, nur Grenze, sonst null',
             run() {

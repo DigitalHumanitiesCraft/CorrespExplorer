@@ -33,10 +33,6 @@ const MARKS = { wide: [4, 2, 2], narrow: [3, 1, 0] };
 // with 1, 2 to 3, 4 to 9, or 10 and more letters. Fixed bounds keep a shade comparable between
 // filter states; over the whole HSA the steps hold about 60, 26, 12 and 3 % of the filled cells.
 const SHADE_BOUNDS = [1, 2, 4, 10];
-// Smallest area of a subject of its own in the treemap, 60 x 60 px: a short name fits, the target is
-// far above 24 x 24 px, and the map keeps fewer unnamed slivers
-const MIN_AREA = 3600;
-
 let deps = {};
 let order = 'peak';
 let query = '';
@@ -50,7 +46,7 @@ let hoverYear = null;
 let lastChosen = null;
 let tableStale = true;
 let variant = 'grid';
-// Keys of the tail opened in the treemap, null for the whole map
+// A group zoom only changes the figure; the shared selection remains available.
 let drill = null;
 const egoCache = { letters: null, ego: null, totals: null };
 
@@ -207,72 +203,13 @@ export function shadeStep(count) {
     return step;
 }
 
-/**
- * Subjects with an area of their own in a treemap and the tail. A subject stands alone when its
- * share of all mentions gives it at least `minArea` of the map; with `singlesApart` a subject of one
- * letter always joins the tail, because its size says nothing beside the others and a hundred
- * single squares turn the map into dust. The tail is one area that opens to its subjects.
- * @param {Array} subjects - entries of subjectProfiles
- * @param {number} area - area of the whole map in px²
- * @param {{minArea?: number, singlesApart?: boolean, mentions?: number}} [options] - mentions: the
- *   sum the share refers to, by default the sum of `subjects`
- * @returns {{shown: Array, rest: Array, mentions: number}}
- */
-export function splitTail(subjects, area, { minArea = MIN_AREA, singlesApart = true, mentions } = {}) {
-    const sum = subjects.reduce((n, s) => n + s.total, 0);
-    const whole = mentions ?? sum;
-    const shown = [];
-    const rest = [];
-    for (const s of [...subjects].sort(bySize)) {
-        const own = whole ? (s.total / whole) * area : 0;
-        if (own >= minArea && !(singlesApart && s.total === 1)) shown.push(s);
-        else rest.push(s);
-    }
-    return { shown, rest, mentions: sum };
-}
-
-/**
- * The groups of the treemap. The data carry a kind only as the vocabulary of a subject's URI
- * (categorizeSubject): languages (Lexvo and the language list of the HSA) and the other subjects.
- * Where a dataset has one kind, the map has no groups.
- * @param {Array} subjects
- * @param {number} area
- * @param {{minArea?: number, singlesApart?: boolean}} [options]
- * @returns {Array<{kind: string|null, name: string|null, shown: Array, rest: Array, mentions: number}>}
- */
-export function mapGroups(subjects, area, options = {}) {
-    const mentions = subjects.reduce((n, s) => n + s.total, 0);
-    const kinds = [['language', 'Sprachen'], ['topic', 'Übrige Themen']].filter(([kind]) => subjects.some(s => s.kind === kind));
-    if (kinds.length < 2) return [{ kind: null, name: null, ...splitTail(subjects, area, options) }];
-    // The tail rule reads each subject's share of the whole map, not of its group
-    return kinds.map(([kind, name]) => ({ kind, name, ...splitTail(subjects.filter(s => s.kind === kind), area, { ...options, mentions }) }));
-}
-
-/**
- * Name of the tail area, e.g. "117 weitere Themen mit je einem Brief"
- * @param {Array} rest
- * @returns {string}
- */
-export function restLabel(rest) {
-    const n = rest.length;
-    const counts = rest.map(s => s.total);
-    const min = Math.min(...counts);
-    const max = Math.max(...counts);
-    const letters = c => (c === 1 ? 'einem Brief' : `${fmt(c)} Briefen`);
-    if (n === 1) return `1 weiteres Thema mit ${letters(min)}`;
-    const per = min === max ? `mit je ${letters(min)}` : `mit je ${fmt(min)} bis ${fmt(max)} Briefen`;
-    return `${fmt(n)} weitere Themen ${per}`;
-}
-
-/**
- * What the tail holds of the whole, e.g. "zusammen 7.403 von 23.020 Nennungen"
- * @param {Array} rest
- * @param {number} whole - all mentions of the map
- * @returns {string}
- */
-export function restShare(rest, whole) {
-    const sum = rest.reduce((n, s) => n + s.total, 0);
-    return `zusammen ${fmt(sum)} von ${plural(whole, 'Nennung', 'Nennungen')}`;
+/** Group by the source vocabulary; each subject contributes its letter count once. */
+export function mapGroups(subjects) {
+    return [['language', 'Sprachen als Thema'], ['topic', 'Übrige Themen']]
+        .map(([kind, name]) => ({ kind, name, subjects: subjects.filter(s => s.kind === kind).sort(bySize) }))
+        .filter(group => group.subjects.length)
+        .map(group => ({ ...group, weight: group.subjects.reduce((sum, s) => sum + s.total, 0) }))
+        .sort((a, b) => b.weight - a.weight);
 }
 
 /**
@@ -586,9 +523,7 @@ function courseHtml(subject) {
     return `<div class="tp-choice__group tp-course"><span class="tp-choice__label">${yearMin}</span><svg class="tp-course__cells" viewBox="0 0 ${years * 10} 16" preserveAspectRatio="none" role="img" aria-label="${escapeHtml(`${subject.label}, ${describe(subject)}`)}"><rect class="tp-course__base" x="0" y="15" width="${years * 10}" height="1"/>${cells}</svg><span class="tp-choice__label">${yearMax}</span></div>`;
 }
 
-// The treemap: every subject an area by the letters that name it, under all filters but the
-// subject; laid out by the squarified treemap of the vendored D3. A search shows the subjects it
-// finds as a map of their own, so it reaches a subject inside the tail as well.
+// Group zoom and search change the denominator of the figure, never the corpus filters.
 function renderMap() {
     const host = el('topics-map');
     const list = el('topics-map-areas');
@@ -596,23 +531,24 @@ function renderMap() {
     const text = el('topics-map-text');
     if (!host || !list) return;
     const searching = Boolean(query.trim());
-    let subjects = model.profiles.subjects;
-    if (searching) {
-        subjects = matchSubjects(subjects, query);
-    } else if (drill) {
-        subjects = subjects.filter(s => drill.has(s.key));
-        if (!subjects.length) {
-            drill = null;
-            subjects = model.profiles.subjects;
-        }
-    }
-    const opened = searching || Boolean(drill);
-    el('topics-map-back')?.classList.toggle('hidden', !opened);
-    const W = host.clientWidth;
-    const H = host.clientHeight;
-    // Without the vendored D3 (a failed load) the map stays empty and the grid keeps working
-    const d3 = typeof window.d3?.treemap === 'function' ? window.d3 : null;
+    const groups = mapGroups(matchSubjects(model.profiles.subjects, query));
+    const selected = groups.find(g => g.kind === drill);
+    if (!selected) drill = null;
+    const visible = selected ? [selected] : groups;
+    const subjects = visible.flatMap(g => g.subjects);
     const mentions = subjects.reduce((n, s) => n + s.total, 0);
+    el('topics-map-back')?.classList.toggle('hidden', !searching && !drill);
+    if (groupsHost) {
+        groupsHost.removeAttribute('aria-hidden');
+        const focus = groupsHost.contains(document.activeElement) ? document.activeElement.dataset.kind : null;
+        groupsHost.innerHTML = groups.length > 1 ? groups.map(g =>
+            `<button type="button" class="tp-map__group" data-kind="${g.kind}" aria-pressed="${drill === g.kind}" aria-label="${g.name} vergrößern"><i class="fas fa-search-plus" aria-hidden="true"></i> ${g.name}</button>`
+        ).join('') : '';
+        if (focus) groupsHost.querySelector(`[data-kind="${focus}"]`)?.focus();
+    }
+    const W = list.clientWidth;
+    const H = list.clientHeight;
+    const d3 = window.d3;
     if (text) {
         text.textContent = !model.profiles.subjects.length
             ? 'Die Auswahl enthält keinen Brief mit Thema.'
@@ -622,56 +558,35 @@ function renderMap() {
                     ? `${plural(subjects.length, 'Thema', 'Themen')} mit zusammen ${plural(mentions, 'Nennung', 'Nennungen')}.`
                     : `Ein Brief nennt oft mehrere Themen, die Flächen zählen deshalb ${plural(mentions, 'Nennung', 'Nennungen')} in ${plural(model.letterCount, 'Brief', 'Briefen')}.`;
     }
-    if (!W || !H || !d3 || !subjects.length) {
+    if (!W || !H || !d3?.treemap || !subjects.length) {
         list.innerHTML = '';
-        if (groupsHost) groupsHost.innerHTML = '';
         model.areas = [];
         return;
     }
-    // A larger screen gives the same subjects larger areas rather than more of them: at most about
-    // a hundred areas of their own, so a wide map does not turn into a field of unnamed slivers
-    const groups = mapGroups(subjects, W * H, { singlesApart: !opened, minArea: Math.max(MIN_AREA, (W * H) / 100) });
-    const grouped = groups.length > 1;
-    const sumOf = items => items.reduce((n, s) => n + s.total, 0);
-    const nodeOf = g => ({ group: g, children: [...g.shown.map(s => ({ s, group: g })), ...(g.rest.length ? [{ rest: g }] : [])] });
-    const root = d3.hierarchy(grouped ? { children: groups.map(nodeOf) } : nodeOf(groups[0]))
-        .sum(d => (d.s ? d.s.total : d.rest ? sumOf(d.rest.rest) : 0))
-        // The tail closes its group, whatever its size
-        .sort((a, b) => (a.data.rest ? 1 : 0) - (b.data.rest ? 1 : 0) || b.value - a.value);
-    d3.treemap().tile(d3.treemapSquarify).size([W, H]).paddingInner(2)
-        .paddingTop(n => (grouped && n.depth === 1 ? 20 : 0))(root);
-    if (groupsHost) {
-        groupsHost.innerHTML = grouped
-            ? root.children.map(g => `<span class="tp-map__group" style="left:${g.x0.toFixed(1)}px;top:${g.y0.toFixed(1)}px;width:${(g.x1 - g.x0).toFixed(1)}px">${escapeHtml(g.data.group.name)}</span>`).join('')
-            : '';
-    }
+    const root = d3.hierarchy({ children: visible.map(group => ({
+        children: group.subjects.map(s => ({ s, group }))
+    })) }).sum(d => d.s?.total || 0).sort((a, b) => b.value - a.value);
+    d3.treemap().tile(d3.treemapSquarify).size([W, H])(root);
     const leaves = root.leaves();
     model.areas = leaves.map(n => n.data);
     const focusedKey = list.contains(document.activeElement) ? document.activeElement.dataset.key : null;
-    const keyOf = d => (d.rest ? `rest:${d.rest.kind ?? ''}` : d.s.key);
-    const current = focusedKey ?? (model.chosen && leaves.some(n => keyOf(n.data) === model.chosen) ? model.chosen : keyOf(leaves[0].data));
+    const keys = new Set(model.areas.map(d => d.s.key));
+    const current = keys.has(focusedKey) ? focusedKey : keys.has(model.chosen) ? model.chosen : model.areas[0].s.key;
     list.innerHTML = leaves.map((n, i) => {
         const d = n.data;
         const w = n.x1 - n.x0;
         const h = n.y1 - n.y0;
-        const key = keyOf(d);
-        const chosen = !d.rest && key === model.chosen;
-        const name = d.rest ? restLabel(d.rest.rest) : d.s.label;
-        const share = d.rest ? restShare(d.rest.rest, mentions) : '';
-        const label = d.rest
-            ? `${name}, ${share}, Enter öffnet sie`
-            : `${name}${grouped ? ` (${d.group.name})` : ''}: ${ofLetters(d.s.total, model.letterCount)}`;
-        // A name stands in an area with room for two short lines; the others name themselves on
-        // hover and focus, because names broken into syllables in narrow areas read as noise
-        const fits = w >= 72 && h >= 30;
-        const inner = d.rest && h >= 46 ? `${escapeHtml(name)}, ${escapeHtml(share)}` : escapeHtml(name);
-        const cls = `tp-area${d.rest ? ' tp-area--rest' : ''}${chosen ? ' tp-area--chosen' : ''}`;
+        const key = d.s.key;
+        const chosen = key === model.chosen;
+        const label = `${d.s.label} (${d.group.name}): ${ofLetters(d.s.total, model.letterCount)}`;
+        const fits = w >= 46 && h >= 24;
+        const inner = escapeHtml(d.s.label);
+        const cls = chosen ? 'tp-area tp-area--chosen' : 'tp-area';
         // A language takes its colour here as in the grid (rule 5)
         const hue = d.s?.hue ? `--tp-hue:${d.s.hue};` : '';
         return `<li role="option" class="${cls}" data-i="${i}" data-key="${escapeHtml(key)}" aria-selected="${chosen}" aria-label="${escapeHtml(label)}" tabindex="${key === current ? 0 : -1}" style="${hue}left:${n.x0.toFixed(1)}px;top:${n.y0.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px">${fits ? `<span class="tp-area__name">${inner}</span>` : ''}</li>`;
     }).join('');
-    model.mapMentions = mentions;
-    if (focusedKey) list.querySelector(`[data-key="${CSS.escape(focusedKey)}"]`)?.focus();
+    if (focusedKey) list.querySelector('[tabindex="0"]')?.focus();
 }
 
 function showMapTooltip(li) {
@@ -679,13 +594,11 @@ function showMapTooltip(li) {
     const host = el('topics-map');
     const d = model?.areas?.[Number(li.dataset.i)];
     if (!tip || !host || !d) return;
-    const lines = d.rest
-        ? [restLabel(d.rest.rest), restShare(d.rest.rest, model.mapMentions), 'Ein Klick öffnet sie']
-        : [d.s.label, describe(d.s)];
+    const lines = [d.s.label, describe(d.s)];
     tip.innerHTML = lines.map(escapeHtml).join('<br>');
     tip.classList.remove('hidden');
     const x = li.offsetLeft + li.offsetWidth / 2;
-    const y = li.offsetTop;
+    const y = li.offsetTop + el('topics-map-areas').offsetTop;
     tip.style.left = `${Math.max(4, Math.min(host.clientWidth - tip.offsetWidth - 4, x - tip.offsetWidth / 2))}px`;
     tip.style.top = `${y - tip.offsetHeight - 6 >= 0 ? y - tip.offsetHeight - 6 : Math.min(host.clientHeight - tip.offsetHeight - 4, y + li.offsetHeight + 6)}px`;
 }
@@ -694,18 +607,9 @@ function hideMapTooltip() {
     el('topics-map-tooltip')?.classList.add('hidden');
 }
 
-// An area chooses its subject like a row; the tail opens its subjects as a map of their own
 function actOnArea(li) {
-    const d = model?.areas?.[Number(li.dataset.i)];
-    if (!d) return;
-    if (d.rest) {
-        drill = new Set(d.rest.rest.map(s => s.key));
-        hideMapTooltip();
-        renderMap();
-        el('topics-map-areas')?.querySelector('.tp-area')?.focus();
-    } else {
-        deps.toggleSubject(d.s.key);
-    }
+    const subject = model?.areas?.[Number(li.dataset.i)]?.s;
+    if (subject) deps.toggleSubject(subject.key);
 }
 
 // The table of all rows costs more than the figure, so it is built when it is shown; hidden, the
@@ -715,7 +619,8 @@ function renderTable() {
     if (!host) return;
     const shown = host.dataset.tableShown === 'true';
     tableStale = !shown;
-    const rows = model.rows.map(s => [s.label, model.twoKinds ? (s.kind === 'language' ? 'Sprache' : 'Thema') : 'Thema', s.total, s.first ?? '', s.peak ?? '', s.last ?? '']);
+    const subjects = variant === 'treemap' ? matchSubjects(model.profiles.subjects, query).filter(s => !drill || s.kind === drill).sort(bySize) : model.rows;
+    const rows = subjects.map(s => [s.label, model.twoKinds ? (s.kind === 'language' ? 'Sprache' : 'Thema') : 'Thema', s.total, s.first ?? '', s.peak ?? '', s.last ?? '']);
     renderDataTable(host, {
         caption: 'Themen mit Briefen, erstem Jahr, Jahr der meisten Briefe und letztem Jahr',
         columns: ['Thema', 'Art', 'Briefe', 'Erstes Jahr', 'Meiste Briefe', 'Letztes Jahr'],
@@ -982,6 +887,7 @@ function bind() {
         if (variant === 'treemap') {
             drill = null;
             renderMap();
+            renderTable();
             return;
         }
         el('topics-scroll').scrollTop = 0;
@@ -996,7 +902,7 @@ function bind() {
             e.preventDefault();
             if (query !== search.value) applySearch();
             const firstKey = variant === 'treemap'
-                ? model?.areas?.find(d => d.s)?.s.key
+                ? model?.areas?.reduce((largest, d) => !largest || bySize(d.s, largest) < 0 ? d.s : largest, null)?.key
                 : model?.rows[0]?.key;
             if (firstKey && firstKey !== model.chosen) deps.toggleSubject(firstKey);
         } else if (e.key === 'ArrowDown') {
@@ -1054,7 +960,15 @@ function bind() {
     areas?.addEventListener('focusin', previewArea);
     areas?.addEventListener('pointerleave', hideMapTooltip);
     areas?.addEventListener('focusout', (e) => { if (!areas.contains(e.relatedTarget)) hideMapTooltip(); });
-    // Back to all subjects: closes an opened tail and clears the search
+    el('topics-map-groups')?.addEventListener('click', e => {
+        const button = e.target.closest('[data-kind]');
+        if (!button) return;
+        drill = button.dataset.kind === drill ? null : button.dataset.kind;
+        hideMapTooltip();
+        renderMap();
+        renderTable();
+    });
+    // Restore the full comparison and return focus to the map.
     el('topics-map-back')?.addEventListener('click', () => {
         drill = null;
         if (search && query) {
@@ -1062,6 +976,7 @@ function bind() {
             query = '';
         }
         renderMap();
+        renderTable();
         el('topics-map-areas')?.querySelector('.tp-area')?.focus();
     });
     new ResizeObserver(() => {

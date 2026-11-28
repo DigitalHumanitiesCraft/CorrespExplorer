@@ -11,9 +11,21 @@ import { state } from '../state-manager.js';
 import { elements } from '../dom-cache.js';
 import { findEgo } from './network-view.js';
 import { buildCorrespSearchUrl, buildPersonLink, buildPlaceLink, correspSearchLink, detailRow, toggleBasketButton } from './view-support.js';
+import { mountCalendar } from './letters-calendar.js';
 import { countOf } from '../selection-ui.js';
 
 let deps = {};
+let refreshCalendar;
+export let calendarDay = null;
+export let calendarDayDirection = '';
+let focusSharedDay = false;
+
+export function restoreCalendarDay(day, direction) {
+    calendarDay = /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null;
+    calendarDayDirection = calendarDay && ['from', 'to'].includes(direction) ? direction : '';
+    focusSharedDay = Boolean(calendarDay);
+    renderedKey = null;
+}
 let lettersSortOrder = 'date-desc';
 let lettersSearchTerm = '';
 
@@ -50,6 +62,21 @@ export function initLettersView(dependencies) {
             renderLettersList();
         });
     }
+    const profileHost = document.getElementById('letters-profile');
+    if (profileHost) refreshCalendar = mountCalendar(profileHost, {
+        directionOf: letterDirection,
+        onDayChange: (day, direction, navigate) => {
+            calendarDay = day;
+            calendarDayDirection = direction;
+            deps.onCalendarDayChange(navigate);
+        },
+        bindRows: bindLetterRows,
+        clearEvidence: container => {
+            lists.get(container)?.observer.disconnect();
+            lists.delete(container);
+        },
+        renderEvidence: (container, hits, centre) => renderLetterGroups(container, sortLetters(hits, 'date-asc', centre?.key), { centre })
+    });
     bindLetterRows(elements.lettersList);
     bindProfile(document.getElementById('letters-profile'));
 }
@@ -272,7 +299,9 @@ export function renderLettersList() {
     deps.renderLanguageKey?.(document.getElementById('letters-key'));
     // The same letters in the same order keep their rows, scroll position and focus: switching
     // back to the list or a filter set to the value it has hands out a new array of the same letters
-    const key = `${lettersSearchTerm}|${lettersSortOrder}`;
+    const temporal = state.filters.temporal;
+    const targetYear = state.filters.year ?? (temporal?.min != null && temporal.min === temporal.max ? temporal.min : null);
+    const key = `${lettersSearchTerm}|${lettersSortOrder}|${state.filters.person}|${targetYear}`;
     if (key === renderedKey && renderedFrom && filtered.length === renderedFrom.length && filtered.every((l, i) => l === renderedFrom[i])) {
         // A star set in the drawer meanwhile shows here as well
         container.querySelectorAll('.btn-letter-basket[data-letter-id]').forEach(star => {
@@ -287,6 +316,8 @@ export function renderLettersList() {
 
     const letters = lettersSearchTerm ? filtered.filter(l => haystackOf(l).includes(lettersSearchTerm)) : filtered;
     const centre = rowCentre();
+    refreshCalendar?.(letters, centre, targetYear, calendarDay, calendarDayDirection, focusSharedDay);
+    focusSharedDay = false;
     const sorted = sortLetters(letters, lettersSortOrder, centre?.key);
 
     // The count of the selection stands in the line at the lower edge, as in every view (rule 1).
@@ -324,7 +355,7 @@ export function renderLettersList() {
         onPosition: tops => markProfile(profileHost, tops)
     });
     if (profileHost) {
-        profileHost.classList.remove('hidden');
+        profileHost.classList.toggle('hidden', targetYear != null && lettersSortOrder.startsWith('date'));
         profile.columns = selectionProfile(list.groups, lettersSortOrder);
         profile.dated = lettersSortOrder.startsWith('date');
         profile.list = list;
@@ -724,6 +755,13 @@ export function showLetterDetail(letterId) {
     if (letter.placeAlternatives?.length) {
         html += detailRow(alternativesLabel(letter), letter.placeAlternatives
             .map(p => (p.inferred ? formatPlaceName(p.name, 'exact', true) : buildPlaceLink(p))).join('; '));
+    }
+    if (letter.places_received?.length) {
+        const places = letter.places_received.map(p => {
+            const value = buildPlaceLink({ ...p, name: p.name || p.ref });
+            return p.inferred ? `[${value}]` : value;
+        });
+        html += detailRow(places.length === 1 ? 'Empfangsort' : 'Empfangsorte', places.join('; '));
     }
     // Actions besides sending and receiving, as the source states them
     for (const action of letter.furtherActions || []) {

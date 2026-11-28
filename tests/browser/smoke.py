@@ -334,6 +334,48 @@ class Smoke:
             _loaded(page)
             page.wait_for_selector(topics.format("treemap") + "[aria-pressed=true]")
 
+    def shared_calendar_day(self) -> None:
+        date = "1913-12-30"
+        with self.context() as ctx:
+            page = ctx.new_page()
+            entry = f"{self.base}explore.html?{HSA}&view=letters"
+            page.goto(f"{entry}&year=1913&day={date}")
+            _loaded(page)
+            day = page.locator(f'[data-calendar-key="{date}"]')
+            rows = page.locator(".lc-evidence-list .btn-letter-basket")
+            assert day.get_attribute("aria-pressed") == "true" and rows.count() == 4
+            page.locator("[data-calendar-back]").click()
+            assert (
+                "day=" not in page.url and not page.locator(".lc-evidence").is_visible()
+            )
+            page.go_back()
+            rows.first.wait_for()
+            assert rows.count() == 4
+            page.go_forward()
+            page.locator(".lc-evidence").wait_for(state="hidden")
+            page.locator('[data-calendar-control="direction"]').select_option("from")
+            day.click()
+            assert f"day={date}" in page.url and "dayDirection=from" in page.url
+            page.reload()
+            _loaded(page)
+            assert rows.count() == 3
+            _open_view(page, "timeline")
+            assert "day=" not in page.url and "dayDirection=" not in page.url
+            for query in (
+                "year=1912&day=1913-12-30",
+                "year=1913&day=1913-02-31",
+                "day=invalid",
+            ):
+                page.goto(f"{entry}&{query}")
+                _loaded(page)
+                assert (
+                    "day=" not in page.url
+                    and not page.locator(".lc-evidence").is_visible()
+                )
+            page.goto(f"{entry}&day={date}")
+            _loaded(page)
+            assert rows.count() == 4 and "year=" not in page.url
+
     def shared_filter_link(self) -> None:
         expected = _hsa_letters_between(1890, 1891)
         ctx = self.context()
@@ -692,6 +734,37 @@ class Smoke:
                     problems.append(f"{width}x{height} {name}: {r}")
         assert not problems, "; ".join(problems)
 
+    def zoom_ego_network(self) -> None:
+        for width, height in ((1280, 800), (360, 740)):
+            with self.browser.new_context(
+                viewport={"width": width, "height": height}
+            ) as ctx:
+                page = ctx.new_page()
+                page.goto(
+                    f"{self.base}explore.html?{HSA}&view=network&variant=mentions"
+                )
+                _loaded(page)
+                svg = page.locator(".ego-svg")
+                page.wait_for_function("""() => {
+                    const svg = document.querySelector('.ego-svg');
+                    const line = document.querySelector('.letters-drawer__line');
+                    return svg && line && svg.getBoundingClientRect().bottom <= line.getBoundingClientRect().top + 1;
+                }""")
+                page.locator('[data-zoom="in"]').click()
+                assert "scale(1.6)" in page.locator(".ego-scene").get_attribute(
+                    "transform"
+                )
+                svg.focus()
+                page.keyboard.press("ArrowRight")
+                page.keyboard.press("+")
+                assert page.locator(".ego-details text").count() > 0
+                page.keyboard.press("0")
+                assert (
+                    page.locator(".ego-scene").get_attribute("transform")
+                    == "translate(0,0) scale(1)"
+                )
+                assert not page.locator(".ego-details text").count()
+
     def reduced_motion_network(self) -> None:
         ctx = self.browser.new_context(
             viewport={"width": 1366, "height": 900}, reduced_motion="reduce"
@@ -851,6 +924,10 @@ def _checks(
         ),
         ("Back returns to the previous view", smoke.back_returns_to_previous_view),
         ("Network and topic variants have shareable links", smoke.shared_view_variants),
+        (
+            "A shared calendar day opens its evidence under the current filters",
+            smoke.shared_calendar_day,
+        ),
         ("shared HSA filter link shows the filtered letters", smoke.shared_filter_link),
         ("CSV export with BOM and authority columns", smoke.csv_export),
         (
@@ -889,6 +966,10 @@ def _checks(
         (
             "release UI: wrapping language key, shared colours, Escape",
             smoke.release_ui_regressions,
+        ),
+        (
+            "Personenkreis fits, zooms and resets on desktop and phone",
+            smoke.zoom_ego_network,
         ),
         ("network does not move under reduced motion", smoke.reduced_motion_network),
         (

@@ -16,7 +16,7 @@
     flex: none;
     /* --network-head: distance of the figure from the top of the view, measured by network-view.js,
        so the figure ends at the fold and the person list begins below it */
-    height: max(22rem, calc(100dvh - var(--navbar-height) - var(--network-head, 8rem)));
+    height: var(--ego-fit-height, max(15rem, calc(100dvh - var(--navbar-height) - var(--network-head, 8rem))));
     min-height: 0;
 }
 
@@ -219,6 +219,45 @@
 }
 
 /* Figure */
+.ego-zoom-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-md);
+    padding: var(--space-xs) var(--space-sm);
+    color: var(--color-text-light);
+    font-size: var(--font-size-xs);
+}
+
+.ego-zoom-bar [role="group"] {
+    display: flex;
+    gap: var(--space-xs);
+}
+
+.ego-zoom-bar button {
+    min-width: 32px;
+    justify-content: center;
+}
+
+.ego-axis-key {
+    flex: 1 1 16rem;
+}
+
+.ego-svg.ego--detail .ego-labels .ego-label:not(.ego-label--centre),
+.ego-svg.ego--detail .ego-labels .ego-leader {
+    display: none;
+}
+
+.ego-details {
+    pointer-events: none;
+}
+
+.ego-svg:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+}
+
 .ego-svg {
     display: block;
 }

@@ -23,6 +23,15 @@ related: [architecture, data, specification, uncertainty-specification, plan]
 
 Die Prüfung von CorrespExplorer hat fünf Ebenen: Modultests im Browser an echten Datendateien, einen Browser-Smoke-Test des Wegs durch die Seiten, eine Korpusprüfung des Parsers an Beständen außerhalb des Repositorys, Messungen der Oberfläche und Aufgabenprüfungen durch Agenten, die den Browser bedienen. Seit 2026-11-14 kommt ein fester Aufgabensatz hinzu, dessen Antworten `verification/task_set.py` aus den Daten berechnet und der in jeder Runde erneut läuft. Grüne Tests schließen Fehler der Oberfläche nicht aus, das zeigten alle Durchsichten seit Oktober 2026. Eine CI gibt es nicht.
 
+## Gebrauchsprüfung der Ansichten 2026-11-28
+
+- HSA, 30. Dezember 1913: Gegen die vier TEI-Datensätze geprüft. Der Kalender und die Briefdetails ergeben drei eingehende und einen ausgehenden Brief. Die Tagesauswahl ist per Tastatur und über den Direktlink mit `year=1913&day=1913-12-30` erreichbar. Das Jahr umfasst 328 taggenau, drei monatsgenau und zwei jahresgenau datierte Briefe. Die fünf ohne genauen Tag lassen sich zusammen öffnen. Bei geringer Fensterbreite werden die Monate untereinander dargestellt.
+- Themen: Am HSA enthält die Gesamtansicht 1.622 Themenflächen, die Gruppe „Sprachen als Thema“ 348. Die Suche, die Tabellenalternative und die Filterwahl sind getrennt geprüft. Eine Beschriftung, die gekürzt werden muss, zeigt den vollständigen Namen bei Fokus.
+- Personenkreis: Vergrößern, Verschieben, zusätzliche Beschriftungen und Einpassen auf Desktop und Mobilgerät geprüft. Die Such- und Sortierleisten der Personen und Orte wurden bei 390 und 1280 Pixeln bedient.
+- Zweiter Bestand: Der normale Upload der beigefügten Schönbach-Datei liefert fünf Briefe. Das Jahr 1911 enthält einen Brief. Editionslink, beide Beteiligten, Absendeort und die Auswahl für CSV und JSON wurden gegen die TEI-Quelle geprüft. Die Gesamtnetzansicht mit mindestens einem Brief zeigt die beiden in der Datei verzeichneten Briefwechsel.
+
+Der feste Forschungsaufgabensatz ergab 35 automatische Bestätigungen und 22 Aufgaben zur manuellen Prüfung. Von diesen wurden US-13 und US-14 zusätzlich bedient und mit dem XML verglichen. Bei US-47 stimmt die Zählung für Graz im Ortsregister, das gemeinsame Register bleibt offen. Nach der Korrektur zeigt der Schönbach-Brief von 1911 den Absendeort Zdislavice und den Empfangsort Graz auch im Detail und im gefilterten Export. Der integrierte Stand bestand die 24 Edge-Smoke-Prüfungen einschließlich Modultestlauf. Die weitere Gegenprüfung des Parsers am lokalen SZD-Korpus bestand alle 24 Prüfungen. Der Arbeitsstand ist lokal. Eine Erprobung bei einem Editionsprojekt außerhalb dieser Entwicklungsrunde steht aus.
+
 ## Modellprüfung 2026-11-28
 
 - Die Unsicherheitsfelder aller 11.576 HSA-Briefe wurden nach Briefkennung zwischen XML-Import und vorberechnetem Bestand abgeglichen. Der bestehende HSA-Link für 1913 ergibt 333 Briefe, der Link für Briefe außerhalb der Jahresachse 304.

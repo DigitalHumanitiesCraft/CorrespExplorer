@@ -23,7 +23,7 @@ related: [project, specification, plan]
 
 ## Open
 
-Stand vom 2026-11-28. Die Änderungen an Datenmodell, Filtern und Direktlinks sind lokal geprüft.
+Stand vom 2026-11-28. Datenmodell, Filter, Tageslinks, Kalender, Themenanteile und Personenkreis sind lokal geprüft. Die Abnahme für einen Einsatz als Forschungswerkzeug steht aus.
 
 Version 0.9.0 mit dem Prüfstand `reviewed` ist seit dem 2026-11-16 auf GitHub Pages ausgeliefert, getaggt und als GitHub Pre-release veröffentlicht. Danach kam eine Änderung hinzu, die in `CHANGELOG.md` unter Unreleased mit dem Prüfstand `built` steht: Die Startseite zählt bei „Erwähnte Personen“ die Briefe mit mindestens einer erwähnten Person, wie der Operator zu US-40 entschieden hat. Sie ist ausgeliefert und nicht unabhängig gelesen. Prüfungen und ihre Grenzen stehen in [testing.md](testing.md).
 
@@ -41,6 +41,14 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 - Den Einstieg in das Hugo Schuchardt Archiv nannte sie „fast ein bisschen überfordernd“. Der Explorer öffnet mit allen Personen, Karte, Zeitleiste und Themenraster zugleich.
 
 ## Einträge
+
+### 2026-11-28 Drei Ansichten und der Weg zum Briefbeleg
+
+Anlass: Der Operator möchte das Instrument für die Arbeit mit Editionsdaten einsetzen und am ÖAW-Beispiel erklären, was beim Promptotyping aus der Erprobung folgt.
+
+Geändert: Der Briefkalender öffnet bei Wahl eines Jahres, der Personenkreis passt sich dem Fenster an und die Themenanteile bilden jedes Thema einzeln ab. Suche, Sortierung und Navigation beanspruchen weniger Platz.
+
+Belege: Beim 30. Dezember 1913 stimmen die vier Belege im Hugo Schuchardt Archiv nach Datum und Richtung mit dem Kalender überein. Die Prüfung am Schönbach-Bestand deckte einen fehlenden Empfangsort im Datenmodell auf. Nach der Korrektur enthalten Briefdetail und gefilterte Exporte Graz als Empfangsort des Briefs von 1911. Ergebnisse stehen in [testing.md](testing.md#gebrauchsprüfung-der-ansichten-2026-11-28). Die Abnahme am Bildschirm steht aus.
 
 ### 2026-11-28 Datierung, Filter und teilbare Ansichten
 

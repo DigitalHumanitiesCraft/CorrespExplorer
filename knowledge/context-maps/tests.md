@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2026-11-16
-updated: 2026-11-16
+updated: 2026-11-28
 related: [../architecture, ../testing, ../design]
 ---
 
@@ -33,7 +33,7 @@ Browser-Tests ohne externe Abhängigkeiten. Regeln und Abdeckung stehen in [test
 - test-compose.js - Zusammensetzung der Startgrafik durch `composeFigure()` für reines CMIF, Briefsätze ohne Koordinaten, erweiterte Bestände, Briefe ohne Datum und erwähnte Orte ohne Koordinaten, `missingSentence()`
 - test-spacetime.js - reine Teile der Raum-Zeit-Figur: `aggregatePlaceYears()` verliert keinen Brief und zählt am HSA je Ort und Jahr, `groundLayout()` mit entfernten Einzelorten am Rand, `projectPoint()` mit Norden oben von oben und späteren Jahren oben von vorn, `fitBox()` in jeder Blickrichtung
 - test-time.js - reine Teile der Zeitansicht: `axisInterval()`, `timeResolution()`, `letterSide()` nach zentraler Person, `periodLetters()` und `binLetters()` am HSA gegen eine getrennte Zählung der Datei, `chronicleStart()`
-- test-topics.js - reine Teile der Themenansicht: `subjectProfiles()` mit Höhepunkt und Zählung am HSA, `orderSubjects()` auch mit den Sprachen als eigener Gruppe, `matchSubjects()` ohne Groß- und Kleinschreibung und Diakritika, `topEntries()`, `shadeStep()` auf fester Skala, `splitTail()`, `mapGroups()`, `restLabel()` und `restShare()` der Treemap, Raster und Anteile am HSA gegen eine unabhängige Zählung
+- test-topics.js - reine Teile der Themenansicht: `subjectProfiles()` mit Höhepunkt und Zählung am HSA, `orderSubjects()` auch mit den Sprachen als eigener Gruppe, `matchSubjects()` ohne Groß- und Kleinschreibung und Diakritika, `topEntries()`, `shadeStep()` auf fester Skala, `mapGroups()` und die Vollständigkeit der einzelnen Themenflächen, Raster und Anteile am HSA gegen eine unabhängige Zählung
 - test-letters.js - Briefliste: `offAxisReason()`, `compareByDate()` mit Briefen ohne Platz auf der Zeitachse am Ende, `letterDirection()`, `groupLetters()` mit jedem Brief genau einmal, `selectionProfile()` mit leeren Jahren, Werte am HSA gegen eine eigene Zählung der Datei
 - test-selection.js - die eine Auswahl aller Ansichten: `isLetterBetween()` für Briefe zwischen zwei Personen, Person und Partner in der Auswahl, Partner, gewähltes Jahr und offene Briefleiste im Rundweg über die URL, gewähltes Jahr ohne mehrjährige Spannen, `selectionMarks()` als Satz in fester Ordnung, `drawerCountText()` der Briefleiste
 - test-correspsearch.js - `correspSearchShareUrl()` nur für Adressen der API, `datasetFromPages()` an den gespeicherten API-Antworten `data/test-correspsearch.json` (Briefe, Herausgeber, Lizenz) und `data/test-correspsearch-empty.json` (Abbruch ohne Treffer)

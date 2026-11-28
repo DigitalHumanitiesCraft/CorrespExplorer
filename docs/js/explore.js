@@ -19,7 +19,7 @@ import { countOf, renderLanguageKey, languageCategory } from './selection-ui.js'
 import { initMapView, updateMapPlaces, resizeMap, aggregateLettersByPlace } from './views/map-view.js';
 import { initSpacetimeView, renderSpacetime, spacetimeCounts } from './views/spacetime-view.js';
 import { initPersonsView, renderPersonsList } from './views/persons-view.js';
-import { initLettersView, renderLettersList, showLetterDetail, clearLetterSearch } from './views/letters-view.js';
+import { initLettersView, renderLettersList, showLetterDetail, clearLetterSearch, restoreCalendarDay, calendarDay, calendarDayDirection } from './views/letters-view.js';
 import { initTimelineView, renderTimeline as renderTimelineView } from './views/timeline-view.js';
 import { initComparisonView, renderComparison as renderComparisonView } from './views/comparison-view.js';
 import { initNetworkView as initNetworkViewModule, renderNetwork as renderNetworkView, networkVariant, setNetworkVariant } from './views/network-view.js';
@@ -380,6 +380,7 @@ async function init() {
             renderLanguageKey: renderViewLanguageKey
         });
         initLettersView({
+            onCalendarDayChange: updateUrlState,
             getFilteredLetters: () => filteredLetters,
             getAllLetters: () => allLetters,
             hasActiveFilter,
@@ -1296,6 +1297,7 @@ function restoreViewVariant(params) {
     const view = params.get('view');
     if (view === 'network') setNetworkVariant(params.get('variant'));
     if (view === 'topics') setTopicVariant(params.get('variant'));
+    if (view === 'letters') restoreCalendarDay(params.get('day'), params.get('dayDirection'));
 }
 
 function updateUrlState(variantNavigation = false) {
@@ -1310,6 +1312,10 @@ function updateUrlState(variantNavigation = false) {
     const view = newParams.get('view');
     if (view === 'network' && networkVariant() !== 'correspondence') newParams.set('variant', networkVariant());
     if (view === 'topics' && topicVariant === 'treemap') newParams.set('variant', topicVariant);
+    if (view === 'letters' && calendarDay) {
+        newParams.set('day', calendarDay);
+        if (calendarDayDirection) newParams.set('dayDirection', calendarDayDirection);
+    }
     const sharedQuery = correspSearchShareUrl(datasetSource);
     if (sharedQuery) newParams.set('cs', sharedQuery);
 

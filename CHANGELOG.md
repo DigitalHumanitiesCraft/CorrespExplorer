@@ -6,6 +6,10 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Retain explicitly recorded receiving places in imported CMIF, letter details and filtered CSV and JSON exports.
+- Explore a year in a letter calendar and open the underlying letters for a day. Where a central correspondent is known, the day distinguishes incoming and outgoing letters. A copied day link reopens its evidence.
+- Fit, pan and zoom the correspondence circle. Additional names appear as space permits.
+- Inspect every indexed topic in the treemap, zoom into a group or search for a subject. Search and sort controls in the registers use less space.
 - Preserve unspecified date certainty in CMIF imports and the bundled HSA dataset. The bundled letters now expose the same person and sending-place identification precision as the XML import.
 - Apply one year assignment across views. Selecting letters outside the annual axis clears a conflicting year and retains other filters.
 - Restore the selected network layer or topic treemap when opening a shared link or navigating browser history.

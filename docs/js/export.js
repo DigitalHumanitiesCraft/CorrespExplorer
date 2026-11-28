@@ -15,7 +15,7 @@ export const LETTER_EXPORT_COLUMNS = [
     'date_text', 'date_inferred', 'date_implausible', 'place_inferred',
     'recipients_all', 'signature', 'postmark', 'address', 'records', 'records_differ',
     'date_bound', 'sender_local_ref', 'recipient_local_ref', 'further_actions', 'file', 'parallels',
-    'date_supplied', 'place_alternatives', 'addresses_all', 'shared_signature'
+    'date_supplied', 'place_alternatives', 'addresses_all', 'shared_signature', 'places_received', 'places_received_geonames'
 ];
 
 // Several recipients in one cell; a semicolon, because names are written "Surname, Forename"
@@ -79,7 +79,9 @@ export function letterExportRow(letter) {
         // Every address where the letter has more than one; addresses contain commas, hence " | "
         addresses_all: (letter.addresses || []).join(' | '),
         // Ids of letters kept apart under the same shelfmark because their dates differ
-        shared_signature: (letter.sharedSignature || []).map(s => s.id).join(RECIPIENT_SEPARATOR)
+        shared_signature: (letter.sharedSignature || []).map(s => s.id).join(RECIPIENT_SEPARATOR),
+        places_received: (letter.places_received || []).map(p => p.inferred ? `[${p.name || p.ref}]` : p.name || p.ref).join(RECIPIENT_SEPARATOR),
+        places_received_geonames: (letter.places_received || []).map(p => p.geonames_id || '').join(RECIPIENT_SEPARATOR)
     };
 }
 
