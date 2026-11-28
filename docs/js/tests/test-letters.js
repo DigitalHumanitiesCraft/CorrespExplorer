@@ -3,6 +3,8 @@
 // values checked against an independent count of hsa-letters.json
 
 import { assert } from './test-runner.js';
+import { parseCMIF } from '../cmif-parser.js';
+import { personKey } from '../utils.js';
 import { offAxisReason, compareByDate, letterDirection, sortLetters, groupLetters, selectionProfile } from '../views/letters-view.js';
 import { calendarBuckets, mountCalendar } from '../views/letters-calendar.js';
 import { findEgo } from '../views/network-view.js';
@@ -24,6 +26,15 @@ export const LettersTests = {
     setup() {},
 
     tests: [
+        {
+            name: 'Die Briefliste erkennt die Richtung auch aus Sicht eines Mitabsenders',
+            async run() {
+                const { letters: [record] } = await parseCMIF('data/test-letter-records-c.xml');
+                const coSender = record.senders.find(person => personKey(person) !== personKey(record.sender));
+                assert(coSender, 'Der Prüffall enthält einen Mitabsender');
+                assertEqual(letterDirection(record, personKey(coSender))?.dir, 'to', 'Richtung aus Sicht des Mitabsenders');
+            }
+        },
         {
             name: 'Briefkalender: Richtungen, Teilmengen und Belege des 30. Dezember 1913',
             async run() {

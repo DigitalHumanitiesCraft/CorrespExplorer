@@ -47,7 +47,12 @@
     gap: var(--space-sm);
     margin-top: var(--space-md);
 }
-.exchange-years__actions button { color: var(--color-link); }
+.exchange-years__actions button {
+    min-height: 44px;
+    text-align: start;
+    overflow-wrap: anywhere;
+    color: var(--color-link);
+}
 .exchange-years__outside { color: var(--color-text-light); }
 .exchange-years__outside button {
     background: none;

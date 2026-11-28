@@ -4,7 +4,7 @@
 // groups and rows (renderLetterGroups).
 
 import { isInBasket } from '../basket.js';
-import { debounce, escapeHtml, safeUrl, openModal, closeModal, personKey, letterRecipients, foldText, isKnownPlace } from '../utils.js';
+import { debounce, escapeHtml, safeUrl, openModal, closeModal, personKey, letterSenders, letterRecipients, foldText, isKnownPlace } from '../utils.js';
 import { formatDateWithPrecision, formatPersonName, formatPlaceName, getDatePrecisionClass, sharedLetterLabel } from '../formatters.js';
 import { LANGUAGE_COLORS, LETTER_FEATURES, NO_LANGUAGE, isRestLanguage, languageLabel } from '../constants.js';
 import { state } from '../state-manager.js';
@@ -145,13 +145,14 @@ export function rowCentre() {
  */
 export function letterDirection(letter, centreKey) {
     if (!centreKey) return null;
+    const senders = letterSenders(letter);
     const recipients = letterRecipients(letter);
-    if (personKey(letter.sender) === centreKey) {
+    if (senders.some(sender => personKey(sender) === centreKey)) {
         return { dir: 'to', others: recipients.filter(r => personKey(r) !== centreKey), also: [] };
     }
     const index = recipients.findIndex(r => personKey(r) === centreKey);
     if (index < 0) return null;
-    return { dir: 'from', others: letter.sender ? [letter.sender] : [], also: recipients.filter((_, i) => i !== index) };
+    return { dir: 'from', others: senders, also: recipients.filter((_, i) => i !== index) };
 }
 
 // The name a person order sorts by: the other party where the row is told from one person

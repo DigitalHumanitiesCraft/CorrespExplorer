@@ -1821,6 +1821,16 @@
         padding: var(--space-sm) 0;
     }
 
+    #comparison-view[data-exchange-layout="true"] .comparison-selectors {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-sm);
+        margin-bottom: var(--space-sm);
+    }
+
+    #comparison-view[data-exchange-layout="true"] .comparison-vs {
+        display: none;
+    }
+
     .comparison-panels {
         grid-template-columns: 1fr;
     }
