@@ -1,0 +1,57 @@
+.exchange-years {
+    margin: var(--space-md) 0 var(--space-xl);
+    min-width: 0;
+    color: var(--color-text);
+    font-family: var(--font-base);
+}
+.exchange-years figcaption {
+    margin-block-end: var(--space-md);
+    font-weight: 600;
+}
+.exchange-years select,
+.exchange-years button {
+    font: inherit;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    min-height: 2.5rem;
+    padding: var(--space-xs) var(--space-sm);
+}
+.exchange-years select { margin-inline-start: var(--space-xs); }
+.exchange-years button { cursor: pointer; }
+.exchange-years button:disabled { cursor: default; color: var(--color-text-light); }
+.exchange-years button:focus-visible,
+.exchange-years select:focus-visible { outline: var(--border-focus); outline-offset: 2px; }
+.exchange-years__plot { overflow-x: auto; max-width: 100%; }
+.exchange-years__plot svg { display: block; width: 100%; }
+.exchange-years__floor { fill: var(--color-bg-light); opacity: .56; }
+.exchange-years__axis { stroke: var(--color-border-control); stroke-width: 1; }
+.exchange-years__guide { stroke: var(--color-primary); stroke-dasharray: 4 3; }
+.exchange-years__tick, .exchange-years__unit, .exchange-years__name, .exchange-years__value {
+    fill: var(--color-text);
+    font-family: var(--font-base);
+    font-size: 14px;
+}
+.exchange-years__tick, .exchange-years__unit { fill: var(--color-text-light); }
+.exchange-years__name, .exchange-years__value { font-weight: 700; }
+.exchange-years__value { fill: var(--color-primary-dark); pointer-events: none; }
+.exchange-years__bar { --column: var(--color-data); fill: var(--column); cursor: pointer; }
+.exchange-years__bar.is-selected, .exchange-years__bar:hover { --column: var(--color-primary); }
+.exchange-years__top { fill: color-mix(in srgb, var(--column) 65%, var(--color-bg)); }
+.exchange-years__side { fill: color-mix(in srgb, var(--column) 73%, var(--color-text)); }
+.exchange-years__actions, .exchange-years__outside {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-sm);
+    margin-top: var(--space-md);
+}
+.exchange-years__actions button { color: var(--color-link); }
+.exchange-years__outside { color: var(--color-text-light); }
+.exchange-years__outside button {
+    background: none;
+    border-color: transparent;
+    color: var(--color-link);
+    text-decoration: underline;
+}

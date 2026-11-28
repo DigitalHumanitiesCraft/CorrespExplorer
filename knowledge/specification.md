@@ -622,6 +622,10 @@ Forschungspfade, Tour des Tutorials, Kalender-Heatmap und die Knöpfe „Chronik
 
 Funktionen, die der Operator verlangt hat und die noch keine angenommene Story haben, sind US-40 bis US-48.
 
+### Vergleich zweier Briefwechsel im Arbeitsbereich Personen
+
+Als Forschende möchte ich die Briefwechsel einer Bezugsperson mit zwei ausgewählten Personen über die Jahre vergleichen und aus einem Jahr die zugrunde liegenden Briefe öffnen. Die Auswahl des Bestands und die aktiven Filter gelten für beide Reihen. Erwähnungen begründen keine Teilnahme am Briefwechsel. Ein Brief mit mehreren Beteiligten kann zu beiden Reihen gehören, zählt je Reihe aber höchstens einmal. Briefe ohne eindeutiges Kalenderjahr bleiben getrennt erreichbar.
+
 ## Entscheidungen
 
 Die Gründungsentscheidungen E1 bis E4 und E9 bis E12 (CMIF als Austauschformat, Normdaten-Agnostik, Wikidata für Koordinaten, briefzentrierte Struktur, Parsing im Browser, hybrides Speichermodell, URL-State, Themen-Explorer) stehen mit Kontext im [Journal](journal.md). Die Entscheidungen E1 bis E10 vom 2026-11-05 stehen dort im Eintrag des Tages und sind in den Stories genannt. Die folgenden Einträge halten übergreifende Entscheidungen fest.

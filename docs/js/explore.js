@@ -21,7 +21,7 @@ import { initSpacetimeView, renderSpacetime, spacetimeCounts } from './views/spa
 import { initPersonsView, renderPersonsList } from './views/persons-view.js';
 import { initLettersView, renderLettersList, showLetterDetail, clearLetterSearch, restoreCalendarDay, calendarDay, calendarDayDirection } from './views/letters-view.js';
 import { initTimelineView, renderTimeline as renderTimelineView } from './views/timeline-view.js';
-import { initComparisonView, renderComparison as renderComparisonView } from './views/comparison-view.js';
+import { initComparisonView, getComparisonCentre, setComparisonPersons, restoreComparison, writeComparisonParams, renderComparison as renderComparisonView } from './views/comparison-view.js';
 import { initNetworkView as initNetworkViewModule, renderNetwork as renderNetworkView, networkVariant, setNetworkVariant } from './views/network-view.js';
 import { initMentionsView, renderMentionsFlow as renderMentionsFlowView } from './views/mentions-view.js';
 import { initTopicsView, renderTopicsList as renderTopicsListView, topicCounts, topicVariant, setTopicVariant } from './views/topics-view.js';
@@ -204,7 +204,9 @@ function updateViewTitle() {
     const group = groupOf(currentView);
     const shown = hasActiveFilter() ? summarizeCorpus(filteredLetters, dataIndices) : null;
     if (currentView === 'comparison') {
-        title.textContent = { persons: 'Zwei Personen im Vergleich', places: 'Zwei Orte im Vergleich', time: 'Zwei Zeiträume im Vergleich' }[group];
+        title.textContent = document.getElementById('comparison-view').dataset.exchangeLayout === 'true'
+            ? 'Zwei Briefwechsel im Vergleich'
+            : { persons: 'Zwei Personen im Vergleich', places: 'Zwei Orte im Vergleich', time: 'Zwei Zeiträume im Vergleich' }[group];
     } else if (currentView === 'map') {
         // The map draws the places that have coordinates; the same count form as every title (rule 7)
         title.textContent = `${countOf(Object.keys(placeAggregation).length, mapPlacesTotal, 'Orte', 'Orten')} auf der Karte`;
@@ -373,6 +375,13 @@ async function init() {
             renderLanguageKey: renderViewLanguageKey
         });
         initPersonsView({
+            getComparisonCentre,
+            comparePersons: (a, b) => {
+                comparisonGroup = 'persons';
+                setComparisonPersons(a, b);
+                switchView('comparison');
+                focusViewHeading('comparison');
+            },
             getFilteredLetters: () => filteredLetters,
             getAllLetters: () => allLetters,
             getDataIndices: () => dataIndices,
@@ -428,6 +437,7 @@ async function init() {
             renderLanguageKey: renderViewLanguageKey
         });
         initComparisonView({
+            onVariantChange: updateUrlState,
             getFilteredLetters: () => state.getFilteredLetters(),
             getIndices: () => dataIndices,
             getMeta: () => state.getMeta(),
@@ -1295,6 +1305,10 @@ const FEATURE_ICONS = {
 
 function restoreViewVariant(params) {
     const view = params.get('view');
+    if (view === 'comparison') {
+        const mode = restoreComparison(params);
+        comparisonGroup = mode === 'periods' ? 'time' : mode;
+    }
     if (view === 'network') setNetworkVariant(params.get('variant'));
     if (view === 'topics') setTopicVariant(params.get('variant'));
     if (view === 'letters') restoreCalendarDay(params.get('day'), params.get('dayDirection'));
@@ -1310,6 +1324,7 @@ function updateUrlState(variantNavigation = false) {
         if (value) newParams.set(key, value);
     }
     const view = newParams.get('view');
+    if (view === 'comparison') writeComparisonParams(newParams);
     if (view === 'network' && networkVariant() !== 'correspondence') newParams.set('variant', networkVariant());
     if (view === 'topics' && topicVariant === 'treemap') newParams.set('variant', topicVariant);
     if (view === 'letters' && calendarDay) {
@@ -1515,14 +1530,9 @@ function switchView(view) {
     lastViewOfGroup[groupOf(view)] = view;
     syncViewVariants();
 
-    // The comparison uses the full width without sidebar
-    const sidebar = document.querySelector('.sidebar');
-    if (sidebar) {
-        const noSidebar = view === 'comparison';
+    if (document.querySelector('.sidebar')) {
         syncRail(view);
-        sidebar.classList.toggle('hidden', noSidebar);
         setSidebarOpen(false);
-        document.getElementById('sidebar-toggle')?.classList.toggle('hidden', noSidebar);
     }
 
     renderView(view);

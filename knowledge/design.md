@@ -189,6 +189,10 @@ Diese Regeln fassen die Urteile des Operators vom 2026-11-14 zusammen, auf seine
 10. Eine Kopfzeile je Ansicht: der Titel und der Schalter der Darstellungen. Bedienelemente einer Figur stehen in der Figur.
 11. Die Reihenfolge der Sprachen ist überall dieselbe, nach Häufigkeit im ganzen Bestand.
 
+### Jahresvergleich zweier Briefwechsel
+
+Die waagerechte Achse zeigt Kalenderjahre, die beiden Reihen benennen die Briefwechsel und die Höhe zählt Briefe auf derselben Skala. Die Beträge des ausgewählten Jahres stehen an beiden Reihen. Der Klick auf eine Säule öffnet die Briefe dieser Reihe und dieses Jahres. Die Jahreswahl und die Schaltflächen bieten denselben Weg mit der Tastatur. Die Ortsansicht Raum-Zeit behält ihre eigene Belegung mit Ort auf der Grundfläche und Jahr als Höhe.
+
 ## Farben
 
 Die Palette aus Papier, Tinte und Rostrot ist aus dem Logo abgeleitet und vom Operator am 2026-11-14 als Erscheinung des Projekts bestätigt. Die Werte stehen in `tokens.css`.
@@ -197,7 +201,7 @@ Die Palette aus Papier, Tinte und Rostrot ist aus dem Logo abgeleitet und vom Op
 - `--color-text` ist Haupttext und Kontur, `--color-text-light` Nebentext.
 - `--color-border-light` dient nur für Trennlinien, `--color-border-control` ist der Rand von Eingaben und Knöpfen und erreicht den Kontrast nach WCAG 1.4.11.
 - `--color-primary` (Rostrot) ist die Interaktionsfarbe: gefüllte Knöpfe, aktiver Reiter, Auswahl, Fokusrahmen und die Marken des Beispielbriefs der Startfigur. Daten, Kennzahlen, Überschriften und Symbole ohne Funktion erhalten sie nicht, weil ein Ziel umso schwerer zu finden ist, je mehr andere Elemente seine Farbe teilen (Wolfe & Horowitz, 2017). Die Anwendung dieses Befunds aus der Suchforschung auf eine Oberfläche ist eine eigene Übertragung. `--color-link` ist die dunklere Stufe, weil Rostrot auf Manila den Kontrast für Text verfehlt.
-- `--color-data` (Tintenblau) ist die Farbe einzelner Datenreihen ohne Sprache: Kartenpunkte und Cluster im einheitlichen Modus, Personen im ganzen Netzwerk, die Themen in Raster und Anteile, die nicht wie eine Sprache heißen, die Stufen `--color-scale-1` bis `--color-scale-4`. Die nur erwähnten Personen des Korrespondenzkreises stehen in `--color-text`, das keiner Sprache zugeordnet ist. Die Trennung von Interaktions- und Datenfarbe folgt dem Muster Functional Color Semantics des Hauswissens.
+- `--color-data` (Tintenblau) ist die Farbe einzelner Datenreihen ohne Sprache: Kartenpunkte und Cluster im einheitlichen Modus, Personen im ganzen Netzwerk, die Themen in Raster und Anteile, die nicht wie eine Sprache heißen. Die nur erwähnten Personen des Korrespondenzkreises stehen in `--color-text`, das keiner Sprache zugeordnet ist. Die Trennung von Interaktions- und Datenfarbe folgt dem Muster Functional Color Semantics des Hauswissens.
 - Farbe bedeutet in jeder Figur die Sprache (Regel 5). Kreis und Karte der Startansicht, der Korrespondenzkreis, Personenliste, Erwähnungen, Karte und Raum-Zeit färben eine Marke nach der häufigsten Sprache ihrer Briefe (`dominantLanguages()` und `languageColor()` in `selection-ui.js`). Ein Thema, das wie eine Sprache heißt, steht in deren Farbe, jedes andere Thema in der Themenfarbe außerhalb dieser Kodierung.
 - `--color-success`, `--color-warning`, `--color-info`, `--color-error` sind Statusfarben und die Farben der Unsicherheit.
 

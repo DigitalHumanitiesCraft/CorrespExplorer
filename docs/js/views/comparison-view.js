@@ -1,8 +1,10 @@
 // Comparison View
 // Side-by-side comparison of persons, periods, or places
 
+import { findEgo } from './network-view.js';
+import { renderExchangeYearChart } from './exchange-year-chart.js';
 import { languageLabel } from '../constants.js';
-import { closeModal, debounce, escapeHtml, isKnownPlace, letterRecipients, openModal, personKey, placeKey } from '../utils.js';
+import { closeModal, debounce, escapeHtml, isKnownPlace, letterSenders, letterRecipients, openModal, personKey, placeKey } from '../utils.js';
 import { formatDateWithPrecision, plural } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { state } from '../state-manager.js';
@@ -10,7 +12,7 @@ import { bindCombobox } from './view-support.js';
 
 // A letter involves a person as sender or as any of its recipients
 function involves(letter, key) {
-    return personKey(letter.sender) === key || letterRecipients(letter).some(r => personKey(r) === key);
+    return letterSenders(letter).some(p => personKey(p) === key) || letterRecipients(letter).some(r => personKey(r) === key);
 }
 
 /**
@@ -39,6 +41,56 @@ let comparisonA = null;
 let comparisonB = null;
 let comparisonData = null;
 let comparisonAutocompleteReady = false;
+let chartYear;
+let changeUrl;
+let cachedHolding;
+let centre;
+
+export function getComparisonCentre() {
+    const selected = state.filters.person;
+    const person = selected && state.getIndices().persons?.[selected];
+    if (person) return {id: selected, name: person.name || selected};
+    const holding = state.getAllLetters();
+    if (cachedHolding !== holding) {
+        cachedHolding = holding;
+        centre = findEgo(holding);
+    }
+    return centre;
+}
+
+function exchangedWith(letter, centreKey, partnerKey) {
+    const senders = letterSenders(letter).map(personKey);
+    const recipients = letterRecipients(letter).map(personKey);
+    return (senders.includes(centreKey) && recipients.includes(partnerKey)) ||
+        (senders.includes(partnerKey) && recipients.includes(centreKey));
+}
+
+export function restoreComparison(params) {
+    const mode = params.get('compareMode');
+    comparisonMode = ['places', 'periods'].includes(mode) ? mode : 'persons';
+    const index = state.getIndices();
+    const entries = comparisonMode === 'places' ? placeIndexEntries(index) : personIndexEntries(index);
+    const resolve = key => comparisonMode === 'periods' ? parsePeriod(key) : entries.find(p => p.id === key) || null;
+    comparisonA = resolve(params.get('compareA'));
+    comparisonB = resolve(params.get('compareB'));
+    const value = params.get('compareYear');
+    chartYear = /^\d{1,4}$/.test(value || '') ? Number(value) : undefined;
+    return comparisonMode;
+}
+
+export function writeComparisonParams(params) {
+    if (comparisonMode !== 'persons') params.set('compareMode', comparisonMode);
+    if (comparisonA) params.set('compareA', comparisonA.id);
+    if (comparisonB) params.set('compareB', comparisonB.id);
+    if (Number.isInteger(chartYear)) params.set('compareYear', String(chartYear));
+}
+
+export function setComparisonPersons(a, b) {
+    comparisonMode = 'persons';
+    comparisonA = a;
+    comparisonB = b;
+    chartYear = state.filters.year ?? undefined;
+}
 
 // External dependencies - injected via init
 let getFilteredLetters = null;
@@ -56,6 +108,7 @@ let renderLanguageKey = null;
  * @param {Object} deps - External dependencies from explore.js
  */
 export function initComparisonView(deps) {
+    changeUrl = deps.onVariantChange;
     getFilteredLetters = deps.getFilteredLetters;
     getIndices = deps.getIndices;
     getMeta = deps.getMeta;
@@ -268,15 +321,47 @@ function findComparisonOverlap(lettersA, lettersB) {
 /**
  * Renders the comparison view
  */
+function selectInitialExchanges() {
+    if (comparisonMode !== 'persons' || comparisonA || comparisonB) return;
+    const focal = getComparisonCentre();
+    if (!focal) return;
+    const counts = new Map();
+    for (const letter of getFilteredLetters()) {
+        const senders = letterSenders(letter);
+        const recipients = letterRecipients(letter);
+        const partners = [
+            ...(senders.some(p => personKey(p) === focal.id) ? recipients : []),
+            ...(recipients.some(p => personKey(p) === focal.id) ? senders : [])
+        ];
+        const seen = new Set();
+        for (const partner of partners) {
+            const id = personKey(partner);
+            if (!id || id === focal.id || seen.has(id)) continue;
+            seen.add(id);
+            const entry = counts.get(id) || {id, name: partner.name || id, count: 0};
+            entry.count++;
+            counts.set(id, entry);
+        }
+    }
+    const ranked = [...counts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+    if (ranked.length >= 2) {
+        [comparisonA, comparisonB] = ranked;
+        changeUrl?.();
+    }
+}
+
 export function renderComparison() {
     const container = document.getElementById('comparison-view');
     if (!container) return;
 
     // The view has no sidebar of its own; the shared key is its language filter (rule 2)
+    selectInitialExchanges();
     renderLanguageKey?.(document.getElementById('comparison-key'));
     setupComparisonModeSelector();
     renderComparisonQuickSelect();
     updatePeriodInputHint();
+    document.getElementById('comparison-input-a').value = comparisonA?.name || '';
+    document.getElementById('comparison-input-b').value = comparisonB?.name || '';
     if (!comparisonAutocompleteReady) {
         setupComparisonAutocomplete('a');
         setupComparisonAutocomplete('b');
@@ -286,6 +371,7 @@ export function renderComparison() {
     if (comparisonA && comparisonB) {
         renderComparisonResults();
     } else {
+        setExchangeLayout(false);
         document.getElementById('comparison-results')?.classList.add('hidden');
         document.getElementById('comparison-placeholder')?.classList.remove('hidden');
     }
@@ -294,6 +380,16 @@ export function renderComparison() {
 /**
  * Initializes mode selection
  */
+function setExchangeLayout(active) {
+    const container = document.getElementById('comparison-view');
+    container.dataset.exchangeLayout = String(active);
+    ['comparison-quick-a', 'comparison-quick-b', 'comparison-key'].forEach(id =>
+        document.getElementById(id)?.classList.toggle('hidden', active)
+    );
+    container.querySelector('.view-header__title').textContent = active ? 'Zwei Briefwechsel im Vergleich' :
+        {persons: 'Zwei Personen im Vergleich', places: 'Zwei Orte im Vergleich', periods: 'Zwei Zeiträume im Vergleich'}[comparisonMode];
+}
+
 function setupComparisonModeSelector() {
     const buttons = document.querySelectorAll('.comparison-mode-btn');
     const markActive = (active) => buttons.forEach(b => {
@@ -303,10 +399,13 @@ function setupComparisonModeSelector() {
     buttons.forEach(btn => {
         if (btn.dataset.mode === comparisonMode) markActive(btn);
         btn.onclick = () => {
+            if (comparisonMode === btn.dataset.mode) return;
+            chartYear = undefined;
             comparisonMode = btn.dataset.mode;
             comparisonA = null;
             comparisonB = null;
             markActive(btn);
+            setExchangeLayout(false);
             renderComparisonQuickSelect();
             document.getElementById('comparison-results')?.classList.add('hidden');
             document.getElementById('comparison-placeholder')?.classList.remove('hidden');
@@ -315,6 +414,8 @@ function setupComparisonModeSelector() {
             if (inputA) inputA.value = '';
             if (inputB) inputB.value = '';
             updatePeriodInputHint();
+            renderComparison();
+            changeUrl?.();
         };
     });
 }
@@ -404,6 +505,7 @@ function selectComparisonItem(side, item) {
         document.getElementById('comparison-input-b').value = item.name;
     }
 
+    changeUrl?.();
     renderComparisonQuickSelect();
 
     if (comparisonA && comparisonB) {
@@ -432,6 +534,46 @@ function renderComparisonResults() {
     renderComparisonMetrics('b', metricsB, lettersB.length);
     renderComparisonOverlap(overlap, lettersA, lettersB);
 
+    const focal = comparisonMode === 'persons' && getComparisonCentre();
+    const showExchanges = focal && comparisonA.id !== comparisonB.id &&
+        comparisonA.id !== focal.id && comparisonB.id !== focal.id;
+    setExchangeLayout(Boolean(showExchanges));
+    let chart = document.getElementById('comparison-exchanges');
+    let details = document.getElementById('comparison-metrics-details');
+    if (showExchanges) {
+        if (!chart) {
+            chart = document.createElement('section');
+            chart.id = 'comparison-exchanges';
+            resultsContainer.prepend(chart);
+        }
+        if (!details) {
+            details = document.createElement('details');
+            details.id = 'comparison-metrics-details';
+            const summary = document.createElement('summary');
+            summary.textContent = 'Alle Briefe der beiden Personen vergleichen';
+            details.append(summary, resultsContainer.querySelector('.comparison-panels'), document.getElementById('comparison-overlap'));
+            resultsContainer.append(details);
+        }
+        chart.hidden = false;
+        const rows = [comparisonA, comparisonB].map((person, index) => ({
+            label: focal.name + ' ↔ ' + person.name,
+            letters: (index ? lettersB : lettersA).filter(l => exchangedWith(l, focal.id, person.id))
+        }));
+        renderExchangeYearChart(chart, {
+            rows, selectedYear: chartYear ?? state.filters.year ?? undefined,
+            onSelectYear: year => { chartYear = year; changeUrl?.(); },
+            onOpenLetters: (letters, {label, year}) => {
+                if (!chart.contains(document.activeElement)) chart.querySelector('select, button')?.focus();
+                showComparisonLetterDialog(letters, label + ', ' + (year ?? 'ohne eindeutiges Jahr'));
+            }
+        });
+    } else {
+        if (chart) chart.hidden = true;
+        if (details) {
+            resultsContainer.append(details.querySelector('.comparison-panels'), document.getElementById('comparison-overlap'));
+            details.remove();
+        }
+    }
     resultsContainer.classList.remove('hidden');
     placeholder.classList.add('hidden');
 }
@@ -615,7 +757,8 @@ function renderComparisonOverlap(overlap, lettersA, lettersB) {
     const commonLettersEl = container.querySelector('#overlap-common-letters');
     if (commonLettersEl && commonLetterIds.length > 0) {
         commonLettersEl.addEventListener('click', () => {
-            showCommonLettersModal(commonLetterIds);
+            const ids = new Set(commonLetterIds);
+            showComparisonLetterDialog(getFilteredLetters().filter(l => ids.has(l.id)), 'Gemeinsame Briefe');
         });
     }
 }
@@ -623,29 +766,26 @@ function renderComparisonOverlap(overlap, lettersA, lettersB) {
 /**
  * Shows modal with common letters
  */
-function showCommonLettersModal(letterIds) {
-    const allLetters = getFilteredLetters();
-    const letters = allLetters.filter(l => letterIds.includes(l.id));
-
+function showComparisonLetterDialog(letters, title) {
     if (letters.length === 0) return;
 
     // Create modal content
     let html = `
         <div class="modal-header">
-            <h3 id="common-letters-modal-title">Gemeinsame Briefe (${letters.length})</h3>
+            <h3 id="common-letters-modal-title">${escapeHtml(title)} (${letters.length})</h3>
             <button class="modal-close" aria-label="Schließen">&times;</button>
         </div>
         <div class="modal-body">
             <div class="common-letters-list">
     `;
 
-    for (const letter of letters.slice(0, 50)) {
-        const sender = letter.sender?.name || 'Unbekannt';
-        const recipient = letter.recipient?.name || 'Unbekannt';
+    for (const [index, letter] of letters.entries()) {
+        const sender = letterSenders(letter).map(p => p?.name).filter(Boolean).join(', ') || 'Unbekannt';
+        const recipient = letterRecipients(letter).map(p => p?.name).filter(Boolean).join(', ') || 'Unbekannt';
         const place = letter.place_sent?.name || '';
 
         html += `
-            <div class="common-letter-item" role="button" tabindex="0" data-letter-id="${escapeHtml(letter.id)}">
+            <div class="common-letter-item" role="button" tabindex="0" data-letter-id="${escapeHtml(letter.id)}" data-index="${index}">
                 <span class="common-letter-date">${formatDateWithPrecision(letter)}</span>
                 <span class="common-letter-sender">${escapeHtml(sender)}</span>
                 <i class="fas fa-arrow-right"></i>
@@ -655,9 +795,6 @@ function showCommonLettersModal(letterIds) {
         `;
     }
 
-    if (letters.length > 50) {
-        html += `<p class="common-letters-more">... und ${letters.length - 50} weitere</p>`;
-    }
 
     html += `
             </div>
@@ -679,11 +816,10 @@ function showCommonLettersModal(letterIds) {
     // Click on letter opens detail
     modal.querySelectorAll('.common-letter-item').forEach(item => {
         item.addEventListener('click', () => {
-            const letterId = item.dataset.letterId;
-            const letter = allLetters.find(l => l.id === letterId);
+            const letter = letters[Number(item.dataset.index)];
             if (letter) {
                 closeModal(modal);
-                showLetterDetail(letter.id);
+                showLetterDetail(letter);
             }
         });
     });

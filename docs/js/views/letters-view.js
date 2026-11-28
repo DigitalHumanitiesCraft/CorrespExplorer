@@ -715,10 +715,10 @@ export function bindLetterRows(container) {
 
 /**
  * Dialog of one letter with everything the source records about it
- * @param {string} letterId
+ * @param {string|object} record - Pass a source record when the current selection already has it.
  */
-export function showLetterDetail(letterId) {
-    const letter = deps.getAllLetters().find(l => l.id === letterId);
+export function showLetterDetail(record) {
+    const letter = typeof record === 'object' ? record : deps.getAllLetters().find(l => l.id === record);
     if (!letter) return;
 
     const modal = elements.getById('letter-modal');

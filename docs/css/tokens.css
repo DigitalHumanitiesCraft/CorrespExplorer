@@ -39,13 +39,6 @@
     --color-warning-light: color-mix(in srgb, var(--color-warning) 12%, var(--color-bg));
     --color-error-light: color-mix(in srgb, var(--color-error) 12%, var(--color-bg));
 
-    /* Sequential scale for counts, towards --color-data (design.md); the lowest step
-       stays apart from the empty cell on --color-bg-light */
-    --color-scale-1: color-mix(in srgb, var(--color-data) 50%, var(--color-bg));
-    --color-scale-2: color-mix(in srgb, var(--color-data) 66%, var(--color-bg));
-    --color-scale-3: color-mix(in srgb, var(--color-data) 83%, var(--color-bg));
-    --color-scale-4: var(--color-data);
-
     /* Backdrops */
     --color-backdrop: rgba(0, 0, 0, 0.5); /* Behind dialogs and the mobile menu */
 
@@ -79,7 +72,6 @@
     /* Line Heights */
     --line-height-tight: 1.4;
     --line-height-base: 1.6;
-    --line-height-loose: 1.8;
 
     /* ========================================
      * SPACING
@@ -93,7 +85,6 @@
     --space-xl: 24px;
     --space-2xl: 32px;
     --space-3xl: 48px;
-    --space-4xl: 64px;
 
     /* ========================================
      * LAYOUT
@@ -122,7 +113,6 @@
     --radius-sm: 4px;
     --radius-md: 8px;
     --radius-lg: 16px;
-    --radius-xl: 24px;
     --radius-full: 9999px;           /* Pills and circular badges */
 
     /* Shadows - only for floating elements, used only in shadows.css */
@@ -132,7 +122,6 @@
     --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.2);
 
     /* Border-based depth */
-    --border-card: 2px solid var(--color-border);
     --border-modal: 3px solid var(--color-border);
     --border-focus: 2px solid var(--color-primary);
 
@@ -149,7 +138,6 @@
     --z-dropdown: 1000;      /* Autocomplete lists and tooltips inside the content */
     --z-sticky: 1020;        /* Landing navigation and other sticky bars */
     --z-fixed: 1030;         /* Navbar and the off-canvas sidebar */
-    --z-modal-backdrop: 1040;
     --z-modal: 1050;         /* Dialogs and the loading overlay */
     --z-tooltip: 1060;       /* Tooltips of the view switcher */
     --z-toast: 1080;

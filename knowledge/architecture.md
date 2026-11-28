@@ -23,6 +23,10 @@ related: [data, specification, design, testing]
 
 CorrespExplorer ist eine statische Browser-Anwendung ohne Backend und ohne Build-Schritt. GitHub Pages liefert den Ordner `docs/` aus, alle Verarbeitung läuft im Browser in ES-Modulen, die Wissensbasis liegt außerhalb in `knowledge/`. Dieses Dokument beschreibt Seiten, Module, Stylesheets, ungenutzten Code, Datenfluss und die Stellen, an denen eine neue Ansicht ansetzt, am Stand `65ea4b8` nach dem Durchgang über alle Ansichten, der auf Refactoring und Distillation vom 2026-11-15 folgte. Die Modulliste mit Exporten führt `knowledge/context-maps/js.md`, die Ansichtsmodule `knowledge/context-maps/views.md`.
 
+## Briefwechsel im Personenvergleich
+
+Der Personenvergleich übergibt zwei Briefmengen an `docs/js/views/exchange-year-chart.js`. Die Figur verwendet `axisYear` für die zeitliche Zuordnung. Beim Öffnen einer Säule gibt sie genau deren Datensätze an die Vergleichsansicht zurück. Das Stylesheet steht in `docs/css/exchange-year-chart.css`. Das Beispiel im Werkzeugmenü öffnet die integrierte Ansicht mit beiden Partnern und dem Vergleichsjahr in der URL.
+
 ## Stack
 
 | Bibliothek | Version | Zweck | Lizenz |
@@ -107,9 +111,7 @@ Das Refactoring vom 2026-11-15 (Schritt „refactoren“ der Promptotyping-Folge
 
 Was ungenutzt bleibt und im [Plan](plan.md#aufräumen) steht:
 
-- Dateien, auf die keine Seite verweist: `docs/data/hsa.xml` (`verification/task_set.py` zählt darin die Antwort zu US-01 und US-02, `resolve_geonames_wikidata.py` überspringt sie), `docs/data/schoenbach.xml`, `docs/favicon.svg`. Die alten Werkzeuglogos liegen außerhalb der Auslieferung unter `source-material/legacy-logo/`.
-- Tokens in `tokens.css`, die kein Stylesheet und kein Skript liest, darunter die Stufen `--color-scale-1` bis `--color-scale-4`.
-- `persons-view.js` importiert `getPersonInitials()`, ohne es aufzurufen.
+- Die Dateien `docs/data/hsa.xml` und `docs/data/schoenbach.xml` sind direkte Testabhängigkeiten. Die eigenständige Briefwechselseite verwendet `docs/favicon.svg`.
 - Die Kacheln `#sidebar-dataset` sind ausgeblendet und werden befüllt, die Moduswahl des Vergleichs steht verborgen im Markup.
 - Mehrfach gebaute Helfer für Hinweisfelder, Trefferprüfung und die zentrale Person in Startansicht, Zeit, Raum-Zeit, Themen, Briefliste und Netzwerk.
 

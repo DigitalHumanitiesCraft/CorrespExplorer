@@ -3,7 +3,7 @@
 
 import { addEntityToBasket, isInBasket } from '../basket.js';
 import { enrichPerson, formatLifeDates, formatPlaces, buildExternalLinks } from '../wikidata-enrichment.js';
-import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, personAuthority, letterRecipients, foldText } from '../utils.js';
+import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, personAuthority, letterSenders, letterRecipients, foldText } from '../utils.js';
 import { getPersonPrecisionClass } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { authorityUrl, buildCorrespSearchUrl, detailRow, toggleBasketButton } from './view-support.js';
@@ -14,6 +14,8 @@ let deps = {};
 let personsSortOrder = 'letters-desc';
 let personsSearchTerm = '';
 let personsKind = 'all';
+let markedPersons = [];
+let comparisonHolding;
 
 /**
  * @param {Object} dependencies
@@ -81,7 +83,7 @@ export function renderPersonsList() {
     const filtered = deps.getFilteredLetters();
     filtered.forEach(letter => {
         seenInLetter = new Set();
-        count(letter.sender, 'sent');
+        letterSenders(letter).forEach(sender => count(sender, 'sent'));
         letterRecipients(letter).forEach(recipient => count(recipient, 'received'));
     });
     // Each person in the colour of the most frequent language of their letters, as in the circle,
@@ -89,6 +91,13 @@ export function renderPersonsList() {
     deps.renderLanguageKey?.(document.getElementById('persons-key'));
     const languageOf = dominantLanguages(filtered, letter => [letter.sender, ...letterRecipients(letter)].map(personKey));
 
+    const holding = deps.getAllLetters();
+    if (comparisonHolding !== holding) {
+        markedPersons = [];
+        comparisonHolding = holding;
+    }
+    markedPersons = markedPersons.filter(key => personsMap[key]);
+    const centre = deps.getComparisonCentre();
     let persons = Object.values(personsMap);
 
     // The kind filter offers only kinds the list holds, each with its count
@@ -178,6 +187,7 @@ export function renderPersonsList() {
                     </div>
                 </div>
                 <div class="person-actions">
+                    ${centre && person.key !== centre.id ? `<input type="checkbox" class="compare-person" aria-label="${name} zum Briefwechselvergleich auswählen" title="Für Briefwechselvergleich auswählen" ${markedPersons.includes(person.key) ? 'checked' : ''}>` : ''}
                     <button type="button" class="btn-person-basket ${inBasket ? 'in-basket' : ''}" data-person-id="${escapeHtml(person.key)}"
                             title="${inBasket ? 'Aus Korb entfernen' : 'Zum Korb hinzufügen'}" aria-label="${name} im Wissenskorb" aria-pressed="${inBasket}">
                         <i class="fas fa-star" aria-hidden="true"></i>
@@ -192,6 +202,33 @@ export function renderPersonsList() {
         `;
     }).join('');
 
+    const action = document.createElement('button');
+    action.type = 'button';
+    action.className = 'comparison-quick-btn';
+    container.prepend(action);
+    const syncComparison = () => {
+        action.hidden = markedPersons.length !== 2;
+        action.textContent = 'Briefwechsel vergleichen';
+        for (const input of container.querySelectorAll('.compare-person')) {
+            input.disabled = markedPersons.length === 2 && !input.checked;
+        }
+    };
+    action.onclick = () => {
+        if (markedPersons.length === 2) deps.comparePersons(...markedPersons.map(key => ({id: key, name: personsMap[key].name})));
+    };
+    for (const input of container.querySelectorAll('.compare-person')) {
+        input.onchange = () => {
+            const key = input.closest('.person-card').dataset.id;
+            markedPersons = input.checked ? [...markedPersons, key] : markedPersons.filter(id => id !== key);
+            syncComparison();
+            if (markedPersons.length === 2) {
+                input.closest('.person-card').after(action);
+                action.focus();
+            }
+        };
+    }
+    syncComparison();
+
     const filterTo = (personId) => {
         if (personId) deps.showLettersOfPerson(personId);
     };
@@ -199,7 +236,7 @@ export function renderPersonsList() {
     // The name button is the keyboard control; a click on the card surface does the same
     container.querySelectorAll('.person-card').forEach(card => {
         card.addEventListener('click', (e) => {
-            if (e.target.closest('a, button')) return;
+            if (e.target.closest('a, button, input')) return;
             filterTo(card.dataset.id);
         });
     });

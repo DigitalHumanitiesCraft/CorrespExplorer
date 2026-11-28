@@ -42,6 +42,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-28: Jahresvergleich im Personenbereich
+
+Anlass war die getrennte Darstellung von Korrespondenzpartnern und Briefaufkommen im Forschungswerkzeug. Der Auftrag verbindet zwei Briefwechsel auf derselben Jahresskala. Die Vergleichsfigur gehört in den vorhandenen Personenvergleich. Die Gegenzählung gegen den Bestand und die Grenzen der Jahreszuordnung stehen in [testing.md](testing.md#jahresvergleich-der-briefwechsel). Die fachliche Abnahme am Bildschirm ist offen.
+
 ### 2026-11-28, zwei Briefwechsel auf gemeinsamer Zeitachse
 
 Anlass: Der Operator möchte Schuchardts Briefwechsel mit Lacombe und Urquijo am Einzelbeleg vergleichen. Geändert: Vergleichsansicht mit gemeinsamer Skala, Schreibrichtung und Jahresauswahl. Prüfkriterien in [Abnahme am Material](variants/next-promptotype/testing.md). Ausgangsstand: d93f3e2.

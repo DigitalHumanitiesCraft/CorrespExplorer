@@ -62,11 +62,19 @@ Das Refactoring vom 2026-11-15 hat Tutorial und Tour, die Tagesansicht mit ihren
 - Dateien ohne Verweis einer Seite: `docs/favicon.svg`. Über die Löschung entscheidet der Operator ([Warten auf den Operator](#warten-auf-den-operator)). `hsa.xml` liest `verification/task_set.py` für die Antwort zu US-01 und US-02, ohne die Datei meldet es dort „hsa.xml fehlt“.
 - Irreführende Modulnamen: `knowledge-path.js` enthält nur noch den Korb, `research-paths.js` nur noch die Zählung. Ein Umbenennen ändert Importe, Tests und die Context Maps.
 - Mehrfach gebaute Helfer: Hinweisfelder in Startansicht, Zeit, Raum-Zeit und Themen, Trefferprüfung auf Zeichenflächen, die zentrale Person in Briefliste (`rowCentre()`), Zeit und Netzwerk.
-- Tokens in `tokens.css`, die weder ein Stylesheet noch ein Skript liest, darunter `--color-scale-1` bis `--color-scale-4`, `--border-card`, `--border-focus`, `--radius-xl`, `--space-4xl`, `--line-height-loose`, `--z-modal-backdrop` und die Breakpoints, die als Custom Properties in Media Queries ohnehin nicht greifen.
-- `getPersonInitials()` ohne Aufruf in `persons-view.js` importiert.
+- Weitere Token-Kandidaten (Breakpoints und Rahmen) erst nach Abgleich mit allen Laufzeit- und Druckstilen entfernen.
 - Ausgeblendete Kacheln der Seitenleiste und verborgene Moduswahl des Vergleichs stehen im Markup und werden befüllt. Herkunft: Durchsicht.
 - `style.display` in `mentions-view.js` und `places-view.js` gegen die Regel `.hidden`. `wissenskorb.css` und `test-runner.js` setzen einzelne Werte ohne Token. Herkunft: Durchsicht.
 - `explore.js` hält die Filtereingaben neben dem state-manager und gleicht beide ab ([ADR-003](specification.md#adr-003-ein-zentraler-filterzustand)). Ein Besitzer des Filterzustands würde den Abgleich ersparen, der Umbau ändert Verhalten. Herkunft: Bauende.
+
+## Vorschlag für den nächsten Umbau der Arbeitsfläche
+
+Die Durchsicht vom 2026-11-28 umfasste die elf Arbeitsansichten im Explorer sowie Start, Projektinformation, Wissenskorb und den separaten HSA-Vergleich. Die Vorschläge sind noch nicht abgenommen.
+
+- Auswahl und Navigation: Bestand, Zeit und Personen oberhalb der Figur lesbar zusammenführen. Darstellungswechsel wie Liste und Karte von Aktionen auf einer Auswahl wie Vergleichen unterscheiden. Direktlinks und Browser-Zurück anhand derselben Aufgaben prüfen.
+- Briefbeleg: Kalender, Zeitausschnitt, Netzwerkauswahl und Vergleich sollen für eine bestimmte Menge dieselbe Ergebnisliste öffnen. Erst die unterschiedlichen heutigen Wege und den Fokus bei der Rückkehr erfassen, dann die gemeinsame Komponente aus dem Bestand ableiten.
+- Ansichten: Übersicht als Einstieg beibehalten. Absendeorte und erwähnte Orte, Korrespondenten und erwähnte Personen fachlich trennen. In der Zeitsicht Jahresverlauf und Einzelbriefe als Überblick und Detail zusammenführen. Die räumliche Ansicht der Orte und den Briefwechselvergleich an ihren verschiedenen Forschungsfragen prüfen.
+- Alter HSA-Vergleich: Bevor die separate Seite entfällt, die beiden Schreibrichtungen, Filter und Altlinks gegen die integrierte Ansicht testen. Der Jahresvergleich zeigt zunächst den Umfang je Briefwechsel. Eine kleinere Navigation allein ersetzt die Richtungsinformation nicht.
 
 ## Warten auf den Operator
 

@@ -86,6 +86,10 @@ Die Modultests prüfen nicht das gezeichnete Bild (D3, MapLibre, Zeichenflächen
 | Lässt sich die Oberfläche bedienen? | Bedienprüfung durch Agenten mit Zeiger und Tastatur | Agent im Browser | Raum-Zeit am 2026-11-14 geprüft und umgebaut |
 | Dient sie den Forschenden? | Urteil am Bildschirm | Operator, Forschende | nichts abgenommen. Gutgeheißen hat der Operator die Startansicht im Stand von `b189cb5`, die Startseite als Figur und die Wahl von Raster und Anteile ([design.md](design.md)) |
 
+## Jahresvergleich der Briefwechsel
+
+Die unabhängige Gegenzählung am 2026-11-28 im CMIF zählt für 1913 bei Lacombe 46 und bei Urquijo 45 Briefdatensätze mit Schuchardt auf der Gegenseite. Ohne eindeutiges Jahr bleiben neun beziehungsweise sechs. Der Archivdatensatz `o:hsa.letter.654` gehört trotz der Erwähnung Lacombes nur zur Urquijo-Reihe. Bei einem Jahresfilter muss die Prüfung berücksichtigen, welche Datensätze dieser Filter noch einschließt.
+
 ## Feste Aufgaben
 
 Jede Story in [specification.md](specification.md#epics-und-user-stories) hat eine Aufgabe am gebündelten Hugo Schuchardt Archiv mit einer Rechenregel. `verification/task_set.py` berechnet die Antworten aus `docs/data/hsa-letters.json`, für US-01 und US-02 aus `docs/data/hsa.xml`, ohne Code des Werkzeugs zu laden. Es überträgt `personKey`, `placeKey`, die Platzhalter für unbekannte Orte und das gültige Jahr der Specification nach Python und nennt je Aufgabe Ansicht und Adresse, unter der die Antwort abzulesen ist. In jeder Runde liest ein Mensch oder ein Agent die Antwort in der Oberfläche ab, eine Abweichung ist ein Befund und wird einer Story, der Gestaltung oder den Daten zugeordnet. Die Arbeitsweise hat der Operator am 2026-11-14 angenommen.

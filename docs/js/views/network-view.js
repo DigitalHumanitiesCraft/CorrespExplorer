@@ -3,7 +3,7 @@
 // persons their letters mention, every node labelled. "Gesamt" is the earlier force-directed graph
 // of who wrote to whom, of contemporaries or of topics, kept because it serves other questions.
 
-import { debounce, motionMs, personKey, letterRecipients, escapeHtml, openModal, closeModal } from '../utils.js';
+import { debounce, motionMs, personKey, letterSenders, letterRecipients, escapeHtml, openModal, closeModal } from '../utils.js';
 import { NETWORK_DEFAULTS } from '../constants.js';
 import { elements } from '../dom-cache.js';
 import { formatDateWithPrecision, formatNumber, plural } from '../formatters.js';
@@ -543,7 +543,7 @@ export function findEgo(letters) {
     letters.forEach(letter => {
         // A person counts once per letter, also when named as sender and recipient
         const keys = new Map();
-        [letter.sender, ...letterRecipients(letter)].forEach(person => {
+        [...letterSenders(letter), ...letterRecipients(letter)].forEach(person => {
             const key = personKey(person);
             if (key && !keys.has(key)) keys.set(key, person.name || key);
         });

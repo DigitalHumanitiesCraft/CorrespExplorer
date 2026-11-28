@@ -79,7 +79,7 @@ export function ignoreMissingStyleImages(map) {
 }
 
 // Parameters that select the dataset, the shared basket or a one-time notice, not the filter state
-const NON_FILTER_PARAMS = new Set(['view', 'variant', 'day', 'dayDirection', 'dataset', 'json', 'cs', 'notice']);
+const NON_FILTER_PARAMS = new Set(['view', 'variant', 'compareMode', 'compareA', 'compareB', 'compareYear', 'day', 'dayDirection', 'dataset', 'json', 'cs', 'notice']);
 
 /**
  * Whether two URLs carry the same filters, ignoring view, dataset and basket parameters. The
@@ -474,6 +474,10 @@ export function foldText(text) {
 
 export function personKey(person) {
     return person?.id || person?.localRef || person?.name || null;
+}
+
+export function letterSenders(letter) {
+    return letter?.senders?.length ? letter.senders : (letter?.sender ? [letter.sender] : []);
 }
 
 /**
