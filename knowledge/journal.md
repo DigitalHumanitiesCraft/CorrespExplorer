@@ -42,6 +42,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-28 Verknüpfte Auswahl als Entwurfsreferenz
+
+Anlass: Rückmeldung zur klassischen Explorer-Übersicht mit gewähltem Zeitraum. Befund: Zeit, Personen, Orte, Sprachen und Themen reagieren auf dieselbe Auswahl und zeigen den Gesamtbestand als Bezug. Die [Entwurfsnotiz](design.md#startansicht-des-explorers) hält die Interaktion für spätere Fassungen fest. Belege: Bildschirmfoto des Operators und `docs/js/views/overview-view.js` im Stand `5f28d4f`.
+
 ### 2026-11-28 Gemeinsame Arbeitsfläche für Raum und Zeit
 
 Die nächste lokale Fassung verbindet den Start mit mehreren Beispielen, den Bestandsimport und eine Arbeitsfläche mit den Ansichten Raum und Zeit. Beide nutzen dieselbe Auswahl, ihre Darstellungen lassen unterschiedliche Nachweise zu. Die unabhängige Prüfung fand überlagerte Zählungen in der 2D-Karte. Die Karte priorisiert seither die Zahlen ausgewählter und großer Marken. Der Katalog stammt aus dem offiziellen CMIF-Verzeichnis, die Briefdaten aus der gewählten Quelle. Der Einstiegs- und Prüfpfad steht in [atlas.md](variants/next-promptotype/atlas.md). Der neue Stand steht zur Rückmeldung bereit.

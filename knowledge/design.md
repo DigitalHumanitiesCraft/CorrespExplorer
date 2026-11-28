@@ -108,6 +108,8 @@ Die Startansicht ist ein Dashboard kleiner echter Darstellungen über der Auswah
 
 Die Zahlen von Personen, Orten und Themen stehen als Überschriften in der Form „95 von 774 Orten“ (`countOf()`), die Zahl der Briefe in der Auswahlzeile.
 
+Als Entwurfsreferenz bleibt die bidirektionale Verknüpfung der Ansichten erhalten. Ein gezogener Zeitraum aktualisiert Karte, Korrespondenzpartner, Sprachanteile und Themenprofile. Die Auswahl eines Orts oder einer Person wirkt umgekehrt auf das Jahresprofil. Der Gesamtbestand bleibt als blasser Bezugsrahmen sichtbar, und die Auswahlzeile nennt die aktiven Filter und öffnet die zugehörigen Briefnachweise. Das lässt sich an der [klassischen Übersicht](../docs/explore.html?json=data/hsa-letters.json&view=overview) und ihrer [Implementierung](../docs/js/views/overview-view.js) nachvollziehen. Ob eine künftige Oberfläche diese Rückkopplung nebeneinander oder mit einer Hauptfigur und einem kompakten Jahresprofil anbietet, bleibt eine Entwurfsfrage. Die klassische Übersicht gehört vorerst zur Referenz.
+
 Der Operator hat diese Ansicht im Stand von `b189cb5` am Hugo Schuchardt Archiv bei rund 1840 Pixel Breite gesehen und gutgeheißen („Ja, das finde ich gut.“). Schmale Schiene, Legende als Sprachbalken, Farbe nach Sprache in Kreis, Karte und Themen und die Zahlen als Überschriften entfallen nur auf sein Wort. Seither hat sich die Ansicht weiterbewegt: Filterzustand und Briefzahl stehen in der Auswahlzeile, die Hinweiszeile zum Auswählen ist hinzugekommen, der graue Ring der Erwähnten im kleinen Kreis ist entfallen, mit dem Refactoring auch der Knopf der Tour im Block des Bestands. Diesen Stand hat er nicht gesehen. Die kuratierende Session hat ihn am 2026-11-15 am Hugo Schuchardt Archiv im Browser mit dieser Beschreibung verglichen.
 
 ### Briefe
@@ -509,6 +511,12 @@ Auf die Frage der Research Coordination „Soll die Startseite die Zahl der erw�
 > nein
 
 Folge: Die Startseite nennt bei „Erwähnte Personen“ die Zahl der Briefe, die mindestens eine Person erwähnen, wie US-40 es verlangt. Gebaut, vom Operator nicht gesehen.
+
+### 2026-11-28, Zusammenspiel der Explorer-Übersicht
+
+> Das ist schon auch interessant, dass wir das jetzt vielleicht nicht einbauen sollten, aber nicht vergessen, wie hier diese Visualisierung zusammenspielt. Das war schon cool auch.
+
+Die [Startansicht des Explorers](#startansicht-des-explorers) dokumentiert das Zusammenspiel als Entwurfsreferenz für spätere Fassungen.
 
 ### Entscheidungen des Operators ohne wörtlichen Satz
 
