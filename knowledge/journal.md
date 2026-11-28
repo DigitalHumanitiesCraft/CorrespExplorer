@@ -42,6 +42,12 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-28 Kalender und Demonstration
+
+- Befund: Eine XML-Auswertung der Versanddatierungen in `data/hsa/CMIF.xml` ergibt für 1913 genau 328 Tages-, drei Monats- und zwei Jahresangaben. Vier Briefbeschreibungen nennen den 30. Dezember.
+- Korrigiert: US-34 unterscheidet den heutigen Briefkalender von der früheren Zeitansicht. Der Einstieg der Variante trennt die Exploration im Versuch von den bekannten Prüferwartungen.
+- Belege: `calendarBuckets` in `docs/js/views/letters-calendar.js`, Einbindung in `letters-view.js`, [Prüffälle](variants/next-promptotype/testing.md). Projektinterne Prüfung durch Codex.
+
 ### 2026-11-28 Referenzstand und neuer Projekt-Vault
 
 Der Referenzcommit `e0ca23ba2af450ca908319d09e042e57d7ddd7a6` hält den lauffähigen Explorer und seine Wissensbasis zusammen. Die [Vergleichsvariante](variants/next-promptotype/INDEX.md) verdichtet Beobachtungen und Quelltests für eine neue Session. Die Entscheidung über ihre Leitfrage steht aus.
