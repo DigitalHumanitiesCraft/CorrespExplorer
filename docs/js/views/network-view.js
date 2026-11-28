@@ -1547,6 +1547,19 @@ function egoCentreId(letters) {
 }
 
 function setupEgoControls() {
+    const toggle = elements.getById('network-options-toggle');
+    const options = elements.getById('network-options');
+    toggle.addEventListener('click', () => {
+        options.hidden = !options.hidden;
+        toggle.setAttribute('aria-expanded', String(!options.hidden));
+    });
+    options.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            toggle.click();
+            toggle.focus();
+            event.stopPropagation();
+        }
+    });
     window.addEventListener('resize', debounce(() => {
         if (networkMode === 'ego' && elements.getById('network-view')?.classList.contains('active')) renderNetwork();
     }, 150));
@@ -1630,7 +1643,6 @@ function bindSegmented(box, onSelect) {
 function syncModeParts() {
     const ego = networkMode === 'ego';
     elements.getById('network-ego-list')?.classList.toggle('hidden', !ego);
-    document.querySelector('#network-view .net-info')?.classList.toggle('hidden', !ego);
     ['network-coverage', 'network-legend'].forEach(id => {
         elements.getById(id)?.classList.toggle('hidden', ego);
     });
@@ -2119,7 +2131,7 @@ function renderEgoNetwork() {
                 container.clientHeight - bar.offsetHeight !== height)) renderNetwork();
     });
     egoResizeObserver.observe(container);
-    for (const part of view.querySelectorAll('.view-header, .net-bar, #network-key')) {
+    for (const part of view.querySelectorAll('.view-header, #network-options, #network-corner')) {
         egoResizeObserver.observe(part);
     }
     egoResizeObserver.observe(bar);

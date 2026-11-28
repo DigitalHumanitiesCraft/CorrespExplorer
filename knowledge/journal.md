@@ -42,6 +42,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-28 Kopf der Netzwerkansicht
+
+Der Operator beanstandete die gestapelten Bedienebenen. Die vier Personenansichten stehen jetzt als Textreiter über der Figur. Netzwerkstufe und Sprachwahl öffnen sich über einen Schalter. Die lokale Bedienprüfung umfasste 360 und 1366 Pixel Breite und den Tastaturrückweg mit Escape.
+
 ### 2026-11-28 Drei Ansichten und der Weg zum Briefbeleg
 
 Anlass: Der Operator möchte das Instrument für die Arbeit mit Editionsdaten einsetzen und am ÖAW-Beispiel erklären, was beim Promptotyping aus der Erprobung folgt.

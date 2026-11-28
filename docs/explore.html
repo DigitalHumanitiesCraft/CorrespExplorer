@@ -619,18 +619,15 @@
                         <div class="view-header">
                             <h2 class="view-header__title">Netzwerk-Analyse</h2>
                             <p class="view-header__description" id="network-info-text">Korrespondenten die in denselben Jahren aktiv sind</p>
+                            <button type="button" id="network-options-toggle" aria-expanded="false" aria-controls="network-options">Ansicht und Sprache <span aria-hidden="true">▾</span></button>
                         </div>
-                        <!-- The controls of the figure stand in the figure (design.md, rule 10): the levels,
-                             what the circle means, and the way back and the release of the choice -->
-                        <div class="net-bar">
-                            <!-- Levels of the ego network with their counts and the whole network, filled by network-view.js -->
-                            <div class="net-seg" id="network-levels" role="radiogroup" aria-label="Was das Netzwerk zeigt"></div>
-                            <!-- What distance and angle of the circle mean; the same sentence is the description of the figure -->
-                            <span class="net-info" tabindex="0" role="img" aria-label="Je näher an der Mitte, desto mehr Briefe; der Winkel zeigt, wann der Briefwechsel beginnt, im Uhrzeigersinn ab oben. Linien verbinden Korrespondenten, die einander schrieben." data-tip="Je näher an der Mitte, desto mehr Briefe; der Winkel zeigt, wann der Briefwechsel beginnt, im Uhrzeigersinn ab oben. Linien verbinden Korrespondenten, die einander schrieben."><i class="fas fa-info-circle" aria-hidden="true"></i></span>
-                            <div class="ego-corner" id="network-corner"></div>
+                        <div id="network-options" hidden>
+                            <div class="net-bar">
+                                <div class="net-seg" id="network-levels" role="radiogroup" aria-label="Was das Netzwerk zeigt"></div>
+                            </div>
+                            <div class="view-key" id="network-key"></div>
                         </div>
-                        <!-- The shared language key: the colour of every correspondent, and the language filter -->
-                        <div class="view-key" id="network-key"></div>
+                        <div class="ego-corner" id="network-corner"></div>
                         <div class="network-controls">
                             <div class="network-control-group">
                                 <label for="network-type">Netzwerk-Typ:</label>

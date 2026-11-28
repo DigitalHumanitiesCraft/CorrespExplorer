@@ -299,10 +299,14 @@ class Smoke:
     def shared_view_variants(self) -> None:
         with self.context() as ctx:
             page = ctx.new_page()
+            options = page.locator("#network-options-toggle")
             network = "#network-levels [data-value='{}']"
             topics = "#topics-variants [data-variant='{}']"
             page.goto(f"{self.base}explore.html?view=network&{HSA}&variant=unknown")
             _loaded(page)
+            assert not page.locator("#network-key").is_visible()
+            options.click()
+            assert page.locator("#network-key").is_visible()
             page.wait_for_selector(
                 network.format("correspondence") + "[aria-checked=true]"
             )
@@ -314,6 +318,7 @@ class Smoke:
             assert "variant=mentions" in page.url
             page.reload()
             _loaded(page)
+            options.click()
             page.wait_for_selector(network.format("mentions") + "[aria-checked=true]")
             assert not page.locator('input[name="language"][value="fr"]').is_checked()
             page.click(network.format("whole"))
