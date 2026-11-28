@@ -794,7 +794,7 @@ class Smoke:
         ctx = self.context()
         page = ctx.new_page()
         page.goto(self.base + "index.html")
-        page.click('[data-choice="own"]')
+        page.locator("#own-data-panel summary").click()
         page.fill("#url-input", CS_QUERY)
         page.click("#url-submit")
         page.click("#config-skip-btn", timeout=60_000)

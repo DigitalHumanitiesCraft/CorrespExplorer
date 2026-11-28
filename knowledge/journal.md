@@ -42,6 +42,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-28, CMIF-Datei als Einstieg
+
+Anlass: Der Operator wollte das Werkzeug für eigene Editionen öffnen und das Archiv als Beispiel kennzeichnen. Geändert: Dateiauswahl im Kopf, kompakte Quellenangabe am Brief, größere Karte und direkter Zugang zum bestehenden Dashboard. Ausgangsstand: `621abea`.
+
 ### 2026-11-28, ein Brief mit wechselnder Perspektive
 
 Anlass: Der Operator empfand die gleichzeitig gezeigten Grafiken als zu komplex. Geändert: Die Startseite zeigt den Brief und jeweils Orte, Personen oder Zeit. Beleg: Der Browserdurchlauf in `tests/browser/smoke.py` wechselt alle drei Ansichten und prüft die Briefadresse. Ausgangsstand: `c3c98d1`.

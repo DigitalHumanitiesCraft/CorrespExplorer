@@ -70,6 +70,8 @@ Mit der Zeile sind der getönte Block „Gefiltert nach …“ in der Seitenleis
 
 ### Startseite
 
+Die Hauptaktion öffnet die Dateiauswahl für eine eigene CMIF-Datei. Die URL-Eingabe ist separat aufklappbar. Das vorausgewählte Archiv wird am Beispielbrief genannt. Die Perspektiven stehen an der Grafik, darunter führt „Im Dashboard untersuchen“ zur Arbeitsansicht.
+
 Die Startseite zeigt einen Beispielbrief und daneben eine Perspektive auf den Bestand. Bei Ortsangaben erscheint zuerst die Karte oder, ohne Koordinaten, die Ortsliste. Personen und Zeit lassen sich am selben Brief untersuchen. Der Quellenlink und die Briefwahl stehen am Briefkopf. Die folgenden Absätze dokumentieren die frühere Startfigur.
 
 Die Startseite `index.html` ist eine Figur aus den kleinen Darstellungen des Explorers und einem Beispielbrief, zusammengesetzt aus dem, was der gewählte Bestand enthält (`start-figures.js`, `start-compose.js`).

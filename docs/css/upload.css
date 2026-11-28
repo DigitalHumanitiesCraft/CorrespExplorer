@@ -965,11 +965,11 @@ a.record-link {
     font-weight: 500;
 }
 
-.landing { max-width: 84rem; }
+.landing { max-width: 120rem; height: auto; min-height: calc(100dvh - var(--site-head-height)); }
 .landing-intro h1 { margin: 0; font-size: clamp(1.45rem, 3vw, 2.4rem); }
 .perspective { min-width: 0; display: flex; flex-direction: column; gap: var(--space-lg); }
 .perspective-choice { align-self: flex-start; }
-.perspective-content .stmt-figure { flex: none; height: clamp(15rem, 47vh, 32rem); }
+.perspective-content .stmt-figure { flex: none; height: clamp(19rem, 60vh, 53rem); }
 .record-sheet::before, .record-tag, .letter-tag, .record-hint { display: none; }
 .selected-place-name {
     font: 600 14px var(--font-body, sans-serif);
@@ -977,4 +977,26 @@ a.record-link {
     stroke: var(--color-bg);
     stroke-width: 4px;
     paint-order: stroke;
+}
+
+.landing-intro { justify-content: space-between; flex-wrap: wrap; padding-block: var(--space-lg); border-bottom: 1px solid var(--color-border); }
+.landing-intro p { margin: var(--space-xs) 0 0; }
+.file-entry { position: relative; }
+.file-entry summary, .holding-options button { font: inherit; color: var(--color-link); cursor: pointer; }
+.file-entry details { margin-top: var(--space-xs); font-size: var(--font-size-sm); }
+.holding-options:not(:has(button:not([hidden]):not(.hidden))) { display: none; }
+.holding-options button { background: none; border: 0; text-decoration: underline; }
+.holding-options button[hidden] { display: none; }
+.model { flex: 0 0 auto; }
+.record-sheet.record-sheet--core { padding: 0; border: 0; background: transparent; }
+.sample-source { margin: 0 0 var(--space-sm); font-size: var(--font-size-sm); color: var(--color-text-light); }
+.perspective-choice { border: 0; border-radius: 0; gap: var(--space-md); }
+.perspective-choice button, .perspective-choice button[aria-pressed="true"] { padding-inline: var(--space-xs); border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--color-text); }
+.perspective-choice button[aria-pressed="true"] { border-bottom-color: var(--color-primary); }
+.figure-bar { margin-left: calc(17rem + var(--space-2xl)); }
+.figure-bar .figure-open { background: none; border: 0; color: var(--color-link); padding-inline: 0; text-decoration: underline; }
+@media (max-width: 680px) {
+    .figure-bar { margin-left: 0; }
+    .landing-intro { align-items: flex-start; }
+    .perspective-content .stmt-figure { height: clamp(16rem, 48svh, 27rem); }
 }

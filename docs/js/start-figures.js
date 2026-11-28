@@ -132,7 +132,7 @@ export function initStartFigure(settings = {}) {
     status = document.getElementById('model-status');
     textAlternative = document.getElementById('model-text');
     if (!model) return;
-    document.querySelectorAll('.dataset-choice [data-choice]').forEach(bindChoice);
+    document.querySelectorAll('.holding-options [data-choice]').forEach(bindChoice);
     new ResizeObserver(() => redrawAll()).observe(model);
     // Pointing at a line of the letter or at its mark brings both forward
     ['pointerover', 'focusin'].forEach(type => model.addEventListener(type, event => trace(traceKey(event.target))));
@@ -155,50 +155,20 @@ export function initStartFigure(settings = {}) {
 export function showOwnDataset(data, name) {
     DATASETS.own = { name, own: true, load: async () => ({ summary: summarizeLetters(data.letters), letters: data.letters }) };
     loaded.delete('own');
-    const button = document.querySelector('.dataset-choice [data-choice="own"]');
-    if (button) button.textContent = name;
-    showOwnPanel(false);
+    document.getElementById('own-data-panel').open = false;
     choose('own');
 }
 
-// "Eigene Daten" without loaded data opens the file choice, the drop target and the address field
-// in place of the figure; with loaded data it chooses them, and a second press opens the panel
-// again for other data
 function bindChoice(button) {
-    button.addEventListener('click', () => {
-        const key = button.dataset.choice;
-        if (key === 'own' && (!DATASETS.own || current === 'own')) {
-            const panel = document.getElementById('own-data-panel');
-            showOwnPanel(panel?.classList.contains('hidden'));
-            return;
-        }
-        showOwnPanel(false);
-        choose(key);
-    });
-}
-
-function showOwnPanel(open) {
-    const panel = document.getElementById('own-data-panel');
-    const button = document.querySelector('.dataset-choice [data-choice="own"]');
-    if (!panel) return;
-    panel.classList.toggle('hidden', !open);
-    button?.setAttribute('aria-expanded', String(Boolean(open)));
-    // While the panel is open no holding is chosen, so the way into the explorer steps back
-    document.querySelector('.figure-bar')?.classList.toggle('is-loading-own', Boolean(open));
-    if (open) {
-        document.querySelectorAll('.dataset-choice [data-choice]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
-        panel.querySelector('.upload-btn')?.focus?.();
-    } else if (current) {
-        document.querySelectorAll('.dataset-choice [data-choice]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.choice === current)));
-    }
+    button.addEventListener('click', () => choose(button.dataset.choice));
 }
 
 async function choose(key, { fallback = null } = {}) {
     const dataset = DATASETS[key];
     if (!dataset) return;
     current = key;
-    document.querySelectorAll('.dataset-choice [data-choice]').forEach(button => {
-        button.setAttribute('aria-pressed', String(button.dataset.choice === key));
+    document.querySelectorAll('.holding-options [data-choice]').forEach(button => {
+        button.hidden = button.dataset.choice === key || (button.dataset.choice === 'own' && !DATASETS.own);
     });
     // The open control of the chosen dataset only; upload.js handles what it does
     document.querySelectorAll('.figure-open[data-for]').forEach(card => {
@@ -260,7 +230,7 @@ function render(entry, dataset) {
     const labels = { place: 'Orte', persons: 'Personen', date: 'Zeit' };
     const available = composition.bands.flatMap(band => band.items);
     const items = Object.keys(labels).map(key => available.find(item => item.key === key)).filter(Boolean);
-    const card = sheet();
+    const card = sheet(dataset);
     const panel = document.createElement('section');
     panel.className = 'perspective';
     const choices = document.createElement('div');
@@ -970,12 +940,13 @@ const seriesKey = (series, code) => (series.some(s => s.key === code) ? code : c
 
 // The letter: one sheet per band the dataset fills. The first carries the flap of the envelope and
 // the instruction for choosing another letter
-function sheet() {
+function sheet(dataset) {
     const card = document.createElement('article');
     card.className = 'record-sheet record-sheet--core';
     card.setAttribute('aria-label', 'Beispielbrief');
-    const flap = node('svg', { class: 'record-flap', viewBox: '0 0 100 20', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
-    flap.append(node('path', { d: 'M0 0 L50 18 L100 0', 'vector-effect': 'non-scaling-stroke' }));
+    const source = document.createElement('p');
+    source.className = 'sample-source';
+    source.textContent = dataset === DATASETS.hsa ? 'Beispiel aus dem Hugo Schuchardt Archiv' : dataset.name;
     const lines = document.createElement('div');
     lines.className = 'record-lines';
     const choice = document.createElement('div');
@@ -986,7 +957,7 @@ function sheet() {
     other.textContent = 'Anderen Brief zeigen';
     other.addEventListener('click', stepLetter);
     choice.append(other);
-    card.append(flap, lines, choice);
+    card.append(source, lines, choice);
     return card;
 }
 

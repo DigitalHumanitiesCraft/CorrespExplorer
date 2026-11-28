@@ -52,39 +52,38 @@
          takes dropped files (upload.js, #upload-zone) -->
     <main class="landing" id="upload-zone" tabindex="-1">
         <div class="landing-intro">
-            <h1>Wer schrieb wem, wann und von wo?</h1>
-        </div>
-
-        <section class="landing-figure" aria-label="Bestand und Beispielbrief">
-            <div class="figure-bar">
-                <div class="dataset-choice" role="group" aria-label="Bestand">
-                    <button type="button" data-choice="hsa" aria-pressed="true">Hugo Schuchardt Archiv</button>
-                    <!-- Shown only on a local host where the file list exists; the published site does not carry these data -->
-                    <button type="button" data-choice="local" aria-pressed="false" id="local-dataset-choice" class="hidden">Stefan Zweig Digital</button>
-                    <button type="button" data-choice="own" aria-pressed="false" aria-controls="own-data-panel">Eigene CMIF-Datei öffnen</button>
-                </div>
-                <!-- The open control of the chosen holding; upload.js opens it -->
-                <button type="button" class="dataset-card figure-open" data-for="hsa" data-json="data/hsa-letters.json" aria-label="Hugo Schuchardt Archiv im Explorer öffnen">Alle Ansichten öffnen</button>
-                <button type="button" class="dataset-card figure-open hidden" data-for="local" id="local-dataset" data-files="data/local/files.json" aria-label="Stefan Zweig Digital im Explorer öffnen">Alle Ansichten öffnen</button>
-                <button type="button" class="figure-open hidden" data-for="own" id="own-open" aria-label="Eigene Daten im Explorer öffnen">Alle Ansichten öffnen</button>
+            <div>
+                <h1>Wer schrieb wem, wann und von wo?</h1>
+                <p>Untersuchen Sie die Korrespondenz Ihrer Edition mit einer CMIF-Datei.</p>
             </div>
-
-            <!-- One's own data, opened in place by the entry "Eigene Daten" -->
-            <div class="own-data-panel hidden" id="own-data-panel">
+            <div class="file-entry">
                 <input type="file" id="file-input" class="upload-input" accept=".xml,application/xml,text/xml" multiple>
-                <label for="file-input" class="upload-btn">Dateien auswählen</label>
-                <p>oder auf die Seite ziehen, CMIF oder TEI mit correspDesc, auch viele Dateien einer Edition als ein Bestand</p>
-                <div class="url-input-wrapper">
-                    <input type="url" id="url-input" class="url-input" placeholder="Adresse einer CMIF-Datei" aria-label="Adresse einer CMIF-Datei">
-                    <button type="button" id="url-submit" class="url-submit-btn">Laden</button>
-                </div>
-                <p class="landing-hint">CMIF-Dateien vieler Editionen verzeichnet <a href="https://correspsearch.net/de/daten.html" target="_blank" rel="noopener noreferrer">correspSearch</a>.</p>
+                <label for="file-input" class="upload-btn">Eigene CMIF-Datei öffnen</label>
+                <details id="own-data-panel">
+                    <summary>Über eine URL laden</summary>
+                    <div class="url-input-wrapper">
+                        <input type="url" id="url-input" class="url-input" placeholder="Adresse einer CMIF-Datei" aria-label="Adresse einer CMIF-Datei">
+                        <button type="button" id="url-submit" class="url-submit-btn">Laden</button>
+                    </div>
+                </details>
             </div>
-
+        </div>
+        <section class="landing-figure" aria-label="Bestand und Beispielbrief">
+            <div class="holding-options">
+                <button type="button" data-choice="hsa" hidden>Archivbeispiel zeigen</button>
+                <button type="button" data-choice="local" id="local-dataset-choice" class="hidden">Stefan Zweig Digital</button>
+                <button type="button" data-choice="own" hidden>Geladene Datei zeigen</button>
+            </div>
             <div class="error-message" id="error-message" role="alert"></div>
             <p class="model-status hidden" id="model-status" role="status"></p>
             <div class="model" id="model" aria-describedby="model-text"></div>
             <p class="visually-hidden" id="model-text" aria-live="polite"></p>
+
+            <div class="figure-bar">
+                <button type="button" class="dataset-card figure-open" data-for="hsa" data-json="data/hsa-letters.json" aria-label="Hugo Schuchardt Archiv im Explorer öffnen">Im Dashboard untersuchen</button>
+                <button type="button" class="dataset-card figure-open hidden" data-for="local" id="local-dataset" data-files="data/local/files.json" aria-label="Stefan Zweig Digital im Explorer öffnen">Im Dashboard untersuchen</button>
+                <button type="button" class="figure-open hidden" data-for="own" id="own-open" aria-label="Eigene Daten im Explorer öffnen">Im Dashboard untersuchen</button>
+            </div>
 
             <div class="loading-state" id="loading-state" role="status" aria-live="polite">
                 <div class="loading-spinner"></div>
