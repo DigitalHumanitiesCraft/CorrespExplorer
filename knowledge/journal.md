@@ -9,7 +9,7 @@ method:
 status: active
 language: de
 created: 2025-11-26
-updated: 2026-11-20
+updated: 2026-11-28
 authors: [Christopher Pollin]
 template:
   name: Vorlage Journal
@@ -23,7 +23,7 @@ related: [project, specification, plan]
 
 ## Open
 
-Stand vom 2026-11-18, kontrolliertes Ende auf Wunsch des Operators. `main` ist gleich `origin/main`.
+Stand vom 2026-11-28. Die Änderungen an Datenmodell, Filtern und Direktlinks sind lokal geprüft.
 
 Version 0.9.0 mit dem Prüfstand `reviewed` ist seit dem 2026-11-16 auf GitHub Pages ausgeliefert, getaggt und als GitHub Pre-release veröffentlicht. Danach kam eine Änderung hinzu, die in `CHANGELOG.md` unter Unreleased mit dem Prüfstand `built` steht: Die Startseite zählt bei „Erwähnte Personen“ die Briefe mit mindestens einer erwähnten Person, wie der Operator zu US-40 entschieden hat. Sie ist ausgeliefert und nicht unabhängig gelesen. Prüfungen und ihre Grenzen stehen in [testing.md](testing.md).
 
@@ -41,6 +41,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 - Den Einstieg in das Hugo Schuchardt Archiv nannte sie „fast ein bisschen überfordernd“. Der Explorer öffnet mit allen Personen, Karte, Zeitleiste und Themenraster zugleich.
 
 ## Einträge
+
+### 2026-11-28 Datierung, Filter und teilbare Ansichten
+
+Der CMIF-Import und der vorberechnete HSA-Bestand unterscheiden eine fehlende Angabe zur Datierungssicherheit von einer ausdrücklich angegebenen Sicherheit. Die Ansichten verwenden dieselbe Zuordnung zur Jahresachse. Die URL hält auch die Netzwerkebene und die Themen-Treemap fest. Startseite und Explorer laden lokale Dateilisten über dasselbe Modul. Prüfergebnisse und Grenzen stehen in [testing.md](testing.md#modellprüfung-2026-11-28).
 
 ### 2026-11-16 Lehren des Projekts in project.md
 

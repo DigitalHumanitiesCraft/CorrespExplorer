@@ -1,3 +1,4 @@
+import { fetchListedFiles } from './corpus-list.js';
 // Upload Component - Handles CMIF file upload and URL loading
 // Parses CMIF-XML and stores data for visualization
 
@@ -8,7 +9,7 @@ import { enrichPersonsBatch } from './wikidata-enrichment.js';
 import { resolveGeoNamesCoordinates, applyCoordinatesToData, analyzeCoordinateNeeds } from './geonames-enrichment.js';
 import { openModal, closeModal, enableModalKeyboard, isAllowedJsonPath } from './utils.js';
 import { VIEWS, LETTER_FEATURES } from './constants.js';
-import { initStartFigure, fetchListedFiles, showOwnDataset } from './start-figures.js';
+import { initStartFigure, showOwnDataset } from './start-figures.js';
 
 // DOM Elements
 let uploadZone, fileInput, urlInput, urlSubmit;

@@ -79,7 +79,7 @@ export function ignoreMissingStyleImages(map) {
 }
 
 // Parameters that select the dataset, the shared basket or a one-time notice, not the filter state
-const NON_FILTER_PARAMS = new Set(['view', 'dataset', 'json', 'cs', 'notice']);
+const NON_FILTER_PARAMS = new Set(['view', 'variant', 'dataset', 'json', 'cs', 'notice']);
 
 /**
  * Whether two URLs carry the same filters, ignoring view, dataset and basket parameters. The
@@ -110,6 +110,18 @@ export function isMultiYearSpan(letter) {
     return Number.isFinite(endYear) && endYear > letter.year;
 }
 
+/** The year assigned to an annual bin by the explorer (NFR-04). */
+export function axisYear(letter, { includeSpans = false } = {}) {
+    const year = letter?.year;
+    if (!Number.isInteger(year) || year < 1400 || year > 2100 || letter.dateBound || letter.dateImplausible) return null;
+    return !includeSpans && isMultiYearSpan(letter) ? null : year;
+}
+
+// Spans have their own bin. An off-axis letter can still have a textual date or a known bound.
+export function isOffYearAxis(letter) {
+    return axisYear(letter) === null && !isMultiYearSpan(letter);
+}
+
 /**
  * First and last year of the letters that can be placed in a year, without multi-year spans and
  * implausible years. With includeSpans the start years of spans count as well, for datasets
@@ -122,9 +134,8 @@ export function datedYearRange(letters, { includeSpans = false } = {}) {
     let min = Infinity;
     let max = -Infinity;
     for (const letter of letters) {
-        const year = letter.year;
-        if (!Number.isInteger(year) || year < 1400 || year > 2100) continue;
-        if (!includeSpans && isMultiYearSpan(letter)) continue;
+        const year = axisYear(letter, { includeSpans });
+        if (year === null) continue;
         if (year < min) min = year;
         if (year > max) max = year;
     }
@@ -401,12 +412,12 @@ export function parseGeoNamesRef(url) {
 
 /**
  * Classify a TEI date by its attributes, shared by the CMIF parser and the correspSearch loader.
- * Precision levels: day, month, year, range, unknown. Certainty comes from @cert (default high).
+ * Precision levels: day, month, year, range, unknown. Certainty is the source @cert value, or null when absent.
  * @param {{when?: string, from?: string, to?: string, notBefore?: string, notAfter?: string, cert?: string}} attrs
- * @returns {{date: string|null, dateTo: string|null, year: number|null, precision: string, certainty: string, bound?: string}}
+ * @returns {{date: string|null, dateTo: string|null, year: number|null, precision: string, certainty: string|null, bound?: string}}
  */
 export function classifyDate({ when, from, to, notBefore, notAfter, cert } = {}) {
-    const certainty = cert || 'high';
+    const certainty = cert || null;
     // correspSearch writes exact dates as from="d" to="d"; an interval of one value is that value
     if (!when && from && from === to) return classifyDate({ when: from, cert });
     // One bound alone is an open interval: "not after 1848" names no year the letter belongs to.

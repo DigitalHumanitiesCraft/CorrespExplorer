@@ -12,6 +12,7 @@ import json
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import unquote
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 MOUNT = "/data/local/"
@@ -27,14 +28,25 @@ class Handler(SimpleHTTPRequestHandler):
         if not path.startswith(MOUNT):
             super().do_GET()
             return
-        name = path[len(MOUNT):]
+        name = unquote(path[len(MOUNT) :])
         if name == "files.json":
-            names = sorted(p.name for p in self.corpus.glob("*.xml"))
+            names = sorted(
+                p.name
+                for p in self.corpus.iterdir()
+                if p.is_file() and p.suffix.lower() == ".xml"
+            )
             self._send(json.dumps({"files": names}).encode("utf-8"), "application/json")
             return
         # Only plain file names of the corpus folder, never a path
+        if not name or any(ch in name for ch in ("/", "\\", ":", "\x00")):
+            self.send_error(404)
+            return
         target = self.corpus / name
-        if "/" in name or "\\" in name or not target.is_file() or target.suffix != ".xml":
+        if (
+            target.suffix.lower() != ".xml"
+            or not target.is_file()
+            or not target.resolve().is_relative_to(self.corpus)
+        ):
             self.send_error(404)
             return
         self._send(target.read_bytes(), "application/xml")
@@ -61,7 +73,9 @@ def main() -> None:
     if not args.corpus.is_dir():
         parser.error(f"not a folder: {args.corpus}")
     Handler.corpus = args.corpus.resolve()
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), partial(Handler, directory=str(DOCS)))
+    server = ThreadingHTTPServer(
+        ("127.0.0.1", args.port), partial(Handler, directory=str(DOCS))
+    )
     print(f"http://localhost:{args.port}/index.html?files=data/local/files.json")
     server.serve_forever()
 

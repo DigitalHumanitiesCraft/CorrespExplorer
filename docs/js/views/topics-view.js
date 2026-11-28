@@ -12,7 +12,7 @@
 // nodes rebuilt on every scroll; the names are HTML options above it, so they keep focus, keyboard
 // and accessible names, and the pointer is matched to rows and years by geometry.
 
-import { escapeHtml, foldText, debounce, isMultiYearSpan, personKey, placeKey, letterRecipients, isUnknownPlaceName } from '../utils.js';
+import { escapeHtml, foldText, debounce, axisYear, personKey, placeKey, letterRecipients, isUnknownPlaceName } from '../utils.js';
 import { state } from '../state-manager.js';
 import { renderDataTable } from './view-support.js';
 import { formatNumber as fmt, plural } from '../formatters.js';
@@ -68,14 +68,6 @@ function subjectKey(subject) {
     return subject.uri || subject.id || subject.label;
 }
 
-// A letter has a year on the time axis when it is dated within one plausible year; a span over
-// several years says nothing about when it was written (decision E5, as in the other time axes)
-function yearOf(letter) {
-    const year = letter.year;
-    if (!Number.isInteger(year) || year < 1400 || year > 2100 || isMultiYearSpan(letter)) return null;
-    return year;
-}
-
 /**
  * Letters per subject and year. A subject counts once per letter, also when the letter names it
  * twice. Letters without a year count in the total and in `undated`, not on the time axis.
@@ -89,7 +81,7 @@ export function subjectProfiles(letters) {
     for (const letter of letters) {
         const subjects = letter.mentions?.subjects;
         if (!subjects?.length) continue;
-        const year = yearOf(letter);
+        const year = axisYear(letter);
         const seen = new Set();
         for (const subject of subjects) {
             const key = subjectKey(subject);
@@ -293,8 +285,6 @@ export function restShare(rest, whole) {
  */
 export function initTopicsView(dependencies) {
     deps = dependencies;
-    // variant=treemap opens the map; variant=grid and no parameter open the grid
-    if (new URLSearchParams(window.location.search).get('variant') === 'treemap') variant = 'treemap';
 }
 
 // The figure shows the letters of all filters except the subject: a chosen subject stands out among
@@ -400,12 +390,11 @@ function applyVariant() {
     document.querySelectorAll('#topics-variants [data-variant]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.variant === variant)));
 }
 
-// The map stands in the address, so a shared link opens it; the grid needs no parameter
-function writeVariant() {
-    const url = new URL(window.location.href);
-    if (variant === 'treemap') url.searchParams.set('variant', 'treemap');
-    else url.searchParams.delete('variant');
-    window.history.replaceState(window.history.state, '', url);
+export { variant as topicVariant };
+
+export function setTopicVariant(value) {
+    variant = value === 'treemap' ? 'treemap' : 'grid';
+    drill = null;
 }
 
 // Order and search applied to the profiles; renders the row list
@@ -1020,9 +1009,8 @@ function bind() {
     el('topics-variants')?.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-variant]');
         if (!btn || !VARIANTS.includes(btn.dataset.variant) || btn.dataset.variant === variant) return;
-        variant = btn.dataset.variant;
-        drill = null;
-        writeVariant();
+        setTopicVariant(btn.dataset.variant);
+        deps.onVariantChange(true);
         el('topics-scroll').scrollTop = 0;
         hideTooltip();
         hideMapTooltip();

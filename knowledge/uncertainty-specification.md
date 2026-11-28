@@ -9,7 +9,7 @@ method:
 status: draft
 language: en
 created: 2025-11-27
-updated: 2026-11-15
+updated: 2026-11-28
 authors: [Christopher Pollin]
 related: [specification, data, design, architecture]
 ---
@@ -68,7 +68,7 @@ The Hugo Schuchardt Archive CMIF uses only implicit uncertainty. It marks no val
 | `[NN]` in correspondents | No | 0; in `hsa.xml` three mentions of two persons carry `[NN]` |
 | Correspondents without authority ID | Yes | 179 of 1,031 persons (by `personKey`), 524 letters as sender |
 
-The preprocessed letters carry `datePrecision` and `dateCertainty`, but no `precision` on `sender`, `recipient` and `place_sent`. Person and place markers therefore stay empty for the HSA dataset, including the 576 letters from `Unbekannt`; the same file uploaded as CMIF is classified by the parser. This gap is listed in [plan.md](plan.md#daten-und-parser).
+The bundled HSA and the XML upload classify the precision of the sender, recipient and place of dispatch using their source names and identifiers. A sending place recorded as `Unbekannt` has precision `unknown`. An absent `@cert` leaves `dateCertainty` at `null` even for a complete date. Legacy CSV, JSON and browser session data can contain the former default `high`. Without the source file, that default cannot be distinguished from explicit `cert="high"`. Reload the original XML or regenerate the bundled JSON before using such values as evidence.
 
 ---
 
@@ -86,7 +86,7 @@ The preprocessed letters carry `datePrecision` and `dateCertainty`, but no `prec
 | range | `from` and `to`, `notBefore` and `notAfter`, or a single bound (then without year) | 0 |
 | unknown | No date attribute | 304 |
 
-Certainty is read from `cert` (default `high`) independently of the precision level. HSA: 11,576 `high`, 0 `low`.
+Certainty records the explicit `cert` attribute independently of date precision. The HSA gives no `cert` on dates, so its JSON records `null` and its CSV leaves the field empty.
 
 ### 2. Place Precision
 
@@ -210,27 +210,9 @@ HSA, from `meta.uncertainty` of `hsa-letters.json` on 2026-10-29: 585 of 11,576 
 
 ## Export Format
 
-`export.js` defines one column set for CSV and JSON (`LETTER_EXPORT_COLUMNS`). The uncertainty columns are `date_precision`, `date_certainty`, `sender_precision`, `recipient_precision` and `place_precision`; `date_to` carries the end of a range.
+The CSV export uses `LETTER_EXPORT_COLUMNS` and leaves an unrecorded date certainty empty. The JSON export retains the nested letter model and represents absent certainty as `null`. The uncertainty columns are `date_precision`, `date_certainty`, `sender_precision`, `recipient_precision` and `place_precision`; `date_to` carries the end of a range.
 
-JSON example (one element of the exported array, case 005 of `test-uncertainty.xml`):
-```json
-{
-  "id": "005",
-  "date": "1900-01-01",
-  "date_to": "1900-12-31",
-  "year": 1900,
-  "date_precision": "range",
-  "date_certainty": "high",
-  "sender_name": "Hugo Schuchardt",
-  "sender_id": "261931943",
-  "sender_precision": "identified",
-  "place_name": "Graz",
-  "place_geonames": "2778067",
-  "place_precision": "exact"
-}
-```
-
-The example omits the remaining columns of `LETTER_EXPORT_COLUMNS`, among them the columns of letter records (`date_text`, `date_inferred`, `date_implausible`, `place_inferred`, `date_bound` and others) and, appended on 2026-11-15, `date_supplied`, `place_alternatives`, `addresses_all` and `shared_signature`.
+For case 005 of `test-uncertainty.xml` the CSV gives `range` in `date_precision` and an empty cell in `date_certainty`. Case 006 explicitly gives `low`.
 
 ---
 

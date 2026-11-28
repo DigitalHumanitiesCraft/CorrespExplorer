@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-12-03
-updated: 2026-11-16
+updated: 2026-11-28
 authors: [Christopher Pollin]
 template:
   name: Vorlage Testing
@@ -22,6 +22,13 @@ related: [architecture, data, specification, uncertainty-specification, plan]
 # Testing
 
 Die Prüfung von CorrespExplorer hat fünf Ebenen: Modultests im Browser an echten Datendateien, einen Browser-Smoke-Test des Wegs durch die Seiten, eine Korpusprüfung des Parsers an Beständen außerhalb des Repositorys, Messungen der Oberfläche und Aufgabenprüfungen durch Agenten, die den Browser bedienen. Seit 2026-11-14 kommt ein fester Aufgabensatz hinzu, dessen Antworten `verification/task_set.py` aus den Daten berechnet und der in jeder Runde erneut läuft. Grüne Tests schließen Fehler der Oberfläche nicht aus, das zeigten alle Durchsichten seit Oktober 2026. Eine CI gibt es nicht.
+
+## Modellprüfung 2026-11-28
+
+- Die Unsicherheitsfelder aller 11.576 HSA-Briefe wurden nach Briefkennung zwischen XML-Import und vorberechnetem Bestand abgeglichen. Der bestehende HSA-Link für 1913 ergibt 333 Briefe, der Link für Briefe außerhalb der Jahresachse 304.
+- Der Browser-Smoke-Test prüft den Wechsel vom Jahr zur Auswahl außerhalb der Jahresachse mit aktivem Sprachfilter sowie Direktlinks und Browsernavigation für Netzwerk und Themen. Der feste Aufgabensatz ergab 35 automatisch bestätigte und 22 manuell zu prüfende Aufgaben.
+- `uv run verification/check_local_corpus.py --channel msedge` prüft Dateilisten mit Leerzeichen, Umlaut und Raute im Dateinamen. `node --test verification/test-runner.test.mjs` prüft die Fehlerzählung bei fehlgeschlagener Testbereinigung.
+- Die unabhängige XML-Gegenprüfung am lokalen SZD-Bestand bestand alle 24 Prüfungen. Ältere JSON-Exporte mit automatisch gesetzter hoher Datierungssicherheit benötigen für die Unterscheidung einen neuen Import der Quelle.
 
 ## Teststrategie
 

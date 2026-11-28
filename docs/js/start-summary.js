@@ -5,7 +5,7 @@
 // Schuchardt Archiv by preprocessing/build_examples.py, which ports this file rule by rule
 // (tests/browser/smoke.py compares both on the archive).
 
-import { personKey, letterRecipients, placeKey, isKnownPlace } from './utils.js';
+import { personKey, letterRecipients, placeKey, isKnownPlace, axisYear } from './utils.js';
 import { NO_LANGUAGE } from './constants.js';
 
 const TOP_MENTIONS = 3;
@@ -113,7 +113,8 @@ export function summarizeLetters(letters) {
             sendingPlaces.set(key, entry);
         }
         // What the letter records of an edition add: postmarks over the years, records per letter
-        if (letter.postmark && letter.year) postmarkYears.set(letter.year, (postmarkYears.get(letter.year) || 0) + 1);
+        const year = axisYear(letter);
+        if (letter.postmark && year !== null) postmarkYears.set(year, (postmarkYears.get(year) || 0) + 1);
         const records = letter.records?.length || 1;
         recordCounts.set(records, (recordCounts.get(records) || 0) + 1);
         if (letter.recordsDiffer) recordsDiffer++;
@@ -126,10 +127,10 @@ export function summarizeLetters(letters) {
 
         const code = letter.language?.code || NO_LANGUAGE;
         languages[code] = (languages[code] || 0) + 1;
-        if (letter.year) {
-            const counts = perYear.get(letter.year) || {};
+        if (year !== null) {
+            const counts = perYear.get(year) || {};
             counts[code] = (counts[code] || 0) + 1;
-            perYear.set(letter.year, counts);
+            perYear.set(year, counts);
         }
 
         if (letter.url) {
@@ -149,10 +150,10 @@ export function summarizeLetters(letters) {
             entry.count++;
             mentionedPlaces.set(key, entry);
         });
-        if (letter.year) {
+        if (year !== null) {
             new Set((letter.mentions?.subjects || []).map(s => s.uri || s.label).filter(Boolean)).forEach(key => {
                 const years = subjectYears.get(key) || new Map();
-                years.set(letter.year, (years.get(letter.year) || 0) + 1);
+                years.set(year, (years.get(year) || 0) + 1);
                 subjectYears.set(key, years);
             });
         }
@@ -359,7 +360,7 @@ function describeRecord(letter, context) {
         date: letter.date || null,
         dateText: letter.dateText || null,
         dateInferred: Boolean(letter.dateInferred),
-        year: letter.year || null,
+        year: axisYear(letter),
         language: letter.language?.code || null,
         languageLabel: letter.language?.label || null,
         url: letter.url || null,

@@ -7,13 +7,13 @@ für das CorrespExplorer-Frontend.
 Output: docs/data/hsa-letters.json
 """
 
-from lxml import etree
-from pathlib import Path
-from collections import defaultdict
-from datetime import datetime
 import json
 import re
+from collections import defaultdict
+from datetime import datetime
+from pathlib import Path
 
+from lxml import etree
 
 NS = {'tei': 'http://www.tei-c.org/ns/1.0'}
 
@@ -74,6 +74,32 @@ def get_metadata_type(type_attr: str) -> str:
     return None
 
 
+def person_precision(
+    name: str, authority_id: str | None, authority_type: str | None
+) -> str:
+    """Apply the same name and identifier rules as the CMIF reader."""
+    value = name.strip()
+    if not value or re.fullmatch(
+        r"\[NN\]|N\.?N\.?|\?\?\?|(?:unbekannt|unknown|unidentified)(?:\s*/\s*(?:unbekannt|unknown|unidentified))?",
+        value,
+        re.IGNORECASE,
+    ):
+        return "unknown"
+    if re.search(r"\[NN\]|\[N\.N\.\]|\[\?\]", value):
+        return "partial"
+    return "identified" if authority_id and authority_type != "unknown" else "named"
+
+
+def place_precision(name: str, geonames_id: str | None) -> str:
+    """Classify the declared place before coordinate enrichment."""
+    value = name.strip()
+    if not value or re.fullmatch(
+        r"unbekannt|unknown|ohne Ort|\[?\?\]?", value, re.IGNORECASE
+    ):
+        return "unknown"
+    return "exact" if geonames_id else "region"
+
+
 def extract_date_info(date_elem) -> dict:
     """Extrahiert Datumsinformationen mit Praezision und Sicherheit.
 
@@ -89,7 +115,7 @@ def extract_date_info(date_elem) -> dict:
             'dateTo': None,
             'year': None,
             'datePrecision': 'unknown',
-            'dateCertainty': 'high'
+            'dateCertainty': None
         }
 
     when = date_elem.get('when', '')
@@ -97,7 +123,7 @@ def extract_date_info(date_elem) -> dict:
     to_date = date_elem.get('to', '')
     not_before = date_elem.get('notBefore', '')
     not_after = date_elem.get('notAfter', '')
-    cert = date_elem.get('cert', 'high')
+    cert = date_elem.get('cert') or None
 
     # Primaeres Datum bestimmen
     date_str = when or from_date or not_before
@@ -113,9 +139,7 @@ def extract_date_info(date_elem) -> dict:
 
     # Praezision bestimmen
     precision = 'unknown'
-    if from_date and to_date:
-        precision = 'range'
-    elif not_before or not_after:
+    if (from_date and to_date) or not_before or not_after:
         precision = 'range'
     elif when:
         if len(when) == 10:  # YYYY-MM-DD
@@ -230,7 +254,7 @@ def parse_cmif(file_path: Path) -> dict:
             'dateTo': None,
             'year': None,
             'datePrecision': 'unknown',
-            'dateCertainty': 'high',
+            'dateCertainty': None,
             'place_sent': None,
             'language': None,
             'mentions': {
@@ -252,7 +276,8 @@ def parse_cmif(file_path: Path) -> dict:
                 letter['sender'] = {
                     'name': name,
                     'id': auth_id,
-                    'authority': auth_type
+                    'authority': auth_type,
+                    'precision': person_precision(name, auth_id, auth_type)
                 }
 
                 # Person zum Index hinzufügen
@@ -275,7 +300,8 @@ def parse_cmif(file_path: Path) -> dict:
 
                 letter['place_sent'] = {
                     'name': place_name,
-                    'geonames_id': geo_id
+                    'geonames_id': geo_id,
+                    'precision': place_precision(place_name, geo_id)
                 }
 
                 # Ort zum Index hinzufügen
@@ -309,7 +335,8 @@ def parse_cmif(file_path: Path) -> dict:
                 letter['recipient'] = {
                     'name': name,
                     'id': auth_id,
-                    'authority': auth_type
+                    'authority': auth_type,
+                    'precision': person_precision(name, auth_id, auth_type)
                 }
 
                 # Person zum Index hinzufügen
@@ -342,7 +369,7 @@ def parse_cmif(file_path: Path) -> dict:
                         languages_index[target] = label
 
                 elif meta_type == 'mentionsSubject':
-                    subj_id, subj_type = extract_id_from_uri(target)
+                    _, subj_type = extract_id_from_uri(target)
                     letter['mentions']['subjects'].append({
                         'uri': target,
                         'label': label,
@@ -435,7 +462,8 @@ def parse_cmif(file_path: Path) -> dict:
                 'date_certainty': {
                     'high': certainty_counts['high'],
                     'medium': certainty_counts['medium'],
-                    'low': certainty_counts['low']
+                    'low': certainty_counts['low'],
+                    'unspecified': certainty_counts[None]
                 },
                 'imprecise_dates_total': imprecise_dates,
                 'imprecise_dates_pct': round(imprecise_dates / len(letters) * 100, 1) if letters else 0

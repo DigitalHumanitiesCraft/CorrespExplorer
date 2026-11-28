@@ -7,7 +7,7 @@
 // what is chosen in the selection colour. Its label opens the view in full.
 
 import { LETTER_FEATURES, LANGUAGE_COLORS, NO_LANGUAGE, isRestLanguage, languageLabel } from '../constants.js';
-import { safeUrl, datedYearRange, personKey, placeKey, letterRecipients, isKnownPlace } from '../utils.js';
+import { safeUrl, datedYearRange, axisYear, personKey, placeKey, letterRecipients, isKnownPlace } from '../utils.js';
 import { state } from '../state-manager.js';
 import { formatNumber as number } from '../formatters.js';
 import { readTokens } from './view-support.js';
@@ -132,9 +132,6 @@ export function placeCounts(letters) {
     return places;
 }
 
-// A year on the time axis: the letter's year where it is plausible
-const usableYear = letter => (letter.year && !letter.dateImplausible ? letter.year : null);
-
 /**
  * The category a letter has in the charts: its language, the grey rest, or none
  * @param {Object} letter
@@ -153,7 +150,7 @@ export function languageKey(letter) {
 export function yearLanguageCounts(letters) {
     const years = new Map();
     for (const letter of letters) {
-        const year = usableYear(letter);
+        const year = axisYear(letter);
         if (!year) continue;
         if (!years.has(year)) years.set(year, new Map());
         const stack = years.get(year);

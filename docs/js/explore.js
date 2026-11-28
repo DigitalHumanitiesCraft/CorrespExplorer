@@ -22,9 +22,9 @@ import { initPersonsView, renderPersonsList } from './views/persons-view.js';
 import { initLettersView, renderLettersList, showLetterDetail, clearLetterSearch } from './views/letters-view.js';
 import { initTimelineView, renderTimeline as renderTimelineView } from './views/timeline-view.js';
 import { initComparisonView, renderComparison as renderComparisonView } from './views/comparison-view.js';
-import { initNetworkView as initNetworkViewModule, renderNetwork as renderNetworkView } from './views/network-view.js';
+import { initNetworkView as initNetworkViewModule, renderNetwork as renderNetworkView, networkVariant, setNetworkVariant } from './views/network-view.js';
 import { initMentionsView, renderMentionsFlow as renderMentionsFlowView } from './views/mentions-view.js';
-import { initTopicsView, renderTopicsList as renderTopicsListView, topicCounts } from './views/topics-view.js';
+import { initTopicsView, renderTopicsList as renderTopicsListView, topicCounts, topicVariant, setTopicVariant } from './views/topics-view.js';
 import { initPlacesView, renderPlacesList as renderPlacesListView } from './views/places-view.js';
 
 // Module-level copies of the loaded data and the filter inputs. state-manager.js holds the
@@ -358,6 +358,7 @@ async function init() {
             showLettersOfPlaceYear: (key, year) => {
                 clearLetterSearch();
                 selectedPlaceFilter = key;
+                if (year != null && temporalFilter?.undated) temporalFilter = null;
                 pickedYearFilter = year;
                 applyFilters();
                 revealLetters();
@@ -365,6 +366,7 @@ async function init() {
             // A year chosen in the place list narrows the selection without opening the letters,
             // because a keyboard walks through the years of a select one by one
             pickYear: year => {
+                if (year != null && temporalFilter?.undated) temporalFilter = null;
                 pickedYearFilter = year;
                 applyFilters();
             },
@@ -393,6 +395,7 @@ async function init() {
             renderLanguageKey: renderViewLanguageKey
         });
         initTopicsView({
+            onVariantChange: updateUrlState,
             getFilteredLetters: () => filteredLetters,
             getAllLetters: () => allLetters,
             toggleSubject: key => (activeSubjectFilter === key ? clearSubjectFilter() : applySubjectFilter(key)),
@@ -409,6 +412,7 @@ async function init() {
             onDataUpdated: handlePlacesDataUpdated
         });
         initNetworkViewModule({
+            onVariantChange: updateUrlState,
             getFilteredLetters: () => state.getFilteredLetters(),
             getAllLetters: () => allLetters,
             applyPersonFilter,
@@ -796,7 +800,7 @@ function applyFilters({ render = true } = {}) {
         filterUpdates.temporal = null;
     }
     if (temporalFilter?.undated && elements.yearRangeText) {
-        elements.yearRangeText.textContent = 'Nur Briefe ohne Datum';
+        elements.yearRangeText.textContent = 'Briefe außerhalb der Jahresachse';
     }
 
     // All boxes checked (or none present) means no language filter, none checked means no letters
@@ -920,7 +924,7 @@ function setPeriod(start, end = start) {
     const whole = start == null || (start <= dateRange.min && end >= dateRange.max);
     if (slider) slider.set(whole ? [dateRange.min, dateRange.max] : [start, end], false);
     temporalFilter = whole ? null : { start, end };
-    // An unchanged slider fires no update, so the text leaves "Nur Briefe ohne Datum" here
+    // An unchanged slider fires no update, so the text leaves "Briefe außerhalb der Jahresachse" here
     if (elements.yearRangeText) elements.yearRangeText.textContent = whole ? `${dateRange.min} - ${dateRange.max}` : `${start} - ${end}`;
     applyFilters();
 }
@@ -938,6 +942,7 @@ function showLettersOfYear(year) {
 
 // Undated letters have no place on the year slider, so they get their own temporal filter
 function showUndatedLetters() {
+    pickedYearFilter = null;
     temporalFilter = { undated: true };
     applyFilters();
     revealLetters();
@@ -1180,6 +1185,7 @@ function handlePlacesDataUpdated() {
 function initUrlState() {
     const urlParams = new URLSearchParams(window.location.search);
     state.fromURLParams(urlParams);
+    restoreViewVariant(urlParams);
 
     const view = urlParams.get('view');
     if (view === 'questions') {
@@ -1258,7 +1264,7 @@ function updateFeatureCounts() {
 }
 
 // The signs of the data situation name their count in the tooltip, like the features
-const QUALITY_LABELS = { preciseDates: 'Nur exakte Datierungen', knownPersons: 'Nur identifizierte Personen', locatedPlaces: 'Nur lokalisierte Orte' };
+const QUALITY_LABELS = { preciseDates: 'Datierung auf den Tag genau', knownPersons: 'Nur identifizierte Personen', locatedPlaces: 'Nur lokalisierte Orte' };
 function updateQualityCounts() {
     Object.entries(QUALITY_LABELS).forEach(([key, text]) => {
         const el = document.getElementById(`count-quality-${key}`);
@@ -1286,7 +1292,13 @@ const FEATURE_ICONS = {
     forwarded: 'fa-share'
 };
 
-function updateUrlState() {
+function restoreViewVariant(params) {
+    const view = params.get('view');
+    if (view === 'network') setNetworkVariant(params.get('variant'));
+    if (view === 'topics') setTopicVariant(params.get('variant'));
+}
+
+function updateUrlState(variantNavigation = false) {
     const urlParams = new URLSearchParams(window.location.search);
     const newParams = state.toURLParams();
 
@@ -1295,8 +1307,9 @@ function updateUrlState() {
         const value = urlParams.get(key);
         if (value) newParams.set(key, value);
     }
-    // The second figure of the topics view (variant=treemap), set by the topics view itself
-    if (newParams.get('view') === 'topics' && urlParams.get('variant')) newParams.set('variant', urlParams.get('variant'));
+    const view = newParams.get('view');
+    if (view === 'network' && networkVariant() !== 'correspondence') newParams.set('variant', networkVariant());
+    if (view === 'topics' && topicVariant === 'treemap') newParams.set('variant', topicVariant);
     const sharedQuery = correspSearchShareUrl(datasetSource);
     if (sharedQuery) newParams.set('cs', sharedQuery);
 
@@ -1307,7 +1320,7 @@ function updateUrlState() {
     // A view change is a navigation step with its own history entry, so Back returns to the
     // previous view (decision E1). Filter changes replace the entry: a slider drag would flood it.
     const viewChanged = urlParams.get('view') !== newParams.get('view');
-    if (historyReady && viewChanged && !restoringFromHistory) {
+    if (historyReady && (viewChanged || variantNavigation) && !restoringFromHistory) {
         window.history.pushState({}, '', newUrl);
     } else {
         window.history.replaceState({}, '', newUrl);
@@ -1325,6 +1338,7 @@ function handleHistoryNavigation() {
     const view = params.get('view');
     restoringFromHistory = true;
     try {
+        restoreViewVariant(params);
         switchView(VIEWS.includes(view) ? view : 'overview');
     } finally {
         restoringFromHistory = false;

@@ -48,35 +48,26 @@ export class TestRunner {
         for (const test of suite.tests) {
             this.results.total++;
 
+            const errors = [];
             try {
-                // Setup
-                if (suite.setup) {
-                    await suite.setup();
-                }
-
-                // Run test
+                if (suite.setup) await suite.setup();
                 await test.run();
-
-                this.results.passed++;
-                console.log(`  ✓ ${test.name}`);
-
             } catch (error) {
+                errors.push(error);
+            }
+            try {
+                if (suite.teardown) await suite.teardown();
+            } catch (error) {
+                errors.push(error);
+            }
+
+            if (errors.length) {
                 this.results.failed++;
                 console.error(`  ✗ ${test.name}`);
-                console.error(`    ${error.message}`);
-                if (error.stack) {
-                    console.error(`    ${error.stack.split('\n')[1]}`);
-                }
-            } finally {
-                // Teardown also after a failure, so a suite never leaves its state for the next one
-                // or in the browser storage of the person running the tests
-                if (suite.teardown) {
-                    try {
-                        await suite.teardown();
-                    } catch (error) {
-                        console.error(`  Teardown ${suite.name}: ${error.message}`);
-                    }
-                }
+                for (const error of errors) console.error(error);
+            } else {
+                this.results.passed++;
+                console.log(`  ✓ ${test.name}`);
             }
         }
     }

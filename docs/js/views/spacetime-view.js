@@ -8,7 +8,7 @@
 // rotation slow; axis and place names stay SVG text above it, and the pointer is matched to
 // columns by geometry.
 
-import { escapeHtml, foldText, isMultiYearSpan, placeKey, prefersReducedMotion } from '../utils.js';
+import { escapeHtml, foldText, axisYear, placeKey, prefersReducedMotion } from '../utils.js';
 import { state } from '../state-manager.js';
 import { readTokens } from './view-support.js';
 import { formatNumber as fmt, plural } from '../formatters.js';
@@ -76,8 +76,8 @@ export function aggregatePlaceYears(letters, placesIndex = {}) {
     let yearMin = Infinity;
     let yearMax = -Infinity;
     for (const letter of letters) {
-        const year = letter.year;
-        if (!Number.isInteger(year) || year < 1400 || year > 2100 || isMultiYearSpan(letter)) {
+        const year = axisYear(letter);
+        if (year === null) {
             withoutYear++;
             continue;
         }

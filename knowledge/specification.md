@@ -640,7 +640,7 @@ Effekt. Kategorien und Tests in [uncertainty-specification.md](uncertainty-speci
 
 Kontext. Alle Ansichten zeigen dieselbe gefilterte Briefmenge.
 
-Wahl. Der Filterzustand liegt zentral in `state-manager.js`, keine Ansicht hält eine eigene Kopie der Filter.
+Wahl. Der Filterzustand liegt zentral in `state-manager.js`, keine Ansicht hält eine eigene Kopie der Filter. Ein gewähltes Jahr und die Auswahl außerhalb der Jahresachse ersetzen einander. Ein geteilter Link mit beiden Angaben öffnet die Auswahl außerhalb der Achse und behält die übrigen Filter.
 
 Begründung. Doppelte Zustände führen zu Synchronisationsfehlern zwischen Ansichten.
 

@@ -42,7 +42,12 @@ const check = (name, ok, detail = '') => {
 };
 const children = (el, ...tags) => el ? [...el.children].filter(c => tags.includes(c.localName)) : [];
 const action = (desc, type) => [...desc.getElementsByTagNameNS(TEI, 'correspAction')].filter(a => a.getAttribute('type') === type);
-const marked = el => /supplied|deduced/.test(`${el.getAttribute('type') || ''} ${el.getAttribute('ana') || ''}`);
+function marked(el) {
+    const tokens = [el.getAttribute('type'), el.getAttribute('ana')].join(' ');
+    return el.hasAttribute('evidence')
+        || /\b(supplied|deduced|inferred|conjectur\w*|erschlossen)\b/i.test(tokens)
+        || /^\[[^\]]+\]$/.test(el.textContent.trim());
+}
 const clean = s => s.replace(/\s+/g, ' ').trim();
 
 const { letters } = data;
@@ -116,7 +121,7 @@ letters.forEach((letter, i) => {
 });
 check('no postmark stands as sending place', postmarkAsPlace === 0, String(postmarkAsPlace));
 check('every postmark is kept as postmark', postmarkLost === 0, String(postmarkLost));
-check('every place marked supplied or deduced is flagged inferred', inferredPlaceLost === 0, String(inferredPlaceLost));
+check('every sending place marked as inferred in the source keeps its inference flag', inferredPlaceLost === 0, String(inferredPlaceLost));
 check('a date is flagged inferred exactly where the shown date element is marked supplied', inferredDateLost === 0, String(inferredDateLost));
 check('no marked date element is lost without a trace', markedDateLost === 0, `${markedDateLost}; ${letters.filter(l => l.dateSupplied).length} letters keep a supplied wording`);
 check('every untyped place of sending is the place or an alternative', placeAlternativeLost === 0, `${placeAlternativeLost}; ${letters.filter(l => l.placeAlternatives).length} letters with alternatives`);

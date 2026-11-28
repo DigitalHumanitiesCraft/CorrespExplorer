@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-11-16
+updated: 2026-11-28
 authors: [Christopher Pollin]
 template:
   name: Vorlage Datengrundlage
@@ -172,7 +172,7 @@ Der `teiHeader` beschreibt das Briefverzeichnis selbst (`titleStmt` mit Titel un
 | `address` | jede Anschrift des Briefs, in Versand und Empfang. Ihre Teile (`addrLine`, `street`, `postCode`, `settlement` und andere) stehen mit Komma verbunden in einem Text. `address` ist die erste, `addresses` nennt alle, wo es mehrere gibt. Eine Anschrift und was in ihr steht, ist nie Absendeort oder Briefdatum | `extractAddresses()` |
 | `date` | Das erste Datumselement mit maschinenlesbarem Attribut zählt. `@when` ergibt Tag, Monat oder Jahr, eine Uhrzeit (`1900-06-15T10:00`) den Tag. `@from` und `@to` am selben Tag gelten als ein Tag. `@from`/`@to` oder beide Grenzen ergeben einen Zeitraum mit dem Jahr des Anfangs. Eine einzelne Grenze (`@notBefore` oder `@notAfter` allein) ergibt `dateBound`, das Datum bleibt erhalten, das Jahr leer. Ein Datum nur als Text bleibt als `dateText`. „ohne Datum“, „o. D.“, „s.d.“, „[o. D.]“, „[Date Unknown]“ und ähnliche Platzhalter gelten als undatiert und nicht als erschlossen | `extractDate()`, `isNoDate()`, `classifyDate()` |
 | ergänztes Datum neben dem gelesenen | Den Wortlaut eines als ergänzt markierten Datumselements ohne eigenen Wert behält `dateSupplied`. Das gelesene Datum bleibt unmarkiert und behält seine Präzision | `extractDate()` |
-| `@cert` am Datum | `dateCertainty`, Vorgabe `high` | `classifyDate()` |
+| `@cert` am Datum | `dateCertainty` enthält den Quellenwert, bei fehlendem Attribut `null` | `classifyDate()` |
 | `@evidence`, `@type`/`@ana` mit supplied, deduced, inferred, conjecture oder erschlossen, eckige Klammern um den ganzen Wert | `dateInferred`, `place_sent.inferred` ([Erschlossene Angaben](#erschlossene-angaben)) | `isInferred()` |
 | `note/ref` hasLanguage | Sprache als Code und Bezeichnung aus den Notizen, die direkte Kinder von `correspDesc` sind, sonst die erste Sprache aus `msContents/textLang` des Briefsatzes | `extractLanguage()`, `extractTextLanguage()` |
 | `note/ref` mentionsPerson, mentionsPlace, mentionsSubject, mentionsOrg, mentionsBibl | aus denselben Notizen erwähnte Personen (Name aus dem Text, `@target` über `parseAuthorityRef()`), Orte (GeoNames-ID), Themen (URI, Bezeichnung, Kategorie), Organisationen und Werke | `extractMentions()` |

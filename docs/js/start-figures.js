@@ -1,3 +1,4 @@
+import { fetchListedFiles } from './corpus-list.js';
 // The figure of the start page: a dashboard of the explorer's own visualisations in small, composed
 // from what the chosen dataset holds (start-compose.js). The bands of the data model (the core of
 // CMIF, the extensions an edition adds in CMIF, what TEI letter records add) give the order; a
@@ -13,7 +14,7 @@ import { parseCMIFFiles } from './cmif-parser.js';
 import { formatSingleDate, formatNumber as format, plural } from './formatters.js';
 import { summarizeLetters, recordOf, STATEMENTS, letterTime } from './start-summary.js';
 import { composeFigure } from './start-compose.js';
-import { prefersReducedMotion, httpErrorMessage, personKey, letterRecipients, placeKey } from './utils.js';
+import { prefersReducedMotion, httpErrorMessage, personKey, letterRecipients, placeKey, axisYear } from './utils.js';
 import { loadLand, mapFrame, frameProjection, landPath, smallGeometry } from './mini-figures.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -122,30 +123,6 @@ let textAlternative = null;
 // Per drawn figure: draw() and mark(record); a resize redraws, a letter only marks
 let figures = [];
 let traced = null;
-
-/**
- * Fetch every file a file list names: a JSON document {"files": ["a.xml", …]} with names relative
- * to the list. Shared by the figure and by upload.js, which opens the same edition.
- * @param {string} listPath
- * @param {function(number, number): void} [onProgress]
- * @returns {Promise<{texts: string[], names: string[]}>}
- */
-export async function fetchListedFiles(listPath, onProgress = null) {
-    const response = await fetch(listPath);
-    if (!response.ok) throw new Error(httpErrorMessage(response.status, response.statusText));
-    const list = await response.json();
-    // A name may not leave the folder of the list
-    const names = (Array.isArray(list?.files) ? list.files : []).filter(name => typeof name === 'string' && /^[\w\-.]+\.xml$/.test(name));
-    if (names.length === 0) throw new Error('Die Dateiliste nennt keine XML-Dateien.');
-    const base = listPath.slice(0, listPath.lastIndexOf('/') + 1);
-    const texts = [];
-    for (let i = 0; i < names.length; i++) {
-        const fileResponse = await fetch(base + names[i]);
-        texts.push(fileResponse.ok ? await fileResponse.text() : '');
-        if (onProgress && (i % 10 === 0 || i === names.length - 1)) onProgress(i + 1, names.length);
-    }
-    return { texts, names };
-}
 
 /**
  * Build the figure and show the dataset the address names (?dataset=…&letter=…), else the
@@ -813,7 +790,7 @@ function drawProfile(context) {
             items.push(axisLabel(format(total), lx, top - 2 - labelRow * 11, 'middle'));
         }
         const hit = node('rect', { x, y: top, width: band, height: plot, class: 'mini-hit' });
-        pickable(hit, pick(l => l.year === year, r => r.year === year), { outline: false });
+        pickable(hit, pick(l => axisYear(l) === year, r => r.year === year), { outline: false });
         if (hit.classList.contains('is-pickable')) items.push(hit);
     }
     items.push(node('line', { x1: 0, x2: width, y1: top + plot + 0.5, y2: top + plot + 0.5, class: 'mini-baseline' }),

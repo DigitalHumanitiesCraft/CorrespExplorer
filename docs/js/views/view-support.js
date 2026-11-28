@@ -36,7 +36,7 @@ function subjectLabel(key, letters) {
 // Above this many languages the mark counts them instead of naming each
 const NAMED_LANGUAGES = 3;
 const QUALITY_MARKS = [
-    ['preciseDates', 'nur exakte Datierungen'],
+    ['preciseDates', 'Datierung auf den Tag genau'],
     ['knownPersons', 'nur identifizierte Personen'],
     ['locatedPlaces', 'nur lokalisierte Orte']
 ];

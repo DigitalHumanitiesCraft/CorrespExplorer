@@ -110,6 +110,19 @@ def _round(value: float, digits: int) -> float:
     return math.floor(value * 10**digits + 0.5) / 10**digits
 
 
+def _axis_year(letter: dict) -> int | None:
+    """The explorer's annual bin for one letter (axisYear in utils.js)."""
+    year = letter.get("year")
+    if not isinstance(year, int) or not 1400 <= year <= 2100:
+        return None
+    if letter.get("dateBound") or letter.get("dateImplausible"):
+        return None
+    end = (letter.get("dateTo") or "")[:4]
+    if letter.get("datePrecision") == "range" and end.isdigit() and int(end) > year:
+        return None
+    return year
+
+
 def _letter_time(letter: dict) -> float | None:
     """letterTime() in views/network-view.js."""
     year = letter.get("year")
@@ -341,7 +354,7 @@ def _record(letter: dict, ego: dict, subjects: list[str]) -> dict:
         "date": letter.get("date"),
         "dateText": letter.get("dateText"),
         "dateInferred": bool(letter.get("dateInferred")),
-        "year": letter.get("year") or None,
+        "year": _axis_year(letter),
         "language": (letter.get("language") or {}).get("code"),
         "languageLabel": (letter.get("language") or {}).get("label"),
         "url": letter.get("url"),
@@ -417,8 +430,9 @@ def summarize(letters: list[dict]) -> dict:
                 key, {"key": key, "name": place.get("name") or key, "count": 0}
             )
             entry["count"] += 1
-        if letter.get("postmark") and letter.get("year"):
-            postmark_years[letter["year"]] = postmark_years.get(letter["year"], 0) + 1
+        year = _axis_year(letter)
+        if letter.get("postmark") and year is not None:
+            postmark_years[year] = postmark_years.get(year, 0) + 1
         records = len(letter.get("records") or []) or 1
         record_counts[records] = record_counts.get(records, 0) + 1
         if letter.get("recordsDiffer"):
@@ -438,8 +452,8 @@ def summarize(letters: list[dict]) -> dict:
 
         code = (letter.get("language") or {}).get("code") or NO_LANGUAGE
         languages[code] = languages.get(code, 0) + 1
-        if letter.get("year"):
-            counts = per_year.setdefault(letter["year"], {})
+        if year is not None:
+            counts = per_year.setdefault(year, {})
             counts[code] = counts.get(code, 0) + 1
 
         if letter.get("url"):
@@ -482,14 +496,14 @@ def summarize(letters: list[dict]) -> dict:
                 },
             )
             entry["count"] += 1
-        if letter.get("year"):
+        if year is not None:
             for key in dict.fromkeys(
                 k
                 for k in (_subject_key(s) for s in mentions.get("subjects") or [])
                 if k
             ):
                 years = subject_years.setdefault(key, {})
-                years[letter["year"]] = years.get(letter["year"], 0) + 1
+                years[year] = years.get(year, 0) + 1
 
     years = sorted(per_year)
     ego = _ego(letters, persons)

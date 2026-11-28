@@ -140,6 +140,8 @@ Die Ortsliste zählt in jeder Zeile Briefe, Absender und Jahre aus derselben Aus
 
 ### Zeit
 
+„Datierung auf den Tag genau“ filtert nach der Auflösung des Datums. Ein als unsicher gekennzeichneter Tag bleibt in der Auswahl. Der Balken für Briefe außerhalb der Jahresachse ersetzt ein gewähltes Jahr und erhält die übrigen Filter.
+
 Zeit ist eine Ansicht ohne Untermenü, von der ganzen Spanne bis zum einzelnen Brief (`timeline-view.js`). Sie ersetzt die früheren Darstellungen Jahre, Tage und Chronik.
 
 - Oben die Briefe je Jahr der Auswahl als Profil, gestapelt nach Sprache, dahinter auf derselben Skala der ganze Bestand je Jahr blass (`PALE_TOKEN`, Regel 6, seit `7e04269`). Ein kleiner Ausschnitt des Bestands wird damit flach, diese Folge liegt dem Operator als Frage vor. Das Profil zeichnet die Auswahl unter allen Filtern außer dem Zeitraum, Jahre außerhalb eines gewählten Zeitraums verblassen in `OUTSIDE_OPACITY`. Die Sprachlegende zwischen Profil und unterer Figur erklärt die Farben beider Figuren, eine Zeile darunter nur Schraffur und Ring der Unsicherheit. Ziehen oder Pfeiltasten wählen einen Zeitraum, und dieser Zeitraum ist der Zeitraum der Seitenleiste, also derselbe für Regler, Auswahlzeile, Adresse und alle Ansichten.

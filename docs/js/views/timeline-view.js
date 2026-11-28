@@ -13,7 +13,7 @@
 // period stands as chosen against the whole and can be moved or released there.
 
 import { LANGUAGE_COLORS, LETTER_FEATURES, NO_LANGUAGE, languageLabel } from '../constants.js';
-import { escapeHtml, showToast, isMultiYearSpan, letterRecipients, personKey } from '../utils.js';
+import { escapeHtml, showToast, axisYear, isOffYearAxis, isMultiYearSpan, letterRecipients, personKey } from '../utils.js';
 import { addLettersToBasket } from '../basket.js';
 import { state } from '../state-manager.js';
 import { renderDataTable, readTokens } from './view-support.js';
@@ -93,7 +93,7 @@ function partsEnd({ y, m, d }) {
  * @returns {{start: number, end: number, exact: boolean}|null}
  */
 export function axisInterval(letter) {
-    if (!letter?.date || !letter.year || letter.dateImplausible || letter.dateBound || isMultiYearSpan(letter)) return null;
+    if (!letter?.date || axisYear(letter) === null) return null;
     if (letter.datePrecision === 'unknown') return null;
     const from = dateParts(letter.date);
     if (!from) return null;
@@ -286,6 +286,8 @@ function offAxisGroups(letters) {
     const groups = OFF_AXIS
         .map(group => ({ ...group, count: letters.filter(LETTER_FEATURES.find(f => f.key === group.key).test).length }))
         .filter(group => group.count > 0);
+    const outside = letters.filter(l => l.year && !l.dateImplausible && !l.dateBound).length;
+    if (outside) groups.push({ key: 'outside', count: outside, label: 'außerhalb 1400–2100', phrase: 'außerhalb 1400–2100' });
     return { groups, mixed: groups.some(group => group.key !== 'undated') };
 }
 
@@ -305,7 +307,7 @@ function wholeYears(allLetters) {
         wholeCache.source = allLetters;
         wholeCache.years = new Map();
         allLetters.forEach(l => {
-            if (l.year && !isMultiYearSpan(l)) wholeCache.years.set(l.year, (wholeCache.years.get(l.year) || 0) + 1);
+            if (axisYear(l) !== null) wholeCache.years.set(l.year, (wholeCache.years.get(l.year) || 0) + 1);
         });
     }
     return wholeCache.years;
@@ -320,12 +322,12 @@ function renderProfile() {
     const undatedChosen = Boolean(state.filters.temporal?.undated);
 
     const spanLetters = letters.filter(isMultiYearSpan);
-    const datedLetters = letters.filter(l => l.year && !isMultiYearSpan(l));
-    const undatedLetters = letters.filter(l => !l.year);
+    const datedLetters = letters.filter(l => axisYear(l) !== null);
+    const undatedLetters = letters.filter(isOffYearAxis);
     const offAxis = offAxisGroups(undatedLetters);
 
     // The axis spans the years of the whole dataset, so it stays put under every filter
-    const years = [...new Set(allLetters.filter(l => l.year && !isMultiYearSpan(l)).map(l => l.year))].sort((a, b) => a - b);
+    const years = [...new Set(allLetters.filter(l => axisYear(l) !== null).map(l => l.year))].sort((a, b) => a - b);
     const minYear = years.length ? years[0] : 1;
     const maxYear = years.length ? years[years.length - 1] : 0;
     const hasLanguages = letters.some(l => l.language?.code);
@@ -459,7 +461,7 @@ function renderUndatedBin(undated, byLang, order, maxCount, offAxis, chosen) {
     }
     bin.classList.remove('hidden');
     bin.classList.toggle('is-chosen', chosen);
-    const label = offAxis.mixed ? 'ohne Jahr' : 'ohne Datum';
+    const label = offAxis.mixed ? 'außerhalb der Jahresachse' : 'ohne Datum';
     const groups = offAxis.groups.map(g => `${fmt(g.count)} ${g.phrase}`).join(', ');
     bin.setAttribute('aria-label', offAxis.mixed
         ? `${fmt(undated.length)} ${label}: ${groups}. Briefe zeigen`
@@ -579,7 +581,7 @@ function bindProfile(container, letters) {
         if (!commit) return;
         if (shift && from === to) {
             // Shift and click: the letters of the year into the basket, as before
-            showToast(addLettersToBasket(letters.filter(l => l.year === from && !isMultiYearSpan(l)).map(l => l.id)));
+            showToast(addLettersToBasket(letters.filter(l => axisYear(l) === from).map(l => l.id)));
             return;
         }
         commitYears(from, to);
@@ -597,7 +599,7 @@ function bindProfile(container, letters) {
             e.preventDefault();
             e.stopPropagation();
             if (e.shiftKey) {
-                showToast(addLettersToBasket(letters.filter(l => l.year === year && !isMultiYearSpan(l)).map(l => l.id)));
+                showToast(addLettersToBasket(letters.filter(l => axisYear(l) === year).map(l => l.id)));
             } else {
                 refocusYear = year;
                 commitYears(year, year);

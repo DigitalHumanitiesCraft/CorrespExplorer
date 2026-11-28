@@ -296,6 +296,44 @@ class Smoke:
             f"Back led to {url}, active view {active}"
         )
 
+    def shared_view_variants(self) -> None:
+        with self.context() as ctx:
+            page = ctx.new_page()
+            network = "#network-levels [data-value='{}']"
+            topics = "#topics-variants [data-variant='{}']"
+            page.goto(f"{self.base}explore.html?view=network&{HSA}&variant=unknown")
+            _loaded(page)
+            page.wait_for_selector(
+                network.format("correspondence") + "[aria-checked=true]"
+            )
+            assert "variant=" not in page.url
+            page.click(network.format("mentions"))
+            page.click("#rail-lang-btn")
+            page.locator('input[name="language"][value="fr"]').uncheck()
+            page.wait_for_url("**/*langs=*")
+            assert "variant=mentions" in page.url
+            page.reload()
+            _loaded(page)
+            page.wait_for_selector(network.format("mentions") + "[aria-checked=true]")
+            assert not page.locator('input[name="language"][value="fr"]').is_checked()
+            page.click(network.format("whole"))
+            assert "variant=whole" in page.url
+            page.go_back()
+            page.wait_for_selector(network.format("mentions") + "[aria-checked=true]")
+            page.go_forward()
+            page.wait_for_selector(network.format("whole") + "[aria-checked=true]")
+            _open_view(page, "topics")
+            page.wait_for_selector(topics.format("grid") + "[aria-pressed=true]")
+            assert "variant=" not in page.url
+            page.click(topics.format("treemap"))
+            assert "variant=treemap" in page.url
+            page.go_back()
+            page.wait_for_selector(topics.format("grid") + "[aria-pressed=true]")
+            page.go_forward()
+            page.reload()
+            _loaded(page)
+            page.wait_for_selector(topics.format("treemap") + "[aria-pressed=true]")
+
     def shared_filter_link(self) -> None:
         expected = _hsa_letters_between(1890, 1891)
         ctx = self.context()
@@ -448,6 +486,39 @@ class Smoke:
             f"drawer shows {count}, data hold {expected} letters of 1900"
         )
         assert in_list, "focus did not move into the list of letters"
+
+    def off_axis_replaces_year(self) -> None:
+        data = json.loads((DOCS / "data/hsa-letters.json").read_text(encoding="utf-8"))
+        expected = sum(
+            1
+            for letter in data["letters"]
+            if not letter["year"] and (letter.get("language") or {}).get("code") == "de"
+        )
+        assert expected > 0
+        ctx = self.context()
+        try:
+            page = ctx.new_page()
+            page.goto(f"{self.base}explore.html?{HSA}&view=timeline&year=1887&langs=de")
+            _loaded(page)
+            page.click("#timeline-undated-bin")
+            page.wait_for_function("""() => {
+                const p = new URLSearchParams(location.search);
+                return p.get('undated') === '1' && !p.has('year') && p.get('langs') === 'de';
+            }""")
+            for restored in (False, True):
+                if restored:
+                    page.reload()
+                    _loaded(page)
+                count = (
+                    page.inner_text("#letters-drawer-count")
+                    .split(" ")[0]
+                    .replace(".", "")
+                )
+                assert count == str(expected), (
+                    f"drawer shows {count}, expected {expected}"
+                )
+        finally:
+            ctx.close()
 
     def page_structure(self) -> None:
         ctx = self.context()
@@ -779,6 +850,7 @@ def _checks(
             smoke.missing_dataset_notice,
         ),
         ("Back returns to the previous view", smoke.back_returns_to_previous_view),
+        ("Network and topic variants have shareable links", smoke.shared_view_variants),
         ("shared HSA filter link shows the filtered letters", smoke.shared_filter_link),
         ("CSV export with BOM and authority columns", smoke.csv_export),
         (
@@ -793,6 +865,10 @@ def _checks(
         (
             "a year bar opens its letters in the drawer, the timeline stays",
             smoke.drawer_keeps_the_view,
+        ),
+        (
+            "off-axis letters replace the selected year and retain language",
+            smoke.off_axis_replaces_year,
         ),
         (
             "page structure: h1 first, described views, years of the time view, light map",

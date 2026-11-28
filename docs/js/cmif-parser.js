@@ -156,6 +156,7 @@ function mergePart(group) {
         // The date in words comes with its own mark; a dated lead keeps the mark of its date
         if (!letter.date && !letter.dateText && other.dateText) {
             letter.dateText = other.dateText;
+            letter.dateCertainty = other.dateCertainty;
             if (other.dateInferred) letter.dateInferred = true;
             else delete letter.dateInferred;
         }
@@ -707,7 +708,7 @@ function extractPlace(action) {
 /**
  * Extract date information from correspAction with precision detection
  * Precision levels: day, month, year, range, unknown
- * Certainty levels: high, medium, low (from @cert attribute)
+ * Certainty: the explicit @cert value, or null if the source gives none
  * A source may repeat the date per language; the first element with a machine-readable value
  * counts. A date given only as text keeps that text, so the letter is not shown as undated.
  * A sibling date element that the source marks as supplied keeps its wording as `supplied`.

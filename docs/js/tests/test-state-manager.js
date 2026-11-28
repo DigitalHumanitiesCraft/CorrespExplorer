@@ -403,7 +403,14 @@ export const StateManagerTests = {
                 const data = await parseCMIF('data/test-uncertainty.xml');
                 state.setData(data);
 
+                state.fromURLParams(new URLSearchParams('view=timeline&year=1887&undated=1&langs=de'));
+                assert(state.filters.year === null && state.filters.temporal?.undated, 'Gemischte Links wählen Briefe außerhalb der Achse');
+                assert(!state.toURLParams().has('year'), 'Der bereinigte Link darf kein Jahr behalten');
+                state.updateFilters({ year: 1887 });
+                assert(state.filters.year === 1887 && !state.filters.temporal, 'Eine Jahrwahl ersetzt die Auswahl außerhalb der Achse');
+                assert(state.toURLParams().get('langs') === 'de', 'Eine Jahrwahl erhält den Sprachfilter');
                 state.updateFilters({ temporal: { undated: true }, languages: [] });
+                assert(state.filters.year === null, 'Die Auswahl außerhalb der Achse ersetzt die Jahrwahl');
                 const params = state.toURLParams();
                 assert(params.get('undated') === '1', 'undated sollte als Parameter erscheinen');
                 assert(params.has('langs') && params.get('langs') === '', 'Leere Sprachauswahl sollte als leeres langs erscheinen');

@@ -1,7 +1,7 @@
 // State manager: one filter state for all views (ADR-003), so every view and the URL see the same
 // letter set, and subscribers learn about changes without importing each other
 
-import { personKey, placeKey, letterRecipients, isMultiYearSpan } from './utils.js';
+import { personKey, placeKey, letterRecipients, axisYear, isOffYearAxis } from './utils.js';
 
 const LEGACY_PLACE_PREFIX = 'name:';
 import { NO_LANGUAGE, LETTER_FEATURES } from './constants.js';
@@ -183,6 +183,12 @@ class AppState {
             }
         };
 
+        // When restoring an ambiguous link, the explicit off-axis bin wins. An ordinary
+        // year picked afterwards releases that bin; other filters keep their selection.
+        if (this.filters.temporal?.undated && this.filters.year != null) {
+            if (filterUpdates.temporal?.undated) this.filters.year = null;
+            else this.filters.temporal = null;
+        }
         this._filtersDirty = true;
         this.notify('filters');
     }
@@ -249,17 +255,17 @@ class AppState {
     filterLetters(filters) {
         return this.data.letters.filter(letter => {
             if (filters.temporal?.undated) {
-                if (letter.year) return false;
+                if (!isOffYearAxis(letter)) return false;
             } else if (filters.temporal) {
-                if (!letter.year) return false;
-                if (letter.year < filters.temporal.min || letter.year > filters.temporal.max) {
+                const year = axisYear(letter, { includeSpans: filters.temporal.min !== filters.temporal.max });
+                if (year === null || year < filters.temporal.min || year > filters.temporal.max) {
                     return false;
                 }
             }
 
             // A picked year holds the letters dated within it; a span over several years has no
             // place in one year, as on the time axes of the figures
-            if (filters.year != null && (letter.year !== filters.year || isMultiYearSpan(letter))) return false;
+            if (filters.year != null && axisYear(letter) !== filters.year) return false;
 
             if (filters.languages) {
                 const langCode = letter.language?.code || NO_LANGUAGE;

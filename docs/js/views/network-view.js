@@ -51,6 +51,7 @@ let applySubjectFilter = null;
 let showLettersBetween = null;
 let revealLetters = null;
 let renderLanguageKey = null;
+let onVariantChange = null;
 // Centre kept while a tie between two other persons is selected: the person filter then names
 // one of the two, and the circle would otherwise turn to that person
 let pinnedCentre = null;
@@ -67,6 +68,7 @@ export function initNetworkView(deps) {
     showLettersBetween = deps.showLettersBetween;
     revealLetters = deps.revealLetters;
     renderLanguageKey = deps.renderLanguageKey;
+    onVariantChange = deps.onVariantChange;
 
     setupNetworkEventHandlers();
     setupEgoControls();
@@ -1546,15 +1548,10 @@ function setupEgoControls() {
     // One switch for the two levels of the ego network and the whole network; a level switch
     // inside the ego network fades instead of redrawing
     bindSegmented(elements.getById('network-levels'), value => {
-        if (value === 'whole') {
-            networkMode = 'whole';
-            renderNetwork();
-            return;
-        }
         const fromWhole = networkMode === 'whole';
-        networkMode = 'ego';
-        egoLevel = value;
-        if (fromWhole) renderNetwork(); else applyEgoLevel();
+        setNetworkVariant(value);
+        if (fromWhole || networkMode === 'whole') renderNetwork(); else applyEgoLevel();
+        onVariantChange(true);
     });
 
     // The way back and the release of the choice sit in the bar of the figure
@@ -1646,11 +1643,18 @@ function syncModeParts() {
 // The one sentence on what distance and angle mean; also the tooltip of the info sign
 const EGO_DESCRIPTION = 'Je näher an der Mitte, desto mehr Briefe; der Winkel zeigt, wann der Briefwechsel beginnt, im Uhrzeigersinn ab oben. Linien verbinden Korrespondenten, die einander schrieben.';
 
-const switchValue = () => (networkMode === 'whole' ? 'whole' : egoLevel);
+export function networkVariant() {
+    return networkMode === 'whole' ? 'whole' : egoLevel;
+}
+
+export function setNetworkVariant(value) {
+    networkMode = value === 'whole' ? 'whole' : 'ego';
+    egoLevel = value === 'mentions' ? 'mentions' : 'correspondence';
+}
 
 function syncSwitch() {
     elements.getById('network-levels')?.querySelectorAll('[role="radio"]').forEach(r => {
-        const on = r.dataset.value === switchValue();
+        const on = r.dataset.value === networkVariant();
         r.setAttribute('aria-checked', String(on));
         r.tabIndex = on ? 0 : -1;
     });
@@ -1679,7 +1683,7 @@ function renderLevelSwitch(model, hasMentions) {
     // Rebuilding the buttons would drop the focus of a keyboard user who just moved the switch
     const hadFocus = box.contains(document.activeElement);
     box.innerHTML = segments.map(s => {
-        const on = s.value === switchValue();
+        const on = s.value === networkVariant();
         return `<button type="button" class="net-seg__btn" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" data-value="${s.value}" aria-label="${escapeHtml(s.label)}" title="${escapeHtml(s.label)}">${s.html}</button>`;
     }).join('');
     if (hadFocus) box.querySelector('[aria-checked="true"]')?.focus();
@@ -1690,7 +1694,10 @@ function renderEgoNetwork() {
     if (!container) return;
     const letters = egoScopeLetters();
     const hasMentions = letters.some(l => l.mentions?.persons?.length > 0);
-    if (!hasMentions) egoLevel = 'correspondence';
+    if (!hasMentions && egoLevel === 'mentions') {
+        egoLevel = 'correspondence';
+        onVariantChange();
+    }
     const centreId = egoCentreId(letters);
 
     networkSimulation?.stop();

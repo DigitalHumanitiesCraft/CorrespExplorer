@@ -6,6 +6,11 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Preserve unspecified date certainty in CMIF imports and the bundled HSA dataset. The bundled letters now expose the same person and sending-place identification precision as the XML import.
+- Apply one year assignment across views. Selecting letters outside the annual axis clears a conflicting year and retains other filters.
+- Restore the selected network layer or topic treemap when opening a shared link or navigating browser history.
+- Load XML file lists consistently on the start page and in the explorer, including filenames with spaces and Unicode.
+
 - Show on the start page how many letters mention people, as task US-40 asks, in place of the number of distinct mentioned people. Decided by the operator on 2026-11-16.
 
 ## 0.9.0 (2026-11-16)

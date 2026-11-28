@@ -3,7 +3,8 @@
 
 import { parseCMIF, parseCMIFFiles } from '../cmif-parser.js';
 import { assert } from './test-runner.js';
-import { httpErrorMessage } from '../utils.js';
+import { classifyDate, httpErrorMessage } from '../utils.js';
+import { letterExportRow } from '../export.js';
 
 export const CMIFParserTests = {
     name: 'CMIF Parser',
@@ -13,6 +14,37 @@ export const CMIFParserTests = {
     },
 
     tests: [
+        {
+            name: 'CSV und Import unterscheiden fehlende und explizite Datumsgewissheit',
+            async run() {
+                const { letters } = await parseCMIF('data/test-uncertainty.xml');
+                const byCase = number => letters.find(letter => letter.url?.endsWith('/' + number));
+                for (const id of ['001', '007']) {
+                    const letter = byCase(id);
+                    assert(letter.dateCertainty === null && letterExportRow(letter).date_certainty === '',
+                        'Fall ' + id + ': Fehlendes @cert bleibt leer');
+                }
+                assert(letterExportRow(byCase('006')).date_certainty === 'low', 'Fall 006 bewahrt cert=low');
+                assert(classifyDate({ cert: 'high' }).certainty === 'high', 'Explizites cert=high bleibt erhalten');
+            }
+        },
+        {
+            name: 'Vorbereitetes HSA und XML bewahren dieselbe Präzision',
+            async run() {
+                const [{ letters: bundled }, { letters: uploaded }] = await Promise.all([
+                    fetch('data/hsa-letters.json').then(response => response.json()),
+                    parseCMIF('data/hsa.xml'),
+                ]);
+                const xmlById = new Map(uploaded.map(letter => [letter.id, letter]));
+                assert(bundled.length === xmlById.size, 'Beide Formen enthalten dieselben Briefe');
+                const mismatch = bundled.find(letter => {
+                    const xml = xmlById.get(letter.id);
+                    return !xml || letter.dateCertainty !== xml.dateCertainty ||
+                        ['sender', 'recipient', 'place_sent'].some(key => letter[key]?.precision !== xml[key]?.precision);
+                });
+                assert(!mismatch, 'Klassifikation beim HSA-Import: ' + (mismatch?.id || 'identisch'));
+            }
+        },
         {
             name: 'parseCMIF: Fehlende Datei meldet HTTP 404 mit deutschem Grund',
             async run() {

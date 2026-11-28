@@ -5,6 +5,8 @@
 
 import { parseCMIF } from '../cmif-parser.js';
 import { state } from '../state-manager.js';
+import { yearLanguageCounts } from '../views/overview-view.js';
+import { summarizeLetters } from '../start-summary.js';
 import { isMultiYearSpan, datedYearRange } from '../utils.js';
 import { datasetQuality, summarizeCorpus } from '../research-paths.js';
 import { NO_LANGUAGE, registerLanguageLabels, languageLabel } from '../constants.js';
@@ -28,6 +30,9 @@ export const AggregationTests = {
                 const withinYear = data.letters.find(l => l.id.endsWith('005'));
                 assert(span && isMultiYearSpan(span), 'Fall 025 sollte als mehrjährige Spanne gelten');
                 assert(withinYear && withinYear.datePrecision === 'range' && !isMultiYearSpan(withinYear), 'Fall 005 liegt in einem Jahr');
+                assert(!yearLanguageCounts(data.letters).has(1850), 'Das Jahresprofil darf die Spanne nicht als Brief des Jahres 1850 zählen');
+                const summary = summarizeLetters(data.letters);
+                assert(!summary.perYear.some(([year]) => year === 1850), 'Die Startansicht darf die Spanne nicht als Brief des Jahres 1850 zählen');
                 const range = datedYearRange(data.letters);
                 assert(range.min > 1850, `Zeitraum beginnt bei ${range.min}, die Spanne 1850 bis 1950 zählt mit`);
                 assert(datedYearRange(data.letters, { includeSpans: true }).min === 1850, 'Mit includeSpans zählt das Anfangsjahr');
