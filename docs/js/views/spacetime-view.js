@@ -1,7 +1,7 @@
 // Space-time view: the sending places lie on a ground plane by their coordinates, time is the
 // height, and every place is a column over the years with one mark per year, its area by the
 // number of letters. From above it reads as a map, from the front as a timeline per place.
-// Own orthographic projection without a library, after the space view of a sibling project:
+// The shared space-time renderer supplies the projection and Canvas profile:
 // three snapping views (oblique as start, front, top), free rotation by drag and arrow keys,
 // zoom, reset, depth fade, no transparency cube, no running animation, no WebGL.
 // The scene is painted on a 2D canvas, because some thousand SVG elements rebuilt per frame made
@@ -14,7 +14,7 @@ import { readTokens } from './view-support.js';
 import { formatNumber as fmt, plural } from '../formatters.js';
 import { loadLand as loadLandFeatures } from '../mini-figures.js';
 import { LANGUAGE_COLORS, NO_LANGUAGE, isRestLanguage, languageLabel } from '../constants.js';
-import { OUTSIDE_OPACITY } from '../selection-ui.js';
+import { countryRings, drawSpacetimeProfile, yearHeight } from '../spacetime-renderer.js';
 
 export const CAMERAS = {
     schraeg: { yaw: -0.55, pitch: 0.62 },
@@ -23,15 +23,9 @@ export const CAMERAS = {
 };
 const ZOOM_MIN = 0.6;
 const ZOOM_MAX = 6;
-// Height of the time axis relative to the ground plane, whose larger side spans 2
-const HEIGHT_HALF = 0.65;
 // Below this width the figure shows only the top view: rotating a small figure with a thumb
 // hides more than it shows (brief of the view, narrow screens)
 const NARROW_QUERY = '(max-width: 759px)';
-const LABEL_COUNT = 24;
-// Only the busiest places get the faint line from the ground up to their first year; drawn for
-// every place these lines turn the figure into a texture
-const LEAD_COUNT = 60;
 const TAU = Math.PI * 2;
 
 let deps = {};
@@ -189,55 +183,6 @@ export function groundLayout(places) {
 }
 
 /**
- * Orthographic projection in unit coordinates: yaw turns about the vertical axis, pitch tilts
- * towards the top view. y grows downwards as on screen; a larger depth is nearer to the reader.
- */
-export function projectPoint(x, z, h, { yaw, pitch }) {
-    const cy = Math.cos(yaw);
-    const sy = Math.sin(yaw);
-    const cp = Math.cos(pitch);
-    const sp = Math.sin(pitch);
-    const xr = x * cy - z * sy;
-    const zr = x * sy + z * cy;
-    return { x: xr, y: -h * cp + zr * sp, depth: zr * cp + h * sp };
-}
-
-/**
- * Scale and centre that fit the box of ground plane and time axis into the figure, so the figure
- * fills its area in every view. Zoom and pan act on top of the fit.
- */
-export function fitBox(ax, az, cameraState, width, height, margin) {
-    const xs = [];
-    const ys = [];
-    for (const x of [-ax, ax]) for (const z of [-az, az]) for (const h of [-HEIGHT_HALF, HEIGHT_HALF]) {
-        const p = projectPoint(x, z, h, cameraState);
-        xs.push(p.x);
-        ys.push(p.y);
-    }
-    const minX = Math.min(...xs);
-    const maxX = Math.max(...xs);
-    const minY = Math.min(...ys);
-    const maxY = Math.max(...ys);
-    const scale = Math.min((width - margin.left - margin.right) / Math.max(maxX - minX, 1e-6),
-        (height - margin.top - margin.bottom) / Math.max(maxY - minY, 1e-6));
-    return {
-        scale,
-        cx: (minX + maxX) / 2,
-        cy: (minY + maxY) / 2,
-        screenX: margin.left + (width - margin.left - margin.right) / 2,
-        screenY: margin.top + (height - margin.top - margin.bottom) / 2
-    };
-}
-
-// A round step for axis ticks: at most about `count` ticks over the span
-function niceStep(span, count) {
-    for (const step of [0.5, 1, 2, 5, 10, 15, 20, 25, 30, 50, 100]) {
-        if (span / step <= count) return step;
-    }
-    return 100;
-}
-
-/**
  * @param {Object} dependencies
  * @param {Function} dependencies.getDataIndices
  * @param {Function} dependencies.togglePlace - sets or releases the place filter
@@ -307,26 +252,7 @@ export function renderSpacetime() {
     draw();
 }
 
-function yearToHeight(year) {
-    const { yearMin, yearMax } = model;
-    if (yearMin === yearMax) return 0;
-    return ((year - yearMin) / (yearMax - yearMin) - 0.5) * 2 * HEIGHT_HALF;
-}
-
-// Screen projection of the current camera for the current size of the figure
-function screenProjection(width, height) {
-    // The left margin carries the year labels, which the top view does not show
-    const margin = { left: 16 + 36 * Math.min(1, Math.cos(cam.pitch) / 0.3), right: 16, top: 20, bottom: 24 };
-    const fit = fitBox(model.ground.ax, model.ground.az, cam, width, height, margin);
-    const scale = fit.scale * cam.zoom;
-    return {
-        scale,
-        at(x, z, h) {
-            const p = projectPoint(x, z, h, cam);
-            return { X: fit.screenX + (p.x - fit.cx) * scale + cam.panX, Y: fit.screenY + (p.y - fit.cy) * scale + cam.panY, depth: p.depth };
-        }
-    };
-}
+const yearToHeight = year => yearHeight(model, year);
 
 function readInk() {
     ink = readTokens({
@@ -350,13 +276,7 @@ function loadLand() {
     landRequested = true;
     loadLandFeatures().then(features => {
         if (!features) return;
-        const rings = [];
-        for (const feature of features) {
-            const g = feature.geometry;
-            const polygons = g?.type === 'Polygon' ? [g.coordinates] : g?.type === 'MultiPolygon' ? g.coordinates : [];
-            for (const polygon of polygons) if (polygon[0]?.length > 2) rings.push(polygon[0]);
-        }
-        land = rings;
+        land = features;
         groundCache.land = null;
         if (model && el('spacetime-view')?.classList.contains('active')) draw();
     }).catch(() => {});
@@ -367,18 +287,8 @@ function landOnGround(ground) {
     if (!land) return [];
     if (groundCache.land) return groundCache.land;
     const { latMin, latMax, lonMin, lonMax, raw } = ground;
-    const kept = [];
-    for (const ring of land) {
-        let west = Infinity, east = -Infinity, south = Infinity, north = -Infinity;
-        for (const [lon, lat] of ring) {
-            if (lon < west) west = lon;
-            if (lon > east) east = lon;
-            if (lat < south) south = lat;
-            if (lat > north) north = lat;
-        }
-        if (east < lonMin || west > lonMax || north < latMin || south > latMax) continue;
-        kept.push(ring.map(([lon, lat]) => raw(lat, lon)));
-    }
+    const kept = countryRings(land, [lonMin, lonMax, latMin, latMax])
+        .map(ring => ring.map(([lon, lat]) => raw(lat, lon)));
     groundCache.land = kept;
     return kept;
 }
@@ -386,287 +296,15 @@ function landOnGround(ground) {
 function draw() {
     const svg = el('spacetime-figure');
     const canvas = el('spacetime-canvas');
-    const width = svg.clientWidth;
-    const height = svg.clientHeight;
+    const { clientWidth: width, clientHeight: height } = svg;
     if (!width || !height || !model || !canvas || !ink) return;
-    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-    const dpr = window.devicePixelRatio || 1;
-    if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-    }
-    const ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, width, height);
-    hitMarks = [];
-    hitColumns = [];
-    if (model.drawn === 0) {
-        svg.innerHTML = '';
-        lastScreen = null;
-        return;
-    }
-    const pr = screenProjection(width, height);
-    lastScreen = pr;
-    const { ax, az } = model.ground;
-    const h0 = yearToHeight(model.yearMin);
-    const h1 = yearToHeight(model.yearMax);
-    const sinPitch = Math.sin(cam.pitch);
-    const cosPitch = Math.cos(cam.pitch);
-    const overlay = [];
-    const segment = (a, b) => { ctx.moveTo(a.X, a.Y); ctx.lineTo(b.X, b.Y); };
-    const outline = (h) => {
-        ctx.beginPath();
-        [[-ax, -az], [ax, -az], [ax, az], [-ax, az]].forEach(([x, z], i) => {
-            const q = pr.at(x, z, h);
-            if (i) ctx.lineTo(q.X, q.Y); else ctx.moveTo(q.X, q.Y);
-        });
-        ctx.closePath();
-    };
-
-    // Ground plane: the sea in the tone of the plane, the land lighter with its outlines, clipped
-    // to the frame, and a graticule above both
-    ctx.lineWidth = 1;
-    outline(h0);
-    ctx.fillStyle = ink.sea;
-    ctx.fill();
-    const rings = landOnGround(model.ground);
-    if (rings.length) {
-        ctx.save();
-        outline(h0);
-        ctx.clip();
-        ctx.beginPath();
-        for (const ring of rings) {
-            ring.forEach((p, i) => {
-                const q = pr.at(p.x, p.z, h0);
-                if (i) ctx.lineTo(q.X, q.Y); else ctx.moveTo(q.X, q.Y);
-            });
-            ctx.closePath();
-        }
-        ctx.fillStyle = ink.land;
-        ctx.fill();
-        ctx.strokeStyle = ink.frame;
-        ctx.stroke();
-        ctx.restore();
-    }
-    const { latMin, latMax, lonMin, lonMax, toGround } = model.ground;
-    const step = niceStep(Math.max(latMax - latMin, lonMax - lonMin), 6);
-    ctx.beginPath();
-    for (let lon = Math.ceil(lonMin / step) * step; lon <= lonMax; lon += step) {
-        const a = toGround(latMin, lon);
-        const b = toGround(latMax, lon);
-        segment(pr.at(a.x, a.z, h0), pr.at(b.x, b.z, h0));
-    }
-    for (let lat = Math.ceil(latMin / step) * step; lat <= latMax; lat += step) {
-        const a = toGround(lat, lonMin);
-        const b = toGround(lat, lonMax);
-        segment(pr.at(a.x, a.z, h0), pr.at(b.x, b.z, h0));
-    }
-    ctx.strokeStyle = ink.line;
-    ctx.globalAlpha = rings.length ? 0.5 : 1;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-    outline(h0);
-    ctx.strokeStyle = ink.frame;
-    ctx.stroke();
-
-    // Year lines along the back edge and the year axis on the front left corner; in the top view
-    // time has no extent on screen, so they leave the figure
-    const span = model.yearMax - model.yearMin;
-    const yearStep = Math.max(1, niceStep(span, Math.max(3, Math.floor((pr.scale * 2 * HEIGHT_HALF * cosPitch) / 48))));
-    const ticks = [];
-    for (let y = Math.ceil(model.yearMin / yearStep) * yearStep; y <= model.yearMax; y += yearStep) ticks.push(y);
-    if (!ticks.includes(model.yearMin)) ticks.unshift(model.yearMin);
-    const upright = cosPitch > 0.2;
-    if (upright) {
-        // Year lines on the far edge of the plane, the axis on the corner furthest left on screen,
-        // so its labels stand outside the columns in every rotation
-        const groundCorners = [[-ax, -az], [ax, -az], [ax, az], [-ax, az]].map(([x, z]) => ({ x, z, ...pr.at(x, z, h0) }));
-        const far = [...groundCorners].sort((a, b) => a.depth - b.depth).slice(0, 2);
-        ctx.beginPath();
-        for (const y of ticks) segment(pr.at(far[0].x, far[0].z, yearToHeight(y)), pr.at(far[1].x, far[1].z, yearToHeight(y)));
-        ctx.strokeStyle = ink.line;
-        ctx.stroke();
-        const corner = groundCorners.reduce((best, c) => (c.X < best.X - 0.5 || (Math.abs(c.X - best.X) <= 0.5 && c.depth > best.depth) ? c : best));
-        const a0 = pr.at(corner.x, corner.z, h0);
-        const a1 = pr.at(corner.x, corner.z, h1);
-        let axis = `<line class="st-axis" x1="${a0.X.toFixed(1)}" y1="${a0.Y.toFixed(1)}" x2="${a1.X.toFixed(1)}" y2="${a1.Y.toFixed(1)}"/>`;
-        let lastY = Infinity;
-        for (const y of ticks) {
-            const q = pr.at(corner.x, corner.z, yearToHeight(y));
-            if (Math.abs(lastY - q.Y) < 14) continue;
-            lastY = q.Y;
-            axis += `<line class="st-axis" x1="${(q.X - 4).toFixed(1)}" y1="${q.Y.toFixed(1)}" x2="${q.X.toFixed(1)}" y2="${q.Y.toFixed(1)}"/><text class="st-tick" x="${(q.X - 7).toFixed(1)}" y="${q.Y.toFixed(1)}" text-anchor="end" dominant-baseline="middle">${y}</text>`;
-        }
-        // The year under the pointer and the picked year as numbers where their level meets the
-        // axis: read across the oblique figure, a mark lies years away from the tick beside it
-        for (const [year, cls] of [[pickedYear, 'st-tick--picked'], [hoverYear, 'st-tick--hover']]) {
-            if (year === null || year < model.yearMin || year > model.yearMax) continue;
-            const q = pr.at(corner.x, corner.z, yearToHeight(year));
-            axis += `<text class="st-tick ${cls}" x="${Math.max(34, q.X - 7).toFixed(1)}" y="${q.Y.toFixed(1)}" text-anchor="end" dominant-baseline="middle">${year}</text>`;
-        }
-        // The axis says what it measures, above its upper end
-        // kept inside the figure where the axis stands at its left or upper edge
-        axis += `<text class="st-axis-title" x="${Math.max(90, a1.X).toFixed(1)}" y="${Math.max(62, a1.Y - 12).toFixed(1)}" text-anchor="end">Jahr der Briefe</text>`;
-        overlay.push(axis);
-        // The year under the pointer as a level through the whole figure, so it reads against the axis
-        if (hoverYear !== null) {
-            outline(yearToHeight(hoverYear));
-            ctx.strokeStyle = ink.text;
-            ctx.globalAlpha = 0.35;
-            ctx.stroke();
-            ctx.globalAlpha = 1;
-        }
-        // The picked year stays as a level in the selection colour, so it reads against the axis
-        // and the other columns while the pointer is elsewhere
-        if (pickedYear !== null && pickedYear >= model.yearMin && pickedYear <= model.yearMax) {
-            outline(yearToHeight(pickedYear));
-            ctx.strokeStyle = ink.chosen;
-            ctx.globalAlpha = 0.6;
-            ctx.stroke();
-            ctx.globalAlpha = 1;
-        }
-    }
-
-    // Columns in painter's order, far first; the depth fade is normalised over the visible scene.
-    // A column is one profile over the years whose width follows the letters of each year: single
-    // discs per year overlapped into chains of beads in a busy place
-    const rMax = Math.max(6, Math.min(16, pr.scale * 0.04));
-    const halfWidth = count => Math.max(1.2, rMax * Math.sqrt(count / model.maxCount));
-    const footMax = rMax * 1.9;
-    const footRadius = total => Math.max(2, footMax * Math.sqrt(total / model.maxTotal));
-    // Screen distance of one year, the cap above and below a profile
-    const yearPx = span ? Math.abs(pr.at(0, 0, yearToHeight(model.yearMin + 1)).Y - pr.at(0, 0, yearToHeight(model.yearMin)).Y) : 0;
-    const cap = Math.max(1.5, yearPx / 2);
-    const columns = model.places.map((place, i) => ({ place, i, foot: pr.at(place.x, place.z, h0), depth: pr.at(place.x, place.z, (h0 + h1) / 2).depth }));
-    let dMin = Infinity;
-    let dMax = -Infinity;
-    for (const c of columns) {
-        if (c.depth < dMin) dMin = c.depth;
-        if (c.depth > dMax) dMax = c.depth;
-    }
-    const fade = d => 0.58 + 0.42 * ((d - dMin) / (dMax - dMin || 1));
-    columns.sort((a, b) => a.depth - b.depth);
-    const hasSelection = Boolean(model.selected);
-    const isEmphasised = place => place.id === model.selected || place.id === hoverPlace;
-
-    const drawColumn = ({ place, i, foot, depth }) => {
-        const selected = place.id === model.selected;
-        const hovered = place.id === hoverPlace;
-        // Rule 6: a chosen place in full colour before the others at the opacity of the pale whole
-        const alpha = selected || hovered ? 1 : hasSelection ? OUTSIDE_OPACITY : fade(depth);
-        const X = foot.X;
-        const points = place.years.map(({ year, count, lang }) => ({ year, lang, Y: pr.at(place.x, place.z, yearToHeight(year)).Y, w: halfWidth(count) }));
-        const bottomY = points[0].Y;
-        const topY = points[points.length - 1].Y;
-        const ring = footRadius(place.total);
-        ctx.lineWidth = selected ? 2 : 1;
-
-        // Ring on the ground for all letters of the place, in the colour of its most frequent
-        // language; from above it is filled, a bubble map. The chosen place carries the ring in
-        // the selection colour
-        ctx.strokeStyle = selected ? ink.chosen : languageInk(place.lang);
-        ctx.fillStyle = languageInk(place.lang);
-        ctx.beginPath();
-        ctx.ellipse(X, foot.Y, ring, Math.max(0.6, ring * sinPitch), 0, 0, TAU);
-        if (!upright) {
-            ctx.globalAlpha = alpha * (place.outside ? 0 : 0.5);
-            ctx.fill();
-        }
-        ctx.globalAlpha = alpha * (selected ? 1 : 0.7);
-        ctx.stroke();
-        if (!upright) {
-            hitMarks.push({ i, year: null, X, Y: foot.Y, r: Math.max(5, ring), total: place.total });
-            return;
-        }
-
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = selected ? ink.chosen : hovered ? ink.text : ink.stem;
-        if (i < LEAD_COUNT || selected || hovered) {
-            ctx.globalAlpha = alpha * (selected || hovered ? 0.6 : 0.16);
-            ctx.beginPath();
-            ctx.moveTo(X, foot.Y);
-            ctx.lineTo(X, bottomY);
-            ctx.stroke();
-        }
-        ctx.globalAlpha = alpha * (selected || hovered ? 1 : 0.4);
-        ctx.beginPath();
-        ctx.moveTo(X, bottomY);
-        ctx.lineTo(X, topY);
-        ctx.stroke();
-
-        // The profile in slices, one per year in the colour of that year's most frequent language.
-        // A slice reaches halfway to its neighbours; a gap in the years closes the profile to a tip
-        ctx.globalAlpha = alpha * (place.outside ? 1 : 0.85);
-        for (let k = 0; k < points.length; k++) {
-            const p = points[k];
-            const before = k > 0 && points[k - 1].year === p.year - 1 ? points[k - 1] : null;
-            const after = k < points.length - 1 && points[k + 1].year === p.year + 1 ? points[k + 1] : null;
-            const lower = before ? { Y: (before.Y + p.Y) / 2, w: (before.w + p.w) / 2 } : { Y: p.Y + cap, w: 0 };
-            const upper = after ? { Y: (after.Y + p.Y) / 2, w: (after.w + p.w) / 2 } : { Y: p.Y - cap, w: 0 };
-            ctx.beginPath();
-            ctx.moveTo(X - lower.w, lower.Y);
-            ctx.lineTo(X + lower.w, lower.Y);
-            ctx.lineTo(X + p.w, p.Y);
-            ctx.lineTo(X + upper.w, upper.Y);
-            ctx.lineTo(X - upper.w, upper.Y);
-            ctx.lineTo(X - p.w, p.Y);
-            ctx.closePath();
-            const colour = languageInk(p.lang);
-            if (place.outside) {
-                // A place outside the frame stands at its edge, hollow, so its position is not read as true
-                ctx.fillStyle = ink.sea;
-                ctx.fill();
-                ctx.strokeStyle = colour;
-                ctx.stroke();
-            } else {
-                ctx.fillStyle = colour;
-                ctx.fill();
-            }
-            hitMarks.push({ i, year: p.year, X, Y: p.Y, r: Math.max(5, p.w), total: place.total });
-        }
-        if (selected && points.length > 1 && Math.abs(bottomY - topY) > 24) {
-            overlay.push(`<text class="st-tick st-tick--picked" x="${(X + 10).toFixed(1)}" y="${bottomY.toFixed(1)}" dominant-baseline="middle">${points[0].year}</text>`
-                + `<text class="st-tick st-tick--picked" x="${(X + 10).toFixed(1)}" y="${topY.toFixed(1)}" dominant-baseline="middle">${points[points.length - 1].year}</text>`);
-        }
-        if (selected && pickedYear !== null) {
-            const picked = points.find(p => p.year === pickedYear);
-            if (picked) {
-                ctx.globalAlpha = 1;
-                ctx.strokeStyle = ink.text;
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(X - picked.w - 4, picked.Y);
-                ctx.lineTo(X + picked.w + 4, picked.Y);
-                ctx.stroke();
-            }
-        }
-        hitColumns.push({ i, X, y0: Math.min(foot.Y, topY), y1: Math.max(foot.Y, topY), total: place.total });
-    };
-    for (const column of columns) if (!isEmphasised(column.place)) drawColumn(column);
-    for (const column of columns) if (isEmphasised(column.place)) drawColumn(column);
-    ctx.globalAlpha = 1;
-
-    // Labels of the busiest places and the chosen one at the foot of their column, the first
-    // label that would overlap an earlier one is left out
-    const taken = [];
-    const chosen = model.places.find(p => p.id === model.selected) || model.places.find(p => p.id === hoverPlace);
-    // a place pinned to the edge carries no name there, which would read as its position
-    const labelled = model.places.filter(p => !p.outside && p !== chosen).slice(0, LABEL_COUNT);
-    if (chosen) labelled.unshift(chosen);
-    let labels = '';
-    for (const place of labelled) {
-        const foot = pr.at(place.x, place.z, h0);
-        const w = place.name.length * 7 + 6;
-        const box = { x: foot.X + 5, y: foot.Y + 2, w, h: 15 };
-        if (box.x + w > width) box.x = foot.X - 5 - w;
-        const overlaps = taken.some(t => box.x < t.x + t.w && t.x < box.x + box.w && box.y < t.y + t.h && t.y < box.y + box.h);
-        if (overlaps && place !== chosen) continue;
-        taken.push(box);
-        const cls = place.id === model.selected ? ' st-label--sel' : '';
-        labels += `<text class="st-label${cls}" x="${(box.x + 2).toFixed(1)}" y="${(box.y + 11).toFixed(1)}">${escapeHtml(place.name)}</text>`;
-    }
-    overlay.push(labels);
-    svg.innerHTML = `<title>${escapeHtml(figureTitle())}</title>${overlay.join('')}`;
+    svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+    const result = drawSpacetimeProfile(canvas, {
+        width, height, model, cam, ink, pickedYear, hoverYear, hoverPlace, languageInk,
+        rings: landOnGround(model.ground)
+    });
+    ({ hitMarks, hitColumns, lastScreen } = result);
+    svg.innerHTML = result.overlay ? "<title>" + escapeHtml(figureTitle()) + "</title>" + result.overlay : "";
 }
 
 /**

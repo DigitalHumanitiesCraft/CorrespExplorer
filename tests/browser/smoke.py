@@ -811,6 +811,27 @@ class Smoke:
         assert received == letters, f"receiver sees {received}, sender {letters}"
 
 
+    def spacetime_evidence(self) -> None:
+        context = self.context()
+        try:
+            page = context.new_page()
+            page.goto(f"{self.base}explore.html?{HSA}&view=spacetime")
+            _loaded(page)
+            page.locator('#spacetime-places [data-place="2778067"]').click()
+            page.locator("#spacetime-year").select_option("1913")
+            page.locator("#letters-drawer-toggle").click()
+            page.wait_for_url("**/*drawer=1*")
+            page.reload()
+            _loaded(page)
+            assert page.locator("#spacetime-year").input_value() == "1913"
+            assert page.locator("#spacetime-canvas").is_visible()
+            letter = page.locator('#letters-drawer-list [data-id="o:hsa.letter.5744"]')
+            letter.locator(".letter-toggle").press("Enter")
+            link = page.locator('#letter-modal a[href="https://gams.uni-graz.at/o:hsa.letter.5744"]')
+            assert link.is_visible(), "The selected map record must open its exact edition link"
+        finally:
+            context.close()
+
     def atlas_workspace(self) -> None:
         context = self.context()
         try:
@@ -983,6 +1004,7 @@ def _checks(
     checks = [
         ("test runner without failure", smoke.test_runner),
         ("map workspace: evidence, role filters, export and CMIF upload", smoke.atlas_workspace),
+        ("classic space-time permalink restores map selection and letter evidence", smoke.spacetime_evidence),
         (
             f"all views without errors, HSA under {args.load_limit} s",
             smoke.views_without_errors,

@@ -1,5 +1,5 @@
 import { openAtlasData, importAtlasFiles, authorityOptions, fitImportedData, exportAtlasRows } from './atlas-data.js';
-import { drawAtlas, drawAtlasMotion, prepareAtlasMotion } from './atlas-renderer.js';
+import { countryRings, drawAtlasMotion, drawSpacetimeScene, groupSpaceTimeRows, prepareAtlasMotion } from './spacetime-renderer.js';
 import { downloadFile, personKey, safeUrl } from './utils.js';
 import { NO_LANGUAGE, computeLanguageColors, languageLabel, registerLanguageLabels } from './constants.js';
 
@@ -108,8 +108,7 @@ function loadDataset(id, selected, restore=false) {
         if(lon>=west&&lon<=east&&lat>=south&&lat<=north)knownPlaces.set(row.geo,{name:row.place,lat,lon});
     }
     $('place').replaceChildren(new Option('Alle Orte',''),...[...knownPlaces].sort((a,b)=>a[1].name.localeCompare(b[1].name,'de')).map(([geo,site])=>new Option(site.name,geo)));
-    floorRings=land.features.flatMap(f=>f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates)
-        .filter(polys=>polys[0].some(([x,y])=>x>west-15&&x<east+15&&y>south-15&&y<north+15)).map(p=>p[0]);
+    floorRings=countryRings(land.features, config.bounds);
     point = selected && config.point ? {...config.point} : null;
     if(restore){
         const keys=params.get('series')?.split(',');
@@ -131,8 +130,6 @@ function filter() {
     to=Number($('to').value || config.years[1]);
     if (to<from) [from,to]=[to,from];
     place=$('place').value;
-    const buckets=new Map();
-    const bySite=new Map();
     totals={eligible:0,mapped:0};
     selectedRows=[];
     dataGroups={year:[],coordinates:[],outside:[],mapped:[]};
@@ -148,16 +145,10 @@ function filter() {
         selectedRows.push(r);
         const status=statusFor(r);
         dataGroups[status].push(r);
-        if(status!=='mapped')continue;
-        totals.mapped++;
-        const key=r.geo+'|'+r.year;
-        if (!buckets.has(key))buckets.set(key,{geo:r.geo,year:r.year,rows:[]});
-        buckets.get(key).rows.push(r);
-        if (!bySite.has(r.geo))bySite.set(r.geo,[]);
-        bySite.get(r.geo).push(r);
     }
-    groups=[...buckets.values()];
-    shapeFrame={buckets,bySite};
+    shapeFrame=groupSpaceTimeRows(dataGroups.mapped);
+    groups=shapeFrame.groups;
+    totals.mapped=dataGroups.mapped.length;
     prepareMotion();
     if(point && !pointRows().length) {
         point=null;
@@ -179,7 +170,7 @@ function resetCamera(top=camera.top) {
     camera={yaw:top?0:-.39,pitch:top?Math.PI/2:.47,zoom:1,dx:0,dy:0,top};
 }
 function draw() {
-    scenePoints=drawAtlas(svg,{
+    scenePoints=drawSpacetimeScene(svg,{
         camera,viewport,config,dataset,floorRings,knownPlaces,point,
         bySite:shapeFrame.bySite,groups,pointRows:pointRows()
     });

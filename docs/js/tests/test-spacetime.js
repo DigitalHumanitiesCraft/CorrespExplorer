@@ -2,7 +2,8 @@
 
 import { parseCMIF } from '../cmif-parser.js';
 import { assert } from './test-runner.js';
-import { aggregatePlaceYears, groundLayout, projectPoint, fitBox, CAMERAS } from '../views/spacetime-view.js';
+import { aggregatePlaceYears, groundLayout, CAMERAS } from '../views/spacetime-view.js';
+import { createProjection, fitBox } from '../spacetime-renderer.js';
 
 export const SpacetimeTests = {
     name: 'Raum-Zeit',
@@ -54,18 +55,18 @@ export const SpacetimeTests = {
             }
         },
         {
-            name: 'projectPoint: von oben liegt Norden oben, von vorn liegt das spätere Jahr oben',
+            name: 'createProjection: von oben liegt Norden oben, von vorn liegt das spätere Jahr oben',
             run() {
                 const g = groundLayout([{ lat: 40, lon: 0, total: 1 }, { lat: 60, lon: 20, total: 1 }]);
                 const north = g.toGround(60, 10);
                 const south = g.toGround(40, 10);
-                const top = CAMERAS.oben;
-                assert(projectPoint(north.x, north.z, 0, top).y < projectPoint(south.x, south.z, 0, top).y, 'Norden oben');
-                const front = CAMERAS.front;
-                assert(projectPoint(0, 0, 0.5, front).y < projectPoint(0, 0, -0.5, front).y, 'später oben');
+                const top = createProjection(CAMERAS.oben);
+                assert(top(north.x, north.z, 0).y < top(south.x, south.z, 0).y, 'Norden oben');
+                const front = createProjection(CAMERAS.front);
+                assert(front(0, 0, 0.5).y < front(0, 0, -0.5).y, 'später oben');
                 const east = g.toGround(50, 20);
                 const west = g.toGround(50, 0);
-                assert(projectPoint(east.x, east.z, 0, front).x > projectPoint(west.x, west.z, 0, front).x, 'Osten rechts');
+                assert(front(east.x, east.z, 0).x > front(west.x, west.z, 0).x, 'Osten rechts');
             }
         },
         {
@@ -73,9 +74,10 @@ export const SpacetimeTests = {
             run() {
                 const margin = { left: 50, right: 20, top: 20, bottom: 20 };
                 for (const view of Object.values(CAMERAS)) {
+                    const project = createProjection(view);
                     const fit = fitBox(1, 0.7, view, 800, 600, margin);
                     for (const x of [-1, 1]) for (const z of [-0.7, 0.7]) for (const h of [-0.65, 0.65]) {
-                        const p = projectPoint(x, z, h, view);
+                        const p = project(x, z, h);
                         const X = fit.screenX + (p.x - fit.cx) * fit.scale;
                         const Y = fit.screenY + (p.y - fit.cy) * fit.scale;
                         assert(X >= margin.left - 1e-6 && X <= 800 - margin.right + 1e-6, `X ${X.toFixed(1)} außerhalb`);

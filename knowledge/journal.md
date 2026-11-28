@@ -42,6 +42,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-28 Gemeinsamer Raum-Zeit-Renderer
+
+Der Auftrag fasst die drei Kartenimplementierungen zusammen und erhält die vorhandenen Belegwege. Atlas und Editionsvergleich teilen die Punktzeichnung. Der klassische Explorer zeichnet seine Jahresprofile über denselben Renderer. Die Browserprüfung verfolgt Graz 1913 bis zum Originalbrief und überprüft den Editionsvergleich mit dem Ortskonflikt in Habrovan, zwei gleichdatierten Nachweisen und dem unkartierten Brief. Die unabhängige Durchsicht fand einen mobilen Überhang in der Kopfzeile des Atlas. Bestand, Import und Filter sind in der korrigierten Kopfzeile auch bei 360 Pixeln erreichbar. Einzelheiten stehen in [atlas.md](variants/next-promptotype/atlas.md), [edition-cube.md](variants/next-promptotype/edition-cube.md) und im Test `spacetime_evidence`.
+
 ### 2026-11-28: Jahresvergleich im Personenbereich
 
 Anlass war die getrennte Darstellung von Korrespondenzpartnern und Briefaufkommen im Forschungswerkzeug. Der Auftrag verbindet zwei Briefwechsel auf derselben Jahresskala. Die Vergleichsfigur gehört in den vorhandenen Personenvergleich. Die Gegenzählung gegen den Bestand und die Grenzen der Jahreszuordnung stehen in [testing.md](testing.md#jahresvergleich-der-briefwechsel). Die fachliche Abnahme am Bildschirm ist offen.

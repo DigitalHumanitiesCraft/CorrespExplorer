@@ -1,5 +1,5 @@
 import {parseCMIF} from './cmif-parser.js';
-import {mountScene} from './edition-cube-scene.js';
+import {mountEditionMap} from './edition-cube-map.js';
 
 const byId = id => document.getElementById(id);
 const placeItems = {'3076059':'Q1566967','3079273':'Q850676','2600996':'Q1692038','2778067':'Q250880'};
@@ -76,7 +76,7 @@ async function start() {
         url.searchParams.set('record',r.id);
         history.replaceState(null,'',url);
     }
-    scene = mountScene(byId('map'), mapped, land, group=>choose(group[0],group));
+    scene = mountEditionMap(byId('map'), mapped.map(row => ({ ...row, series: row.edition })), land, group=>choose(group[0],group));
     const selectRecord = () => {
         const r = records.find(item=>item.id===options.value);
         if (r?.place === 'Kairo') scene.fit();

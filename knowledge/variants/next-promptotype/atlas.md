@@ -29,14 +29,16 @@ CSV und JSON beziehen sich bei geöffnetem Ort auf dessen Auswahl, sonst auf die
 
 `atlas-data.js` nutzt `parseCMIF`, `axisYear` und die vorhandenen Export- und Rollenfunktionen. Der Parser liest mit `sourceReferences: true` die Briefnummer und die über `@source` gewählte Bibliografie pro Nachweis. Die Originaldateien und ihre Lizenzhinweise sind unter `docs/data/atlas/` verknüpft. Die vorhandene Koordinatentabelle und die aus GeoNames ergänzten Werte bleiben nach ihrer Quelle unterscheidbar.
 
-`atlas.js` verwaltet Auswahl, Filter und Belegfenster. `atlas-renderer.js` projiziert die Geometrie und zeichnet SVG und Canvas. Jahresmarken und Kreise nutzen dieselbe Größenfunktion im SVG und im Canvas während der Kamerabewegung. Die bisherige Raum-Zeit-Ansicht in `explore.html` bleibt über ihre bisherige URL erreichbar. Die ursprünglichen Aufrufer von `index.html` mit Parametern für Upload, Hinweis und Bestandsauswahl bleiben gültig.
+`atlas.js` verwaltet Auswahl, Filter und Belegfenster. `spacetime-renderer.js` projiziert die Geometrie und zeichnet SVG und Canvas. Jahresmarken und Kreise nutzen dieselbe Größenfunktion im SVG und im Canvas während der Kamerabewegung. Die bisherige Raum-Zeit-Ansicht in `explore.html` bleibt über ihre bisherige URL erreichbar. Die ursprünglichen Aufrufer von `index.html` mit Parametern für Upload, Hinweis und Bestandsauswahl bleiben gültig.
 
 ## Prüfung vom 28. November 2026
 
 Der Browser-Smoke-Test spielt den Kartenstart, den 3D- und 2D-Belegweg, den Absenderfilter, den JSON-Export und den Mehrdateiimport durch. Graz 1913 ergibt 59 Nachweise, nach Filterung auf Schuchardt als Absender 48. Die gedruckten Editionen für Königsberg 1835 liefern die Briefnummern 37 und 173. Die Anwendungssuite und der Browser-Smoke-Test bestanden. Eine fachliche Nutzungsprüfung bleibt offen.
 
-## Weitere Konsolidierung
+## Gemeinsamer Raum-Zeit-Renderer
 
-Die literale Abhängigkeitsprüfung fand unter `docs/js/` keine ganze Datei ohne Aufrufer. Das Symbol `placeCategoryCounts` wird im Kartenmodul intern gebraucht. Seine Exportdeklaration ist entfallen.
+Atlas, klassische Explorer-Ansicht und fokussierter Editionsvergleich verwenden dieselbe orthografische Projektion, Grundkartenlogik und Größenberechnung. Atlas und Editionsvergleich zeichnen ihre punktuellen Nachweise über dieselbe Scene-Funktion. Die kontinuierlichen Jahresprofile des Explorers bleiben als Darstellungsform im gemeinsamen Modul. Das Modul bietet die Geometrie und die Trefferflächen an. Auswahl, Sichtgrenzen und Zugang zum Brief bleiben in der jeweiligen Ansicht.
 
-Die Raum-Zeit-Ansicht in `explore.html`, die fokussierte Schönbach-Ansicht und die Kartenarbeitsfläche haben überlappende Kamerafunktionen. Vor einer Zusammenlegung müssen die unterschiedlichen Zähleinheiten, Auswahllogiken und URLs im gemeinsamen Vertrag abgebildet sein. Die alten Ansichten dienen aktuell auch den weiterhin verlinkten Stories für Netzwerk, Kalender, Zeitvergleich und Wissenskorb.
+Der Atlas zählt Nachweise außerhalb seines Ausschnitts separat. Der Explorer markiert weiter entfernte Orte hohl am Kartenrand. Der Editionsvergleich bietet regionale Sicht und Gesamtausdehnung. Die direkten URLs zu Bestand, Ort, Jahr, Briefauszug oder Editionsbeleg bleiben gültig.
+
+Die Browserprüfung stellt den klassischen Link mit Graz 1913 und geöffnetem Briefauszug nach und öffnet den Brief aus dem HSA. Der Atlas-Test prüft den Wechsel zwischen Schrägansicht und Draufsicht, den Export und den lokalen CMIF-Import. Der Editionsvergleichstest prüft den Ortskonflikt von Habrovan, die zwei gleichdatierten Graz-Briefe, den unkartierten Brief und die Gesamtsicht mit Kairo.

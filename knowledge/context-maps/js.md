@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2026-11-16
-updated: 2026-11-16
+updated: 2026-11-28
 related: [../architecture, ../testing, ../design]
 ---
 
@@ -40,6 +40,7 @@ ES-Module ohne Build-Schritt. Aufbau und Datenfluss beschreibt [architecture.md]
 
 ## Gemeinsame Helfer
 
+- spacetime-renderer.js - Projektion, Länderumrisse und Größenberechnung der drei Raum-Zeit-Ansichten. Zeichnet die Atlasmarken und den Editionsvergleich als SVG und die Bewegung im Atlas als Canvas. Die kontinuierlichen Jahresprofile des Explorers liegen im selben Modul. Die jeweiligen Seiten halten Kamera, Filter und Zugang zu Briefbelegen.
 - utils.js - Escaping (`escapeHtml`, `safeUrl`, `isAllowedJsonPath`), `csvCell`, `downloadFile`, `showToast`, Dialoge (`openModal`, `closeModal`, `enableModalKeyboard` mit Fokusfalle, die nur bei Änderungen an Dialogen prüft), Normdaten (`parseAuthorityRef` mit VIAF in beiden URI-Formen, `parseGeoNamesRef`, `buildAuthorityLink`, `personAuthority`), `classifyDate` (`from` gleich `to` gilt als genaues Datum), `httpErrorMessage` (deutscher Grund, auch ohne Statustext unter HTTP/2), `sameFilterParams` (Zurück-Navigation), `isMultiYearSpan` und `datedYearRange` (Spannen über mehrere Jahre), `ignoreMissingStyleImages` für Symbole, die der Grundkarte fehlen, `personKey`, `placeKey`, `isUnknownPlaceName`, `isKnownPlace` (Platzhalter wie „Unbekannt“ zählen nicht als Ort), `cleanId`, `buildIndices`, `debounce`, reduzierte Bewegung (`prefersReducedMotion`, `motionMs` für D3-Übergänge, `settleWithoutMotion` für Kräftelayouts), `letterRecipients()` für jede Stelle, die Empfänger zählt oder zeigt, `foldText()` als Suchform ohne Diakritika
 - constants.js - Sprachfarben (`LANGUAGE_PALETTE` für die häufigsten Sprachen, ein Grau für die übrigen, `computeLanguageColors()`, `isRestLanguage()`), die eine Bezeichnungstabelle `LANGUAGE_LABELS` mit `languageLabel()` und `registerLanguageLabels()`, `NO_LANGUAGE` für Briefe ohne Sprache, `VIEWS` mit den Ansichten und den älteren Namen `chronik` und `activity`, die die Zeitansicht öffnen, Karten-, Netzwerk- und API-Vorgaben, Korbgrenzen `BASKET_LIMITS`, `LETTER_FEATURES` mit den Merkmalen der Überlieferung für Filter, Übersicht und Export
 - selection-ui.js - Teile, die alle Ansichten für die Anzeige und das Setzen der Auswahl teilen: `countOf()` als eine Form für Zählangaben, `renderLanguageKey()` für die Sprachlegende, die zugleich der Sprachfilter ist, `languageCategory()`, `languageColor()` und `dominantLanguages()` für die eine Ordnung und Farbe der Sprachen, `CHOOSABLE` und `OVER_MARK` als Klassen für wählbare Marken, `PALE_TOKEN` und `OUTSIDE_OPACITY` für das blasse Ganze. Genutzt von `explore.js`, das mit `renderViewLanguageKey()` jeder Ansicht dieselbe Sprachlegende als Abhängigkeit reicht, und von den Ansichten

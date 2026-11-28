@@ -8,6 +8,7 @@ Verification status `built`.
 
 - Open the rotatable space-time map as the default workspace. Load multiple CMIF files, filter separately by sender and recipient, and inspect editions at each map mark.
 - Explain which selected records are outside the map. Share selections for bundled data and export the current evidence with source references.
+- Share the space-time renderer across the map workspace, the classic Explorer view, and the edition comparison. Keep existing links and evidence routes, and fit the map workspace controls on small screens.
 
 - Retain explicitly recorded receiving places in imported CMIF, letter details and filtered CSV and JSON exports.
 - Explore a year in a letter calendar and open the underlying letters for a day. Where a central correspondent is known, the day distinguishes incoming and outgoing letters. A copied day link reopens its evidence.

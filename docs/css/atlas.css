@@ -92,3 +92,9 @@ a {color:var(--accent);text-underline-offset:3px}
 #quality-results li{padding:6px 0}
 .error{position:absolute;left:16px;bottom:44px;margin:0;background:var(--atlas-surface);border:1px solid var(--accent);padding:8px;z-index:7}
 @media(max-width:750px){#sidebar{max-height:calc(100dvh - 76px)}.header .import{margin-left:0}.output{flex-wrap:wrap}}
+@media (max-width: 750px) {
+    .header { display: grid; grid-template-columns: minmax(0, 1fr) 76px max-content; align-items: center; }
+    .header strong { grid-column: 1 / -1; }
+    .header select { width: min(300px, 100%); min-width: 0; padding-inline: 0; }
+    .header .import { font-size: var(--font-size-xs); }
+}
