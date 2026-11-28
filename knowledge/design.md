@@ -518,6 +518,12 @@ Folge: Die Startseite nennt bei „Erwähnte Personen“ die Zahl der Briefe, di
 
 Die [Startansicht des Explorers](#startansicht-des-explorers) dokumentiert das Zusammenspiel als Entwurfsreferenz für spätere Fassungen.
 
+### 2026-11-28, Kartenfläche und Grundkarten im Atlas
+
+> Ich glaube, mit der Karte können wir noch mehr Platz nutzen. Vielleicht sollten wir noch eine optimierte und verbesserte Bibliothek nutzen, damit das auch besser ausschaut und damit wir unterschiedliche Karten hineinschalten können.
+
+Der [Entwurf für die 2D-Karte](variants/next-promptotype/atlas.md#entwurf-für-die-2d-karte) legt die Arbeitsfläche, den Grundkartenwechsel und den Zugang zu den Belegen zur Prüfung vor.
+
 ### Entscheidungen des Operators ohne wörtlichen Satz
 
 Diese Entscheidungen stehen im Journal mit ihrem Tag und sind hier nur mit ihrer Wirkung genannt: die Palette aus dem Logo bleibt (2026-11-14), die Einstiegskacheln der Übersicht entfallen (2026-11-14), der Brief-Dialog bleibt vollständig (2026-11-14), die Forschungspfade verlassen die Oberfläche, die Startansicht wird über die Seitenleiste gefiltert, die Unteransichten sind oben zu finden (2026-11-14), keine Ampel für die Datenlage (2026-10-29), die Ausnahme für die Zellen der Heatmap (E6, 2026-11-05).

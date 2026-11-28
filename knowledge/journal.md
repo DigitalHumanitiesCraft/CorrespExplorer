@@ -33,6 +33,8 @@ Beim Wiedereinstieg ohne den Operator zu tun:
 2. Das beauftragte und zurückgestellte gemeinsame Register aus Briefen, Personen und Orten und die Anpassung von Kopf und Fuß des Explorers. Startseite, Startansicht und die Wahl von Raster und Treemap bleiben, wie der Operator sie gutgeheißen hat.
 3. Die Prüfungen ohne fachliche Entscheidung: manuelle Aufgaben des Aufgabensatzes, Screenreader, andere Browser, eine vollständige Prüfung bei 200 Prozent Zoom, ein neuer Lauf von axe-core und die Überschreitungen der Dichtemessung aus [testing.md](testing.md). Weitere Befunde wie doppelte Ortskennungen, zusätzliche Sprachlisten und die Bedienung des Wissenskorbs führt [plan.md](plan.md).
 
+Für den Atlas steht der [2D-Kartenentwurf](variants/next-promptotype/atlas.md#entwurf-für-die-2d-karte) zur Entscheidung. Die fachliche Prüfung der Kartenschwellen und des Kartenentwurfs erfolgt an unterschiedlich gut erschlossenen Beständen.
+
 Beim Operator liegen die Entscheidungen aus [plan.md](plan.md#warten-auf-den-operator). Die koordinierende Session hat diese fünf am 2026-11-18 in ACTIVE-WORK gestellt: ob die Startseite auch bei erwähnten Orten und Themen Briefe zählt, die Form des Netzwerks ([network-figures.md](network-figures.md)), Herkunft und Rechte der Altlogos, das Löschen der Dateien ohne Verweis (`docs/data/hsa.xml` bleibt, weil der Aufgabensatz sie liest) und ob die Daten von Stefan Zweig Digital nur lokal bleiben.
 
 Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session eingegangen und an der öffentlichen Seite nachgestellt, nichts davon ist behoben:
@@ -41,6 +43,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 - Den Einstieg in das Hugo Schuchardt Archiv nannte sie „fast ein bisschen überfordernd“. Der Explorer öffnet mit allen Personen, Karte, Zeitleiste und Themenraster zugleich.
 
 ## Einträge
+
+### 2026-11-28 Kartenfläche und Zählung im Atlas
+
+Anlass war die Rückmeldung zur Kartenfläche und zu den Bedienebenen. Befund der Kuration gegen das Projekt: In 2D sind die Ortskreise einfarbig. Die Kartenabdeckung bezieht sich auf den voreingestellten geografischen Rahmen. Ein lesender Agent hat den Unterschied zwischen Koordinatenabdeckung und geografischem Rahmen am Hugo Schuchardt Archiv nachgezählt. Geändert wurden die Beschreibung des laufenden Atlas und der [Entwurf samt Abnahmeaufgaben](variants/next-promptotype/atlas.md#entwurf-für-die-2d-karte). Belege im Stand `9295148` sind `docs/js/atlas.js`, `docs/js/atlas-data.js` und `docs/js/spacetime-renderer.js`. Die Anwendungssuite bestand.
 
 ### 2026-11-28 Darstellung nach Bestandsprofil
 
