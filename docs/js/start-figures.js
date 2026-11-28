@@ -71,10 +71,7 @@ const DATASETS = {
 // The three parts of the model. They name the groups in the text alternative and, on hover and
 // focus, the sheets of the letter; the page itself carries no band headings
 const BAND_LABELS = { core: 'Kern des CMIF', extension: 'Erweiterungen im CMIF', record: 'TEI-Briefsätze' };
-const SHEET_CAPTIONS = { core: 'Was jedes CMIF enthält', extension: 'Was die Edition im CMIF ergänzt', record: 'Was ein TEI-Briefsatz ergänzt' };
 // Share of the height each band takes, and of the width each figure takes in its band
-const BAND_WEIGHT = { core: 1.25, extension: 1, record: 0.85 };
-const FIGURE_WEIGHT = { circle: 1, map: 1.15, ranking: 0.8, letters: 2, profile: 2, ring: 1, profiles: 1.6, bar: 1, years: 1.6, histogram: 1, shares: 1.3 };
 
 // What the text alternative says the middle band is, as far as the knowledge base carries it
 const EXTENSION_NOTE = 'Sprache und Erwähnungen stehen im CMIF als note/ref im correspDesc';
@@ -260,40 +257,39 @@ function render(entry, dataset) {
     const colors = languageSeries(summary.languages || {});
     const frame = mapFrame(summary.located?.length ? summary.located : summary.mentionedLocated || []);
     const context = { entry, summary, colors, frame, dataset, composition };
-    const parts = [];
-    composition.bands.forEach((band, row) => {
-        const element = document.createElement('section');
-        element.className = `band band--${band.key}`;
-        element.style.gridRow = String(row + 1);
-        element.setAttribute('aria-label', BAND_LABELS[band.key]);
-        const row1 = document.createElement('div');
-        row1.className = 'band-figures';
-        // Widths from the figures this dataset gets, so freed space goes to what is there
-        row1.style.gridTemplateColumns = band.items.map(item => `minmax(0, ${FIGURE_WEIGHT[item.figure]}fr)`).join(' ');
-        band.items.forEach(item => row1.append(statement(item, context)));
-        element.append(row1);
-        // The sheet first, so in one column (narrow screens) each band follows its part of the letter
-        parts.push(sheet(band.key, row, composition), element);
-    });
-    // Heights from the bands this dataset fills
-    model.style.gridTemplateRows = composition.bands.map(b => `minmax(0, ${BAND_WEIGHT[b.key]}fr)`).join(' ');
-    model.dataset.bands = composition.bands.map(b => b.key).join(' ');
-
-    if (!prefersReducedMotion()) {
-        model.classList.add('is-changing');
-        requestAnimationFrame(() => requestAnimationFrame(() => model.classList.remove('is-changing')));
+    const labels = { place: 'Orte', persons: 'Personen', date: 'Zeit' };
+    const available = composition.bands.flatMap(band => band.items);
+    const items = Object.keys(labels).map(key => available.find(item => item.key === key)).filter(Boolean);
+    const card = sheet();
+    const panel = document.createElement('section');
+    panel.className = 'perspective';
+    const choices = document.createElement('div');
+    choices.className = 'dataset-choice perspective-choice';
+    choices.setAttribute('role', 'group');
+    choices.setAttribute('aria-label', 'Perspektive auf den Brief');
+    const content = document.createElement('div');
+    content.className = 'perspective-content';
+    const show = item => {
+        figures = [];
+        content.replaceChildren(statement(item, context));
+        for (const button of choices.children) {
+            button.setAttribute('aria-pressed', String(button.dataset.view === item.key));
+        }
+        redrawAll();
+    };
+    for (const item of items) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.view = item.key;
+        button.textContent = labels[item.key];
+        button.addEventListener('click', () => show(item));
+        choices.append(button);
     }
-    model.replaceChildren(...parts);
+    panel.append(choices, content);
+    model.replaceChildren(card, panel);
     model.dataset.dataset = current;
-    const hint = model.querySelector('.record-hint');
-    if (hint) {
-        // Two sentences for the two things a first reader asked: what the numbers are, and that the
-        // figures themselves choose letters
-        hint.textContent = `Die Nummern zeigen diesen Brief in den Grafiken. ${entry.letters
-            ? 'Ein Klick auf einen Punkt wählt einen anderen.'
-            : 'Ein Klick auf einen umrandeten Punkt wählt einen anderen.'}`;
-    }
-    redrawAll();
+    if (items.length) show(items[0]);
+    else content.textContent = 'Für diesen Bestand fehlen Angaben zu Absendeort, Personen und Datum.';
 }
 
 function redrawAll() {
@@ -310,7 +306,7 @@ function redrawAll() {
 function setRecord(next, { move = true } = {}) {
     record = next;
     const entry = loaded.get(current);
-    fillSheets(next, entry?.summary);
+    fillSheets(next);
     model.classList.toggle('is-moving', move && !prefersReducedMotion());
     figures.forEach(f => f.mark(next));
     applyTags();
@@ -639,7 +635,14 @@ function drawPlaces(kind) {
             if (lat === null || lat === undefined || lon === null || lon === undefined) return mark.hide();
             const [x, y] = project(lat, lon);
             if (x < 0 || x > width || y < 0 || y > height) return mark.hide();
-            mark.at(x, y);
+            const group = mark.at(x, y);
+            let label = group.querySelector('.selected-place-name');
+            if (!label) {
+                label = node('text', { class: 'selected-place-name', y: -12 });
+                group.append(label);
+            }
+            label.setAttribute('text-anchor', x > width / 2 ? 'end' : 'start');
+            label.textContent = kind === 'sent' ? next.place || '' : next.mentionsPlace || '';
         };
     };
 }
@@ -967,103 +970,57 @@ const seriesKey = (series, code) => (series.some(s => s.key === code) ? code : c
 
 // The letter: one sheet per band the dataset fills. The first carries the flap of the envelope and
 // the instruction for choosing another letter
-function sheet(band, row, composition) {
-    const element = document.createElement('div');
-    element.className = `record-sheet record-sheet--${band}`;
-    element.style.gridRow = String(row + 1);
-    element.dataset.band = band;
-    element.dataset.caption = SHEET_CAPTIONS[band];
-    // The caption of a sheet appears on hover and focus; keyboard users reach it through the
-    // numbered lines inside, which are focusable
-    if (row === 0) {
-        const flap = node('svg', { class: 'record-flap', viewBox: '0 0 100 20', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
-        flap.append(node('path', { d: 'M0 0 L50 18 L100 0', 'vector-effect': 'non-scaling-stroke' }));
-        element.append(flap);
-    }
+function sheet() {
+    const card = document.createElement('article');
+    card.className = 'record-sheet record-sheet--core';
+    card.setAttribute('aria-label', 'Beispielbrief');
+    const flap = node('svg', { class: 'record-flap', viewBox: '0 0 100 20', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+    flap.append(node('path', { d: 'M0 0 L50 18 L100 0', 'vector-effect': 'non-scaling-stroke' }));
     const lines = document.createElement('div');
     lines.className = 'record-lines';
-    element.append(lines);
-    if (row === 0) {
-        const choice = document.createElement('div');
-        choice.className = 'record-choice';
-        const hint = document.createElement('p');
-        hint.className = 'record-hint';
-        const other = document.createElement('button');
-        other.type = 'button';
-        other.className = 'record-other';
-        other.textContent = 'anderer Brief';
-        other.setAttribute('aria-label', 'Anderen Beispielbrief zeigen');
-        other.addEventListener('click', stepLetter);
-        choice.append(hint, other);
-        element.append(choice);
-    }
-    return element;
+    const choice = document.createElement('div');
+    choice.className = 'record-choice';
+    const other = document.createElement('button');
+    other.type = 'button';
+    other.className = 'record-other';
+    other.textContent = 'Anderen Brief zeigen';
+    other.addEventListener('click', stepLetter);
+    choice.append(other);
+    card.append(flap, lines, choice);
+    return card;
 }
 
-function fillSheets(r, summary) {
-    const colors = languageSeries(summary?.languages || {});
-    const bracket = (value, inferred) => (inferred ? `[${value}]` : value);
-    const when = r?.date ? formatSingleDate(r.date) : r?.dateText;
-    const language = r?.language ? (languageLabel(r.language) === r.language && r.languageLabel ? r.languageLabel : languageLabel(r.language)) : null;
-    const languageColor = r?.language ? colors.find(c => c.key === seriesKey(colors, r.language))?.color : null;
-    const lines = {
-        core: [
-            r?.sender && ['persons', r.sender, 'record-sender'],
-            r?.recipient && ['', `an ${r.recipient}`],
-            r?.place && ['place', bracket(r.place, r.placeInferred)],
-            when && ['date', bracket(when, r.dateInferred)],
-            r?.url && ['', r.url, 'record-link']
-        ],
-        extension: [
-            language && ['language', language, '', languageColor],
-            r?.mentionsPerson && ['mentionsPerson', `erwähnt ${r.mentionsPerson}`],
-            r?.mentionsPlace && ['mentionsPlace', `erwähnt ${r.mentionsPlace}`],
-            r?.mentionsSubject && ['mentionsSubject', `Thema ${r.mentionsSubject}`]
-        ],
-        record: [
-            r?.postmark && ['postmark', `Poststempel ${r.postmark}`],
-            r?.address && ['address', `Anschrift ${r.address}`],
-            r?.signature && ['signature', `Signatur ${r.signature}`],
-            r?.records > 1 && ['records', `${r.records} Einträge in der Quelle`],
-            (r?.placeInferred || r?.dateInferred) && ['inferred', `erschlossen: ${[r.placeInferred && 'Ort', r.dateInferred && 'Datum'].filter(Boolean).join(' und ')}`]
-        ]
-    };
-    const sheets = [...model.querySelectorAll('.record-sheet')];
-    const shown = new Set(sheets.map(s => s.dataset.band));
-    // Lines of a band the dataset does not draw (the language of a holding without mentions) join
-    // the first sheet, so the letter stays whole
-    const byBand = { core: [...lines.core], extension: [], record: [] };
-    ['extension', 'record'].forEach(band => {
-        (shown.has(band) ? byBand[band] : byBand.core).push(...lines[band]);
-    });
-    sheets.forEach(element => {
-        const box = element.querySelector('.record-lines');
-        const present = byBand[element.dataset.band].filter(Boolean);
-        box.replaceChildren(...present.map(([anchor, text, cls = '', swatch]) => {
-            const line = document.createElement(cls === 'record-link' ? 'a' : 'p');
-            line.className = `record-line ${cls}`.trim();
-            if (anchor) line.dataset.line = anchor;
-            if (cls === 'record-link') {
-                line.href = text;
-                line.target = '_blank';
-                line.rel = 'noopener noreferrer';
-                line.textContent = text.replace(/^https?:\/\//, '');
-                return line;
-            }
-            const tag = document.createElement('span');
-            tag.className = 'record-tag';
-            tag.setAttribute('aria-hidden', 'true');
-            line.append(tag);
-            if (swatch) {
-                const mark = document.createElement('span');
-                mark.className = 'record-swatch';
-                mark.style.backgroundColor = swatch;
-                line.append(mark);
-            }
-            line.append(document.createTextNode(text));
-            return line;
-        }));
-    });
+function fillSheets(r) {
+    const box = model.querySelector('.record-lines');
+    const other = model.querySelector('.record-other');
+    other.hidden = (loaded.get(current)?.summary.examples?.length || 0) < 2;
+    box.replaceChildren();
+    if (!r) {
+        box.textContent = 'Kein Beispielbrief verfügbar.';
+        return;
+    }
+    const bracket = (value, inferred) => inferred && value ? '[' + value + ']' : value;
+    const when = r.date ? formatSingleDate(r.date) : r.dateText;
+    for (const [key, value] of [
+        ['persons', r.sender], ['', r.recipient && 'an ' + r.recipient],
+        ['place', bracket(r.place, r.placeInferred)], ['date', bracket(when, r.dateInferred)]
+    ]) {
+        if (!value) continue;
+        const line = document.createElement('p');
+        line.className = key === 'persons' ? 'record-line record-sender' : 'record-line';
+        if (key) line.dataset.line = key;
+        line.textContent = value;
+        box.append(line);
+    }
+    if (r.url) {
+        const link = document.createElement('a');
+        link.className = 'record-line record-link';
+        link.href = r.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Brief im Archiv öffnen';
+        box.append(link);
+    }
 }
 
 // Number the lines of the letter whose mark stands in a figure, and give each mark the same number
@@ -1075,6 +1032,7 @@ function applyTags() {
         const tag = line.querySelector('.record-tag');
         if (!mark) {
             line.classList.remove('is-tagged');
+            line.removeAttribute('tabindex');
             if (tag) tag.textContent = '';
             return;
         }

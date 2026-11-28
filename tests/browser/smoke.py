@@ -142,6 +142,7 @@ class Smoke:
             "getComputedStyle(e).getPropertyValue('--language').trim()]))"
         )
         page.goto(self.base + "index.html")
+        page.get_by_role("button", name="Zeit", exact=True).click()
         page.wait_for_selector(".stmt-key .record-swatch", timeout=30_000)
         start_colours = page.locator(".stmt-key .record-swatch").evaluate_all(
             "els => els.map(e => e.style.backgroundColor)"
@@ -831,6 +832,14 @@ class Smoke:
         page.wait_for_function(
             "document.getElementById('model').dataset.dataset === 'hsa'"
         )
+        assert page.locator(".stmt--place svg").is_visible()
+        initial_letter = page.url
+        for label, key in (("Personen", "persons"), ("Zeit", "date"), ("Orte", "place")):
+            page.get_by_role("button", name=label, exact=True).click()
+            assert page.locator(f".stmt--{key} svg").is_visible()
+            assert page.locator("#model .stmt").count() == 1
+            assert page.url == initial_letter
+        page.get_by_role("button", name="Personen", exact=True).click()
         network = page.get_attribute(".stmt--persons a.stmt-label", "href")
         absent = page.locator(".stmt--postmark").count()
         # "anderer Brief" steps to the next prepared letter and writes it into the address

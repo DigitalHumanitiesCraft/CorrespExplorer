@@ -42,6 +42,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-28, ein Brief mit wechselnder Perspektive
+
+Anlass: Der Operator empfand die gleichzeitig gezeigten Grafiken als zu komplex. Geändert: Die Startseite zeigt den Brief und jeweils Orte, Personen oder Zeit. Beleg: Der Browserdurchlauf in `tests/browser/smoke.py` wechselt alle drei Ansichten und prüft die Briefadresse. Ausgangsstand: `c3c98d1`.
+
 ### 2026-11-28 Umfang der Jahresauswahl im Kalender
 
 - Geändert: Über dem Briefkalender stehen die Zahl aller Briefe des gewählten Jahres und die Zahl mit genauem Tag in der aktiven Auswahl. Der bestehende Belegzugang zeigt die Briefe ohne genauen Tag.

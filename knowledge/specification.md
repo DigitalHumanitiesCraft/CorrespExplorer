@@ -100,6 +100,8 @@ Befund, erledigt (kuratierende Session, 2026-11-15, am Code von `start-figures.j
 
 #### US-46 Startseite aus dem zusammengesetzt, was ein Bestand enthält
 
+Aktuelle Fassung des Einstiegs: Eine Person öffnet den Beispielbrief und betrachtet ihn nacheinander nach Absendeort, Beteiligten und Datum. Prüfkriterium: Beim Wechsel bleibt die Brief-ID in der URL gleich und genau eine Grafik ist sichtbar. Die folgenden Aussagen zu gleichzeitig sichtbaren Bändern beschreiben die frühere Fassung.
+
 Vorschlag, Agent, 2026-11-15. Grundlage sind die Rückmeldung des Operators zur Startseite nach der Schärfung („sie sollten von ihrem Wissen auch dynamisch sein“) und seine Aufträge zur zusammengesetzten Fassung ([design.md](design.md#rückmeldungen-des-operators)).
 
 Als Forschende möchte ich auf der Startseite nur die Figuren sehen, die mein Bestand füllen kann, und Beispielbestände und eigene Daten an einer Stelle wählen, um ohne leere oder falsche Figuren zu erfahren, was der Bestand enthält.

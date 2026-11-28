@@ -964,3 +964,17 @@ a.record-link {
     margin: 0;
     font-weight: 500;
 }
+
+.landing { max-width: 84rem; }
+.landing-intro h1 { margin: 0; font-size: clamp(1.45rem, 3vw, 2.4rem); }
+.perspective { min-width: 0; display: flex; flex-direction: column; gap: var(--space-lg); }
+.perspective-choice { align-self: flex-start; }
+.perspective-content .stmt-figure { flex: none; height: clamp(15rem, 47vh, 32rem); }
+.record-sheet::before, .record-tag, .letter-tag, .record-hint { display: none; }
+.selected-place-name {
+    font: 600 14px var(--font-body, sans-serif);
+    fill: var(--color-text);
+    stroke: var(--color-bg);
+    stroke-width: 4px;
+    paint-order: stroke;
+}

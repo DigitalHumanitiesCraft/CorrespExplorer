@@ -52,9 +52,7 @@
          takes dropped files (upload.js, #upload-zone) -->
     <main class="landing" id="upload-zone" tabindex="-1">
         <div class="landing-intro">
-            <img src="assets/dhcraft/dhcraft-mark-watercolor-128.png" alt="" class="landing-mark" width="56" height="64">
-            <h1 class="visually-hidden">CorrespExplorer</h1>
-            <p class="landing-lead">Netzwerk, Karte und Zeitleiste zeigen, wer in einer Briefedition wem wann und von wo schrieb; jeder Titel öffnet seine Ansicht.</p>
+            <h1>Wer schrieb wem, wann und von wo?</h1>
         </div>
 
         <section class="landing-figure" aria-label="Bestand und Beispielbrief">
@@ -63,12 +61,12 @@
                     <button type="button" data-choice="hsa" aria-pressed="true">Hugo Schuchardt Archiv</button>
                     <!-- Shown only on a local host where the file list exists; the published site does not carry these data -->
                     <button type="button" data-choice="local" aria-pressed="false" id="local-dataset-choice" class="hidden">Stefan Zweig Digital</button>
-                    <button type="button" data-choice="own" aria-pressed="false" aria-controls="own-data-panel">Eigene Daten</button>
+                    <button type="button" data-choice="own" aria-pressed="false" aria-controls="own-data-panel">Eigene CMIF-Datei öffnen</button>
                 </div>
                 <!-- The open control of the chosen holding; upload.js opens it -->
-                <button type="button" class="dataset-card figure-open" data-for="hsa" data-json="data/hsa-letters.json" aria-label="Hugo Schuchardt Archiv im Explorer öffnen">Im Explorer öffnen</button>
-                <button type="button" class="dataset-card figure-open hidden" data-for="local" id="local-dataset" data-files="data/local/files.json" aria-label="Stefan Zweig Digital im Explorer öffnen">Im Explorer öffnen</button>
-                <button type="button" class="figure-open hidden" data-for="own" id="own-open" aria-label="Eigene Daten im Explorer öffnen">Im Explorer öffnen</button>
+                <button type="button" class="dataset-card figure-open" data-for="hsa" data-json="data/hsa-letters.json" aria-label="Hugo Schuchardt Archiv im Explorer öffnen">Alle Ansichten öffnen</button>
+                <button type="button" class="dataset-card figure-open hidden" data-for="local" id="local-dataset" data-files="data/local/files.json" aria-label="Stefan Zweig Digital im Explorer öffnen">Alle Ansichten öffnen</button>
+                <button type="button" class="figure-open hidden" data-for="own" id="own-open" aria-label="Eigene Daten im Explorer öffnen">Alle Ansichten öffnen</button>
             </div>
 
             <!-- One's own data, opened in place by the entry "Eigene Daten" -->

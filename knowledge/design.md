@@ -70,6 +70,8 @@ Mit der Zeile sind der getönte Block „Gefiltert nach …“ in der Seitenleis
 
 ### Startseite
 
+Die Startseite zeigt einen Beispielbrief und daneben eine Perspektive auf den Bestand. Bei Ortsangaben erscheint zuerst die Karte oder, ohne Koordinaten, die Ortsliste. Personen und Zeit lassen sich am selben Brief untersuchen. Der Quellenlink und die Briefwahl stehen am Briefkopf. Die folgenden Absätze dokumentieren die frühere Startfigur.
+
 Die Startseite `index.html` ist eine Figur aus den kleinen Darstellungen des Explorers und einem Beispielbrief, zusammengesetzt aus dem, was der gewählte Bestand enthält (`start-figures.js`, `start-compose.js`).
 
 Kopf und Fuß folgen der Form der Projektseiten des Operators. Die Bausteine kommen unverändert aus dem Repository `brand-assets` (`docs/assets/dhcraft/`, [data.md](data.md#gemeinsame-bausteine-der-projektseiten)), `docs/css/site-frame.css` passt sie an das Werkzeug an. Seit `8464b92` hat die Projektseite `about.html` denselben Kopf und Fuß, der Explorer behält seine eigene Kopfzeile, weil sie seine Navigation ist. Der Kopf nennt das Werkzeug mit dem DHCraft-Zeichen, einen Link „Forschungsprototyp“ auf den Hinweis im Fuß und About, Wissensbasis und Quellcode. Der Fuß führt zu Quellcode, Rückmeldungen, Promptotyping und Impressum, nennt die Lizenzen und enthält den Hinweis auf das Experiment. Über der Figur steht ein Satz zu dem, was das Werkzeug zeigt, ohne den Namen zu wiederholen.
@@ -273,6 +275,10 @@ Die Befunde hat ein lesender Agent am 2026-11-14 aus den Volltexten zusammengetr
 - W3C. Understanding SC 1.4.1 Use of Color, Technique G183 und Understanding SC 1.4.11 Non-text Contrast, WCAG 2.2.
 
 ## Rückmeldungen des Operators
+
+„Ein Brief, daneben zuerst die Karte, und dann kann ich bei demselben Brief zwischen Orten, Personen und Zeit wechseln.“
+
+Umgesetzt auf der Startseite. Der Ansichtswechsel erhält die Brief-ID.
 
 2026-11-28, zum Kopf der Netzwerkansicht: „hier sidn zu viele ebenen und zu viel unruhe!“
 
