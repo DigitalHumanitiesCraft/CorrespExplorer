@@ -75,6 +75,10 @@ Rückmeldung vom 2026-11-28. Unter „Personen“ ist das Netzwerk zweimal errei
 
 Die Hauptnavigation wählt den Gegenstand der Untersuchung: Übersicht, Briefe, Personen, Orte, Zeit oder Themen. Ein dauerhaft montierter Arbeitskopf zeigt Bestand, aktive Auswahl und die Darstellungen des aktuellen Gegenstands. Bei Personen stehen Liste und Netzwerk an derselben Stelle. Erwähnungen erhalten eine klar benannte Beziehung zum untersuchten Gegenstand. „Briefwechsel vergleichen“ erscheint nach der Auswahl von zwei Personen. Der Vergleich behält denselben Arbeitskopf und bietet die Rückkehr zur Auswahl an. Filter, Dateiimport und Belegliste behalten ihre Position. Fachliche Einheiten wie Briefe, Personen, Absendeorte und Erwähnungen stehen an ihren Zahlen.
 
+### Zwischenstand des Neubaus
+
+Am 2026-11-28 entstand der feste Arbeitskopf neben den bisherigen Ansichten. Der Darstellungswechsel hängt keine Bedienelemente mehr zwischen Ansichtsköpfen um. Der unabhängige DOM-Test bestätigte die Personenstrecke einschließlich der beiden Korrespondenzen für 1913, des Editionslinks zu Brief 654, des Fokus beim Schließen und der wiederhergestellten Auswahl bei Zurück. Der vollständige Durchgang der Einzelansichten und die Sichtprüfung bleiben Aufgaben des Umbaus.
+
 ### Baufolge
 
 1. Ausgangsstand sichern. Commit 911fa48 und die vorhandenen lokalen Änderungen sind getrennt. Die Arbeitsvariante entsteht neben dem veröffentlichten Stand. Alle öffentlichen Einstiege und der zugehörige Prüfstand bleiben nachvollziehbar.

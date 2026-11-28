@@ -614,24 +614,11 @@
     border-bottom: 1px solid var(--color-border-light);
 }
 
-/* Children of the header may shrink, so a wide switch scrolls inside itself instead of
-   pushing the header past the screen */
+/* Children of the active view's header may shrink independently of the workspace controls. */
 .view-header > * {
     min-width: 0;
 }
 
-.view-header > .view-variants {
-    max-width: 100%;
-}
-
-/* On a narrow screen the representation switch stands first, above title and controls */
-.view-header > .view-variants {
-    order: -1;
-}
-
-/* From 768 px title, representation switch and actions share one line. The switch follows the
-   title at the left, where the eye enters the view; the controls of the representation keep the
-   right edge. */
 @media (min-width: 768px) {
     .view-header {
         display: flex;
@@ -647,11 +634,6 @@
         flex: 1 1 0;
         justify-content: flex-end;
         margin-top: 0;
-    }
-
-    .view-header > .view-variants {
-        order: 1;
-        flex: none;
     }
 
     .view-header > .view-header__actions {

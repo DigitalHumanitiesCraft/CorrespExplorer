@@ -322,66 +322,6 @@ button {
     font-weight: 700;
 }
 
-/* A subject with several representations shows them as a menu under its tab on hover and on Enter */
-.view-group {
-    position: relative;
-    display: flex;
-}
-
-.view-group > .view-group-btn::after {
-    content: '▾';
-    margin-left: var(--space-xs);
-    font-size: var(--font-size-xs);
-    color: var(--color-text-light);
-}
-
-.view-group__menu {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    z-index: var(--z-dropdown);
-    flex-direction: column;
-    min-width: 11rem;
-    padding: var(--space-xs);
-    border: 1px solid var(--color-border-control);
-    border-radius: var(--radius-md);
-    background: var(--color-bg);
-}
-
-.view-menu-item {
-    padding: var(--space-sm) var(--space-md);
-    border: none;
-    border-radius: var(--radius-sm);
-    background: none;
-    font-family: var(--font-base);
-    font-size: var(--font-size-sm);
-    color: var(--color-text);
-    text-align: left;
-    cursor: pointer;
-}
-
-.view-menu-item:hover {
-    background: var(--color-bg-light);
-}
-
-.view-menu-item[aria-current="true"] {
-    background: var(--color-primary-light);
-    font-weight: 700;
-}
-
-@media (min-width: 768px) {
-    /* The menus hang below the header, so the row of subjects must not clip them */
-    .view-groups {
-        overflow: visible;
-    }
-
-    /* Opened by explore.js on hover or on Enter and Space, never by focus alone */
-    .view-group--open .view-group__menu {
-        display: flex;
-    }
-}
-
 /* On a narrow screen the subjects take a second row below title and actions */
 @media (max-width: 767px) {
     html:has(.view-groups) {
@@ -415,41 +355,47 @@ button {
     }
 }
 
-/* Switch between the representations of one subject, in the header line of the view */
-/* The names of the representations stand on the buttons; the hover tooltip of the former view
-   bar would repeat them far from the pointer */
-.view-variants .view-btn[data-tooltip]::after {
+.workspace-header {
+    flex: none;
+    min-width: 0;
+    background: var(--color-bg);
+}
+
+.workspace-view-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-md);
+    padding: var(--space-xs) var(--space-lg);
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+.workspace-view-controls .view-switcher,
+.workspace-view-actions {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: visible;
+}
+
+.workspace-view-controls .view-btn[data-tooltip]::after {
     display: none;
 }
 
-/* On a narrow screen the switch wraps instead of hiding its last entries */
-@media (max-width: 767px) {
-    .view-variants {
-        flex-wrap: wrap;
-        overflow: visible;
-    }
-}
-
-/* The representations of a subject read as its tabs: ink instead of grey, and the chosen one
-   filled in the selection colour */
-.view-variants .view-btn {
+.workspace-view-controls .view-btn {
     min-height: 36px;
     color: var(--color-text);
-    font-size: var(--font-size-md);
+    font-size: var(--font-size-sm);
 }
 
-.view-variants .view-btn.active,
-.view-variants .view-btn.active:hover {
+.workspace-view-controls .view-btn.active,
+.workspace-view-controls .view-btn.active:hover {
     background: var(--color-primary);
     color: var(--color-bg);
     font-weight: 700;
 }
 
-/* Comparing two entries is an action beside the representations */
-.view-btn[data-view="comparison"] {
-    margin-left: var(--space-sm);
-    border-left: 1px solid var(--color-border-control);
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+.workspace-view-actions .view-btn:not(.active) {
+    color: var(--color-link);
 }
 
 .view-switcher {
@@ -495,7 +441,7 @@ button {
     font-size: var(--font-size-md);
 }
 
-/* The bar clips its overflow, so the focus ring is drawn inside the button */
+/* An inset focus outline stays visible beside adjoining controls. */
 .view-btn:focus-visible {
     outline-offset: -3px;
 }
@@ -549,9 +495,7 @@ button {
     display: none;
 }
 
-/* From 768 px every view shows its name beside its icon. Twelve names do not fit beside the
-   dataset title and the actions at any common width, so the header takes two rows: title and
-   actions above, the views below. --navbar-height carries the taller header to every offset. */
+/* The workspace controls show their names alongside the icons. */
 @media (min-width: 768px) {
     .view-btn {
         padding-inline: var(--space-md);

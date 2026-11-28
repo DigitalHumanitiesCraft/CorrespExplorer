@@ -444,33 +444,29 @@ class Smoke:
             "JSON export without indices"
         )
 
-    def header_menu_keyboard(self) -> None:
-        # A subject's menu is a disclosure: focus on the tab opens nothing, Enter opens it, Escape
-        # closes it and leaves the focus on the tab
-        ctx = self.context()
-        page = ctx.new_page()
-        page.goto(f"{self.base}explore.html?view=letters&{HSA}")
-        _loaded(page)
-        page.focus('.view-group-btn[data-group="letters"]')
-        page.keyboard.press("Tab")
-        tab = page.locator('.view-group-btn[data-group="persons"]')
-        menu = page.locator("#view-group-menu-persons")
-        focused = page.evaluate("document.activeElement.dataset.group")
-        closed_on_focus = (
-            not menu.is_visible() and tab.get_attribute("aria-expanded") == "false"
-        )
-        page.keyboard.press("Enter")
-        opened = menu.is_visible() and tab.get_attribute("aria-expanded") == "true"
-        page.keyboard.press("Escape")
-        closed = not menu.is_visible() and tab.get_attribute("aria-expanded") == "false"
-        back = page.evaluate("document.activeElement.dataset.group")
-        ctx.close()
-        assert focused == "persons", f"Tab reached {focused}"
-        assert closed_on_focus, "focus on the tab opened its menu"
-        assert opened, "Enter did not open the menu"
-        assert closed and back == "persons", (
-            f"Escape left the menu open or focus on {back}"
-        )
+    def workspace_header_keyboard(self) -> None:
+        with self.context() as ctx:
+            page = ctx.new_page()
+            page.goto(f"{self.base}explore.html?view=letters&{HSA}")
+            _loaded(page)
+            topic = page.locator('.view-group-btn[data-group="persons"]')
+            topic.press("Enter")
+            page.wait_for_selector("#persons-view.active")
+            switcher = page.locator("#workspace-header #view-variants")
+            assert switcher.count() == 1
+            assert not page.locator(".view-group__menu").count()
+            network = switcher.locator('[data-view="network"]')
+            person_list = switcher.locator('[data-view="persons"]')
+            origin = switcher.bounding_box()
+            network.press("Enter")
+            page.wait_for_selector("#network-view.active")
+            assert switcher.bounding_box() == origin, "The switch moved on entering the network"
+            assert network.get_attribute("aria-pressed") == "true"
+            assert network.evaluate("button => button === document.activeElement")
+            person_list.press("Enter")
+            page.wait_for_selector("#persons-view.active")
+            assert switcher.bounding_box() == origin, "The switch moved on returning to the list"
+            assert person_list.get_attribute("aria-pressed") == "true"
 
     def basket_takes_person(self) -> None:
         ctx = self.context()
@@ -949,8 +945,8 @@ def _checks(
         ("shared HSA filter link shows the filtered letters", smoke.shared_filter_link),
         ("CSV export with BOM and authority columns", smoke.csv_export),
         (
-            "header menu: focus opens nothing, Enter opens, Escape closes",
-            smoke.header_menu_keyboard,
+            "workspace header: one stable keyboard switch for the persons list and network",
+            smoke.workspace_header_keyboard,
         ),
         ("person star puts the person into the basket", smoke.basket_takes_person),
         (

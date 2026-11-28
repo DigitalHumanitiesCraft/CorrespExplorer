@@ -69,7 +69,7 @@ let availableViews = {};
 const VIEW_GROUPS = {
     overview: ['overview'],
     letters: ['letters'],
-    persons: ['persons', 'network', 'mentions-flow'],
+    persons: ['persons', 'network'],
     places: ['map', 'spacetime', 'places'],
     // One view from the whole period to the single letters; view=activity and view=chronik open it
     time: ['timeline'],
@@ -81,7 +81,7 @@ const COMPARISON_MODE = { persons: 'persons', places: 'places', time: 'periods' 
 let comparisonGroup = 'persons';
 const groupOf = view => (view === 'comparison'
     ? comparisonGroup
-    : Object.keys(VIEW_GROUPS).find(group => VIEW_GROUPS[group].includes(view)));
+    : view === 'mentions-flow' ? 'persons' : Object.keys(VIEW_GROUPS).find(group => VIEW_GROUPS[group].includes(view)));
 // The representation last used in a group, so the group button returns to it
 const lastViewOfGroup = {};
 
@@ -171,29 +171,37 @@ function updateViewButtons() {
     document.querySelectorAll('.view-group-btn').forEach(btn => {
         btn.classList.toggle('hidden', !VIEW_GROUPS[btn.dataset.group].some(view => availableViews[view]?.available));
     });
-    syncViewVariants();
+    syncWorkspaceHeader();
 }
 
-// The switch shows the representations of the active subject and sits in the header of the view
-function syncViewVariants() {
+// Every topic shares this stationary control row. Actions sit beside the representations.
+function syncWorkspaceHeader() {
     const group = groupOf(currentView);
+    const entryViews = VIEW_GROUPS[group] || [];
     const variants = document.getElementById('view-variants');
-    if (!variants) return;
-    let shown = 0;
+    const actions = document.getElementById('workspace-view-actions');
+    let representationCount = 0;
     variants.querySelectorAll('.view-btn').forEach(btn => {
-        const compare = btn.dataset.view === 'comparison' && group !== 'persons' && group in COMPARISON_MODE;
-        const visible = (VIEW_GROUPS[group]?.includes(btn.dataset.view) || compare) && !btn.disabled;
+        const visible = entryViews.includes(btn.dataset.view) && !btn.disabled;
         btn.classList.toggle('hidden', !visible);
-        if (visible) shown++;
+        if (visible) representationCount++;
     });
-    variants.classList.toggle('hidden', shown < 2);
-    document.querySelector(`#${currentView}-view .view-header`)?.append(variants);
+
+    let hasActions = false;
+    actions.querySelectorAll('.view-btn').forEach(btn => {
+        const visible = !btn.disabled && (btn.dataset.view === 'mentions-flow'
+            ? group === 'persons'
+            : group in COMPARISON_MODE && group !== 'persons');
+        btn.classList.toggle('hidden', !visible);
+        hasActions ||= visible;
+    });
+
+    const showVariants = representationCount > 1 || (currentView === 'comparison' && representationCount === 1);
+    variants.classList.toggle('hidden', !showVariants);
+    actions.classList.toggle('hidden', !hasActions);
+    document.getElementById('workspace-view-controls').classList.toggle('hidden', !showVariants && !hasActions);
     document.querySelectorAll('.view-group-btn').forEach(btn => {
         btn.setAttribute('aria-pressed', String(btn.dataset.group === group));
-    });
-    document.querySelectorAll('.view-menu-item').forEach(item => {
-        item.classList.toggle('hidden', availableViews[item.dataset.view]?.available === false);
-        item.setAttribute('aria-current', String(item.dataset.view === currentView));
     });
 }
 
@@ -1362,81 +1370,7 @@ function handleHistoryNavigation() {
 
 // View switching
 
-// The width from which the header hangs menus below the subjects; same breakpoint as style.css
-const WIDE_HEADER = window.matchMedia('(min-width: 768px)');
-
 function initViewSwitcher() {
-    // Every subject with several representations lists them in a menu under its tab, so they
-    // are found at the top of the page from every view
-    document.querySelectorAll('.view-group-btn').forEach(btn => {
-        const views = VIEW_GROUPS[btn.dataset.group];
-        if (views.length < 2) return;
-        const group = document.createElement('span');
-        group.className = 'view-group';
-        btn.replaceWith(group);
-        const menu = document.createElement('span');
-        menu.className = 'view-group__menu';
-        menu.id = `view-group-menu-${btn.dataset.group}`;
-        btn.setAttribute('aria-controls', menu.id);
-        btn.setAttribute('aria-expanded', 'false');
-        views.forEach(view => {
-            const item = document.createElement('button');
-            item.type = 'button';
-            item.className = 'view-menu-item';
-            item.dataset.view = view;
-            item.textContent = document.querySelector(`.view-btn[data-view="${view}"] .view-btn-text`)?.textContent || view;
-            item.addEventListener('click', () => { switchView(view); btn.focus(); });
-            menu.append(item);
-        });
-        group.append(btn, menu);
-        // Disclosure: the pointer opens the menu on hover, the keyboard with Enter or Space on the
-        // tab, so focus alone opens nothing and the entries are tab stops only while it is open.
-        // Below the wide layout the menus are not shown; there the tab only switches the subject.
-        let byKeyboard = false;
-        const setOpen = (open, keyboard = false) => {
-            const shown = open && WIDE_HEADER.matches;
-            byKeyboard = shown && keyboard;
-            group.classList.toggle('view-group--open', shown);
-            btn.setAttribute('aria-expanded', String(shown));
-        };
-        // A choice closes the menu until the pointer and the focus have left the tab; open, it
-        // would cover the representation switch that stands below it in the view header
-        group.addEventListener('click', () => {
-            group.classList.add('view-group--closed');
-            setOpen(false);
-        });
-        group.addEventListener('pointerenter', (e) => {
-            if (e.pointerType === 'mouse' && !byKeyboard && !group.classList.contains('view-group--closed')) setOpen(true);
-        });
-        // while the focus still rests on the tab the menu stays closed, or it would reopen under the pointer's way to the view
-        group.addEventListener('pointerleave', () => {
-            if (byKeyboard) return;
-            setOpen(false);
-            if (!group.contains(document.activeElement)) group.classList.remove('view-group--closed');
-        });
-        group.addEventListener('focusout', (e) => {
-            if (group.contains(e.relatedTarget)) return;
-            setOpen(false);
-            group.classList.remove('view-group--closed');
-        });
-        btn.addEventListener('keydown', (e) => {
-            if ((e.key !== 'Enter' && e.key !== ' ') || !WIDE_HEADER.matches) return;
-            // The key opens or closes the menu instead of switching the subject; its entries
-            // include the representation the tab would open
-            e.preventDefault();
-            group.classList.remove('view-group--closed');
-            setOpen(!(byKeyboard && group.classList.contains('view-group--open')), true);
-        });
-        // Space activates a button on keyup, which would still switch the subject
-        btn.addEventListener('keyup', (e) => { if (e.key === ' ' && WIDE_HEADER.matches) e.preventDefault(); });
-        group.addEventListener('keydown', (e) => {
-            if (e.key !== 'Escape' || !group.classList.contains('view-group--open')) return;
-            // Closing the menu must not also close the drawer or a dialog behind it
-            e.stopPropagation();
-            setOpen(false);
-            btn.focus();
-        });
-    });
     document.querySelectorAll('.view-group-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             const views = VIEW_GROUPS[btn.dataset.group].filter(view => availableViews[view]?.available);
@@ -1448,7 +1382,7 @@ function initViewSwitcher() {
         btn.addEventListener('click', () => {
             if (btn.dataset.view !== 'comparison') {
                 switchView(btn.dataset.view);
-                btn.focus();
+                btn.focus({ preventScroll: true });
                 return;
             }
             // Compare what the current subject lists: two persons, two places or two periods
@@ -1456,7 +1390,7 @@ function initViewSwitcher() {
             comparisonGroup = from in COMPARISON_MODE ? from : 'persons';
             switchView('comparison');
             document.querySelector(`.comparison-mode-btn[data-mode="${COMPARISON_MODE[comparisonGroup]}"]`)?.click();
-            btn.focus();
+            btn.focus({ preventScroll: true });
         });
         // The tooltip shows the description only to mouse users; a hidden text gives it to screen readers
         if (btn.dataset.tooltipDesc) {
@@ -1511,18 +1445,14 @@ function switchView(view) {
         const isActive = btn.dataset.view === view;
         btn.classList.toggle('active', isActive);
         btn.setAttribute('aria-pressed', String(isActive));
-        // On narrow screens the switcher scrolls horizontally; keep the active view in sight
-        const switcher = btn.parentElement;
-        if (isActive && switcher && switcher.scrollWidth > switcher.clientWidth) {
-            btn.scrollIntoView({ inline: 'nearest', block: 'nearest' });
-        }
     });
 
     document.querySelectorAll('.tab-content').forEach(content => {
         content.classList.toggle('active', content.id === `${view}-view`);
     });
-    lastViewOfGroup[groupOf(view)] = view;
-    syncViewVariants();
+    const group = groupOf(view);
+    if (VIEW_GROUPS[group]?.includes(view)) lastViewOfGroup[group] = view;
+    syncWorkspaceHeader();
 
     if (document.querySelector('.sidebar')) {
         syncRail(view);

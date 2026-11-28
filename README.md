@@ -1,51 +1,42 @@
 # CorrespExplorer
 
-CorrespExplorer is a browser-based research tool for exploring correspondence metadata in CMIF and TEI letter records. Researchers can examine correspondence networks, places, dates and topics through linked views, filter a shared selection and trace patterns back to individual letter records and their editions.
+CorrespExplorer is a research tool for exploring correspondence metadata. It connects people, places, dates and topics to the letters recorded by an edition. The same selection follows you across the workspace, so you can investigate a pattern and inspect the records behind it.
 
-[Open the live demo](https://dhcraft.org/CorrespExplorer/) to explore the Hugo Schuchardt Archiv, or load your own files. Local files are processed in your browser, without installation or server-side data processing.
+[Open CorrespExplorer](https://dhcraft.org/CorrespExplorer/)
 
-## Getting started
+## Explore a collection
 
-1. Open the live demo with the bundled Hugo Schuchardt Archiv, or choose “Eigene Daten” to load local files or a source URL.
-2. Select “Im Explorer öffnen” and explore letters, persons, places, time and topics. The interface is in German.
-3. Filter the shared selection and open its letter records to inspect the evidence behind a pattern. Follow the links to the source editions.
+The public site opens the Hugo Schuchardt Archiv as a worked example. Use the overview to start with a year, person, place or topic. Open the resulting letters and follow the edition link from an individual record. To investigate another collection, choose **Eigene CMIF-Datei öffnen**. The interface is in German.
 
-You can compare correspondents, collect records in the Wissenskorb and export selections as CSV or JSON. Shared filter URLs work with datasets that recipients can also access. They do not upload or share your local files.
+The [1913 letter calendar](https://dhcraft.org/CorrespExplorer/explore.html?json=data/hsa-letters.json&view=letters&year=1913) also shows entries whose exact day is unknown. They remain accessible under **Ohne genauen Tag in 1913**. The [published HSA comparison](https://dhcraft.org/CorrespExplorer/briefwechsel.html) shows the documented exchanges with Georges Lacombe and Julio de Urquijo on the same timeline. Select a year in a row to inspect its letters.
 
-## Supported data
+The [development workspace](knowledge/plan.md#neubau-der-gemeinsamen-arbeitsfläche) integrates correspondence comparison into the Persons area. Two marked correspondents open a comparison for the same collection and filters. A year opens the shared evidence list, and a letter opens its edition record. This work is tracked separately from the tagged public preview.
 
-CorrespExplorer reads [CMIF](https://github.com/TEI-Correspondence-SIG/CMIF), the TEI-based Correspondence Metadata Interchange Format, and TEI letter records containing `correspDesc`. Several files from one edition can be loaded as a single dataset. You can also load results from [correspSearch](https://correspsearch.net).
+## Data, sources and privacy
 
-What each view can show depends on the metadata supplied by the edition. The parser preserves supported editorial qualifications, postmarks, addresses and other letter-level information. [Data documentation](knowledge/data.md) describes the supported structures and datasets, and the [uncertainty specification](knowledge/uncertainty-specification.md) explains how missing and uncertain values are handled.
+CorrespExplorer reads [CMIF](https://github.com/TEI-Correspondence-SIG/CMIF), the TEI-based Correspondence Metadata Interchange Format, and TEI letter records containing `correspDesc`. Several files can be loaded as one collection. Source URLs and [correspSearch](https://correspsearch.net) results are additional entry points.
 
-Source URLs, correspSearch queries and optional Wikidata enrichment contact external services. The OpenFreeMap basemap is requested when the map view is first opened. Libraries and fonts are bundled locally.
+Local files are processed in the browser. A shared link reconstructs a selection when the recipient can access the data. Source URLs, correspSearch queries, optional Wikidata enrichment and the OpenFreeMap basemap contact external services. Dependencies and fonts ship with the application.
 
-## Status and limitations
+A chart describes the records available in the collection. For example, two people may exchange letters or one may be mentioned in a letter to someone else. The application preserves that distinction and makes records without a uniquely assignable year separately accessible. See the [data and rights inventory](knowledge/data.md) and the [uncertainty rules](knowledge/uncertainty-specification.md).
 
-Version 0.9.0 is available on GitHub Pages. The [v0.9.0 pre-release](https://github.com/DigitalHumanitiesCraft/CorrespExplorer/releases/tag/v0.9.0) provides the tagged source. CorrespExplorer is a research prototype without a support commitment, and findings should be checked against the underlying editions. It displays metadata and links to editions, without displaying letter texts or editing source data.
+## Repository and local development
 
-Module tests, browser smoke tests and an independent agent review cover the documented preview. Scholarly validation, manual tasks and accessibility checks remain incomplete. Tests are run locally and are not part of continuous integration. The [changelog](CHANGELOG.md) records the current verification status and known limitations, with detailed evidence in [testing.md](knowledge/testing.md) and outstanding work in [plan.md](knowledge/plan.md).
+- [`docs/`](docs/) contains the application and public assets served by GitHub Pages from `main`.
+- [`data/`](data/) holds source material for the dataset pipeline. [`preprocessing/`](preprocessing/) contains scripts that prepare the datasets used by the explorer.
+- [`knowledge/`](knowledge/INDEX.md) records research questions, design decisions, data rules and evaluation evidence. The [architecture notes](knowledge/architecture.md) map the code to the views.
+- [`tests/`](tests/) contains browser research paths. [`verification/`](verification/) contains reference tasks and independent dataset checks.
 
-## Development
-
-Serve the website locally with Python:
+The application uses JavaScript ES modules, D3, MapLibre GL JS and noUiSlider. Serve it locally with Python:
 
 ```bash
 python -m http.server 8000 --directory docs
 ```
 
-Open [localhost:8000](http://localhost:8000). Run the module tests at [test.html?test=true](http://localhost:8000/test.html?test=true), or run the browser smoke test with `uv run tests/browser/smoke.py`. The [testing guide](knowledge/testing.md#ausführen) includes the fixed task set and further checks.
+Open [localhost:8000](http://localhost:8000). The [test page](http://localhost:8000/test.html?test=true) runs the module suite. The [testing guide](knowledge/testing.md#ausführen) covers the browser smoke tests and the fixed research tasks. See [CLAUDE.md](CLAUDE.md) for repository instructions and the [changelog](CHANGELOG.md) for tested releases and current limitations.
 
-The application uses JavaScript ES modules, D3, MapLibre GL JS and noUiSlider, without a build step. GitHub Pages publishes `docs/` from `main`. Dataset preparation scripts are in `preprocessing/`.
+## Cite or contribute
 
-Development follows Promptotyping, a working practice that translates research data and their contexts into research artefacts with LLM agents. The [project knowledge](knowledge/INDEX.md) documents scope, data, design and decisions, mostly in German. The [journal](knowledge/journal.md#2026-11-16-readme-und-entwicklungsgeschichte) records the development history. Coding instructions are in [CLAUDE.md](CLAUDE.md).
+The latest tagged research preview is [v0.9.0](https://github.com/DigitalHumanitiesCraft/CorrespExplorer/releases/tag/v0.9.0). Use [CITATION.cff](CITATION.cff) to cite the software and cite the edition separately when referring to a letter or collection. The [data and rights inventory](knowledge/data.md#rechte-und-lizenzen) identifies the bundled editions, derivative datasets and coordinate sources.
 
-## Licence and citation
-
-Code is licensed under [MIT](LICENSE), documentation under CC BY 4.0. Third-party datasets, libraries, fonts and marks retain their own terms.
-
-The bundled Hugo Schuchardt Archiv export is published by the Centre for Information Modelling, University of Graz, under CC BY 4.0. Its JSON derivatives are converted, indexed and enriched versions. Their transformations are documented in the data and rights inventory and in the metadata of `hsa-letters.json`. Coordinate data come from Wikidata under CC0 and GeoNames under CC BY 4.0. The [data and rights inventory](knowledge/data.md#rechte-und-lizenzen) lists attribution, modifications and licences for the bundled material.
-
-Use [CITATION.cff](CITATION.cff) to cite the software. Machine-readable metadata are also available in [codemeta.json](codemeta.json).
-
-Report problems or suggest improvements through [GitHub Issues](https://github.com/DigitalHumanitiesCraft/CorrespExplorer/issues). CorrespExplorer is developed at [Digital Humanities Craft](https://dhcraft.org/).
+Code is licensed under [MIT](LICENSE), documentation under CC BY 4.0. Third-party datasets, libraries, fonts and marks retain their respective terms. CorrespExplorer is developed at [Digital Humanities Craft](https://dhcraft.org/). Report a reproducible problem through [GitHub Issues](https://github.com/DigitalHumanitiesCraft/CorrespExplorer/issues), with the dataset and direct link where possible.

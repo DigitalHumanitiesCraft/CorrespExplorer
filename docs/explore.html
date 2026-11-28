@@ -231,47 +231,51 @@
 
             <!-- Main Content -->
             <main class="main-content" id="main-content" tabindex="-1">
-                <div class="workspace-selection hidden" id="workspace-selection">
-                        <!-- The selection as one sentence of removable marks, filled by explore.js -->
+                <header class="workspace-header" id="workspace-header">
+                    <div class="workspace-selection hidden" id="workspace-selection">
                         <p class="selection-sentence hidden" id="selection-sentence"></p>
                         <button type="button" id="reset-filters" class="letters-drawer__reset hidden">Filter aufheben</button>
-                </div>
-                <!-- Moved into the header of the active view by explore.js -->
-                <div class="view-switcher view-variants hidden" id="view-variants" role="group" aria-label="Darstellung">
-                    <button class="view-btn active hidden" data-view="overview" aria-pressed="true" aria-label="Start" data-tooltip="Start" data-tooltip-desc="Bestand im Überblick">
-                        <i class="fas fa-home" aria-hidden="true"></i> <span class="view-btn-text">Start</span>
-                    </button>
-                    <button class="view-btn" data-view="map" aria-pressed="false" aria-label="Karte" data-tooltip="Karte" data-tooltip-desc="Briefe nach Absendeort auf Karte">
-                        <i class="fas fa-map" aria-hidden="true"></i> <span class="view-btn-text">Karte</span>
-                    </button>
-                    <button class="view-btn" data-view="spacetime" aria-pressed="false" aria-label="Raum-Zeit" data-tooltip="Raum-Zeit" data-tooltip-desc="Orte nach Koordinaten, die Jahre als Höhe">
-                        <i class="fas fa-cube" aria-hidden="true"></i> <span class="view-btn-text">Raum-Zeit</span>
-                    </button>
-                    <button class="view-btn" data-view="persons" aria-pressed="false" aria-label="Liste der Korrespondenten" data-tooltip="Korrespondenten" data-tooltip-desc="Liste aller Absender und Empfänger">
-                        <i class="fas fa-users" aria-hidden="true"></i> <span class="view-btn-text">Liste</span>
-                    </button>
-                    <button class="view-btn" data-view="letters" aria-pressed="false" aria-label="Briefe" data-tooltip="Briefe" data-tooltip-desc="Alle Briefe durchsuchen und filtern">
-                        <i class="fas fa-envelope" aria-hidden="true"></i> <span class="view-btn-text">Briefe</span>
-                    </button>
-                    <button class="view-btn" data-view="timeline" aria-pressed="false" aria-label="Jahre, Briefe pro Jahr" data-tooltip="Timeline" data-tooltip-desc="Zeitliche Verteilung der Korrespondenz">
-                        <i class="fas fa-chart-line" aria-hidden="true"></i> <span class="view-btn-text">Jahre</span>
-                    </button>
-                    <button class="view-btn" data-view="topics" aria-pressed="false" aria-label="Themen" data-tooltip="Themen" data-tooltip-desc="Verschlagwortete Inhalte filtern">
-                        <i class="fas fa-tags" aria-hidden="true"></i> <span class="view-btn-text">Themen</span>
-                    </button>
-                    <button class="view-btn" data-view="places" aria-pressed="false" aria-label="Liste der Orte" data-tooltip="Orte" data-tooltip-desc="Korrespondenz nach Orten analysieren">
-                        <i class="fas fa-map-marker-alt" aria-hidden="true"></i> <span class="view-btn-text">Liste</span>
-                    </button>
-                    <button class="view-btn" data-view="network" aria-pressed="false" aria-label="Netzwerk" data-tooltip="Netzwerk" data-tooltip-desc="Verbindungen zwischen Korrespondenten">
-                        <i class="fas fa-project-diagram" aria-hidden="true"></i> <span class="view-btn-text">Netzwerk</span>
-                    </button>
-                    <button class="view-btn" data-view="mentions-flow" aria-pressed="false" aria-label="Erwähnungen" data-tooltip="Erwähnungen" data-tooltip-desc="Erwähnte Personen und Orte (Sankey)">
-                        <i class="fas fa-stream" aria-hidden="true"></i> <span class="view-btn-text">Erwähnungen</span>
-                    </button>
-                    <button class="view-btn" data-view="comparison" aria-pressed="false" aria-label="Vergleichen" data-tooltip="Vergleich" data-tooltip-desc="Personen, Zeiträume oder Orte vergleichen">
-                        <i class="fas fa-columns" aria-hidden="true"></i> <span class="view-btn-text">Vergleichen</span>
-                    </button>
-                </div>
+                    </div>
+                    <div class="workspace-view-controls hidden" id="workspace-view-controls">
+                        <div class="view-switcher view-variants hidden" id="view-variants" role="group" aria-label="Darstellung">
+                            <button type="button" class="view-btn active hidden" data-view="overview" aria-controls="overview-view" aria-pressed="true" aria-label="Start" data-tooltip="Start" data-tooltip-desc="Bestand im Überblick">
+                                <i class="fas fa-home" aria-hidden="true"></i> <span class="view-btn-text">Start</span>
+                            </button>
+                            <button type="button" class="view-btn" data-view="map" aria-controls="map-view" aria-pressed="false" aria-label="Karte" data-tooltip="Karte" data-tooltip-desc="Briefe nach Absendeort auf Karte">
+                                <i class="fas fa-map" aria-hidden="true"></i> <span class="view-btn-text">Karte</span>
+                            </button>
+                            <button type="button" class="view-btn" data-view="spacetime" aria-controls="spacetime-view" aria-pressed="false" aria-label="Raum-Zeit" data-tooltip="Raum-Zeit" data-tooltip-desc="Orte nach Koordinaten, die Jahre als Höhe">
+                                <i class="fas fa-cube" aria-hidden="true"></i> <span class="view-btn-text">Raum-Zeit</span>
+                            </button>
+                            <button type="button" class="view-btn" data-view="persons" aria-controls="persons-view" aria-pressed="false" aria-label="Liste der Korrespondenten" data-tooltip="Korrespondenten" data-tooltip-desc="Liste aller Absender und Empfänger">
+                                <i class="fas fa-users" aria-hidden="true"></i> <span class="view-btn-text">Liste</span>
+                            </button>
+                            <button type="button" class="view-btn" data-view="letters" aria-controls="letters-view" aria-pressed="false" aria-label="Briefe" data-tooltip="Briefe" data-tooltip-desc="Alle Briefe durchsuchen und filtern">
+                                <i class="fas fa-envelope" aria-hidden="true"></i> <span class="view-btn-text">Briefe</span>
+                            </button>
+                            <button type="button" class="view-btn" data-view="timeline" aria-controls="timeline-view" aria-pressed="false" aria-label="Jahre, Briefe pro Jahr" data-tooltip="Timeline" data-tooltip-desc="Zeitliche Verteilung der Korrespondenz">
+                                <i class="fas fa-chart-line" aria-hidden="true"></i> <span class="view-btn-text">Jahre</span>
+                            </button>
+                            <button type="button" class="view-btn" data-view="topics" aria-controls="topics-view" aria-pressed="false" aria-label="Themen" data-tooltip="Themen" data-tooltip-desc="Verschlagwortete Inhalte filtern">
+                                <i class="fas fa-tags" aria-hidden="true"></i> <span class="view-btn-text">Themen</span>
+                            </button>
+                            <button type="button" class="view-btn" data-view="places" aria-controls="places-view" aria-pressed="false" aria-label="Liste der Orte" data-tooltip="Orte" data-tooltip-desc="Korrespondenz nach Orten analysieren">
+                                <i class="fas fa-map-marker-alt" aria-hidden="true"></i> <span class="view-btn-text">Liste</span>
+                            </button>
+                            <button type="button" class="view-btn" data-view="network" aria-controls="network-view" aria-pressed="false" aria-label="Netzwerk" data-tooltip="Netzwerk" data-tooltip-desc="Verbindungen zwischen Korrespondenten">
+                                <i class="fas fa-project-diagram" aria-hidden="true"></i> <span class="view-btn-text">Netzwerk</span>
+                            </button>
+                        </div>
+                        <div class="workspace-view-actions hidden" id="workspace-view-actions" role="group" aria-label="Weitere Untersuchung">
+                            <button type="button" class="view-btn" data-view="mentions-flow" aria-controls="mentions-flow-view" aria-pressed="false" aria-label="Erwähnungen" data-tooltip="Erwähnungen" data-tooltip-desc="Erwähnte Personen und Orte (Sankey)">
+                                <i class="fas fa-stream" aria-hidden="true"></i> <span class="view-btn-text">Erwähnungen</span>
+                            </button>
+                            <button type="button" class="view-btn" data-view="comparison" aria-controls="comparison-view" aria-pressed="false" aria-label="Vergleichen" data-tooltip="Vergleich" data-tooltip-desc="Personen, Zeiträume oder Orte vergleichen">
+                                <i class="fas fa-columns" aria-hidden="true"></i> <span class="view-btn-text">Vergleichen</span>
+                            </button>
+                        </div>
+                    </div>
+                </header>
                 <!-- Overview View -->
                 <div id="overview-view" class="tab-content active">
                     <div class="overview-container workspace">
