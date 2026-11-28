@@ -522,7 +522,7 @@ Die [Startansicht des Explorers](#startansicht-des-explorers) dokumentiert das Z
 
 > Ich glaube, mit der Karte können wir noch mehr Platz nutzen. Vielleicht sollten wir noch eine optimierte und verbesserte Bibliothek nutzen, damit das auch besser ausschaut und damit wir unterschiedliche Karten hineinschalten können.
 
-Der [Entwurf für die 2D-Karte](variants/next-promptotype/atlas.md#entwurf-für-die-2d-karte) legt die Arbeitsfläche, den Grundkartenwechsel und den Zugang zu den Belegen zur Prüfung vor.
+Die [lokale 2D-Karte](variants/next-promptotype/atlas.md#2d-karte-im-lokalen-atlas) füllt den Arbeitsbereich und bietet die detaillierte Grundkarte und Briefbelege direkt an der Karte. Die Bildschirmabnahme durch den Operator ist offen.
 
 ### Entscheidungen des Operators ohne wörtlichen Satz
 

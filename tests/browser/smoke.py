@@ -40,7 +40,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlencode
 
-from playwright.sync_api import Browser, BrowserContext, Page, sync_playwright
+from playwright.sync_api import Browser, BrowserContext, Page, expect, sync_playwright
 
 DOCS = Path(__file__).resolve().parents[2] / "docs"
 VIEWS = (
@@ -884,7 +884,9 @@ class Smoke:
             assert page.locator("#view-space").get_attribute("aria-pressed") == "true"
             assert page.locator("#detail").is_visible()
             assert "1913" in page.locator("#reading").inner_text()
-            assert page.locator('#map .mark:not([data-year="1913"])').count() == 0
+            expect(page.locator("#atlas-map-counts")).to_have_attribute(
+                "data-mappable", "59"
+            )
             page.locator("#back").click()
             page.locator("#search").fill("")
             assert page.locator("#record-list li").count() == 59
@@ -899,7 +901,7 @@ class Smoke:
             assert contents["atlasFilters"]["sender"]
             assert contents["letterCount"] == 48
             page.locator("#view-time").click()
-            assert "48 Briefe" in page.locator("#summary-count").inner_text()
+            expect(page.locator("#summary-count")).to_have_attribute("data-count", "48")
             assert page.locator(".atlas-time__figure").is_visible()
             page.locator("#open-evidence").click()
             page.locator("#atlas-evidence input").fill("Lacombe")
@@ -939,6 +941,117 @@ class Smoke:
             ])
             page.locator("#message").filter(has_text="broken.xml").wait_for()
             assert page.locator("#series input").count() == 3
+        finally:
+            context.close()
+
+    def atlas_map(self) -> None:
+        letters = json.loads(
+            (DOCS / "data" / "hsa-letters.json").read_text(encoding="utf-8")
+        )["letters"]
+        coordinates = json.loads(
+            (DOCS / "data" / "geonames_coordinates.json").read_text(encoding="utf-8")
+        )["coordinates"]
+        # All mappable HSA records have an entry in the bundled coordinate table.
+        mappable = sum(
+            letter["place_sent"].get("geonames_id") in coordinates for letter in letters
+        )
+        graz_1913 = sum(
+            letter["year"] == 1913
+            and letter["place_sent"].get("geonames_id") == "2778067"
+            for letter in letters
+        )
+        context = self.context()
+        try:
+            page = context.new_page()
+            page.emulate_media(reduced_motion="reduce")
+            tiles = "https://tiles.openfreemap.org/**"
+            page.route(tiles, lambda route: route.abort())
+            page.goto(self.base + "atlas.html?dataset=hsa&view=map")
+            counts = page.locator("#atlas-map-counts")
+            selection = page.locator("#summary-count")
+            canvas = page.locator("#atlas-map canvas.maplibregl-canvas")
+            expect(canvas).to_be_visible()
+            expect(page.locator("#map")).to_be_hidden()
+            expect(selection).to_have_attribute("data-count", str(len(letters)))
+            expect(counts).to_have_attribute("data-mappable", str(mappable))
+            initial_visible = counts.get_attribute("data-visible")
+            assert initial_visible and 0 < int(initial_visible) < mappable < len(
+                letters
+            )
+
+            canvas.press("Equal")
+            expect(counts).not_to_have_attribute("data-visible", initial_visible)
+            expect(selection).to_have_attribute("data-count", str(len(letters)))
+            expect(counts).to_have_attribute("data-mappable", str(mappable))
+            offscreen = mappable - int(counts.get_attribute("data-visible"))
+            assert offscreen > 0
+
+            page.locator("#coverage").press("Enter")
+            quality = page.locator("#quality-items")
+            missing = f"{len(letters) - mappable:,}".replace(",", ".")
+            outside = f"{offscreen:,}".replace(",", ".")
+            expect(
+                quality.get_by_role(
+                    "button", name=f"Ohne kartierbaren Absendeort ({missing})"
+                )
+            ).to_be_visible()
+            expect(
+                quality.get_by_role(
+                    "button",
+                    name=f"Außerhalb des aktuellen Kartenausschnitts ({outside})",
+                )
+            ).to_be_visible()
+            page.locator("#dismiss-quality").press("Enter")
+
+            place = page.get_by_label("Absendeort", exact=True)
+            graz_value = place.select_option(label="Graz")[0]
+            for bound in ("from", "to"):
+                year = page.locator(f"#{bound}")
+                year.fill("1913")
+                year.press("Tab")
+            expect(selection).to_have_attribute("data-count", str(graz_1913))
+
+            basemap = page.get_by_role("button", name="Detaillierte Grundkarte")
+            expect(basemap).to_have_attribute("aria-pressed", "false")
+            with page.expect_request(tiles):
+                basemap.press("Enter")
+            expect(basemap).to_have_attribute("aria-pressed", "false")
+            expect(page.locator("#message")).to_contain_text("Grundkarte ist gerade nicht verfügbar")
+            canvas.press("Minus")
+            expect(canvas).to_be_visible()
+            expect(place).to_have_value(graz_value)
+            expect(page.locator("#from")).to_have_value("1913")
+            expect(page.locator("#to")).to_have_value("1913")
+            expect(selection).to_have_attribute("data-count", str(graz_1913))
+
+            page.locator("#open-evidence").press("Enter")
+            evidence = page.locator("#atlas-evidence")
+            evidence.get_by_role("searchbox").fill("Lacombe")
+            evidence.locator('[data-record="o:hsa.letter.5744"]').press("Enter")
+            expect(evidence.locator('a[href$="o:hsa.letter.5744"]')).to_be_visible()
+            expect(
+                evidence.get_by_text("Koordinatenquelle", exact=True)
+            ).to_be_visible()
+        finally:
+            context.close()
+
+    def atlas_map_fallback(self) -> None:
+        context = self.context()
+        try:
+            page = context.new_page()
+            page.route(
+                "**/vendor/maplibre-gl/maplibre-gl.js", lambda route: route.abort()
+            )
+            page.goto(self.base + "atlas.html?dataset=hsa&view=map&from=1913&to=1913")
+            svg = page.locator("#map")
+            graz = svg.locator('[data-geo="2778067"]')
+            graz.wait_for(timeout=30_000)
+            expect(page.locator("#atlas-map canvas")).to_have_count(0)
+            graz.press("Enter")
+            expect(page.locator("#point-title")).to_have_text("Graz, 1913")
+            expect(
+                page.locator('#record-list [data-record="o:hsa.letter.5744"]')
+            ).to_be_visible()
         finally:
             context.close()
 
@@ -1086,6 +1199,8 @@ def _checks(
     checks = [
         ("test runner without failure", smoke.test_runner),
         ("map workspace: evidence, role filters, export and CMIF upload", smoke.atlas_workspace),
+        ("Atlas map: coverage, camera, offline basemap and evidence", smoke.atlas_map),
+        ("Atlas map: SVG fallback with keyboard evidence", smoke.atlas_map_fallback),
         ("classic space-time permalink restores map selection and letter evidence", smoke.spacetime_evidence),
         (
             f"all views without errors, HSA under {args.load_limit} s",

@@ -2,9 +2,10 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CorrespExplorer – Raum und Zeit</title><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="css/workbench-home.css">
+<link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
 <link rel="stylesheet" href="css/atlas.css">
 <link rel="stylesheet" href="css/atlas-catalog.css">
-<link rel="stylesheet" href="css/atlas-timeline.css"><script type="module" src="js/atlas.js"></script></head>
+<link rel="stylesheet" href="css/atlas-timeline.css"><script defer src="vendor/maplibre-gl/maplibre-gl.js"></script><script type="module" src="js/atlas.js"></script></head>
 <body>
 <header class="workbench-head atlas-head">
     <div class="workbench-frame">
@@ -22,8 +23,10 @@
                 <option value="triangle">Humboldt, Gauß und Bessel</option>
                 <option value="schoenbach">Nachlass Schönbach</option>
             </select>
-            <button type="button" id="open-catalog">Bestände suchen</button>
-            <button type="button" id="open-import">Datei öffnen</button>
+            <details id="atlas-collection-actions" class="atlas-collection-actions">
+                <summary>Bestand laden</summary>
+                <div><button type="button" id="open-catalog">Bestände suchen</button><button type="button" id="open-import">CMIF-Datei öffnen</button></div>
+            </details>
             <button type="button" id="toggle" aria-expanded="false" hidden aria-controls="sidebar">Filter</button>
         </div>
     </div>
@@ -32,9 +35,9 @@
 <main class="layout">
 <aside id="sidebar" aria-label="Bestandsfilter" hidden>
 <div class="side-head"><h2>Filter</h2><button id="collapse" aria-label="Filter einklappen">‹</button></div>
-<fieldset id="series-filter"><legend id="filter-title">Briefwechsel</legend><div id="series"></div></fieldset>
 <fieldset id="year-filter"><legend>Versandjahre</legend><div class="years"><label>Von<input type="number" id="from"></label><label>Bis<input type="number" id="to"></label></div></fieldset>
 <div class="extra-filter" id="place-filter"><label for="place">Absendeort</label><select id="place"><option value="">Alle Orte</option></select></div>
+<details id="series-filter"><summary id="filter-title">Briefwechsel</summary><div id="series"></div></details>
 <details id="other-filters"><summary>Weitere Filter</summary>
 <div class="extra-filter" id="receiving-filter" hidden><label for="receiving">Empfangsort</label><select id="receiving"></select></div>
 <div class="extra-filter" id="language-filter" hidden><label for="language">Briefsprache</label><select id="language"></select></div>
@@ -48,8 +51,12 @@
 <button id="reset">Filter zurücksetzen</button>
 </aside>
 <section class="map-area" aria-label="Absendeorte und Versandjahre">
-<div class="controls" id="atlas-map-controls" hidden><button id="reset-camera">Ansicht zurücksetzen</button></div>
+<div class="controls" id="atlas-map-controls" hidden>
+    <button id="atlas-basemap" type="button" aria-pressed="false" hidden>Detaillierte Grundkarte</button>
+    <button id="reset-camera" type="button">Ansicht zurücksetzen</button>
+</div>
 <div class="stage" id="stage" hidden>
+<div id="atlas-map" hidden></div>
 <canvas id="motion" aria-hidden="true"></canvas>
 <svg id="map" viewBox="0 0 1080 650" tabindex="0" aria-label="Karte, mit den Pfeiltasten drehen oder verschieben. Plus und Minus zoomen."></svg>
 <div id="hover" role="tooltip" hidden></div>
@@ -70,9 +77,9 @@
         <button type="button" id="clear-day" hidden>Tag aufheben</button>
     </div>
 </section>
-<p id="map-empty" class="map-empty" hidden>Für diese Auswahl gibt es in dieser Perspektive keine kartierbaren Briefe. Die Briefnachweise bleiben unten zugänglich.</p>
+<p id="map-empty" class="map-empty" hidden></p>
 <footer class="map-foot" aria-label="Auswahl und Quellen">
-    <div class="map-foot-state"><span id="summary-count" role="status"></span><span id="reading"></span><button id="point-filter" type="button" hidden></button></div>
+    <div class="map-foot-state"><span id="summary-count" role="status"></span><span id="atlas-map-counts" hidden></span><span id="reading"></span><span id="atlas-active-filters" hidden></span><button id="point-filter" type="button" hidden></button></div>
     <div class="output">
         <button id="open-evidence" type="button" hidden>Briefe</button>
         <button id="coverage" type="button" hidden>Datenlage</button>
@@ -82,7 +89,7 @@
 </footer>
 <dialog id="atlas-import"></dialog>
 <dialog id="atlas-evidence" aria-labelledby="evidence-heading"></dialog>
-<dialog id="quality"><header><h2>Datenlage der aktiven Filter</h2><button id="dismiss-quality" type="button">Schließen</button></header><ul id="quality-items"></ul><p><a href="data/atlas/SOURCES.html">Quellen und Lizenzen der Karte</a></p><div id="quality-selection" hidden><label for="quality-search">Nachweise durchsuchen</label><input id="quality-search" type="search"><p id="quality-count"></p><ol id="quality-results"></ol><button id="quality-more" hidden>Mehr Nachweise anzeigen</button></div></dialog><p id="message" role="status" class="atlas-notice" hidden></p>
+<dialog id="quality"><header><h2>Datenlage der aktiven Filter</h2><button id="dismiss-quality" type="button">Schließen</button></header><p id="quality-overview"></p><ul id="quality-items"></ul><p><a href="data/atlas/SOURCES.html">Quellen und Lizenzen der Karte</a></p><div id="quality-selection" hidden><label for="quality-search">Nachweise durchsuchen</label><input id="quality-search" type="search"><p id="quality-count"></p><ol id="quality-results"></ol><button id="quality-more" hidden>Mehr Nachweise anzeigen</button></div></dialog><p id="message" role="status" class="atlas-notice" hidden></p>
 </section>
 </main>
 </body></html>

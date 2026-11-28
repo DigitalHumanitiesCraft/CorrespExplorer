@@ -41,6 +41,7 @@ function rowsOf(dataset, source, fallback, grouping, cache, file = '', displayTi
         const location = cache.get(geo) || (hasCoordinates ? { lat: sendingPlace.lat, lon: sendingPlace.lon, source: sendingPlace.coordinateSource || 'Datensatz' } : null);
         const coordinate=location && Number.isFinite(location.lat) && Number.isFinite(location.lon) &&
             Math.abs(location.lat)<=90 && Math.abs(location.lon)<=180 ? location : null;
+        const coordinateKey = coordinate ? [cataloguePlace, coordinate.lat, coordinate.lon].join('|') : '';
         const senders=letterSenders(letter), recipients=letterRecipients(letter);
         return {
             id:grouping===null?letter.id:grouping+':'+(briefNumber(letter)||letter.id)+'#'+index,
@@ -51,7 +52,7 @@ function rowsOf(dataset, source, fallback, grouping, cache, file = '', displayTi
             from:senders.length?senders.map(name).join(', '):'Unbekannt',to:recipients.length?recipients.map(name).join(', '):'Unbekannt',
             senders,recipients,
             mentions:letter.mentions?.persons||[], topics:letter.mentions?.subjects||[],
-            geo:geo || (coordinate && cataloguePlace) || '', place:sendingPlace?.name, placeUncertain:Boolean(sendingPlace?.inferred||sendingPlace?.cert==='low'),
+            geo:geo || coordinateKey, place:sendingPlace?.name, placeUncertain:Boolean(sendingPlace?.inferred||sendingPlace?.cert==='low'),
             url:safeUrl(letter.url)||null, source, bib:letter.sourceCitation||dataset.meta?.sourceReference||collection,
             key:briefNumber(letter),coordinate,collection,licence,provider,file,
             letter:file ? {...letter,file} : letter,
@@ -148,10 +149,11 @@ export function authorityOptions(rows, role) {
     return [...options].sort((a,b)=>a[1].localeCompare(b[1],'de'));
 }
 
-export function atlasViewProfile(rows, sites) {
+export function atlasViewProfile(rows, sites, spacetimeSites = sites) {
     let located = 0;
     let joint = 0;
-    const mappedSites = new Map();
+    const mappedSites = new Set();
+    const spacetimeYearsBySite = new Map();
     const years = new Set();
     let months = false;
     for (const row of rows) {
@@ -161,15 +163,16 @@ export function atlasViewProfile(rows, sites) {
         }
         if (!row.coordinate || !sites.has(row.geo)) continue;
         located++;
-        if (!mappedSites.has(row.geo)) mappedSites.set(row.geo, new Set());
-        if (Number.isInteger(row.year)) {
+        mappedSites.add(row.geo);
+        if (Number.isInteger(row.year) && spacetimeSites.has(row.geo)) {
             joint++;
-            mappedSites.get(row.geo).add(row.year);
+            if (!spacetimeYearsBySite.has(row.geo)) spacetimeYearsBySite.set(row.geo, new Set());
+            spacetimeYearsBySite.get(row.geo).add(row.year);
         }
     }
     // Keep small sets in the chronology. A map or cube should support comparison.
     const map = located >= 10 && mappedSites.size >= 2;
-    const repeatedSites = [...mappedSites.values()].filter(siteYears => siteYears.size > 1).length;
+    const repeatedSites = [...spacetimeYearsBySite.values()].filter(siteYears => siteYears.size > 1).length;
     const spacetime = map && joint >= 10 && repeatedSites >= 2;
     const time = years.size === 0 ? 'records' : rows.length <= 12 ? 'chronology'
         : years.size === 1 ? (months ? 'months' : 'chronology') : 'years';

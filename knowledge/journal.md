@@ -33,7 +33,7 @@ Beim Wiedereinstieg ohne den Operator zu tun:
 2. Das beauftragte und zurückgestellte gemeinsame Register aus Briefen, Personen und Orten und die Anpassung von Kopf und Fuß des Explorers. Startseite, Startansicht und die Wahl von Raster und Treemap bleiben, wie der Operator sie gutgeheißen hat.
 3. Die Prüfungen ohne fachliche Entscheidung: manuelle Aufgaben des Aufgabensatzes, Screenreader, andere Browser, eine vollständige Prüfung bei 200 Prozent Zoom, ein neuer Lauf von axe-core und die Überschreitungen der Dichtemessung aus [testing.md](testing.md). Weitere Befunde wie doppelte Ortskennungen, zusätzliche Sprachlisten und die Bedienung des Wissenskorbs führt [plan.md](plan.md).
 
-Für den Atlas steht der [2D-Kartenentwurf](variants/next-promptotype/atlas.md#entwurf-für-die-2d-karte) zur Entscheidung. Die fachliche Prüfung der Kartenschwellen und des Kartenentwurfs erfolgt an unterschiedlich gut erschlossenen Beständen.
+Die [2D-Karte des Atlas](variants/next-promptotype/atlas.md#2d-karte-im-lokalen-atlas) steht lokal zur Bildschirmabnahme. Ihre Eignung für unterschiedlich gut erschlossene Bestände bleibt eine fachliche Prüfung. Beim älteren Explorer-Link mit `cs=` blieb der Ladezustand in einem frischen Browser länger als 30 Sekunden stehen. Der direkte API-Aufruf und der Atlas-Import für Bullinger 1545 antworteten. Die Ursache des älteren Ladewegs ist offen.
 
 Beim Operator liegen die Entscheidungen aus [plan.md](plan.md#warten-auf-den-operator). Die koordinierende Session hat diese fünf am 2026-11-18 in ACTIVE-WORK gestellt: ob die Startseite auch bei erwähnten Orten und Themen Briefe zählt, die Form des Netzwerks ([network-figures.md](network-figures.md)), Herkunft und Rechte der Altlogos, das Löschen der Dateien ohne Verweis (`docs/data/hsa.xml` bleibt, weil der Aufgabensatz sie liest) und ob die Daten von Stefan Zweig Digital nur lokal bleiben.
 
@@ -44,9 +44,13 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-28 Flächige 2D-Karte und nachprüfbare Abdeckung
+
+Der lokale Atlas verwendet die vendorte MapLibre-Bibliothek für die 2D-Karte. Die Oberfläche unterscheidet Auswahl, weltweit kartierbare Nachweise und Nachweise im Kartenfenster. Im HSA ergeben sich 11.576 Nachweise, davon 10.333 mit Koordinate und 1.243 ohne. 420 der kartierbaren Nachweise lagen außerhalb der früheren festen Geografie. Dieser Wert ist eine Referenz für den alten Rahmen. Der sichtbare Bestand der neuen Karte ändert sich mit dem Bildfenster. Der Erstlesetest führte zur Beschriftung der Gruppenringe und zur Bezeichnung „Bestand laden“. Die Funktionsprüfung verfolgte Graz 1913 aus der Karte bis zum Editionslink und zur Koordinatenquelle, auch bei schmaler Ansicht. Die gemeinsamen Atlas-Prüfungen und die automatisierten Aufgaben des bestehenden Explorers bestanden. Die Prüffälle für Grundkartenwechsel und Fallback stehen in `tests/browser/smoke.py`. [Arbeitsfläche und Prüfkriterien](variants/next-promptotype/atlas.md#2d-karte-im-lokalen-atlas).
+
 ### 2026-11-28 Kartenfläche und Zählung im Atlas
 
-Anlass war die Rückmeldung zur Kartenfläche und zu den Bedienebenen. Befund der Kuration gegen das Projekt: In 2D sind die Ortskreise einfarbig. Die Kartenabdeckung bezieht sich auf den voreingestellten geografischen Rahmen. Ein lesender Agent hat den Unterschied zwischen Koordinatenabdeckung und geografischem Rahmen am Hugo Schuchardt Archiv nachgezählt. Geändert wurden die Beschreibung des laufenden Atlas und der [Entwurf samt Abnahmeaufgaben](variants/next-promptotype/atlas.md#entwurf-für-die-2d-karte). Belege im Stand `9295148` sind `docs/js/atlas.js`, `docs/js/atlas-data.js` und `docs/js/spacetime-renderer.js`. Die Anwendungssuite bestand.
+Anlass war die Rückmeldung zur Kartenfläche und zu den Bedienebenen. Befund der Kuration gegen das Projekt: In 2D sind die Ortskreise einfarbig. Die Kartenabdeckung bezieht sich auf den voreingestellten geografischen Rahmen. Ein lesender Agent hat den Unterschied zwischen Koordinatenabdeckung und geografischem Rahmen am Hugo Schuchardt Archiv nachgezählt. Geändert wurden die Beschreibung des laufenden Atlas und der [Kartenentwurf samt Abnahmeaufgaben](variants/next-promptotype/atlas.md#2d-karte-im-lokalen-atlas). Belege im Stand `9295148` sind `docs/js/atlas.js`, `docs/js/atlas-data.js` und `docs/js/spacetime-renderer.js`. Die Anwendungssuite bestand.
 
 ### 2026-11-28 Darstellung nach Bestandsprofil
 

@@ -4,6 +4,7 @@ import { downloadFile, personKey, placeKey, safeUrl } from './utils.js';
 import { renderAtlasTime, renderAtlasMonths, renderAtlasChronology } from './atlas-timeline.js';
 import { mountAtlasCatalog } from './atlas-catalog.js';
 import { mountAtlasRecords } from './atlas-records.js';
+import { mountAtlasMap } from './atlas-map.js';
 import { NO_LANGUAGE, computeLanguageColors, languageLabel, registerLanguageLabels } from './constants.js';
 
 const $ = id => document.getElementById(id);
@@ -51,13 +52,36 @@ function element(name, attrs, caption) {
 const data = Object.create(null);
 const baseResources = openAtlasData();
 let land, dataset, config, series, from, to, place;
-let view = 'time', profile;
+let view = 'time', profile, currentFilterView;
 let activeDay = '', activeMonth = '', timeRows = [], importTask, loadingExample = 0;
 let selectedRows=[], dataGroups={}, excluded=null, qualityLimit=40;
 let point, rowsAtPoint = [], selectedLetter, hovered, focusKey;
 let camera = {yaw:0,pitch:Math.PI/2,zoom:1,dx:0,dy:0,top:true};
 let groups = [], scenePoints=new Map();
-let shapeFrame, floorRings, knownPlaces;
+let shapeFrame, cubeBySite, floorRings, worldRings, knownPlaces, cubePlaces;
+let mapAvailable = false;
+let mapPlaces = [], mapPlacesYear;
+let mapCounts = [];
+let mapCountFrame = 0;
+const atlasMap = mountAtlasMap($('atlas-map'), {
+    onPlace: geo => choosePlace(geo),
+    onMove: () => {
+        if (view !== 'map' || !mapAvailable) return;
+        pinToMap();
+        updateMapCounts();
+    },
+    onAvailability: available => {
+        mapAvailable = available;
+        if (view === 'map' && config) refresh();
+    },
+    onBasemap: (mode, failed) => {
+        $('atlas-basemap').setAttribute('aria-pressed', mode === 'detail');
+        if (view !== 'map') return;
+        const notice = 'Die detaillierte Grundkarte ist gerade nicht verfügbar. Die Übersicht bleibt geöffnet.';
+        if (failed) report(notice);
+        else if (mode === 'detail' && $('message').textContent === notice) report();
+    }
+});
 let drag=null, moved=false, scheduled=0, settle=0;
 let viewport={width:1080,height:650,ratio:1};
 let motion;
@@ -92,7 +116,8 @@ function availableView(mode) {
 function loadDataset(id, query = null) {
     dataset=id;
     config=datasets[id];
-    $('dataset').value=id;
+    $('dataset').value = id;
+    $('dataset').title = $('dataset').selectedOptions[0]?.text || '';
     const choices=config.series.map(([key,label,color])=>{
         const input=element('input',{type:'checkbox',value:key,checked:true});
         const swatch=element('span',{className:'swatch'});
@@ -139,23 +164,28 @@ function loadDataset(id, query = null) {
         $(id).min=from;$(id).max=to;$(id).step=1;
     }
     const [west,east,south,north]=config.bounds;
-    knownPlaces=new Map();
-    for(const row of data[id]) {
-        if(!row.coordinate)continue;
-        const {lon,lat}=row.coordinate;
-        if(lon>=west&&lon<=east&&lat>=south&&lat<=north)knownPlaces.set(row.geo,{name:row.place,lat,lon});
+    knownPlaces = new Map();
+    cubePlaces = new Map();
+    for (const row of data[id]) {
+        if (!row.coordinate) continue;
+        const { lon, lat } = row.coordinate;
+        const site = { name: row.place || 'Unbenannter Absendeort', lat, lon };
+        knownPlaces.set(row.geo, site);
+        if (lon >= west && lon <= east && lat >= south && lat <= north) cubePlaces.set(row.geo, site);
     }
     const places = new Map(data[id].filter(row => row.cataloguePlace && row.place)
         .map(row => [row.cataloguePlace, row.place]));
     fillOptionField('place', [...places].sort((a,b) => a[1].localeCompare(b[1], 'de')));
     $('place-filter').hidden = !places.size;
-    floorRings=countryRings(land.features, config.bounds);
-    profile = atlasViewProfile(data[id], knownPlaces);
+    floorRings = countryRings(land.features, config.bounds);
+    worldRings ||= countryRings(land.features, [-180, 180, -90, 90]);
+    profile = atlasViewProfile(data[id], knownPlaces, cubePlaces);
+    atlasMap.configure({ bounds: config.bounds, land });
     view = availableView(requestedView(query));
     resetCamera(view !== 'spacetime');
     const firstLoad = !$('atlas-entry').hidden;
     $('atlas-entry').hidden = true;
-    if (firstLoad) toggleSidebar(profile.time !== 'chronology' && !matchMedia('(max-width: 860px)').matches);
+    if (firstLoad) toggleSidebar(profile.time !== 'chronology' && !matchMedia('(max-width: 860px)').matches, false);
     for (const control of ['toggle', 'atlas-views', 'open-evidence', 'coverage', 'export-menu']) $(control).hidden = false;
     $('view-space').hidden = !profile.map;
     $('view-spacetime').hidden = !profile.spacetime;
@@ -177,6 +207,7 @@ function loadDataset(id, query = null) {
     selectedLetter=null;
     $('search').value='';
     filter();
+    if (view !== 'time') fitViewport();
 }
 function filter() {
     if (!config) return;
@@ -200,8 +231,10 @@ function filter() {
         && (!activeDay || (row.date === activeDay && row.datePrecision === 'day'))
         && (!activeMonth || atlasMonth(row) === activeMonth));
     shapeFrame = groupSpaceTimeRows(selectedRows.filter(row => knownPlaces.has(row.geo)));
-    groups = shapeFrame.groups.filter(group => group.year !== null);
-    prepareMotion();
+    cubeBySite = new Map([...shapeFrame.bySite].filter(([geo]) => cubePlaces.has(geo)));
+    groups = shapeFrame.groups.filter(group => group.year !== null && cubePlaces.has(group.geo));
+    mapPlacesYear = undefined;
+    motion = null;
     if (point && !pointRows().length) point = null;
     if (selectedLetter && !pointRows().some(row => row.id === selectedLetter.id)) selectedLetter = null;
     refresh();
@@ -209,8 +242,8 @@ function filter() {
 
 function mapStatus(row) {
     if (!row.coordinate) return 'coordinates';
-    if (!knownPlaces.has(row.geo)) return 'outside';
-    if (!camera.top && row.year === null) return 'year';
+    if (view === 'spacetime' && !cubePlaces.has(row.geo)) return 'outside';
+    if (view === 'spacetime' && row.year === null) return 'year';
     return 'mapped';
 }
 
@@ -233,21 +266,88 @@ function resetCamera(top=camera.top) {
     camera={yaw:top?0:-.39,pitch:top?Math.PI/2:.47,zoom:1,dx:0,dy:0,top};
 }
 function draw() {
-    scenePoints=drawSpacetimeScene(svg,{
-        camera,viewport,config,dataset,floorRings,knownPlaces,point,
-        bySite:shapeFrame.bySite,groups,pointRows:pointRows(), topColor: mapColor
+    const top = view === 'map';
+    const sites = top ? knownPlaces : cubePlaces;
+    scenePoints = drawSpacetimeScene(svg, {
+        camera, viewport, config, dataset, floorRings: top ? worldRings : floorRings, knownPlaces: sites,
+        point: sites.has(point?.geo) ? point : null, bySite: top ? shapeFrame.bySite : cubeBySite,
+        groups: top ? shapeFrame.groups.filter(group => group.year !== null) : groups,
+        pointRows: pointRows(), topColor: mapColor
     });
 }
-function pin(node,anchor) {
-    if(!anchor||node.hidden)return;
-    const stage=$('stage').getBoundingClientRect(),m=anchor.getBoundingClientRect();
+function placesForMap() {
+    const year = point?.year ?? null;
+    if (mapPlacesYear !== year) {
+        const buckets = year === null
+            ? Array.from(shapeFrame.bySite, ([geo, rows]) => ({ geo, rows }))
+            : shapeFrame.groups.filter(group => group.year === year);
+        mapPlaces = buckets.map(({ geo, rows }) => ({ ...knownPlaces.get(geo), id: geo, count: rows.length }));
+        mapPlacesYear = year;
+    }
+    return mapPlaces;
+}
+
+function inMapWindow(geo) {
+    const site = knownPlaces.get(geo);
+    if (!site) return false;
+    if (mapAvailable) return atlasMap.contains(site.lon, site.lat);
+    const mark = scenePoints.get(geo + '|' + (point?.year ?? null));
+    if (!mark) return false;
+    const frame = svg.getBoundingClientRect();
+    const bounds = mark.getBoundingClientRect();
+    const x = (bounds.left + bounds.right) / 2;
+    const y = (bounds.top + bounds.bottom) / 2;
+    return frame.width > 0 && x >= frame.left && x <= frame.right && y >= frame.top && y <= frame.bottom;
+}
+
+function updateMapCounts() {
+    if (mapCountFrame) return;
+    mapCountFrame = requestAnimationFrame(() => {
+        mapCountFrame = 0;
+        if (view !== 'map') return;
+        const counts = $('atlas-map-counts');
+        let mappable = 0, visible = 0;
+        for (const [geo, count] of mapCounts) {
+            mappable += count;
+            if (inMapWindow(geo)) visible += count;
+        }
+        if (counts.dataset.mappable !== String(mappable) || counts.dataset.visible !== String(visible)) {
+            counts.dataset.mappable = mappable;
+            counts.dataset.visible = visible;
+            counts.textContent = num(mappable) + ' kartierbar, ' + num(visible) + ' im Ausschnitt';
+        }
+    });
+}
+function pin(node, anchor) {
+    if (node.hidden) return;
+    if (node === popover && view === 'map' && matchMedia('(max-width: 620px)').matches) {
+        node.style.removeProperty('left');
+        node.style.removeProperty('top');
+        return;
+    }
+    const stage = $('stage').getBoundingClientRect();
+    const m = anchor?.getBoundingClientRect() || { left: stage.right - 24, right: stage.right - 24, top: stage.top + 78 };
     let x=m.right-stage.left+12;
     if (x+node.offsetWidth>stage.width-8) x=m.left-stage.left-node.offsetWidth-12;
     const y=m.top-stage.top-20;
     node.style.left=Math.max(8,Math.min(stage.width-node.offsetWidth-8,x))+'px';
     node.style.top=Math.max(8,Math.min(stage.height-node.offsetHeight-8,y))+'px';
 }
-function anchor() { return point&&scenePoints.get(point.geo+'|'+point.year); }
+function anchor() {
+    if (!point) return null;
+    if (view === 'map' && mapAvailable) {
+        const site = knownPlaces.get(point.geo);
+        const xy = site && atlasMap.project(site.lon, site.lat);
+        if (!xy || !atlasMap.contains(site.lon, site.lat)) return null;
+        const box = $('atlas-map').getBoundingClientRect();
+        const x = box.left + xy[0], y = box.top + xy[1];
+        return { getBoundingClientRect: () => ({ left: x - 8, right: x + 8, top: y }) };
+    }
+    return scenePoints.get(point.geo + '|' + point.year) || scenePoints.get(point.geo + '|null');
+}
+function pinToMap() {
+    if (point) pin(popover, anchor());
+}
 function renderList() {
     const term=fold($('search').value.trim());
     const hits=rowsAtPoint.filter(r=>!term||fold(direction(r)+' '+r.date+' '+dateLabel(r)).includes(term));
@@ -331,7 +431,28 @@ function refresh() {
     $('atlas-map-controls').hidden = showingTime;
     for (const [mode, button] of Object.entries(viewButtons)) $(button).setAttribute('aria-pressed', mode === view);
     const selection = currentRows();
-    const visible = selection.filter(row => statusFor(row) === 'mapped').length;
+    const usingMap = view === 'map';
+    const canUseMapLibre = usingMap && mapAvailable;
+    $('atlas-map').hidden = !usingMap;
+    svg.toggleAttribute('hidden', canUseMapLibre);
+    $('atlas-basemap').hidden = !canUseMapLibre;
+    if (view !== currentFilterView) {
+        $('series-filter').open = view !== 'map';
+        currentFilterView = view;
+    }
+    $('atlas-map-counts').hidden = !usingMap;
+    if (usingMap) {
+        const counts = new Map();
+        for (const { geo, coordinate } of selection) {
+            if (coordinate) counts.set(geo, (counts.get(geo) || 0) + 1);
+        }
+        mapCounts = [...counts];
+        atlasMap.show();
+        atlasMap.setPlaces(placesForMap());
+        atlasMap.setSelected(point?.geo ?? null);
+        updateMapCounts();
+    } else atlasMap.hide();
+    const visible = usingMap ? 0 : selection.filter(row => statusFor(row) === 'mapped').length;
     if (showingTime) {
         const rows = point ? timeRows.filter(row => row.geo === point.geo) : timeRows;
         const kind = profile.time;
@@ -353,16 +474,33 @@ function refresh() {
             });
         }
     } else {
-        draw();
+        if (!canUseMapLibre) draw();
         paintPopover();
     }
-    $('map-empty').hidden = showingTime || Number(svg.dataset.plotted) > 0;
-    text('summary-count', num(selection.length) + (selection.length === 1 ? ' Brief' : ' Briefe') + ' in der Auswahl');
+    const empty = !showingTime && (usingMap ? placesForMap().length === 0 : groups.length === 0);
+    $('map-empty').hidden = !empty;
+    if (empty) text('map-empty', !selectedRows.length ? 'Keine Briefnachweise für diese Auswahl.' :
+        usingMap ? 'Für diese Auswahl fehlen kartierbare Absendeorte.' : 'Für diese Auswahl fehlen Absendeorte mit Koordinaten und Versandjahr im dargestellten Gebiet.');
+    $('summary-count').dataset.count = selection.length;
+    text('summary-count', num(selection.length) + (selection.length === 1 ? ' Briefnachweis' : ' Briefnachweise') + ' in der Auswahl');
+    const activeFilters = [];
+    if (from !== config.years[0] || to !== config.years[1]) activeFilters.push(from === to ? String(from) : from + '–' + to);
+    for (const key of ['place', ...roles]) {
+        if ($(key).value) activeFilters.push($(key).selectedOptions[0].text);
+    }
+    if (series.size < config.series.length) {
+        const labels = config.series.filter(([id]) => series.has(id)).map(([, label]) => label);
+        activeFilters.push(labels.length === 1 ? labels[0] : num(labels.length) + ' ' + config.type);
+    }
+    $('atlas-active-filters').hidden = !$('sidebar').hidden || !activeFilters.length;
+    text('atlas-active-filters', activeFilters.slice(0, 2).join(', ') + (activeFilters.length > 2 ? ' (+' + (activeFilters.length - 2) + ')' : ''));
     const focusedYear = camera.top && point?.year;
+    text('open-evidence', point ? 'Briefe der Auswahl' : 'Briefe');
     const visibleLabel = showingTime ? (profile.time === 'months' ? 'im Monatsprofil' : 'im Jahresprofil') : 'auf der Karte';
-    text('coverage', visible < selection.length ? num(visible) + ' ' + visibleLabel + ' | Datenlage' : 'Datenlage');
+    text('coverage', !usingMap && visible < selection.length ? num(visible) + ' ' + visibleLabel + ' | Datenlage' : 'Datenlage');
+    const mapReading = mapAvailable ? 'Absendeorte öffnen Briefe. Ringe bündeln Nachweise.' : 'Kreisfläche nach Briefzahl';
     text('reading', showingTime ? (activeDay ? dateLabel({date: activeDay}) : activeMonth ? monthLabel.format(new Date(activeMonth + '-01T00:00:00Z')) : '')
-        : camera.top ? (focusedYear ? 'Absendeorte ' + focusedYear : 'Kreisfläche: Zahl der Briefe')
+        : camera.top ? (focusedYear ? 'Absendeorte ' + focusedYear : mapReading)
             : 'Höhe: Versandjahr | Breite: Zahl der Briefe');
     $('point-filter').hidden = !point;
     if (point) text('point-filter', (knownPlaces.get(point.geo)?.name || '') + ' aus Auswahl entfernen');
@@ -372,10 +510,12 @@ function refresh() {
     $('clear-day').hidden = !activeDay;
 }
 function choose(mark) {
-    const geo=mark.dataset.geo;
-    let year=mark.dataset.year?Number(mark.dataset.year):null;
+    choosePlace(mark.dataset.geo, mark.dataset.year ? Number(mark.dataset.year) : null);
+}
+function choosePlace(geo, year = null) {
     if(camera.top&&point?.geo===geo&&point.year!==null)year=point.year;
-    if(camera.top&&from===to)year=from;
+    if (camera.top && from === to && shapeFrame.buckets.has(geo + '|' + from)) year = from;
+    if (year !== null && !shapeFrame.buckets.has(geo + '|' + year)) year = null;
     point={geo,year};
     selectedLetter=null;
     $('search').value='';
@@ -387,14 +527,20 @@ function closePanel() {
     point=null;
     selectedLetter=null;
     refresh();
-    const mark=scenePoints.get(key);
-    (view === 'time' ? $('view-time') : (mark || svg)).focus({ preventScroll: true });
-}
-function prepareMotion() {
-    motion=prepareAtlasMotion({config,groups,knownPlaces,bySite:shapeFrame.bySite,dataset});
+    const mark = scenePoints.get(key);
+    const mapCanvas = mapAvailable && view === 'map' ? $('atlas-map').querySelector('canvas') : null;
+    (view === 'time' ? $('view-time') : mapCanvas || mark || svg).focus({ preventScroll: true });
 }
 function renderMotion() {
-    drawAtlasMotion($('motion'),{config,camera,viewport,floorRings,point,dataset,motion,topColor:mapColor});
+    if (view === 'map') {
+        draw();
+        pinToMap();
+        updateMapCounts();
+        return;
+    }
+    motion ||= prepareAtlasMotion({ config, groups, knownPlaces: cubePlaces, bySite: cubeBySite, dataset });
+    const visiblePoint = cubePlaces.has(point?.geo) ? point : null;
+    drawAtlasMotion($('motion'), { config, camera, viewport, floorRings, point: visiblePoint, dataset, motion, topColor: mapColor });
 }
 function endMotion() {
     clearTimeout(settle);
@@ -413,7 +559,7 @@ function queueDraw() {
     if(!scheduled)scheduled=requestAnimationFrame(()=>{
         scheduled=0;
         renderMotion();
-        $('stage').classList.add('moving');
+        if (view !== 'map') $('stage').classList.add('moving');
     });
 }
 function zoomBy(factor) {
@@ -425,11 +571,14 @@ function updateFilterLabel() {
     text('toggle', $('sidebar').hidden && colorKey && config?.series.length > 1 ? 'Filter und Farben' : 'Filter');
 }
 
-function toggleSidebar(open) {
-    $('sidebar').hidden=!open;
-    $('toggle').setAttribute('aria-expanded',open);
+function toggleSidebar(open, updateLayout = true) {
+    $('sidebar').hidden = !open;
+    $('toggle').setAttribute('aria-expanded', open);
     updateFilterLabel();
-    fitViewport();
+    if (updateLayout && config) {
+        refresh();
+        fitViewport();
+    }
 }
 function hoverMark(mark) {
     if(mark===hovered)return;
@@ -517,7 +666,16 @@ $('atlas-day').onchange = event => {
     if (activeDay) records.open(currentRows());
 };
 $('clear-day').onclick = () => { activeDay = $('atlas-day').value = ''; filter(); };
-$('reset-camera').onclick=()=>{resetCamera();refresh();};
+$('reset-camera').onclick = () => {
+    if (view === 'map' && mapAvailable) atlasMap.reset();
+    else { resetCamera(); refresh(); }
+};
+$('atlas-basemap').onclick = event => {
+    const button = event.currentTarget;
+    const showDetails = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', showDetails);
+    atlasMap.setBasemap(showDetails ? 'detail' : 'overview');
+};
 $('close').onclick=closePanel;
 $('records').addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();});
 $('record-list').onclick=e=>{
@@ -585,7 +743,7 @@ const reasonLabel={
     year:'Ohne zugewiesenes Versandjahr',
     month:'Ohne zugewiesenen Versandmonat',
     coordinates:'Ohne kartierbaren Absendeort',
-    outside:'Außerhalb des geografischen Ausschnitts'
+    outside:'Außerhalb des aktuellen Kartenausschnitts'
 };
 function renderQuality() {
     const term=fold($('quality-search').value.trim());
@@ -601,14 +759,23 @@ function renderQuality() {
     }));
 }
 $('coverage').onclick=()=>{
-    dataGroups = { year: [], coordinates: [], outside: [] };
+    dataGroups = view === 'time' ? { year: [], coordinates: [] } : { year: [], coordinates: [], outside: [] };
     if (view === 'time' && profile.time === 'months') dataGroups.month = [];
-    for (const row of currentRows()) {
+    const selection = currentRows();
+    const locationWindow = new Map();
+    for (const row of selection) {
         if (row.year === null) dataGroups.year.push(row);
         if (dataGroups.month && !atlasMonth(row)) dataGroups.month.push(row);
         if (!row.coordinate) dataGroups.coordinates.push(row);
-        else if (!knownPlaces.has(row.geo)) dataGroups.outside.push(row);
+        else if (dataGroups.outside) {
+            if (!locationWindow.has(row.geo)) {
+                locationWindow.set(row.geo, view === 'map' ? inMapWindow(row.geo) : cubePlaces.has(row.geo));
+            }
+            if (!locationWindow.get(row.geo)) dataGroups.outside.push(row);
+        }
     }
+    const mappable = selection.length - dataGroups.coordinates.length;
+    text('quality-overview', num(mappable) + ' von ' + num(selection.length) + ' Nachweisen haben einen kartierbaren Absendeort.');
     $('quality-items').replaceChildren(...Object.entries(reasonLabel).filter(([id]) => id in dataGroups).map(([id,label])=>{
         const item=element('li',{}), button=element('button',{type:'button'},label+' ('+num(dataGroups[id]?.length||0)+')');
         button.onclick=()=>{
@@ -737,8 +904,18 @@ async function loadSources(payload) {
 const records = mountAtlasRecords($('atlas-evidence'), { dateLabel, direction, fold, num });
 const catalogue = mountAtlasCatalog({ dialog: $('atlas-import'), onLoad: loadSources });
 $('open-evidence').onclick = () => { if (config) records.open(currentRows()); };
-$('open-catalog').onclick = () => catalogue.open('catalog');
-$('open-import').onclick = () => catalogue.open('files');
+for (const [button, mode] of [['open-catalog', 'catalog'], ['open-import', 'files']]) {
+    $(button).onclick = () => {
+        $('atlas-collection-actions').open = false;
+        catalogue.open(mode);
+    };
+}
+$('atlas-import').addEventListener('close', () => {
+    if (!document.activeElement || document.activeElement === document.body
+        || $('atlas-collection-actions').contains(document.activeElement)) {
+        $('atlas-collection-actions').querySelector('summary').focus({ preventScroll: true });
+    }
+});
 $('cmif').onchange = async event => {
     const files = [...event.target.files];
     event.target.value = '';

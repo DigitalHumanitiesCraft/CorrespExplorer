@@ -95,7 +95,7 @@ Die Durchsicht vom 2026-11-28 umfasste die elf Arbeitsansichten im Explorer sowi
 - Briefbeleg: Kalender und Belegleiste verwenden die Zeilen der Briefliste. Beim Kalender bleibt die Liste direkt am Tag. Für die gemeinsame Belegleiste sind die Rückkehr zum auslösenden Element, der Wechsel des Filters und das Verhalten mit eigenen CMIF-Dateien am Bildschirm zu prüfen.
 - Ansichten: Übersicht als Einstieg beibehalten. Absendeorte und erwähnte Orte, Korrespondenten und erwähnte Personen fachlich trennen. In der Zeitsicht Jahresverlauf und Einzelbriefe als Überblick und Detail zusammenführen. Die räumliche Ansicht der Orte und den Briefwechselvergleich an ihren verschiedenen Forschungsfragen prüfen.
 - Alter HSA-Vergleich: Bevor die separate Seite entfällt, die beiden Schreibrichtungen, Filter und Altlinks gegen die integrierte Ansicht testen. Der Jahresvergleich zeigt zunächst den Umfang je Briefwechsel. Eine kleinere Navigation allein ersetzt die Richtungsinformation nicht.
-- Die [2D-Karte des Atlas](variants/next-promptotype/atlas.md#entwurf-für-die-2d-karte) ist ein Vorschlag für den nächsten Versuch. Die Abnahme prüft Kartenfläche, Grundkartenwechsel, Zählung und Zugang zum Briefbeleg am selben Bestand.
+- Die [2D-Karte des Atlas](variants/next-promptotype/atlas.md#2d-karte-im-lokalen-atlas) steht lokal zur Abnahme. Die Aufgaben prüfen Kartenfläche, Grundkartenwechsel, Zählung und Briefbelege am selben Bestand.
 
 ## Warten auf den Operator
 
