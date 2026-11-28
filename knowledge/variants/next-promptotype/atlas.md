@@ -32,6 +32,16 @@ Absender, Empfänger und erwähnte Person sind getrennte Rollen. Absende- und Em
 
 CSV und JSON beziehen sich bei geöffnetem Ort auf dessen Auswahl, sonst auf die aktiven Bestandsfilter. Die Exportzeilen enthalten Editionsherkunft und Quellenangaben. JSON erhält außerdem den Filterzustand. Ein Link rekonstruiert die Auswahl für die mitgelieferten Bestände. Ein am Kartenpunkt geöffneter Brief kann im Link stehen. Die Detailauswahl aus der Brieftabelle und aus der Chronologie wird separat verwaltet. Eigene Dateien bleiben im Browser. Der Wiederaufruf eines importierten Bestands erfolgt über die ursprüngliche Datei oder Quelle.
 
+## Themen und Erschließung im Jahresprofil
+
+Forschende möchten erkennen, ob sich die Häufigkeit eines Themas unter den thematisch erschlossenen Briefen verändert. Die Zeitansicht zeigt für den aktiven Zeitraum die Briefnachweise mit Versandjahr, die Nachweise mit mindestens einer Themenangabe und, bei Wahl eines Themas, dessen Treffer als Anteil an den thematisch erschlossenen Nachweisen. Jeder Briefnachweis erhöht die Abdeckung einmal. Der Nenner folgt allen Filtern mit Ausnahme des gewählten Themas. Fehlen im Bestand Themenangaben, entfällt der Themenschalter. Ohne thematisch erschlossene Nachweise im Zeitraum ist der Anteil nicht berechenbar.
+
+Die Jahresbalken zeigen die Vergleichsmenge nach Sprache oder Bestand. Ein kurzer Querstrich je Jahr nutzt dieselbe Zählskala und zeigt die Treffer für das Thema. Nachweise ohne zugewiesenes Jahr stehen neben dem Profil. Das Profil zählt die Erschließungsangaben der vorliegenden Daten. Es erlaubt keine Aussage über Themen in unerschlossenen Briefen.
+
+Auswahlsumme, Datenlage und Export im Fuß beziehen sich auf die aktiven Filter. Eine gewählte Marke behält beim Perspektivwechsel ihre eigenen Briefbelege. Ihr Dialog bietet eine separate Tabelle und einen eigenen CSV- und JSON-Export. Der JSON-Export nennt den Umfang und führt den Punkt nur im Punktexport. Geteilte Ansichtslinks übernehmen den aktuellen Belegfokus. Das Öffnen der Sidebar über den Arbeitskopf setzt den Fokus in die Filter. Escape schließt sie und gibt den Fokus an den Schalter zurück. Der Arbeitskopf bündelt Bestandswechsel, Bestandssuche und lokalen Import.
+
+Der Browser-Smoke-Test prüft die Zählungen am HSA für 1908–1913 und 1914–1919, den unveränderten Nenner beim Themenwechsel und die Chronologie ohne Themensteuerung bei Schönbach. Die Aufgabe zum Ortsvergleich prüft die Zahl im Footer nach dem Öffnen eines Kartenpunkts und vergleicht sie mit dem JSON-Export. Der klassische Explorer lässt sich für den lokalen Vergleich aus Commit 02dce30 starten. Das HSA-JSON ist in beiden Ständen identisch.
+
 ## Ortsvergleich in Raum und Zeit
 
 Als Forschende möchte ich die Absendeorte zweier nach Ortskennung bestimmter Orte über denselben Zeitraum vergleichen und eine auffällige Jahresmarke an den zugehörigen Briefen prüfen können.

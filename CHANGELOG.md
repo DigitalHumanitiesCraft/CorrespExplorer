@@ -6,7 +6,10 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
-- Open the rotatable space-time map as the default workspace. Load multiple CMIF files, filter separately by sender and recipient, and inspect editions at each map mark.
+- In the Atlas annual profile, show topic counts against the number of records with topic metadata in the same filtered period. Keep records without an assigned year accessible alongside the profile.
+- Keep the footer count, records and exports tied to the filtered selection when a map point is open. Offer a separate table and exports for the point. Group collection switching, search and import in the header and restore keyboard focus when closing the filters.
+
+- Add a rotatable space-time map to the workspace. Load multiple CMIF files, filter separately by sender and recipient, and inspect editions at each map mark.
 - Explain which selected records are outside the map. Share selections for bundled data and export the current evidence with source references.
 - Share the space-time renderer across the map workspace, the classic Explorer view, and the edition comparison. Keep existing links and evidence routes, and fit the map workspace controls on small screens.
 - Add a corpus landing page and one workspace for the map and annual profile. Preserve the selection in the record table, support live correspSearch imports, and report invalid files individually.

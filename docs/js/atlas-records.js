@@ -100,7 +100,8 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num }) {
     search.oninput = () => { limit = 45; render(); };
     more.onclick = () => { limit += 45; render(); };
     return {
-        open(rows, record = null) {
+        open(rows, record = null, title = 'Briefnachweise') {
+            heading.textContent = title;
             selection = rows.map(row => ({ row, search: fold([
                 direction(row), dateLabel(row), row.place, row.key, row.bib,
                 ...(row.letter.places_received || []).map(place => place.name)

@@ -16,16 +16,19 @@
             <button type="button" id="view-spacetime" aria-pressed="false" hidden>Raum–Zeit</button>
         </nav>
         <div class="workbench-head-actions atlas-head-actions">
-            <label class="sr" for="dataset">Bestand</label>
-            <select id="dataset">
-                <option value="" disabled selected>Bestand wählen</option>
-                <option value="hsa">Hugo Schuchardt Archiv</option>
-                <option value="triangle">Humboldt, Gauß und Bessel</option>
-                <option value="schoenbach">Nachlass Schönbach</option>
-            </select>
             <details id="atlas-collection-actions" class="atlas-collection-actions">
-                <summary>Bestand laden</summary>
-                <div><button type="button" id="open-catalog">Bestände suchen</button><button type="button" id="open-import">CMIF-Datei öffnen</button></div>
+                <summary><span id="atlas-collection-label">Bestand laden</span></summary>
+                <div>
+                    <label for="dataset">Bestand wechseln</label>
+                    <select id="dataset">
+                        <option value="" disabled selected>Bestand wählen</option>
+                        <option value="hsa">Hugo Schuchardt Archiv</option>
+                        <option value="triangle">Humboldt, Gauß und Bessel</option>
+                        <option value="schoenbach">Nachlass Schönbach</option>
+                    </select>
+                    <button type="button" id="open-catalog">Bestände suchen</button>
+                    <button type="button" id="open-import">CMIF-Datei öffnen</button>
+                </div>
             </details>
             <button type="button" id="toggle" aria-expanded="false" hidden aria-controls="sidebar">Filter</button>
         </div>
@@ -50,12 +53,16 @@
 <label for="sender">Absender</label><select id="sender"></select>
 <label for="recipient">Empfänger</label><select id="recipient"></select>
 <div id="mention-filter"><label for="mention">Erwähnte Person</label><select id="mention"></select></div>
-<div id="topic-filter"><label for="topic">Thema</label><select id="topic"></select></div>
 </fieldset>
+<div class="extra-filter" id="topic-filter" hidden>
+    <label for="topic">Thema</label>
+    <select id="topic"></select>
+</div>
 </details>
 <button id="reset">Filter zurücksetzen</button>
 </aside>
 <section class="map-area" aria-label="Absendeorte und Versandjahre">
+<h1 id="atlas-space-heading" class="sr" hidden>Karte der Absendeorte</h1>
 <div class="controls" id="atlas-map-controls" hidden>
     <div class="atlas-perspectives" id="atlas-perspectives" role="group" aria-label="Kartenperspektive" hidden>
         <button id="perspective-oblique" type="button" aria-pressed="false">Schräg</button>
@@ -71,13 +78,29 @@
 <div id="hover" role="tooltip" hidden></div>
 <aside id="records" class="popover" aria-labelledby="point-title" hidden>
 <div class="point-heading"><h2 id="point-title"></h2><button id="close" aria-label="Belege schließen">×</button></div>
+<div class="point-actions">
+    <button id="point-evidence" type="button" aria-label="Punktbelege als Tabelle">Tabelle</button>
+    <details id="point-export-menu">
+        <summary aria-label="Punktbelege exportieren">Export</summary>
+        <button type="button" id="point-csv">CSV</button>
+        <button type="button" id="point-json">JSON</button>
+    </details>
+</div>
 <div id="list-view"><label id="search-label">Briefe durchsuchen <input id="search" type="search" placeholder="Name oder Datum"></label><p id="list-count" role="status"></p><ol id="record-list"></ol></div>
 <div id="detail" hidden><button id="back">‹ Zu den Briefen</button><h3 id="letter-title"></h3><p id="letter-date"></p><p id="letter-bib"></p><p id="precision"></p><p id="coord"></p><a id="source"></a></div>
+
 </aside>
 </div>
 <div id="atlas-entry"><h1>Bestand öffnen</h1><p>Wählen Sie einen Beispielbestand, suchen Sie in correspSearch oder öffnen Sie eine CMIF-Datei.</p></div>
 <section id="atlas-time" aria-label="Zeit und Briefnachweise" hidden>
+    <h1 id="atlas-year-heading" hidden>Briefnachweise nach Jahr</h1>
+    <div class="atlas-topic-profile" id="atlas-topic-profile" hidden>
+        <div id="atlas-time-topic"></div>
+        <p id="atlas-topic-counts" aria-live="polite" aria-atomic="true"></p>
+        <span id="atlas-topic-key" class="atlas-topic-key" hidden>Thementreffer je Jahr</span>
+    </div>
     <div id="atlas-time-chart"></div>
+    <button id="atlas-undated" type="button" hidden></button>
     <div id="atlas-month-chart" hidden></div>
     <div id="atlas-chronology" hidden></div>
     <div class="atlas-day" id="atlas-day-controls" hidden>
@@ -88,12 +111,24 @@
 </section>
 <p id="map-empty" class="map-empty" hidden></p>
 <footer class="map-foot" aria-label="Auswahl und Quellen">
-    <div class="map-foot-state"><span id="summary-count" role="status"></span><span id="atlas-map-counts" hidden></span><span id="reading"></span><span id="atlas-active-filters" hidden></span><button id="point-filter" type="button" hidden></button></div>
+    <div class="map-foot-state">
+        <span id="summary-count" role="status"></span>
+        <span id="atlas-map-counts" hidden></span>
+        <span id="reading"></span>
+        <span id="atlas-active-filters" hidden></span>
+    </div>
     <div class="output">
-        <button id="open-evidence" type="button" hidden>Briefe</button>
+        <button id="open-evidence" type="button" hidden>Briefe der Auswahl</button>
         <button id="coverage" type="button" hidden>Datenlage</button>
-        <details id="export-menu" hidden><summary>Export</summary><div><button id="csv">CSV herunterladen</button><button id="json">JSON herunterladen</button><button id="share">Link kopieren</button></div></details>
-        <a href="about.html">Über CorrespExplorer</a>
+        <details id="export-menu">
+            <summary>Mehr</summary>
+            <div>
+                <button id="csv" type="button" hidden>Auswahl als CSV</button>
+                <button id="json" type="button" hidden>Auswahl als JSON</button>
+                <button id="share" type="button" hidden>Ansichtslink kopieren</button>
+                <a href="about.html">Über CorrespExplorer</a>
+            </div>
+        </details>
     </div>
 </footer>
 <dialog id="atlas-import"></dialog>

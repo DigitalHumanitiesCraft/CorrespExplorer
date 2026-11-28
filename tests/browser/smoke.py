@@ -862,6 +862,7 @@ class Smoke:
             origin = page.locator('#atlas-evidence a[href$="schoenbach005.html"]')
             assert origin.is_visible()
             page.keyboard.press("Escape")
+            page.locator("#atlas-collection-actions summary").press("Enter")
             page.locator("#dataset").select_option("hsa")
             page.locator(".atlas-time__figure [data-year='1913']").wait_for()
             assert page.locator("#view-time").get_attribute("aria-pressed") == "true"
@@ -891,9 +892,10 @@ class Smoke:
                 "aria-pressed", "true"
             )
             assert page.locator("#detail").is_visible()
-            assert "1913" in page.locator("#reading").inner_text()
-            expect(page.locator("#atlas-map-counts")).to_have_attribute(
-                "data-mappable", "59"
+            counts = page.locator("#atlas-map-counts")
+            expect(counts).to_have_attribute("data-mappable", "10333")
+            expect(page.locator("#summary-count")).to_have_attribute(
+                "data-count", "11576"
             )
             page.locator("#back").click()
             page.locator("#search").fill("")
@@ -902,17 +904,22 @@ class Smoke:
             page.locator("#other-filters summary").click()
             page.locator("#sender").select_option(label="Hugo Schuchardt")
             assert page.locator("#record-list li").count() == 48
-            page.locator("#export-menu summary").click()
+            page.locator("#point-export-menu summary").click()
             with page.expect_download() as downloaded:
-                page.locator("#json").click()
+                page.locator("#point-json").click()
             contents = json.loads(downloaded.value.path().read_text(encoding="utf-8"))
+            assert contents["atlasFilters"]["scope"] == "point"
             assert contents["atlasFilters"]["sender"]
             assert contents["letterCount"] == 48
+            selection_count = page.locator("#summary-count").get_attribute("data-count")
+            assert selection_count and int(selection_count) > 48
             page.locator("#view-time").click()
-            expect(page.locator("#summary-count")).to_have_attribute("data-count", "48")
+            expect(page.locator("#summary-count")).to_have_attribute(
+                "data-count", selection_count
+            )
             assert page.locator(".atlas-time__figure").is_visible()
             page.locator("#open-evidence").click()
-            page.locator("#atlas-evidence input").fill("Lacombe")
+            page.locator("#atlas-evidence input").fill("13.07.1913")
             page.locator('#atlas-evidence [data-record="o:hsa.letter.5744"]').click()
             assert page.locator('#atlas-evidence a[href$="o:hsa.letter.5744"]').is_visible()
             page.keyboard.press("Escape")
@@ -950,6 +957,47 @@ class Smoke:
             ])
             page.locator("#message").filter(has_text="broken.xml").wait_for()
             assert page.locator("#series input").count() == 3
+        finally:
+            context.close()
+
+    def atlas_topic_coverage(self) -> None:
+        """Check stable coverage denominators and the compact filter keyboard route."""
+        context = self.context()
+        try:
+            page = context.new_page()
+            page.set_viewport_size({"width": 360, "height": 740})
+            topic_url = "https://gams.uni-graz.at/o:hsa.subjects#S.948"
+            cases = [
+                ("1908", "1913", "1.839", "902", "49", "5,4"),
+                ("1914", "1919", "1.375", "701", "88", "12,6"),
+            ]
+            for first, last, total, annotated, matches, share in cases:
+                page.goto(
+                    self.base
+                    + "atlas.html?"
+                    + urlencode(
+                        {"dataset": "hsa", "from": first, "to": last, "topic": topic_url}
+                    )
+                )
+                counts = page.locator("#atlas-topic-counts")
+                expect(counts).to_contain_text(
+                    f"{total} Briefnachweise, davon {annotated} mit Themenangabe"
+                )
+                expect(counts).to_contain_text(f"{matches} zum Thema ({share}")
+                expect(page.locator(".atlas-time__topic").first).to_be_visible()
+
+            page.locator("#topic").select_option(label="Rezension")
+            expect(counts).to_contain_text("701 mit Themenangabe. 16 zum Thema")
+            page.locator("#toggle").press("Enter")
+            expect(page.locator("#from")).to_be_focused()
+            page.locator("#from").press("Escape")
+            expect(page.locator("#sidebar")).to_be_hidden()
+            expect(page.locator("#toggle")).to_be_focused()
+
+            page.locator("#atlas-collection-actions summary").press("Enter")
+            page.locator("#dataset").select_option("schoenbach")
+            expect(page.locator("#atlas-topic-profile")).to_be_hidden()
+            expect(page.locator(".atlas-event")).to_have_count(5)
         finally:
             context.close()
 
@@ -1017,6 +1065,17 @@ class Smoke:
             expect(page.locator("#record-list li")).to_have_count(
                 counts[places["Graz"], 1913]
             )
+            selection = page.locator("#summary-count")
+            expect(selection).to_have_attribute("data-count", str(sum(totals.values())))
+            page.locator("#export-menu summary").click()
+            with page.expect_download() as downloaded:
+                page.locator("#json").click()
+            contents = json.loads(downloaded.value.path().read_text(encoding="utf-8"))
+            assert contents["letterCount"] == sum(totals.values())
+            assert contents["atlasFilters"]["scope"] == "selection"
+            assert contents["atlasFilters"]["point"] is None
+            page.locator("#export-menu summary").click()
+
             page.locator('#record-list [data-record="o:hsa.letter.5744"]').press("Enter")
             source = page.locator(
                 '#detail a[href="https://gams.uni-graz.at/o:hsa.letter.5744"]'
@@ -1315,6 +1374,10 @@ def _checks(
         (
             "Atlas space-time: Graz and Wien share the selection and keep the open letter",
             smoke.atlas_spatial_comparison,
+        ),
+        (
+            "Atlas topic coverage, compact filters and corpus switching",
+            smoke.atlas_topic_coverage,
         ),
         ("Atlas map: coverage, camera, offline basemap and evidence", smoke.atlas_map),
         ("Atlas map: SVG fallback with keyboard evidence", smoke.atlas_map_fallback),

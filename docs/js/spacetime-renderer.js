@@ -180,7 +180,7 @@ function pieWedge(x,y,r,start,end){
     return 'M'+x+' '+y+' L'+a.join(' ')+' A'+r+' '+r+' 0 '+(end-start>Math.PI?1:0)+' 1 '+b.join(' ')+' Z';
 }
 export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, floorRings, knownPlaces,
-    point, bySite: rowsBySite, groups, pointRows, axisLabel = "Versandjahr", countLabel = "Nachweise", controlsId = "records", selectionLabel, topColor, emphasizedSites }) {
+    point, bySite: rowsBySite, groups, pointRows, axisLabel = "Versandjahr", countLabel = "Nachweise", controlsId = "records", selectionLabel, topColor, emphasizedSites, showFocusedYear = true }) {
     const project=projector(config,camera,viewport);
     const corners = mapCorners(config.bounds);
     const floor=corners.map(p=>project(...p));
@@ -216,7 +216,7 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
         }
         line(axis, project(...origin), project(...origin, max), '#78796c');
         const top=project(...origin,max);
-        axis.append(makeSvg('text',{x:top[0]-9,y:top[1]-16,class:'axis','text-anchor':viewport.width<700?'start':'end'},axisLabel));
+        if (axisLabel) axis.append(makeSvg('text',{x:top[0]-9,y:top[1]-16,class:'axis','text-anchor':viewport.width<700?'start':'end'},axisLabel));
         const step = config.comparison ? Math.max(1, Math.ceil(niceStep(max - min, 7))) : dataset === 'hsa' ? 15 : 10;
         const years = new Map([[min, project(...origin, min)], [max, project(...origin, max)]]);
         for (let year = Math.ceil(min / step) * step; year < max; year += step) {
@@ -324,7 +324,7 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
         line(axis,start,end,'#496263',1.25);
         const placeAndYear = selectionLabel ? selectionLabel(site, point.year) : String(point.year);
         const leftOfMark = !selectionLabel || end[0] > 165;
-        axis.append(makeSvg('text', {
+        if (showFocusedYear) axis.append(makeSvg('text', {
             x: end[0] + (leftOfMark ? -12 : 12), y: end[1] - 12,
             'text-anchor': leftOfMark ? 'end' : 'start', class: 'map-label active'
         }, placeAndYear));

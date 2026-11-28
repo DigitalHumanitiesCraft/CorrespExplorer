@@ -255,7 +255,7 @@ function axisStep(span, target) {
     return ([1, 2, 5, 10].find(step => step * magnitude >= ideal) || 10) * magnitude;
 }
 
-function renderPlot(figure, { years, series, first, last, period, selectedYear }) {
+function renderPlot(figure, { years, topicYears, series, first, last, period, selectedYear }) {
     const width = figure.clientWidth;
     const height = figure.clientHeight;
     if (!width || !height) return null;
@@ -301,6 +301,16 @@ function renderPlot(figure, { years, series, first, last, period, selectedYear }
                 fill: colors.get(id) || 'var(--color-data)'
             }));
         }
+        const matches = topicYears?.get(year)?.total;
+        if (matches) {
+            const centre = x(year) + band / 2;
+            const extent = Math.max(1, barWidth / 2);
+            const position = bottom - matches * scale;
+            bar.append(svg('rect', {
+                class: 'atlas-time__topic', x: centre - extent, width: extent * 2,
+                y: position - 1, height: 2
+            }));
+        }
         bars.append(bar);
     }
 
@@ -336,19 +346,19 @@ function createChart(stage) {
     current.id = 'atlas-time-current';
     current.className = 'atlas-time__current';
     current.setAttribute('aria-live', 'polite');
-    const heading = document.createElement('h1');
-    heading.textContent = 'Briefnachweise nach Jahr';
-    stage.replaceChildren(heading, figure, current, instruction);
+    stage.replaceChildren(figure, current, instruction);
     let state, geometry, drag, active, rangeStart;
 
     function announce(first, last = first) {
-        if (first === last) {
-            current.textContent = first + ': ' + plural(state.years.get(first)?.total || 0, 'Nachweis', 'Nachweise');
-            return;
+        let count = 0, matches = 0;
+        for (const [year, value] of state.years) {
+            if (year < first || year > last) continue;
+            count += value.total;
+            matches += state.topicYears?.get(year)?.total || 0;
         }
-        let count = 0;
-        for (const [year, value] of state.years) if (year >= first && year <= last) count += value.total;
-        current.textContent = first + '–' + last + ': ' + plural(count, 'Nachweis', 'Nachweise');
+        const label = first === last ? String(first) : first + '–' + last;
+        current.textContent = label + ': ' + plural(count, 'Nachweis', 'Nachweise')
+            + (state.topicYears ? ', ' + formatNumber(matches) + ' zum Thema' : '');
     }
 
     function describeSelection() {
@@ -358,7 +368,7 @@ function createChart(stage) {
                 : 'In dieser Auswahl kann keinem Brief ein Versandjahr zugewiesen werden.';
             return;
         }
-        if (state.period[0] !== state.first || state.period[1] !== state.last) announce(...state.period);
+        if (state.showPeriod && (state.period[0] !== state.first || state.period[1] !== state.last)) announce(...state.period);
         else current.textContent = '';
     }
 
@@ -388,7 +398,7 @@ function createChart(stage) {
         else describeSelection();
     }
 
-    function update({ rows, yearRange, period, series, selectedYear, selectPeriod }) {
+    function update({ rows, topicRows, showPeriod, yearRange, period, series, selectedYear, selectPeriod }) {
         const [first, last] = yearRange;
         if (!Number.isInteger(first) || !Number.isInteger(last) || first > last) {
             figure.setAttribute('hidden', '');
@@ -399,7 +409,11 @@ function createChart(stage) {
         }
         const min = Math.max(first, Math.min(last, period?.[0] ?? first));
         const max = Math.max(min, Math.min(last, period?.[1] ?? last));
-        state = { first, last, period: [min, max], series, selectPeriod, years: aggregate(rows, first, last), selectedYear, empty: !rows.length };
+        state = {
+            first, last, period: [min, max], series, selectPeriod, selectedYear, showPeriod, empty: !rows.length,
+            years: aggregate(rows, first, last),
+            topicYears: topicRows ? aggregate(topicRows, first, last) : null
+        };
         active = Number.isInteger(selectedYear) && selectedYear >= first && selectedYear <= last
             ? selectedYear : document.activeElement === figure && active >= first && active <= last ? active : min;
         figure.toggleAttribute('hidden', !state.years.size);

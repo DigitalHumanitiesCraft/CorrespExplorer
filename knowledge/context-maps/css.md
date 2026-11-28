@@ -29,7 +29,7 @@ Die Seiten laden zuerst die Bibliotheks-Stylesheets aus `../vendor/` (Font Aweso
 6. Seiten-CSS, je Seite in dieser Reihenfolge:
    - `explore.html`: explore.css, dashboard.css, network.css, spacetime.css, topics.css, drawer.css, letters.css, rail.css, time.css
    - `index.html`: upload.css, site-frame.css
-   - `about.html`: about.css
+   - `about.html`: tokens.css and workbench-home.css
    - `wissenskorb.html`: wissenskorb.css
    - `test.html`: test.css
 
@@ -49,7 +49,6 @@ Alle fünf Seiten laden die Schritte 1 bis 5 vollständig über `<link>`. Kein S
 - upload.css - Startseite, Upload-Zone, Datensatzkarten, Konfigurationsdialog
 - site-frame.css - Kopf und Fuß in der gemeinsamen Form der DHCraft-Projektseiten. Deren Bausteine liegen in der Kaskadenebene `dh`, die ungeschichteten Regeln von base.css gewinnen über sie, deshalb setzt diese Datei Abstände und Farben von Kopf und Fuß neu. Gedacht für alle Seiten, geladen von `index.html`
 - wissenskorb.css - Analyseseite des Wissenskorbs
-- about.css - Projektseite
 - test.css - Test-Runner
 
 ## Muster

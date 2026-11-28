@@ -312,3 +312,41 @@
     display: block;
     clip-path: none;
 }
+
+.atlas-topic-profile {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-xs) var(--space-lg);
+    margin-block-end: var(--space-md);
+    font-size: var(--font-size-sm);
+}
+
+#atlas-time-topic { min-inline-size: 0; }
+#atlas-time-topic .extra-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-sm);
+}
+
+#atlas-time-topic select { max-inline-size: min(70vw, 22rem); }
+#atlas-topic-counts { margin: 0; font-variant-numeric: tabular-nums; }
+.atlas-topic-key { color: var(--muted); }
+.atlas-topic-key::before {
+    content: "";
+    display: inline-block;
+    inline-size: .9em;
+    block-size: 2px;
+    margin-inline-end: var(--space-xs);
+    vertical-align: middle;
+    background: var(--color-text);
+}
+.atlas-time__topic {
+    fill: var(--color-text);
+    stroke: var(--color-bg);
+    stroke-width: 1.6px;
+    paint-order: stroke;
+    pointer-events: none;
+}
+#atlas-undated { align-self: start; padding: 0; margin-block-start: var(--space-sm); }
