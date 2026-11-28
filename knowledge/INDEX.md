@@ -151,3 +151,7 @@ Sammlung ausgewählter Briefe, Personen und Orte eines Datensatzes, im localStor
 ### Forschungspfad, Wissenspfad
 
 Eine Folge von Ansichten zu einer Forschungsfrage und ihre geführte Leiste. Seit 2026-11-14 ohne Einstieg in der Oberfläche, seit dem Refactoring vom 2026-11-15 auch aus dem Code entfernt ([specification.md](specification.md#us-33-methodisch-geleitete-exploration)). Der Name lebt nur in den Modulnamen `knowledge-path.js` und `research-paths.js` fort, die heute Korb und Zählung enthalten.
+
+### Editionsübergreifender Space-Time-Cube
+
+[Ansicht und Quellenprüfung](variants/next-promptotype/edition-cube.md) für Schönbach als Korrespondenzpartner im Hugo Schuchardt Archiv und in der Nachlassedition.
