@@ -524,6 +524,12 @@ Die [Startansicht des Explorers](#startansicht-des-explorers) dokumentiert das Z
 
 Die [lokale 2D-Karte](variants/next-promptotype/atlas.md#2d-karte-im-lokalen-atlas) füllt den Arbeitsbereich und bietet die detaillierte Grundkarte und Briefbelege direkt an der Karte. Die Bildschirmabnahme durch den Operator ist offen.
 
+### 2026-11-28, Raum–Zeit als räumlicher Arbeitsbereich
+
+> Wichtig ist auch die 3D-Ansicht, die wir dann eher haben, oder? Diese Karte alleine finde ich jetzt noch nicht so spektakulär.
+
+Der lokale Atlas führt Schrägansicht und Draufsicht im selben räumlichen Arbeitsbereich. Die Auswahl und der Briefbeleg bleiben beim Wechsel erhalten. Der [Ortsvergleich](variants/next-promptotype/atlas.md#ortsvergleich-in-raum-und-zeit) gibt der Ansicht eine Aufgabe, an der sich der Entwurf prüfen lässt.
+
 ### Entscheidungen des Operators ohne wörtlichen Satz
 
 Diese Entscheidungen stehen im Journal mit ihrem Tag und sind hier nur mit ihrer Wirkung genannt: die Palette aus dem Logo bleibt (2026-11-14), die Einstiegskacheln der Übersicht entfallen (2026-11-14), der Brief-Dialog bleibt vollständig (2026-11-14), die Forschungspfade verlassen die Oberfläche, die Startansicht wird über die Seitenleiste gefiltert, die Unteransichten sind oben zu finden (2026-11-14), keine Ampel für die Datenlage (2026-10-29), die Ausnahme für die Zellen der Heatmap (E6, 2026-11-05).

@@ -586,6 +586,14 @@ Stand: bedient, nicht abgenommen. Auswahlzeile in `explore.html` und `letters-dr
 
 Aufgabe: Wählen Sie in der Startansicht die Sprache Französisch. Welche Zahl nennt die Auswahlzeile? Antwort: wie US-16.
 
+### Vergleich von zwei Absendeorten im Atlas
+
+Als Forschende möchte ich das Aufkommen zweier Absendeorte auf derselben Zeitskala betrachten, um ein auffälliges Jahr an den darin verzeichneten Briefen zu prüfen.
+
+Der räumliche Arbeitsbereich bietet bei ausreichender Orts- und Jahresabdeckung eine Schrägansicht und eine Draufsicht. Beide verwenden dieselben Bestandsfilter. Der Vergleich schränkt die Nachweise auf zwei gewählte Ortskennungen und einen Zeitraum ein. Die Jahresmarken zeigen die Nachweiszahl je Ort und Versandjahr. Am geöffneten Brief sind Editionsbeleg und Koordinatenherkunft erreichbar. Bei fehlender Darstellbarkeit bleibt die Datenlage erreichbar.
+
+Prüfaufgabe im HSA. Graz und Wien als Stadt für 1907–1913 wählen. Für 1913 beide Jahresmarken gegen die Ortskennungen im Datensatz prüfen. Einen Grazer Brief öffnen und zwischen beiden Perspektiven wechseln. Auswahl, Zeitraum, Beleg und räumliche Orientierung bleiben überprüfbar. `atlas_spatial_comparison` in `tests/browser/smoke.py` prüft den Ablauf.
+
 ## Lücken, Unsicherheit und Prüfstand
 
 - Unsichere Werte haben Farbe und Symbol, exakte bleiben unmarkiert ([ADR-002](#adr-002-unsicherheit-sichtbar-machen), [uncertainty-specification.md](uncertainty-specification.md)).

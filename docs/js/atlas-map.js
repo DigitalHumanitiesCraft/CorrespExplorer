@@ -16,6 +16,7 @@ const NAME_IMAGE = 'atlas-name:';
 const COUNT_IMAGE = 'atlas-count:';
 const COUNT_FORMAT = new Intl.NumberFormat('de-DE');
 const MAX_LATITUDE = 85.051129;
+const MERCATOR_SCALE_AT_ZOOM_ZERO = 512 / 360;
 const STYLE_TIMEOUT = 8000;
 const MIN_RADIUS = 4;
 const MIN_CLUSTER_RADIUS = 11;
@@ -166,8 +167,11 @@ function addLabelImage(map, canvas, id, colors) {
 function mapBounds(bounds) {
     if (bounds?.length !== 4 || !bounds.every(Number.isFinite)) return null;
     const [west, east, south, north] = bounds;
-    const latitude = value => Math.max(-MAX_LATITUDE, Math.min(MAX_LATITUDE, value));
-    return [[west, latitude(south)], [east, latitude(north)]];
+    return [[west, clampLatitude(south)], [east, clampLatitude(north)]];
+}
+
+function clampLatitude(value) {
+    return Math.max(-MAX_LATITUDE, Math.min(MAX_LATITUDE, value));
 }
 
 /**
@@ -176,14 +180,15 @@ function mapBounds(bounds) {
  * @param {{onPlace?: Function, onMove?: Function, onAvailability?: Function, onBasemap?: Function}} callbacks
  */
 export function mountAtlasMap(container, { onPlace, onMove, onAvailability, onBasemap } = {}) {
-    let map, colors, availability, bounds;
+    let map, colors, availability, bounds, pendingView;
     let land = EMPTY_DATA, data = EMPTY_DATA, places;
     let visible = false, refit = true, styleTimeout, detailReady = false, detailFailed = false;
     let selected = null, selection = EMPTY_DATA;
-    let wantedMode = 'overview', mode = 'overview', styleRevision = 0, sourceRevision = 0;
+    let wantedMode = 'overview', mode = 'overview', styleRevision = 0, clusterRevision = 0;
 
-    function notifyMove() {
-        if (visible) onMove?.();
+    function notifyMove(event) {
+        // Resizing fires a move event before the resize handler applies the pending camera.
+        if (visible && !pendingView && (!refit || !bounds)) onMove?.(Boolean(event?.originalEvent || event?.atlasUserMove));
     }
 
     function reportAvailability(next) {
@@ -200,14 +205,22 @@ export function mountAtlasMap(container, { onPlace, onMove, onAvailability, onBa
         reportAvailability(false);
     }
 
-    function fit() {
-        if (!map || !visible || !bounds || !refit) return;
+    function updateCamera() {
+        if (!map || !visible) return false;
         const size = Math.min(container.clientWidth, container.clientHeight);
-        if (size < 2) return;
-        refit = false;
-        map.fitBounds(bounds, {
-            padding: Math.min(72, Math.floor(size * 0.11)), maxZoom: 12, duration: 0
-        });
+        if (size < 2) return false;
+        if (pendingView) {
+            const { center, scale } = pendingView;
+            const zoom = Math.log2(scale) - Math.log2(MERCATOR_SCALE_AT_ZOOM_ZERO);
+            pendingView = null;
+            map.jumpTo({ center, zoom: Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), zoom)) });
+        } else if (bounds && refit) {
+            refit = false;
+            map.fitBounds(bounds, {
+                padding: Math.min(72, Math.floor(size * 0.11)), maxZoom: 12, duration: 0
+            });
+        } else return false;
+        return true;
     }
 
     function switchStyle(nextMode, unavailable = false) {
@@ -249,12 +262,12 @@ export function mountAtlasMap(container, { onPlace, onMove, onAvailability, onBa
             return;
         }
         const source = map.getSource(PLACE_SOURCE);
-        const revision = sourceRevision;
+        const revision = clusterRevision;
         let zoom;
         try { zoom = await source.getClusterExpansionZoom(cluster); }
         catch { return; } // A filter or style change can retire the cluster during expansion.
-        if (!visible || revision !== sourceRevision || source !== map?.getSource(PLACE_SOURCE)) return;
-        map.easeTo({ center: feature.geometry.coordinates, zoom });
+        if (!visible || revision !== clusterRevision || source !== map?.getSource(PLACE_SOURCE)) return;
+        map.easeTo({ center: feature.geometry.coordinates, zoom }, { atlasUserMove: true });
     }
 
     function createMap() {
@@ -304,7 +317,7 @@ export function mountAtlasMap(container, { onPlace, onMove, onAvailability, onBa
         });
         map.on('webglcontextlost', () => queueMicrotask(failMap));
         map.on('move', notifyMove);
-        map.on('resize', () => { fit(); notifyMove(); });
+        map.on('resize', () => { if (!updateCamera()) notifyMove(); });
         map.on('click', pick);
         map.on('mousemove', event => {
             const feature = featureAt(event.point);
@@ -344,15 +357,17 @@ export function mountAtlasMap(container, { onPlace, onMove, onAvailability, onBa
         configure({ bounds: nextBounds, land: nextLand }) {
             bounds = mapBounds(nextBounds);
             land = nextLand?.type === 'FeatureCollection' ? nextLand : EMPTY_DATA;
+            pendingView = null;
+            clusterRevision++;
             map?.getSource(LAND_SOURCE)?.setData(land);
             refit = true;
-            fit();
+            updateCamera();
         },
         setPlaces(nextPlaces) {
             if (places === nextPlaces) return;
             places = nextPlaces;
             data = placeData(places);
-            sourceRevision++;
+            clusterRevision++;
             map?.getSource(PLACE_SOURCE)?.setData(data);
             syncSelection();
         },
@@ -372,16 +387,38 @@ export function mountAtlasMap(container, { onPlace, onMove, onAvailability, onBa
             if (!map) createMap();
             if (!map) return;
             map.resize();
-            fit();
             if (availability && mode !== wantedMode) switchStyle(wantedMode);
         },
         hide() {
             visible = false;
+            clusterRevision++;
             map?.stop();
         },
         reset() {
+            pendingView = null;
+            clusterRevision++;
             refit = true;
-            fit();
+            updateCamera();
+        },
+        captureView() {
+            if (!map || !visible || pendingView || (refit && bounds)) return null;
+            return {
+                center: map.getCenter().toArray(),
+                scale: MERCATOR_SCALE_AT_ZOOM_ZERO * 2 ** map.getZoom()
+            };
+        },
+        restoreView(view) {
+            const { center, scale } = view ?? {};
+            if (!Array.isArray(center) || center.length !== 2 || !Number.isFinite(scale) || scale <= 0) return;
+            const [lon, lat] = center;
+            if (!Number.isFinite(lon) || !Number.isFinite(lat)) return;
+            pendingView = {
+                center: [Math.max(-180, Math.min(180, lon)), clampLatitude(lat)],
+                scale
+            };
+            refit = false;
+            clusterRevision++;
+            updateCamera();
         },
         project,
         contains(lon, lat) {

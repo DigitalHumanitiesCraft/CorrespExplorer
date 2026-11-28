@@ -37,6 +37,11 @@
 <div class="side-head"><h2>Filter</h2><button id="collapse" aria-label="Filter einklappen">‹</button></div>
 <fieldset id="year-filter"><legend>Versandjahre</legend><div class="years"><label>Von<input type="number" id="from"></label><label>Bis<input type="number" id="to"></label></div></fieldset>
 <div class="extra-filter" id="place-filter"><label for="place">Absendeort</label><select id="place"><option value="">Alle Orte</option></select></div>
+<div class="extra-filter" id="compare-place-filter" hidden>
+    <label for="compare-place">Mit Absendeort vergleichen</label>
+    <select id="compare-place"></select>
+    <p id="atlas-comparison" class="atlas-comparison" hidden></p>
+</div>
 <details id="series-filter"><summary id="filter-title">Briefwechsel</summary><div id="series"></div></details>
 <details id="other-filters"><summary>Weitere Filter</summary>
 <div class="extra-filter" id="receiving-filter" hidden><label for="receiving">Empfangsort</label><select id="receiving"></select></div>
@@ -52,6 +57,10 @@
 </aside>
 <section class="map-area" aria-label="Absendeorte und Versandjahre">
 <div class="controls" id="atlas-map-controls" hidden>
+    <div class="atlas-perspectives" id="atlas-perspectives" role="group" aria-label="Kartenperspektive" hidden>
+        <button id="perspective-oblique" type="button" aria-pressed="false">Schräg</button>
+        <button id="perspective-top" type="button" aria-pressed="false">Draufsicht</button>
+    </div>
     <button id="atlas-basemap" type="button" aria-pressed="false" hidden>Detaillierte Grundkarte</button>
     <button id="reset-camera" type="button">Ansicht zurücksetzen</button>
 </div>

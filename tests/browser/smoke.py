@@ -35,6 +35,7 @@ import sys
 import tempfile
 import threading
 import time
+from collections import Counter
 from collections.abc import Callable
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -845,6 +846,8 @@ class Smoke:
             assert page.locator("#view-time").get_attribute("aria-pressed") == "true"
             assert not page.locator("#view-space").is_visible()
             assert not page.locator("#view-spacetime").is_visible()
+            expect(page.locator("#perspective-oblique")).to_be_hidden()
+            expect(page.locator("#perspective-top")).to_be_hidden()
             entries = page.locator(".atlas-event")
             assert entries.count() == 5
             assert page.locator(".atlas-events__lane").count() == 2
@@ -862,7 +865,7 @@ class Smoke:
             page.locator("#dataset").select_option("hsa")
             page.locator(".atlas-time__figure [data-year='1913']").wait_for()
             assert page.locator("#view-time").get_attribute("aria-pressed") == "true"
-            assert page.locator("#view-space").is_visible()
+            assert not page.locator("#view-space").is_visible()
             assert page.locator("#view-spacetime").is_visible()
 
             page.goto(self.base + "atlas.html?camera=oblique")
@@ -880,8 +883,13 @@ class Smoke:
             assert page.locator("#source").get_attribute("href") == (
                 "https://gams.uni-graz.at/o:hsa.letter.5744"
             )
-            page.locator("#view-space").click()
-            assert page.locator("#view-space").get_attribute("aria-pressed") == "true"
+            page.locator("#perspective-top").click()
+            expect(page.locator("#view-spacetime")).to_have_attribute(
+                "aria-pressed", "true"
+            )
+            expect(page.locator("#perspective-top")).to_have_attribute(
+                "aria-pressed", "true"
+            )
             assert page.locator("#detail").is_visible()
             assert "1913" in page.locator("#reading").inner_text()
             expect(page.locator("#atlas-map-counts")).to_have_attribute(
@@ -908,7 +916,8 @@ class Smoke:
             page.locator('#atlas-evidence [data-record="o:hsa.letter.5744"]').click()
             assert page.locator('#atlas-evidence a[href$="o:hsa.letter.5744"]').is_visible()
             page.keyboard.press("Escape")
-            page.locator("#view-space").click()
+            page.locator("#view-spacetime").click()
+            page.locator("#perspective-top").click()
             assert page.locator("#point-title").inner_text() == "Graz, 1913"
             assert any(
                 row["id"] == "o:hsa.letter.5744" and row["atlas"]["atlas_source"]
@@ -944,6 +953,98 @@ class Smoke:
         finally:
             context.close()
 
+    def atlas_spatial_comparison(self) -> None:
+        """Follow two sending places from the shared selection to one edition record."""
+        letters = json.loads(
+            (DOCS / "data" / "hsa-letters.json").read_text(encoding="utf-8")
+        )["letters"]
+        places = {"Graz": "2778067", "Wien": "2761369"}
+        years = (1907, 1913)
+        counts = Counter(
+            (letter["place_sent"].get("geonames_id"), letter["year"])
+            for letter in letters
+        )
+        totals = {
+            city: sum(counts[geo, year] for year in range(years[0], years[1] + 1))
+            for city, geo in places.items()
+        }
+
+        context = self.context()
+        try:
+            page = context.new_page()
+            page.emulate_media(reduced_motion="reduce")
+            page.goto(
+                self.base
+                + f"atlas.html?dataset=hsa&camera=oblique&from={years[0]}&to={years[1]}"
+            )
+            spatial = page.locator("#view-spacetime")
+            oblique = page.locator("#perspective-oblique")
+            top = page.locator("#perspective-top")
+            expect(spatial).to_have_attribute("aria-pressed", "true")
+            expect(page.locator("#view-space")).to_be_hidden()
+            expect(oblique).to_have_attribute("aria-pressed", "true")
+            expect(top).to_have_attribute("aria-pressed", "false")
+
+            primary = page.locator("#place")
+            comparison = page.locator("#compare-place")
+            primary_value = primary.select_option(label="Graz")[0]
+            # HSA also labels the distinct Wienfluss authority record as Wien.
+            comparison_value = comparison.select_option(value=places["Wien"])[0]
+            expect(comparison.locator("option:checked")).to_have_text("Wien")
+            expect(comparison.locator('option[value="2761368"]')).to_have_text(
+                "Wien (Wienfluss)"
+            )
+            expect(page.locator("#summary-count")).to_have_attribute(
+                "data-count", str(sum(totals.values()))
+            )
+            for city, geo in places.items():
+                expect(
+                    page.locator("#atlas-comparison").get_by_text(
+                        f"{city} {totals[city]}", exact=True
+                    )
+                ).to_be_visible()
+                count = counts[geo, 1913]
+                assert count > 0, f"The bundled HSA data no longer has {city} in 1913"
+                mark = page.locator(f'#map [data-geo="{geo}"][data-year="1913"]')
+                expect(mark).to_be_visible()
+                expect(mark).to_have_attribute(
+                    "aria-label", f"{city}, 1913, {count} Nachweise"
+                )
+
+            graz = page.locator('#map [data-geo="2778067"][data-year="1913"]')
+            graz.press("Enter")
+            expect(page.locator("#point-title")).to_have_text("Graz, 1913")
+            expect(page.locator("#record-list li")).to_have_count(
+                counts[places["Graz"], 1913]
+            )
+            page.locator('#record-list [data-record="o:hsa.letter.5744"]').press("Enter")
+            source = page.locator(
+                '#detail a[href="https://gams.uni-graz.at/o:hsa.letter.5744"]'
+            )
+            expect(source).to_be_visible()
+
+            target = graz.locator("rect.target")
+            initial_x = target.get_attribute("x")
+            page.locator("#map").press("ArrowRight")
+            expect(target).not_to_have_attribute("x", initial_x)
+            rotated_x = target.get_attribute("x")
+            rotated_y = target.get_attribute("y")
+
+            for perspective in (top, oblique):
+                perspective.press("Enter")
+                expect(perspective).to_have_attribute("aria-pressed", "true")
+                expect(spatial).to_have_attribute("aria-pressed", "true")
+                expect(page.locator("#point-title")).to_have_text("Graz, 1913")
+                expect(source).to_be_visible()
+                expect(primary).to_have_value(primary_value)
+                expect(comparison).to_have_value(comparison_value)
+                expect(page.locator("#from")).to_have_value(str(years[0]))
+                expect(page.locator("#to")).to_have_value(str(years[1]))
+            expect(target).to_have_attribute("x", rotated_x)
+            expect(target).to_have_attribute("y", rotated_y)
+        finally:
+            context.close()
+
     def atlas_map(self) -> None:
         letters = json.loads(
             (DOCS / "data" / "hsa-letters.json").read_text(encoding="utf-8")
@@ -971,6 +1072,13 @@ class Smoke:
             selection = page.locator("#summary-count")
             canvas = page.locator("#atlas-map canvas.maplibregl-canvas")
             expect(canvas).to_be_visible()
+            expect(page.locator("#view-spacetime")).to_have_attribute(
+                "aria-pressed", "true"
+            )
+            expect(page.locator("#perspective-top")).to_have_attribute(
+                "aria-pressed", "true"
+            )
+            expect(page.locator("#view-space")).to_be_hidden()
             expect(page.locator("#map")).to_be_hidden()
             expect(selection).to_have_attribute("data-count", str(len(letters)))
             expect(counts).to_have_attribute("data-mappable", str(mappable))
@@ -1077,6 +1185,8 @@ class Smoke:
             assert month.get_attribute("aria-selected") == "true"
             selection = page.locator("#summary-count").inner_text()
             page.locator("#view-space").click()
+            expect(page.locator("#perspective-oblique")).to_be_hidden()
+            expect(page.locator("#perspective-top")).to_be_hidden()
             assert page.locator("#summary-count").inner_text() == selection
             page.locator("#view-time").click()
             assert (
@@ -1198,7 +1308,14 @@ def _checks(
 ) -> list[tuple[str, Callable[[], None]]]:
     checks = [
         ("test runner without failure", smoke.test_runner),
-        ("map workspace: evidence, role filters, export and CMIF upload", smoke.atlas_workspace),
+        (
+            "Atlas workspace: evidence, role filters, export and CMIF upload",
+            smoke.atlas_workspace,
+        ),
+        (
+            "Atlas space-time: Graz and Wien share the selection and keep the open letter",
+            smoke.atlas_spatial_comparison,
+        ),
         ("Atlas map: coverage, camera, offline basemap and evidence", smoke.atlas_map),
         ("Atlas map: SVG fallback with keyboard evidence", smoke.atlas_map_fallback),
         ("classic space-time permalink restores map selection and letter evidence", smoke.spacetime_evidence),

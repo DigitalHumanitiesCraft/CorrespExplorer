@@ -76,7 +76,8 @@ export async function openAtlasData() {
     ]);
     const [table, extra, land] = resources.map(resource => resource.status === 'fulfilled' ? resource.value : null);
     const cache = new Map(Object.entries(table?.coordinates || {}).map(([id,entry]) => [
-        id, { lat: entry.lat, lon: entry.lon, source: (entry.source || table.meta?.default_source) === 'geonames' ? 'GeoNames' : 'Wikidata' }
+        id, { lat: entry.lat, lon: entry.lon, label: entry.label_de || entry.label,
+            source: (entry.source || table.meta?.default_source) === 'geonames' ? 'GeoNames' : 'Wikidata' }
     ]));
     for (const [id, entry] of Object.entries(extra || {})) if (!cache.has(id)) cache.set(id, entry);
     return { cache, land: land || { features: [] } };

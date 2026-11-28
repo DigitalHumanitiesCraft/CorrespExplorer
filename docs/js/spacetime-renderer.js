@@ -140,8 +140,33 @@ function projector(config,camera,viewport) {
         return [centerX+projected.x*zoom,centerY+(projected.y+timeHeight/2)*zoom];
     };
 }
-function markSize(count,max,top){
-    return top?areaRadius(count,max,54):3.2+areaRadius(count,1,1.6);
+
+export function groundProjection(config, camera, viewport) {
+    const projectScene = projector(config, camera, viewport);
+    const year = config.years[0];
+    const project = (lon, lat) => projectScene(lon, lat, year);
+    const [west, , south] = config.bounds;
+    const [x0, y0] = project(west, south);
+    const [eastX, eastY] = project(west + 1, south);
+    const [northX, northY] = project(west, south + 1);
+    const ex = eastX - x0, ey = eastY - y0;
+    const nx = northX - x0, ny = northY - y0;
+    const determinant = ex * ny - nx * ey;
+    return {
+        project,
+        unproject(x, y) {
+            // The ground projection is affine. An edge-on floor cannot identify a unique location.
+            if (!Number.isFinite(determinant) || Math.abs(determinant) < 1e-9) return null;
+            if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+            const dx = x - x0, dy = y - y0;
+            return [west + (dx * ny - nx * dy) / determinant, south + (ex * dy - dx * ey) / determinant];
+        }
+    };
+}
+function markSize(count, max, top, comparison = false) {
+    if (top) return areaRadius(count, max, 54);
+    const width = 3.2 + areaRadius(count, 1, 1.6);
+    return comparison ? width * 1.65 : width;
 }
 function segmentsForRows(rows, series) {
     const counts = new Map();
@@ -155,7 +180,7 @@ function pieWedge(x,y,r,start,end){
     return 'M'+x+' '+y+' L'+a.join(' ')+' A'+r+' '+r+' 0 '+(end-start>Math.PI?1:0)+' 1 '+b.join(' ')+' Z';
 }
 export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, floorRings, knownPlaces,
-    point, bySite: rowsBySite, groups, pointRows, axisLabel = "Versandjahr", countLabel = "Nachweise", controlsId = "records", selectionLabel, topColor }) {
+    point, bySite: rowsBySite, groups, pointRows, axisLabel = "Versandjahr", countLabel = "Nachweise", controlsId = "records", selectionLabel, topColor, emphasizedSites }) {
     const project=projector(config,camera,viewport);
     const corners = mapCorners(config.bounds);
     const floor=corners.map(p=>project(...p));
@@ -178,11 +203,21 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
         const min=config.years[0],max=config.years[1];
         const corner=floor.reduce((a,b,i)=>b[0]<floor[a][0]?i:a,0);
         const tick=corner%2===0?corner+1:corner-1;
-        const origin=corners[corner];
-        line(axis,project(...origin),project(...origin,max),'#78796c');
+        let origin = corners[corner];
+        let guideEnd = corners[tick];
+        if (config.comparison && emphasizedSites?.size === 2) {
+            const [a, b] = Array.from(emphasizedSites, geo => knownPlaces.get(geo))
+                .sort((first, second) => project(first.lon, first.lat)[0] - project(second.lon, second.lat)[0]);
+            if (project(b.lon, b.lat)[0] - project(a.lon, a.lat)[0] >= 35) {
+                const lon = b.lon - a.lon, lat = b.lat - a.lat;
+                origin = [a.lon - lon * .24, a.lat - lat * .24];
+                guideEnd = [b.lon + lon * .18, b.lat + lat * .18];
+            }
+        }
+        line(axis, project(...origin), project(...origin, max), '#78796c');
         const top=project(...origin,max);
         axis.append(makeSvg('text',{x:top[0]-9,y:top[1]-16,class:'axis','text-anchor':viewport.width<700?'start':'end'},axisLabel));
-        const step=dataset==='hsa'?15:10;
+        const step = config.comparison ? Math.max(1, Math.ceil(niceStep(max - min, 7))) : dataset === 'hsa' ? 15 : 10;
         const years = new Map([[min, project(...origin, min)], [max, project(...origin, max)]]);
         for (let year = Math.ceil(min / step) * step; year < max; year += step) {
             const position = project(...origin, year);
@@ -190,7 +225,7 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
             if (year - min > step * 0.45 && max - year > step * 0.45 && !overlaps) years.set(year, position);
         }
         for (const [y, a] of years) {
-            line(axis,a,project(...corners[tick],y),'#c7c3b3',.65);
+            line(axis, a, project(...guideEnd, y), '#c7c3b3', .65);
             axis.append(makeSvg('text',{x:a[0]-8,y:a[1]+4,class:'axis','text-anchor':'end'},y));
         }
     }
@@ -199,6 +234,7 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
     const datedSites = bySite.filter(([, rows]) => rows.some(row => Number.isFinite(row.year)));
     const drawnSites = camera.top ? bySite : datedSites;
     const drawSites = new Set(drawnSites.slice(0,dataset==='hsa'?30:20).map(([key])=>key));
+    const placeLabels = [];
     const labelPositions=[];
     const narrowLabels=viewport.width<700;
     const labelSite=point&&knownPlaces.get(point.geo);
@@ -207,6 +243,14 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
         const site=knownPlaces.get(geo);
         const a=project(site.lon,site.lat);
         if(!camera.top && drawSites.has(geo))line(base,a,project(site.lon,site.lat,Math.max(...rows.map(r=>r.year ?? -Infinity))),'#92978c',.7);
+        if (emphasizedSites?.has(geo)) {
+            if (!camera.top) {
+                placeLabels.push({ x: a[0], y: a[1] + 9, radius: 2, name: site.name, active: geo === point?.geo,
+                    count: rows.length, emphasized: true });
+                labelPositions.push(a);
+            }
+            continue;
+        }
         const labelIsClear=!labelPositions.some(([x,y])=>Math.abs(a[0]-x)<(narrowLabels?70:53)&&Math.abs(a[1]-y)<(narrowLabels?24:16));
         if((!camera.top || !topColor) && (geo===point?.geo || (config.labels.includes(site.name)&&labelIsClear))){
             const nearRightEdge = a[0] > viewport.width - 110;
@@ -229,16 +273,17 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
     svg.dataset.maxCount=String(maxCount);
     svg.dataset.plotted=String(plotted.reduce((sum,group)=>sum+group.rows.length,0));
     const ordering=[...plotted].sort((a,b)=>Number(a.geo===point?.geo&&(camera.top||a.year===point.year))-Number(b.geo===point?.geo&&(camera.top||b.year===point.year)));
-    const placeLabels = [];
+    const showYearCounts = config.comparison && !camera.top && config.years[1] - config.years[0] <= 8;
     for(const record of ordering){
         const {geo,year,rows}=record;
         const site=knownPlaces.get(geo);
         const [x,y]=project(site.lon,site.lat,year??config.years[0]);
         const active=geo===point?.geo&&(camera.top||year===point.year);
         const key=geo+'|'+year;
-        const width=markSize(rows.length,maxCount,camera.top);
+        const width = markSize(rows.length, maxCount, camera.top, config.comparison);
+        const height = active ? 7 : config.comparison ? 6 : 4;
         const group=makeSvg('g',{class:'mark','data-geo':geo,'data-year':year===null?'':year,'aria-label':site.name+(year===null?'':', '+year)+', '+rows.length+' '+countLabel,role:'button',tabindex:active||drawSites.has(geo)?0:-1});
-        const hitHeight=camera.top?Math.max(14,width+4):9;
+        const hitHeight = camera.top ? Math.max(14, width + 4) : config.comparison ? 16 : 9;
         group.append(makeSvg('rect',{class:'target',x:x-Math.max(7,width/2+2),y:y-hitHeight/2,width:Math.max(14,width+4),height:hitHeight,rx:3,fill:'transparent'}));
         let offset=x-width/2;
         let angle=-Math.PI/2;
@@ -251,12 +296,18 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
                 if(fraction===1)group.append(makeSvg('circle',{cx:x,cy:y,r:width/2,...style}));
                 else group.append(makeSvg('path',{d:pieWedge(x,y,width/2,angle,end),...style}));
                 angle=end;
-            }else group.append(makeSvg('rect',{x:offset,y:y-(active?3.5:2),width:w,height:active?7:4,...style}));
+            } else group.append(makeSvg('rect', { x: offset, y: y - height / 2, width: w, height, ...style }));
             offset+=w;
         }
         if (camera.top && width >= 26) counts.push({ x, y, count: rows.length, active });
-        if (camera.top && topColor && (active || config.labels.includes(site.name))) {
-            placeLabels.push({ x, y, radius: width / 2, name: site.name, active, count: rows.length });
+        if (showYearCounts && year !== null) {
+            const onRight = x + width / 2 + 32 < viewport.width;
+            counts.push({ x: x + (onRight ? 1 : -1) * (width / 2 + 6), y,
+                count: rows.length, active, anchor: onRight ? 'start' : 'end' });
+        }
+        const emphasized = Boolean(emphasizedSites?.has(geo));
+        if (camera.top && (emphasized || (topColor && (active || config.labels.includes(site.name))))) {
+            placeLabels.push({ x, y, radius: width / 2, name: site.name, active, count: rows.length, emphasized });
         }
         if(active){
             const border=camera.top?makeSvg('circle',{cx:x,cy:y,r:width/2+4,fill:'none',stroke:'#273a3e','stroke-width':1.5,'pointer-events':'none'}):makeSvg('rect',{x:x-width/2-4,y:y-7,width:width+8,height:14,rx:4,fill:'none',stroke:'#273a3e','stroke-width':1.5,'pointer-events':'none'});
@@ -285,14 +336,15 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
         if (taken.some(other => Math.abs(other.x - label.x) < 35 && Math.abs(other.y - label.y) < 14)) continue;
         taken.push(label);
         countsLayer.append(makeSvg('text', { x: label.x, y: label.y + 3.5,
-            'text-anchor': 'middle', class: 'map-count' }, numbers.format(label.count)));
+            'text-anchor': label.anchor || 'middle', class: 'map-count' }, numbers.format(label.count)));
     }
     const placesLayer = makeSvg('g', { 'pointer-events': 'none', 'aria-hidden': 'true' });
     const boxes = [];
-    placeLabels.sort((a, b) => Number(b.active) - Number(a.active) || b.count - a.count);
+    placeLabels.sort((a, b) => Number(b.active) - Number(a.active) || Number(b.emphasized) - Number(a.emphasized) || b.count - a.count);
     for (const label of placeLabels) {
         const width = label.name.length * (narrowLabels ? 8.5 : 7.4);
         const offset = label.radius + (label.active ? 9 : 5);
+        let placed = false;
         for (const side of [1, -1]) {
             const x = label.x + side * offset;
             const left = side === 1 ? x : x - width;
@@ -302,10 +354,17 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
             if (counts.some(mark => mark.x !== label.x && mark.x >= left - 12 && mark.x <= right + 12 && Math.abs(mark.y - label.y) < 15)) continue;
             placesLayer.append(makeSvg('text', {
                 x, y: label.y + 5, 'text-anchor': side === 1 ? 'start' : 'end',
-                class: label.active ? 'map-label active' : 'map-label'
+                class: label.active || label.emphasized ? 'map-label active' : 'map-label'
             }, label.name));
             boxes.push({ left, right, y: label.y });
+            placed = true;
             break;
+        }
+        if (!placed && label.emphasized) {
+            // Keep a requested label visible when there is no collision-free slot beside its mark.
+            const side = label.x < viewport.width / 2 ? 1 : -1;
+            placesLayer.append(makeSvg('text', { x: label.x + side * offset, y: label.y + 5,
+                'text-anchor': side === 1 ? 'start' : 'end', class: 'map-label active' }, label.name));
         }
     }
     svg.replaceChildren(base, axis, marks, placesLayer, countsLayer);
@@ -313,19 +372,21 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
 }
 export function prepareAtlasMotion({config,groups,knownPlaces,bySite,dataset}) {
     const band = ({geo,year,rows})=>{
-        const {lon,lat}=knownPlaces.get(geo);
-        return {lon,lat,year,geo,count:rows.length,segments:segmentsForRows(rows, config.series)};
+        const {lon,lat,name}=knownPlaces.get(geo);
+        return {lon,lat,name,year,geo,count:rows.length,segments:segmentsForRows(rows, config.series)};
     };
     const bands=groups.map(band);
     const locations=[...bySite].sort((a,b)=>b[1].length-a[1].length);
-    const sites=locations.map(([geo,rows])=>band({geo,year:null,rows}));
-    const stems=locations.filter(([, rows]) => rows.some(row => Number.isFinite(row.year)))
+    const datedLocations = locations.filter(([, rows]) => rows.some(row => Number.isFinite(row.year)));
+    const datedSites = new Set(datedLocations.map(([geo]) => geo));
+    const sites = locations.map(([geo, rows]) => ({ ...band({ geo, year: null, rows }), dated: datedSites.has(geo) }));
+    const stems=datedLocations
         .slice(0,dataset==='hsa'?30:20).map(([geo,rows])=>({
         ...knownPlaces.get(geo),last:Math.max(...rows.map(r=>r.year))
     }));
     return {bands,sites,stems};
 }
-export function drawAtlasMotion(canvas,{config,camera,viewport,floorRings,point,dataset,motion,topColor}) {
+export function drawAtlasMotion(canvas,{config,camera,viewport,floorRings,point,dataset,motion,topColor,emphasizedSites}) {
     const project=projector(config,camera,viewport);
     const ctx=canvas.getContext('2d');
     const {width,height,ratio}=viewport;
@@ -357,7 +418,8 @@ export function drawAtlasMotion(canvas,{config,camera,viewport,floorRings,point,
     let activeBand;
     function paint(band,active){
         const [x,y]=project(band.lon,band.lat,band.year??config.years[0]);
-        const w=markSize(band.count,maxCount,camera.top);
+        const w = markSize(band.count, maxCount, camera.top, config.comparison);
+        const height = active ? 7 : config.comparison ? 6 : 4;
         let left=x-w/2;
         ctx.globalAlpha=point&&!active?.57:1;
         let angle=-Math.PI/2;
@@ -373,7 +435,7 @@ export function drawAtlasMotion(canvas,{config,camera,viewport,floorRings,point,
                 ctx.closePath();
                 ctx.fill();
                 angle=end;
-            }else ctx.fillRect(left,y-(active?3.5:2),part,active?7:4);
+            } else ctx.fillRect(left, y - height / 2, part, height);
             left+=part;
         }
         ctx.globalAlpha=1;
@@ -389,6 +451,28 @@ export function drawAtlasMotion(canvas,{config,camera,viewport,floorRings,point,
         else paint(band,false);
     }
     if(activeBand)paint(activeBand,true);
+    if (emphasizedSites?.size) {
+        const style = getComputedStyle(canvas);
+        const labelSites = camera.top ? bands : motion.sites.filter(site => site.dated);
+        ctx.save();
+        ctx.font = `700 ${width < 700 ? 17 : 14}px ${style.getPropertyValue('--font-base').trim()}`;
+        ctx.strokeStyle = style.getPropertyValue('--color-bg').trim();
+        ctx.fillStyle = style.getPropertyValue('--color-text').trim();
+        ctx.lineWidth = 4;
+        ctx.lineJoin = 'round';
+        for (const site of labelSites) {
+            if (!emphasizedSites.has(site.geo)) continue;
+            const [x, y] = project(site.lon, site.lat);
+            const offset = camera.top ? markSize(site.count, maxCount, true) / 2 + 5 : 7;
+            const right = x + offset + ctx.measureText(site.name).width < width - 4;
+            ctx.textAlign = right ? 'left' : 'right';
+            const labelX = x + (right ? offset : -offset);
+            const labelY = y + (camera.top ? 5 : 14);
+            ctx.strokeText(site.name, labelX, labelY);
+            ctx.fillText(site.name, labelX, labelY);
+        }
+        ctx.restore();
+    }
 }
 
 const LABEL_COUNT = 24;

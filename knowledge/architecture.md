@@ -47,7 +47,7 @@ Alle Bibliotheken liegen versioniert in `docs/vendor/` mit ihrer Lizenzdatei, da
 |---|---|---|
 | `index.html` | `upload.js` mit `start-figures.js` und `start-compose.js` | Startseite aus dem gewählten Bestand, Element der Bestände mit eigenen Daten, Laden von Dateien, Dateilisten und Adressen, Dialog „Datensatz konfigurieren“ für die Anreicherung, Kopf und Fuß der Projektseiten |
 | `explore.html` | `explore.js` | Explorer mit Gegenständen, Darstellungen, Schiene, Auswahlzeile mit Briefauszug und Export |
-| `atlas.html` | `atlas.js` | Bestandsabhängige Zeit- und Kartenrecherche mit einem Filterzustand und einem Belegweg. Die Trennung von 2D-Kamera und Raum–Zeit-Renderer ist in der [Atlas-Variante](variants/next-promptotype/atlas.md#implementierung-und-wiedereinstieg) beschrieben. |
+| `atlas.html` | `atlas.js` | Bestandsabhängige Zeit- und Kartenrecherche mit einem Filterzustand und einem Belegweg. Die gemeinsame geografische Kamerareferenz der zwei Renderer ist in der [Atlas-Variante](variants/next-promptotype/atlas.md#implementierung-und-wiedereinstieg) beschrieben. |
 | `wissenskorb.html` | `wissenskorb.js` | Analyseseite des Korbs mit Listen, Zeitleiste, Netzwerk, Karte, Export und Teilen |
 | `about.html` | keines | Projektinformation und Lizenzen, Kopf und Fuß der Projektseiten |
 | `test.html` | `tests/run-all-tests.js` | Test-Runner, einziger Auslöser eines Laufs |

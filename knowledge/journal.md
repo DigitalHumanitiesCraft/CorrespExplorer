@@ -33,7 +33,7 @@ Beim Wiedereinstieg ohne den Operator zu tun:
 2. Das beauftragte und zurückgestellte gemeinsame Register aus Briefen, Personen und Orten und die Anpassung von Kopf und Fuß des Explorers. Startseite, Startansicht und die Wahl von Raster und Treemap bleiben, wie der Operator sie gutgeheißen hat.
 3. Die Prüfungen ohne fachliche Entscheidung: manuelle Aufgaben des Aufgabensatzes, Screenreader, andere Browser, eine vollständige Prüfung bei 200 Prozent Zoom, ein neuer Lauf von axe-core und die Überschreitungen der Dichtemessung aus [testing.md](testing.md). Weitere Befunde wie doppelte Ortskennungen, zusätzliche Sprachlisten und die Bedienung des Wissenskorbs führt [plan.md](plan.md).
 
-Die [2D-Karte des Atlas](variants/next-promptotype/atlas.md#2d-karte-im-lokalen-atlas) steht lokal zur Bildschirmabnahme. Ihre Eignung für unterschiedlich gut erschlossene Bestände bleibt eine fachliche Prüfung. Beim älteren Explorer-Link mit `cs=` blieb der Ladezustand in einem frischen Browser länger als 30 Sekunden stehen. Der direkte API-Aufruf und der Atlas-Import für Bullinger 1545 antworteten. Die Ursache des älteren Ladewegs ist offen.
+Der [räumliche Arbeitsbereich des Atlas](variants/next-promptotype/atlas.md#ortsvergleich-in-raum-und-zeit) steht lokal zur Bildschirmabnahme. Seine Eignung für unterschiedlich gut erschlossene Bestände bleibt eine fachliche Prüfung. Beim älteren Explorer-Link mit `cs=` blieb der Ladezustand in einem frischen Browser länger als 30 Sekunden stehen. Der direkte API-Aufruf und der Atlas-Import für Bullinger 1545 antworteten. Die Ursache des älteren Ladewegs ist offen.
 
 Beim Operator liegen die Entscheidungen aus [plan.md](plan.md#warten-auf-den-operator). Die koordinierende Session hat diese fünf am 2026-11-18 in ACTIVE-WORK gestellt: ob die Startseite auch bei erwähnten Orten und Themen Briefe zählt, die Form des Netzwerks ([network-figures.md](network-figures.md)), Herkunft und Rechte der Altlogos, das Löschen der Dateien ohne Verweis (`docs/data/hsa.xml` bleibt, weil der Aufgabensatz sie liest) und ob die Daten von Stefan Zweig Digital nur lokal bleiben.
 
@@ -43,6 +43,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 - Den Einstieg in das Hugo Schuchardt Archiv nannte sie „fast ein bisschen überfordernd“. Der Explorer öffnet mit allen Personen, Karte, Zeitleiste und Themenraster zugleich.
 
 ## Einträge
+
+### 2026-11-28 Zwei Absendeorte in einem räumlichen Arbeitsbereich
+
+Die Schrägansicht und die Draufsicht nutzen jetzt einen Eintrag im Arbeitskopf. Der HSA-Prüffall vergleicht Graz und Wien als Stadt zwischen 1907 und 1913. Nachgezählt in `docs/data/hsa-letters.json` ergeben sich für die ausgewählten Ortskennungen 529 und 22 Briefnachweise im Zeitraum sowie 59 und 4 im Jahr 1913. Eine zweite, in der Edition ebenfalls Wien genannte GeoNames-Kennung ist im gelieferten Koordinatencache dem Wienfluss zugeordnet. Der Browser prüft beide Bezeichnungen, den ausgewählten Zeitraum, den Grazer Editionslink und die Kamera beim Perspektivwechsel. Die User Story steht in [specification.md](specification.md#vergleich-von-zwei-absendeorten-im-atlas).
 
 ### 2026-11-28 Flächige 2D-Karte und nachprüfbare Abdeckung
 
