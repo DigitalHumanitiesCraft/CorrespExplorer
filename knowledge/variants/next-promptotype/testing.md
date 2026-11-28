@@ -34,3 +34,7 @@ Zwei Editionen getrennt einlesen, je Edition auf dieselbe Zeitspanne einschränk
 
 - `data/hsa/CMIF.xml`: 32 Briefbeschreibungen mit `https://viaf.org/viaf/7520092`. [Ein Editionsbeleg](https://gams.uni-graz.at/o:hsa.letter.8307).
 - `docs/data/schoenbach.xml`: 4 Briefbeschreibungen mit `https://d-nb.info/gnd/116859989`. [Ein Editionsbeleg](https://schoenbach.acdh.oeaw.ac.at/schoenbach001.html).
+
+## Briefwechselvergleich im HSA
+
+`uv run tests/browser/briefwechsel.py <Basisadresse>` prüft die erreichbaren Editionslinks gegen Absender und Empfänger der CMIF-Datei. Jeder Brief muss innerhalb seines Briefwechsels genau einmal erreichbar sein. Erwähnte Personen zählen nicht als Briefpartner. Kalenderjahre nutzen die bestehende Regel `axisYear`; alle übrigen Belege stehen außerhalb der Achse. Die fachliche Evaluation mit Forschenden ist offen.

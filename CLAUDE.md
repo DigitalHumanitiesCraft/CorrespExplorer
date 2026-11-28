@@ -58,6 +58,10 @@ Do not:
 - add mock data, stubs or duplicated helpers to tests
 - put knowledge documents, notes or drafts under `docs/`
 
+## UI review
+
+For every UI change, have an independent reader use the web-style skill to review the rendered desktop and narrow-screen views. A second read checks the research task from a visual mark to its source, including missing values. Reviewers report the task they tried, where the interface impeded it, what must remain visible and what can appear on demand. The implementing agent checks the findings in the browser, addresses confirmed issues and repeats the affected paths before publication. Record unresolved trade-offs for the operator in the project knowledge.
+
 ## Tooling
 
 Check the available tools and runtimes before dependent steps. Name any check that was not run.

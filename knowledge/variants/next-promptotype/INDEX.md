@@ -18,6 +18,8 @@ Dieser Ordner lässt sich als eigener Obsidian-Vault öffnen. Er enthält den Ar
 
 ## Einstieg ohne Chatverlauf
 
+Der erste umgesetzte Versuch vergleicht innerhalb des HSA die Briefwechsel Schuchardt–Lacombe und Schuchardt–Urquijo. [Briefwechsel vergleichen](https://dhcraft.org/CorrespExplorer/briefwechsel.html). Der Vergleich über Editionsgrenzen bleibt eine eigene Variante.
+
 Lies [Forschungsaufgabe und Erkenntnisse](project.md) und [Abnahme am Material](testing.md). Die dort angegebenen Quelldateien gehören zum Repository. Für eine Reproduktion zeigt `git show <Commit>:<Pfad>` den damaligen Dateiinhalt an. Die unveränderte Anwendung lässt sich aus dem Verzeichnis `docs/` dieses Commits mit einem lokalen HTTP-Server öffnen. Der Quellcode, die damalige Wissensbasis und die Browserprüfungen sind zusammen versioniert.
 
 Für eine mögliche ÖAW-Demonstration beginnt die neue Session mit der CMIF-Quelle und einem One-Pager, in dem die Forschenden ihr Quellenwissen, den Kontext und ihre Frage festhalten. Die erwarteten Ergebnisse aus [testing.md](testing.md) bleiben beim Prüfenden. Erst nach der eigenständigen Exploration wird ein konkreter Brief im XML geprüft und die daraus abgeleitete Datierungsregel schriftlich festgehalten. Die bisherigen Foliendialoge sind rekonstruierte Beispiele. Ein tatsächlicher Durchlauf und die Wahl des Editionsvergleichs als nächste Leitfrage stehen aus.

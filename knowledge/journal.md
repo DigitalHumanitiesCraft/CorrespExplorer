@@ -42,6 +42,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-28, zwei Briefwechsel auf gemeinsamer Zeitachse
+
+Anlass: Der Operator möchte Schuchardts Briefwechsel mit Lacombe und Urquijo am Einzelbeleg vergleichen. Geändert: Vergleichsansicht mit gemeinsamer Skala, Schreibrichtung und Jahresauswahl. Prüfkriterien in [Abnahme am Material](variants/next-promptotype/testing.md). Ausgangsstand: d93f3e2.
+
 ### 2026-11-28, Dashboard als Einstieg
 
 Anlass: Für die Exploration sollen Personenkreis, Karte und Zeit gleichzeitig die Auswahl zeigen. Geändert: Der öffentliche Einstieg öffnet die vorhandene Arbeitsübersicht. Ihr neuer Dateiöffner nutzt den bestehenden Import. Der nächste Promptotype bleibt als gesonderte Variante geplant. Ausgangsstand: `68a5142`.

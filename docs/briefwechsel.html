@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Briefwechsel im Vergleich | CorrespExplorer</title>
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/briefwechsel.css">
+</head><body><header><a href="./">CorrespExplorer</a><span>Hugo Schuchardt Archiv</span></header>
+<main><h1>Schuchardts Briefwechsel</h1>
+<div class="comparison-tools">
+    <div class="legend"><span><i></i>Oben: von Schuchardt</span><span><i></i>Unten: an Schuchardt</span><span id="scale"></span></div>
+    <details class="filter-disclosure"><summary id="filter-title">Filtern</summary>
+        <div class="filters">
+            <label>Absendeort <select id="place"><option value="">Alle Orte</option></select></label>
+            <label>Registerthema <select id="topic"><option value="">Alle Themen</option></select></label>
+        </div>
+    </details>
+</div>
+<div id="chart" aria-live="off"></div><div id="results" aria-live="polite">Briefdaten werden geladen …</div>
+</main><script type="module" src="js/briefwechsel.js"></script></body></html>
