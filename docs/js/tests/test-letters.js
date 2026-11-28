@@ -38,6 +38,10 @@ export const LettersTests = {
                 });
                 update(letters.filter(l => l.year === 1913), { key: centre.id, name: centre.name }, 1913);
                 assert(host.querySelector('details').open, 'Ein einzelnes gewähltes Jahr öffnet den Kalender');
+                const summary = () => host.querySelector('.lc-unit').textContent;
+                assert(summary().startsWith('333 Briefe im Jahr 1913, 328 mit genauem Tag'), 'Die Jahreszahl schließt die fünf Briefe ohne Tag ein');
+                host.querySelector('[data-calendar-key="partial"]').click();
+                assertEqual(hits.length, 5, 'Die fünf Briefe ohne Tag bleiben zugänglich');
                 const day = host.querySelector('[data-calendar-key="1913-12-30"]');
                 assert(day.getAttribute('aria-label').includes('3 eingehend, 1 ausgehend'), 'Beide Richtungen sind vor dem Öffnen lesbar');
                 day.click();
@@ -48,6 +52,8 @@ export const LettersTests = {
                 direction.dispatchEvent(new Event('change', { bubbles: true }));
                 host.querySelector('[data-calendar-key="1913-12-30"]').click();
                 assertEqual(hits.length, 3, 'Eingehende Briefe an die Bezugsperson');
+                update(hits, null, 1913);
+                assert(summary().startsWith('3 Briefe im Jahr 1913, 3 mit genauem Tag'), 'Die Zahlen folgen der ausgewählten Teilmenge');
                 update(letters.filter(l => l.year === 1913), null, 1913);
                 assert(!host.querySelector('.lc-bars, [data-calendar-control="direction"]'), 'Ohne Bezugsperson zeigt der Kalender nur Anzahlen');
             }

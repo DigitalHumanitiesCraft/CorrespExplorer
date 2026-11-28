@@ -106,7 +106,7 @@ Der Operator hat diese Ansicht im Stand von `b189cb5` am Hugo Schuchardt Archiv 
 
 ### Briefe
 
-Bei einem einzelnen gefilterten Jahr öffnet der Briefkalender direkt. Er ordnet taggenau datierte Briefe den Kalendertagen zu. Die Zahl einer Zelle zählt die Briefe, zwei Marken zeigen Eingang und Ausgang bei der Bezugsperson. Eine Wahl öffnet die Briefbelege. Briefe ohne zuweisbaren Tag bleiben gesondert erreichbar.
+Bei einem einzelnen gefilterten Jahr öffnet der Briefkalender direkt. Die Beschriftung über den Tageszellen nennt für die aktuelle Auswahl den Jahresbestand und die Zahl der Briefe mit genauem Tag. Er ordnet taggenau datierte Briefe den Kalendertagen zu. Die Zahl einer Zelle zählt die Briefe, zwei Marken zeigen Eingang und Ausgang bei der Bezugsperson. Eine Wahl öffnet die Briefbelege. Briefe ohne zuweisbaren Tag bleiben gesondert erreichbar.
 
 Die Zahl der Briefe nennt die Auswahlzeile. Über der Liste stehen nur die Treffer einer Suche („x von y Briefen enthalten den Suchbegriff“) und, wo die Zeilen von einer Person aus erzählt werden, der Satz „Mit [Person]: „von“ nennt den Absender, „an“ den Empfänger“. Darüber stehen Suche und Sortierung nach Datum (neueste oder älteste zuerst), Person und Ort, unter dem Jahresprofil die Sprachlegende.
 

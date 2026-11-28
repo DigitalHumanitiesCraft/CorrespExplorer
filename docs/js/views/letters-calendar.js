@@ -14,8 +14,10 @@ export function calendarBuckets(letters) {
             outside.push(letter);
             continue;
         }
-        if (!years.has(year)) years.set(year, { days: new Map(), partial: [] });
-        const { days, partial } = years.get(year);
+        if (!years.has(year)) years.set(year, { total: 0, days: new Map(), partial: [] });
+        const group = years.get(year);
+        group.total++;
+        const { days, partial } = group;
         const stamp = letter.date;
         const parsed = letter.datePrecision === 'day' && /^\d{4}-\d{2}-\d{2}$/.test(stamp) && new Date(stamp + 'T00:00:00Z');
         if (!parsed || !Number.isFinite(+parsed) || parsed.toISOString().slice(0, 10) !== stamp || parsed.getUTCFullYear() !== year) {
@@ -106,10 +108,11 @@ export function mountCalendar(anchor, { directionOf, renderEvidence, bindRows, c
         const choices = named ? '<label>Bezug zu ' + escapeHtml(centre.name) + ' <select data-calendar-control="direction"><option value="">Alle Briefe</option><option value="from">Eingehend</option><option value="to">Ausgehend</option></select></label>' : '';
         const legend = named ? '<span class="lc-legend"><span class="lc-in">eingehend</span><span class="lc-out">ausgehend</span></span>' : '';
         const group = buckets.years.get(year);
+        const summary = group ? `${group.total} ${group.total === 1 ? 'Brief' : 'Briefe'} im Jahr ${year}, ${group.total - group.partial.length} mit genauem Tag` : '';
         const loose = (key, n, label) => n ? '<button type="button" class="lc-loose" data-calendar-key="' + key + '" aria-pressed="false">' + label + ' (' + n + ')</button>' : '';
         const axis = '<div class="lc-axis" aria-hidden="true"><span>Tag im Monat</span><div>' + Array.from({length: 31}, (_, i) => '<span>' + (i + 1) + '</span>').join('') + '</div></div>';
         body.innerHTML = '<div class="lc-controls">' + yearControl + choices + '</div>' +
-            (group ? '<div class="lc-unit">Briefe je Kalendertag ' + legend + '</div><div class="lc-plot" aria-label="Briefanzahl je Kalendertag">' + axis + monthRows(year, group.days, named ? centre.key : null, directionOf) + '</div>' : '') +
+            (group ? '<div class="lc-unit">' + summary + ' ' + legend + '</div><div class="lc-plot" aria-label="Briefanzahl je Kalendertag">' + axis + monthRows(year, group.days, named ? centre.key : null, directionOf) + '</div>' : '') +
             '<div class="lc-partial">' + loose('partial', group?.partial.length, 'Ohne genauen Tag in ' + year) + loose('outside', buckets.outside.length, 'Ohne eindeutiges Jahr') + '</div>' +
             (!selected.length ? '<p>Keine Briefe in dieser Auswahl.</p>' : '') +
             '<section class="lc-evidence" hidden><h3 tabindex="-1"></h3><button type="button" class="lc-loose" data-calendar-back>Zurück zum Kalender</button><div class="lc-evidence-list" id="lc-evidence-list"></div></section>';

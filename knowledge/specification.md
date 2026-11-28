@@ -430,7 +430,7 @@ Als Forschende möchte ich die Korrespondenz als Kalender sehen, um Aktivitätsp
 
 - Heatmap je Tag, Jahresauswahl, Klick auf einen Tag zeigt seine Briefe, der aktivste Tag nur aus tagesgenauen Daten.
 
-Aktueller Stand im Briefregister: Der Briefkalender ordnet nur gültige Tagesdatierungen einem Kalendertag zu. Briefe mit belegtem Jahr ohne genauen Tag bleiben in der Jahresauswahl einzeln zugänglich. Die frühere Zeitansicht ist unten historisch beschrieben. Umsetzung: `docs/js/views/letters-calendar.js`. Material und Abnahmeaufgaben: [HSA-Kalender](variants/next-promptotype/testing.md).
+Aktueller Stand im Briefregister: Der Briefkalender ordnet nur gültige Tagesdatierungen einem Kalendertag zu. Die Beschriftung zählt für die gefilterte Auswahl alle Briefe des Jahres und die Teilmenge mit genauem Tag. Briefe mit belegtem Jahr ohne genauen Tag bleiben in der Jahresauswahl einzeln zugänglich. Die frühere Zeitansicht ist unten historisch beschrieben. Umsetzung: `docs/js/views/letters-calendar.js`. Material und Abnahmeaufgaben: [HSA-Kalender](variants/next-promptotype/testing.md).
 
 Stand: geändert. Die Kalender-Heatmap ist mit der Darstellung „Tage“ entfallen, `activity-view.js` hat das Refactoring vom 2026-11-15 gelöscht. Die untere Figur der Zeitansicht zählt einen langen Zeitraum in Monaten und zeigt einen kurzen, auch jedes einzelne Jahr, Brief für Brief auf der Zeitachse. Den Satz zum briefreichsten Tag gibt es nicht mehr. Die Aufgabe ist nur mittelbar ablesbar: Mit dem Zeitraum 1912 listet die Tabelle der unteren Figur 23 Briefe vom 4.2.1912, die berechnete Zahl, aber kein Element nennt den briefreichsten Tag, und die Tabelle zeigt nur die ersten 500 der 510 Briefe des Jahrs (am 2026-11-15 von der kuratierenden Session im Browser abgelesen).
 

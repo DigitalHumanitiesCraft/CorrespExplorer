@@ -42,6 +42,11 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-28 Umfang der Jahresauswahl im Kalender
+
+- Geändert: Über dem Briefkalender stehen die Zahl aller Briefe des gewählten Jahres und die Zahl mit genauem Tag in der aktiven Auswahl. Der bestehende Belegzugang zeigt die Briefe ohne genauen Tag.
+- Belege: US-34, `calendarBuckets` und der Browser-Modultest in `docs/js/tests/test-letters.js` mit HSA 1913 und der eingehenden Teilmenge vom 30. Dezember.
+
 ### 2026-11-28 Kalender und Demonstration
 
 - Befund: Eine XML-Auswertung der Versanddatierungen in `data/hsa/CMIF.xml` ergibt für 1913 genau 328 Tages-, drei Monats- und zwei Jahresangaben. Vier Briefbeschreibungen nennen den 30. Dezember.
