@@ -23,6 +23,10 @@ related: [architecture, data, specification, uncertainty-specification, plan]
 
 Die Prüfung von CorrespExplorer hat fünf Ebenen: Modultests im Browser an echten Datendateien, einen Browser-Smoke-Test des Wegs durch die Seiten, eine Korpusprüfung des Parsers an Beständen außerhalb des Repositorys, Messungen der Oberfläche und Aufgabenprüfungen durch Agenten, die den Browser bedienen. Seit 2026-11-14 kommt ein fester Aufgabensatz hinzu, dessen Antworten `verification/task_set.py` aus den Daten berechnet und der in jeder Runde erneut läuft. Grüne Tests schließen Fehler der Oberfläche nicht aus, das zeigten alle Durchsichten seit Oktober 2026. Eine CI gibt es nicht.
 
+## Transferprüfung des nächsten Promptotypes
+
+Als zusätzliche, beim Bau zurückzuhaltende Quelle ist der [CMIF-Stand des Corpus of Berlin Intellectuals](https://raw.githubusercontent.com/DiScholEd/berlin-intellectuals/6272fa2d8140c0b1aecf737d93bd3b66c6767d09/cmif_bi.xml) festgelegt. Die XML-Datei an diesem Commit war bei der Vorbereitung lesbar und enthält 182 Briefbeschreibungen. Vorab geprüft sind Quelle und Struktur. Ein Import oder eine fachliche Abnahme am nächsten Werkzeug steht aus.
+
 ## Gebrauchsprüfung der Ansichten 2026-11-28
 
 - HSA, 30. Dezember 1913: Gegen die vier TEI-Datensätze geprüft. Der Kalender und die Briefdetails ergeben drei eingehende und einen ausgehenden Brief. Die Tagesauswahl ist per Tastatur und über den Direktlink mit `year=1913&day=1913-12-30` erreichbar. Das Jahr umfasst 328 taggenau, drei monatsgenau und zwei jahresgenau datierte Briefe. Die fünf ohne genauen Tag lassen sich zusammen öffnen. Bei geringer Fensterbreite werden die Monate untereinander dargestellt.

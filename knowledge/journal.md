@@ -42,6 +42,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-28 Referenzstand und neuer Projekt-Vault
+
+Der Referenzcommit `e0ca23ba2af450ca908319d09e042e57d7ddd7a6` hält den lauffähigen Explorer und seine Wissensbasis zusammen. Die [Vergleichsvariante](variants/next-promptotype/INDEX.md) verdichtet Beobachtungen und Quelltests für eine neue Session. Die Entscheidung über ihre Leitfrage steht aus.
+
 ### 2026-11-28 Kopf der Netzwerkansicht
 
 Der Operator beanstandete die gestapelten Bedienebenen. Die vier Personenansichten stehen jetzt als Textreiter über der Figur. Netzwerkstufe und Sprachwahl öffnen sich über einen Schalter. Die lokale Bedienprüfung umfasste 360 und 1366 Pixel Breite und den Tastaturrückweg mit Escape.
