@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CorrespExplorer – Briefeditionen erkunden</title>
+  <link rel="icon" href="/assets/dhcraft/dhcraft-mark-watercolor-128.png">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="forschungsansichten.css">
+  <script src="start.js" defer></script>
+</head>
+<body>
+  <header class="head">
+    <div class="head-inner">
+      <div class="identity">
+        <img src="/assets/dhcraft/dhcraft-mark-watercolor-128.png" width="36" height="36" alt="">
+        <h1>CorrespExplorer</h1>
+      </div>
+      <div class="import">
+        <button type="button" data-open>Eigene CMIF-Datei öffnen</button>
+        <details>
+          <summary>Über eine URL laden</summary>
+          <form data-url>
+            <label for="cmif-url">Adresse der CMIF-Datei</label>
+            <input id="cmif-url" type="url" required>
+            <button type="submit">Datei laden</button>
+          </form>
+        </details>
+      </div>
+    </div>
+    <p role="status" data-status></p>
+  </header>
+  <main>
+    <p class="purpose">CMIF-Dateien sind Briefverzeichnisse digitaler Editionen. Hier können Sie Briefwechsel vergleichen und die einzelnen Briefnachweise öffnen.</p>
+    <section aria-label="Beispieleditionen">
+      <figure>
+        <figcaption>
+          <h2>Hugo Schuchardt Archiv</h2>
+          <a href="?demo=hsa">Wie entwickelten sich Schuchardts Briefwechsel mit Lacombe und Urquijo?</a><p class="more"><a href="/explore.html?json=data/hsa-letters.json&amp;view=network">Wer wechselte die meisten Briefe mit Schuchardt?</a><a href="/explore.html?json=data/hsa-letters.json&amp;view=timeline">Wie verteilten sich die Briefsprachen über die Jahre?</a></p>
+        </figcaption>
+        <div class="image-scroller" tabindex="0" role="region" aria-label="Zeitachse der beiden Briefwechsel">
+          <img src="hsa-preview.png" alt="Jahreswerte beider Briefwechsel auf derselben Zeitachse. Für 1913 sind die 46 Briefe mit Lacombe und die 45 Briefe mit Urquijo markiert.">
+        </div>
+      </figure>
+      <figure>
+        <figcaption>
+          <h2>Nachlass Schönbach</h2>
+          <a href="?demo=schoenbach">Welche der fünf Briefe gingen an Anton Schönbach, welcher an Anna?</a>
+        </figcaption>
+        <div class="image-scroller" tabindex="0" role="region" aria-label="Briefnachweise aus dem Nachlass Schönbach">
+          <img src="schoenbach-preview.png" alt="Briefnachweise aus der Edition mit Absendern, Empfängern und Datierungen.">
+        </div>
+      </figure>
+      <figure>
+        <figcaption>
+          <h2>Bullinger Digital</h2>
+          <a href="?demo=bullinger">An wen schrieb Baldassare Altieri am 13. November 1546?</a>
+        </figcaption>
+        <div class="image-scroller" tabindex="0" role="region" aria-label="Briefnachweis aus Bullinger Digital">
+          <img src="bullinger-preview.png" alt="Ausschnitt aus dem Explorer zum Brief an Heinrich Bullinger und Konrad Gessner.">
+        </div>
+      </figure>
+    </section>
+  </main>
+  <footer><span>Digital Humanities Craft</span><a href="https://github.com/DigitalHumanitiesCraft/CorrespExplorer">Quellcode</a></footer>
+</body>
+</html>

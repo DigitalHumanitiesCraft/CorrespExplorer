@@ -1,7 +1,7 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <?xml-model href="https://raw.githubusercontent.com/TEI-Correspondence-SIG/CMIF/master/schema/cmi-customization.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
-<TEI xmlns:tei="http://www.tei-c.org/ns/1.0">
-  <!--Auszug aus https://raw.githubusercontent.com/stazh/bullinger-korpus-tei/a59783856d5666adc8717aa7047226df604ff6b6/data/cmif/bullinger-korpus-cmif.xml ; Auswahl: file12720. Lizenz und Herausgabe im Originalheader.-->
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xmlns:tei="http://www.tei-c.org/ns/1.0">
+  <!--Auszug aus https://raw.githubusercontent.com/stazh/bullinger-korpus-tei/a59783856d5666adc8717aa7047226df604ff6b6/data/cmif/bullinger-korpus-cmif.xml ; Auswahl: file12720. Für die Explorer-Demo sind die unpräfigierten Elemente im TEI-Standardnamensraum serialisiert. Lizenz und Herausgabe im Originalheader.-->
   <teiHeader>
     <fileDesc>
       <titleStmt>

@@ -1,4 +1,4 @@
-// Keep the three layouts on the same import and demo paths.
+// The mockups share the importer and deep links used for reviewing real collections.
 (() => {
     const status = document.querySelector('[data-status]');
     const report = message => { if (status) status.textContent = message; };
@@ -7,7 +7,7 @@
     const demos = {
         hsa: { href: comparison },
         schoenbach: { source: '/data/schoenbach.xml', view: 'letters' },
-        bullinger: { source: '/bullinger-12720.xml', view: 'network' }
+        bullinger: { source: '/bullinger-12720.xml', view: 'letters' }
     };
     let active = false;
     async function openDataset(source, view, type) {
