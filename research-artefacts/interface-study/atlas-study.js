@@ -12,5 +12,6 @@ labelExport();
 document.querySelector('.study-head .import').addEventListener('click',event=>{
     if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    document.getElementById('open-import').click();
+    const control = document.body.classList.contains('upload-entry') ? 'choose-files' : 'open-import';
+    document.getElementById(control).click();
 });

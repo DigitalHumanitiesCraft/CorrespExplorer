@@ -46,6 +46,11 @@ Als Ausgangspunkt der Startseite ist die [lokale Fassung mit Projektlogo und Upl
 
 ## Einträge
 
+### 2026-11-29 Gemeinsame Navigation der lokalen Vorschau
+
+Start, Atlas und Projektinformation nutzen einen gemeinsamen Projektrahmen nach DoCTA und den DHCraft-Brand-Assets. Die drei Beispielbestände öffnen konkrete Forschungsperspektiven. [Umsetzung und Prüfung](variants/next-promptotype/interface-study.md#projektkopf-fußzeile-und-beispielzugänge).
+
+
 ### 2026-11-29 Historischer Einstieg für eigene Daten
 
 Auf Wunsch des Operators nimmt die lokale Vorschau die Startseite aus Commit `3bd0c28` als Vorlage. Der Dateiimport läuft im aktuellen Atlas. [Umsetzung und Prüfung](variants/next-promptotype/interface-study.md#entscheidung-zur-startseite-am-29-november-2026).

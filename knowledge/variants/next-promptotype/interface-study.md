@@ -51,3 +51,9 @@ Die Vorschau startet im Repository mit `node research-artefacts/interface-study/
 Der Operator legte die Startseite vom 10. November mit großem Projektlogo und eigener Uploadfläche als Ausgangspunkt fest. Die [lokale Vorschau](http://127.0.0.1:48628/start/) zeigt zuerst das Werkzeug und öffnet eigene CMIF-Dateien über den aktuellen Atlas-Import. Katalogsuche, URL-Import und die drei Beispielbestände bleiben erreichbar. Das historische Logo wird für die Vorschau aus dem lokalen Quellenordner geladen. Die Rechtefrage für eine öffentliche Verwendung steht in [plan.md](../../plan.md).
 
 Die Vorschau startet mit `node research-artefacts/interface-study/serve.mjs 48628`. Der Test `research-artefacts/interface-study/check-upload.mjs` öffnet die Auswahl per Tastatur, lädt den Schönbach-Bestand, verfolgt einen Nachweis bis zum Editionslink und prüft Mehrdatei-Drop, URL-Dialog und Importfehler in drei Bildschirmbreiten.
+
+### Projektkopf, Fußzeile und Beispielzugänge
+
+Die lokale Startseite, der Atlas und die Projektinformation verwenden denselben Kopf mit Startlink, Bestandssuche und CMIF-Import. Die Fußzeile folgt DoCTA und dem Web-Specimen der DHCraft-Brand-Assets. Links stehen die DHCraft-Marke und der Betreiber, rechts Projektinformation, Lizenzen, die Hinweise zur Datenverarbeitung, GitHub und das zentrale [Impressum](https://dhcraft.org/imprint/). Die Auswahl- und Exportaktionen bleiben im Atlas am Datenbestand.
+
+Die Beispielzugänge öffnen die Grazer Absendeorte im Jahr 1913, das Briefwechselregister im Dreiecksbestand und die Chronologie der fünf Nachlassbriefe. Der Browsertest prüft die zugehörigen Mengen, die Linkziele und den gemeinsamen Seitenrahmen an drei Breiten.

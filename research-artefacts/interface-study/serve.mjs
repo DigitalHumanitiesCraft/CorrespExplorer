@@ -17,11 +17,26 @@ const server = http.createServer(async (request, response) => {
         const file = parts.join('/') || 'index.html';
         if (!parts.length) {response.writeHead(302,{Location:'/'+mode+'/'}).end(); return;}
         let data;
-        if (file === 'index.html' && mode === 'start') {
-            const atlas = await readFile(resolve(docs, 'atlas.html'), 'utf8');
-            const entry = await readFile(resolve(study, 'upload-home.html'), 'utf8');
-            data = atlas.replace('</head>', '<link rel="stylesheet" href="css/start-catalogue.css"><link rel="stylesheet" href="study.css"><link rel="stylesheet" href="upload-home.css"><script type="module" src="js/start-catalog.js"></script><script type="module" src="upload-home.js"></script></head>')
-                .replace('<body>', '<body class="upload-entry">'+ header + entry);
+        if (mode === 'start' && ['index.html','atlas.html','about.html'].includes(file)) {
+            const isHome = file === 'index.html';
+            const isAbout = file === 'about.html';
+            const template = await readFile(resolve(docs, isAbout ? file : 'atlas.html'), 'utf8');
+            const entry = isHome ? await readFile(resolve(study, 'upload-home.html'), 'utf8') : '';
+            const footer = await readFile(resolve(study, 'project-footer.html'), 'utf8');
+            const includes = '<link rel="stylesheet" href="css/start-catalogue.css"><link rel="stylesheet" href="study.css"><link rel="stylesheet" href="upload-home.css"><script type="module" src="js/start-catalog.js"></script>';
+            const module = isAbout ? '' : '<script type="module" src="atlas-study.js"></script>';
+            data = template.replace('</head>', includes + module + (isHome ? '<script type="module" src="upload-home.js"></script>' : '') + '</head>')
+                .replace(/<body[^>]*>/, '<body class="project-site' + (isHome ? ' upload-entry' : isAbout ? ' workbench-site' : '') + '">' + header + entry)
+                .replace('</body>', footer + '</body>');
+            if (isAbout) {
+                data = data.replace(/<header class="workbench-head public-head">[\s\S]*?<\/header>/, '')
+                    .replace(/<footer class="workbench-foot public-foot">[\s\S]*?<\/footer>/, '');
+            } else {
+                data = data.replace('<header class="workbench-head atlas-head public-head">','<header class="workbench-head atlas-head public-head" role="group" aria-label="Atlas">')
+                    .replace('<a href="index.html" class="workbench-brand public-brand">CorrespExplorer</a>','')
+                    .replace(/<footer class="map-foot([^"]*)"[^>]*>([\s\S]*?)<\/footer>/, '<div class="map-foot$1">$2</div>')
+                    .replace(/<div data-project-links>[\s\S]*?<\/div>/,'');
+            }
         } else if (mode === 'start' && file === 'project-logo.png') {
             data = await readFile(resolve(docs, '../source-material/legacy-logo/logo-no-background.png'));
         } else if (file === 'index.html') data = shell.replace('<!-- header -->', header);

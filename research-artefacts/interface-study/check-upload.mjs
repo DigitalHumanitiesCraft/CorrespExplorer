@@ -17,6 +17,24 @@ try {
         assert.ok(await logo.evaluate(img=>img.complete && img.naturalWidth>0));
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
         await page.screenshot({path:join(output,'start-'+width+'.png'),fullPage:true});
+        const footer = page.getByRole('contentinfo');
+        const destinations = await footer.getByRole('link').evaluateAll(links => links.map(link => link.href));
+        assert.ok(destinations.includes('https://dhcraft.org/imprint/'));
+        assert.ok(destinations.includes('https://github.com/DigitalHumanitiesCraft/CorrespExplorer'));
+        const headerLinks = await page.locator('.study-head a').evaluateAll(links => links.map(link => link.href));
+        for (const [index, count] of [59,352,5].entries()) {
+            await page.locator('.examples a').nth(index).click();
+            await page.waitForFunction(n => document.querySelector('#summary-count')?.dataset.count === String(n),count);
+            assert.deepEqual(await page.getByRole('contentinfo').getByRole('link').evaluateAll(links => links.map(link => link.href)),destinations);
+            assert.deepEqual(await page.locator('.study-head a').evaluateAll(links => links.map(link => link.href)),headerLinks);
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+            await page.goto(base);
+        }
+        await footer.getByRole('link',{name:'Datenverarbeitung'}).click();
+        assert.equal(new URL(page.url()).hash,'#datenschutz');
+        assert.ok(await page.locator('#datenschutz').isVisible());
+        assert.deepEqual(await page.getByRole('contentinfo').getByRole('link').evaluateAll(links => links.map(link => link.href)),destinations);
+        await page.goto(base);
         const picking=page.waitForEvent('filechooser');
         await page.getByRole('button',{name:'Dateien auswählen'}).press('Enter');
         await (await picking).setFiles(fixture);
