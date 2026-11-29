@@ -134,7 +134,7 @@ Die Rückmeldung dieser Befunde an die Edition liegt beim Operator ([plan.md](pl
 
 ### CMIF-Struktur
 
-Der `teiHeader` beschreibt das Briefverzeichnis selbst (`titleStmt` mit Titel und Editor, `publicationStmt` mit Publisher, Lizenz, Datum und `idno type="URL"`, `sourceDesc/bibl`). `profileDesc` enthält je Brief ein `correspDesc`.
+Der `teiHeader` beschreibt das Briefverzeichnis selbst (`titleStmt` mit Titel und Editor, `publicationStmt` mit Publisher, Lizenz, Datum und `idno type="URL"`, `sourceDesc/bibl`). Steht in einem `bibl` ein `ref` direkt hinter dem Zitat, trennt der Parser beide durch ein Leerzeichen (`citationText()`), weil der reine Textinhalt Datum und URL sonst zusammenzieht. `profileDesc` enthält je Brief ein `correspDesc`.
 
 ```xml
 <correspDesc ref="https://example.org/letter/123" source="#uuid" key="123">

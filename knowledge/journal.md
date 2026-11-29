@@ -31,11 +31,13 @@ Beim Wiedereinstieg ohne den Operator zu tun:
 
 1. Vor der Vergabe einer neuen Versionsnummer den Entwicklungsstand gegen den festen Aufgabensatz und die fachliche Bildschirmabnahme beurteilen.
 2. Das beauftragte und zurückgestellte gemeinsame Register aus Briefen, Personen und Orten.
-3. Die Prüfungen ohne fachliche Entscheidung: manuelle Aufgaben des Aufgabensatzes, Screenreader, andere Browser, eine vollständige Prüfung bei 200 Prozent Zoom, ein neuer Lauf von axe-core und die Überschreitungen der Dichtemessung aus [testing.md](testing.md). Weitere Befunde wie doppelte Ortskennungen, zusätzliche Sprachlisten und die Bedienung des Wissenskorbs führt [plan.md](plan.md).
+3. Die Prüfungen ohne fachliche Entscheidung: manuelle Aufgaben des Aufgabensatzes, ein Screenreader-Lauf (auf dem Prüfrechner fehlt ein Screenreader mit prüfbarer Ausgabe), 200 Prozent Zoom in Firefox und WebKit, ein neuer Lauf von axe-core und die Überschreitungen der Dichtemessung aus [testing.md](testing.md). Die Chrome-Prüfung bei 200 Prozent Zoom vom 2026-11-29 steht in [testing.md](testing.md#bildschirmprüfung-bei-200-prozent-zoom-2026-11-29).
+4. Die Befunde der unabhängigen Leser vom 2026-11-29 ohne Entscheidung: schmale Jahresbalken am Handy, Kontextzeile der Briefliste ohne Jahr, Worttrennung im Schönbach-Beleg, nicht zusammengeführte Paralleldateien ([plan.md](plan.md#barrierefreiheit-und-telefon)).
+5. Urheber und Lizenz des seit 2026-11-29 ausgelieferten Werkzeuglogos in `docs/assets/correspexplorer/PROVENANCE.md` nachtragen. Weitere Befunde wie doppelte Ortskennungen, zusätzliche Sprachlisten und die Bedienung des Wissenskorbs führt [plan.md](plan.md).
 
 Der [räumliche Arbeitsbereich des Atlas](variants/next-promptotype/atlas.md#ortsvergleich-in-raum-und-zeit) steht zur Bildschirmabnahme. Die [Spezifikation](specification.md#bestandsfindung-und-zusätzliche-atlas-ansichten) beschreibt Autocomplete, Briefwechsel und die datenabhängigen Atlas-Ansichten. Ihre Eignung für unterschiedlich gut erschlossene Bestände bleibt eine fachliche Prüfung. Beim älteren Explorer-Link mit `cs=` blieb der Ladezustand in einem frischen Browser länger als 30 Sekunden stehen. Der direkte API-Aufruf und der Atlas-Import für Bullinger 1545 antworteten. Die Ursache des älteren Ladewegs ist offen.
 
-Beim Operator liegen die Entscheidungen aus [plan.md](plan.md#warten-auf-den-operator). Die koordinierende Session hat diese fünf am 2026-11-18 in ACTIVE-WORK gestellt: ob die Startseite auch bei erwähnten Orten und Themen Briefe zählt, die Form des Netzwerks ([network-figures.md](network-figures.md)), Herkunft und Rechte der Altlogos, das Löschen der Dateien ohne Verweis (`docs/data/hsa.xml` bleibt, weil der Aufgabensatz sie liest) und ob die Daten von Stefan Zweig Digital nur lokal bleiben.
+Beim Operator liegen die Entscheidungen aus [plan.md](plan.md#warten-auf-den-operator), seit 2026-11-29 auch der Umfang der Hauptaktion bei gewählter Jahresteilmenge, die Datierungsspalten im Schönbach-Export und die Schreibrichtung im Briefwechselvergleich. Die koordinierende Session hat diese fünf am 2026-11-18 in ACTIVE-WORK gestellt: ob die Startseite auch bei erwähnten Orten und Themen Briefe zählt, die Form des Netzwerks ([network-figures.md](network-figures.md)), Herkunft und Rechte der Altlogos, das Löschen der Dateien ohne Verweis (`docs/data/hsa.xml` bleibt, weil der Aufgabensatz sie liest) und ob die Daten von Stefan Zweig Digital nur lokal bleiben.
 
 Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session eingegangen und an der öffentlichen Seite nachgestellt, nichts davon ist behoben:
 
@@ -45,6 +47,15 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 Als Ausgangspunkt der Startseite ist die [lokale Fassung mit Projektlogo und Uploadfläche](variants/next-promptotype/interface-study.md#entscheidung-zur-startseite-am-29-november-2026) festgelegt.
 
 ## Einträge
+
+### 2026-11-29, Bildschirmprüfung bei 200 Prozent Zoom und Veröffentlichung
+
+- Anlass: offene Bildschirmprüfung der Atlas-Ansichten bei 200 Prozent Zoom und mit Screenreader, danach der Auftrag des Operators, das CorrespExplorer-Logo statt der DHCraft-Marke in den Einstieg zu setzen und den verbesserten Stand auf GitHub Pages zu bringen.
+- Befund: Bei echtem Chrome-Zoom bleiben alle fünf Forschungswege mit der Tastatur bedienbar. Die Raum–Zeit-Marken standen in Datenreihenfolge im Tab-Gang, die Briefliste war bei 325 CSS-Pixel Höhe ein zu kleiner innerer Scrollbereich. Zwei unabhängige Leser fanden ein abgeschnittenes Export-Menü am Handy, eine verklebte Quellenangabe, eine veraltete Briefwechselwahl und einen leeren Bestandskopf im JSON-Export, alle nachgestellt.
+- Korrigiert: Tab-Folge der Marken, Höhe der Briefliste auf niedrigen Bildschirmen, Verankerung des Export-Menüs, `citationText()` im Parser, Briefwechselwahl nach „Vergleich entfernen“, `dataset` im Atlas-JSON, zugänglicher Name von „4 in 1900“, Werkzeuglogo im Einstieg mit Herkunftsvermerk.
+- Verworfen: die Meldung fehlender Tooltips bei Fokus. Die Tooltips sind Pseudo-Elemente und erschienen auf den Bildschirmfotos.
+- Nicht geprüft: ein Screenreader, weil auf dem Prüfrechner keiner mit prüfbarer Sprachausgabe installiert ist.
+- Belege: [testing.md](testing.md#bildschirmprüfung-bei-200-prozent-zoom-2026-11-29), Modultests, Offline-Smoke, Aufgabensatz und `check-reading.mjs` in drei Browsern auf dem korrigierten Stand.
 
 ### 2026-11-29, Atlas-Werkzeugleisten und Promptotyping-Handoff
 

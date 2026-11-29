@@ -107,7 +107,10 @@ Die [Bestandssuche und die weiteren Ansichten](variants/next-promptotype/atlas.m
 
 - Die Abnahme aller Ansichten am Bildschirm, die er seit ihrem Umbau nicht gesehen hat.
 - Die verbleibenden Fragen aus dem Durchgang über die Ansichten, im Wortlaut im [Journal](journal.md#open).
-- Herkunft und Rechteinhaber des Logos des Werkzeugs ([data.md](data.md#rechte-und-lizenzen)).
+- Herkunft und Rechteinhaber des Logos des Werkzeugs ([data.md](data.md#rechte-und-lizenzen)). Seit 2026-11-29 zeigt der Atlas-Einstieg das Logo auf seine Anweisung, Urheber und Lizenz sind in `docs/assets/correspexplorer/PROVENANCE.md` nachzutragen.
+- Umfang der Hauptaktion. In Raum–Zeit, Briefwechsel und Schönbach-Vergleich öffnet „N Briefe öffnen“ die gesamte Auswahl, während Jahresmarke oder Jahreswahl eine kleinere Teilmenge zeigen, die ein zweiter, schwächer gestalteter Knopf öffnet. Beide unabhängigen Leser vom 2026-11-29 griffen zuerst zum Hauptknopf. Ob die Hauptaktion der lokalen Wahl folgt oder die Teilmenge stärker ausgezeichnet wird, ist eine Gestaltungsentscheidung. Herkunft: unabhängige Leser.
+- Datierungswahl im Export. Bei Brief 8307 tragen `date` und `year` in CSV und JSON die CMIF-Werte (1919), die angewandte Lesart steht in `atlas_date_applied` und `atlas.dateDecision`. Ein Export für 1900 enthält damit einen Brief mit `year` 1919. Ob die Hauptspalten der angewandten Lesart folgen, ist eine fachliche Entscheidung. Herkunft: unabhängiger Leser.
+- Schreibrichtung im Briefwechselvergleich. Allein zeigt Gauß–Bessel oben Gauß an Bessel, im Vergleich mit Humboldt–Bessel steht dieselbe Reihe als „Bessel ↔ Gauss“ mit Bessel oben, ohne Hinweis. Ob die gemeinsame Person im Vergleich oben steht, ist festzulegen und dann zu erläutern. Herkunft: unabhängige Leser.
 - Die Form des Netzwerks, fünf Fragen in [network-figures.md](network-figures.md).
 - Beim Favicon und bei den lokalen Korpusdateien sind vor einer Löschentscheidung die aktuellen Verbraucher zu berücksichtigen ([Aufräumen](#aufräumen)).
 - Ob der Dialog „Datensatz konfigurieren“ nach dem Laden eigener Daten entfällt. Er fragt vor dem ersten Blick nach der Anreicherung, setzt sie als Vorgabe, und sein Schließen-Kreuz verwirft den Bestand.
@@ -180,6 +183,14 @@ Die Bildstudien lassen eine gemeinsame Gestaltung von Orts- und Datierungsvergle
 - Mehrere Sprachfarben erreichen den Kontrast für Grafikteile nicht, das Werkzeug stützt sich auf die Tabellen. Herkunft: Durchsicht.
 - Die Dialoge sind `div role="dialog"` mit eigener Fokusfalle statt `<dialog>`. Herkunft: Durchsicht.
 - Nicht geprüft: Wissenskorb mit Einträgen, dunkle Grundkarte und Exportdialog im neuen Farbschema. Herkunft: Bauende.
+- Atlas-Zeitprofil bei 360 px: Ein Jahresbalken ist rund 3 px breit, ein Tippversatz von 4 px traf das Nachbarjahr. Die Achse nennt dort nur vier Jahre. Der Weg über die Jahresgrenzen im Filter bleibt. Herkunft: unabhängiger Leser 2026-11-29.
+- Atlas-Briefliste: Die Kontextzeile nennt Ort und Edition, aber weder Jahr noch Vergleich, bei Graz und Wien nur die Edition. „45 von 59 Briefnachweisen angezeigt“ liest sich wie ein Filterverlust, gemeint ist die Seitenlänge. Herkunft: unabhängige Leser 2026-11-29.
+- Atlas bei 360 px: „Editionsanmerkung“ bricht im Schönbach-Beleg mitten im Wort, weil die Liste `overflow-wrap: anywhere` setzt. Herkunft: unabhängiger Leser 2026-11-29.
+- Eigener Import von `test-parallel-a.xml` und `test-parallel-b.xml`: zwei getrennte Briefe trotz gleicher Empfänger-GND. Die Absender-URI in B weicht ab. Ob der Parser hier zusammenführen soll, ist eine Datenfrage. Herkunft: unabhängiger Leser 2026-11-29, nicht nachgestellt.
+- Eine Sprache „None“ im Filter und ein doppeltes Leerzeichen in der Kontextzeile Humboldt–Bessel meldete ein Leser, in den nachgestellten Zuständen nicht reproduziert. Herkunft: unabhängiger Leser 2026-11-29.
+- Raum–Zeit: Die Marken folgen in der Tab-Folge Ort und Jahr, eine aktive Marke steht aber zuletzt, weil sie obenauf gezeichnet wird. Tab von ihr verlässt die Szene. Ohne `place` hat die Szene 580 Tab-Stopps, die Marken lauten bei einem Brief „1 Nachweise“. Herkunft: unabhängiger Gegenprüfer 2026-11-29.
+- Das Export-Menü der Werkzeugleiste schließt nur über Escape oder sein Symbol und liegt bei 360 px über Suchfeld, Briefwechselwahl oder Vergleichsjahr. Herkunft: unabhängiger Gegenprüfer 2026-11-29.
+- Ein Lauf mit Screenreader steht für den Atlas aus. Auf dem Prüfrechner ist kein Screenreader mit prüfbarer Sprachausgabe installiert (kein NVDA, kein Orca in WSL), nur die Windows-Sprachausgabe ohne Mitschrift. Herkunft: Prüfrunde 2026-11-29.
 
 ## Veröffentlichung
 

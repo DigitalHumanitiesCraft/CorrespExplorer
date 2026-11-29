@@ -304,7 +304,9 @@ Ein Kalendersymbol öffnet Thema und Versanddatum aus der Werkzeugzeile, soweit 
 
 Filter, Export, Datenlage und Kartenwerkzeuge verwenden im Atlas einheitliche Symbole mit zugänglichem Namen, sichtbarem Tastaturfokus und Tooltip. Antippen aktiviert die Aktion. Die Briefaktion bleibt mit Anzahl beschriftet. Perspektiven behalten ihre Textlabels, da sie die Lesart der Karte benennen. Die Karten-Jahreswahl öffnet örtliche Jahresbelege und ist fachlich von den Jahresgrenzen des Gesamtfilters getrennt. Die Anzahl der gesamten Auswahl steht am Briefknopf. Der Filterkopf wiederholt sie nicht.
 
-Der Briefwechsel verwendet die Überschrift des Arbeitskopfs. Suche und Briefwechselwahl bleiben beschriftet. Auf die Jahreswahl folgt die Grafik, danach die Belege je Paar. Ein Kreuz entfernt die Vergleichsreihe und führt den Fokus zur Briefwechselwahl zurück.
+Der Briefwechsel verwendet die Überschrift des Arbeitskopfs. Suche und Briefwechselwahl bleiben beschriftet. Auf die Jahreswahl folgt die Grafik, danach die Belege je Paar. Ein Kreuz entfernt die Vergleichsreihe, stellt die Briefwechselwahl auf das verbleibende Paar und führt den Fokus dorthin zurück.
+
+Auf niedrigen Bildschirmen, etwa bei 200 Prozent Zoom, wächst die Briefliste mit der Seite statt in einem eigenen Scrollbereich. Am Handy spannt das Export-Menü die Aktionszeile, damit es an beiden Rändern im Bild bleibt. Die Marken der Raum–Zeit-Ansicht folgen in der Tastaturreihenfolge Ort und Jahr.
 
 ## Visuelle Studien zum Vergleich
 
@@ -325,6 +327,12 @@ Die Personensuche gruppiert Name und Rolle. Der Briefdialog führt Trefferzahl u
 Katalog, Personensuche, Datenlage und Briefliste verwenden eine Schließen-Schaltfläche mit sichtbarem Zeichen und zugänglichem Namen. Im klassischen Explorer entfallen die Trennlinie im Dialogkopf und der doppelte Abstand zum Inhalt. Im Schönbach-Vergleich bleibt der Titel der Gegenüberstellung sichtbar. Dekorative Zeilentrenner entfallen, Achsen, Datierungsquelle und Editionsbelege bleiben lesbar.
 
 ## Rückmeldungen des Operators
+
+### 2026-11-29, Werkzeuglogo im Atlas-Einstieg
+
+> Hier muss eigentlich das CorrespExplorer-Logo sein und nicht das Digital Humanities Craft-Logo.
+
+Bezug war der Titel des Atlas-Einstiegs. Folge: Der Titel zeigt eine verkleinerte Kopie des archivierten Werkzeuglogos (`docs/assets/correspexplorer/`). Die DHCraft-Marke bleibt im Fuß als Zeichen des Herausgebers und als Favicon. Urheber und Lizenz des Logos sind weiterhin nicht belegt und vor einer Veröffentlichung zu bestätigen ([plan.md](plan.md)).
 
 ### 2026-11-29, Symbolaktionen im Atlas
 

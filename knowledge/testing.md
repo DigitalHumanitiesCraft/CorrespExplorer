@@ -381,3 +381,30 @@ Am 2026-11-29 wurden Zeit für Graz 1913, Raum–Zeit für Graz 1885–1913 und 
 Das Arbeitsprofil von `check_ui_density.cjs` blieb für alle sechs Normalzustände innerhalb der Dichte- und Grafikgrenzen. Die Zeitgrafik begann auf Desktop und Handy bei 241 und 368 px, die Raum–Zeit-Grafik bei 233 und 312 px, die Briefwechselgrafik bei 352 und 563 px. Im untersuchten ersten Bildschirm blieben bei 360 px rund 100 px der Briefwechselgrafik sichtbar. Der unabhängige Sichttest fand unklare Symbolbedeutungen vor der ersten Verwendung, schwer lesbare Sprachsegmente und die missverständliche Bezeichnung „Briefpaar“. Die Beschriftungen der Suche und Auswahl wurden anschließend präzisiert. Ein Lauf auf physischen Touchgeräten, ein erneuter Screenreader-Test und vollständiger Browserzoom bei 200 Prozent stehen aus.
 
 Der vollständige Offline-Smoke-Lauf mit Modultest-Einstieg bestand mit 42 von 42 Prüfungen. Der feste Forschungsaufgabensatz bestätigte 35 automatisierte Browseraufgaben ohne Fehler. Die 22 manuell markierten Aufgaben bleiben von diesem Lauf unberührt. Der Lesepfad für Graz, Schönbach und den Import bestand bei 360, 950, 1280 und 1920 px. Syntaxprüfungen der geänderten JavaScript-Module und Ruff für den geänderten Browserprüfpfad bestanden.
+
+## Bildschirmprüfung bei 200 Prozent Zoom, 2026-11-29
+
+Browser war das installierte Google Chrome mit frischem Profil, dessen Standard-Zoomstufe auf 200 Prozent gesetzt war. Das ist dieselbe Einstellung wie in den Chrome-Einstellungen, kein emulierter Viewport. Tastenkürzel für den Zoom erreichen Chrome über Playwright nicht. Das Fenster hatte 1280 × 800 Pixel, bei 125 Prozent Windows-Skalierung meldete die Seite 633 × 325 CSS-Pixel und `devicePixelRatio` 2,5. Bildschirmfotos entstanden über CDP, weil Playwrights eigene Aufnahme die gezoomten Maße falsch berechnet. Die Skripte lagen in der Sitzungsablage und sind nicht Teil des Repositorys.
+
+- Tastaturgang durch Zeit, Raum–Zeit, Karte Graz und Wien, Briefwechsel und Schönbach: jeder Tab-Stopp mit sichtbarem Fokusrahmen, kein horizontaler Überlauf. Die Tooltips von Filter, Exportieren, Datenlage, Weitere Zeitfilter und Ansicht zurücksetzen erschienen bei Fokus vollständig im Bild.
+- Zeit, Graz 1913: Filter per Enter, Fokus im Feld „Von“ (1913), Escape zurück zum Filterknopf. „59 Briefe öffnen“ per Enter, Fokus auf der Listenüberschrift, „45 von 59 Briefnachweisen angezeigt“. Die Suche „Urquijo“ ergab 21 Zeilen, der JSON-Export der Liste genau diese 21 IDs. Ein Brief öffnete per Enter mit Editionslink, Escape führte zur Zeile zurück.
+- Raum–Zeit, Graz 1885–1913: Jahresbelege 1913 und die Marke 1913 per Enter ergaben beide „Graz, 1913: 59 Briefe“, Fokus auf „Briefe öffnen“, Kartenbreite unverändert.
+- Karte Graz und Wien 1913: „Wien (4)“ per Enter zeigte die Wiener Paare. Die Kante Schroeder an Schuchardt öffnete o:hsa.letter.12304 und 12305, Escape führte zur Kante zurück.
+- Briefwechsel: Gauß–Bessel und Humboldt–Bessel als A und B, Jahr 1830 eingetippt, Belege 2 und 3. Nach „Vergleich entfernen“ blieben Reihe A und 1830, der Fokus stand auf der Briefwechselwahl.
+- Schönbach 1900: „Datierung“ öffnete die Wahl 25.2.1919 oder 25.2.1900, Pfeiltaste nach unten wechselte, aus 4 wurden 5 Nachweise, hinzu kam o:hsa.letter.8307, am Beleg „Datierung der Editionsanmerkung für Auswahl und Export“.
+
+Befunde und Korrekturen:
+
+- Die Marken der Raum–Zeit-Ansicht standen in der Tab-Folge in Datenreihenfolge (1910, 1908, 1895 …). Seither nach Ort und aufsteigendem Jahr, nachgeprüft 1885 bis 1913.
+- Bei 325 CSS-Pixel Höhe war die Briefliste ein innerer Scrollbereich von rund 225 Pixel, die erste Briefzeile lag darunter. Bei Höhen bis 30rem wächst die Liste seither mit der Seite, nachgeprüft ohne inneres Scrollen.
+- Der Knopf „4 in 1900“ im Schönbach-Vergleich hatte einen zugänglichen Namen ohne seinen sichtbaren Text. Der Name beginnt seither mit dem sichtbaren Text.
+
+Nicht geprüft: ein Screenreader. Auf dem Prüfrechner ist weder NVDA noch Orca installiert, und die Windows-Sprachausgabe gibt keine prüfbare Mitschrift. Physische Touchgeräte und Firefox oder WebKit bei echtem Zoom wurden nicht geprüft.
+
+## Unabhängige Durchsicht und Prüfläufe, 2026-11-29
+
+Zwei frische Leser ohne Vorbewertung prüften die gerenderten Atlas-Ansichten bei 1280 × 800 und 360 × 740, einer Gestaltung und Bedienung, einer die Forschungswege A bis F einschließlich Einzel- und Mehrdateiimport. Die exportierten IDs stimmten in allen Wegen mit der geöffneten Auswahl überein. In Chrome nachgestellt und behoben wurden das links abgeschnittene Export-Menü bei 320 und 360 Pixel (jetzt bei 320 bis 1280 Pixel in Zeit, Karte, Briefwechsel und Schönbach im Bild), das fehlende Leerzeichen zwischen Zitat und Link der Schönbach-Edition, die Briefwechselwahl, die nach „Vergleich entfernen“ das entfernte Paar zeigte, und `"dataset": null` im JSON-Export mitgelieferter Bestände. Nicht bestätigt wurde, dass Tooltips bei Fokus fehlen, sie sind Pseudo-Elemente und erschienen auf den Bildschirmfotos. Gestaltungs- und Datenfragen aus der Durchsicht stehen in [plan.md](plan.md#warten-auf-den-operator).
+
+Ein dritter frischer Prüfer versuchte danach, die Korrekturen zu widerlegen. Fünf hielten. Die Briefwechselwahl zeigte nach einer Suche im Feld „Korrespondierende suchen“ weiter das entfernte Paar, weil das verbliebene Paar dann nicht unter den Optionen stand. Das Entfernen setzt seither die Suche zurück, nachgeprüft mit und ohne Suche. Die chronologische Tab-Folge der Raum–Zeit-Marken gilt nur ohne aktive Marke, offen in [plan.md](plan.md#barrierefreiheit-und-telefon).
+
+Prüfläufe auf dem korrigierten Stand: Modultests 199 von 199 einschließlich des neuen Parsertests zur Quellenangabe, Offline-Smoke 42 von 42 (ein Zwischenlauf nach der letzten Briefwechselkorrektur meldete bei „Partial API imports“ ein nicht rechtzeitig sichtbares Element, die Wiederholung bestand vollständig), fester Aufgabensatz im Browser 35 bestanden, 22 Handaufgaben unberührt. Der Lesepfad `check-reading.mjs` mit CSV- und JSON-Abgleich bestand in Chrome, Firefox und WebKit bei 360, 950, 1280 und 1920 Pixel.

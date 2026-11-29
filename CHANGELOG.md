@@ -6,6 +6,8 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Show the CorrespExplorer logo in the heading of the Atlas entry. Keep keyboard order of space-time marks chronological, let the letter list grow with the page on short or zoomed screens, and keep the export menu on screen at phone widths. Separate edition citation and link in source references, point the exchange picker back to the remaining pair after a comparison is removed, and name the bundled dataset in JSON exports.
+
 - Let researchers apply either sourced date for the Schönbach conflict record. Save the analysis choice in the link and record both dates, their sources and the applied date in CSV and JSON.
 
 - Compare Schönbach across two editions using a sourced VIAF–GND match. Show both reported dates for the conflicting HSA record and retain the comparison year in shared links.
