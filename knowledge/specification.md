@@ -317,7 +317,7 @@ Als Forschende möchte ich nach Briefsprache filtern, um etwa nur französische 
 
 - Sprachen mit ihrer Farbe und Briefanzahl, Mehrfachauswahl.
 
-Stand: bedient. Feld „Sprache“ der Schiene und die Sprachlegende, die seit `7e04269` in jeder Ansicht dieselbe ist (`renderViewLanguageKey()` in `explore.js`), auch im Vergleich ohne Seitenleiste.
+Stand: bedient. Die Filterseitenleiste bietet „Briefsprachen“, wenn der Bestand Sprachangaben enthält. Die Sprachlegende setzt denselben Filter.
 
 Aufgabe: Wie viele Briefe sind französisch? Antwort: Briefe mit `language.code` „fr“.
 
@@ -335,7 +335,7 @@ Aufgabe: Wie viele französische Briefe kamen zwischen 1880 und 1900 aus Paris? 
 
 Als Forschende möchte ich alle Filter mit einem Klick zurücksetzen, um zur Gesamtansicht zurückzukehren.
 
-Stand: bedient. „Filter aufheben“ in der Auswahlzeile, jede ihrer Marken einzeln.
+Stand: bedient. „Filter zurücksetzen“ in der Seitenleiste leert in beiden Arbeitsbereichen die Auswahlfilter. Im klassischen Explorer lassen sich die Filter auch einzeln in der Auswahlzeile aufheben.
 
 Aufgabe: Nach dem Aufheben aller Filter, wie viele Briefe nennt die Zeile unter der Ansicht? Antwort: Zahl aller Briefe.
 
@@ -382,7 +382,7 @@ Als Forschende möchte ich die Korrespondenz auf einen Zeitraum einschränken, u
 
 - Regler für Start- und Endjahr in der Seitenleiste, alle Ansichten folgen.
 
-Stand: bedient. Regler im Feld „Zeitraum“ der Schiene, Ziehen im Profil der Zeitansicht und im Zeitdiagramm der Startansicht, dort mit Griffen an beiden Enden. Alle drei setzen denselben Zeitraum. Ein Klick auf ein Jahr der Zeitansicht setzt den Zeitraum auf dieses Jahr, die Raum-Zeit-Ansicht setzt stattdessen ein gewähltes Jahr neben dem Zeitraum ([plan.md](plan.md#zeit)).
+Stand: bedient. Die Seitenleisten verwenden „Von“ und „Bis“. Im klassischen Explorer setzen die Jahresfelder, das Profil der Zeitansicht und das Zeitdiagramm der Startansicht denselben Zeitraum. Ein Klick auf ein Jahr der Zeitansicht setzt den Zeitraum auf dieses Jahr, die Raum-Zeit-Ansicht setzt stattdessen ein gewähltes Jahr neben dem Zeitraum ([plan.md](plan.md#zeit)).
 
 Aufgabe: Wie viele Briefe liegen zwischen 1900 und 1910? Antwort: Briefe mit gültigem Jahr von 1900 bis 1910.
 

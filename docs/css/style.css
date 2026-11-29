@@ -152,94 +152,8 @@ button {
     display: flex;
     flex: 1;
     overflow: hidden;
+    position: relative;
 }
-
-/* Opens the off-canvas sidebar on narrow screens, see the mobile media query */
-.sidebar-toggle {
-    display: none;
-}
-
-/* Sidebar */
-.sidebar {
-    width: var(--sidebar-width);
-    background: var(--color-bg-light);
-    padding: var(--space-xl) var(--space-lg);
-    border-right: 1px solid var(--color-border-light);
-    overflow-y: auto;
-    overflow-x: hidden;
-    height: calc(100dvh - var(--navbar-height));
-    position: sticky;
-    top: var(--navbar-height);
-}
-
-/* Year Range Filter with noUiSlider */
-#year-range-slider {
-    margin: var(--space-md) 0;
-    height: 8px;
-}
-
-/* noUiSlider customization */
-#year-range-slider .noUi-base {
-    height: 8px;
-}
-
-#year-range-slider .noUi-connects {
-    border-radius: var(--radius-sm);
-}
-
-#year-range-slider .noUi-connect {
-    background: var(--color-primary);
-}
-
-#year-range-slider .noUi-handle {
-    width: 20px;
-    height: 20px;
-    border: 2px solid var(--color-primary);
-    border-radius: 50%;
-    background: var(--color-bg);
-    box-shadow: none;
-    top: -6px;
-    right: -10px;
-}
-
-#year-range-slider .noUi-handle:hover {
-    background: var(--color-bg-light);
-}
-
-#year-range-slider .noUi-handle:before,
-#year-range-slider .noUi-handle:after {
-    display: none;
-}
-
-#year-range-slider .noUi-tooltip {
-    display: none;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* Main Content */
 .main-content {
@@ -512,13 +426,6 @@ button {
     }
 }
 
-/* Tablet (≤1024px) */
-@media (max-width: 1024px) {
-    .sidebar {
-        width: 240px;
-    }
-}
-
 /* Mobile (≤768px) */
 @media (max-width: 767px) {
 
@@ -543,30 +450,9 @@ button {
         justify-content: center;
     }
 
-    .sidebar {
-        position: fixed;
-        width: min(var(--sidebar-width), 85vw);
-        left: calc(-1 * min(var(--sidebar-width), 85vw));
-        top: var(--navbar-height);
-        height: calc(100dvh - var(--navbar-height));
-        z-index: calc(var(--z-fixed) - 1);
-        visibility: hidden;
-        transition: left var(--transition-base), visibility 0s linear var(--transition-base);
-    }
-
-    .sidebar.open {
-        left: 0;
-        visibility: visible;
-        transition: left var(--transition-base);
-    }
-
     /* Only the back arrow stays, so the view switcher keeps room for its buttons */
     .nav-brand .brand-text {
         display: none;
-    }
-
-    .sidebar-toggle {
-        display: flex;
     }
 
     .main-content {
@@ -624,11 +510,6 @@ button {
 
     .nav-brand {
         font-size: var(--font-size-sm);
-    }
-
-    .sidebar {
-        top: 50px;
-        height: calc(100dvh - 50px);
     }
 
 }

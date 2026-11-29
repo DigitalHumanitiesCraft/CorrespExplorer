@@ -976,6 +976,96 @@ class Smoke:
                         expect(export).not_to_have_attribute("open", "")
                         expect(export.locator("summary")).to_be_focused()
 
+    def shared_filter_sidebar(self) -> None:
+        """Apply, inspect and reset HSA filters in both responsive workspaces."""
+        for width, height in ((1280, 800), (360, 740)):
+            with self.context() as context:
+                page = context.new_page()
+                page.set_viewport_size({"width": width, "height": height})
+                for atlas in (True, False):
+                    route = (
+                        "atlas.html?dataset=hsa&view=spacetime"
+                        if atlas
+                        else f"explore.html?{HSA}&view=timeline"
+                    )
+                    page.goto(self.base + route)
+                    if not atlas:
+                        _loaded(page)
+                    toggle = page.get_by_role("button", name="Filter", exact=True)
+                    sidebar = page.get_by_role(
+                        "complementary", name="Filter", exact=True
+                    )
+                    if width >= 861:
+                        expect(toggle).to_have_attribute("aria-expanded", "true")
+                        toggle.press("Enter")
+                    expect(toggle).to_have_attribute("aria-expanded", "false")
+                    toggle.press("Enter")
+                    expect(sidebar).to_be_visible()
+                    start = sidebar.get_by_role("spinbutton", name="Von")
+                    end = sidebar.get_by_role("spinbutton", name="Bis")
+                    expect(start).to_be_focused()
+                    bounds = sidebar.bounding_box()
+                    assert bounds and 0 <= bounds["x"] <= width - bounds["width"]
+                    assert page.evaluate(
+                        "document.documentElement.scrollWidth <= innerWidth"
+                    )
+
+                    start.fill("1913")
+                    start.press("Tab")
+                    end.fill("1913")
+                    end.press("Tab")
+                    if atlas:
+                        result = page.locator("#summary-count")
+                        expect(result).to_have_attribute("data-count", "333")
+                        sidebar.get_by_label("Absendeort", exact=True).select_option(
+                            label="Graz"
+                        )
+                        expect(result).to_have_attribute("data-count", "59")
+                    else:
+                        result = page.locator("#filter-status")
+                        expect(result).to_contain_text("333 von")
+                        sidebar.get_by_role(
+                            "checkbox", name=re.compile("^Datierung auf den Tag genau")
+                        ).press("Space")
+                        expect(result).to_contain_text("328 von")
+
+                    sidebar.get_by_role("button", name="Filter schließen").press(
+                        "Escape"
+                    )
+                    expect(sidebar).to_be_hidden()
+                    expect(toggle).to_be_focused()
+                    expect(result).to_contain_text("59" if atlas else "328")
+                    toggle.press("Enter")
+                    expect(start).to_have_value("1913")
+                    expect(end).to_have_value("1913")
+                    start.fill("1920")
+                    start.press("Tab")
+                    expect(start).to_have_value("1920")
+                    expect(end).to_have_value("1920")
+                    end.fill("1927")
+                    end.press("Tab")
+                    expect(start).to_have_value("1920")
+                    expect(end).to_have_value("1927")
+                    sidebar.get_by_role("button", name="Filter zurücksetzen").click()
+                    if atlas:
+                        expect(result).to_have_attribute("data-count", "11576")
+                    else:
+                        expect(result).to_have_text("Alle 11.576 Briefe")
+                    expect(start).to_have_value("1859")
+                    expect(end).to_have_value("1927")
+                    if width < 861:
+                        count = sidebar.locator(".filter-sidebar__result")
+                        expect(count).to_have_text("11.576 Briefnachweise")
+                        last = sidebar.locator(
+                            "#reset" if atlas else "#classic-dataset-info > summary"
+                        )
+                        last.press("Tab")
+                        expect(sidebar).to_be_hidden()
+                    else:
+                        sidebar.get_by_role("button", name="Filter schließen").click()
+                        expect(toggle).to_be_focused()
+                        expect(sidebar).to_be_hidden()
+
     def atlas_workspace(self) -> None:
         context = self.context()
         try:
@@ -1904,6 +1994,10 @@ def _checks(
     checks = [
         ("test runner without failure", smoke.test_runner),
         ("Shared public frame at desktop and mobile widths", smoke.shared_public_frame),
+        (
+            "Shared filter sidebar applies and resets real HSA filters",
+            smoke.shared_filter_sidebar,
+        ),
         (
             "Atlas workspace: evidence, role filters, export and CMIF upload",
             smoke.atlas_workspace,

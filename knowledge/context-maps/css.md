@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2026-11-16
-updated: 2026-11-16
+updated: 2026-11-29
 related: [../architecture, ../testing, ../design]
 ---
 
@@ -19,7 +19,7 @@ Border-basiertes Design mit Design-Tokens. Werte und Begründungen stehen in [de
 
 ## Ladereihenfolge
 
-Die Seiten laden zuerst die Bibliotheks-Stylesheets aus `../vendor/` (Font Awesome, auf `explore.html` und `wissenskorb.html` auch MapLibre, auf `explore.html` noUiSlider), `index.html` danach die geteilten Bausteine der DHCraft-Projektseiten `assets/dhcraft/dhcraft-tokens.css` und `assets/dhcraft/dhcraft-components.css`, dann alle Seiten:
+Die Seiten laden zuerst die Bibliotheks-Stylesheets aus `../vendor/` (Font Awesome, auf `explore.html` und `wissenskorb.html` auch MapLibre), `index.html` danach die geteilten Bausteine der DHCraft-Projektseiten `assets/dhcraft/dhcraft-tokens.css` und `assets/dhcraft/dhcraft-components.css`, dann alle Seiten:
 
 1. tokens.css - Design-Tokens (`--color-*` mit Tönungen, Zählskala und Backdrops, `--space-*`, `--font-*`, `--radius-*`, `--shadow-*`, Layoutmaße, Übergänge)
 2. base.css - Reset, globale Elemente, `:focus-visible`, `.hidden`, `.visually-hidden`, `.skip-link`, Farbklassen der Präzisionssymbole
@@ -44,7 +44,8 @@ Alle fünf Seiten laden die Schritte 1 bis 5 vollständig über `<link>`. Kein S
 - topics.css - Themenansicht: Raster der Themen nach Jahren und Treemap der Anteile
 - drawer.css - Briefleiste am unteren Rand des Hauptbereichs und der Auswahlsatz der Sidebar
 - letters.css - Briefliste und die Liste der Briefleiste mit denselben Gruppen und Zeilen
-- rail.css - Teile aller Ansichten: die Sidebar als schmale Leiste aus Zeichen mit Panels daneben, die Auswahlzeile am unteren Rand und die Sprachlegende, die der Sprachfilter ist. Auf dem Telefon bleibt die Sidebar das ausfahrende Panel mit vollen Beschriftungen
+- filter-sidebar.css - gemeinsame Filterseitenleiste in Atlas und klassischem Explorer, mit Eingabefeldern und mobilem Overlay
+- rail.css - Auswahlzeile, Sprachlegende und Filtergruppen des klassischen Explorers
 - time.css - Zeitansicht: Jahresprofil und der gewählte Zeitraum in seiner feinsten lesbaren Auflösung
 - upload.css - Startseite, Upload-Zone, Datensatzkarten, Konfigurationsdialog
 - site-frame.css - Kopf und Fuß in der gemeinsamen Form der DHCraft-Projektseiten. Deren Bausteine liegen in der Kaskadenebene `dh`, die ungeschichteten Regeln von base.css gewinnen über sie, deshalb setzt diese Datei Abstände und Farben von Kopf und Fuß neu. Gedacht für alle Seiten, geladen von `index.html`
@@ -53,7 +54,7 @@ Alle fünf Seiten laden die Schritte 1 bis 5 vollständig über `<link>`. Kein S
 
 ## Muster
 
-- Reguläre Elemente (Karten, Buttons, Eingaben, Leisten) haben Rahmen. Schatten stehen nur in shadows.css und nur für Dialoge, Toasts, Dropdowns, Tooltips, Karten-Popups, Kartensteuerung und die mobile Sidebar. Die übrigen Stylesheets setzen `box-shadow` nur als `none` oder als eingesetzte Markierungslinie gewählter Einträge (`inset 3px 0 0 var(--color-primary)`).
+- Reguläre Elemente (Karten, Buttons, Eingaben, Leisten) haben Rahmen. Schatten trennen Dialoge, Toasts, Dropdowns, Tooltips, Karten-Popups, Kartensteuerung und die mobile Filterleiste von ihrer Unterlage. Die übrigen Stylesheets setzen `box-shadow` nur als `none` oder als eingesetzte Markierungslinie gewählter Einträge (`inset 3px 0 0 var(--color-primary)`).
 - Farben, Abstände und Schrift verweisen ohne Ersatzwert auf Tokens aus tokens.css. Farben stehen als Token, Ausnahmen sind halbtransparentes Weiß auf farbigen Flächen und die Schraffurmuster der Timeline. Eigene Custom Properties haben nur Maße und Werte, die ein Stylesheet für seine Ansicht festlegt oder ein Skript am Element setzt (`--lv-*`, `--tp-*`, `--rows`, `--drawer-height`, `--language`, `--ego-language`), site-frame.css verwendet die Tokens `--dh-*` der DHCraft-Bausteine.
 - z-index nur über die Skala `--z-*` aus tokens.css, Übergänge mit `--transition-properties` statt `all` und Dauern nur über `--transition-fast`, `--transition-base`, `--transition-slow`, Ränder von Bedienelementen mit `--color-border-control` (Werte und Gründe in [design.md](https://github.com/DigitalHumanitiesCraft/CorrespExplorer/blob/main/knowledge/design.md#css-architektur)).
 - Textalternativen der Grafiken stehen als `.chart-table` in components.css: ein unauffälliger Schalter `.chart-table__switch` blendet die Tabelle ohne umgebenden Kasten ein, der Scrollbereich `.chart-table__scroll` ist fokussierbar.

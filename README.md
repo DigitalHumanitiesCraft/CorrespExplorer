@@ -29,7 +29,7 @@ A chart describes the records available in the collection. For example, two peop
 - [`knowledge/`](knowledge/INDEX.md) records research questions, design decisions, data rules and evaluation evidence. The [architecture notes](knowledge/architecture.md) map the code to the views.
 - [`tests/`](tests/) contains browser research paths. [`verification/`](verification/) contains reference tasks and independent dataset checks.
 
-The application uses JavaScript ES modules, D3, MapLibre GL JS and noUiSlider. Serve it locally with Python:
+The application uses JavaScript ES modules, D3 and MapLibre GL JS. Serve it locally with Python:
 
 ```bash
 python -m http.server 8000 --directory docs

@@ -1,0 +1,84 @@
+export function mountFilterSidebar(toggle) {
+    const sidebar = document.getElementById(toggle.getAttribute('aria-controls'));
+    const closeButton = sidebar.querySelector('.filter-sidebar__close');
+    const header = toggle.closest('header');
+    const result = sidebar.querySelector('.filter-sidebar__result');
+    const desktop = window.matchMedia('(min-width: 861px)');
+    let opener = toggle;
+    let openedByUser = false;
+
+    function setOpen(open, trigger, preferredControl) {
+        sidebar.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        if (trigger) {
+            openedByUser = true;
+            opener = trigger;
+        }
+        if (open && trigger) {
+            const first = preferredControl || Array.from(sidebar.querySelectorAll('.filter-sidebar__fields :is(input, select, summary)'))
+                .find(control => !control.disabled && control.getClientRects().length);
+            (first || closeButton).focus();
+        }
+        if (!open && trigger) {
+            (opener.getClientRects().length ? opener : toggle).focus({ preventScroll: true });
+        }
+    }
+
+    function close() {
+        setOpen(false, opener);
+        opener = toggle;
+    }
+
+    toggle.addEventListener('click', () => {
+        if (sidebar.hidden) setOpen(true, toggle);
+        else {
+            opener = toggle;
+            close();
+        }
+    });
+    closeButton.addEventListener('click', close);
+    function escape(event) {
+        if (event.key !== 'Escape' || event.defaultPrevented || sidebar.hidden) return;
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+    }
+    sidebar.addEventListener('keydown', escape);
+    toggle.addEventListener('keydown', escape);
+    document.addEventListener('focusin', event => {
+        if (desktop.matches || sidebar.hidden || event.target === toggle || sidebar.contains(event.target)) return;
+        // Let Tab continue to the focused control without leaving an overlay over it.
+        setOpen(false);
+        opener = toggle;
+    });
+
+    // Atlas wraps its header at different widths, so reserve its measured height in both shells.
+    new ResizeObserver(() => {
+        sidebar.style.setProperty('--filter-sidebar-clearance', header.offsetHeight + 'px');
+    }).observe(header);
+    desktop.addEventListener('change', () => {
+        if (!toggle.hidden && !openedByUser && !sidebar.contains(document.activeElement)) setOpen(desktop.matches);
+    });
+
+    function revealToggle() {
+        setOpen(desktop.matches);
+        toggle.hidden = false;
+    }
+
+    return {
+        revealToggle,
+        openFrom: (trigger, control) => setOpen(true, trigger, control),
+        showCount(count) {
+            result.textContent = count.toLocaleString('de-DE') + (count === 1 ? ' Briefnachweis' : ' Briefnachweise');
+        }
+    };
+}
+
+export function readFilterYears(first, last, bounds, changed) {
+    const start = Number.isInteger(first.valueAsNumber) ? first.valueAsNumber : bounds[0];
+    const end = Number.isInteger(last.valueAsNumber) ? last.valueAsNumber : bounds[1];
+    if (start <= end) return [start, end];
+    // Keep the year just entered when the two bounds cross.
+    const year = changed === first ? start : end;
+    return [year, year];
+}

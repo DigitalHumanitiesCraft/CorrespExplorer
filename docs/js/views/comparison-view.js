@@ -101,7 +101,7 @@ let getFilteredLetters = null;
 let getIndices = null;
 let applyPersonFilter = null;
 let applyPlaceFilter = null;
-let applyFilters = null;
+let setPeriod = null;
 let switchView = null;
 let renderLanguageKey = null;
 
@@ -115,7 +115,7 @@ export function initComparisonView(deps) {
     getIndices = deps.getIndices;
     applyPersonFilter = deps.applyPersonFilter;
     applyPlaceFilter = deps.applyPlaceFilter;
-    applyFilters = deps.applyFilters;
+    setPeriod = deps.setPeriod;
     switchView = deps.switchView;
     renderLanguageKey = deps.renderLanguageKey;
 }
@@ -637,12 +637,7 @@ function showComparisonLetters(side) {
     } else if (comparisonMode === 'places') {
         applyPlaceFilter(item.id);
     } else if (comparisonMode === 'periods') {
-        // For periods, set the year range slider
-        const slider = elements.getById('year-range-slider');
-        if (slider && slider.noUiSlider) {
-            slider.noUiSlider.set([item.from, item.to]);
-        }
-        applyFilters();
+        setPeriod(item.from, item.to);
     }
 
     // Switch to letters view

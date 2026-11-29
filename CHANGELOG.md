@@ -6,6 +6,7 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Share the filter sidebar, keyboard controls and year fields in the Atlas and classic Explorer. Keep the active Atlas filters visible in the selection bar.
 - Use one start page with the catalogue and the classic preview, share the public header and footer, and place export next to the active selection in both workspaces.
 
 - Reduce space-time redraw work during camera gestures and keep focus on the selected Atlas mark after rotation or zoom.

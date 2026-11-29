@@ -50,15 +50,11 @@ Die Kopfzeile des Explorers nennt den Bestand und die Gegenstände Start, Briefe
 
 Der Schalter zwischen den Darstellungen steht im Kopf der Ansicht neben dem Titel. „Vergleichen“ ist eine Handlung des Gegenstands und vergleicht, was er listet, bei Zeit zwei Zeiträume. Die älteren Adressen bleiben gültig, `view=activity` und `view=chronik` öffnen die Zeitansicht, `view=questions` die Startansicht.
 
-### Schiene
+### Filterseitenleiste
 
-Die Seitenleiste steht neben jeder Darstellung außer „Vergleichen“ als schmale Schiene aus Zeichen (Regel 3). Jedes Zeichen hat einen Hinweis am Zeiger und einen zugänglichen Namen. Das oberste Zeichen öffnet die Schiene zu vollen Beschriftungen, der Zustand bleibt je Browser erhalten. Drei Zeichen öffnen ein Feld neben der Schiene, eines zur Zeit, das mit Escape, einem Klick daneben oder einem zweiten Druck schließt:
+Atlas und klassischer Explorer öffnen „Filter“ über denselben Knopf im Kopf. Bei breitem Fenster steht die Leiste neben der Darstellung, bei schmalem Fenster öffnet sie sich über der Darstellung. Beim Öffnen per Knopf erhält das erste verfügbare Feld den Fokus. Escape und „Filter schließen“ geben den Fokus zurück. Schließen, Größenwechsel und Wechsel der Ansicht ändern die Auswahl nicht.
 
-- Bestand: was der Bestand ist, die drei Anteile zur Datenlage als dünne Balken, Quelle, Lizenz und Änderungsvermerk.
-- Zeitraum: der Regler. Auf der Startansicht fehlt das Zeichen, weil dort das Zeitdiagramm den Zeitraum mit Griffen setzt.
-- Sprache: die Sprachliste mit Zahl. Auf der Startansicht fehlt das Zeichen, weil dort die Sprachlegende filtert.
-
-Darunter stehen als Gruppen die drei Filter der Datenlage und die Merkmale der Überlieferung, die der Bestand enthält, je mit Zahl, und der Wissenskorb. Unter 768px liegt die Seitenleiste außerhalb des Bildschirms, öffnet über den Filterknopf der Kopfzeile und zeigt dort volle Beschriftungen. Gebaut in `b189cb5` und danach (`docs/css/rail.css`, `initRail()` in `explore.js`).
+„Versandjahre“ verwendet in beiden Leisten die Felder „Von“ und „Bis“. Überschreitet das neu eingegebene Jahr die andere Grenze, zieht diese nach. Der Zeitraum lässt sich weiterhin in den Zeitgrafiken wählen. Weitere Felder richten sich nach dem Bestand und dem Arbeitsbereich. Der klassische Explorer zeigt Briefsprachen, Datenlage und Überlieferung, sofern Angaben vorliegen. Bestandsbeschreibung und Wissenskorb bleiben erreichbar. Der Atlas bietet unter anderem Absendeort, Empfangsort und Personenrollen und nennt die gesetzten Filter in der Auswahlzeile. Beide Leisten bieten „Filter zurücksetzen“.
 
 ### Auswahlzeile
 
@@ -181,7 +177,7 @@ Diese Regeln fassen die Urteile des Operators vom 2026-11-14 zusammen, auf seine
 
 1. Der Filterzustand und die Zahl der Briefe der Auswahl stehen an einem Ort, in jeder Ansicht demselben. Von dort öffnen sich die Briefe. Titel, Regler und Fußzeile wiederholen ihn nicht.
 2. Die Legende ist der Sprachfilter, überall. Eine zweite Sprachliste gibt es nicht.
-3. Die Seitenleiste ist eine schmale Schiene aus Zeichen mit Hinweis am Zeiger und zugänglichem Namen. Sie lässt sich zu vollen Beschriftungen öffnen, dort zeigt jede Gruppe ihren Namen. Was den Bestand beschreibt, steht hinter einem Info-Zeichen.
+3. Der beschriftete Knopf „Filter“ öffnet die Seitenleiste. Die Felder und Gruppen nennen, was sie filtern. Die Bestandsbeschreibung ist im klassischen Explorer als eigener Abschnitt aufklappbar.
 4. Keine Untermenüs und keine Aufklapper. Was nachrangig ist, bekommt einen Link oder einen Schalter. Die Tabelle als Alternative zu einer Figur ist ein ruhiger Link an derselben Stelle jeder Ansicht.
 5. Farbe bedeutet in jeder Figur dasselbe, die Sprache. Was wie eine Sprache heißt, hat deren Farbe oder steht erkennbar außerhalb dieser Kodierung. Rostrot bleibt dem Gewählten und dem Anklickbaren vorbehalten.
 6. Die Auswahl steht in voller Farbe vor dem blassen Ganzen, in jeder Figur.
@@ -267,9 +263,9 @@ Berechnet nach der WCAG-Formel am 2026-10-29, 2026-11-05 und 2026-11-14. Die ver
 
 - Alle interaktiven Elemente haben einen sichtbaren Fokus, global ein 3px-Umriss in `--color-primary`. Ziele sind mindestens 24 x 24px. Die Ausnahme E6 galt den Zellen der Kalender-Heatmap, die mit der Darstellung Tage aus der Oberfläche entfallen ist.
 - Jede Figur hat einen Tastaturweg zu denselben Daten: die Ortsliste für Karte und Raum-Zeit, die Liste unter dem Korrespondenzkreis, die Namen als Knöpfe in Themen, die Sprachlegende als Knöpfe für den Sprachfilter, Pfeiltasten in Kreis, Karte und Zeitdiagramm der Startansicht und im Profil der Zeit, dort mit Umschalt auch für einen Zeitraum, die Tabelle hinter einem ruhigen Schalter unter Zeit, Netzwerk, Erwähnungsfluss, Themen und Ortsliste (`renderDataTable()`, Regel 4).
-- Dialoge, mobile Seitenleiste, die Felder der Schiene und der Briefauszug schließen mit Escape und geben den Fokus zurück. Dialoge haben `role="dialog"`, `aria-modal` und `aria-labelledby` und halten den Fokus.
+- Dialoge, Filterseitenleiste und Briefauszug schließen mit Escape und geben den Fokus zurück. Dialoge haben `role="dialog"`, `aria-modal` und `aria-labelledby` und halten den Fokus.
 - `explore.html` hat ein `h1` vor der Seitenleiste, die Ansichtstitel sind `h2`. Erklärende Zeilen unter den Titeln sind unsichtbar und bleiben für Screenreader im Dokument.
-- Unter 768px sind alle Reiter beschriftet, der Schalter der Darstellungen bricht um, die geschlossene Seitenleiste verlässt die Tab-Folge. Kein Dokument scrollt seitlich, breite Grafiken scrollen in ihrem eigenen Bereich.
+- Die geschlossene Seitenleiste liegt außerhalb der Tab-Folge. Auf schmalen Fenstern bricht der Schalter der Darstellungen um. Kein Dokument scrollt seitlich, breite Grafiken scrollen in ihrem eigenen Bereich.
 
 ### Quellen der Farbentscheidungen
 

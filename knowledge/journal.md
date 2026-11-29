@@ -44,6 +44,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-29 Gemeinsame Filterseitenleiste
+
+Atlas und klassischer Explorer verwenden dasselbe Panel mit Jahresfeldern, Fokusführung und Rücksetzknopf. Die früheren separaten Fenster der klassischen Symbolschiene entfallen. Die Filter beider Arbeitsbereiche behalten ihre fachliche Bedeutung und den Bezug zur Auswahl. Der Atlas nennt gesetzte Personenrollen in der Auswahlzeile. [Browserprüfung](testing.md#gemeinsame-filterseitenleiste)
+
 ### 2026-11-29 Gemeinsamer öffentlicher Einstieg
 
 Die Startseite führt Katalog, Beispielbestände und klassische Vorschau zusammen. Die ältere Startadresse erhält Parameter und Fragment. Atlas und klassischer Explorer verwenden dieselbe Wortmarke und dieselben Projektlinks. Beide bieten Export neben der Auswahl an. In der unabhängigen Prüfung fehlte der Fokus auf die Vorschau bei alten Beispielbrief-Links und das Atlas-Exportmenü ragte bei schmalem Fenster aus dem Bild. Die Vorschau öffnet jetzt am Inhalt, das Exportmenü bleibt innerhalb des Fensters. [Browserprüfung](testing.md#öffentliche-einstiege-und-seitenrahmen)

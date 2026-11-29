@@ -32,7 +32,6 @@ CorrespExplorer ist eine statische Browser-Anwendung ohne Backend und ohne Build
 | Bibliothek | Version | Zweck | Lizenz |
 |---|---|---|---|
 | MapLibre GL JS | 4.7.1 | Karte im Explorer und im Korb | BSD-3-Clause |
-| noUiSlider | 15.7.1 | Zeitraumregler | MIT |
 | D3 | 7.9.0 | Netzwerk, Erwähnungsfluss, Zeitleiste und Netzwerk des Korbs | ISC |
 | d3-sankey | 0.12.3 | Erwähnungsfluss | BSD-3-Clause |
 | Font Awesome Free | 6.4.0 | Symbole (nur woff2) | Icons CC BY 4.0, Schriften OFL 1.1, Code MIT |
@@ -47,7 +46,7 @@ Alle Bibliotheken liegen versioniert in `docs/vendor/` mit ihrer Lizenzdatei, da
 |---|---|---|
 | `index.html` | `start-catalog.js`, `upload.js` und `start-figures.js` | Gemeinsamer öffentlicher Einstieg mit Katalog und Beispielbeständen. Die aufklappbare klassische Vorschau enthält eigene Daten, Dateilisten und Adressen sowie den Konfigurationsdialog. |
 | `start.html` | Weiterleitung | Erhält Suchparameter und Fragment und öffnet `index.html`. |
-| `explore.html` | `explore.js` | Explorer mit Gegenständen, Darstellungen, Schiene, Auswahlzeile mit Briefauszug und Export |
+| `explore.html` | `explore.js` | Explorer mit Gegenständen, Darstellungen, Filterseitenleiste, Briefauszug und Export |
 | `atlas.html` | `atlas.js` | Bestandsabhängige Zeit- und Kartenrecherche mit einem Filterzustand und einem Belegweg. Die gemeinsame geografische Kamerareferenz der zwei Renderer ist in der [Atlas-Variante](variants/next-promptotype/atlas.md#implementierung-und-wiedereinstieg) beschrieben. |
 | `wissenskorb.html` | `wissenskorb.js` | Analyseseite des Korbs mit Listen, Zeitleiste, Netzwerk, Karte, Export und Teilen |
 | `about.html` | `site-frame.js` | Projektinformation, Quellen und Lizenzen |
@@ -87,7 +86,7 @@ Einzelne Ansichten:
 - `chronik-view.js` hält nur noch den Index der Briefwechsel (`buildCorrespondenceIndex()`, `correspondenceContext()`, `contextText()`) und die Anreicherung mit Lebensdaten auf Aktion (`personAge()`, `lifeDatesOf()`), die die Zeitansicht von der Chronik übernimmt.
 - `topics-view.js` zeichnet das Raster aus Themen und Jahren auf eine Zeichenfläche, die Namen sind HTML-Optionen darüber (`subjectProfiles()`, `orderSubjects()` mit `languagesApart` für die Sprachen als eigene Gruppe, `matchSubjects()`, `topEntries()`, `shadeStep()` mit `SHADE_BOUNDS`), und die Treemap „Anteile“ (`mapGroups()` gruppiert jeden Themeneintrag, der Gruppenzoom und die Suche grenzen die sichtbaren Flächen ein).
 
-`explore.js` orchestriert: Es lädt den Datensatz, liest die Auswahl aus dem state-manager und zeigt sie in der Schiene, wechselt die Ansicht, füllt die Auswahlzeile, richtet die Schiene ein (`initRail()`, `openRailPanel()`, `syncRail()`) und öffnet den Export. Die Ansichtsmodule erhalten ihre Abhängigkeiten über `init*View(deps)` und importieren `explore.js` nicht.
+`explore.js` orchestriert: Es lädt den Datensatz, liest die Auswahl aus dem State Manager, bindet die Filterfelder, wechselt die Ansicht, füllt die Auswahlzeile und öffnet den Export. Das Modul `filter-sidebar.js` stellt für Atlas und Explorer Öffnen, Schließen, Fokusführung und Eingabe der Jahresgrenzen bereit. Die Ansichtsmodule erhalten ihre Abhängigkeiten über `init*View(deps)` und importieren `explore.js` nicht.
 
 ### Bestandssuche und Atlas-Ansichten
 
@@ -99,7 +98,7 @@ Die Startseite und der Katalogdialog verwenden denselben lokalen Katalogindex au
 
 Ladereihenfolge und Zuständigkeit führt `knowledge/context-maps/css.md`. Seit dem 2026-11-14 hinzugekommen:
 
-- `rail.css`: die Schiene, die Auswahlzeile und die Sprachlegende, also die Teile, die jede Ansicht teilt.
+- `filter-sidebar.css`: Aufbau und Eingabefelder der gemeinsamen Filterseitenleiste. `rail.css`: die Auswahlzeile, die Sprachlegende und die Filterstile des klassischen Explorers.
 - `dashboard.css`: Block des Bestands und Dashboard der Startansicht.
 - `letters.css`: Briefliste und Liste des Briefauszugs.
 - `time.css`: die Zeitansicht.
@@ -127,7 +126,7 @@ Was ungenutzt bleibt und im [Plan](plan.md#aufräumen) steht:
 
 1. Modul `docs/js/views/<name>-view.js` mit `init<Name>View(deps)` und einer Zeichenfunktion, eigenes Stylesheet in `docs/css/` mit `<link>` in `explore.html`.
 2. `VIEWS` in `constants.js`, damit `view=<name>` als Adresse gilt.
-3. In `explore.js`: Import und Aufruf von `init…` mit den `deps`, die die Ansicht braucht, `revealLetters` eingeschlossen, wenn sie Briefe öffnet. Eintrag in `VIEW_GROUPS` unter ihrem Gegenstand, Bedingung in `detectAvailableViews()`, `case` in `renderView()`, bei Bedarf ein Titel in `updateViewTitle()`. Setzt die Ansicht Zeitraum oder Sprache selbst, blendet `syncRail()` das Zeichen der Schiene für sie aus.
+3. In `explore.js`: Import und Aufruf von `init…` mit den `deps`, die die Ansicht braucht, `revealLetters` eingeschlossen, wenn sie Briefe öffnet. Eintrag in `VIEW_GROUPS` unter ihrem Gegenstand, Bedingung in `detectAvailableViews()`, `case` in `renderView()`, bei Bedarf ein Titel in `updateViewTitle()`.
 4. In `explore.html`: Knopf in `#view-variants` mit `.view-btn-text`, aus dem das Menü unter dem Reiter seinen Namen liest, und ein Bereich `<div id="<name>-view" class="tab-content">` mit `.view-header` und `h2.view-header__title`. Das Menü entsteht aus `VIEW_GROUPS`.
 5. Die geteilten Teile verwenden statt eigener: `countOf()` für Zählungen, `renderLanguageKey()` für Sprachen, die Werte `PALE_TOKEN` oder `OUTSIDE_OPACITY` für das blasse Ganze, `deps.renderLanguageKey` für die Sprachlegende, `CHOOSABLE` und `OVER_MARK` für wählbare Marken, `renderDataTable()` mit eigenem `label` für die Tabelle, `revealLetters()` für die Briefe. Die Ansicht setzt keine eigene Zahl der Auswahl und keinen eigenen Filtersatz, beides steht in der Auswahlzeile.
 6. `VIEWS` und `GROUP_OF` in `tests/browser/smoke.py`, eine Suite für die reinen Funktionen, registriert in `run-all-tests.js`, `knowledge/context-maps/views.md`, und die Story in [specification.md](specification.md).

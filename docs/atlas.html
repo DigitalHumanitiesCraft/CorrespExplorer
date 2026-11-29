@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="css/workbench-home.css">
 <link rel="stylesheet" href="css/site-frame.css"><script type="module" src="js/site-frame.js"></script>
 <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
-<link rel="stylesheet" href="css/atlas.css"><link rel="stylesheet" href="css/letter-evidence.css">
+<link rel="stylesheet" href="css/atlas.css"><link rel="stylesheet" href="css/filter-sidebar.css"><link rel="stylesheet" href="css/letter-evidence.css">
 <link rel="stylesheet" href="css/atlas-catalog.css">
 <link rel="stylesheet" href="css/atlas-exchanges.css">
 <link rel="stylesheet" href="css/atlas-contexts.css">
@@ -55,36 +55,66 @@
                     <button type="button" id="open-import">CMIF-Datei öffnen</button>
                 </div>
             </details>
-            <button type="button" id="toggle" aria-expanded="false" hidden aria-controls="sidebar">Filter</button>
+            <button type="button" class="filter-sidebar-toggle" id="toggle" aria-expanded="false" hidden aria-controls="sidebar">Filter</button>
         </div>
     </div>
 </header>
 <input id="cmif" hidden type="file" multiple accept=".xml,.tei,.cmif,text/xml,application/xml">
 <main class="layout" id="main-content" tabindex="-1">
-<aside id="sidebar" aria-label="Bestandsfilter" hidden>
-<div class="side-head"><h2>Filter</h2><button id="collapse" aria-label="Filter einklappen">‹</button></div>
-<fieldset id="year-filter"><legend>Versandjahre</legend><div class="years"><label>Von<input type="number" id="from"></label><label>Bis<input type="number" id="to"></label></div></fieldset>
-<div class="extra-filter" id="place-filter"><label for="place">Absendeort</label><select id="place"><option value="">Alle Orte</option></select></div>
-<div class="extra-filter" id="compare-place-filter" hidden>
-    <label for="compare-place">Mit Absendeort vergleichen</label>
-    <select id="compare-place"></select>
-    <p id="atlas-comparison" class="atlas-comparison" hidden></p>
-</div>
-<details id="series-filter"><summary id="filter-title">Briefwechsel</summary><div id="series"></div></details>
-<details id="other-filters"><summary>Weitere Filter</summary>
-<div class="extra-filter" id="receiving-filter" hidden><label for="receiving">Empfangsort</label><select id="receiving"></select></div>
-<div class="extra-filter" id="language-filter" hidden><label for="language">Briefsprache</label><select id="language"></select></div>
-<fieldset><legend id="people-filter-title">Personen</legend>
-<label for="sender">Absender</label><select id="sender"></select>
-<label for="recipient">Empfänger</label><select id="recipient"></select>
-<div id="mention-filter"><label for="mention">Erwähnte Person</label><select id="mention"></select></div>
-</fieldset>
-<div class="extra-filter" id="topic-filter" hidden>
-    <label for="topic">Thema</label>
-    <select id="topic"></select>
-</div>
-</details>
-<button id="reset">Filter zurücksetzen</button>
+<aside id="sidebar" class="filter-sidebar" aria-labelledby="atlas-filter-heading" hidden>
+    <header class="filter-sidebar__head">
+        <div><h2 id="atlas-filter-heading">Filter</h2><span class="filter-sidebar__result" aria-hidden="true"></span></div>
+        <button type="button" id="collapse" class="filter-sidebar__close" aria-label="Filter schließen">×</button>
+    </header>
+    <div class="filter-sidebar__fields">
+        <fieldset id="year-filter">
+            <legend>Versandjahre</legend>
+            <div class="filter-sidebar__years">
+                <label>Von<input type="number" id="from"></label>
+                <label>Bis<input type="number" id="to"></label>
+            </div>
+        </fieldset>
+        <div class="filter-sidebar__field" id="place-filter">
+            <label for="place">Absendeort</label>
+            <select id="place"><option value="">Alle Orte</option></select>
+        </div>
+        <div class="filter-sidebar__field" id="compare-place-filter" hidden>
+            <label for="compare-place">Mit Absendeort vergleichen</label>
+            <select id="compare-place"></select>
+            <p id="atlas-comparison" class="atlas-comparison" hidden></p>
+        </div>
+        <details class="filter-sidebar__disclosure" id="series-filter">
+            <summary id="filter-title">Briefwechsel</summary>
+            <div id="series"></div>
+        </details>
+        <details class="filter-sidebar__disclosure" id="other-filters">
+            <summary>Weitere Filter</summary>
+            <div class="filter-sidebar__field" id="receiving-filter" hidden>
+                <label for="receiving">Empfangsort</label>
+                <select id="receiving"></select>
+            </div>
+            <div class="filter-sidebar__field" id="language-filter" hidden>
+                <label for="language">Briefsprache</label>
+                <select id="language"></select>
+            </div>
+            <fieldset class="filter-sidebar__people">
+                <legend id="people-filter-title">Personen</legend>
+                <label for="sender">Absender</label>
+                <select id="sender"></select>
+                <label for="recipient">Empfänger</label>
+                <select id="recipient"></select>
+                <div id="mention-filter">
+                    <label for="mention">Erwähnte Person</label>
+                    <select id="mention"></select>
+                </div>
+            </fieldset>
+            <div class="filter-sidebar__field" id="topic-filter" hidden>
+                <label for="topic">Thema</label>
+                <select id="topic"></select>
+            </div>
+        </details>
+    </div>
+    <button type="button" id="reset" class="filter-sidebar__reset">Filter zurücksetzen</button>
 </aside>
 <section class="map-area" aria-label="Absendeorte und Versandjahre">
 <h1 id="atlas-space-heading" class="sr" hidden>Karte der Absendeorte</h1>

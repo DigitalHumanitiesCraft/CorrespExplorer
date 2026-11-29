@@ -10,6 +10,7 @@ import { initKnowledgePath } from './knowledge-path.js';
 import { datasetImportNotices, loadUrlDataset } from './cmif-parser.js';
 import { isCorrespSearchUrl, correspSearchShareUrl } from './correspsearch-api.js';
 import { state } from './state-manager.js';
+import { mountFilterSidebar, readFilterYears } from './filter-sidebar.js';
 import { elements, initDOMCache } from './dom-cache.js';
 import { filterSentence, focusViewHeading, selectionMarks } from './views/view-support.js';
 import { initLettersDrawer, updateLettersDrawer, setDrawerOpen } from './views/letters-drawer.js';
@@ -44,6 +45,7 @@ let historyReady = false;
 let datasetSource = null;
 let restoringFromHistory = false;
 let currentView = 'overview';
+const filterSidebar = mountFilterSidebar(document.getElementById('sidebar-toggle'));
 
 // Mentions Flow view state
 let mentionedPersonsIndex = new Map();  // Used for detectAvailableViews
@@ -304,8 +306,10 @@ async function init() {
         // Update view buttons based on data availability
         updateViewButtons();
 
-        initFilters();
-        initRail();
+        const meta = document.querySelector('.workspace__meta');
+        if (meta) document.getElementById('rail-info').append(meta);
+        initFilters(Boolean(yearRange && yearRange.min < yearRange.max));
+        filterSidebar.revealToggle();
         initViewSwitcher();
         // The view modules receive what they need from here and never import this file
         initOverviewView({
@@ -335,7 +339,7 @@ async function init() {
             setYearRange,
             releaseYears: () => releaseMark('time'),
             isViewAvailable: view => Boolean(availableViews[view]?.available),
-            openLanguageList: anchor => openRailPanel('lang', anchor)
+            openLanguageList: anchor => openLanguageFilters(anchor)
         });
         renderDatasetFacts();
         initMapView({
@@ -428,7 +432,7 @@ async function init() {
             getIndices: () => dataIndices,
             applyPersonFilter,
             applyPlaceFilter,
-            applyFilters,
+            setPeriod,
             switchView,
             renderLanguageKey: renderViewLanguageKey
         });
@@ -626,7 +630,7 @@ function buildLanguageFilter() {
     });
     if (more) container.appendChild(more);
 
-    filterGroup.classList.remove('hidden');
+    filterGroup.hidden = false;
 
     container.querySelectorAll('input[name="language"]').forEach(cb => {
         cb.addEventListener('change', () => {
@@ -688,63 +692,37 @@ function syncFilterInputs() {
         if (checkbox) checkbox.checked = quality[key];
     }
 
-    const range = temporal && !temporal.undated ? [temporal.min, temporal.max] : [dateRange.min, dateRange.max];
-    const slider = elements.yearRangeSlider?.noUiSlider;
-    if (slider && slider.get().some((value, index) => Number(value) !== range[index])) {
-        slider.set(range, false);
-    }
-    if (elements.yearRangeText) {
-        elements.yearRangeText.textContent = temporal?.undated
-            ? 'Briefe außerhalb der Jahresachse'
-            : range.join(' - ');
-    }
+    const year = state.filters.year;
+    const range = temporal && !temporal.undated ? [temporal.min, temporal.max]
+        : year != null && !temporal?.undated ? [year, year] : [dateRange.min, dateRange.max];
+    document.getElementById('classic-from').value = range[0];
+    document.getElementById('classic-to').value = range[1];
 }
 
-function initFilters() {
-    const yearRangeSlider = elements.yearRangeSlider;
-    const yearRangeText = elements.yearRangeText;
-    const resetButton = elements.resetFiltersBtn;
-
-    if (!yearRangeSlider) return;
-
-    if (typeof noUiSlider !== 'undefined' && dateRange.min < dateRange.max) {
-        const temporal = state.filters.temporal;
-        const range = temporal && !temporal.undated ? [temporal.min, temporal.max] : [dateRange.min, dateRange.max];
-        noUiSlider.create(yearRangeSlider, {
-            start: range,
-            connect: true,
-            step: 1,
-            range: { min: dateRange.min, max: dateRange.max },
-            handleAttributes: [{ 'aria-label': 'Startjahr' }, { 'aria-label': 'Endjahr' }],
-            format: {
-                to: value => Math.round(value),
-                from: value => Number(value)
-            }
-        });
-
-        // Preview the period during a drag. Only committed values change the selection.
-        yearRangeSlider.noUiSlider.on('update', values => {
-            if (yearRangeText) yearRangeText.textContent = values.join(' - ');
-        });
-        yearRangeSlider.noUiSlider.on('set', values => {
-            const [min, max] = values.map(Number);
-            const current = state.filters.temporal;
-            const whole = min === dateRange.min && max === dateRange.max;
-            if (whole ? current === null : current?.min === min && current?.max === max) return;
-            applyFilters({ temporal: whole ? null : { min, max } });
-        });
-    }
+function initFilters(hasYearRange) {
+    const first = document.getElementById('classic-from');
+    const last = document.getElementById('classic-to');
+    document.getElementById('classic-year-filter').hidden = !hasYearRange;
+    const changeYears = event => {
+        const [min, max] = readFilterYears(first, last, [dateRange.min, dateRange.max], event.currentTarget);
+        setPeriod(min, max);
+    };
+    first.addEventListener('change', changeYears);
+    last.addEventListener('change', changeYears);
 
     for (const [key, checkbox] of Object.entries(qualityControls())) {
         checkbox?.addEventListener('change', () => applyFilters({ quality: { [key]: checkbox.checked } }));
     }
 
-    resetButton?.addEventListener('click', () => {
-        const hadFocus = document.activeElement === resetButton;
+    const resetFilters = event => {
+        if (event.currentTarget.getAttribute('aria-disabled') === 'true') return;
+        const focusHeading = document.activeElement === elements.resetFiltersBtn;
         state.resetFilters();
         renderFilters();
-        if (hadFocus) focusViewHeading(currentView);
-    });
+        if (focusHeading) focusViewHeading(currentView);
+    };
+    elements.resetFiltersBtn?.addEventListener('click', resetFilters);
+    document.getElementById('classic-filter-reset').addEventListener('click', resetFilters);
 }
 
 // Screen readers hear the result count once the filter input settles
@@ -764,6 +742,7 @@ function applyFilters(updates) {
 function renderFilters({ render = true } = {}) {
     syncFilterInputs();
     filteredLetters = state.getFilteredLetters();
+    filterSidebar.showCount(filteredLetters.length);
     allLetters = state.getAllLetters();
 
     placeAggregation = aggregateLettersByPlace(filteredLetters, dataIndices.places || {});
@@ -781,7 +760,9 @@ function renderFilters({ render = true } = {}) {
 
     if (render) renderView(currentView);
     updateViewTitle();
-    elements.resetFiltersBtn?.classList.toggle('hidden', !hasActiveFilter());
+    const active = hasActiveFilter();
+    elements.resetFiltersBtn?.classList.toggle('hidden', !active);
+    document.getElementById('classic-filter-reset').setAttribute('aria-disabled', String(!active));
 }
 
 // Letters per language category of the whole dataset, counted once after loading
@@ -819,7 +800,7 @@ function renderViewLanguageKey(host, { others = [] } = {}) {
         totals: languageTotals,
         chosen: state.filters.languages,
         onToggle: toggleLanguage,
-        onRest: button => openRailPanel('lang', button),
+        onRest: button => openLanguageFilters(button),
         // The count stands in the accessible name; the pointer reads it in the native tooltip
         tip: (el, text) => { if (el) el.title = text; },
         others
@@ -1093,7 +1074,7 @@ function buildFeatureFilter() {
     const present = LETTER_FEATURES.filter(feature => allLetters.some(feature.test));
     group.classList.toggle('hidden', present.length === 0);
     container.innerHTML = present.map(feature => `
-        <label class="filter-checkbox" data-tip="${escapeHtml(feature.label)}">
+        <label class="filter-checkbox">
             <input type="checkbox" name="feature" value="${feature.key}" ${state.filters.features?.includes(feature.key) ? 'checked' : ''}>
             <i class="fas ${FEATURE_ICONS[feature.key] || 'fa-circle'}" aria-hidden="true"></i>
             <span>${escapeHtml(feature.label)}</span>
@@ -1300,11 +1281,6 @@ function switchView(view) {
     if (VIEW_GROUPS[group]?.includes(view)) lastViewOfGroup[group] = view;
     syncWorkspaceHeader();
 
-    if (document.querySelector('.sidebar')) {
-        syncRail(view);
-        setSidebarOpen(false);
-    }
-
     renderView(view);
     updateViewTitle();
     // The drawer keeps its state across views; in the letter list only the filters stay
@@ -1367,155 +1343,13 @@ function initExport() {
 
 enableModalKeyboard();
 
-// The rail of the sidebar (design.md, rule 3). Its width is kept per browser; holding, period and
-// languages open as panels beside it, one at a time, and close on Escape, outside or a second press.
-const RAIL_KEY = 'correspexplorer-rail-open';
-const RAIL_PANELS = { info: 'rail-info', time: 'rail-time', lang: 'rail-lang' };
-
-function setRailOpen(open) {
-    document.querySelector('.sidebar')?.classList.toggle('sidebar--open', open);
-    const toggle = document.getElementById('rail-toggle');
-    if (toggle) {
-        toggle.setAttribute('aria-expanded', String(open));
-        toggle.dataset.tip = open ? 'Beschriftungen ausblenden' : 'Beschriftungen zeigen';
-        toggle.setAttribute('aria-label', toggle.dataset.tip);
-        toggle.querySelector('i')?.classList.replace(open ? 'fa-angles-right' : 'fa-angles-left', open ? 'fa-angles-left' : 'fa-angles-right');
-    }
-    try { localStorage.setItem(RAIL_KEY, open ? '1' : '0'); } catch { /* the width is a convenience */ }
+function openLanguageFilters(anchor) {
+    const section = elements.languageFilterGroup;
+    if (section.hidden) return;
+    section.open = true;
+    const other = section.querySelector('.filter-more:not(.hidden) label:not(.hidden) input');
+    filterSidebar.openFrom(anchor, other || section.querySelector('label:not(.hidden) input'));
 }
-
-/**
- * Open one panel of the rail beside the element that asked for it, or close it when it is open
- * @param {'info'|'time'|'lang'} name
- * @param {HTMLElement} [anchor] - the sign of the rail, or the rest mark of a language key
- */
-function openRailPanel(name, anchor) {
-    const panel = document.getElementById(RAIL_PANELS[name]);
-    if (!panel) return;
-    const opening = panel.classList.contains('hidden');
-    closeRailPanels();
-    if (!opening) return;
-    panel.classList.remove('hidden');
-    const button = document.querySelector(`[aria-controls="${RAIL_PANELS[name]}"]`);
-    button?.setAttribute('aria-expanded', 'true');
-    // Beside the rail at the height of its sign, or below a mark in a figure, inside the window;
-    // on a phone the panel stands in the off-canvas sidebar itself
-    const from = (anchor || button)?.getBoundingClientRect();
-    const fromFigure = Boolean(anchor && !anchor.closest('.sidebar'));
-    const floating = fromFigure || window.matchMedia('(min-width: 768px)').matches;
-    // A floating panel leaves the sidebar, whose stacking and scrolling would cover and clip it
-    if (floating) document.body.append(panel); else if (!panel.closest('.sidebar')) button?.after(panel);
-    if (from && floating) {
-        const rail = document.querySelector('.sidebar').getBoundingClientRect();
-        const left = fromFigure ? from.left : rail.right + 6;
-        const top = fromFigure ? from.bottom + 6 : from.top;
-        panel.style.left = `${Math.max(8, Math.min(left, window.innerWidth - panel.offsetWidth - 8))}px`;
-        panel.style.top = `${Math.max(8, Math.min(top, window.innerHeight - panel.offsetHeight - 8))}px`;
-    } else {
-        panel.style.left = '';
-        panel.style.top = '';
-    }
-    panel.dataset.opener = anchor && !anchor.closest('.sidebar') ? 'figure' : 'rail';
-    railOpener = anchor || button;
-    panel.querySelector('input, button, a, [tabindex="0"]')?.focus();
-}
-
-let railOpener = null;
-
-function closeRailPanels({ focus = false } = {}) {
-    let closed = false;
-    Object.values(RAIL_PANELS).forEach(id => {
-        const panel = document.getElementById(id);
-        if (!panel || panel.classList.contains('hidden')) return;
-        panel.classList.add('hidden');
-        closed = true;
-        document.querySelector(`[aria-controls="${id}"]`)?.setAttribute('aria-expanded', 'false');
-    });
-    if (closed && focus && railOpener?.isConnected) railOpener.focus();
-    return closed;
-}
-
-function initRail() {
-    let open = false;
-    try { open = localStorage.getItem(RAIL_KEY) === '1'; } catch { /* closed by default */ }
-    setRailOpen(open);
-    document.getElementById('rail-toggle')?.addEventListener('click', () => {
-        setRailOpen(!document.querySelector('.sidebar')?.classList.contains('sidebar--open'));
-    });
-    [['rail-info-btn', 'info'], ['rail-time-btn', 'time'], ['rail-lang-btn', 'lang']].forEach(([id, name]) => {
-        document.getElementById(id)?.addEventListener('click', e => openRailPanel(name, e.currentTarget));
-    });
-    // The facts of the holding stand behind the info sign in every view
-    const meta = document.querySelector('.workspace__meta');
-    if (meta) document.getElementById('rail-info')?.append(meta);
-    document.getElementById('rail-lang-btn')?.classList.toggle('hidden', !document.querySelector('input[name="language"]'));
-    document.addEventListener('pointerdown', e => {
-        if (e.target.closest('.rail__panel, [aria-controls^="rail-"], .language-key__mark[data-key="other"]')) return;
-        closeRailPanels();
-    });
-    document.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && !e.defaultPrevented && closeRailPanels({ focus: true })) e.preventDefault();
-    });
-    // The name of a sign while the rail is closed: the sidebar scrolls and clips, so the tooltip
-    // stands outside it, for the pointer and for the focus
-    const tip = document.createElement('div');
-    tip.className = 'rail-tip hidden';
-    tip.setAttribute('aria-hidden', 'true');
-    document.body.append(tip);
-    const sidebar = document.querySelector('.sidebar');
-    const show = e => {
-        const target = e.target.closest?.('[data-tip]');
-        if (!target || !sidebar?.contains(target) || sidebar.classList.contains('sidebar--open') || !window.matchMedia('(min-width: 768px)').matches) {
-            tip.classList.add('hidden');
-            return;
-        }
-        tip.textContent = target.dataset.tip;
-        tip.classList.remove('hidden');
-        const r = target.getBoundingClientRect();
-        tip.style.left = `${r.right + 8}px`;
-        tip.style.top = `${r.top + r.height / 2 - tip.offsetHeight / 2}px`;
-    };
-    const hide = () => tip.classList.add('hidden');
-    sidebar?.addEventListener('pointerover', show);
-    sidebar?.addEventListener('focusin', show);
-    sidebar?.addEventListener('pointerleave', hide);
-    sidebar?.addEventListener('focusout', hide);
-    sidebar?.addEventListener('scroll', hide);
-}
-
-/**
- * What the rail offers in a view: where a figure carries the period (its brush) or the languages
- * (its key), the rail does not repeat them
- */
-function syncRail(view) {
-    closeRailPanels();
-    document.getElementById('rail-time-btn')?.classList.toggle('hidden', view === 'overview' || !elements.yearRangeSlider?.noUiSlider);
-    const hasLanguages = Boolean(document.querySelector('input[name="language"]'));
-    document.getElementById('rail-lang-btn')?.classList.toggle('hidden', !hasLanguages || view === 'overview');
-}
-
-// Narrow screens: the sidebar with dataset summary and filters is off-canvas and opened by this toggle
-function setSidebarOpen(open) {
-    document.querySelector('.sidebar')?.classList.toggle('open', open);
-    const toggle = document.getElementById('sidebar-toggle');
-    if (toggle) {
-        toggle.setAttribute('aria-expanded', String(open));
-        toggle.setAttribute('aria-label', open ? 'Filter ausblenden' : 'Filter anzeigen');
-    }
-}
-
-document.getElementById('sidebar-toggle')?.addEventListener('click', () => {
-    setSidebarOpen(!document.querySelector('.sidebar')?.classList.contains('open'));
-});
-
-// Escape closes the open off-canvas sidebar and returns focus to its toggle. Dialogs and the
-// comboboxes handle Escape first and mark it with preventDefault or stop it.
-document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || e.defaultPrevented) return;
-    if (!document.querySelector('.sidebar')?.classList.contains('open')) return;
-    setSidebarOpen(false);
-    document.getElementById('sidebar-toggle')?.focus();
-});
 
 // role="button" elements get native button keyboard behaviour: Enter and Space trigger their click handler
 document.addEventListener('keydown', (e) => {

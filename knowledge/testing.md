@@ -86,6 +86,14 @@ Die Modultests prüfen nicht das gezeichnete Bild (D3, MapLibre, Zeichenflächen
 | Lässt sich die Oberfläche bedienen? | Bedienprüfung durch Agenten mit Zeiger und Tastatur | Agent im Browser | Raum-Zeit am 2026-11-14 geprüft und umgebaut |
 | Dient sie den Forschenden? | Urteil am Bildschirm | Operator, Forschende | nichts abgenommen. Gutgeheißen hat der Operator die Startansicht im Stand von `b189cb5`, die Startseite als Figur und die Wahl von Raster und Anteile ([design.md](design.md)) |
 
+## Gemeinsame Filterseitenleiste
+
+Die automatisierte Browserprüfung öffnet Filter in Atlas und klassischem Explorer bei 1280 × 800 und 360 × 740. Sie prüft die Jahresfelder, den Fokus beim Öffnen und nach Escape, unveränderte Auswahl beim Schließen sowie das Zurücksetzen. Ausgangspunkt sind die 333 HSA-Nachweise von 1913. Im Atlas liefert Absendeort Graz 59, im klassischen Explorer liefert die Einschränkung auf taggenaue Datierungen 328. Die Nachweise wurden aus dem mitgelieferten Bestand geprüft.
+
+Die unabhängige Prüfung öffnete den HSA-Editionsbeleg `o:hsa.letter.5744` in beiden Arbeitsbereichen. Im Atlas prüfte sie außerdem eine leere Auswahl, das Wiederherstellen aus der Adresse und getrennte Wege zu einem Beleg ohne Versandjahr und einem Beleg ohne kartierbaren Absendeort. Bei 390 Pixeln war im Schönbach-Bestand der Zugang zum Beleg auch mit Touch-Bedienung erreichbar. Keyboard-Fokus außerhalb der mobilen Leiste schließt das Panel. Beim Überschreiten der anderen Jahresgrenze bleibt das eingegebene Jahr erhalten. Die leere mobile Auswahl zeigt die Trefferzahl auch im geöffneten Panel.
+
+Der Dichtecheck bestand im Atlas in Raum–Zeit bei beiden Breiten und im klassischen Explorer in Zeit bei 1280 Pixeln. Die klassische Zeitansicht liegt bei 360 Pixeln mit geschlossener Filterleiste weiterhin über dem Budget für Text und Bedienelemente. Die fachliche Abnahme durch den Operator steht aus.
+
 ## Öffentliche Einstiege und Seitenrahmen
 
 Der Smoke-Test prüft Wortmarke, Projektlinks und Sprung zum Hauptinhalt an Startseite, Atlas, klassischem Explorer und Projektseite bei 360 und 1280 Pixeln. Das Atlas-Exportmenü bleibt im Fenster. Escape schließt das Menü und setzt den Fokus auf den Auslöser. Ein Link über `start.html` öffnet den Beispielbrief auf `index.html` und erhält das Fragment. Der unabhängige Gegencheck verfolgt eine alte Dateiliste mit Ansicht und Zusatzfilter bis zum Explorer sowie alte Kalender-, Vergleichs- und Beleglinks. Der Import des Nachlasses Schönbach liefert in beiden Arbeitsbereichen dieselben Editionsadressen in CSV und JSON wie in der CMIF-Datei.

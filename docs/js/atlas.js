@@ -1,3 +1,4 @@
+import { mountFilterSidebar, readFilterYears } from './filter-sidebar.js';
 import { openAtlasData, openAtlasExample, importAtlasSources, authorityOptions, fitImportedData, exportAtlasRows, atlasViewProfile, atlasMonth, describeAtlasSource } from './atlas-data.js';
 import { countryRings, drawAtlasMotion, drawSpacetimeScene, groundProjection, groupSpaceTimeRows, prepareAtlasMotion } from './spacetime-renderer.js';
 import { downloadFile, placeKey, safeUrl } from './utils.js';
@@ -231,8 +232,8 @@ function loadDataset(id, query = null) {
     resetCamera(spatialView !== 'spacetime');
     const firstLoad = !$('atlas-entry').hidden;
     $('atlas-entry').hidden = true;
-    if (firstLoad) toggleSidebar(profile.time !== 'chronology' && !matchMedia('(max-width: 860px)').matches, false);
-    for (const control of ['toggle', 'atlas-views', 'open-evidence', 'coverage', 'export-menu', 'csv', 'json', 'share']) $(control).hidden = false;
+    if (firstLoad) sidebar.revealToggle();
+    for (const control of ['atlas-views', 'open-evidence', 'coverage', 'export-menu', 'csv', 'json', 'share']) $(control).hidden = false;
     $('view-space').hidden = !profile.map || profile.spacetime;
     $('view-spacetime').hidden = !profile.spacetime;
     $('view-exchanges').hidden = !hasExchanges;
@@ -613,7 +614,6 @@ function refresh() {
     endMotion();
     $('hover').hidden = true;
     hovered = null;
-    updateFilterLabel();
     document.body.dataset.atlasView = view;
     const showingSpace = isSpatial(view);
     const showingTime = view === 'time';
@@ -695,6 +695,7 @@ function refresh() {
     if (empty) text('map-empty', !selectedRows.length ? 'Keine Briefnachweise für diese Auswahl.' :
         usingMap ? 'Für diese Auswahl fehlen kartierbare Absendeorte.' : 'Für diese Auswahl fehlen Absendeorte mit Koordinaten und Versandjahr im dargestellten Gebiet.');
     $('atlas-import-coverage').hidden = dataset !== 'imported' || !incompleteImports.length;
+    sidebar.showCount(selection.length);
     $('summary-count').dataset.count = selection.length;
     text('summary-count', num(selection.length) + (selection.length === 1 ? ' Briefnachweis' : ' Briefnachweise') + ' in der Auswahl');
     const activeFilters = [];
@@ -704,14 +705,18 @@ function refresh() {
         activeFilters.push(comparePlace ? firstName + ' und ' + $('compare-place').selectedOptions[0].text : firstName);
     }
     for (const key of roles) {
-        if ($(key).value) activeFilters.push($(key).selectedOptions[0].text);
+        if ($(key).value) {
+            const label = document.querySelector(`label[for="${key}"]`).textContent;
+            activeFilters.push(label + ' ' + $(key).selectedOptions[0].text);
+        }
     }
     if (series.size < config.series.length) {
         const labels = config.series.filter(([id]) => series.has(id)).map(([, label]) => label);
         activeFilters.push(labels.length === 1 ? labels[0] : num(labels.length) + ' ' + config.type);
     }
-    $('atlas-active-filters').hidden = !$('sidebar').hidden || !activeFilters.length;
-    text('atlas-active-filters', activeFilters.slice(0, 2).join(', ') + (activeFilters.length > 2 ? ' (+' + (activeFilters.length - 2) + ')' : ''));
+    $('atlas-active-filters').hidden = !activeFilters.length;
+    text('atlas-active-filters', activeFilters.join(', '));
+    $('reset').setAttribute('aria-disabled', String(!activeFilters.length && !activeDay && !activeMonth));
     text('coverage', showingSpace && !usingMap && visible < selection.length
         ? num(visible) + ' auf der Karte | Datenlage' : 'Datenlage');
     $('summary-count').hidden = showingTime && !$('atlas-topic-profile').hidden
@@ -792,19 +797,6 @@ function zoomBy(factor) {
     cameraTouched = true;
     camera.zoom = next;
     queueDraw();
-}
-function updateFilterLabel() {
-    text('toggle', $('sidebar').hidden && view === 'time' && !$('year-filter').hidden ? 'Jahre und Filter' : 'Filter');
-}
-
-function toggleSidebar(open, updateLayout = true) {
-    $('sidebar').hidden = !open;
-    $('toggle').setAttribute('aria-expanded', open);
-    updateFilterLabel();
-    if (updateLayout && config) {
-        refresh();
-        fitViewport();
-    }
 }
 function hoverMark(mark) {
     if(mark===hovered)return;
@@ -960,12 +952,12 @@ $('back').onclick=()=>{
 $('search').oninput=renderList;
 $('series').onchange = applyFilterChange;
 for (const id of ['place', 'compare-place', ...roles]) $(id).onchange = applyFilterChange;
-for (const id of ['from', 'to']) $(id).onchange = () => {
-    activeDay = $('atlas-day').value = '';
-    activeMonth = '';
-    applyFilterChange();
+for (const id of ['from', 'to']) $(id).onchange = event => {
+    const [first, last] = readFilterYears($('from'), $('to'), config.years, event.currentTarget);
+    setPeriod(first, last);
 };
 $('reset').onclick=()=>{
+    if ($('reset').getAttribute('aria-disabled') === 'true') return;
     for(const c of $('series').querySelectorAll('input'))c.checked=true;
     $('from').value=config.years[0];$('to').value=config.years[1];$('place').value='';
     $('compare-place').value = '';
@@ -1000,27 +992,7 @@ $('atlas-collection-actions').addEventListener('keydown', event => {
         closeCollectionMenu();
     }
 });
-function closeSidebar() {
-    toggleSidebar(false);
-    $('toggle').focus({ preventScroll: true });
-}
-$('toggle').onclick = () => {
-    if (!$('sidebar').hidden) {
-        closeSidebar();
-        return;
-    }
-    toggleSidebar(true);
-    const firstFilter = [...$('sidebar').querySelectorAll('input, select, summary')]
-        .find(control => control.getClientRects().length);
-    (firstFilter || $('collapse')).focus({ preventScroll: true });
-};
-$('collapse').onclick = closeSidebar;
-$('sidebar').addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !event.defaultPrevented) {
-        event.preventDefault();
-        closeSidebar();
-    }
-});
+const sidebar = mountFilterSidebar($('toggle'));
 function fitViewport() {
     const stage = $('stage');
     const width = stage.clientWidth, height = stage.clientHeight;

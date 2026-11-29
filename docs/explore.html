@@ -10,9 +10,6 @@
     <!-- MapLibre GL JS CSS -->
     <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css" />
 
-    <!-- noUiSlider CSS -->
-    <link rel="stylesheet" href="vendor/nouislider/nouislider.min.css" />
-
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
 
@@ -32,6 +29,7 @@
     <link rel="stylesheet" href="css/drawer.css">
     <link rel="stylesheet" href="css/letters.css">
     <link rel="stylesheet" href="css/letter-evidence.css">
+    <link rel="stylesheet" href="css/filter-sidebar.css">
     <link rel="stylesheet" href="css/rail.css">
     <link rel="stylesheet" href="css/time.css">
     <link rel="stylesheet" href="css/exchange-year-chart.css">
@@ -73,9 +71,7 @@
             <button type="button" class="view-group-btn" data-group="topics" aria-pressed="false">Themen</button>
         </nav>
         <div class="nav-links">
-            <button id="sidebar-toggle" class="nav-link sidebar-toggle" aria-controls="explore-sidebar" aria-expanded="false" aria-label="Filter anzeigen" title="Filter">
-                <i class="fas fa-sliders-h" aria-hidden="true"></i>
-            </button>
+            <button type="button" id="sidebar-toggle" class="nav-link filter-sidebar-toggle" aria-controls="explore-sidebar" aria-expanded="false" hidden>Filter</button>
             <input id="file-input" class="visually-hidden" type="file" accept=".xml,application/xml,text/xml" multiple>
             <label for="file-input" class="dashboard-import">CMIF öffnen</label>
             <button type="button" class="nav-link" popovertarget="dashboard-tools" aria-label="Weitere Werkzeuge">Mehr</button>
@@ -98,57 +94,43 @@
         <h1 class="visually-hidden" id="page-title">CorrespExplorer</h1>
         <p id="import-notice" class="import-notice hidden" role="status"></p>
         <div class="content-wrapper">
-            <!-- Sidebar -->
-            <aside class="sidebar" id="explore-sidebar" aria-label="Datensatz und Filter">
+            <aside class="filter-sidebar" id="explore-sidebar" aria-labelledby="explore-filter-heading" hidden>
+                <header class="filter-sidebar__head">
+                    <div><h2 id="explore-filter-heading">Filter</h2><span class="filter-sidebar__result" aria-hidden="true"></span></div>
+                    <button type="button" class="filter-sidebar__close" aria-label="Filter schließen">×</button>
+                </header>
+                <div class="filter-sidebar__fields rail-filters">
+                    <fieldset id="classic-year-filter">
+                        <legend>Versandjahre</legend>
+                        <div class="filter-sidebar__years">
+                            <label>Von<input type="number" id="classic-from"></label>
+                            <label>Bis<input type="number" id="classic-to"></label>
+                        </div>
+                    </fieldset>
 
-                <!-- The filters as a narrow rail of signs (design.md, rule 3): a sign carries its
-                     name as tooltip and accessible name, the control at the top opens the rail to
-                     full labels. Holding, period and languages open as panels beside the rail -->
-                <div class="sidebar-section rail-filters">
-                    <h2 class="visually-hidden">Filter</h2>
-                    <button type="button" class="rail__item rail__toggle" id="rail-toggle" aria-expanded="false" data-tip="Beschriftungen zeigen">
-                        <i class="fas fa-angles-right" aria-hidden="true"></i><span class="rail__name">Beschriftungen ausblenden</span>
-                    </button>
-                    <button type="button" class="rail__item" id="rail-info-btn" aria-expanded="false" aria-controls="rail-info" data-tip="Bestand: Datenlage, Quelle und Lizenz">
-                        <i class="fas fa-circle-info" aria-hidden="true"></i><span class="rail__name">Bestand</span>
-                    </button>
-                    <div class="rail__panel hidden" id="rail-info" role="region" aria-label="Bestand"></div>
-
-                    <button type="button" class="rail__item" id="rail-time-btn" aria-expanded="false" aria-controls="rail-time" data-tip="Zeitraum">
-                        <i class="fas fa-calendar-days" aria-hidden="true"></i><span class="rail__name">Zeitraum <span class="rail__value" id="year-range-text">-</span></span>
-                    </button>
-                    <div class="rail__panel rail__panel--slider hidden" id="rail-time" role="group" aria-labelledby="filter-time-heading">
-                        <h3 id="filter-time-heading" class="rail__panel-name">Zeitraum</h3>
-                        <div id="year-range-slider"></div>
-                    </div>
-
-                    <button type="button" class="rail__item hidden" id="rail-lang-btn" aria-expanded="false" aria-controls="rail-lang" data-tip="Sprache">
-                        <i class="fas fa-language" aria-hidden="true"></i><span class="rail__name">Sprache</span>
-                    </button>
-                    <div class="rail__panel hidden" id="rail-lang">
-                        <!-- Language Filter (dynamically populated); on the start view its key is in the figure -->
-                        <div class="hidden" role="group" aria-labelledby="filter-language-heading" id="language-filter-group">
-                            <h3 id="filter-language-heading" class="rail__panel-name">Sprache</h3>
+                    <details class="filter-sidebar__disclosure" id="classic-language-filter" hidden>
+                        <summary id="rail-lang-btn">Briefsprachen</summary>
+                        <div id="rail-lang">
                             <div id="language-checkboxes"></div>
                         </div>
-                    </div>
+                    </details>
 
                     <!-- Data Quality Filter -->
                     <div class="rail__group" role="group" aria-labelledby="filter-quality-heading">
                         <h3 id="filter-quality-heading" class="rail__group-name">Datenlage</h3>
-                        <label class="filter-checkbox" data-tip="Datierung auf den Tag genau">
+                        <label class="filter-checkbox">
                             <input type="checkbox" id="filter-precise-dates">
                             <i class="fas fa-calendar-day" aria-hidden="true"></i>
                             <span>Datierung auf den Tag genau</span>
                             <span class="filter-count" id="count-quality-preciseDates"></span>
                         </label>
-                        <label class="filter-checkbox" data-tip="Nur identifizierte Personen">
+                        <label class="filter-checkbox">
                             <input type="checkbox" id="filter-known-persons">
                             <i class="fas fa-user-check" aria-hidden="true"></i>
                             <span>Nur identifizierte Personen</span>
                             <span class="filter-count" id="count-quality-knownPersons"></span>
                         </label>
-                        <label class="filter-checkbox" data-tip="Nur lokalisierte Orte">
+                        <label class="filter-checkbox">
                             <input type="checkbox" id="filter-located-places">
                             <i class="fas fa-location-dot" aria-hidden="true"></i>
                             <span>Nur lokalisierte Orte</span>
@@ -163,9 +145,11 @@
                     </div>
                 </div>
 
-                <!-- ========================================
-                     SECTION 3: WISSENSKORB (universell, immer sichtbar)
-                     ======================================== -->
+                <button type="button" class="filter-sidebar__reset" id="classic-filter-reset">Filter zurücksetzen</button>
+                <details class="filter-sidebar__disclosure" id="classic-dataset-info">
+                    <summary>Bestand und Datenlage</summary>
+                    <div id="rail-info"></div>
+                </details>
                 <div class="sidebar-section" id="sidebar-basket">
                     <div class="sidebar-section-header">
                         <h2><i class="fas fa-star" aria-hidden="true"></i> Wissenskorb</h2>
@@ -888,7 +872,6 @@
 
     <!-- Scripts -->
     <script src="vendor/maplibre-gl/maplibre-gl.js"></script>
-    <script src="vendor/nouislider/nouislider.min.js"></script>
     <script src="vendor/d3/d3.v7.min.js"></script>
     <script src="vendor/d3-sankey/d3-sankey.min.js"></script>
     <link rel="stylesheet" href="css/import-dialog.css">

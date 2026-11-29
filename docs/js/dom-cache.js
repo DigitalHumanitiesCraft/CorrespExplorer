@@ -49,8 +49,6 @@ export const elements = {
 
     // Filter controls
     get resetFiltersBtn() { return cache.byId('reset-filters'); },
-    get yearRangeSlider() { return cache.byId('year-range-slider'); },
-    get yearRangeText() { return cache.byId('year-range-text'); },
 
     // Quality filters
     get filterPreciseDates() { return cache.byId('filter-precise-dates'); },
@@ -58,7 +56,7 @@ export const elements = {
     get filterLocatedPlaces() { return cache.byId('filter-located-places'); },
 
     // Language filter
-    get languageFilterGroup() { return cache.byId('language-filter-group'); },
+    get languageFilterGroup() { return cache.byId('classic-language-filter'); },
     get languageCheckboxes() { return cache.byId('language-checkboxes'); },
 
     // Views
@@ -104,6 +102,6 @@ export const elements = {
  * Fill the cache with the elements the explorer reads first, once the DOM is ready
  */
 export function initDOMCache() {
-    ['loadingOverlay', 'datasetTitle', 'yearRangeSlider', 'personsList', 'lettersList']
+    ['loadingOverlay', 'datasetTitle', 'personsList', 'lettersList']
         .forEach(key => elements[key]);
 }
