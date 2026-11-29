@@ -19,7 +19,7 @@ import { API_DEFAULTS } from './constants.js';
 import { fetchWithRetry as paced } from './correspsearch-api.js';
 
 const API = 'https://correspsearch.net/api/v2.0/tei-json.xql';
-const MAX_PERSONS = 5;
+const MAX_PERSONS = 6;
 const MAX_FILES = 3;
 const PARALLEL = 2;
 
@@ -29,6 +29,8 @@ const input = document.getElementById('collection-search-query');
 const list = document.getElementById('collection-search-options');
 const status = document.getElementById('collection-search-status');
 const panel = document.getElementById('collection-search-detail');
+const intro = document.getElementById('collection-search-intro');
+const field = input.parentElement;
 
 const counts = new Map();
 let people;
@@ -71,13 +73,14 @@ async function count(params, signal, retries = 3) {
 }
 
 // Runs tasks with at most PARALLEL requests at a time, so a search never floods the API.
-async function limited(tasks) {
+async function limited(tasks, onResult = () => {}) {
     const results = new Array(tasks.length);
     let next = 0;
     const worker = async () => {
         while (next < tasks.length) {
             const index = next++;
             results[index] = await tasks[index]().catch(error => error);
+            onResult(index, results[index]);
         }
     };
     await Promise.all(Array.from({ length: Math.min(PARALLEL, tasks.length) }, worker));
@@ -106,11 +109,13 @@ async function loadPersons() {
 // matches (surname equal to a typed word, then the name starting with the input) and then by how
 // richly the GND describes the person (life dates and occupations). This is a heuristic: the
 // correspSearch count decides the final order among the counted candidates.
-function rankPersons(rows, tokens) {
+// A person who also appears in a collection bundled with the Atlas (the HSA index) ranks higher:
+// typing "Hugo" then counts Hugo Schuchardt before the many sparsely documented Hugos.
+function rankPersons(rows, tokens, bundled = new Set()) {
     const phrase = tokens.join(' ');
     const score = row => {
         const surname = row.fold.split(',')[0].trim();
-        return (tokens.includes(surname) ? 4 : 0) + (row.fold.startsWith(phrase) ? 2 : 0)
+        return (tokens.includes(surname) ? 4 : 0) + (row.fold.startsWith(phrase) ? 2 : 0) + (bundled.has(row.fold) ? 2 : 0)
             + (/\d{3,4}/.test(row.detail) ? 1 : 0) + Math.min(row.detail.length, 120) / 240;
     };
     return rows.map(row => [score(row), row]).sort((a, b) => b[0] - a[0]).map(([, row]) => row);
@@ -126,13 +131,23 @@ const box = createListbox(input, list);
 const setActive = next => box.setActive(next);
 const closeList = () => box.close();
 
+function countText(item) {
+    if (item.total === undefined) return 'zählt …';
+    return item.total === null ? 'Briefzahl offen' : plural(item.total, 'Brief', 'Briefe');
+}
+
+function setBusy(busy) {
+    field.setAttribute('aria-busy', String(busy));
+}
+
 function renderList() {
     list.replaceChildren(...options.map((item, index) => {
         const option = element('li', { id: 'collection-search-option-' + index, className: 'collection-search__option' },
             element('span', {}, element('strong', {}, item.name), item.detail ? element('small', {}, ' ' + item.detail) : ''),
-            element('span', { className: 'collection-search__count' }, item.total === null ? 'Briefzahl offen' : plural(item.total, 'Brief', 'Briefe')));
+            element('span', { className: 'collection-search__count' }, countText(item)));
         option.setAttribute('role', 'option');
         option.setAttribute('aria-selected', 'false');
+        option.toggleAttribute('data-pending', item.total === undefined);
         option.addEventListener('click', () => choose(item));
         return option;
     }));
@@ -146,22 +161,32 @@ async function search() {
     if (query.length < 3) {
         options = [];
         closeList();
+        setBusy(false);
         status.textContent = '';
+        if (document.activeElement === input) showIntro();
         return;
     }
     request = new AbortController();
     const { signal } = request;
     status.textContent = 'Suche in correspSearch …';
+    setBusy(true);
+    hideIntro();
     try {
         const folded = foldText(query);
         const tokens = folded.split(/\s+/).filter(Boolean);
         const matches = row => tokens.every(token => row.fold.includes(token));
-        const [catalogue, local, gnd] = await Promise.all([
+        const [catalogue, local, persons] = await Promise.all([
             openCatalogueIndex().then(index => searchCatalogueIndex(index.entries, query)).catch(() => []),
             loadPeople().then(rows => rows.filter(matches)),
-            loadPersons().then(rows => rankPersons(rows.filter(matches), tokens))
+            loadPersons().then(rows => rows.filter(matches))
         ]);
-        const remote = gnd.slice(0, MAX_PERSONS + 2);
+        const gnd = rankPersons(persons, tokens, new Set(local.map(person => person.fold)));
+        // Pool to count: the best name matches and a few richly described persons whose surname
+        // differs (typing "Hugo" should also count Hugo Schuchardt, not only people called Hugo).
+        const surnameHit = row => tokens.includes(row.fold.split(',')[0].trim());
+        const named = gnd.filter(surnameHit).slice(0, 4);
+        const others = gnd.filter(row => !surnameHit(row)).slice(0, 10 - named.length);
+        const remote = [...named, ...others];
         const unique = new Map();
         // A person of the HSA index (VIAF) and the same name from the GND count as one; the GND
         // entry stays, because correspSearch harmonises persons to GND.
@@ -172,9 +197,25 @@ async function search() {
         // Some registered titles carry a Windows-1252 dash as C1 control character (U+0097).
         const clean = text => String(text).replace(/\u0097/g, '–').replace(/[\u0080-\u009f]/g, '');
         const files = catalogue.slice(0, 6).map(entry => ({ kind: 'file', name: clean(entry.title), detail: 'Bestand' + (entry.provider ? ', ' + clean(entry.provider) : ''), uri: entry.source }));
-        const candidates = [...[...unique.values()].slice(0, MAX_PERSONS + 2), ...files.slice(0, MAX_FILES + 1)];
-        // One attempt per hit: a failing service is reported at once instead of after every retry.
-        const totals = await limited(candidates.map(item => () => count(queryFor(item, { withRole: false, period: null }), signal, 1)));
+        const candidates = [...[...unique.values()].slice(0, 10), ...files.slice(0, MAX_FILES)];
+        // The hits appear at once; their counts fill in as correspSearch answers, then the list is
+        // sorted by letters. Two attempts per hit: a single rate-limit answer is waited out, a
+        // service that stays down is reported after a few seconds.
+        candidates.forEach(item => { item.total = undefined; });
+        options = candidates;
+        renderList();
+        status.textContent = 'Briefe werden in correspSearch gezählt …';
+        const totals = await limited(candidates.map(item => () => count(queryFor(item, { withRole: false, period: null }), signal, 2)),
+            (index, result) => {
+                if (signal.aborted) return;
+                const item = candidates[index];
+                item.total = result instanceof Error ? null : result?.total ?? 0;
+                const row = list.children[options.indexOf(item)];
+                if (row) {
+                    row.querySelector('.collection-search__count').textContent = countText(item);
+                    row.removeAttribute('data-pending');
+                }
+            });
         if (signal.aborted) return;
         if (totals.every(result => result instanceof Error)) throw totals[0];
         // A failed count stays open (null): the hit remains selectable, its profile retries.
@@ -188,11 +229,13 @@ async function search() {
         ];
         renderList();
         setActive(-1);
+        setBusy(false);
         status.textContent = options.length ? plural(options.length, 'Treffer', 'Treffer') + ' mit Briefen in correspSearch.'
             : 'Keine Briefe in correspSearch. Die API findet Personen über GND oder VIAF und registrierte CMIF-Dateien.';
         if (uncounted) status.textContent += ' ' + plural(uncounted, 'Treffer ließ', 'Treffer ließen') + ' sich nicht zählen.';
     } catch (error) {
         if (signal.aborted) return;
+        setBusy(false);
         closeList();
         status.textContent = 'correspSearch ist gerade nicht erreichbar. Eigene CMIF-Dateien lassen sich weiter öffnen.';
     }
@@ -356,6 +399,44 @@ function renderDetail(loading) {
     panel.replaceChildren(...body);
 }
 
+// The overview names what the search covers, with its real sizes and a few starting points.
+const EXAMPLES = [['Personen', 'Goethe'], ['Personen', 'Humboldt'], ['Personen', 'Schuchardt'],
+    ['Bestände', 'Schnitzler'], ['Bestände', 'Weber'], ['Bestände', 'Bullinger']];
+let introBuilt = false;
+async function buildIntro() {
+    if (introBuilt) return;
+    introBuilt = true;
+    const [gnd, catalogue] = await Promise.all([loadPersons(), openCatalogueIndex().catch(() => ({ entries: [] }))]);
+    const group = (title, text, kind) => {
+        const chips = EXAMPLES.filter(([k]) => k === kind).map(([, term]) => {
+            const chip = element('button', { type: 'button', className: 'collection-search__example' }, term);
+            chip.addEventListener('mousedown', event => event.preventDefault());
+            chip.addEventListener('click', () => {
+                input.value = term;
+                input.focus();
+                search();
+            });
+            return chip;
+        });
+        return element('div', { className: 'collection-search__intro-group' },
+            element('strong', {}, title), element('span', {}, text), element('span', { className: 'collection-search__examples' }, ...chips));
+    };
+    intro.replaceChildren(
+        group('Personen', formatNumber(gnd.length) + ' Korrespondierende mit Briefen in correspSearch, nach Namen.', 'Personen'),
+        group('Bestände', formatNumber(catalogue.entries.length) + ' registrierte Briefverzeichnisse, nach Titel oder Anbieter.', 'Bestände'));
+}
+function showIntro() {
+    if (input.value.trim().length >= 3) return;
+    buildIntro().then(() => { if (document.activeElement === input || intro.contains(document.activeElement)) intro.hidden = false; });
+}
+function hideIntro() {
+    intro.hidden = true;
+}
+input.addEventListener('focus', showIntro);
+input.addEventListener('blur', event => { if (!intro.contains(event.relatedTarget)) hideIntro(); });
+intro.addEventListener('focusout', event => { if (event.relatedTarget !== input && !intro.contains(event.relatedTarget)) hideIntro(); });
+intro.addEventListener('keydown', event => { if (event.key === 'Escape') { hideIntro(); input.focus(); } });
+
 input.setAttribute('role', 'combobox');
 input.setAttribute('aria-autocomplete', 'list');
 input.setAttribute('aria-controls', list.id);
@@ -372,9 +453,10 @@ list.addEventListener('mousedown', event => event.preventDefault());
 input.addEventListener('blur', closeList);
 input.addEventListener('keydown', event => {
     if (event.isComposing) return;
-    if (event.key === 'Escape' && !list.hidden) {
+    if (event.key === 'Escape' && (!list.hidden || !intro.hidden)) {
         event.preventDefault();
         closeList();
+        hideIntro();
         return;
     }
     if (event.key === 'Enter') {

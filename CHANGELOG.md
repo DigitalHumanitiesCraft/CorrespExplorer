@@ -6,6 +6,8 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Lay out the Atlas entry around the collection search: the footer sits at the bottom of the window, the shared header shows the brand, and focusing the empty search field opens an overview of what can be searched with examples. Hits appear at once and fill in their letter counts while a spinner shows the search is running. A given name such as "Hugo" now also counts persons with another surname, led by those in the bundled HSA index.
+
 - Replace the example figures on the Atlas entry with a collection search. Find persons and registered collections, see their correspSearch letters per decade and role, copy the API query, and open it in the Atlas. All correspSearch requests share one paced client that respects the API rate limit. Show uncertain dates with a visible word, show the place wording of a letter, report reloaded imports and unknown collections on the entry, and count undated records consistently in the data coverage.
 
 - Fix issues confirmed in a review by 30 independent testers: keep a multi-year period on Escape and announce it after Enter, keep the space-time figure in place when a year preview opens, close toolbar menus on outside click or Tab, keep focus on a map mark in the place network, announce selection changes, show a disabled letters button as disabled, export the map status from coordinates alone, use singular counts, avoid overlapping space-time labels and stop warning about a shared link when explore.html is opened without one.

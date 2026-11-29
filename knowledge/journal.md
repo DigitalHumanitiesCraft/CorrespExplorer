@@ -29,8 +29,7 @@ Ohne Entscheidung des Operators zu tun:
 
 1. Prüfungen, die auf dem Prüfrechner fehlten: ein Screenreader mit prüfbarer Sprachausgabe (weder NVDA noch Orca installiert), 200 Prozent Zoom in Firefox und WebKit, physische Touchgeräte, ein neuer Lauf von axe-core, die manuellen Aufgaben des Aufgabensatzes.
 2. Die nicht übernommenen Befunde der Durchsicht mit 30 Prüfern ([plan.md](plan.md#kritische-durchsicht-mit-30-prüfern-2026-11-29), vollständige Liste unter `research-artefacts/review-2026-11-29/`): Parallelüberlieferung im Atlas-Import, Wien unter zwei GeoNames-Kennungen, Querformat am Handy, die kleineren Gruppen.
-3. Die Dichtemessung des Einstiegs ergibt vier statt drei Textstile, weil der gemeinsame Fuß zwei beiträgt. Die Seite „Über“ liegt ebenfalls darüber.
-4. Das Personenregister der Bestandssuche (`docs/data/atlas/correspsearch-persons.json`) bildet den Stand vom 2026-11-29 ab. Es wird mit `python preprocessing/build_correspsearch_persons.py` erneuert. 482 GND-Kennungen der BEACON-Liste haben bei lobid keinen Datensatz. Personen, die correspSearch nur über VIAF führt, findet die Suche außerhalb des HSA nicht.
+3. Die Dichtemessung des Einstiegs ergibt fünf statt drei Textstile, weil gemeinsamer Kopf und Fuß je einen eigenen beitragen, und schmal zwei statt einer Fläche (Suchfeld und Dateiknopf). Die Seite „Über“ liegt ebenfalls darüber.4. Das Personenregister der Bestandssuche (`docs/data/atlas/correspsearch-persons.json`) bildet den Stand vom 2026-11-29 ab. Es wird mit `python preprocessing/build_correspsearch_persons.py` erneuert. 482 GND-Kennungen der BEACON-Liste haben bei lobid keinen Datensatz. Personen, die correspSearch nur über VIAF führt, findet die Suche außerhalb des HSA nicht. Je Anfrage zählt die Suche höchstens zehn Personen, bei einem Vornamen wie „Hugo“ bleiben deshalb bekannte Personen außerhalb dieses Pools ungezählt, etwa Hugo von Hofmannsthal. Abhilfe wäre eine Briefzahl je Person im Register, die bei rund 15.000 gedrosselten Abfragen einige Stunden Laufzeit braucht.
 5. Beim älteren Explorer-Link mit `cs=` blieb der Ladezustand in einem frischen Browser länger als 30 Sekunden stehen. Die Ursache ist offen.
 6. Das Journal ist auf fast 1.000 Zeilen angewachsen. Eine Übergabe in der Tiefe nach Promptotyping verdichtet es: ältere Einträge unverändert nach `journal-archive.md`, im Journal eine Zusammenfassung je Meilenstein.
 
@@ -47,6 +46,14 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 - Den Einstieg in das Hugo Schuchardt Archiv nannte sie „fast ein bisschen überfordernd“. Der Explorer öffnet mit allen Personen, Karte, Zeitleiste und Themenraster zugleich.
 
 ## Einträge
+
+### 2026-11-29, Startseite mit Übersicht, Ladezustand und Vornamenssuche
+
+- Anlass: Rückmeldung des Operators zur Startseite, wörtlich in [design.md](design.md#2026-11-29-abends-startseite-übersicht-und-ladezustand). Eine Suche nach „Hugo“ fand nur Personen mit Nachnamen Hugo.
+- Entschieden: ein gemeinsamer Kopf auf allen Seiten, auf der Startseite nur mit der Marke, weil Suche und Import darunter stehen. Fuß am Fensterrand, Suche zentriert im oberen Drittel, damit sich die Seite beim Öffnen der Liste nicht verschiebt. Übersicht beim Fokus im leeren Feld, Treffer sofort mit „zählt …“ und Ring im Feld. Zählpool aus höchstens vier Nachnamenstreffern und sechs weiteren, Vorrang für Personen im mitgelieferten HSA-Verzeichnis. Zwei Versuche je Zählung, damit ein einzelnes 429 einen Treffer nicht verdrängt.
+- Verworfen: die Suche vertikal mittig zu setzen, weil die geöffnete Liste die Seite dann springen lässt.
+- Geändert: `docs/js/collection-search.js`, `docs/atlas.html`, `docs/css/collection-search.css`, `docs/css/project-workspace.css`, [design.md](design.md), `CHANGELOG.md`.
+- Belege: „Hugo“ ergibt Schuchardt (11.588 Briefe), Leichtentritt, Spitzer, drei Hugo und drei Hofmannsthal-Bestände. Dichtemessung `page`: breit 5 Textstile über 3, schmal zusätzlich 2 Flächen über 1, vorher 11 Textstile und 57 Textelemente. Ein frischer Leser beschrieb Zweck, Suchräume und Einstieg wie erwartet. Unklar blieben ihm „CMIF“, „Bestand“ und die gemischte Trefferliste ohne Gruppenüberschrift. Modultests 199 von 199, Smoke 42 von 42, Aufgabensatz 35 ohne Fehler, Lesepfad bestanden.
 
 ### 2026-11-29, Refactoring und Abschluss der Arbeitsphase
 

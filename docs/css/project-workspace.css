@@ -12,10 +12,20 @@
 body:not(.upload-entry) .upload-home {
     display: none;
 }
+/* The entry fills the window: header on top, footer at the bottom, the search in the upper third,
+   so the page does not jump when results or a profile open below it. */
+.project-site.upload-entry {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100dvh;
+}
+.upload-entry .project-footer { margin-block-start: auto; }
 .upload-home {
-    max-inline-size: 62rem;
-    margin: auto;
-    padding: clamp(1.5rem, 4vw, 3rem) var(--project-gutter) clamp(2rem, 5vw, 4rem);
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 72rem;
+    margin-inline: auto;
+    padding: clamp(2.5rem, 12vh, 7rem) var(--project-gutter) clamp(2.5rem, 6vw, 4rem);
 }
 .upload-home h1 {
     display: flex;
@@ -199,9 +209,9 @@ body:not(.upload-entry) .upload-home {
 .study-head input{min-width:0;flex:1}
 .study-head input,.study-head button{font:inherit;padding:.5rem .7rem}
 .study-head #start-catalogue-status{position:absolute;background:var(--color-bg);margin:0}
-/* On the entry the title names the project and the collection search replaces the header search,
-   so the header has nothing left to show. */
-.upload-entry .study-head {
+/* One header for entry and workspace. On the entry the collection search and the import area
+   below repeat the header search and the import link, so the header keeps only the brand. */
+.upload-entry .study-head :is(.start-catalogue, .import) {
     display: none;
 }
 @media (pointer: coarse) {
