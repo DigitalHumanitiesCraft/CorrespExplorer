@@ -46,6 +46,11 @@ Als Ausgangspunkt der Startseite ist die [lokale Fassung mit Projektlogo und Upl
 
 ## Einträge
 
+### 2026-11-29 Briefliste und mengengetreuer Export
+
+Die lokale Vorschau öffnet den Graz-Nachweisweg und exportiert die Treffer der jeweils geöffneten Liste. Die [Prüfung des Lesepfads](variants/next-promptotype/interface-study.md#lesepfad-und-export-der-auswahl) gleicht beide Exportformate mit den IDs der Oberfläche ab.
+
+
 ### 2026-11-29 Gemeinsame Navigation der lokalen Vorschau
 
 Start, Atlas und Projektinformation nutzen einen gemeinsamen Projektrahmen nach DoCTA und den DHCraft-Brand-Assets. Die drei Beispielbestände öffnen konkrete Forschungsperspektiven. [Umsetzung und Prüfung](variants/next-promptotype/interface-study.md#projektkopf-fußzeile-und-beispielzugänge).

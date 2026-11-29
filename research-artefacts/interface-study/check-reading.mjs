@@ -1,0 +1,185 @@
+import assert from 'node:assert/strict';
+import { mkdir, readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { join, resolve } from 'node:path';
+
+const [library, output, base = 'http://127.0.0.1:48628/start/'] = process.argv.slice(2);
+const require = createRequire(import.meta.url);
+const { chromium } = require(resolve(library));
+const { csvParse } = require('../../docs/vendor/d3/d3.v7.min.js');
+const data = name => new URL('../../docs/data/' + name, import.meta.url);
+const evidence = JSON.parse(await readFile(data('atlas/schoenbach-evidence.json'), 'utf8'));
+const browser = await chromium.launch({ channel: 'chrome' });
+
+async function download(page, button) {
+    // Chrome throttles bursts of automatic downloads. Keep repeated user gestures apart.
+    await new Promise(done => setTimeout(done, 200));
+    const [file] = await Promise.all([page.waitForEvent('download', { timeout: 20000 }), button.click()]);
+    return readFile(await file.path(), 'utf8');
+}
+
+async function compareDownloads(page, ids, global = false) {
+    const dialog = page.locator('#atlas-evidence');
+    const button = format => global ? page.locator('#' + format.toLowerCase())
+        : dialog.getByRole('button', { name: format, exact: true });
+    const csv = csvParse((await download(page, button('CSV'))).replace(/^\uFEFF/, ''));
+    const json = JSON.parse(await download(page, button('JSON')));
+    assert.deepEqual(csv.map(row => row.atlas_record_id).sort(), ids.toSorted(), 'CSV IDs');
+    assert.deepEqual(json.letters.map(row => row.atlas.atlas_record_id).sort(), ids.toSorted(), 'JSON IDs');
+    return { csv, json };
+}
+
+async function records(page, count) {
+    const dialog = page.locator('#atlas-evidence');
+    await dialog.locator('tbody button').first().waitFor();
+    const more = dialog.getByRole('button', { name: 'Weitere Briefe anzeigen' });
+    const beforePagination = count === 59 && await more.isVisible()
+        ? JSON.parse(await download(page, dialog.getByRole('button', { name: 'JSON', exact: true })))
+        : null;
+    if (count === 59) assert.ok(beforePagination, 'Graz exercises pagination');
+    while (await more.isVisible()) await more.click();
+    const ids = await dialog.locator('tbody [data-record]').evaluateAll(buttons => buttons.map(b => b.dataset.record));
+    assert.equal(ids.length, count);
+    assert.equal(new Set(ids).size, count, 'distinct visible IDs');
+    if (beforePagination) assert.deepEqual(beforePagination.letters.map(row => row.atlas.atlas_record_id).sort(), ids.toSorted());
+    return { ids, ...await compareDownloads(page, ids) };
+}
+
+async function closeRecords(page) {
+    await page.locator('#atlas-evidence').getByRole('button', { name: 'Schließen', exact: true }).click();
+}
+
+async function shot(page, name) {
+    const width = page.viewportSize().width;
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), name + ' overflow');
+    await page.screenshot({ path: join(output, width + '-' + name + '.png') });
+}
+
+async function showList(page, name) {
+    await page.locator('#reading-open').click();
+    const anchor = page.viewportSize().width <= 950 ? '#atlas-evidence' : '#reading-header';
+    await page.locator(anchor).evaluate(node => node.scrollIntoView({ block: 'start' }));
+    await shot(page, name);
+}
+
+async function globalRecords(page, count) {
+    await page.waitForFunction(n => document.querySelector('#summary-count')?.dataset.count === String(n), count);
+    await page.locator('#reading-open').click();
+    const result = await records(page, count);
+    await closeRecords(page);
+    const menu = page.locator('#export-menu');
+    if (!await menu.evaluate(node => node.open)) await menu.locator('summary').click();
+    await compareDownloads(page, result.ids, true);
+    if (await menu.evaluate(node => node.open)) await menu.locator('summary').click();
+    return result;
+}
+
+async function comparison(page) {
+    await page.goto(new URL('atlas.html?dataset=schoenbach-comparison&collectionYear=1900', base).href);
+    const hsa = page.locator('#atlas-contexts .atlas-contexts__edition').filter({ hasText: 'Hugo Schuchardt Archiv' });
+    let previous;
+    for (const [yearCount, periodCount] of [[4, 26], [5, 27]]) {
+        const period = await globalRecords(page, periodCount);
+        await hsa.getByRole('button', { name: new RegExp(yearCount + ' Nachweise für 1900') }).click();
+        const local = await records(page, yearCount);
+        assert.ok(local.ids.every(id => period.ids.includes(id)));
+        const conflict = local.json.letters.find(row => row.url === evidence.dateConflict.record);
+        if (!previous) {
+            assert.equal(conflict, undefined);
+            previous = { local: local.ids, period: period.ids };
+            await hsa.getByRole('button', { name: 'Datierung prüfen' }).click();
+            await page.getByRole('radio', { name: '25.2.1919' }).press('ArrowRight');
+            await records(page, 5);
+            await closeRecords(page);
+            continue;
+        }
+        const id = conflict.atlas.atlas_record_id;
+        assert.deepEqual(local.ids.filter(value => !previous.local.includes(value)), [id]);
+        assert.deepEqual(period.ids.filter(value => !previous.period.includes(value)), [id]);
+        assert.equal(conflict.date, evidence.dateConflict.indexedDate);
+        const decision = conflict.atlas.dateDecision;
+        assert.equal(decision.appliedDate, evidence.dateConflict.readings[1].date);
+        assert.deepEqual(decision.readings, evidence.dateConflict.readings);
+        const flat = local.csv.find(row => row.atlas_record_id === id);
+        assert.deepEqual([flat.atlas_date_cmif_source, flat.atlas_date_alternative_source], decision.readings.map(r => r.source));
+        assert.equal(flat.atlas_date_applied, decision.appliedDate);
+        const dialog = page.locator('#atlas-evidence');
+        await dialog.getByRole('row', { name: /25\.2\.1900/ }).getByRole('button').click();
+        assert.equal(await dialog.getByRole('link', { name: 'Brief in der Edition öffnen' }).getAttribute('href'), conflict.url);
+        const sources = await dialog.locator('[data-evidence-field="date-readings"] a').evaluateAll(links => links.map(a => a.href));
+        assert.deepEqual(sources, decision.readings.map(r => r.source));
+        await shot(page, 'datierung');
+        await closeRecords(page);
+    }
+}
+
+async function upload(page, names) {
+    await page.goto(base);
+    const files = await Promise.all(names.map(async name => ({
+        name, mimeType: 'application/xml', buffer: await readFile(data(name))
+    })));
+    await page.locator('#cmif').setInputFiles(files);
+}
+
+try {
+    await mkdir(output, { recursive: true });
+    for (const [width, height] of [[1280, 800], [360, 740], [950, 800], [1920, 1080]]) {
+        const page = await browser.newPage({ viewport: { width, height }, hasTouch: width === 360 });
+        page.setDefaultTimeout(12000);
+        page.on('pageerror', error => console.error(error));
+        page.on('console', message => { if (message.type() === 'warning') console.warn(message.text()); });
+        try {
+            await page.goto(base);
+            await page.locator('.examples a').filter({ hasText: /Graz/ }).click();
+            const graz = await globalRecords(page, 59);
+            assert.ok(graz.json.letters.every(row => row.year === 1913 && String(row.place_sent.geonames_id) === '2778067'));
+            await showList(page, 'graz');
+            const dialog = page.locator('#atlas-evidence');
+            const firstRow = dialog.locator('tbody [data-record]').first();
+            const firstId = await firstRow.getAttribute('data-record');
+            await firstRow.press('Enter');
+            await page.keyboard.press('Escape');
+            assert.equal(await page.locator(':focus').getAttribute('data-record'), firstId);
+            const search = dialog.getByRole('searchbox');
+            const name = graz.json.letters[0].recipient.name.split(',')[0];
+            await search.fill(name);
+            const found = await dialog.locator('tbody [data-record]').count();
+            assert.ok(found > 0);
+            while (await dialog.getByRole('button', { name: 'Weitere Briefe anzeigen' }).isVisible()) {
+                await dialog.getByRole('button', { name: 'Weitere Briefe anzeigen' }).click();
+            }
+            const filtered = await dialog.locator('tbody [data-record]').evaluateAll(rows => rows.map(row => row.dataset.record));
+            assert.ok(filtered.length < graz.ids.length && filtered.every(id => graz.ids.includes(id)));
+            await compareDownloads(page, filtered);
+            await search.fill('zzzzzzzzzz');
+            assert.equal(await dialog.locator('tbody tr').count(), 0);
+            for (const format of ['CSV', 'JSON']) assert.ok(await dialog.getByRole('button', { name: format, exact: true }).isDisabled());
+            await search.press('Escape');
+            assert.equal(await page.locator(':focus').getAttribute('id'), 'reading-open');
+            await comparison(page);
+            await upload(page, ['schoenbach.xml']);
+            const local = await globalRecords(page, 5);
+            assert.ok(local.csv.every(row => row.atlas_file === 'schoenbach.xml'));
+            await showList(page, 'eigene-datei');
+            await upload(page, ['test-parallel-a.xml', 'test-parallel-b.xml']);
+            const mixed = await globalRecords(page, 2);
+            assert.equal(new Set(mixed.csv.map(row => row.atlas_file)).size, 2);
+            assert.equal(mixed.csv.filter(row => !row.url).length, 1);
+            const missing = mixed.json.letters.filter(row => !row.url);
+            assert.equal(missing.length, 1);
+            await page.locator('#reading-open').click();
+            await dialog.locator('tbody button').nth(mixed.ids.indexOf(missing[0].atlas.atlas_record_id)).click();
+            await dialog.getByText('Kein Editionslink angegeben.', { exact: true }).waitFor();
+            assert.equal(await dialog.getByRole('link', { name: 'Brief in der Edition öffnen' }).count(), 0);
+            await shot(page, 'fehlender-editionslink');
+            console.log(width + ' px: Graz, Zeitraum, Jahresauswahl, Datierungsquellen und Dateiimporte geprüft.');
+        } catch (error) {
+            await page.screenshot({ path: join(output, width + '-failure.png') });
+            throw error;
+        } finally {
+            await page.close();
+        }
+    }
+} finally {
+    await browser.close();
+}

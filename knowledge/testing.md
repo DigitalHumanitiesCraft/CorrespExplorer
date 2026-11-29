@@ -337,3 +337,7 @@ Der Smoke-Test prüft den Direktlink zum Personenvergleich, die Wiederaufnahme z
 ## Gemeinsames Jahr im Briefwechselvergleich, 2026-11-28
 
 Die vier Richtungszahlen pro Jahr für 1912 und 1913 wurden am Versanddatum und den beiden Rollen im CMIF nachgezählt. Die Werte und zwei Einzelbelege stehen beim [Prüffall der Variante](variants/next-promptotype/testing.md#briefwechselvergleich-im-hsa). Der bestehende Aufgabensatz wurde mit `uv run verification/task_set.py --json` aus dem mitgelieferten HSA-Bestand neu berechnet. Diese Quellenkontrolle prüft die Zählregel. Die Gebrauchstauglichkeit beim freien Vergleich beurteilen Forschende an der Ansicht.
+
+## Lokale Briefliste und Export
+
+Der [Lesepfad in der lokalen Vorschau](variants/next-promptotype/interface-study.md#lesepfad-und-export-der-auswahl) wird mit `research-artefacts/interface-study/check-reading.mjs` geprüft. Der Check lädt CSV und JSON über die Oberfläche herunter und vergleicht die Kennungen mit den geöffneten Briefzeilen. Er unterscheidet die Jahresauswahl einer Edition vom gesamten Vergleichszeitraum, prüft die Suche innerhalb der Liste sowie Herkunft und fehlende Angaben bei lokalen Importen. Die Argumente sind der Playwright-Modulpfad, das Ausgabeverzeichnis für Screenshots und optional die Vorschauadresse.

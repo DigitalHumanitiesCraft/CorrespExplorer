@@ -259,13 +259,13 @@ function exportDateDecision(decision) {
     };
 }
 
-export function exportAtlasRows(rows, status, filters, type, { source = null, imports = [] } = {}) {
+export function exportAtlasRows(rows, status, filters, type, { source = null, imports = [], recordIds = false } = {}) {
     const provenance=row=>({
-        atlas_edition:row.bib,atlas_source:row.source,atlas_provider:row.provider,atlas_file:row.file,atlas_licence:row.licence,atlas_letter_number:row.key,
+        ...(recordIds && {atlas_record_id:row.id}), atlas_edition:row.bib,atlas_source:row.source,atlas_provider:row.provider,atlas_file:row.file,atlas_licence:row.licence,atlas_letter_number:row.key,
         atlas_coordinate_source:row.coordinate?.source,atlas_map_status:status(row)
     });
     if(type==='csv'){
-        const columns = [...LETTER_EXPORT_COLUMNS, ...EXTERNAL_COLUMNS,
+        const columns = [...LETTER_EXPORT_COLUMNS, ...EXTERNAL_COLUMNS, ...(recordIds ? ['atlas_record_id'] : []),
             ...(filters.dateReading ? DATE_DECISION_COLUMNS : [])];
         const values=rows.map(row=>{
             const flat = { ...letterExportRow(row.sourceLetter ?? row.letter), ...provenance(row),

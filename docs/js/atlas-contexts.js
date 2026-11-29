@@ -328,7 +328,7 @@ function comparisonIcon(kind) {
     return icon;
 }
 
-function mountEditionComparison(stage, title, { comparison, groups, changeYear, openRecords, onDateReadingChange }) {
+function mountEditionComparison(stage, title, { comparison, groups, changeYear, openRecords, onDateReadingChange, syncEdition }) {
     const header = element('header', undefined, 'atlas-contexts__comparison-head');
     const toolbar = element('div', undefined, 'atlas-contexts__tools');
     const yearLabel = element('label', 'Vergleichsjahr');
@@ -385,7 +385,7 @@ function mountEditionComparison(stage, title, { comparison, groups, changeYear, 
         let yearTitle;
         let conflict;
         let datePanel;
-        selected.addEventListener('click', () => openRecords(yearRecords, yearTitle));
+        selected.addEventListener('click', () => openRecords(yearRecords, yearTitle, group.dataset));
         dateToggle.addEventListener('click', () => {
             datePanel.hidden = !datePanel.hidden;
             dateToggle.setAttribute('aria-expanded', String(!datePanel.hidden));
@@ -398,6 +398,7 @@ function mountEditionComparison(stage, title, { comparison, groups, changeYear, 
                 formatNumber(countRole('recipients')) + ' als Empfänger';
             yearRecords = group.years.get(year) ?? [];
             yearTitle = group.title + ', ' + year;
+            syncEdition?.(group.dataset, yearRecords, yearTitle);
             count.textContent = formatNumber(yearRecords.length);
             mobileYear.textContent = zeroYear.textContent = ' in ' + year;
             const label = plural(yearRecords.length, 'Nachweis', 'Nachweise') + ' für ' + year;
@@ -406,7 +407,21 @@ function mountEditionComparison(stage, title, { comparison, groups, changeYear, 
             selected.hidden = !yearRecords.length;
             zero.hidden = !axis || yearRecords.length > 0;
             marks.hidden = !axis;
-            if (axis) marks.replaceChildren(profile(group, axis, year, true));
+            if (axis) {
+                const graph = profile(group, axis, year, true);
+                if (stage.closest('.reading-workspace')) {
+                    for (const rect of graph.querySelectorAll('rect')) {
+                        const markYear = Number(rect.getAttribute('x')) + axis.first;
+                        rect.style.cursor = 'pointer';
+                        rect.addEventListener('click', () => {
+                            changeYear(markYear);
+                            selected.focus({preventScroll:true});
+                            selected.click();
+                        });
+                    }
+                }
+                marks.replaceChildren(graph);
+            }
             undated.replaceChildren();
             undated.hidden = !group.undated.length;
             if (group.undated.length) {
@@ -538,7 +553,7 @@ function renderConnections(groups, kind, openRecords) {
     return body;
 }
 
-export function mountAtlasContexts(stage, { openRecords, onYearChange, onDateReadingChange }) {
+export function mountAtlasContexts(stage, { openRecords, onYearChange, onDateReadingChange, syncEdition }) {
     let currentRows;
     let currentOptions;
     let kind = 'mentions';
@@ -571,7 +586,7 @@ export function mountAtlasContexts(stage, { openRecords, onYearChange, onDateRea
             };
             if (comparison) {
                 if (activeComparison !== comparison) {
-                    updateComparison = mountEditionComparison(stage, title, { comparison, groups, changeYear, openRecords, onDateReadingChange });
+                    updateComparison = mountEditionComparison(stage, title, { comparison, groups, changeYear, openRecords, onDateReadingChange, syncEdition });
                     activeComparison = comparison;
                 }
                 updateComparison(groups, years, year, datedConflict);

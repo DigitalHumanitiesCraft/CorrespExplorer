@@ -15,7 +15,7 @@ function node(tag, text, attributes) {
     return element;
 }
 
-export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num }) {
+export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exportRows }) {
     const heading = node('h2', 'Briefnachweise', { id: 'evidence-heading', tabIndex: -1 });
     const close = node('button', 'Schließen', { type: 'button' });
     close.onclick = () => dialog.close();
@@ -47,14 +47,47 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num }) {
     dialog.append(header, overview, detail);
     let limit = 45, selection = [];
 
+    const inline = Boolean(exportRows);
+    const outputs = node('div', '', { className: 'evidence-downloads' });
+    let matchingRows = [];
+    let returnTo;
+    let openingScroll;
+    if (inline) {
+        toolbar.querySelector('a').remove();
+        overview.insertBefore(outputs, tableBox);
+        outputs.append(node('span', '', {className:'evidence-export-label'}));
+        for (const type of ['csv', 'json']) {
+            const button = node('button', type.toUpperCase(), { type: 'button' });
+            button.onclick = () => exportRows(type, matchingRows, heading.textContent, search.value.trim());
+            outputs.append(button);
+        }
+        close.onclick = () => {
+            dialog.close();
+            const target = returnTo?.getClientRects().length ? returnTo : document.getElementById('reading-open');
+            target?.focus({preventScroll:true});
+            if (openingScroll !== undefined) window.scrollTo({top:openingScroll,behavior:'instant'});
+        };
+        dialog.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                (detail.hidden ? close : detail.querySelector('button')).click();
+            }
+        });
+    }
     function showRecord(row, trigger) {
+        const pageScroll = window.scrollY;
+        const savedScroll = dialog.scrollTop;
+        const tableScroll = tableBox.scrollTop;
         overview.hidden = true;
         detail.hidden = false;
         const back = node('button', 'Zur Brieftabelle', { type: 'button' });
         back.onclick = () => {
             detail.hidden = true;
             overview.hidden = false;
+            dialog.scrollTop = savedScroll;
+            tableBox.scrollTop = tableScroll;
             trigger.focus({ preventScroll: true });
+            if (inline) window.scrollTo({top:pageScroll,behavior:'instant'});
         };
         const title = node('h3', direction(row));
         const evidence = node('div');
@@ -66,6 +99,12 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num }) {
     function render() {
         const term = fold(search.value.trim());
         const matching = selection.filter(row => !term || row.search.includes(term));
+        matchingRows = matching.map(item => item.row);
+        if (inline) outputs.firstElementChild.textContent = num(matchingRows.length) + (matchingRows.length === 1 ? ' Nachweis exportieren' : ' Nachweise exportieren');
+        for (const button of outputs.querySelectorAll('button')) {
+            button.disabled = !matchingRows.length;
+            button.title = num(matchingRows.length) + ' Nachweise als ' + button.textContent;
+        }
         count.textContent = num(matching.length) + (matching.length === 1 ? ' Briefnachweis' : ' Briefnachweise');
         list.replaceChildren(...matching.slice(0, limit).map(({ row }) => {
             const tr = node('tr');
@@ -76,6 +115,7 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num }) {
             principal.append(button);
             const date = node('td');
             date.innerHTML = formatDateWithPrecision(row.letter);
+            if (inline && row.dateDecision) date.append(node('small', 'Zwei Datierungen', {className:'reading-conflict'}));
             tr.append(date, principal, node('td', row.place || 'Unbekannt'),
                 node('td', row.collection));
             return tr;
@@ -86,7 +126,11 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num }) {
     search.oninput = () => { limit = 45; render(); };
     more.onclick = () => { limit += 45; render(); };
     return {
-        open(rows, record = null, title = 'Briefnachweise') {
+        open(rows, record = null, title = 'Briefnachweise', focus = true) {
+            if (!dialog.open) {
+                returnTo = document.activeElement;
+                openingScroll = window.scrollY;
+            }
             heading.textContent = title;
             selection = rows.map(row => ({ row, search: fold([
                 direction(row), dateLabel(row), formatSingleDate(row.letter.date), row.place, row.key, row.bib,
@@ -97,8 +141,11 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num }) {
             detail.hidden = true;
             overview.hidden = false;
             render();
-            dialog.showModal();
-            heading.focus();
+            if (!dialog.open) {
+                if (inline) dialog.show();
+                else dialog.showModal();
+            }
+            if (focus) heading.focus();
             if (record) {
                 const button = list.querySelector('[data-record="' + CSS.escape(record.id) + '"]');
                 showRecord(record, button || search);
