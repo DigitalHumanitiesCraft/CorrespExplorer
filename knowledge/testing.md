@@ -88,9 +88,9 @@ Die Modultests prüfen nicht das gezeichnete Bild (D3, MapLibre, Zeichenflächen
 
 ## Datierungswahl im Schönbach-Vergleich
 
-Der Browser-Smoke öffnet den Atlas bei 1280 und 360 Pixeln. Beim Wechsel auf die Lesart der Editionsanmerkung steigt die HSA-Zahl für 1888–1905 von 22 auf 23 und für das Jahr 1900 von vier auf fünf. Der Nachlass bleibt bei vier Nachweisen im Zeitraum. Der Konfliktbrief führt aus der Jahresauswahl zu seinem Editionsbeleg. Nach einem Reload bleibt die Wahl erhalten. Beim Rückwechsel zum CMIF-Datum zählen wieder 22 HSA-Nachweise.
+Der Browser-Smoke öffnet den Atlas bei 1280 und 360 Pixeln. Beim Wechsel auf die Lesart der Editionsanmerkung steigt die HSA-Zahl für 1888–1905 von 22 auf 23 und für das Jahr 1900 von vier auf fünf. Der Nachlass bleibt bei vier Nachweisen im Zeitraum. Der Test öffnet die Datierung per Tastatur, prüft den Fokus und das geöffnete Feld nach dem Wechsel und folgt dem Konfliktbrief aus der Jahresauswahl bis zum Editionslink. Nach einem Reload bleibt die Wahl erhalten. Beim Rückwechsel zum CMIF-Datum zählen wieder 22 HSA-Nachweise.
 
-Die Prüfung liest die tatsächlichen CSV- und JSON-Downloads. Am Konfliktbrief stehen das Originaldatum 1919-02-25, beide Lesarten und Quellenlinks sowie die angewandte Entscheidung für 1900-02-25. Das JSON enthält die Auswahl zusätzlich in den Filtern.
+Die Prüfung liest die tatsächlichen CSV- und JSON-Downloads. Am Konfliktbrief stehen das Originaldatum 1919-02-25, beide Lesarten und Quellenlinks sowie die angewandte Entscheidung für 1900-02-25. Das JSON enthält die Auswahl zusätzlich in den Filtern. Das kompakte Layout bestand die Dichtemessung bei 1280 × 800 und 360 × 740. Der geöffnete Datierungsbereich und die leere Auswahl wurden zusätzlich bei 320 Pixeln geprüft. Eine unabhängige Sichtprüfung las die Jahreswerte und fand die Datierungswahl auf beiden Größen. Eine getrennte Tastaturprüfung erreichte den Editionslink im Konfliktbrief.
 
 ## Schönbach in zwei Editionen
 

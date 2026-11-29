@@ -1644,6 +1644,7 @@ class Smoke:
                 expect(comparison.get_by_role("heading", level=1)).to_have_text(
                     "Anton Emanuel Schönbach in zwei Editionen"
                 )
+                comparison.get_by_text("Normdaten", exact=True).click()
                 for label, link in (
                     ("VIAF 7520092", "https://viaf.org/viaf/7520092"),
                     ("GND 116859989", "https://d-nb.info/gnd/116859989"),
@@ -1655,18 +1656,25 @@ class Smoke:
                     expect(
                         comparison.get_by_role("link", name=label)
                     ).to_have_attribute("href", link)
+                comparison.get_by_text("Normdaten", exact=True).click()
                 year = comparison.get_by_label("Vergleichsjahr")
                 expect(year).to_have_value("1905")
                 expect(page.locator("#summary-count")).to_have_attribute(
                     "data-count", "26"
                 )
-                sources = comparison.locator(".atlas-contexts__source")
-                expect(sources.first).to_contain_text(
-                    "22 Nachweise im Zeitraum, 21 als Absender, 1 als Empfänger"
-                )
-                expect(sources.last).to_contain_text(
-                    "4 Nachweise im Zeitraum, 0 als Absender, 4 als Empfänger"
-                )
+                sources = comparison.locator(".atlas-contexts__edition")
+                expect(sources.first.get_by_text("22 gesamt")).to_be_visible()
+                sources.first.get_by_text("22 gesamt").press("Enter")
+                expect(
+                    sources.first.get_by_text("21 als Absender, 1 als Empfänger")
+                ).to_be_visible()
+                sources.first.get_by_text("22 gesamt").press("Enter")
+                expect(sources.last.get_by_text("4 gesamt")).to_be_visible()
+                sources.last.get_by_text("4 gesamt").click()
+                expect(
+                    sources.last.get_by_text("0 als Absender, 4 als Empfänger")
+                ).to_be_visible()
+                sources.last.get_by_text("4 gesamt").click()
                 evidence = page.locator("#atlas-evidence")
                 for index, sample_date, address in (
                     (0, "22.4.1905", "https://gams.uni-graz.at/o:hsa.letter.8317"),
@@ -1676,7 +1684,9 @@ class Smoke:
                         "https://schoenbach.acdh.oeaw.ac.at/schoenbach003.html",
                     ),
                 ):
-                    sources.nth(index).get_by_role("button").click()
+                    sources.nth(index).get_by_role(
+                        "button", name=re.compile(r"Nachweise? für 1905")
+                    ).click()
                     expect(evidence).to_be_visible()
                     evidence.get_by_role(
                         "row", name=re.compile(re.escape(sample_date))
@@ -1685,19 +1695,31 @@ class Smoke:
                         evidence.get_by_role("link", name="Brief in der Edition öffnen")
                     ).to_have_attribute("href", address)
                     evidence.get_by_role("button", name="Schließen", exact=True).click()
-                    expect(sources.nth(index).get_by_role("button")).to_be_focused()
+                    expect(
+                        sources.nth(index).get_by_role(
+                            "button", name=re.compile(r"Nachweise? für 1905")
+                        )
+                    ).to_be_focused()
 
                 year.select_option("1900")
-                expect(sources.first.get_by_role("button")).to_contain_text(
-                    "4 Nachweise"
-                )
-                expect(sources.last).to_contain_text("0 Nachweise")
+                expect(
+                    sources.first.get_by_role(
+                        "button", name=re.compile(r"4 Nachweise für 1900")
+                    )
+                ).to_be_visible()
+                expect(
+                    sources.last.locator(".atlas-contexts__zero-count")
+                ).to_be_visible()
+                expect(sources.last.get_by_role("button")).to_have_count(0)
                 page.reload()
                 expect(year).to_have_value("1900")
+                comparison.get_by_role("button", name="Datierung prüfen").click()
                 expect(comparison).to_contain_text("25.2.1919")
                 expect(comparison).to_contain_text("25.2.1900")
                 expect(
-                    comparison.get_by_role("link", name="CMIF", exact=True)
+                    comparison.get_by_role(
+                        "link", name="CMIF-Briefverzeichnis", exact=True
+                    )
                 ).to_have_attribute("href", "https://gams.uni-graz.at/context:hsa/CMIF")
                 expect(
                     comparison.get_by_role(
@@ -1707,7 +1729,7 @@ class Smoke:
                     "href", "https://gams.uni-graz.at/o:hsa.letter.8307/sdef:TEI/get"
                 )
                 comparison.get_by_role(
-                    "button", name="Briefnachweis öffnen, Datierungswiderspruch"
+                    "button", name="Betroffenen Brief öffnen, Datierungswiderspruch"
                 ).click()
                 evidence.get_by_role(
                     "row", name=re.compile(re.escape("25.2.1919"))
@@ -1751,25 +1773,37 @@ class Smoke:
                 )
                 original = page.get_by_role("radio", name="25.2.1919")
                 alternative = page.get_by_role("radio", name="25.2.1900")
-                sources = page.locator("#atlas-contexts .atlas-contexts__source")
+                sources = page.locator("#atlas-contexts .atlas-contexts__edition")
                 hsa, schoenbach = sources.first, sources.last
+                toggle = hsa.get_by_role("button", name="Datierung prüfen")
+                expect(original).to_be_hidden()
+                toggle.press("Enter")
+                expect(toggle).to_have_attribute("aria-expanded", "true")
                 expect(original).to_be_checked()
-                expect(hsa).to_contain_text("22 Nachweise im Zeitraum")
-                expect(hsa.get_by_role("button")).to_contain_text("4 Nachweise")
-                expect(schoenbach).to_contain_text("4 Nachweise im Zeitraum")
+                expect(hsa).to_contain_text("22 gesamt")
+                expect(
+                    hsa.get_by_role("button", name=re.compile(r"4 Nachweise für 1900"))
+                ).to_be_visible()
+                expect(schoenbach).to_contain_text("4 gesamt")
 
-                alternative.check()
+                original.focus()
+                original.press("ArrowRight")
+                expect(toggle).to_have_attribute("aria-expanded", "true")
                 expect(alternative).to_be_checked()
                 expect(alternative).to_be_focused()
-                expect(hsa).to_contain_text("23 Nachweise im Zeitraum")
-                expect(hsa.get_by_role("button")).to_contain_text("5 Nachweise")
-                expect(schoenbach).to_contain_text("4 Nachweise im Zeitraum")
+                expect(hsa).to_contain_text("23 gesamt")
+                expect(
+                    hsa.get_by_role("button", name=re.compile(r"5 Nachweise für 1900"))
+                ).to_be_visible()
+                expect(schoenbach).to_contain_text("4 gesamt")
                 expect(page.locator("#summary-count")).to_have_attribute(
                     "data-count", "27"
                 )
                 expect(page).to_have_url(re.compile("dateReading=editorial-note"))
 
-                hsa.get_by_role("button").click()
+                hsa.get_by_role(
+                    "button", name=re.compile(r"5 Nachweise für 1900")
+                ).press("Enter")
                 dialog = page.locator("#atlas-evidence")
                 dialog.get_by_role("row", name=re.compile(r"25\.2\.1900")).get_by_role(
                     "button"
@@ -1814,11 +1848,14 @@ class Smoke:
                 assert csv_conflict["atlas_date_decision"] == "editorial-note"
 
                 page.reload()
+                toggle.click()
                 expect(alternative).to_be_checked()
-                expect(hsa).to_contain_text("23 Nachweise im Zeitraum")
+                expect(hsa).to_contain_text("23 gesamt")
                 original.check()
-                expect(hsa).to_contain_text("22 Nachweise im Zeitraum")
-                expect(hsa.get_by_role("button")).to_contain_text("4 Nachweise")
+                expect(hsa).to_contain_text("22 gesamt")
+                expect(
+                    hsa.get_by_role("button", name=re.compile(r"4 Nachweise für 1900"))
+                ).to_be_visible()
                 expect(page.locator("#summary-count")).to_have_attribute(
                     "data-count", "26"
                 )

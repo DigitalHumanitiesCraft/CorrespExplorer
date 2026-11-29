@@ -44,6 +44,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-29 Kompakter Schönbach-Vergleich im Atlas
+
+Die Bestandszeilen zeigen den Gesamtwert mit aufklappbaren Rollen. Die Jahresnachweise und die Datierung sind mit Listen- und Kalender-Icon erreichbar. Die Datierungswahl bleibt beim Aktualisieren geöffnet. [Darstellung](design.md#bestandsfindung-und-zusätzliche-atlas-ansichten) [Browserprüfung](testing.md#datierungswahl-im-schönbach-vergleich)
+
 ### 2026-11-29 Wählbare Datierung im Schönbach-Vergleich
 
 Die Datierung des HSA-Konfliktbriefs lässt sich zwischen CMIF und Editionsanmerkung wechseln. Die Wahl wirkt auf die gemeinsame Auswahl und Jahreszählung. Beide Datierungen, ihre Quellen und die angewandte Lesart stehen im Export am Brief. [Browserprüfung](testing.md#datierungswahl-im-schönbach-vergleich)
