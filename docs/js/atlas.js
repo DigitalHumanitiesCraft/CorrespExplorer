@@ -9,6 +9,7 @@ import { mountAtlasCatalog } from './atlas-catalog.js';
 import { compareRecordDates, mountAtlasRecords, renderAtlasLetterEvidence } from './atlas-records.js';
 import { mountAtlasMap } from './atlas-map.js';
 import { mountPersonNetwork } from './atlas-person-network.js';
+import { mountAtlasTopicPicker } from './atlas-topic-picker.js';
 import { hasAtlasExchanges, mountAtlasExchanges } from './atlas-exchanges.js';
 import { atlasContextCapabilities, mountAtlasContexts } from './atlas-contexts.js';
 import { mountAtlasPeople } from './atlas-people.js';
@@ -458,6 +459,8 @@ function renderTopicProfile() {
     const base = period + ': ' + num(total) + (total === 1 ? ' Briefnachweis' : ' Briefnachweise')
         + ', davon ' + num(annotated) + ' mit Themenangabe';
     const topicSelected = Boolean($('topic').value);
+    counts.hidden = inlineReading && !topicSelected;
+    if (topicSelected) $('atlas-time-options').open = true;
     $('atlas-topic-key').hidden = !topicSelected || profile.time !== 'years';
     if (!topicSelected) {
         counts.textContent = inlineReading ? num(annotated) + ' von ' + num(total) + ' mit Themenangabe.' : base + '.';
@@ -671,7 +674,6 @@ function selectMonth(month) {
     activeMonth = month;
     activeDay = $('atlas-day').value = '';
     applyFilterChange();
-    if (inlineReading) openReading();
 }
 
 function refresh() {
@@ -733,7 +735,7 @@ function refresh() {
     svg.toggleAttribute('hidden', canUseMapLibre);
     $('atlas-basemap').hidden = !canUseMapLibre;
     if (view !== currentFilterView) {
-        $('series-filter').open = view !== 'map';
+        $('series-filter').open = view !== 'map' && !(inlineReading && showingTime);
         currentFilterView = view;
     }
     $('atlas-map-counts').hidden = !usingMap || networkVisible;
@@ -758,16 +760,20 @@ function refresh() {
         $('atlas-time-chart').hidden = kind !== 'years';
         $('atlas-month-chart').hidden = kind !== 'months';
         $('atlas-chronology').hidden = kind !== 'chronology' && kind !== 'records';
+        const timeOptions = $('atlas-time-options');
+        if (kind !== 'years') $('atlas-time-chart').before(timeOptions);
         if (kind === 'years') {
             renderAtlasTime($('atlas-time-chart'), {
                 rows: baseTimeRows, topicRows: $('topic').value ? rows : null,
                 showPeriod: $('atlas-topic-profile').hidden, yearRange: config.years,
                 period: [from,to], series: config.series,
-                selectedYear: from === to ? from : null, selectPeriod: (first,last) => {
-                    setPeriod(first,last);
-                    if (inlineReading) openReading();
-                }
+                seriesLabel: config.type === 'Briefsprachen' ? 'Nach Sprachen' : 'Nach Gruppen',
+                annotateYear: !activeDay && !activeMonth,
+                selectedYear: from === to ? from : null, selectPeriod: setPeriod
             });
+            const toolbar = $('atlas-time-chart').querySelector('.atlas-time__tools');
+            if (toolbar.hidden) $('atlas-time-chart').before(timeOptions);
+            else if (timeOptions.parentElement !== toolbar) toolbar.append(timeOptions);
         } else if (kind === 'months') {
             renderAtlasMonths($('atlas-month-chart'), { rows, year: profile.year, selected: activeMonth, selectMonth });
         } else {
@@ -837,10 +843,10 @@ function refresh() {
         ? num(visible) + ' auf der Karte | Datenlage' : 'Datenlage');
     $('summary-count').hidden = inlineReading || showingTime && !$('atlas-topic-profile').hidden
         && (profile.time === 'records' || selection.every(row => Number.isInteger(row.year)));
-    $('atlas-undated').hidden = !undatedRows.length || profile.time === 'records';
+    $('atlas-undated').hidden = !undatedRows.length || profile.time === 'records' || !showingTime;
     if (undatedRows.length) {
         const scope = $('topic').value ? ' zum Thema' : '';
-        text('atlas-undated', num(undatedRows.length) + scope + ' ohne Versandjahr' + (inlineReading && (from !== config.years[0] || to !== config.years[1]) ? ' (außerhalb der Jahresauswahl)' : ''));
+        text('atlas-undated', num(undatedRows.length) + ' ' + (undatedRows.length === 1 ? 'Nachweis' : 'Nachweise') + scope + ' ohne bestimmbares Versandjahr');
     }
     const mapReading = networkVisible ? 'Absendeort wählen, um sein Personennetz zu öffnen.' : mapAvailable ? 'Absendeorte öffnen Briefe. Ringe bündeln Nachweise.' : 'Kreisfläche nach Briefzahl';
     const cubeReading = 'Höhe = Versandjahr, Breite = Briefzahl';
@@ -850,6 +856,7 @@ function refresh() {
     $('json').disabled = !selection.length;
     $('atlas-day-controls').hidden = !showingTime || !['years', 'months'].includes(profile.time) || !timeRows.some(row => row.datePrecision === 'day');
     $('clear-day').hidden = !activeDay;
+    $('atlas-time-options').hidden = $('atlas-day-controls').hidden && $('atlas-topic-profile').hidden;
 }
 const yearPreview = element('div', { className: 'spacetime-preview', hidden: true });
 const yearPreviewLabel = element('span', { className: 'spacetime-preview__label' });
@@ -1041,7 +1048,10 @@ $('perspective-top').onclick = () => openView('map');
 window.addEventListener('popstate', event => {
     void restoreLocation(new URLSearchParams(location.search), event.state?.atlasImport).catch(error => report(error.message));
 });
-$('atlas-undated').onclick = () => openAnalysisRecords(undatedRows, 'Briefe ohne Versandjahr');
+$('atlas-undated').onclick = () => {
+    $('quality').close();
+    openAnalysisRecords(undatedRows, 'Briefe ohne Versandjahr', null, $('coverage'));
+};
 $('point-evidence').onclick = () => openAnalysisRecords(pointRows(), $('point-title').textContent);
 
 $('atlas-day').onchange = event => {
@@ -1053,7 +1063,7 @@ $('atlas-day').onchange = event => {
         if (point?.year && point.year !== year) point = { ...point, year: null };
     }
     applyFilterChange();
-    if (activeDay) inlineReading ? openReading() : records.open(selectedRows);
+    if (activeDay && !inlineReading) records.open(selectedRows);
 };
 $('clear-day').onclick = () => { activeDay = $('atlas-day').value = ''; applyFilterChange(); };
 $('reset-camera').onclick = () => {
@@ -1130,7 +1140,7 @@ $('atlas-collection-actions').addEventListener('keydown', event => {
         closeCollectionMenu();
     }
 });
-const sidebar = mountFilterSidebar($('toggle'), () => inlineReading && (view === 'spacetime' || (view === 'map' && usePlaceNetwork)));
+const sidebar = mountFilterSidebar($('toggle'), () => inlineReading && (view === 'time' || view === 'spacetime' || (view === 'map' && usePlaceNetwork)));
 function fitViewport() {
     const stage = $('stage');
     const width = stage.clientWidth, height = stage.clientHeight;
@@ -1200,6 +1210,12 @@ $('coverage').onclick=()=>{
         return item;
     }));
     $('quality-selection').hidden=true;
+    const hasTopics = view === 'time' && !$('topic-filter').hidden;
+    $('quality-topics').hidden = !hasTopics;
+    if (hasTopics) {
+        const annotated = profileBase.filter(row => row.topics.some(keyFor)).length;
+        text('quality-topics', num(annotated) + ' von ' + num(profileBase.length) + ' mit Themenangabe.');
+    }
     $('quality').showModal();
 };
 $('dismiss-quality').onclick=()=>$('quality').close();
@@ -1403,7 +1419,7 @@ function readingTitle() {
         .map(field => field.selectedOptions[0].text);
     const time = activeDay || activeMonth || (from === to ? 'im Jahr ' + from : 'von ' + from + ' bis ' + to);
     const period = from !== config.years[0] || to !== config.years[1] || activeDay || activeMonth;
-    if ((view === 'spacetime' || showingPlaceNetwork()) && locations.length) {
+    if ((view === 'time' || view === 'spacetime' || showingPlaceNetwork()) && locations.length) {
         const years = from === to ? String(from) : from + '–' + to;
         return locations.join(' und ') + ' ' + (activeDay || activeMonth || years);
     }
@@ -1431,6 +1447,8 @@ if (inlineReading) {
     header.append(actions);
     actions.append(element('a', {id:'graz-vienna-link', hidden:true}), button, $('export-menu'), $('coverage'));
 }
+
+mountAtlasTopicPicker($('topic'));
 
 const personNetwork = mountPersonNetwork($('atlas-person-network'), {
     openRecords: (rows, title, opener) => openAnalysisRecords(rows, title, null, opener)

@@ -203,12 +203,25 @@ try {
             await spatialSelection(page);
             await page.goto(base);
             await page.locator('.examples a').filter({ hasText: /Graz/ }).click();
-            if (width === 360) {
-                const year = page.getByLabel('Versandjahr auswählen', { exact: true });
-                await year.selectOption('1912');
-                await page.waitForFunction(() => new URL(location.href).searchParams.get('from') === '1912');
-                await year.selectOption('1913');
-            }
+            const year = page.getByLabel('Versandjahr auswählen', { exact: true });
+            await year.selectOption('1912');
+            await page.waitForFunction(() => document.querySelector('#summary-count').dataset.count === '132');
+            assert.ok(!await page.locator('#atlas-evidence').isVisible(), 'Year selection keeps the chart in view');
+            await year.selectOption('1913');
+            await page.waitForFunction(() => document.querySelector('#summary-count').dataset.count === '59');
+            assert.ok(!await page.locator('#atlas-evidence').isVisible());
+            const plot = await page.locator('.atlas-time__figure').boundingBox();
+            assert.ok((await year.boundingBox()).y < plot.y, 'Year choice stays above the chart');
+            await page.evaluate(() => window.scrollTo(0, 0));
+            await shot(page, 'zeitprofil');
+            await page.getByRole('button', { name: 'Nach Sprachen' }).click();
+            assert.ok(await page.locator('.atlas-time__figure [data-year="1912"] rect').count() > 1);
+            await page.getByRole('button', { name: 'Gesamt', exact: true }).click();
+            assert.equal(await page.locator('.atlas-time__figure [data-year="1912"] rect').count(), 1);
+            await page.locator('#coverage').click();
+            await page.locator('#quality-topics').getByText('37 von 59 mit Themenangabe.').waitFor();
+            await page.locator('#atlas-undated').getByText(/46.*ohne bestimmbares Versandjahr/).waitFor();
+            await page.locator('#dismiss-quality').click();
             const graz = await globalRecords(page, 59);
             assert.ok(graz.json.letters.every(row => row.year === 1913 && String(row.place_sent.geonames_id) === '2778067'));
             await showList(page, 'graz');
@@ -250,6 +263,15 @@ try {
             await dialog.getByText('Kein Editionslink angegeben.', { exact: true }).waitFor();
             assert.equal(await dialog.getByRole('link', { name: 'Brief in der Edition öffnen' }).count(), 0);
             await shot(page, 'fehlender-editionslink');
+            if (width === 360) {
+                await upload(page, ['demo-showcase.xml']);
+                const importedYear = page.getByLabel('Versandjahr auswählen', { exact: true });
+                await importedYear.selectOption('1880');
+                await page.waitForFunction(() => document.querySelector('#summary-count').dataset.count === '2');
+                assert.ok(!await page.locator('#atlas-evidence').isVisible());
+                const imported = await globalRecords(page, 2);
+                assert.ok(imported.json.letters.every(row => row.year === 1880));
+            }
             console.log(width + ' px: Graz, Zeitraum, Jahresauswahl, Datierungsquellen und Dateiimporte geprüft.');
         } catch (error) {
             await page.screenshot({ path: join(output, width + '-failure.png') });

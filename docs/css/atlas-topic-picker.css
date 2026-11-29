@@ -1,0 +1,39 @@
+.atlas-topic-picker {
+    display: grid;
+    gap: var(--space-xs);
+    min-inline-size: 0;
+}
+
+.atlas-topic-picker label {
+    font-size: var(--font-size-sm);
+}
+
+.atlas-topic-picker input {
+    box-sizing: border-box;
+    inline-size: min(100%, 22rem);
+    min-block-size: 2.5rem;
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+}
+
+.atlas-topic-picker input:focus-visible {
+    outline: 2px solid var(--color-info);
+    outline-offset: 2px;
+}
+
+.atlas-topic-picker__status {
+    color: var(--color-text-light);
+    font-size: var(--font-size-sm);
+}
+
+.atlas-topic-picker [hidden] {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .atlas-topic-picker input { min-block-size: 2.75rem; font-size: max(16px, 1em); }
+}

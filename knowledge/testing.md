@@ -43,6 +43,10 @@ Der lokale Prüfablauf in `research-artefacts/interface-study/check-reading.mjs`
 
 Bei der unabhängigen Browserbedienung fiel in WebKit der verlorene Rücksprung aus dem Chronologiedetail auf. Nach der Korrektur erreichten beide Wege den Ausgangspunkt wieder, sowohl der Einstieg über die Grafik als auch jener über einen Listeneintrag. Im klassischen Explorer wurde in Chrome bei 360 und 390 Pixeln der Weg über Netzknoten, Jahresfilter und „Alle in der Liste“ geprüft. Physische Touchgeräte, Screenreader und Browserzoom waren kein Teil dieses Durchgangs.
 
+### Überarbeitetes Zeitprofil
+
+Der Lesetest öffnet Graz 1913, wählt 1912 und prüft den Wechsel auf 132 Briefnachweise ohne Öffnen der Liste. Er kehrt zu 1913 zurück und prüft die Stellung der Jahreswahl oberhalb der Grafik, Sprachsegmente und die Gesamtansicht. Themenabdeckung und Nachweise ohne Versandjahr sind in der Datenlage erreichbar. Ein Mehrjahresimport prüft denselben Jahresfilter an eigener CMIF. Ein unabhängiger Leser prüfte Desktop und Handy, einschließlich Fokusrückkehr aus der Briefliste.
+
 ## Transferprüfung des nächsten Promptotypes
 
 Als zusätzliche, beim Bau zurückzuhaltende Quelle ist der [CMIF-Stand des Corpus of Berlin Intellectuals](https://raw.githubusercontent.com/DiScholEd/berlin-intellectuals/6272fa2d8140c0b1aecf737d93bd3b66c6767d09/cmif_bi.xml) festgelegt. Die XML-Datei an diesem Commit war bei der Vorbereitung lesbar und enthält 182 Briefbeschreibungen. Vorab geprüft sind Quelle und Struktur. Ein Import oder eine fachliche Abnahme am nächsten Werkzeug steht aus.

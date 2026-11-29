@@ -261,13 +261,13 @@ function axisStep(span, target) {
     return ([1, 2, 5, 10].find(step => step * magnitude >= ideal) || 10) * magnitude;
 }
 
-function renderPlot(figure, { years, topicYears, series, first, last, period, selectedYear }) {
+function renderPlot(figure, { years, topicYears, series, first, last, period, selectedYear, splitSeries, annotateYear }) {
     const width = figure.clientWidth;
     const height = figure.clientHeight;
     if (!width || !height) return null;
     const left = 50;
     const right = width - 20;
-    const top = 28;
+    const top = 40;
     const bottom = height - 32;
     const band = Math.max(right - left, 1) / (last - first + 1);
     const x = year => left + (year - first) * band;
@@ -277,7 +277,7 @@ function renderPlot(figure, { years, topicYears, series, first, last, period, se
     const scale = (bottom - top) / peak;
     const yearTicks = axisStep(last - first, Math.max(2, Math.floor((right - left) / 64)));
     const axis = svg('g', { class: 'atlas-time__axis' });
-    axis.append(svg('text', { x: left, y: 15 }, 'Briefnachweise'));
+    axis.append(svg('text', { x: left, y: 15 }, 'Briefnachweise je Versandjahr'));
     for (let tick = 0; tick <= peak; tick += step) {
         const y = bottom - tick * scale;
         axis.append(svg('line', { x1: left, x2: right, y1: y, y2: y }));
@@ -294,12 +294,15 @@ function renderPlot(figure, { years, topicYears, series, first, last, period, se
     const bars = svg('g');
     const colors = new Map(series.map(([id, , color]) => [id, color]));
     const seriesOrder = new Map(series.map(([id], index) => [id, index]));
-    for (const [year, { segments }] of years) {
+    for (const [year, { segments, total }] of years) {
         const outside = year < period[0] || year > period[1];
         const bar = svg('g', { class: outside ? 'atlas-time__bar--outside' : 'atlas-time__bar', 'data-year': year });
         const barWidth = Math.min(68, band > 3 ? band - 1.2 : band);
         let y = bottom;
-        for (const [id, count] of [...segments].sort(([a], [b]) => (seriesOrder.get(a) ?? Infinity) - (seriesOrder.get(b) ?? Infinity))) {
+        const breakdown = splitSeries
+            ? [...segments].sort(([a], [b]) => (seriesOrder.get(a) ?? Infinity) - (seriesOrder.get(b) ?? Infinity))
+            : [[null, total]];
+        for (const [id, count] of breakdown) {
             const extent = count * scale;
             y -= extent;
             bar.append(svg('rect', {
@@ -329,10 +332,26 @@ function renderPlot(figure, { years, topicYears, series, first, last, period, se
     } else selected.setAttribute('hidden', '');
     figure.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
     const markedYear = selectedYear ?? (period[0] === period[1] ? period[0] : null);
-    const chosen = Number.isInteger(markedYear) && markedYear >= first && markedYear <= last
-        ? svg('line', { class: 'atlas-time__chosen', x1: x(markedYear), x2: x(markedYear + 1), y1: bottom, y2: bottom })
-        : null;
-    figure.replaceChildren(axis, selected, bars, ...(chosen ? [chosen] : []), cursor);
+    figure.replaceChildren(axis, selected, bars, cursor);
+    if (Number.isInteger(markedYear) && markedYear >= first && markedYear <= last) {
+        figure.append(svg('line', {
+            class: 'atlas-time__chosen', x1: x(markedYear), x2: x(markedYear + 1), y1: bottom, y2: bottom
+        }));
+        if (annotateYear) {
+            const total = years.get(markedYear)?.total ?? 0;
+            const count = topicYears ? topicYears.get(markedYear)?.total ?? 0 : total;
+            const label = markedYear + ' (' + plural(count, 'Brief', 'Briefe') + (topicYears ? ' zum Thema' : '') + ')';
+            const centre = x(markedYear) + band / 2;
+            const tip = bottom - count * scale;
+            const caption = svg('text', {
+                class: 'atlas-time__chosen-label', x: centre, y: Math.max(top - 6, tip - 10),
+                'text-anchor': 'middle', 'aria-hidden': 'true'
+            }, label);
+            figure.append(caption);
+            const halfLabel = caption.getComputedTextLength() / 2;
+            caption.setAttribute('x', Math.min(width - halfLabel - 4, Math.max(halfLabel + 4, centre)));
+        }
+    }
     return { left, right, band, cursor, x };
 }
 
@@ -356,19 +375,65 @@ function createChart(stage) {
     const yearLabel = document.createElement('label');
     yearLabel.className = 'atlas-time__year-choice';
     const yearCaption = document.createElement('span');
-    yearCaption.id = 'atlas-time-year-caption';
-    yearCaption.textContent = 'Versandjahr auswählen';
+    yearCaption.textContent = 'Versandjahr';
     yearLabel.append(yearCaption);
     const yearChoice = document.createElement('select');
-    yearChoice.setAttribute('aria-labelledby', yearCaption.id);
+    yearChoice.setAttribute('aria-label', 'Versandjahr auswählen');
     yearLabel.append(yearChoice);
-    stage.replaceChildren(figure, current, instruction, yearLabel);
+    const toolbar = document.createElement('div');
+    toolbar.className = 'atlas-time__tools';
+    const modes = document.createElement('div');
+    modes.className = 'atlas-time__modes';
+    modes.setAttribute('role', 'group');
+    modes.setAttribute('aria-label', 'Diagrammdarstellung');
+    const totalButton = document.createElement('button');
+    const seriesButton = document.createElement('button');
+    for (const button of [totalButton, seriesButton]) button.type = 'button';
+    totalButton.textContent = 'Gesamt';
+    totalButton.setAttribute('aria-pressed', 'true');
+    seriesButton.setAttribute('aria-pressed', 'false');
+    modes.append(totalButton, seriesButton);
+    toolbar.append(yearLabel, modes);
+    const legend = document.createElement('ul');
+    legend.className = 'atlas-time__legend';
+    legend.hidden = true;
+    stage.replaceChildren(toolbar, legend, figure, current, instruction);
     yearChoice.onchange = () => {
         if (yearChoice.value) state.selectPeriod(Number(yearChoice.value), Number(yearChoice.value));
     };
     let state, geometry, drag, active, rangeStart;
+    let splitSeries = false;
+    function updateLegend() {
+        const items = [];
+        if (state && splitSeries) {
+            const present = new Set([...state.years.values()].flatMap(({segments}) => [...segments.keys()]));
+            for (const [key, label, color] of state.series) {
+                if (!present.has(key)) continue;
+                const item = document.createElement('li');
+                const swatch = document.createElement('span');
+                swatch.style.backgroundColor = color;
+                swatch.setAttribute('aria-hidden', 'true');
+                item.append(swatch, label);
+                items.push(item);
+            }
+        }
+        legend.replaceChildren(...items);
+        legend.hidden = !items.length;
+    }
 
-    function announce(first, last = first) {
+    function setMode(split) {
+        splitSeries = split;
+        state.splitSeries = split;
+        totalButton.setAttribute('aria-pressed', String(!split));
+        seriesButton.setAttribute('aria-pressed', String(split));
+        updateLegend();
+        repaint();
+    }
+    totalButton.onclick = () => setMode(false);
+    seriesButton.onclick = () => setMode(true);
+
+    function announce(first, last = first, redundant = false) {
+        current.toggleAttribute('data-redundant', redundant);
         let count = 0, matches = 0;
         for (const [year, value] of state.years) {
             if (year < first || year > last) continue;
@@ -382,13 +447,19 @@ function createChart(stage) {
 
     function describeSelection() {
         if (!state.years.size) {
+            current.removeAttribute('data-redundant');
             current.textContent = state.empty
                 ? 'Keine Briefe für diese Auswahl.'
                 : 'In dieser Auswahl kann keinem Brief ein Versandjahr zugewiesen werden.';
             return;
         }
-        if (state.showPeriod && (state.period[0] !== state.first || state.period[1] !== state.last)) announce(...state.period);
-        else current.textContent = '';
+        const [from, to] = state.period;
+        if (from === to && state.annotateYear) announce(from, to, true);
+        else if (from !== to && state.showPeriod && (from !== state.first || to !== state.last)) announce(from, to);
+        else {
+            current.removeAttribute('data-redundant');
+            current.textContent = '';
+        }
     }
 
     function showCursor(first, last = first) {
@@ -417,20 +488,25 @@ function createChart(stage) {
         else describeSelection();
     }
 
-    function update({ rows, topicRows, showPeriod, yearRange, period, series, selectedYear, selectPeriod }) {
+    function update({
+        rows, topicRows, showPeriod, yearRange, period, series, seriesLabel = 'Nach Gruppen', selectedYear, selectPeriod,
+        annotateYear = true
+    }) {
         const [first, last] = yearRange;
         if (!Number.isInteger(first) || !Number.isInteger(last) || first > last) {
             figure.setAttribute('hidden', '');
+            current.removeAttribute('data-redundant');
             current.textContent = 'Für diesen Bestand ist kein Zeitraum angegeben.';
             instruction.hidden = true;
-            yearLabel.hidden = true;
+            toolbar.hidden = true;
+            legend.hidden = true;
             state = null;
             return;
         }
         const min = Math.max(first, Math.min(last, period?.[0] ?? first));
         const max = Math.max(min, Math.min(last, period?.[1] ?? last));
         state = {
-            first, last, period: [min, max], series, selectPeriod, selectedYear, showPeriod, empty: !rows.length,
+            first, last, period: [min, max], series, selectPeriod, selectedYear, showPeriod, splitSeries, annotateYear, empty: !rows.length,
             years: aggregate(rows, first, last),
             topicYears: topicRows ? aggregate(topicRows, first, last) : null
         };
@@ -438,12 +514,16 @@ function createChart(stage) {
             ? selectedYear : document.activeElement === figure && active >= first && active <= last ? active : min;
         figure.toggleAttribute('hidden', !state.years.size);
         instruction.hidden = !state.years.size;
-        yearLabel.hidden = state.years.size < 2;
-        const choices = [...state.years.keys()].sort((a, b) => a - b);
+        toolbar.hidden = !state.years.size;
+        seriesButton.textContent = seriesLabel;
+        const choices = [...state.years.keys()];
+        if (min === max && !state.years.has(min)) choices.push(min);
+        choices.sort((a, b) => a - b);
         const placeholder = new Option('Jahr wählen', '');
         placeholder.disabled = true;
         yearChoice.replaceChildren(placeholder, ...choices.map(year => new Option(String(year), String(year))));
         yearChoice.value = min === max ? String(min) : '';
+        updateLegend();
         repaint();
     }
 

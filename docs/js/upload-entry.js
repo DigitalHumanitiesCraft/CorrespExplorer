@@ -30,7 +30,9 @@ function updateEntry() {
     document.body.classList.toggle('upload-entry', show);
     document.querySelector('.workbench-skip').href = show ? '#upload-home' : '#main-content';
     document.title = show ? 'CorrespExplorer' : 'CorrespExplorer – Atlas';
-    if (changed && !show) document.querySelector('#main-content').focus();
+    if (changed && !show && document.activeElement !== document.body) {
+        document.querySelector('#main-content').focus({ preventScroll: true });
+    }
 }
 new MutationObserver(updateEntry).observe(views,{attributes:true,attributeFilter:['hidden']});
 updateEntry();

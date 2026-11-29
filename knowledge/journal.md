@@ -46,6 +46,10 @@ Als Ausgangspunkt der Startseite ist die [lokale Fassung mit Projektlogo und Upl
 
 ## Einträge
 
+### 2026-11-29, Bestandsübergreifende Zeitansicht
+
+Das Zeitprofil trennt die Auswahl von der Brieföffnung. Jahr und Briefzahl stehen an der Marke, die Jahreswahl vor der Grafik. Die Gesamtansicht bietet auf Wunsch Sprach- oder Bestandsgruppen. Thema, genaues Datum und Datenabdeckung sind über ihre jeweiligen Bedienelemente erreichbar. Der [Lesetest](testing.md#überarbeitetes-zeitprofil) verwendet Grazer Nachweise und einen CMIF-Import. Die Zeitansicht ist der erste geprüfte Arbeitsbereich für dieses Bedienmuster.
+
 ### 2026-11-29, Einstieg in den Grazer Ortsvergleich
 
 Das Grazer Zeitprofil verlinkt den Vergleich mit Wien. Der Rückweg öffnet Graz 1913 im Zeitprofil. Die [Browserprüfung](testing.md#karte-und-personennetz) beginnt deshalb am sichtbaren Einstieg und schließt mit dem Rückweg.

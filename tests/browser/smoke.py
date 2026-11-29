@@ -1626,6 +1626,8 @@ class Smoke:
                 _expect_selection(page, len(expected), initial_view, atlas=atlas)
                 if atlas:
                     page.locator(f"#view-{next_view}").click()
+                    if page.locator("#sidebar").is_hidden():
+                        page.locator("#toggle").click()
                     page.locator('#series input[value="es"]').check()
                 else:
                     _open_view(page, next_view)

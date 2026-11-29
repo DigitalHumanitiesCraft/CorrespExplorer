@@ -71,6 +71,7 @@ async function trial(mode,width,height){
         await shot('brief');
         await page.keyboard.press('Escape');
         await page.goto(base+'atlas.html?dataset=hsa&view=time');
+        await page.locator('#coverage').click();
         const unknown=page.locator('#atlas-undated');
         await unknown.waitFor();
         assert.match(await unknown.innerText(),/304/);

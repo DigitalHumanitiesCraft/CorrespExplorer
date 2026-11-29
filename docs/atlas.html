@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="css/start-catalogue.css">
 <link rel="stylesheet" href="css/project-workspace.css">
 <link rel="stylesheet" href="css/atlas-person-network.css">
+<link rel="stylesheet" href="css/atlas-topic-picker.css">
 <link rel="stylesheet" href="css/atlas-records-compact.css">
 <script type="module" src="js/start-catalog.js"></script>
 <script type="module" src="js/upload-entry.js"></script>
@@ -192,20 +193,22 @@
 <div id="atlas-entry"><h1>Bestand öffnen</h1><p>Wählen Sie einen Beispielbestand, suchen Sie in correspSearch oder öffnen Sie eine CMIF-Datei.</p></div>
 <section id="atlas-time" aria-label="Zeit und Briefnachweise" hidden>
     <h1 id="atlas-year-heading" hidden>Briefnachweise nach Jahr</h1>
-    <div class="atlas-topic-profile" id="atlas-topic-profile" hidden>
-        <div id="atlas-time-topic"></div>
-        <p id="atlas-topic-counts" aria-live="polite" aria-atomic="true"></p>
-        <span id="atlas-topic-key" class="atlas-topic-key" hidden>Thementreffer je Jahr</span>
-    </div>
+    <details id="atlas-time-options" class="atlas-time-options">
+        <summary>Weitere Zeitfilter</summary>
+        <div class="atlas-topic-profile" id="atlas-topic-profile" hidden>
+            <div id="atlas-time-topic"></div>
+            <p id="atlas-topic-counts" aria-live="polite" aria-atomic="true"></p>
+            <span id="atlas-topic-key" class="atlas-topic-key" hidden>Thementreffer je Jahr</span>
+        </div>
+        <div class="atlas-day" id="atlas-day-controls" hidden>
+            <label for="atlas-day">Versanddatum</label>
+            <input id="atlas-day" type="date">
+            <button type="button" id="clear-day" hidden>Datum aufheben</button>
+        </div>
+    </details>
     <div id="atlas-time-chart"></div>
-    <button id="atlas-undated" type="button" hidden></button>
     <div id="atlas-month-chart" hidden></div>
     <div id="atlas-chronology" hidden></div>
-    <div class="atlas-day" id="atlas-day-controls" hidden>
-        <label for="atlas-day">Tagesbelege</label>
-        <input id="atlas-day" type="date">
-        <button type="button" id="clear-day" hidden>Tag aufheben</button>
-    </div>
 </section>
 <section id="atlas-person-network" aria-label="Personennetz" tabindex="-1" hidden></section>
 <section id="atlas-exchanges" class="atlas-analysis" aria-label="Briefwechsel" hidden></section>
@@ -234,7 +237,7 @@
 </div>
 
 <dialog id="atlas-evidence" aria-labelledby="evidence-heading"></dialog>
-<dialog id="quality"><header><h2>Datenlage der aktiven Filter</h2><button id="dismiss-quality" type="button">Schließen</button></header><p id="quality-overview"></p><p id="quality-import-coverage" hidden></p><ul id="quality-items"></ul><p><a href="data/atlas/SOURCES.html">Quellen und Lizenzen der Karte</a></p><div id="quality-selection" hidden><label for="quality-search">Nachweise durchsuchen</label><input id="quality-search" type="search"><p id="quality-count"></p><ol id="quality-results"></ol><button id="quality-more" hidden>Mehr Nachweise anzeigen</button></div></dialog><p id="message" role="status" class="atlas-notice" hidden></p>
+<dialog id="quality"><header><h2>Datenlage der aktiven Filter</h2><button id="dismiss-quality" type="button">Schließen</button></header><p id="quality-overview"></p><p id="quality-topics" hidden></p><button id="atlas-undated" type="button" hidden></button><p id="quality-import-coverage" hidden></p><ul id="quality-items"></ul><p><a href="data/atlas/SOURCES.html">Quellen und Lizenzen der Karte</a></p><div id="quality-selection" hidden><label for="quality-search">Nachweise durchsuchen</label><input id="quality-search" type="search"><p id="quality-count"></p><ol id="quality-results"></ol><button id="quality-more" hidden>Mehr Nachweise anzeigen</button></div></dialog><p id="message" role="status" class="atlas-notice" hidden></p>
 </section>
 </main>
 <footer class="project-footer">

@@ -294,6 +294,12 @@ In der Briefliste erscheinen übereinstimmende Orts- und Editionsangaben einmal.
 
 Der Vergleich Graz und Wien 1913 zeigt die beiden Absendeorte in der Karte. Wahl eines Orts wechselt das zugehörige Personennetz. Die stärksten Verbindungen sind in der Grafik bedienbar, die vollständige Liste führt auch kleinere Verbindungen. Eine Verbindung öffnet ihre Briefnachweise unter Karte und Netz. Im HSA-Beispiel fehlen Empfangsorte. Die Karte zeigt die bekannten Absendeorte und das Netz die Personenbeziehungen.
 
+## Zeitprofil und Briefliste
+
+Das Jahresprofil zeigt die gesamte Zeitreihe für den gewählten Ort und hebt das ausgewählte Jahr mit seiner Briefzahl direkt an der Marke hervor. Der native Jahresfilter steht vor dem Diagramm. Die Darstellung beginnt mit Gesamtzahlen. Eine zweite Einstellung zeigt die Briefsprachen oder Bestandsgruppen, soweit sie in der Zeitreihe erfasst sind. Jahreswahl, Datumswahl und Zeitraum ändern zunächst die Auswahl. Die Briefaktion öffnet die Nachweise.
+
+Themen und Versanddatum stehen bei den weiteren Zeitfiltern. Die Suche verkürzt die Themenwahl in umfangreichen Beständen. Die Datenlage nennt die Themenabdeckung und führt zu den Nachweisen ohne bestimmbares Versandjahr. Der Arbeitskopf verwendet kurze Orts- und Zeitangaben. Filter, Export und Datenlage haben zugängliche Symbolaktionen.
+
 ## Visuelle Studien zum Vergleich
 
 Die Bildentwürfe für Graz und Wien sowie für Schönbach erprobten eine helle Arbeitsfläche, dunkle Schrift, Blau und Petrol zur Unterscheidung zweier Datenreihen und Rostrot für die ausgewählte Marke oder Hauptaktion. Die dargestellten Wappen und die auf der Karte eingezeichneten Verbindungslinien stammen aus der Bildgenerierung. Sie sind Entwurfsmaterial. Im Atlas gelten das vorhandene Projektlogo und die tatsächlich überlieferten Ortsangaben.
