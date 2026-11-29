@@ -47,6 +47,12 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-29, Ausbauplan bis 0.12.0
+
+- Anlass: Auftrag des Operators: „ich will den corresexplroer deutlich verbessern udn optimieren udnauch ausbauen udn eine chtes tool machen! das man wirklich verwenden kann!“
+- Entschieden: Plan in drei Iterationen, [plan.md](plan.md#ausbau-bis-0120). Auf seine Antwort „ja, alle vier, trag den plan ein und leg los“ gelten ADR-012 bis ADR-015: Atlas als einzige Arbeitsfläche, Erkundung eines Bestands vor dem Editionsvergleich, Hauptaktion nach lokaler Wahl, gemeinsame Person oben im Briefwechselvergleich.
+- Geändert: [plan.md](plan.md), [specification.md](specification.md#entscheidungen). Die beiden entschiedenen Fragen sind aus „Warten auf den Operator“ entfernt.
+
 ### 2026-11-29, Startseite mit Übersicht, Ladezustand und Vornamenssuche
 
 - Anlass: Rückmeldung des Operators zur Startseite, wörtlich in [design.md](design.md#2026-11-29-abends-startseite-übersicht-und-ladezustand). Eine Suche nach „Hugo“ fand nur Personen mit Nachnamen Hugo.

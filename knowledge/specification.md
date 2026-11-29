@@ -785,3 +785,43 @@ Wahl. Stimmen Briefe aus verschiedenen Dateien in identifiziertem Absender, iden
 Begründung. Ob zwei Einträge einen Brief meinen, ist eine Aussage über die Überlieferung, die Fachkenntnis der Editionen braucht.
 
 Effekt. Zählungen über mehrere Bestände enthalten solche Briefe doppelt, der Filter „Auch in anderer Datei“ listet sie. Die Wahl traf die bauende Session am 2026-11-14, der Operator hat sie nicht bestätigt.
+
+### ADR-012 Der Atlas ist die einzige Arbeitsfläche
+
+Kontext. Atlas und klassischer Explorer bieten verschiedene Ansichten desselben Bestands mit eigenen Zuständen, Menüs und Gestaltungen. Die Durchsicht mit 30 Prüfern fand vier Gestaltungssysteme auf den öffentlichen Seiten.
+
+Wahl. Ab 0.11.0 ist der Atlas die einzige Arbeitsfläche. Was nur der Explorer bietet, zieht um, danach entfällt der Explorer. Alte Adressen leiten in die entsprechende Atlas-Ansicht weiter.
+
+Begründung. Ein Weg vom Bestand zur Auswahl und zu den Briefen ist leichter zu lernen, zu prüfen und zu pflegen als zwei.
+
+Effekt. Bis zum Umzug bleiben beide Oberflächen erreichbar. Entschieden vom Operator am 2026-11-29.
+
+### ADR-013 Erkundung eines Bestands vor dem Editionsvergleich
+
+Kontext. [project.md](project.md#vorschlag-editionsvergleich) schlägt den Editionsvergleich als Forschungsaufgabe vor, offen war seine Gewichtung gegenüber der Erkundung eines Bestands.
+
+Wahl. Bis 0.12.0 ist die Erkundung eines Bestands die Hauptaufgabe. Der Vergleich zweier Bestände kommt in 0.12.0 als Ausbau der Bestandssuche.
+
+Begründung. Der Vergleich setzt eine Arbeitsfläche voraus, auf der ein einzelner Bestand verlässlich lesbar ist.
+
+Effekt. Entschieden vom Operator am 2026-11-29.
+
+### ADR-014 Die Hauptaktion folgt der lokalen Wahl
+
+Kontext. In Raum–Zeit, Briefwechsel und Schönbach-Vergleich öffnete „N Briefe öffnen“ die gesamte Auswahl, auch wenn eine Jahresmarke oder ein Jahr gewählt war. Beide unabhängigen Leser vom 2026-11-29 erwarteten die Briefe der Wahl.
+
+Wahl. Ist eine Jahresmarke oder ein Jahr gewählt, öffnet die Hauptaktion deren Briefe und nennt deren Zahl. Ohne lokale Wahl öffnet sie die Auswahl.
+
+Begründung. Die Aktion soll tun, was ihre Zahl verspricht, und die Zahl soll zum zuletzt Gewählten gehören.
+
+Effekt. Entschieden vom Operator am 2026-11-29.
+
+### ADR-015 Die gemeinsame Person steht im Briefwechselvergleich oben
+
+Kontext. Allein zeigte Gauß–Bessel Gauß oben, im Vergleich mit Humboldt–Bessel stand Bessel oben, ohne Hinweis.
+
+Wahl. Haben zwei verglichene Briefwechsel eine Person gemeinsam, steht sie in beiden Reihen oben, ein kurzer Satz sagt das. Ohne gemeinsame Person bleibt die Reihenfolge der Auswahl.
+
+Begründung. Gleiche Richtung in beiden Reihen macht die Schreibrichtungen vergleichbar.
+
+Effekt. Entschieden vom Operator am 2026-11-29.

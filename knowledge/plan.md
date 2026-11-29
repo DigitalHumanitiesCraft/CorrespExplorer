@@ -25,6 +25,47 @@ Der Plan führt, was an CorrespExplorer offen ist: angenommene Vorhaben, die noc
 
 Herkunft der Punkte: Operator, unabhängige Prüfung (Agent ohne Kenntnis der Bauenden), Bauende (die Session oder der Agent, die gebaut haben), Durchsicht (Prüfung durch Agenten nach dem Bau). „Wartet auf den Operator“ heißt, dass ohne seine Entscheidung nicht weitergearbeitet wird.
 
+## Ausbau bis 0.12.0
+
+Angenommen vom Operator am 2026-11-29 („ja, alle vier, trag den plan ein und leg los“) auf seinen Auftrag, CorrespExplorer zu einem Werkzeug zu machen, „das man wirklich verwenden kann“. Leitbefund: Atlas und klassischer Explorer sind zwei Werkzeuge mit eigenen Zuständen, Menüs und Gestaltungen. Brauchbar wird CorrespExplorer mit einer Arbeitsfläche und einem Weg: Bestand finden, Auswahl treffen, Briefe prüfen, Ergebnis sichern oder teilen.
+
+Entscheidungen des Operators vom 2026-11-29, ausgeführt in [specification.md](specification.md#entscheidungen) als ADR-012 bis ADR-015:
+
+1. Der Atlas wird die einzige Arbeitsfläche, der klassische Explorer entfällt in 0.11.0. Alte Adressen leiten weiter.
+2. Hauptaufgabe bis 0.12.0 ist die Erkundung eines Bestands, der Editionsvergleich kommt als Ausbau in 0.12.0.
+3. Die Hauptaktion folgt der lokalen Wahl. Ist eine Jahresmarke gewählt, öffnet sie deren Briefe.
+4. Im Briefwechselvergleich steht die gemeinsame Person oben, mit kurzem Hinweis.
+
+### 0.10.0, Abschluss und Grundlagen
+
+- Bestandssuche: Trefferliste in Gruppen „Personen“ und „Bestände“, ein Satz zu CMIF und correspSearch, Personenregister mit Briefzahl je Person, damit die Rangfolge nicht von einer Heuristik abhängt.
+- Eine Zähleinheit „Briefe“ in allen Oberflächentexten.
+- Export: eindeutige `id` über Bestände, Dateinamen mit Bestand und Zeitraum, Themen und Datierungswortlaut im CSV.
+- Bestätigte kleinere Befunde: Tabfolge und Singular der Raum-Zeit-Marken, Worttrennung bei 360 px, Zeile „45 von 59 angezeigt“, Wien unter zwei GeoNames-Kennungen.
+- Entscheidungen 3 und 4 umsetzen.
+- Journal verdichten.
+- Abnahme: alle Prüfungen grün, eine neue Prüferrunde findet auf Startseite und Bestandssuche keinen Bedienfehler.
+
+### 0.11.0, eine Arbeitsfläche
+
+- Fester Arbeitskopf mit Bestand, aktiver Auswahl und den Darstellungen des Gegenstands. Hauptnavigation nach Gegenständen: Übersicht, Briefe, Personen, Orte, Zeit, Themen.
+- Personenliste und Korrespondenzkreis, Themenraster, Zeitansicht, Briefliste mit Suche und Wissenskorb ziehen in den Atlas. Danach entfallen klassischer Explorer, separate HSA-Vergleichsseite und doppelte Kopfzeilen, alte Adressen führen über eine Weiterleitung in die neue Ansicht. Die Baufolge unter [Neubau der gemeinsamen Arbeitsfläche](#neubau-der-gemeinsamen-arbeitsfläche) gilt weiter.
+- Verlauf und Teilen: jede Auswahl ein Verlaufseintrag, geöffneter Brief, Briefliste, Filter und Vergleich in der URL.
+- Nach dem Laden eines Bestands zuerst eine ruhige Übersicht mit einer Frage statt aller Ansichten zugleich (Rückmeldung der Fachleserin vom 2026-11-20).
+- Barrierefreiheit: native `<dialog>`, Touchziele ab 24 px, Kontraste der Sprachfarben, Screenreader-Lauf auf einem Rechner mit NVDA.
+- Abnahme: Aufgabensatz und der Weg Fallauswahl, Brief 654, GAMS laufen ohne die alten Seiten, die Dichtemessung hält die Grenzen in allen Ansichten.
+
+### 0.12.0, Ausbau und Erprobung
+
+- Bestände aus correspSearch kombinieren: zwei Suchtreffer nebeneinander laden, die Herkunft jedes Briefs bleibt bis in den Export sichtbar ([Editionsvergleich](project.md#vorschlag-editionsvergleich)).
+- Datenlage als Filter: fehlende Koordinaten, unsichere Datierungen, Personen ohne Normdaten.
+- Merkmale mit wenigen Ausprägungen werden Filter, eines färbt die Grafiken.
+- Wissenskorb als Arbeitsstand, der sich als lokale Datei speichern und wieder laden lässt.
+- Erprobung mit zwei bis drei Forschenden an eigenen Fragen, ihre Urteile wörtlich im Journal.
+- Abnahme: Mindestens eine Forscherin beantwortet eine eigene Frage mit dem Werkzeug und vollzieht den Weg zu den Briefen nach.
+
+Zurückgestellt: Aussagen über Dritte aus GOSSIP (Lieferform offen), Register aus Briefen, Personen und Orten (als eigene Fassung nach 0.11.0).
+
 ## Richtung
 
 Der Operator hat am 2026-11-14 entschieden, dass CorrespExplorer das Sichtwerkzeug für das gemeinsame Briefmodell des Projekts GOSSIP wird, mit wenigen großen Ansichten über einer gemeinsamen Auswahl ([design.md](design.md#rückmeldungen-des-operators)). Seine Urteile vom Abend sind als [gemeinsame Regeln aller Ansichten](design.md#gemeinsame-regeln-aller-ansichten) zusammengefasst. Gebaut sind Startseite, Startansicht, Briefliste, Zeit als eine Ansicht, Themen als Raster und Anteile, die geteilten Teile der Auswahl und seit `7e04269` der Durchgang über alle Ansichten nach diesen Regeln. Die Promptotyping-Folge, die er am 2026-11-14 für alle Projekte verlangt hat, ist mit der Übergabe in `ce4dcf4` gelaufen. Am 2026-11-15 hat er über die koordinierende Session verlangt, alle Projekte auf eine fertige, stabile Version zu bringen. Für CorrespExplorer ist das `v0.9.0` ([Veröffentlichung](#veröffentlichung)).
@@ -108,9 +149,7 @@ Die [Bestandssuche und die weiteren Ansichten](atlas.md#bestandssuche-und-weiter
 - Die Abnahme aller Ansichten am Bildschirm, die er seit ihrem Umbau nicht gesehen hat.
 - Die verbleibenden Fragen aus dem Durchgang über die Ansichten, im Wortlaut im [Journal](journal.md#open).
 - Herkunft und Rechteinhaber des Logos des Werkzeugs ([data.md](data.md#rechte-und-lizenzen)). Seit 2026-11-29 zeigt der Atlas-Einstieg das Logo auf seine Anweisung, Urheber und Lizenz sind in `docs/assets/correspexplorer/PROVENANCE.md` nachzutragen.
-- Umfang der Hauptaktion. In Raum–Zeit, Briefwechsel und Schönbach-Vergleich öffnet „N Briefe öffnen“ die gesamte Auswahl, während Jahresmarke oder Jahreswahl eine kleinere Teilmenge zeigen, die ein zweiter, schwächer gestalteter Knopf öffnet. Beide unabhängigen Leser vom 2026-11-29 griffen zuerst zum Hauptknopf. Ob die Hauptaktion der lokalen Wahl folgt oder die Teilmenge stärker ausgezeichnet wird, ist eine Gestaltungsentscheidung. Herkunft: unabhängige Leser.
 - Datierungswahl im Export. Bei Brief 8307 tragen `date` und `year` in CSV und JSON die CMIF-Werte (1919), die angewandte Lesart steht in `atlas_date_applied` und `atlas.dateDecision`. Ein Export für 1900 enthält damit einen Brief mit `year` 1919. Ob die Hauptspalten der angewandten Lesart folgen, ist eine fachliche Entscheidung. Herkunft: unabhängiger Leser.
-- Schreibrichtung im Briefwechselvergleich. Allein zeigt Gauß–Bessel oben Gauß an Bessel, im Vergleich mit Humboldt–Bessel steht dieselbe Reihe als „Bessel ↔ Gauss“ mit Bessel oben, ohne Hinweis. Ob die gemeinsame Person im Vergleich oben steht, ist festzulegen und dann zu erläutern. Herkunft: unabhängige Leser.
 - Die Form des Netzwerks, fünf Fragen in [network-figures.md](network-figures.md).
 - Beim Favicon und bei den lokalen Korpusdateien sind vor einer Löschentscheidung die aktuellen Verbraucher zu berücksichtigen ([Aufräumen](#aufräumen)).
 - Ob der Dialog „Datensatz konfigurieren“ nach dem Laden eigener Daten entfällt. Er fragt vor dem ersten Blick nach der Anreicherung, setzt sie als Vorgabe, und sein Schließen-Kreuz verwirft den Bestand.
