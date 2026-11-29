@@ -44,6 +44,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-29 Gemeinsame Briefbelege
+
+Atlas, klassischer Explorer und HSA-Demo zeigen Versanddatum, Orte und Herkunft über eine gemeinsame Komponente. Der Editionslink bleibt von der Metadatenquelle getrennt. In der unabhängigen Bildschirmprüfung lag der Editionslink am Kartenpunkt zunächst unter dem sichtbaren Ausschnitt. Der Beleg öffnet nun oben und stellt den Editionslink vor die technischen Herkunftsfelder. Die [Prüfung](testing.md#gemeinsame-briefbelege) hält die Fälle am Original fest.
+
 ### 2026-11-29 Gemeinsamer Import und Filterauswertung
 
 Atlas und klassischer Explorer verwenden dieselbe Importgrenze und dieselben Briefprädikate. Der klassische Explorer hält seine Filter im State Manager. Im Atlas verwenden Ansicht, Export, Adresse und Verlauf dieselbe Auswahl. Die bestehenden Direktlinks und die Herkunft der importierten Nachweise sind Teil der [Prüfung](testing.md#import-filter-und-verlauf). Der [Aufräumplan](plan.md#aufräumen) führt die offenen Arbeiten an den Belegen und öffentlichen Einstiegen.

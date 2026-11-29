@@ -319,6 +319,7 @@ export async function parseCMIFFiles(sources, onProgress = null, names = null, o
     const { merge = true, signal, forImport = false, skippedFiles = [] } = options;
     const parts = [];
     const skipped = [...skippedFiles];
+    const origins = [];
     const total = sources.length + skippedFiles.length;
     const parse = forImport ? importCMIF : parseCMIF;
     for (let i = 0; i < sources.length; i++) {
@@ -332,6 +333,10 @@ export async function parseCMIFFiles(sources, onProgress = null, names = null, o
             // Imported records name their file, including the lone entry of a manifest.
             if (forImport || sources.length > 1) part.letters.forEach(letter => { letter.file = name; });
             parts.push(part);
+            if (forImport) {
+                const { title, sourceReference, cmifUrl, publishers, licence } = part.meta;
+                origins.push({ file: name, title, sourceReference, cmifUrl, publishers, licence });
+            }
         } catch (error) {
             signal?.throwIfAborted();
             skipped.push({ name, reason: error.message });
@@ -343,7 +348,7 @@ export async function parseCMIFFiles(sources, onProgress = null, names = null, o
         const first = skipped[0];
         throw new Error((`Keine der ${total} Dateien enthält Briefe. ` + (first ? first.name + ': ' + first.reason : '')).trim());
     }
-    return mergeDatasets(parts, { total, skipped }, merge);
+    return mergeDatasets(parts, { total, skipped, origins }, merge);
 }
 
 // A value all parts share, else null
@@ -415,7 +420,10 @@ function mergeDatasets(parts, files, merge) {
             unique_places: new Set(letters.map(l => l.place_sent?.geonames_id).filter(Boolean)).size,
             date_range: { min: years.length ? Math.min(...years) : null, max: years.length ? Math.max(...years) : null },
             uncertainty: calculateUncertaintyStats(letters),
-            files: { total: files.total, loaded: parts.length, skipped: files.skipped, records: recordCount },
+            files: {
+                total: files.total, loaded: parts.length, skipped: files.skipped, records: recordCount,
+                ...(files.origins.length && { origins: files.origins })
+            },
             ...(skippedRecords && { skippedRecords })
         }
     };

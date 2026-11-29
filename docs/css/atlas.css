@@ -55,7 +55,7 @@ input[type=number] {width:77px}
 #record-list {list-style:none;margin:0;padding:0}
 #record-list button {border:0;border-top:1px solid var(--line);background:transparent;text-align:left;width:100%;padding:8px 0;display:grid;grid-template-columns:10px 74px minmax(0,1fr);align-items:baseline;gap:7px}
 #record-list button:hover {color:var(--accent)}
-#record-list time {font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+#record-list .atlas-point-date {font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 #record-list .people {font-size:15px;font-weight:600}
 #detail h3 {margin:5px 0;font-size:17px}
 #detail p {margin:5px 0;font-size:14px}
@@ -224,10 +224,6 @@ body[data-atlas-view="map"] #series .swatch { display: none; }
 .evidence-table { overflow: auto; }
 .evidence-table table { width: 100%; border-collapse: collapse; }
 .evidence-table th, .evidence-table td { text-align: start; padding: var(--space-sm); border-bottom: 1px solid var(--line); }
-.evidence-fields { display: grid; grid-template-columns: minmax(100px, max-content) 1fr; gap: var(--space-sm) var(--space-md); }
-.evidence-fields dt { font-weight: 600; }
-.evidence-fields dd { margin: 0; }
-.evidence-links { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-lg); }
 
 
 @media (max-width: 860px) {
@@ -247,8 +243,6 @@ body[data-atlas-view="map"] #series .swatch { display: none; }
 @media (max-width: 480px) {
     #atlas-evidence { font-size: var(--font-size-sm); }
     .evidence-table :is(th, td):nth-child(4) { display: none; }
-    .evidence-fields { grid-template-columns: 1fr; gap: var(--space-xs); }
-    .evidence-fields dd { padding-block-end: var(--space-xs); }
 }
 
 .atlas-collection-actions { position: relative; min-inline-size: 0; }

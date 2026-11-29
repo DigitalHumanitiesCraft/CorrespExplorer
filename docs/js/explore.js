@@ -18,6 +18,7 @@ import { countOf, renderLanguageKey, languageCategory } from './selection-ui.js'
 import { initMapView, updateMapPlaces, resizeMap, aggregateLettersByPlace } from './views/map-view.js';
 import { initSpacetimeView, renderSpacetime, spacetimeCounts } from './views/spacetime-view.js';
 import { initPersonsView, renderPersonsList } from './views/persons-view.js';
+import { letterEvidenceSource } from './letter-evidence.js';
 import { initLettersView, renderLettersList, showLetterDetail, clearLetterSearch, restoreCalendarDay, calendarDay, calendarDayDirection } from './views/letters-view.js';
 import { initTimelineView, renderTimeline as renderTimelineView } from './views/timeline-view.js';
 import { initComparisonView, getComparisonCentre, setComparisonMode, setComparisonPersons, restoreComparison, writeComparisonParams, renderComparison as renderComparisonView } from './views/comparison-view.js';
@@ -377,6 +378,7 @@ async function init() {
             onCalendarDayChange: updateUrlState,
             getFilteredLetters: () => filteredLetters,
             getAllLetters: () => allLetters,
+            getLetterEvidenceContext: letter => letterEvidenceSource(state.getMeta(), datasetSource, letter.file),
             hasActiveFilter,
             showLettersOfPerson,
             renderLanguageKey: renderViewLanguageKey

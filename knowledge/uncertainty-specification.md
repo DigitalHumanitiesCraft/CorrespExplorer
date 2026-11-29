@@ -9,7 +9,7 @@ method:
 status: draft
 language: en
 created: 2025-11-27
-updated: 2026-11-28
+updated: 2026-11-29
 authors: [Christopher Pollin]
 related: [specification, data, design, architecture]
 ---
@@ -133,6 +133,8 @@ Of the 774 HSA places with GeoNames ID, 635 carry coordinates and 139 do not (`m
 | unknown | "unbekannt" | `fa-question` ("Datum unbekannt") | `.date-unknown` |
 
 A range without `dateTo` shows the single date without icon. Colours of icons and classes come from tokens, see [design.md](design.md#unsicherheit); the classes are defined in `tokens.css` and `explore.css`.
+
+In open letter details, the Atlas, classic Explorer and HSA demo share the same date rendering. Text next to the date names partial precision, editorial inference and explicitly stated uncertainty independently. The date is left unmarked when its precision is a day and the edition gives no qualifier.
 
 ### Map Display
 

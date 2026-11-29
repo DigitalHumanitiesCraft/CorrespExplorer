@@ -90,6 +90,10 @@ Die Modultests prüfen nicht das gezeichnete Bild (D3, MapLibre, Zeichenflächen
 
 Der Smoke-Test lädt eine gespeicherte correspSearch-Seite und lässt die Folgeseite mit HTTP 503 scheitern. In beiden Arbeitsbereichen müssen die empfangenen Briefnachweise, der Hinweis und die Quellenangaben im JSON-Export zusammenpassen. Ein zweiter Prüffall ermittelt die erwarteten Brief-IDs aus dem mitgelieferten HSA. Er verbindet Jahr, Absendeort, Person und Briefsprache, prüft den Direktlink, wechselt die Ansicht und liest nach Browser-Zurück sowie Browser-Vorwärts die Brief-IDs im CSV- und JSON-Export. Der Atlas stellt beim Navigieren im Verlauf auch die jeweils importierten Quellen wieder her. Ein Neuladen leert den Speicher für lokale Dateien und zeigt beim Öffnen eines solchen Verlaufseintrags den Hinweis zum erneuten Import.
 
+## Gemeinsame Briefbelege
+
+`tests/browser/briefwechsel.py` prüft den tagesgenauen HSA-Beleg `o:hsa.letter.654`, die Monatsangabe in `o:hsa.letter.975` und den undatierten Beleg `o:hsa.letter.646` in drei Arbeitsbereichen. Der Browsertest gleicht die Editionsadresse und die getrennte CMIF-Quelle ab. Die unabhängige Prüfung öffnete den Editionsbeleg in GAMS und verfolgte den Weg vom Atlas-Kartenpunkt Graz 1913 bis zum Brief `o:hsa.letter.5744`. Der gemeinsame Import der Dateien Humboldt–Bessel und Nachlass Schönbach prüft für beide Belege die jeweils eigene Metadatenadresse und Lizenz. Humboldt–Bessel, Briefnummer 74, zeigt eine ausdrücklich unsichere Zeitspanne und den Hinweis auf den fehlenden Editionslink.
+
 ## Jahresvergleich der Briefwechsel
 
 `tests/browser/briefwechsel.py` liest die originale CMIF-Datei und prüft die beiden Schreibrichtungen und vollständigen Belegmengen für 1912 und 1913 im Atlas, klassischen Explorer und in der HSA-Demo. Die Gruppe ohne eindeutiges Jahr wird getrennt auf ihre Nachweise und erreichbaren Editionslinks geprüft. Der Modultest verwendet den vorhandenen TEI-Testfall mit einer Spanne von 1850 bis 1950 und prüft, dass ihr Nachweis außerhalb der Achse bleibt.

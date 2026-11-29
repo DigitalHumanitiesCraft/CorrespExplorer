@@ -33,9 +33,8 @@ main>p { margin:.25rem 0 1rem; }
 #results:empty {border:0;}
 @media(max-width:650px){.summary{gap:.15rem .6rem;} .summary h2 {width:100%;} .bin{height:5.5rem;} .ticks span:first-child{text-align:left;} .ticks span:last-child{justify-self:end;}}
 .back-to-plot {padding:.25rem 0; border:0; color:var(--color-link); background:transparent; text-decoration:underline; cursor:pointer;}
-.record {display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.5rem 1rem; align-items:baseline; border-bottom:1px solid #d6d2c8;}
+.record {border-bottom:1px solid var(--color-border-light);}
 #results .record details {border:0;}
-@media(max-width:650px){.record{display:block;padding-bottom:.5rem;}.record>a{font-size:.9rem;}}
 
 .year-control {display:inline-flex; align-items:center; gap:.6rem; font-weight:600;}
 .year-control input {font:inherit; font-variant-numeric:tabular-nums; min-height:44px; width:5.5rem; padding:0 .5rem; border:1px solid var(--color-border-control); color:var(--color-text); background:var(--color-bg);}

@@ -1,5 +1,6 @@
 import { exchangeYears, indexExchanges } from './exchange-analysis.js';
 import { letterRecipients, letterSenders, personAuthority } from './utils.js';
+import { letterEvidenceSource, renderLetterEvidence } from './letter-evidence.js';
 import { formatDateWithPrecision } from './formatters.js';
 
 const people = [
@@ -11,7 +12,7 @@ const chart = document.querySelector('#chart');
 const results = document.querySelector('#results');
 const place = document.querySelector('#place');
 const topic = document.querySelector('#topic');
-let holding, rows, years, peak;
+let holding, rows, years, peak, evidenceContext;
 const yearInput = document.querySelector('#compare-year');
 let comparisonYear;
 let selected = null;
@@ -80,12 +81,8 @@ function showRecords() {
         const to = letterRecipients(letter).map(p => p.name).join(', ');
         summary.append(date, document.createTextNode('  ' + from + ' → ' + to));
         const detail = element('div', undefined,'detail');
-        detail.append(element('p','Absendeort: ' + (letter.place_sent?.name || 'unbekannt')));
+        detail.innerHTML = renderLetterEvidence(letter, evidenceContext);
         if (topics(letter).length) detail.append(element('p','Registerthemen: ' + topics(letter).join(', ')));
-        if (letter.url && /^https?:\/\//i.test(letter.url)) {
-            const link = element('a','Brief im Archiv öffnen');
-            link.href = letter.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; item.append(link);
-        }
         details.append(summary,detail); results.append(item);
     }
 }
@@ -171,7 +168,8 @@ function render() {
 async function init() {
     const response = await fetch('data/hsa-letters.json');
     if (!response.ok) throw new Error();
-    const { letters } = await response.json();
+    const { letters, meta } = await response.json();
+    evidenceContext = letterEvidenceSource(meta);
     rows = exchangesOf(letters);
     holding = [...new Set(rows.flatMap(row => [...row.values()].flatMap(bucket => bucket.rows)))];
     const dated = rows.flatMap(row => [...row.keys()].filter(Number.isInteger));

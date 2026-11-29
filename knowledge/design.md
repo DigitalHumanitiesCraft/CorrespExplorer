@@ -126,6 +126,8 @@ Die Zahl der Briefe nennt die Auswahlzeile. Über der Liste stehen nur die Treff
 
 Erschlossenes steht in eckigen Klammern mit einer Legendenzeile darüber. Der Dialog zeigt alles, was die Quelle zu dem Brief verzeichnet, auch was die Zeile schon sagt (Entscheidung des Operators vom 2026-11-14), mit Link zur Quelle und Weg zu correspSearch. Seit `65ea4b8` nennt er das ergänzte Datum neben dem gelesenen, weitere Absendeorte, jede Anschrift auf eigener Zeile und unter „Unter derselben Signatur“ die Briefe, die die Quelle unter derselben Signatur mit anderem Datum führt, jeder an Ort und Stelle zu öffnen. Gebaut in `c6185bc` und den folgenden Commits, vom Operator nicht gesehen.
 
+Atlas, klassischer Explorer und HSA-Demo verwenden im geöffneten Briefbeleg dieselben Angaben zu Versanddatum, Absendeort und dokumentierten Empfangsorten. Hinweise auf die Datierungsgenauigkeit und auf editorischen Zweifel stehen direkt am Datum. Der Editionslink folgt auf die Ortsangaben. Bibliografische Angabe, Datenanbieter, Datei sowie die Herkunft der Kartenkoordinaten stehen darunter, wenn sie bekannt sind. Die Metadatenquelle und ein ausgewiesener TEI-Volltext haben eigene Links. Fehlt ein Editionslink, steht das an seiner Stelle.
+
 ### Personen und der Korrespondenzkreis
 
 Der Einstieg zeigt den ganzen Kreis. Beim Vergrößern und Verschieben werden zusätzliche Namen lesbar. An der Figur stehen die Bedeutung der Zeitrichtung, der Briefzahl und des Außenrings. Ein Bedienelement stellt die Gesamtansicht wieder her.

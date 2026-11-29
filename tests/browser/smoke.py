@@ -986,7 +986,7 @@ class Smoke:
             assert page.locator("#record-list li").count() == 59
             page.locator("#search").fill("Lacombe")
             page.locator('#record-list [data-record="o:hsa.letter.5744"]').click()
-            assert page.locator("#source").get_attribute("href") == (
+            assert page.locator('#detail [data-evidence-link="edition"]').get_attribute("href") == (
                 "https://gams.uni-graz.at/o:hsa.letter.5744"
             )
             page.locator("#perspective-top").click()
@@ -1042,10 +1042,10 @@ class Smoke:
             assert point.text_content() == "Königsberg, 1835"
             assert page.locator("#record-list li").count() == 2
             page.get_by_role("button", name="Bessel → Humboldt").click()
-            assert "Brief Nr. 37" in page.locator("#letter-bib").inner_text()
+            assert page.locator('#detail [data-evidence-field="number"]').inner_text() == "37"
             page.locator("#back").click()
             page.get_by_role("button", name="Bessel → Gauß").click()
-            assert "Brief Nr. 173" in page.locator("#letter-bib").inner_text()
+            assert page.locator('#detail [data-evidence-field="number"]').inner_text() == "173"
 
             page.locator("#cmif").set_input_files(
                 [str(DOCS / "data" / "schoenbach.xml"), str(DOCS / "data" / "test-uncertainty.xml")]

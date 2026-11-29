@@ -131,6 +131,10 @@ Was ungenutzt bleibt und im [Plan](plan.md#aufräumen) steht:
 5. Die geteilten Teile verwenden statt eigener: `countOf()` für Zählungen, `renderLanguageKey()` für Sprachen, die Werte `PALE_TOKEN` oder `OUTSIDE_OPACITY` für das blasse Ganze, `deps.renderLanguageKey` für die Sprachlegende, `CHOOSABLE` und `OVER_MARK` für wählbare Marken, `renderDataTable()` mit eigenem `label` für die Tabelle, `revealLetters()` für die Briefe. Die Ansicht setzt keine eigene Zahl der Auswahl und keinen eigenen Filtersatz, beides steht in der Auswahlzeile.
 6. `VIEWS` und `GROUP_OF` in `tests/browser/smoke.py`, eine Suite für die reinen Funktionen, registriert in `run-all-tests.js`, `knowledge/context-maps/views.md`, und die Story in [specification.md](specification.md).
 
+## Gemeinsame Briefbelege
+
+`letter-evidence.js` rendert die gemeinsamen Belegfelder und Links. Der Atlas nutzt sie im Kartenpunkt und in der Belegtabelle, der klassische Explorer im Briefdialog und die HSA-Demo beim Öffnen einer Zeile. Die CMIF-Dateien eines Mehrdateiimports behalten ihre Herkunftsangaben je Datei. Der klassische Explorer löst sie über die Herkunftsdatei des Belegs auf. Bei mehreren gleichnamigen Dateien bleibt die dateibezogene Zuordnung offen. Die Quellenangabe am einzelnen Brief hat Vorrang vor der Sammlung.
+
 ## Datenfluss
 
 Atlas und klassischer Explorer verwenden `importCMIF()` als Grenze für eine Datei oder eine URL und `datasetImportNotices()` für Abdeckung und übersprungene Eingaben. Im klassischen Explorer können mehrere Dateien einer Edition gemeinsam ausgewertet werden. Der Atlas hält die Herkunft der einzeln geladenen Quellen fest. Scheitert eine API-Folgeseite, werden die geladenen Nachweise mit einem Hinweis auf den Teilbestand übernommen. Ein Abbruch beendet den Import.

@@ -63,6 +63,25 @@ def source_id(url: str) -> str:
     return url.rsplit("/", 1)[-1]
 
 
+def expect_hsa_evidence(detail: Locator, original: str) -> None:
+    expected_dates = {
+        "o:hsa.letter.654": "13.6.1913",
+        "o:hsa.letter.975": "Apr 1911 Nur der Monat ist angegeben.",
+        "o:hsa.letter.646": "unbekannt",
+    }
+    date = detail.locator('[data-evidence-field="date"]')
+    expect(date).to_have_text(expected_dates[original])
+    expect(detail.locator('[data-evidence-field="edition"]')).to_contain_text(
+        "Hugo Schuchardt Archiv"
+    )
+    editions = detail.get_by_role("link", name="Brief in der Edition öffnen")
+    expect(editions).to_be_visible()
+    expect(editions).to_have_attribute("href", f"https://gams.uni-graz.at/{original}")
+    expect(detail.get_by_role("link", name="Metadatenquelle öffnen")).to_have_attribute(
+        "href", "https://gams.uni-graz.at/context:hsa/CMIF"
+    )
+
+
 def check_year_selection(
     page: Page, url: str, reference: Reference, *, touch: bool
 ) -> None:
@@ -99,11 +118,12 @@ def check_year_selection(
             heading = page.locator("#results h2").inner_text()
             assert str(year) in heading and ("Lacombe", "Urquijo")[index] in heading
             if year == 1913 and index == 1:
-                source = page.locator('[data-letter="o:hsa.letter.654"] a')
-                assert source.is_visible()
-                assert (
-                    source.get_attribute("href")
-                    == "https://gams.uni-graz.at/o:hsa.letter.654"
+                detail = records.locator("summary").and_(
+                    page.locator('[data-letter="o:hsa.letter.654"] summary')
+                )
+                detail.press("Enter")
+                expect_hsa_evidence(
+                    page.locator('[data-letter="o:hsa.letter.654"]'), "o:hsa.letter.654"
                 )
             page.locator(".back-to-plot").press("Enter")
             assert button.evaluate("button => button === document.activeElement")
@@ -115,6 +135,15 @@ def check_year_selection(
     page.locator(".plot").first.wait_for()
     assert field.input_value() == "1913"
     assert page.locator('.bin[aria-current="true"]').count() == 2
+    field.fill("1911")
+    field.press("Enter")
+    open_records.nth(1).press("Enter")
+    for original in ("o:hsa.letter.975", "o:hsa.letter.646"):
+        if original.endswith(".646"):
+            page.locator(".plot .undated").nth(1).press("Enter")
+        detail = page.locator(f'[data-letter="{original}"]')
+        detail.locator("summary").press("Enter")
+        expect_hsa_evidence(detail, original)
 
 
 def atlas_pair(first: str, second: str) -> str:
@@ -179,13 +208,13 @@ def check_workspace(
 
     page.goto(url)
     expect(year_field).to_have_value("1913")
-    for year in (1913, 1912, None):
-        if year == 1912:
+    for year in (1913, 1911, 1912, None):
+        if year in (1911, 1912):
             if atlas:
-                year_field.fill("1912")
+                year_field.fill(str(year))
                 year_field.press("Enter")
             else:
-                year_field.select_option("1912")
+                year_field.select_option(str(year))
         for index, years in enumerate(reference):
             bucket = years[year]
             if atlas:
@@ -224,14 +253,16 @@ def check_workspace(
             ) == {source_id(url) for url in bucket}
 
             # A dated and undated Urquijo record lead to the same original in all views.
-            original = {1913: "o:hsa.letter.654", None: "o:hsa.letter.646"}.get(year)
+            original = {
+                1913: "o:hsa.letter.654",
+                1911: "o:hsa.letter.975",
+                None: "o:hsa.letter.646",
+            }.get(year)
             if index == 1 and original:
                 record = records.and_(page.locator(f'[{identity}="{original}"]'))
                 opener = record if atlas else record.locator(".letter-toggle")
                 opener.press("Enter")
-                expect(
-                    dialog.locator(f'a[href="https://gams.uni-graz.at/{original}"]')
-                ).to_be_visible()
+                expect_hsa_evidence(dialog, original)
                 if not atlas:
                     dialog.get_by_role("button", name="Schließen").press("Enter")
             (
@@ -245,6 +276,58 @@ def check_workspace(
         ("Atlas" if atlas else "Classic"),
         "1912, 1913 and unassigned-year evidence verified",
     )
+
+
+def check_import_provenance(page: Page, base: str) -> None:
+    docs = ROOT / "docs"
+    page.goto(base.rstrip("/") + "/index.html?dataset=hsa")
+    page.locator("#file-input").set_input_files(
+        [docs / "data/atlas/humboldt-bessel.xml", docs / "data/schoenbach.xml"]
+    )
+    page.locator("#config-skip-btn").click()
+    page.wait_for_url("**/explore.html*")
+    expect(page.locator("#loading")).to_be_hidden()
+    detail = page.locator("#letter-modal")
+    for record in ("74", "schoenbach005.html"):
+        page.evaluate(
+            """async id => {
+                const { showLetterDetail } = await import('./js/views/letters-view.js');
+                showLetterDetail(id);
+            }""",
+            record,
+        )
+        expect(detail).to_be_visible()
+        date = detail.locator('[data-evidence-field="date"]')
+        source = detail.get_by_role("link", name="Metadatenquelle öffnen")
+        licence = detail.get_by_role("link", name="Lizenz der Metadaten")
+        if record == "74":
+            expect(date).to_contain_text("6.11.1840 – 7.11.1840")
+            expect(date).to_contain_text("Von der Edition als unsicher markiert.")
+            expect(
+                detail.locator('[data-evidence-status="no-edition"]')
+            ).to_be_visible()
+            expect(detail.locator('[data-evidence-link="edition"]')).to_have_count(0)
+            expect(source).to_have_attribute(
+                "href", "https://correspsearch.net/storage/avhumboldt/Bessel.xml"
+            )
+            expect(licence).to_have_attribute(
+                "href", "https://creativecommons.org/licenses/by/4.0/"
+            )
+        else:
+            expect(
+                detail.locator('[data-evidence-field="destination"]')
+            ).to_contain_text("Graz")
+            expect(detail.locator('[data-evidence-link="edition"]')).to_have_attribute(
+                "href", "https://schoenbach.acdh.oeaw.ac.at/schoenbach005.html"
+            )
+            expect(source).to_have_attribute(
+                "href",
+                "https://raw.githubusercontent.com/acdh-oeaw/schoenbach/main/cmif_schoenbach.xml",
+            )
+            expect(licence).to_have_attribute(
+                "href", "https://creativecommons.org/publicdomain/zero/1.0/"
+            )
+        detail.get_by_role("button", name="Schließen").press("Enter")
 
 
 def check(base: str) -> None:
@@ -261,7 +344,7 @@ def check(base: str) -> None:
                 const urls = [];
                 for (const b of section.querySelectorAll('.undated:enabled, .bin:enabled')) {
                     b.click();
-                    urls.push(...Array.from(document.querySelectorAll('#results .record a'), a => a.href));
+                    urls.push(...Array.from(document.querySelectorAll('#results .record [data-evidence-link=edition]'), a => a.href));
                 }
                 return urls;
             }""")
@@ -272,7 +355,7 @@ def check(base: str) -> None:
         ).click()
         detail = page.locator('[data-letter="o:hsa.letter.654"]')
         detail.locator("summary").click()
-        assert detail.get_by_role("link").get_attribute("href") in rows[1]
+        expect_hsa_evidence(detail, "o:hsa.letter.654")
         assert "o:hsa.letter.654" not in {url.rsplit("/", 1)[-1] for url in rows[0]}
         page.locator("#filter-title").click()
         page.select_option("#place", label="Saint-Jean-de-Luz")
@@ -287,6 +370,7 @@ def check(base: str) -> None:
         check_year_selection(mobile, url, reference, touch=True)
         check_workspace(page, base, reference, atlas=False)
         check_workspace(page, base, reference, atlas=True)
+        check_import_provenance(page, base)
         browser.close()
 
 

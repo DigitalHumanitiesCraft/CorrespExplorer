@@ -1,4 +1,12 @@
-import { safeUrl } from './utils.js';
+import { formatDateWithPrecision, formatSingleDate } from './formatters.js';
+import { renderLetterEvidence } from './letter-evidence.js';
+
+export function renderAtlasLetterEvidence(row) {
+    return renderLetterEvidence(row.letter, {
+        edition: row.edition || row.bib, source: row.source, provider: row.provider,
+        licence: row.licence, coordinateSource: row.coordinate?.source
+    });
+}
 
 function node(tag, text, attributes) {
     const element = document.createElement(tag);
@@ -49,33 +57,9 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num }) {
             trigger.focus({ preventScroll: true });
         };
         const title = node('h3', direction(row));
-        const fields = node('dl', '', { className: 'evidence-fields' });
-        const certainty = { year: 'Jahr', month: 'Monat', day: 'Tag', range: 'Zeitraum', unknown: 'Unbekannt' };
-        for (const [label, value] of [
-            ['Versanddatum', dateLabel(row)],
-            ['Datierungsgenauigkeit', certainty[row.datePrecision]],
-            ['Absendeort', row.place],
-            ['Empfangsort', row.letter.places_received?.map(place => place.name).filter(Boolean).join(', ')],
-            ['Edition', row.bib],
-            ['Datenanbieter', row.provider],
-            ['Briefnummer', row.key],
-            ['Herkunftsdatei', row.file],
-            ['Koordinatenquelle', row.coordinate?.source]
-        ]) {
-            if (value) fields.append(node('dt', label), node('dd', value));
-        }
-        if (row.dateCertainty === 'low' || row.placeUncertain) {
-            fields.append(node('dt', 'Unsicherheit'), node('dd', 'Die Edition kennzeichnet Angaben als unsicher oder erschlossen.'));
-        }
-        const links = node('p', '', { className: 'evidence-links' });
-        for (const [url, caption] of [
-            [row.url, 'Originalbeleg ↗'], [row.source, 'Metadatenquelle ↗'],
-            [row.letter.textUrl, 'TEI-Volltext ↗'], [row.licence, 'Lizenz ↗']
-        ]) {
-            const href = safeUrl(url);
-            if (href) links.append(node('a', caption, { href, target: '_blank', rel: 'noopener noreferrer' }));
-        }
-        detail.replaceChildren(back, title, fields, links);
+        const evidence = node('div');
+        evidence.innerHTML = renderAtlasLetterEvidence(row);
+        detail.replaceChildren(back, title, evidence.firstElementChild);
         back.focus();
     }
 
@@ -90,7 +74,9 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num }) {
             button.onclick = () => showRecord(row, button);
             const principal = node('td');
             principal.append(button);
-            tr.append(node('td', dateLabel(row)), principal, node('td', row.place || 'Unbekannt'),
+            const date = node('td');
+            date.innerHTML = formatDateWithPrecision(row.letter);
+            tr.append(date, principal, node('td', row.place || 'Unbekannt'),
                 node('td', row.collection));
             return tr;
         }));
@@ -103,7 +89,7 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num }) {
         open(rows, record = null, title = 'Briefnachweise') {
             heading.textContent = title;
             selection = rows.map(row => ({ row, search: fold([
-                direction(row), dateLabel(row), row.place, row.key, row.bib,
+                direction(row), dateLabel(row), formatSingleDate(row.letter.date), row.place, row.key, row.bib,
                 ...(row.letter.places_received || []).map(place => place.name)
             ].filter(Boolean).join(' ')) }));
             limit = 45;

@@ -4,7 +4,8 @@
 // groups and rows (renderLetterGroups).
 
 import { isInBasket } from '../basket.js';
-import { debounce, escapeHtml, safeUrl, openModal, closeModal, personKey, letterSenders, letterRecipients, foldText, isKnownPlace } from '../utils.js';
+import { debounce, escapeHtml, openModal, closeModal, personKey, letterSenders, letterRecipients, foldText, isKnownPlace } from '../utils.js';
+import { renderLetterEvidence } from '../letter-evidence.js';
 import { formatDateWithPrecision, formatPersonName, formatPlaceName, getDatePrecisionClass, sharedLetterLabel } from '../formatters.js';
 import { LANGUAGE_COLORS, LETTER_FEATURES, NO_LANGUAGE, isRestLanguage, languageLabel } from '../constants.js';
 import { state } from '../state-manager.js';
@@ -736,33 +737,16 @@ export function showLetterDetail(record) {
 
     html += '<div class="letter-detail-section">';
     html += '<h4>Grunddaten</h4>';
-    // Date with its precision marker, as in the list (ADR-002)
-    html += detailRow('Datum', formatDateWithPrecision(letter), getDatePrecisionClass(letter.datePrecision, letter.dateCertainty));
-    // A date element the edition marked as supplied stands beside the date read, which stays as it is
-    if (letter.dateSupplied) html += detailRow('Ergänztes Datum', escapeHtml(letter.dateSupplied));
+    html += renderLetterEvidence(letter, deps.getLetterEvidenceContext(letter));
     html += detailRow('Absender', buildPersonLink(letter.sender));
     // The source names several senders, such as a person and a publishing house
     if (letter.senders) html += detailRow('Absender laut Quelle', letter.senders.map(p => escapeHtml(p.name)).join('; '));
-    // The wording says more than the machine-readable value wherever that value is no day
-    if (letter.dateWording && (letter.dateImplausible || letter.datePrecision !== 'day')) html += detailRow('Datum im Brief', escapeHtml(letter.dateWording));
     if (letter.placeText) html += detailRow('Ortsangabe im Brief', escapeHtml(letter.placeText));
     html += detailRow('Empfänger', letterRecipients(letter).map(buildPersonLink).join('; ') || buildPersonLink(null));
-    if (letter.place_sent?.name) {
-        html += detailRow('Absendeort', letter.place_sent.inferred
-            ? formatPlaceName(letter.place_sent.name, letter.place_sent.precision, true)
-            : buildPlaceLink(letter.place_sent));
-    }
     // Further places of sending the source names; the place above stays the one the views count
     if (letter.placeAlternatives?.length) {
         html += detailRow(alternativesLabel(letter), letter.placeAlternatives
             .map(p => (p.inferred ? formatPlaceName(p.name, 'exact', true) : buildPlaceLink(p))).join('; '));
-    }
-    if (letter.places_received?.length) {
-        const places = letter.places_received.map(p => {
-            const value = buildPlaceLink({ ...p, name: p.name || p.ref });
-            return p.inferred ? `[${value}]` : value;
-        });
-        html += detailRow(places.length === 1 ? 'Empfangsort' : 'Empfangsorte', places.join('; '));
     }
     // Actions besides sending and receiving, as the source states them
     for (const action of letter.furtherActions || []) {
@@ -777,8 +761,6 @@ export function showLetterDetail(record) {
     } else if (letter.address) {
         html += detailRow('Anschrift', escapeHtml(letter.address));
     }
-    if (letter.signature) html += detailRow('Signatur', escapeHtml(letter.signature));
-    if (letter.file) html += detailRow('Datei', escapeHtml(letter.file));
     if (letter.language?.label) html += detailRow('Sprache', escapeHtml(letter.language.label));
     if (hasBrackets(letter)) {
         html += '<p class="list-legend">Eckige Klammern: von der Edition erschlossen, nicht dem Brief entnommen.</p>';
@@ -838,11 +820,6 @@ export function showLetterDetail(record) {
     }
 
     html += '<div class="letter-detail-actions">';
-    if (safeUrl(letter.url)) {
-        html += `<a href="${escapeHtml(safeUrl(letter.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-            <i class="fas fa-external-link-alt" aria-hidden="true"></i> Zur Quelle
-        </a>`;
-    }
     const inBasket = isInBasket('letters', letter.id);
     html += `<button type="button" class="btn btn-basket ${inBasket ? 'in-basket' : ''}" data-letter-id="${escapeHtml(letter.id)}">
         <i class="fas fa-star" aria-hidden="true"></i> <span class="btn-basket-label">${inBasket ? 'Im Korb' : 'Zum Korb'}</span>

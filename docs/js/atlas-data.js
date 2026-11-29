@@ -1,5 +1,6 @@
 import { datasetImportNotices, importCMIF, parseCMIF } from './cmif-parser.js';
 import { isCorrespSearchUrl } from './correspsearch-api.js';
+import { letterEvidenceSource } from './letter-evidence.js';
 import { letterMonth } from './letter-filters.js';
 import { NO_LANGUAGE } from './constants.js';
 import { axisYear, buildIndices, csvCell, datedYearRange, letterRecipients, letterSenders, personKey, placeKey, safeUrl } from './utils.js';
@@ -31,9 +32,7 @@ function matchesPair(letter,a,b) {
 function rowsOf(dataset, source, fallback, grouping, cache, file = '', displayTitle = '') {
     const title = dataset.meta?.title;
     const collection = displayTitle || (title && title !== 'Untitled' ? title : fallback);
-    const licence = safeUrl(dataset.meta?.licence?.url || dataset.meta?.teiHeader?.licenceTarget);
-    const provider = dataset.meta?.sourceProvider || dataset.meta?.publishers?.map(item => item.name).filter(Boolean).join(', ')
-        || dataset.meta?.teiHeader?.publisher || '';
+    const { edition, licence, provider } = letterEvidenceSource(dataset.meta);
     return dataset.letters.map((letter,index)=>{
         const sendingPlace=letter.place_sent;
         const geo=String(sendingPlace?.geonames_id||'');
@@ -55,7 +54,7 @@ function rowsOf(dataset, source, fallback, grouping, cache, file = '', displayTi
             mentions:letter.mentions?.persons||[], topics:letter.mentions?.subjects||[],
             geo:geo || coordinateKey, place:sendingPlace?.name, placeUncertain:Boolean(sendingPlace?.inferred||sendingPlace?.cert==='low'),
             url:safeUrl(letter.url)||null, source, bib:letter.sourceCitation||dataset.meta?.sourceReference||collection,
-            key:briefNumber(letter),coordinate,collection,licence,provider,file,
+            key:briefNumber(letter),coordinate,collection,licence:safeUrl(licence),provider:provider||'',file,edition,
             letter:file ? {...letter,file} : letter,
             cataloguePlace
         };

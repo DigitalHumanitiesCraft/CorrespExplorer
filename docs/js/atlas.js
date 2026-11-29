@@ -1,10 +1,11 @@
 import { openAtlasData, openAtlasExample, importAtlasSources, authorityOptions, fitImportedData, exportAtlasRows, atlasViewProfile, atlasMonth, describeAtlasSource } from './atlas-data.js';
 import { countryRings, drawAtlasMotion, drawSpacetimeScene, groundProjection, groupSpaceTimeRows, prepareAtlasMotion } from './spacetime-renderer.js';
 import { downloadFile, placeKey, safeUrl } from './utils.js';
+import { formatDateWithPrecision, formatSingleDate } from './formatters.js';
 import { matchesLetterFilters, normalizePlaceKey } from './letter-filters.js';
 import { renderAtlasTime, renderAtlasMonths, renderAtlasChronology } from './atlas-timeline.js';
 import { mountAtlasCatalog } from './atlas-catalog.js';
-import { mountAtlasRecords } from './atlas-records.js';
+import { mountAtlasRecords, renderAtlasLetterEvidence } from './atlas-records.js';
 import { mountAtlasMap } from './atlas-map.js';
 import { hasAtlasExchanges, mountAtlasExchanges } from './atlas-exchanges.js';
 import { atlasContextCapabilities, mountAtlasContexts } from './atlas-contexts.js';
@@ -73,7 +74,7 @@ let view = 'time', profile, currentFilterView, hasExchanges, contextCapabilities
 let exchangeState = {};
 let activeDay = '', activeMonth = '', timeRows = [], baseTimeRows = [], profileBase = [], undatedRows = [], importTask, loadingExample = 0;
 let selectedRows=[], dataGroups={}, excluded=null, qualityLimit=40;
-let point, rowsAtPoint = [], selectedLetter, hovered, focusKey;
+let point, rowsAtPoint = [], selectedLetter, renderedPointRecord, hovered, focusKey;
 let camera = {yaw:0,pitch:Math.PI/2,zoom:1,dx:0,dy:0,top:true};
 let groups = [], scenePoints=new Map();
 let shapeFrame, cubeBySite, floorRings, worldRings, knownPlaces, cubePlaces;
@@ -549,7 +550,7 @@ function pinToMap() {
 }
 function renderList() {
     const term=fold($('search').value.trim());
-    const hits=rowsAtPoint.filter(r=>!term||fold(direction(r)+' '+r.date+' '+dateLabel(r)).includes(term));
+    const hits=rowsAtPoint.filter(r=>!term||fold(direction(r)+' '+r.date+' '+dateLabel(r)+' '+formatSingleDate(r.letter.date)).includes(term));
     text('list-count',term?num(hits.length)+' von '+num(rowsAtPoint.length)+' Nachweisen':num(rowsAtPoint.length)+(rowsAtPoint.length===1?' Nachweis':' Nachweise'));
     const colors=new Map(config.series.map(([id,,color])=>[id,color]));
     const entries=hits.map(r=>{
@@ -558,7 +559,9 @@ function renderList() {
         button.dataset.record=r.id;
         const swatch=element('span',{className:'swatch'});
         swatch.style.setProperty('--swatch',colors.get(r.series));
-        button.append(swatch,element('time',{},dateLabel(r)),element('span',{className:'people'},direction(r)));
+        const date = element('span', { className: 'atlas-point-date' });
+        date.innerHTML = formatDateWithPrecision(r.letter);
+        button.append(swatch, date, element('span',{className:'people'},direction(r)));
         li.append(button);
         return li;
     });
@@ -576,28 +579,16 @@ function paintPopover() {
     $('search-label').hidden=rowsAtPoint.length<=6;
     if(selectedLetter){
         const r=selectedLetter;
-        text('letter-title',direction(r));
-        text('letter-date', [dateLabel(r), r.place].filter(Boolean).join(' | '));
-        text('letter-bib',r.bib+(r.key?' | Brief Nr. '+r.key:''));
-        const uncertain=r.placeUncertain?'Absendeort erschlossen oder unsicher. ':'';
-        const dateNotes={year:'Datierung nur auf das Jahr',month:'Datierung nur auf den Monat',range:'Datumsintervall',unknown:'Kein genaues Versanddatum'};
-        text('precision',[uncertain,dateNotes[r.datePrecision],r.dateCertainty==='low'?'Datierung unsicher':''].filter(Boolean).join(' '));
-        $('precision').hidden=!$('precision').textContent;
-        const geoId = r.letter.place_sent?.geonames_id;
-        const coordinateLink = geoId ? 'https://www.geonames.org/' + encodeURIComponent(geoId) : null;
-        const coord=$('coord');
-        coord.replaceChildren(document.createTextNode(r.coordinate ? 'Koordinaten: ' + r.coordinate.source + (coordinateLink ? ' über ' : '') : ''));
-        if(coordinateLink&&r.coordinate){
-            const link=element('a',{href:coordinateLink},'GeoNames '+r.geo);
-            coord.append(link);
+        if (renderedPointRecord !== r) {
+            text('letter-title', direction(r));
+            $('letter-evidence').innerHTML = renderAtlasLetterEvidence(r);
+            renderedPointRecord = r;
+            popover.scrollTop = 0;
         }
-        coord.hidden=!r.coordinate;
-        const link=$('source');
-        const url=safeUrl(r.url)||safeUrl(r.source);
-        link.hidden=!url;
-        if(url)link.href=url;
-        link.textContent=r.url?'Brief in der Edition öffnen ↗':'CMIF-Quelle öffnen ↗';
-    } else renderList();
+    } else {
+        renderedPointRecord = null;
+        renderList();
+    }
     pin(popover,anchor());
 }
 function setPeriod(first, last) {
