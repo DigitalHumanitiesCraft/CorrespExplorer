@@ -296,9 +296,15 @@ Der Vergleich Graz und Wien 1913 zeigt die beiden Absendeorte in der Karte. Wahl
 
 ## Zeitprofil und Briefliste
 
-Das Jahresprofil zeigt die gesamte Zeitreihe für den gewählten Ort und hebt das ausgewählte Jahr mit seiner Briefzahl direkt an der Marke hervor. Der native Jahresfilter steht vor dem Diagramm. Die Darstellung beginnt mit Gesamtzahlen. Eine zweite Einstellung zeigt die Briefsprachen oder Bestandsgruppen, soweit sie in der Zeitreihe erfasst sind. Jahreswahl, Datumswahl und Zeitraum ändern zunächst die Auswahl. Die Briefaktion öffnet die Nachweise.
+Das Jahresprofil zeigt die gesamte Zeitreihe für den gewählten Ort und hebt das ausgewählte Jahr mit seiner Briefzahl direkt an der Marke hervor. Jahre und Zeiträume lassen sich an der Grafik mit Zeiger oder Tastatur wählen. Numerische Jahresgrenzen stehen einmal im Filterpanel. Die Darstellung beginnt mit Gesamtzahlen. Eine zweite Einstellung zeigt die Briefsprachen oder Bestandsgruppen, soweit sie in der Zeitreihe erfasst sind. Jahreswahl, Datumswahl und Zeitraum ändern zunächst die Auswahl. Die Briefaktion öffnet die Nachweise.
 
-Themen und Versanddatum stehen bei den weiteren Zeitfiltern. Die Suche verkürzt die Themenwahl in umfangreichen Beständen. Die Datenlage nennt die Themenabdeckung und führt zu den Nachweisen ohne bestimmbares Versandjahr. Der Arbeitskopf verwendet kurze Orts- und Zeitangaben. Filter, Export und Datenlage haben zugängliche Symbolaktionen.
+Ein Kalendersymbol öffnet Thema und Versanddatum aus der Werkzeugzeile, soweit diese Angaben vorliegen. Die Suche verkürzt die Themenwahl in umfangreichen Beständen. Die Datenlage nennt die Themenabdeckung und führt zu den Nachweisen ohne bestimmbares Versandjahr. Der Arbeitskopf verwendet kurze Orts- und Zeitangaben. Filter, Export und Datenlage haben zugängliche Symbolaktionen.
+
+## Werkzeugleisten und Briefwechsel
+
+Filter, Export, Datenlage und Kartenwerkzeuge verwenden im Atlas einheitliche Symbole mit zugänglichem Namen, sichtbarem Tastaturfokus und Tooltip. Antippen aktiviert die Aktion. Die Briefaktion bleibt mit Anzahl beschriftet. Perspektiven behalten ihre Textlabels, da sie die Lesart der Karte benennen. Die Karten-Jahreswahl öffnet örtliche Jahresbelege und ist fachlich von den Jahresgrenzen des Gesamtfilters getrennt. Die Anzahl der gesamten Auswahl steht am Briefknopf. Der Filterkopf wiederholt sie nicht.
+
+Der Briefwechsel verwendet die Überschrift des Arbeitskopfs. Suche und Briefwechselwahl bleiben beschriftet. Auf die Jahreswahl folgt die Grafik, danach die Belege je Paar. Ein Kreuz entfernt die Vergleichsreihe und führt den Fokus zur Briefwechselwahl zurück.
 
 ## Visuelle Studien zum Vergleich
 
@@ -319,6 +325,12 @@ Die Personensuche gruppiert Name und Rolle. Der Briefdialog führt Trefferzahl u
 Katalog, Personensuche, Datenlage und Briefliste verwenden eine Schließen-Schaltfläche mit sichtbarem Zeichen und zugänglichem Namen. Im klassischen Explorer entfallen die Trennlinie im Dialogkopf und der doppelte Abstand zum Inhalt. Im Schönbach-Vergleich bleibt der Titel der Gegenüberstellung sichtbar. Dekorative Zeilentrenner entfallen, Achsen, Datierungsquelle und Editionsbelege bleiben lesbar.
 
 ## Rückmeldungen des Operators
+
+### 2026-11-29, Symbolaktionen im Atlas
+
+> Ja, zieh das jetzt durchs ganze Projekt. Schau bei Zeit, Raum-Zeit und Briefwechsel, wo Icons mit Tooltips Text ersetzen können, räum die doppelten Bedienelemente weg und zeig mir die lokale Vorschau.
+
+Folge: Die drei Atlas-Ansichten nutzen dieselben Symbolaktionen. Die doppelte Jahreswahl im Zeitprofil und die zusätzlichen Hauptüberschriften sind entfernt. Die Belegaktionen bleiben lesbar. Die [Prüfung](testing.md#symbolaktionen-und-dichte-im-atlas) bezieht sich auf den gerenderten Stand.
 
 ### 2026-11-29, Platz und Beschriftungen in der Raum-Zeit-Ansicht
 

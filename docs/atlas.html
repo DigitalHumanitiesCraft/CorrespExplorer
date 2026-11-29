@@ -124,7 +124,7 @@
                     <button type="button" id="open-import">CMIF-Datei öffnen</button>
                 </div>
             </details>
-            <button type="button" class="filter-sidebar-toggle" id="toggle" aria-expanded="false" hidden aria-controls="sidebar" aria-label="Filter" title="Filter"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-6 2v4"/></svg><span class="atlas-control-text">Filter</span></button>
+            <button type="button" class="filter-sidebar-toggle" id="toggle" aria-expanded="false" hidden aria-controls="sidebar" aria-label="Filter" data-atlas-tip="Filter"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-6 2v4"/></svg></button>
         </div>
     </section>
 </header>
@@ -197,11 +197,11 @@
         <button id="perspective-oblique" type="button" aria-pressed="false">Schräg</button>
         <button id="perspective-top" type="button" aria-pressed="false">Draufsicht</button>
     </div>
-    <label id="atlas-mark-year-filter" hidden><span>Jahresbelege</span>
-        <select id="atlas-mark-year"><option value="" disabled selected>Jahr wählen</option></select>
+    <label id="atlas-mark-year-filter" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM8 4v4m8-4v4M4 10h16"/></svg>
+        <select id="atlas-mark-year" aria-label="Jahresbelege wählen"><option value="" disabled selected>Jahresbelege</option></select>
     </label>
-    <button id="atlas-basemap" type="button" aria-pressed="false" hidden>Detaillierte Grundkarte</button>
-    <button id="reset-camera" type="button" aria-label="Ansicht zurücksetzen" title="Ansicht zurücksetzen"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 1 6M4 5v6h6"/></svg><span class="atlas-control-text">Ansicht zurücksetzen</span></button>
+    <button id="atlas-basemap" type="button" aria-pressed="false" hidden aria-label="Detaillierte Grundkarte" data-atlas-tip="Detaillierte Grundkarte"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2V6Zm6-2v14m6-12v14"/></svg></button>
+    <button id="reset-camera" type="button" aria-label="Ansicht zurücksetzen" data-atlas-tip="Ansicht zurücksetzen"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 1 6M4 5v6h6"/></svg></button>
 </div>
 <div class="stage" id="stage" hidden>
 <div id="atlas-map" hidden></div>
@@ -227,7 +227,7 @@
 <section id="atlas-time" aria-label="Zeit und Briefnachweise" hidden>
     <h1 id="atlas-year-heading" hidden>Briefnachweise nach Jahr</h1>
     <details id="atlas-time-options" class="atlas-time-options">
-        <summary>Weitere Zeitfilter</summary>
+        <summary aria-label="Weitere Zeitfilter" data-atlas-tip="Weitere Zeitfilter"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM8 4v4m8-4v4M4 10h16"/></svg></summary>
         <div class="atlas-topic-profile" id="atlas-topic-profile" hidden>
             <div id="atlas-time-topic"></div>
             <p id="atlas-topic-counts" aria-live="polite" aria-atomic="true"></p>
@@ -236,7 +236,7 @@
         <div class="atlas-day" id="atlas-day-controls" hidden>
             <label for="atlas-day">Versanddatum</label>
             <input id="atlas-day" type="date">
-            <button type="button" id="clear-day" hidden>Datum aufheben</button>
+            <button type="button" id="clear-day" aria-label="Datum aufheben" data-atlas-tip="Datum aufheben" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
         </div>
     </details>
     <div id="atlas-time-chart"></div>
@@ -257,9 +257,9 @@
     </div>
     <div class="output">
         <button id="open-evidence" type="button" hidden>Briefe der Auswahl</button>
-        <button id="coverage" type="button" hidden title="Datenlage"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v5m0-8v.01M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0"/></svg><span id="atlas-coverage-label" class="atlas-control-text">Datenlage</span></button>
+        <button id="coverage" type="button" hidden aria-label="Datenlage" data-atlas-tip="Datenlage"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v5m0-8v.01M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0"/></svg></button>
         <details id="export-menu" hidden>
-            <summary aria-label="Exportieren" title="Exportieren"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span class="atlas-control-text">Exportieren</span></summary>
+            <summary aria-label="Exportieren" data-atlas-tip="Exportieren"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></summary>
             <div>
                 <button id="csv" type="button" hidden>Auswahl als CSV</button>
                 <button id="json" type="button" hidden>Auswahl als JSON</button>

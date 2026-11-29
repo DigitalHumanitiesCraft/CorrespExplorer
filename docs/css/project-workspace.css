@@ -284,21 +284,21 @@ body:not(.upload-entry) .upload-home {
     }
 }
 
-.project-site:is([data-atlas-view="time"], [data-atlas-view="spacetime"], [data-place-network]) .map-area #reading-header {
+.project-site[data-atlas-view] .map-area #reading-header {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-xs) var(--space-md);
     padding-block: var(--space-sm);
 }
-.project-site:is([data-atlas-view="time"], [data-atlas-view="spacetime"], [data-place-network]) #reading-title {
+.project-site[data-atlas-view] #reading-title {
     flex-basis: auto;
     font-size: clamp(1.2rem, 2vw, 1.65rem);
 }
-.project-site[data-atlas-view="spacetime"] .filter-sidebar__result {
+.project-site[data-atlas-view] .filter-sidebar__result {
     display: none;
 }
-.project-site[data-atlas-view="spacetime"] .reading-actions {
+.project-site[data-atlas-view] .reading-actions {
     gap: var(--space-xs);
 }
 .project-site[data-atlas-view="spacetime"] .reading-workspace:has(#atlas-evidence[open]) {
@@ -315,50 +315,9 @@ body:not(.upload-entry) .upload-home {
 .project-site[data-atlas-view="spacetime"] #atlas-map-controls {
     padding-inline: clamp(.65rem, 2vw, 2rem);
 }
-.project-site svg + .atlas-control-text {
-    margin-inline-start: var(--space-xs);
-}
-.project-site :is(#toggle, #reset-camera, #coverage, #export-menu > summary) svg {
-    vertical-align: middle;
-}
-.project-site:is([data-atlas-view="time"], [data-atlas-view="spacetime"], [data-place-network]) :is(#toggle, #reset-camera, #coverage, #export-menu > summary):not([hidden]) {
-    box-sizing: border-box;
-    display: inline-grid;
-    place-items: center;
-    min-inline-size: 44px;
-    min-block-size: 44px;
-}
-.project-site:is([data-atlas-view="time"], [data-atlas-view="spacetime"], [data-place-network]) #export-menu > summary {
-    list-style: none;
-}
-.project-site:is([data-atlas-view="time"], [data-atlas-view="spacetime"], [data-place-network]) #export-menu > summary::-webkit-details-marker {
-    display: none;
-}
-.project-site:is([data-atlas-view="time"], [data-atlas-view="spacetime"], [data-place-network]) .atlas-control-text {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-}
-.project-site[data-atlas-view="spacetime"] #atlas-mark-year-filter {
-    font-size: var(--font-size-sm);
-}
 @media (max-width: 600px) {
     .project-site[data-atlas-view="spacetime"] .stage {
         min-block-size: max(350px, 62dvh);
-    }
-}
-
-@media (max-width: 600px) {
-    .project-site[data-atlas-view="spacetime"] #atlas-mark-year-filter > span {
-        position: absolute;
-        inline-size: 1px;
-        block-size: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
     }
 }
 
@@ -421,7 +380,6 @@ body:not(.upload-entry) .upload-home {
     }
 }
 
-
 .reading-actions #graz-vienna-link:not([hidden]) {
     display: inline-flex;
     align-items: center;
@@ -429,22 +387,75 @@ body:not(.upload-entry) .upload-home {
     font-size: var(--font-size-sm);
 }
 
-/* Sized to match adjacent actions when the visible labels are collapsed. */
-.project-site:is([data-atlas-view="time"], [data-atlas-view="spacetime"], [data-place-network])
-:is(#toggle, #coverage, #export-menu > summary):not([hidden]) {
-    border: 1px solid var(--color-border-control);
+.project-site [data-atlas-tip]:not([hidden]) {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+    border: 1px solid transparent;
     border-radius: var(--radius-sm);
+    background: transparent;
     color: var(--color-link);
 }
-.project-site:is([data-atlas-view="time"], [data-atlas-view="spacetime"], [data-place-network])
-:is(#toggle, #coverage, #export-menu > summary):is(:hover, :focus-visible) {
-    background: var(--atlas-surface);
-    border-color: var(--color-primary-dark);
+body.project-site[data-atlas-workspace="space"] :is(#atlas-basemap, #reset-camera) {
+    min-block-size: 44px;
+    padding: 0;
 }
-.project-site :is(#toggle, #reset-camera, #coverage, #export-menu > summary) svg {
+.project-site summary[data-atlas-tip] { list-style: none; }
+.project-site summary[data-atlas-tip]::-webkit-details-marker { display: none; }
+.project-site [data-atlas-tip] svg,
+#atlas-mark-year-filter svg {
     inline-size: 21px;
     block-size: 21px;
-    stroke-width: 1.9;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.project-site [data-atlas-tip]:is(:hover, :focus-visible, [aria-pressed="true"]),
+.project-site details[open] > [data-atlas-tip] {
+    background: var(--atlas-surface);
+    border-color: var(--color-border-control);
+}
+.project-site [data-atlas-tip]:focus-visible {
+    outline: 2px solid var(--color-data);
+    outline-offset: 2px;
+}
+.project-site [data-atlas-tip]:is(:hover, :focus-visible)::after {
+    content: attr(data-atlas-tip);
+    position: absolute;
+    z-index: var(--z-raised);
+    inset-block-start: calc(100% + var(--space-xs));
+    inset-inline-end: 0;
+    inline-size: max-content;
+    max-inline-size: 11rem;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    background: var(--color-text);
+    color: var(--color-bg);
+    font: var(--font-size-sm) var(--font-base);
+    text-align: start;
+    pointer-events: none;
+}
+.project-site :is(details[open] > [data-atlas-tip], [data-atlas-tip][hidden])::after { content: none; }
+.project-site .reading-actions [data-atlas-tip]::after {
+    inset-block: auto calc(100% + var(--space-xs));
+}
+.project-site :is(#atlas-time-options summary, #clear-day)::after { inset-inline: 0 auto; }
+.project-site #atlas-mark-year-filter:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    color: var(--color-link);
+    font-size: var(--font-size-sm);
+}
+#atlas-mark-year { min-block-size: 44px; }
+@media (hover: none) {
+    .project-site [data-atlas-tip]:hover:not(:focus-visible)::after { content: none; }
 }
 
 .project-site[data-atlas-view="time"] #atlas-time {

@@ -29,6 +29,7 @@
 
 .atlas-exchanges__controls :is(input, select),
 .atlas-exchanges__chart-controls input {
+    box-sizing: border-box;
     inline-size: 100%;
     min-inline-size: 0;
     min-block-size: 2.75rem;
@@ -38,12 +39,6 @@
     background: var(--color-bg);
     color: var(--color-text);
     font: inherit;
-}
-
-.atlas-exchanges__chart-head {
-    display: grid;
-    grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
-    gap: var(--space-md) var(--space-xl);
 }
 
 .atlas-exchanges__chart-controls {
@@ -61,6 +56,12 @@
 .atlas-exchanges__chart-controls label {
     inline-size: 8rem;
     max-inline-size: 100%;
+}
+
+/* WebKit lets a long native option overflow its grid label. Leave room for the focus outline. */
+.atlas-exchanges__controls label:has(select) {
+    overflow: clip;
+    overflow-clip-margin: 4px;
 }
 
 .atlas-exchanges__plot {
@@ -171,7 +172,6 @@
         grid-template-columns: minmax(0, 1fr);
         margin-block-end: var(--space-sm);
     }
-    .atlas-exchanges__chart-head { grid-template-columns: minmax(0, 1fr); }
     .atlas-exchanges__chart-controls { flex-wrap: nowrap; }
     .atlas-exchanges__chart-controls label { flex-shrink: 0; inline-size: 6rem; }
     .atlas-exchanges__key { padding-block-end: var(--space-xs); }

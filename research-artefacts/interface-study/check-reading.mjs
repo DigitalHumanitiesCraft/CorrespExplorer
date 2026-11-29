@@ -250,15 +250,15 @@ try {
             await spatialSelection(page);
             await page.goto(base);
             await page.locator('.examples a').filter({ hasText: /Graz/ }).click();
-            const year = page.getByLabel('Versandjahr auswählen', { exact: true });
-            await year.selectOption('1912');
+            const year = page.locator('.atlas-time__figure');
+            await year.press('ArrowLeft');
+            await year.press('Enter');
             await page.waitForFunction(() => document.querySelector('#summary-count').dataset.count === '132');
             assert.ok(!await page.locator('#atlas-evidence').isVisible(), 'Year selection keeps the chart in view');
-            await year.selectOption('1913');
+            await year.press('ArrowRight');
+            await year.press('Enter');
             await page.waitForFunction(() => document.querySelector('#summary-count').dataset.count === '59');
             assert.ok(!await page.locator('#atlas-evidence').isVisible());
-            const plot = await page.locator('.atlas-time__figure').boundingBox();
-            assert.ok((await year.boundingBox()).y < plot.y, 'Year choice stays above the chart');
             await page.evaluate(() => window.scrollTo(0, 0));
             await shot(page, 'zeitprofil');
             await page.getByRole('button', { name: 'Nach Sprachen' }).click();
@@ -319,8 +319,8 @@ try {
             await shot(page, 'fehlender-editionslink');
             if (width === 360) {
                 await upload(page, ['demo-showcase.xml']);
-                const importedYear = page.getByLabel('Versandjahr auswählen', { exact: true });
-                await importedYear.selectOption('1880');
+                const importedYear = page.locator('.atlas-time__figure');
+                await importedYear.locator('[data-year="1880"] rect').first().click();
                 await page.waitForFunction(() => document.querySelector('#summary-count').dataset.count === '2');
                 assert.ok(!await page.locator('#atlas-evidence').isVisible());
                 const imported = await globalRecords(page, 2);

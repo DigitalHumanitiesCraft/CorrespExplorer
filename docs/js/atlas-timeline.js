@@ -372,14 +372,6 @@ function createChart(stage) {
     current.id = 'atlas-time-current';
     current.className = 'atlas-time__current';
     current.setAttribute('aria-live', 'polite');
-    const yearLabel = document.createElement('label');
-    yearLabel.className = 'atlas-time__year-choice';
-    const yearCaption = document.createElement('span');
-    yearCaption.textContent = 'Versandjahr';
-    yearLabel.append(yearCaption);
-    const yearChoice = document.createElement('select');
-    yearChoice.setAttribute('aria-label', 'Versandjahr auswählen');
-    yearLabel.append(yearChoice);
     const toolbar = document.createElement('div');
     toolbar.className = 'atlas-time__tools';
     const modes = document.createElement('div');
@@ -393,14 +385,11 @@ function createChart(stage) {
     totalButton.setAttribute('aria-pressed', 'true');
     seriesButton.setAttribute('aria-pressed', 'false');
     modes.append(totalButton, seriesButton);
-    toolbar.append(yearLabel, modes);
+    toolbar.append(modes);
     const legend = document.createElement('ul');
     legend.className = 'atlas-time__legend';
     legend.hidden = true;
     stage.replaceChildren(toolbar, legend, figure, current, instruction);
-    yearChoice.onchange = () => {
-        if (yearChoice.value) state.selectPeriod(Number(yearChoice.value), Number(yearChoice.value));
-    };
     let state, geometry, drag, active, rangeStart;
     let splitSeries = false;
     function updateLegend() {
@@ -516,13 +505,6 @@ function createChart(stage) {
         instruction.hidden = !state.years.size;
         toolbar.hidden = !state.years.size;
         seriesButton.textContent = seriesLabel;
-        const choices = [...state.years.keys()];
-        if (min === max && !state.years.has(min)) choices.push(min);
-        choices.sort((a, b) => a - b);
-        const placeholder = new Option('Jahr wählen', '');
-        placeholder.disabled = true;
-        yearChoice.replaceChildren(placeholder, ...choices.map(year => new Option(String(year), String(year))));
-        yearChoice.value = min === max ? String(min) : '';
         updateLegend();
         repaint();
     }

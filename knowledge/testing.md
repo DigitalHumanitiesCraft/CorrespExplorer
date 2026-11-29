@@ -354,7 +354,7 @@ Der separate Browser-Regressionslauf für den HSA-Vergleich prüft die Editionsl
 
 ## Jahresprofile und CMIF-Import auf der Startseite
 
-Der Browsertest `start_profiles_and_import` öffnet bei 1280 und 360 Pixeln alle drei markierten Jahre und gleicht die Zahl im Atlas ab. Er prüft Vorschlagssuche, das Laden der Schönbach-CMIF als lokale Datei und per URL sowie die drei direkten Bestandslinks bei Ausfall der Profildatei. Der Dichtecheck misst Such- und Importbereich und Figur in beiden Größen.
+Der Browsertest `start_profiles_and_import` öffnet bei 1280 und 360 Pixeln je ein belegtes Jahr aus allen drei Reihen und gleicht die Zahl im Atlas ab. Er prüft Vorschlagssuche, das Laden der Schönbach-CMIF als lokale Datei und per URL sowie die drei direkten Bestandslinks bei Ausfall der Profildatei. Der Dichtecheck misst Such- und Importbereich und Figur in beiden Größen.
 
 ## Bestandsfindung und Atlas-Ansichten, 2026-11-28
 
@@ -373,3 +373,11 @@ Die vier Richtungszahlen pro Jahr für 1912 und 1913 wurden am Versanddatum und 
 ## Lokale Briefliste und Export
 
 Der [Lesepfad in der lokalen Vorschau](variants/next-promptotype/interface-study.md#lesepfad-und-export-der-auswahl) wird mit `research-artefacts/interface-study/check-reading.mjs` geprüft. Der Check lädt CSV und JSON über die Oberfläche herunter und vergleicht die Kennungen mit den geöffneten Briefzeilen. Er unterscheidet die Jahresauswahl einer Edition vom gesamten Vergleichszeitraum, prüft die Suche innerhalb der Liste sowie Herkunft und fehlende Angaben bei lokalen Importen. Die Argumente sind der Playwright-Modulpfad, das Ausgabeverzeichnis für Screenshots und optional die Vorschauadresse.
+
+## Symbolaktionen und Dichte im Atlas
+
+Am 2026-11-29 wurden Zeit für Graz 1913, Raum–Zeit für Graz 1885–1913 und der Briefwechsel Humboldt, Gauß und Bessel bei 1280 × 800 und 360 × 740 im Browser geprüft. In Chrome, Firefox und WebKit öffneten Filter, Export und Datenlage per Maus, Tastatur oder simuliertem Touch. Die Zeitgrafik wählte 1912 mit der Tastatur. Die Jahreswahl an der Karte öffnete die 59 Grazer Belege für 1913. Im Briefwechsel öffnete 1835 seine Nachweise. Das Entfernen der zweiten Reihe stellte den Fokus zur Briefwechselwahl zurück. Eine zu kleine Kartenaktion und der seitliche Überlauf der nativen Briefwechselwahl in WebKit wurden behoben und nachgeprüft.
+
+Das Arbeitsprofil von `check_ui_density.cjs` blieb für alle sechs Normalzustände innerhalb der Dichte- und Grafikgrenzen. Die Zeitgrafik begann auf Desktop und Handy bei 241 und 368 px, die Raum–Zeit-Grafik bei 233 und 312 px, die Briefwechselgrafik bei 352 und 563 px. Im untersuchten ersten Bildschirm blieben bei 360 px rund 100 px der Briefwechselgrafik sichtbar. Der unabhängige Sichttest fand unklare Symbolbedeutungen vor der ersten Verwendung, schwer lesbare Sprachsegmente und die missverständliche Bezeichnung „Briefpaar“. Die Beschriftungen der Suche und Auswahl wurden anschließend präzisiert. Ein Lauf auf physischen Touchgeräten, ein erneuter Screenreader-Test und vollständiger Browserzoom bei 200 Prozent stehen aus.
+
+Der vollständige Offline-Smoke-Lauf mit Modultest-Einstieg bestand mit 42 von 42 Prüfungen. Der feste Forschungsaufgabensatz bestätigte 35 automatisierte Browseraufgaben ohne Fehler. Die 22 manuell markierten Aufgaben bleiben von diesem Lauf unberührt. Der Lesepfad für Graz, Schönbach und den Import bestand bei 360, 950, 1280 und 1920 px. Syntaxprüfungen der geänderten JavaScript-Module und Ruff für den geänderten Browserprüfpfad bestanden.

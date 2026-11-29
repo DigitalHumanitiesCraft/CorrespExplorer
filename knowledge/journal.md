@@ -23,7 +23,7 @@ related: [project, specification, plan]
 
 ## Open
 
-Stand vom 2026-11-28. Datenmodell, Filter, Tageslinks, Kalender, Themenanteile und Personenkreis sind lokal geprüft. Die Abnahme für einen Einsatz als Forschungswerkzeug steht aus.
+Stand vom 2026-11-29. Der [Promptotyping-Handoff](research-workspace.md) führt zu den Quellen, Werkzeugen, Prüfungen und lokalen Einstiegen. Datenmodell, Filter, Tageslinks, Kalender, Themenanteile und Personenkreis sind lokal geprüft. Die fachliche Abnahme des Atlas als Forschungswerkzeug steht aus. Für die nächste Durchsicht sind die Briefbelege, die Lesbarkeit der Kartenkodierung auf dem Handy und der Unterschied zwischen ausgewähltem Netz und gesamter Vergleichsmenge entscheidend.
 
 Version 0.9.0 mit dem Prüfstand `reviewed` wurde am 2026-11-16 als GitHub Pre-release veröffentlicht. Der [Changelog](../CHANGELOG.md) führt den anschließenden Entwicklungsstand des Atlas und des klassischen Explorers unter Unreleased. Prüfungen und ihre Grenzen stehen in [testing.md](testing.md).
 
@@ -45,6 +45,16 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 Als Ausgangspunkt der Startseite ist die [lokale Fassung mit Projektlogo und Uploadfläche](variants/next-promptotype/interface-study.md#entscheidung-zur-startseite-am-29-november-2026) festgelegt.
 
 ## Einträge
+
+### 2026-11-29, Atlas-Werkzeugleisten und Promptotyping-Handoff
+
+Anlass war die Übertragung des Symbolmusters im Katalog auf Zeit, Raum–Zeit und Briefwechsel. Die Ansichten verwenden kompakte Nebenaktionen mit Tooltips. Die Jahresgrafik und das Filterpanel übernehmen die frühere zusätzliche Jahreswahl. Der Briefwechsel setzt die Grafik direkt nach der Jahreswahl und lässt sich über ein Symbol wieder auf eine Reihe reduzieren. In WebKit blieb die Auswahl mit langen Korrespondenznamen nach Korrektur innerhalb der mobilen Seite.
+
+Die unabhängigen Durchsichten bestätigten die Schritte in den Beispielen und benannten unklare Beschriftungen und die Unterschiede im Auswahlumfang. Diese Unterschiede stehen beim [Ortsvergleich](research-workspace.md#graz-und-wien-1913). Kuration gegen Daten, Code und gerenderte Oberfläche. Der [Prüfabschnitt](testing.md#symbolaktionen-und-dichte-im-atlas) hält die Browserbelege und offenen Prüfungen fest, der [Wiedereinstieg](research-workspace.md#wiedereinstieg) führt zur nächsten Sitzung.
+
+### 2026-11-29, Zeitachse im öffentlichen Katalogeinstieg
+
+Der Arbeitsstand des Einstiegs unter `index.html` wurde separat geprüft. Die Bestandsreihen verwenden eine gemeinsame Jahresachse. Import und Katalog sind im Kopf erreichbar. Bei Ausfall der Profildaten bleiben die direkten Bestandslinks erreichbar. Der Atlas-Einstieg mit Uploadfläche und vier Beispielen bleibt unter `atlas.html` erreichbar. Der [Prüfpfad](testing.md#jahresprofile-und-cmif-import-auf-der-startseite) kontrolliert reale Bestandszahlen und Übergänge.
 
 ### 2026-11-29, Symbolaktionen im Katalog
 

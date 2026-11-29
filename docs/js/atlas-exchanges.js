@@ -180,7 +180,7 @@ function renderPlot(plot, series, firstYear, lastYear, selectedYear, onOpen) {
     plot.replaceChildren(svg);
 }
 
-export function mountAtlasExchanges(stage, { openRecords, onStateChange }) {
+export function mountAtlasExchanges(stage, { openRecords, onStateChange, hasWorkspaceHeading = false }) {
     const title = make('h1', 'Briefwechsel');
     title.id = 'atlas-exchanges-heading';
     const controls = make('div', undefined, 'atlas-exchanges__controls');
@@ -206,11 +206,11 @@ export function mountAtlasExchanges(stage, { openRecords, onStateChange }) {
     show.id = 'atlas-exchange-show';
     const compare = make('button', 'Vergleichen');
     compare.id = 'atlas-exchange-compare';
-    const more = make('button', 'Weitere Briefpaare');
+    const more = make('button', 'Weitere Briefwechsel');
     for (const button of [show, compare, more]) button.type = 'button';
     const pickerActions = make('div', undefined, 'atlas-exchanges__picker-actions');
     pickerActions.append(show, compare, more);
-    controls.append(makeLabel('Briefpaare suchen', search), makeLabel('Briefpaar', primary), pickerActions);
+    controls.append(makeLabel('Korrespondierende suchen', search), makeLabel('Briefwechsel wählen', primary), pickerActions);
     const result = make('section', undefined, 'atlas-exchanges__result');
     result.setAttribute('aria-label', 'Schreibrichtung und Jahresnachweise');
     const plot = make('div', undefined, 'atlas-exchanges__plot');
@@ -220,14 +220,13 @@ export function mountAtlasExchanges(stage, { openRecords, onStateChange }) {
     const empty = make('p', undefined, 'atlas-exchanges__empty');
     const searchStatus = make('p', undefined, 'atlas-exchanges__empty');
     searchStatus.setAttribute('role', 'status');
-    const chartHead = make('div', undefined, 'atlas-exchanges__chart-head');
     const chartControls = make('div', undefined, 'atlas-exchanges__chart-controls');
     chartControls.append(yearLabel, key);
-    chartHead.append(chartControls, rowsOfEvidence);
-    result.append(chartHead, plot);
-    stage.append(title, controls, searchStatus, result, empty);
+    result.append(chartControls, plot, rowsOfEvidence);
+    if (!hasWorkspaceHeading) stage.append(title);
+    stage.append(controls, searchStatus, result, empty);
     stage.classList.add('atlas-exchanges');
-    stage.setAttribute('aria-labelledby', title.id);
+    stage.setAttribute('aria-labelledby', hasWorkspaceHeading ? 'reading-title' : title.id);
 
     let pairs = [], pairIndex = new Map(), selected = [], focusedYear = null;
     let years = [], series = [], previousRows, limit = PAGE_SIZE;
@@ -252,7 +251,7 @@ export function mountAtlasExchanges(stage, { openRecords, onStateChange }) {
         primary.value = candidate || options[0]?.key || '';
         updateActions();
         more.hidden = matching.length <= limit;
-        searchStatus.textContent = tokens.length && !matching.length ? 'Keine Briefpaare zu dieser Suche.' : '';
+        searchStatus.textContent = tokens.length && !matching.length ? 'Keine passenden Briefwechsel.' : '';
     }
 
     function openedTitle(item, year) {
@@ -306,7 +305,12 @@ export function mountAtlasExchanges(stage, { openRecords, onStateChange }) {
                 actions.append(button);
             }
             if (index === 1) {
-                const remove = make('button', 'Vergleich entfernen', 'atlas-exchanges__records');
+                const remove = make('button', undefined, 'atlas-exchanges__records');
+                remove.setAttribute('aria-label', 'Vergleich entfernen');
+                remove.dataset.atlasTip = 'Vergleich entfernen';
+                const icon = svgNode('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+                icon.append(svgNode('path', { d: 'm6 6 12 12M18 6 6 18' }));
+                remove.append(icon);
                 remove.type = 'button';
                 remove.id = 'atlas-exchange-remove';
                 remove.addEventListener('click', () => {

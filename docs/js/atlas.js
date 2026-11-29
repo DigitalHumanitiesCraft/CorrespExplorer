@@ -400,7 +400,7 @@ function filter() {
     cubeBySite = new Map([...shapeFrame.bySite].filter(([geo]) => cubePlaces.has(geo)));
     groups = shapeFrame.groups.filter(group => group.year !== null && cubePlaces.has(group.geo));
     const yearPicker = $('atlas-mark-year');
-    yearPicker.replaceChildren(new Option('Jahr wählen', ''));
+    yearPicker.replaceChildren(new Option('Jahresbelege', ''));
     yearPicker.options[0].disabled = true;
     if (groups.length > 1 && groups.every(group => group.geo === groups[0].geo)) {
         for (const group of [...groups].sort((a, b) => a.year - b.year)) {
@@ -690,7 +690,7 @@ function refresh() {
     const topicHost = $(showingTime ? 'atlas-time-topic' : 'other-filters');
     if ($('topic-filter').parentElement !== topicHost) topicHost.append($('topic-filter'));
     $('atlas-time').hidden = !showingTime;
-    $('atlas-space-heading').hidden = !showingSpace;
+    $('atlas-space-heading').hidden = !showingSpace || inlineReading;
     text('atlas-space-heading', view === 'map' ? 'Karte der Absendeorte' : 'Absendeorte in Raum und Zeit');
     $('stage').hidden = !showingSpace;
     $('atlas-map-controls').hidden = !showingSpace;
@@ -838,8 +838,10 @@ function refresh() {
     $('atlas-active-filters').hidden = !visibleFilters.length;
     text('atlas-active-filters', visibleFilters.join(', '));
     $('reset').setAttribute('aria-disabled', String(!activeFilters.length && !activeDay && !activeMonth));
-    text('atlas-coverage-label', showingSpace && !usingMap && visible < selection.length
-        ? num(visible) + ' auf der Karte | Datenlage' : 'Datenlage');
+    const coverageLabel = showingSpace && !usingMap && visible < selection.length
+        ? 'Datenlage (' + num(visible) + ' auf der Karte)' : 'Datenlage';
+    $('coverage').setAttribute('aria-label', coverageLabel);
+    $('coverage').dataset.atlasTip = coverageLabel;
     $('summary-count').hidden = inlineReading || showingTime && !$('atlas-topic-profile').hidden
         && (profile.time === 'records' || selection.every(row => Number.isInteger(row.year)));
     $('atlas-undated').hidden = !undatedRows.length || profile.time === 'records' || !showingTime;
@@ -1067,7 +1069,12 @@ $('atlas-day').onchange = event => {
     applyFilterChange();
     if (activeDay && !inlineReading) records.open(selectedRows);
 };
-$('clear-day').onclick = () => { activeDay = $('atlas-day').value = ''; applyFilterChange(); };
+$('clear-day').onclick = () => {
+    const date = $('atlas-day');
+    activeDay = date.value = '';
+    applyFilterChange();
+    date.focus();
+};
 $('reset-camera').onclick = () => {
     perspectiveCameras = {};
     cameraTouched = false;
@@ -1142,7 +1149,7 @@ $('atlas-collection-actions').addEventListener('keydown', event => {
         closeCollectionMenu();
     }
 });
-const sidebar = mountFilterSidebar($('toggle'), () => inlineReading && (view === 'time' || view === 'spacetime' || (view === 'map' && usePlaceNetwork)));
+const sidebar = mountFilterSidebar($('toggle'), () => inlineReading && (['time', 'spacetime', 'exchanges'].includes(view) || showingPlaceNetwork()));
 function fitViewport() {
     const stage = $('stage');
     const width = stage.clientWidth, height = stage.clientHeight;
@@ -1429,7 +1436,7 @@ function readingTitle() {
         const years = from === to ? String(from) : from + '–' + to;
         return locations.join(' und ') + ' ' + (activeDay || activeMonth || years);
     }
-    return ['Briefe', locations.length ? 'aus ' + locations.join(' und ') : '', period ? time : ''].filter(Boolean).join(' ');
+    return [view === 'exchanges' ? 'Briefwechsel' : 'Briefe', locations.length ? 'aus ' + locations.join(' und ') : '', period ? time : ''].filter(Boolean).join(' ');
 }
 function openReading(focus = true, opener = document.activeElement) {
     panelEdition = null;
@@ -1472,6 +1479,7 @@ $('atlas-network-places').addEventListener('click', event => {
 
 const exchanges = mountAtlasExchanges($('atlas-exchanges'), {
     openRecords: openAnalysisRecords,
+    hasWorkspaceHeading: inlineReading,
     onStateChange: next => {
         exchangeState = next;
         if (view === 'exchanges') updateAtlasHistory();

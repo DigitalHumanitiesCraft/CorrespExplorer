@@ -1690,7 +1690,7 @@ class Smoke:
             page = context.new_page()
             page.goto(self.base + "atlas.html?dataset=triangle&view=exchanges")
             workspace = page.locator("#atlas-exchanges")
-            expect(workspace.get_by_role("heading", name="Briefwechsel", exact=True)).to_be_visible()
+            expect(page.get_by_role("heading", name="Briefwechsel", exact=True, level=1)).to_be_visible()
             primary = page.locator("#atlas-exchange-primary")
             expect(primary.locator("option")).to_have_count(3)
             primary.select_option(index=1)
@@ -1709,6 +1709,9 @@ class Smoke:
             page.reload()
             expect(year).to_have_value("1835")
             expect(workspace.locator(".atlas-exchanges__pair")).to_have_count(2)
+            workspace.get_by_role("button", name="Vergleich entfernen").press("Enter")
+            expect(workspace.locator(".atlas-exchanges__pair")).to_have_count(1)
+            expect(primary).to_be_focused()
 
             page.goto(self.base + "atlas.html?dataset=triangle&view=collections")
             contexts = page.locator("#atlas-contexts")
