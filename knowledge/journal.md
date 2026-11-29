@@ -42,7 +42,14 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 - Die Themenkachel der Startseite reagiert nicht auf den gewählten Brief. Bei `o:hsa.letter.654` und bei `o:hsa.letter.3994` zeigt sie dieselben drei Zeilen (Baskisch, Publikationsversand, Cercle d'Études Euskariennes), nur die Markierung mit der Nummer wandert. Die Leserin schrieb, bei den Themen passiere nichts, wenn man eine andere Person wählt. Dass sie diese Stelle meint, ist eine Zuordnung der koordinierenden Session. Im Explorer filtert die Personenwahl die Themen, geprüft an drei Personen.
 - Den Einstieg in das Hugo Schuchardt Archiv nannte sie „fast ein bisschen überfordernd“. Der Explorer öffnet mit allen Personen, Karte, Zeitleiste und Themenraster zugleich.
 
+Der [Vergleich der Einstiege](variants/next-promptotype/interface-study.md) wartet auf die Freigabe der Gestaltungsrichtung.
+
 ## Einträge
+
+### 2026-11-29 Lokaler Vergleich der Einstiege
+
+Jahresprofil, Briefwechsel und Briefregister wurden mit denselben Beispieldaten an drei Breiten geprüft. Der unabhängige Erstgebrauch erreichte einen Editionsbrief aus der HSA-Jahresauswahl. Das Exportmenü nennt nach der Durchsicht die tatsächliche Ausgabemenge. [Prüfung und Quellen](variants/next-promptotype/interface-study.md).
+
 
 ### 2026-11-29 Such- und Importstart mit realen Jahresprofilen
 

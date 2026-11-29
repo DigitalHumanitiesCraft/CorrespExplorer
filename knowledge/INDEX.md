@@ -45,6 +45,8 @@ Die Wissensbasis für den nächsten Promptotype steht als [benannte Variante](va
 
 [Arbeitsfläche, Datenmodell und Prüfung](variants/next-promptotype/atlas.md) erschließt Zeit, Karte und Quellenpfade. [Bestandssuche und weitere Ansichten](variants/next-promptotype/atlas.md#bestandssuche-und-weitere-ansichten) führt den Katalogbefund und die Vorschläge für Suche und Briefwechsel zusammen.
 
+[Vergleich der Einstiege](variants/next-promptotype/interface-study.md) dokumentiert die drei lokalen Oberflächen, die Nachweisprüfung und die Empfehlung für die Bildschirmabnahme.
+
 ## Modulübersichten
 
 - [JavaScript](context-maps/js.md) erschließt die Einstiegspunkte und geteilten Module.

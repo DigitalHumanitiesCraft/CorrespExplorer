@@ -1,0 +1,41 @@
+*{box-sizing:border-box}
+.study-head,.study-page,.study-home{font-family:var(--font-base);color:var(--color-text);background:var(--color-bg)}
+.study-home{margin:0;line-height:1.5}
+.study-head{display:grid;grid-template-columns:auto minmax(15rem,37rem) auto;gap:clamp(1rem,4vw,6rem);align-items:center;padding:.8rem clamp(1rem,3vw,4rem);position:relative;z-index:12}
+.study-head .brand,.study-home h1,.study-home h2{font-family:var(--font-headings)}
+.study-head .brand{font-size:1.3rem;font-weight:700;color:var(--color-text);text-decoration:none}
+.study-head .import{justify-self:end;font-weight:700}
+.study-head a,.study-home a,.study-home summary,.record-button{color:var(--color-link)}
+.study-head form{position:relative;margin:0;width:100%;max-width:none}
+.study-head .start-catalogue-field{display:flex;width:100%}
+.study-head input{min-width:0;flex:1}
+.study-head input,.study-head button,.study-home select,.study-home button:not(.record-button){font:inherit;padding:.5rem .7rem;color:var(--color-text);background:white;border:1px solid var(--color-border-control);border-radius:3px}
+.study-head #start-catalogue-status{position:absolute;top:100%;background:var(--color-bg);margin:0}
+.study-head #start-catalogue-options{z-index:10;max-height:44vh;overflow:auto;background:white}
+.study-head .import{white-space:nowrap}
+.study-home main{margin:clamp(1rem,4vw,4rem) auto;padding:0 clamp(1rem,4vw,5rem);max-width:130rem}
+.study-home h1{font-size:clamp(1.8rem,3vw,3.2rem);margin:0 0 1.2em;line-height:1.15}
+#holdings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.5rem,3.6vw,5rem)}
+.study-home h2{font-size:clamp(1.15rem,1.4vw,1.7rem);line-height:1.3;margin:0}
+.study-home p{margin:.45rem 0;color:var(--color-text-light)}
+.study-home ul,.study-home ol{padding-left:1.25rem}
+.study-home li{margin:.55rem 0}
+.study-home .comparison{display:inline-block;margin:2.5rem 0;font-weight:700}
+.year-track{display:grid;align-items:end;height:6rem;background:linear-gradient(to top,var(--color-border-light) 1px,transparent 1px)}
+.year-track a{display:flex;align-items:end;height:100%;min-width:0}
+.year-track a:after{content:'';width:100%;height:max(2px,var(--height));background:var(--color-data);border-inline-end:1px solid var(--color-bg)}
+.year-track a:hover:after{background:var(--color-primary)}
+.axis{display:flex;justify-content:space-between;font-size:.85rem;color:var(--color-text-light);margin-bottom:.6rem}
+.study-home summary{cursor:pointer;padding:.5rem 0}
+.record-button{border:0;background:none;text-align:left;font:inherit;text-decoration:underline;cursor:pointer}
+.study-home dialog{width:min(48rem,95vw);max-height:85dvh;overflow:auto;background:var(--color-bg);border:1px solid var(--color-border-control);padding:1.2rem}
+.study-home :focus-visible,.study-head :focus-visible{outline:3px solid var(--color-info);outline-offset:2px}
+.skip:not(:focus){position:absolute;clip-path:inset(100%)}
+.atlas-head .workbench-frame{max-width:none}
+body:has(.atlas-head) .study-head{padding-block:.55rem}
+body:has(.atlas-head) .study-head .brand{font-size:1.5rem}
+body:has(.atlas-head) #sidebar details summary,body:has(.atlas-head) #reset{font-size:var(--font-size-sm)}
+.study-head + .atlas-head .workbench-nav button,.study-head + .atlas-head .workbench-nav summary{font:600 var(--font-size-sm)/1.4 var(--font-base)}
+@media(max-width:1060px){.study-head + .atlas-head > .workbench-frame{grid-template-areas:"actions views";grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.5rem}.study-head + .atlas-head .atlas-head-actions{gap:.4rem}.study-head + .atlas-head #atlas-collection-label{max-width:40vw}.study-head + .atlas-head .atlas-view-picker select{max-width:32vw}}
+@media(max-width:64rem){#holdings{grid-template-columns:1fr}.study-home section{display:grid;grid-template-columns:minmax(11rem,1fr) 2fr;gap:0 2rem}.study-home section>div{grid-column:2;grid-row:1/span 2}.year-track{height:4.2rem}}
+@media(max-width:42rem){.study-head{grid-template-columns:1fr auto;gap:.4rem .8rem}.study-head form{grid-row:2;grid-column:1/-1}.study-head .import{grid-column:2;grid-row:1}.study-home section{display:block}.study-home main{margin-top:1.4rem}.year-track{height:3.5rem}#holdings{gap:1.6rem}.study-home h1{margin-bottom:1rem}}
