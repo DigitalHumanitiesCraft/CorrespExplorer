@@ -45,3 +45,9 @@ Die automatisierten Prüfungen verwenden Chromium bei 360 × 740, 950 × 800 und
 Für den geprüften Ablauf empfehlen wir das Jahresprofil. Den Ausschlag gibt der direkte Weg von einer datierten Teilmenge zur Edition. Der Vergleich begründet keine generelle Überlegenheit für seltene Personen, räumliche Fragen oder die Lektüre einer kleinen Edition. Die Übertragung der Richtung auf weitere Ansichten wartet auf die Bildschirmabnahme.
 
 Die Vorschau startet im Repository mit `node research-artefacts/interface-study/serve.mjs` auf Port 48627. Der Browsercheck `research-artefacts/interface-study/check.mjs` erhält nacheinander den lokalen Playwright-Modulpfad, das Chromium-Executable und einen Ausgabeordner für Screenshots. Publizierter Code und private Studie haben getrennte Verzeichnisse.
+
+## Entscheidung zur Startseite am 29. November 2026
+
+Der Operator legte die Startseite vom 10. November mit großem Projektlogo und eigener Uploadfläche als Ausgangspunkt fest. Die [lokale Vorschau](http://127.0.0.1:48628/start/) zeigt zuerst das Werkzeug und öffnet eigene CMIF-Dateien über den aktuellen Atlas-Import. Katalogsuche, URL-Import und die drei Beispielbestände bleiben erreichbar. Das historische Logo wird für die Vorschau aus dem lokalen Quellenordner geladen. Die Rechtefrage für eine öffentliche Verwendung steht in [plan.md](../../plan.md).
+
+Die Vorschau startet mit `node research-artefacts/interface-study/serve.mjs 48628`. Der Test `research-artefacts/interface-study/check-upload.mjs` öffnet die Auswahl per Tastatur, lädt den Schönbach-Bestand, verfolgt einen Nachweis bis zum Editionslink und prüft Mehrdatei-Drop, URL-Dialog und Importfehler in drei Bildschirmbreiten.

@@ -42,9 +42,14 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 - Die Themenkachel der Startseite reagiert nicht auf den gewählten Brief. Bei `o:hsa.letter.654` und bei `o:hsa.letter.3994` zeigt sie dieselben drei Zeilen (Baskisch, Publikationsversand, Cercle d'Études Euskariennes), nur die Markierung mit der Nummer wandert. Die Leserin schrieb, bei den Themen passiere nichts, wenn man eine andere Person wählt. Dass sie diese Stelle meint, ist eine Zuordnung der koordinierenden Session. Im Explorer filtert die Personenwahl die Themen, geprüft an drei Personen.
 - Den Einstieg in das Hugo Schuchardt Archiv nannte sie „fast ein bisschen überfordernd“. Der Explorer öffnet mit allen Personen, Karte, Zeitleiste und Themenraster zugleich.
 
-Der [Vergleich der Einstiege](variants/next-promptotype/interface-study.md) wartet auf die Freigabe der Gestaltungsrichtung.
+Als Ausgangspunkt der Startseite ist die [lokale Fassung mit Projektlogo und Uploadfläche](variants/next-promptotype/interface-study.md#entscheidung-zur-startseite-am-29-november-2026) festgelegt.
 
 ## Einträge
+
+### 2026-11-29 Historischer Einstieg für eigene Daten
+
+Auf Wunsch des Operators nimmt die lokale Vorschau die Startseite aus Commit `3bd0c28` als Vorlage. Der Dateiimport läuft im aktuellen Atlas. [Umsetzung und Prüfung](variants/next-promptotype/interface-study.md#entscheidung-zur-startseite-am-29-november-2026).
+
 
 ### 2026-11-29 Lokaler Vergleich der Einstiege
 

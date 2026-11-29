@@ -1,0 +1,20 @@
+.upload-entry .atlas-head,.upload-entry #main-content,.upload-entry>.workbench-skip{display:none}
+body:not(.upload-entry) .upload-home{display:none}
+.upload-entry .study-head .brand,.upload-entry .study-head .import{display:none}
+.upload-entry .study-head{display:flex;justify-content:flex-end}
+.upload-entry .study-head form{max-width:28rem}
+.upload-home{max-width:60rem;margin:auto;padding:0 1.25rem 3rem;text-align:center}
+.upload-home h1{margin:.5rem 0}
+.upload-home h1 img{width:min(25rem,82vw);height:auto;display:block;margin:auto}
+.upload-home .intro{max-width:56ch;margin:.6rem auto 1.5rem;line-height:1.55}
+.upload-home h2{font:700 clamp(1.2rem,2vw,1.65rem)/1.25 var(--font-headings);margin:0}
+.drop-area{max-width:38rem;margin:auto;padding:clamp(1.4rem,3vw,2.5rem) 1rem;border:2px dashed var(--color-border-control);border-radius:.4rem;background:var(--color-bg-light)}
+.drop-area[data-drag]{border-color:var(--color-primary);outline:2px solid var(--color-primary)}
+.drop-area p{margin:.65rem 0 1rem}
+.drop-area button{font:700 1rem var(--font-base);background:var(--color-link);color:white;padding:.75rem 1.25rem;border:0;border-radius:.25rem}
+.drop-area a{display:block;width:fit-content;margin:.7rem auto 0}
+.upload-home a{color:var(--color-link)}
+.upload-home :focus-visible{outline:3px solid var(--color-info);outline-offset:3px}
+#upload-status:empty{display:none}
+.examples{margin:2rem auto 0}.examples ul{list-style:none;padding:0;display:flex;justify-content:center;gap:.8rem 2rem;flex-wrap:wrap}.examples a{display:block;padding:.35rem}
+@media(max-width:40rem){.upload-entry .study-head form{max-width:none}.upload-home h1 img{width:min(21rem,79vw)}.examples ul{display:grid;gap:.15rem}.upload-home{padding-inline:1rem}}

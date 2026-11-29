@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const study = dirname(fileURLToPath(import.meta.url));
 const docs = resolve(study, '../../docs');
-const modes = new Set(['zeit', 'paare', 'belege']);
+const modes = new Set(['start', 'zeit', 'paare', 'belege']);
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.xml':'application/xml','.json':'application/json','.woff2':'font/woff2','.svg':'image/svg+xml','.png':'image/png'};
 const shell = await readFile(resolve(study, 'home.html'), 'utf8');
 const header = await readFile(resolve(study, 'header.html'), 'utf8');
@@ -17,8 +17,15 @@ const server = http.createServer(async (request, response) => {
         const file = parts.join('/') || 'index.html';
         if (!parts.length) {response.writeHead(302,{Location:'/'+mode+'/'}).end(); return;}
         let data;
-        if (file === 'index.html') data = shell.replace('<!-- header -->', header);
-        else if (['study.css','study.js','atlas-study.js'].includes(file)) data = await readFile(resolve(study, file));
+        if (file === 'index.html' && mode === 'start') {
+            const atlas = await readFile(resolve(docs, 'atlas.html'), 'utf8');
+            const entry = await readFile(resolve(study, 'upload-home.html'), 'utf8');
+            data = atlas.replace('</head>', '<link rel="stylesheet" href="css/start-catalogue.css"><link rel="stylesheet" href="study.css"><link rel="stylesheet" href="upload-home.css"><script type="module" src="js/start-catalog.js"></script><script type="module" src="upload-home.js"></script></head>')
+                .replace('<body>', '<body class="upload-entry">'+ header + entry);
+        } else if (mode === 'start' && file === 'project-logo.png') {
+            data = await readFile(resolve(docs, '../source-material/legacy-logo/logo-no-background.png'));
+        } else if (file === 'index.html') data = shell.replace('<!-- header -->', header);
+        else if (['study.css','study.js','atlas-study.js','upload-home.css','upload-home.js'].includes(file)) data = await readFile(resolve(study, file));
         else {
             const path = await realpath(resolve(docs, file));
             if (!path.startsWith(docs + sep)) {response.writeHead(404).end(); return;}
