@@ -173,7 +173,7 @@ Der Operator hat zwei kleine Fassungen am selben gefilterten Bestand verglichen 
 
 Das Suchfeld ist der erste Arbeitsgegenstand der Startseite. Vorschläge zeigen Titel und Datenanbieter. Die vollständige Liste und die drei Ladewege führen in den Atlas. Dort teilen Zeit, Raum–Zeit und Briefwechsel einen Arbeitskopf. Weitere Ansichten erscheinen gemäß Bestand. Bei schmalem Fenster bedient ein Auswahlfeld dieselben Ansichten.
 
-Im Briefwechselregister führt die Jahreswahl durch dieselbe Achse für beide Paare. Der Bestandsvergleich verwendet je Quelle eine Zeile. Erwähnungen und Ortsverbindungen sind nach belegten Beziehungen benannt. Ein Ergebnis öffnet seine eigene Belegmenge. Fußzeile und Export verwenden die gemeinsamen Filter. [Atlas-Ansichten und Zählregeln](variants/next-promptotype/atlas.md#bestandssuche-und-weitere-ansichten)
+Im Briefwechselregister führt die Jahreswahl durch dieselbe Achse für beide Paare. Der Bestandsvergleich verwendet je Quelle eine Zeile. Erwähnungen und Ortsverbindungen sind nach belegten Beziehungen benannt. Ein Ergebnis öffnet seine eigene Belegmenge. Fußzeile und Export verwenden die gemeinsamen Filter. [Atlas-Ansichten und Zählregeln](atlas.md#bestandssuche-und-weitere-ansichten)
 
 ## Gemeinsame Regeln aller Ansichten
 
@@ -316,9 +316,17 @@ Die Bildentwürfe für Graz und Wien sowie für Schönbach erprobten eine helle 
 
 Im Schönbach-Entwurf zeigte der rostrote fünfte Brief unmittelbar, was sich beim Wechsel der Datierungsgrundlage ändert. Die vier gemeinsamen Briefe waren leicht versetzt. Der daraus abgeleitete Entwurfsvorschlag richtet sie exakt aneinander aus und führt von der zusätzlichen Marke zur Datierungsquelle. In der Graz-Wien-Studie konkurrierten Relief, Ortsnamen und Linien mit der eigentlichen Vergleichsfrage. Der gebaute Prototyp folgt deshalb dem belegten Absendeort und verknüpft Karte und Personennetz. Eine gemeinsame Akzentpalette und eine überarbeitete Schönbach-Figur gehören zum Entwurfsstand.
 
+## Bestandssuche im Einstieg
+
+Seit 2026-11-29 ersetzt die Bestandssuche die Beispielgrafiken des Atlas-Einstiegs. Ein Suchfeld findet Personen und registrierte CMIF-Dateien. Personen kommen aus einem mitgelieferten Register aller GND-Personen mit Briefen in correspSearch (`docs/data/atlas/correspsearch-persons.json`) und aus dem Personenverzeichnis des HSA. Das Register entsteht mit `preprocessing/build_correspsearch_persons.py` aus der BEACON-Liste von correspSearch und den Namen bei lobid-gnd. Der getippte Text verlässt den Browser nicht. CMIF-Dateien kommen aus dem gebündelten Verzeichnis von correspSearch. Die correspSearch-API kennt keine Namenssuche und filtert nur über Normdaten, deshalb bildet das Werkzeug Text auf GND-, VIAF- oder Datei-URLs ab. Jeder Treffer trägt die Briefzahl, die eine Zählabfrage an correspSearch liefert. Personen ohne Briefe erscheinen nicht. Ohne Briefzahlen aller Personen ordnet eine Heuristik die zu zählenden Kandidaten: gleicher Nachname, Namensanfang, dann Personen mit Lebensdaten und Berufen. Die Zählung bei correspSearch bestimmt die endgültige Reihenfolge. Eine gescheiterte Zählung lässt den Treffer mit „Briefzahl offen“ stehen. Ein gleichnamiger Eintrag des HSA-Verzeichnisses mit VIAF entfällt neben dem GND-Treffer.
+
+Ein gewählter Treffer zeigt Namen, bei Personen einen Umschalter „alle, schreibt, erhält“ und die Briefe je Jahrzehnt als Balken. Ein Klick auf ein Jahrzehnt wählt es als Zeitraum, ein zweiter hebt die Wahl auf. Nur das gewählte Jahrzehnt trägt seine Zahl. Die übrigen nennen sie beim Zeigen und Fokussieren. Was keinem Jahrzehnt zugeordnet ist, steht als „ohne Datum“ darunter. Eine Zeile zeigt die zugrunde liegende API-Abfrage mit Kopiersymbol. Die einzige Hauptaktion „N Briefe im Atlas öffnen“ lädt die Abfrage in den Atlas. Eine Zeile unter dem Suchfeld nennt correspSearch als Quelle. Über der Abrufgrenze nennt sie die ersten 1.000. Eigene CMIF-Dateien öffnen bleibt eine schlichte Zeile darunter. Die Kopfsuche entfällt auf dieser Seite.
+
+Zählung: Briefnachweise in correspSearch, so wie die API sie zählt. Die API sortiert nach Datum. Erste und letzte Ergebnisseite bestimmen den Zeitraum, je Jahrzehnt folgt eine Zählabfrage. Die Summe steht einmal, an der Hauptaktion. Die API zählt einen Brief mit Datumsspanne in jedem Jahrzehnt, das die Spanne berührt. Dann ergeben die Jahrzehnte mehr als die Summe, und die Seite sagt das, statt einen Rest ohne Datum zu nennen. Eine gescheiterte Zählung erscheint als „nicht gezählt“, nie als null.
+
 ## Datenvorschauen im Einstieg
 
-Der Atlas-Einstieg hält Bestandssuche, Projektlogo und Dateiimport sichtbar. Gemeinsame Abstände und Flächenfarben verbinden Kopf, Uploadbereich und Footer. Vier Beispiel-Links zeigen unter einem kurzen Titel jeweils eine Vorschau. Jahresreihen setzen Versandjahr und Briefzahl zueinander in Beziehung. Der Grazer Einstieg markiert 1913 in der Grazer Zeitreihe. Kleine Mengen zeigen einen Punkt je Briefnachweis. Im Schönbach-Vergleich stehen die gemeinsamen Punkte an denselben Positionen. Die abweichende Datierungsgrundlage ergänzt den fünften Punkt für 1900. Eine gemeinsame Legende nennt Blau für Briefnachweise und Rostrot für die aktive Auswahl. Die Jahreswahl und die Datierungswahl ändern die Zahl und das Ziel des Atlas-Links. Kontur und Unterstreichung zeichnen die Auswahl zusätzlich aus. Ein Pluszeichen markiert im Schönbach-Vergleich den zusätzlichen Briefnachweis. Jeder Einstieg bleibt auch ohne geladene Profildaten als Link verfügbar.
+Bis zum 29. November 2026 zeigte der Einstieg vier Beispiele mit Datenvorschau. Die [Bestandssuche](#bestandssuche-im-einstieg) hat sie ersetzt. Die folgende Beschreibung hält den damaligen Stand fest. Der Atlas-Einstieg hielt Bestandssuche, Projektlogo und Dateiimport sichtbar. Gemeinsame Abstände und Flächenfarben verbinden Kopf, Uploadbereich und Footer. Vier Beispiel-Links zeigen unter einem kurzen Titel jeweils eine Vorschau. Jahresreihen setzen Versandjahr und Briefzahl zueinander in Beziehung. Der Grazer Einstieg markiert 1913 in der Grazer Zeitreihe. Kleine Mengen zeigen einen Punkt je Briefnachweis. Im Schönbach-Vergleich stehen die gemeinsamen Punkte an denselben Positionen. Die abweichende Datierungsgrundlage ergänzt den fünften Punkt für 1900. Eine gemeinsame Legende nennt Blau für Briefnachweise und Rostrot für die aktive Auswahl. Die Jahreswahl und die Datierungswahl ändern die Zahl und das Ziel des Atlas-Links. Kontur und Unterstreichung zeichnen die Auswahl zusätzlich aus. Ein Pluszeichen markiert im Schönbach-Vergleich den zusätzlichen Briefnachweis. Jeder Einstieg bleibt auch ohne geladene Profildaten als Link verfügbar.
 
 ## Katalog, Personensuche und Belegdialoge
 
@@ -329,6 +337,22 @@ Die Personensuche gruppiert Name und Rolle. Der Briefdialog führt Trefferzahl u
 Katalog, Personensuche, Datenlage und Briefliste verwenden eine Schließen-Schaltfläche mit sichtbarem Zeichen und zugänglichem Namen. Im klassischen Explorer entfallen die Trennlinie im Dialogkopf und der doppelte Abstand zum Inhalt. Im Schönbach-Vergleich bleibt der Titel der Gegenüberstellung sichtbar. Dekorative Zeilentrenner entfallen, Achsen, Datierungsquelle und Editionsbelege bleiben lesbar.
 
 ## Rückmeldungen des Operators
+
+### 2026-11-29, Bestandssuche statt Beispiele
+
+> Ich glaube, das sollte man weggeben, einfach. Wir brauchen hier für eine viel bessere Art und Weise, wie wir. Also, das kommt weg.
+>
+> Hier kommt das „Briefbestände suchen“ hin, mit einem eigenen UI-Element, das ein „Briefbestände suchen“ ist: eine Volltextsuche, mit der man direkt mit der Koris Search API kommunizieren kann, aber auch gleich sieht, wie man sie auch explorieren kann. Quasi eine Darstellung, eine Art Eröffnung über die API. Und das mal ausarbeiten.
+
+Nach der ersten Skizze:
+
+> Das geht auf jeden Fall in die richtige Richtung. Hier passiert mir aber ein bisschen zu viel. Lass uns das optimieren.
+
+Zur vereinfachten Skizze:
+
+> setze das alles um!
+
+„Koris Search“ meint correspSearch (Spracheingabe). Folge: [Bestandssuche im Einstieg](#bestandssuche-im-einstieg). Die vereinfachte Skizze verzichtet auf Jahresfelder, Optionsfelder mit Zahlen, den Kasten der API-Abfrage und Gruppenüberschriften. Eine erste Fassung fragte lobid live ab und fand bekannte Personen nicht, weil lobid nach Namensähnlichkeit sortiert. Auf seine Freigabe („ja, push und lobid-index bauen“) ersetzt seither ein mitgeliefertes Register den Live-Abruf.
 
 ### 2026-11-29, Werkzeuglogo im Atlas-Einstieg
 
@@ -359,7 +383,7 @@ Folge: Der Operator gab den Entwurf für die lokale Graz-Ansicht frei. Die Brief
 
 „wobei hadny version nciht der schwerpuntk ist sondenr wirklich den promptotpying prozess zum näcshtne proptoype abzubilden und der soll wirklich konzeptuell einen mehrwert haben!“
 
-Im Briefwechselvergleich ist das Jahr die gemeinsame Auswahl. Beide Reihen sollen im gewählten Jahr die Briefe von und an Schuchardt ausweisen, mit einem direkten Zugang zu den Belegen je Partner. Der Jahreslink hält diese Fragestellung für die Vorführung fest. Die [Forschungsaufgabe](variants/next-promptotype/project.md#ein-jahr-in-zwei-briefwechseln) dokumentiert, wie die Auswahl aus der Arbeit am ersten Vergleich entstand.
+Im Briefwechselvergleich ist das Jahr die gemeinsame Auswahl. Beide Reihen sollen im gewählten Jahr die Briefe von und an Schuchardt ausweisen, mit einem direkten Zugang zu den Belegen je Partner. Der Jahreslink hält diese Fragestellung für die Vorführung fest. Die [Forschungsaufgabe](project.md#ein-jahr-in-zwei-briefwechseln) dokumentiert, wie die Auswahl aus der Arbeit am ersten Vergleich entstand.
 
 „Ein Brief, daneben zuerst die Karte, und dann kann ich bei demselben Brief zwischen Orten, Personen und Zeit wechseln.“
 
@@ -597,13 +621,13 @@ Die [Startansicht des Explorers](#startansicht-des-explorers) dokumentiert das Z
 
 > Ich glaube, mit der Karte können wir noch mehr Platz nutzen. Vielleicht sollten wir noch eine optimierte und verbesserte Bibliothek nutzen, damit das auch besser ausschaut und damit wir unterschiedliche Karten hineinschalten können.
 
-Die [lokale 2D-Karte](variants/next-promptotype/atlas.md#2d-karte-im-lokalen-atlas) füllt den Arbeitsbereich und bietet die detaillierte Grundkarte und Briefbelege direkt an der Karte. Die Bildschirmabnahme durch den Operator ist offen.
+Die [lokale 2D-Karte](atlas.md#2d-karte-im-lokalen-atlas) füllt den Arbeitsbereich und bietet die detaillierte Grundkarte und Briefbelege direkt an der Karte. Die Bildschirmabnahme durch den Operator ist offen.
 
 ### 2026-11-28, Raum–Zeit als räumlicher Arbeitsbereich
 
 > Wichtig ist auch die 3D-Ansicht, die wir dann eher haben, oder? Diese Karte alleine finde ich jetzt noch nicht so spektakulär.
 
-Der lokale Atlas führt Schrägansicht und Draufsicht im selben räumlichen Arbeitsbereich. Die Auswahl und der Briefbeleg bleiben beim Wechsel erhalten. Der [Ortsvergleich](variants/next-promptotype/atlas.md#ortsvergleich-in-raum-und-zeit) gibt der Ansicht eine Aufgabe, an der sich der Entwurf prüfen lässt.
+Der lokale Atlas führt Schrägansicht und Draufsicht im selben räumlichen Arbeitsbereich. Die Auswahl und der Briefbeleg bleiben beim Wechsel erhalten. Der [Ortsvergleich](atlas.md#ortsvergleich-in-raum-und-zeit) gibt der Ansicht eine Aufgabe, an der sich der Entwurf prüfen lässt.
 
 ### Entscheidungen des Operators ohne wörtlichen Satz
 

@@ -97,11 +97,11 @@ Die Durchsicht vom 2026-11-28 umfasste die elf Arbeitsansichten im Explorer sowi
 - Briefbeleg: Kalender und Belegleiste verwenden die Zeilen der Briefliste. Beim Kalender bleibt die Liste direkt am Tag. Für die gemeinsame Belegleiste sind die Rückkehr zum auslösenden Element, der Wechsel des Filters und das Verhalten mit eigenen CMIF-Dateien am Bildschirm zu prüfen.
 - Ansichten: Übersicht als Einstieg beibehalten. Absendeorte und erwähnte Orte, Korrespondenten und erwähnte Personen fachlich trennen. In der Zeitsicht Jahresverlauf und Einzelbriefe als Überblick und Detail zusammenführen. Die räumliche Ansicht der Orte und den Briefwechselvergleich an ihren verschiedenen Forschungsfragen prüfen.
 - Alter HSA-Vergleich: Bevor die separate Seite entfällt, die beiden Schreibrichtungen, Filter und Altlinks gegen die integrierte Ansicht testen. Der Jahresvergleich zeigt zunächst den Umfang je Briefwechsel. Eine kleinere Navigation allein ersetzt die Richtungsinformation nicht.
-- Der [räumliche Arbeitsbereich des Atlas](variants/next-promptotype/atlas.md#ortsvergleich-in-raum-und-zeit) steht zur Bildschirmabnahme. Die Aufgaben prüfen die räumliche und zeitliche Vergleichbarkeit zweier Absendeorte, den Perspektivwechsel und den Briefbeleg.
+- Der [räumliche Arbeitsbereich des Atlas](atlas.md#ortsvergleich-in-raum-und-zeit) steht zur Bildschirmabnahme. Die Aufgaben prüfen die räumliche und zeitliche Vergleichbarkeit zweier Absendeorte, den Perspektivwechsel und den Briefbeleg.
 
 ## Bestandsfindung und Briefwechsel im Atlas
 
-Die [Bestandssuche und die weiteren Ansichten](variants/next-promptotype/atlas.md#bestandssuche-und-weitere-ansichten) sind im Atlas umgesetzt. Die fachliche Prüfung folgt einer Aufgabe vom Auffinden eines Bestands über ein ausgewähltes Briefpaar bis zum Editionsbeleg. Die korpusübergreifende Namensauflösung beruht auf expliziten Normdaten. Entscheidungen über weitere Standardansichten stehen aus.
+Die [Bestandssuche und die weiteren Ansichten](atlas.md#bestandssuche-und-weitere-ansichten) sind im Atlas umgesetzt. Die fachliche Prüfung folgt einer Aufgabe vom Auffinden eines Bestands über ein ausgewähltes Briefpaar bis zum Editionsbeleg. Die korpusübergreifende Namensauflösung beruht auf expliziten Normdaten. Entscheidungen über weitere Standardansichten stehen aus.
 
 ## Warten auf den Operator
 
@@ -133,17 +133,14 @@ Warten auf den Operator, weil sie Richtung oder Gestaltung betreffen:
 - Raum–Zeit als Messinstrument: Sprachfarben ohne Legende (3), Jahresachse nicht auf Höhe der Säule (3), Breite als unerklärte Wurzelskala (2), Draufsicht wechselt in eine andere Ansicht ohne Jahr (2), die Grafik fängt Mausrad und Wischgeste ab (2).
 - Briefwechsel: Die Auswahl im Feld und die gezeigte Grafik widersprechen sich bis „Anzeigen“ (3). „Anzeigen“ und „Vergleichen“ wirken nicht wie Knöpfe (5).
 - Einstiege und Seitensystem: edition-cube.html ist englisch (5), vier Gestaltungssysteme auf den öffentlichen Seiten (2), Katalogseite nur über Parameter erreichbar (1), die Startseite erklärt weder Zweck noch CMIF (1).
+- Aus der Nachprüfung als Gestaltungsfragen erkannt: Die Briefliste am Handy behält bewusst einen eigenen Scrollkasten (60dvh), den zwei Prüfer als doppeltes Scrollen erlebten. Die Liste der undatierten Briefe öffnet unter dem Titel der Jahresauswahl, etwa „Graz 1913“. Die Meldung eines Teilimports steht unter der Arbeitsfläche statt am Bestandsnamen. Lange Bestandsnamen werden im Kopf am Handy gekürzt. `start.html` mit Parametern führt auf den Katalog, weil die Startfigur nur HSA und eigene Daten kennt.
 - Personennetz: Schuchardt als zwei Knoten, Richtung und Spalten unbeschriftet, Knoten ohne Kennzahl (1 und 1). Hängt an der offenen Form des Netzwerks.
 - Exportschema: `id` nicht eindeutig über Bestände (3), Themen und Datierungswortlaut fehlen im CSV (2 und 2), Dateinamen ohne Bestand und Zeitraum (6).
 
 Offen ohne Entscheidung:
 
-- Klassischer Explorer: Panel klebt am linken Rand oder ragt aus dem Bild (5).
-- Ein importierter Bestand führt nach Neuladen, Zurück oder geteiltem Link ohne Hinweis auf die leere Startseite (4). Ungültige Link-Parameter werden still übergangen (3).
-- Datenlage und Zählungen mischen gefilterte und ungefilterte Grundgesamtheiten (3).
 - Atlas-Import erkennt Parallelüberlieferungen nicht, anders als der Explorer (3). Wien steht unter zwei GeoNames-Kennungen (2).
-- Briefliste am Handy als eigener Scrollkasten in der scrollenden Seite (2), Querformat zeigt Grafik und Hauptaktion nie zugleich (2).
-- Teilweise fehlgeschlagener Import wird unterhalb des sichtbaren Bereichs gemeldet (2). start.html mit Parametern verliert den Bestand (1).
+- Querformat zeigt Grafik und Hauptaktion nie zugleich (2).
 - Ansichtswähler zeigt in der Karte „Raum–Zeit“ (4). Laut Nachprüfung gewollt, weil Karte und Raum–Zeit für diesen Bestand eine Ansicht bilden, für Leser aber verwirrend.
 - Die übrigen kleineren Gruppen (Texte, Kontrastreste, Touchziele, Nebenseiten, Katalogsuche) führt die [Liste aller Befundgruppen](../research-artefacts/review-2026-11-29/README.md), nicht einzeln übernommen.
 

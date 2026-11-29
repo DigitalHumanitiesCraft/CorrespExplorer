@@ -361,7 +361,7 @@ Aufgabe: Welche Korrespondenten teilen Leo Spitzer und Georges Lacombe? Antwort:
 
 Als Forschende möchte ich ein Jahr für beide Briefwechsel gemeinsam wählen, um die Schreibrichtung bei Lacombe und Urquijo im selben Jahr zu vergleichen und die zugrunde liegenden Briefe je Partner zu öffnen.
 
-Aufgabe: Vergleiche beide Richtungen für 1913, öffne aus jeder Reihe die Belege und wechsle anschließend zu 1912. Welche Beobachtung ändert sich? Die Erwartungswerte und Grenzen stehen in der [Abnahme am Material](variants/next-promptotype/testing.md#briefwechselvergleich-im-hsa). Der Auftrag gilt für die Vergleichsvariante innerhalb des HSA. Die fachliche Abnahme ist offen.
+Aufgabe: Vergleiche beide Richtungen für 1913, öffne aus jeder Reihe die Belege und wechsle anschließend zu 1912. Welche Beobachtung ändert sich? Die Erwartungswerte und Grenzen stehen in der [Abnahme am Material](testing.md#briefwechselvergleich-im-hsa). Der Auftrag gilt für die Vergleichsvariante innerhalb des HSA. Die fachliche Abnahme ist offen.
 
 ### Zeit
 
@@ -438,7 +438,7 @@ Als Forschende möchte ich die Korrespondenz als Kalender sehen, um Aktivitätsp
 
 - Heatmap je Tag, Jahresauswahl, Klick auf einen Tag zeigt seine Briefe, der aktivste Tag nur aus tagesgenauen Daten.
 
-Aktueller Stand im Briefregister: Der Briefkalender ordnet nur gültige Tagesdatierungen einem Kalendertag zu. Die Beschriftung zählt für die gefilterte Auswahl alle Briefe des Jahres und die Teilmenge mit genauem Tag. Briefe mit belegtem Jahr ohne genauen Tag bleiben in der Jahresauswahl einzeln zugänglich. Die frühere Zeitansicht ist unten historisch beschrieben. Umsetzung: `docs/js/views/letters-calendar.js`. Material und Abnahmeaufgaben: [HSA-Kalender](variants/next-promptotype/testing.md).
+Aktueller Stand im Briefregister: Der Briefkalender ordnet nur gültige Tagesdatierungen einem Kalendertag zu. Die Beschriftung zählt für die gefilterte Auswahl alle Briefe des Jahres und die Teilmenge mit genauem Tag. Briefe mit belegtem Jahr ohne genauen Tag bleiben in der Jahresauswahl einzeln zugänglich. Die frühere Zeitansicht ist unten historisch beschrieben. Umsetzung: `docs/js/views/letters-calendar.js`. Material und Abnahmeaufgaben: [HSA-Kalender](testing.md#prüffälle-am-material).
 
 Stand: geändert. Die Kalender-Heatmap ist mit der Darstellung „Tage“ entfallen, `activity-view.js` hat das Refactoring vom 2026-11-15 gelöscht. Die untere Figur der Zeitansicht zählt einen langen Zeitraum in Monaten und zeigt einen kurzen, auch jedes einzelne Jahr, Brief für Brief auf der Zeitachse. Den Satz zum briefreichsten Tag gibt es nicht mehr. Die Aufgabe ist nur mittelbar ablesbar: Mit dem Zeitraum 1912 listet die Tabelle der unteren Figur 23 Briefe vom 4.2.1912, die berechnete Zahl, aber kein Element nennt den briefreichsten Tag, und die Tabelle zeigt nur die ersten 500 der 510 Briefe des Jahrs (am 2026-11-15 von der kuratierenden Session im Browser abgelesen).
 
@@ -622,13 +622,15 @@ Als Forschende möchte ich einzelne Jahresmarken prüfen und ihre Nachweise öff
 
 ### Bestandssuche, Briefwechsel und weitere Ansichten
 
-Als Forschende möchte ich auf der Startseite einen Bestand finden, eigene CMIF laden oder anhand eines Jahresprofils in ein Beispiel einsteigen. Suche, Datei und URL öffnen ihren jeweiligen Atlas-Einstieg. Die drei verlinkten Jahresprofile verwenden dieselbe Zuordnung zum Versandjahr wie der Atlas. Das markierte Jahr öffnet den passenden Jahresfilter. Wenn die Profildatei fehlt, bleiben die Beispielbestände über ihre Namen zugänglich.
+Als Forschende möchte ich auf der Startseite einen Bestand finden oder eigene CMIF laden. Die Beispiele mit Jahresprofil entfielen am 2026-11-29 zugunsten der Bestandssuche. Suche, Datei und URL öffnen ihren jeweiligen Atlas-Einstieg. Die drei verlinkten Jahresprofile verwenden dieselbe Zuordnung zum Versandjahr wie der Atlas. Das markierte Jahr öffnet den passenden Jahresfilter. Wenn die Profildatei fehlt, bleiben die Beispielbestände über ihre Namen zugänglich.
 
 - Als Forschende möchte ich auf der Startseite nach einem Briefverzeichnis suchen, um einen Bestand zu öffnen, dessen Namen ich nur ungefähr kenne. Abnahme: Eine Teilzeichenfolge liefert Vorschläge aus Titel und Datenanbieter. Die Auswahl lässt sich mit Pfeiltasten, Enter und Escape bedienen. Ohne Suchbegriff ist das Verzeichnis erreichbar. Bei einer begrenzten Abfrage ist der geladene Umfang am Eintritt in den Atlas nachvollziehbar.
 - Als Forschende möchte ich ein belegtes Briefpaar in einem geladenen Bestand wählen, um Veränderungen in der Schreibrichtung nachzuvollziehen und die Briefe dahinter zu prüfen. Abnahme: Im Beispiel Humboldt–Gauß–Bessel sind die Paare auffindbar. Zwei gewählte Paare verwenden dieselbe Jahresskala. Ein Jahr führt zu den Briefnachweisen des jeweiligen Paars und zum Editionsbeleg. Wird die zweite Reihe entfernt, bleibt die erste erhalten und der Fokus kehrt zur Briefwechselwahl zurück.
 - Die Personensuche übersetzt eine oder zwei geprüfte Normdaten-IDs, Rolle und Zeitraum in die dokumentierte Abfrage bei correspSearch. Bestände vergleichen verwendet getrennte Quellen und eine gemeinsame Jahresachse. Erwähnungen zählen die Belege einer dokumentierten Nennung. Ortsverbindungen öffnen Nachweise zu beiden in der Edition erfassten Endpunkten.
 
-Diese Funktionen sind im Atlas implementiert. Der [Befund zur Bestandsfindung](variants/next-promptotype/atlas.md#bestandssuche-und-weitere-ansichten) beschreibt Datengrundlage, Voraussetzungen und Grenzen.
+- Als Forschende möchte ich eine Person oder einen Bestand mit dem Namen finden und vor dem Laden sehen, wie viele Briefe correspSearch dazu hat, aus welchen Jahrzehnten und in welcher Rolle, um gezielt nur die Briefe zu öffnen, die meine Frage betrifft. Abnahme: „Gauß“ und „Goethe“ zeigen Carl Friedrich Gauß und Johann Wolfgang von Goethe mit Briefzahl. Bei Bessel ergeben die Jahrzehnte 499 Briefe, „schreibt“ 297 und die 1820er 123. Die Hauptaktion lädt genau die gezeigte Abfrage in den Atlas, die API-Abfrage lässt sich kopieren. Eine gescheiterte Zählung erscheint als offen, nie als null. Ergeben die Jahrzehnte mehr als die Summe, nennt die Seite die Mehrfachzählung von Datumsspannen. (Vorschlag, Agent, 2026-11-29, Richtung vom Operator beauftragt, [design.md](design.md#bestandssuche-im-einstieg))
+
+Diese Funktionen sind im Atlas implementiert. Der [Befund zur Bestandsfindung](atlas.md#bestandssuche-und-weitere-ansichten) beschreibt Datengrundlage, Voraussetzungen und Grenzen.
 
 ## Lücken, Unsicherheit und Prüfstand
 

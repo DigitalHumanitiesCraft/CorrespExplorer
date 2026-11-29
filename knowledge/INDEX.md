@@ -24,8 +24,6 @@ related: [project, data, specification, architecture, design, testing, plan, jou
 
 Die Wissensbasis von CorrespExplorer richtet sich an Menschen und Coding-Agents, die am Werkzeug arbeiten. Sie liegt unter `knowledge/` im Repository-Root, außerhalb des ausgelieferten Ordners `docs/`, und wird nicht als Teil der Website ausgeliefert ([ADR-008](specification.md#adr-008-wissensbasis-nicht-auf-der-website)). Die Arbeitsregeln für Agenten stehen in `CLAUDE.md` im Repository-Root, code-nahe Übersichten in `knowledge/context-maps/js.md`, `knowledge/context-maps/views.md`, `knowledge/context-maps/tests.md` und `knowledge/context-maps/css.md`. Die gemeinsame Schemaversion der Dokumente steht im Feld `version` dieses Index.
 
-Die Wissensbasis für den nächsten Promptotype steht als [benannte Variante](variants/next-promptotype/INDEX.md) neben dem Referenzstand.
-
 [CorrespExplorer als Forschungswerkzeug](research-workspace.md) fasst Daten, Forschungszugänge, Gestaltungsentscheidungen, Prüfstand und offene Fragen der statischen Webfassung einschließlich des Ortsvergleichs Graz und Wien zusammen.
 
 ## Dokumente
@@ -42,12 +40,14 @@ Die Wissensbasis für den nächsten Promptotype steht als [benannte Variante](va
 | [testing.md](testing.md) | Quality Assurance | Was garantieren die Prüfungen, wie laufen sie, und was bleibt ungeprüft? | bei neuen Prüfungen und nach jeder Prüfrunde |
 | [plan.md](plan.md) | Planning | Was ist offen, woher kommt es, und was wartet auf den Operator? | bei neuen Befunden, Entscheidungen und nach deren Erledigung |
 | [network-figures.md](network-figures.md) | Domain knowledge | Was lässt sich bei Briefdaten als Netz in Beziehung setzen, und welche Daten braucht es? | vor jeder Arbeit am Netzwerk |
+| [atlas.md](atlas.md) | Design | Wie arbeiten Zeit, Karte, Raum–Zeit, Briefwechsel und Bestandssuche im Atlas, und woran wird das geprüft? | bei Änderungen am Atlas |
+| [interface-study.md](interface-study.md) | Provenance | Welche Einstiege wurden lokal verglichen, und wie wurde entschieden? | bei Rückgriff auf die Studie |
 
-## Raum-Zeit-Karte
+## Atlas
 
-[Arbeitsfläche, Datenmodell und Prüfung](variants/next-promptotype/atlas.md) erschließt Zeit, Karte und Quellenpfade. [Bestandssuche und weitere Ansichten](variants/next-promptotype/atlas.md#bestandssuche-und-weitere-ansichten) führt den Katalogbefund und die Vorschläge für Suche und Briefwechsel zusammen.
+[Arbeitsfläche, Datenmodell und Prüfung](atlas.md) erschließt Zeit, Karte und Quellenpfade. [Bestandssuche und weitere Ansichten](atlas.md#bestandssuche-und-weitere-ansichten) führt den Katalogbefund und die Vorschläge für Suche und Briefwechsel zusammen.
 
-[Vergleich der Einstiege](variants/next-promptotype/interface-study.md) dokumentiert die drei lokalen Oberflächen, die Nachweisprüfung und die Entscheidung für die Startseite mit Logo und Dateiimport.
+[Vergleich der Einstiege](interface-study.md) dokumentiert die drei lokalen Oberflächen, die Nachweisprüfung und die Entscheidung für die Startseite mit Logo und Dateiimport.
 
 ## Modulübersichten
 
@@ -114,7 +114,7 @@ Die Briefe der Auswahl als Liste über der Darstellung, geöffnet über die Zahl
 
 ### Schiene
 
-Die Seitenleiste des Explorers als schmale Spalte aus Zeichen mit Hinweis und zugänglichem Namen, die sich zu vollen Beschriftungen öffnen lässt. Bestand, Zeitraum und Sprache öffnen je ein Feld daneben ([design.md](design.md#schiene)).
+Die Seitenleiste des Explorers als schmale Spalte aus Zeichen mit Hinweis und zugänglichem Namen, die sich zu vollen Beschriftungen öffnen lässt. Bestand, Zeitraum und Sprache öffnen je ein Feld daneben ([design.md](design.md#filterseitenleiste)).
 
 ### Sprachlegende
 
@@ -162,4 +162,4 @@ Eine Folge von Ansichten zu einer Forschungsfrage und ihre geführte Leiste. Sei
 
 ### Editionsübergreifender Space-Time-Cube
 
-[Ansicht und Quellenprüfung](variants/next-promptotype/edition-cube.md) für Schönbach als Korrespondenzpartner im Hugo Schuchardt Archiv und in der Nachlassedition.
+[Ansicht und Quellenprüfung](atlas.md#schönbach-in-zwei-editionen) für Schönbach als Korrespondenzpartner im Hugo Schuchardt Archiv und in der Nachlassedition.

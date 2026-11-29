@@ -8,8 +8,9 @@ method:
   url: https://dhcraft.org/Promptotyping/
 status: active
 language: de
+authors: [Christopher Pollin]
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 related: [project, design, specification, testing]
 ---
 
@@ -17,7 +18,7 @@ related: [project, design, specification, testing]
 
 ## Bedienung und Forschungsaufgaben
 
-Die Startseite führt zu eigenen CMIF-Dateien, zum correspSearch-Katalog und zu drei Beispielen. Sie startet den gewählten Bestand in der Zeitansicht. Vor der Bestandswahl lädt der Atlas bei einem Importaufruf kein Beispiel. Über CorrespExplorer erschließt https://correspsearch.net, Datenquellen, Lizenzen und Zählregeln. Die bekannten Explorer-Links bleiben verfügbar.
+Der Einstieg führt über die [Bestandssuche](design.md#bestandssuche-im-einstieg) zu Personen und registrierten CMIF-Dateien in correspSearch und zu eigenen CMIF-Dateien. Mitgelieferte Bestände öffnen sich über ihre Direktlinks in der Zeitansicht. Vor der Bestandswahl lädt der Atlas bei einem Importaufruf kein Beispiel. Die Seite „Über CorrespExplorer“ erläutert Datenquellen, Lizenzen, Zählregeln und die Anbindung an correspSearch. Die bekannten Explorer-Links bleiben verfügbar.
 
 Zeit steht neben einem räumlichen Einstieg. Ein Bestand mit ausreichender gemeinsamer Orts- und Jahresabdeckung bietet „Raum–Zeit“ mit Schrägansicht und Draufsicht. Ein Bestand mit ausreichender Ortsabdeckung bietet eine Karte. Die verfügbaren Darstellungen werden beim Laden des Bestands ermittelt. Filter wirken in der gemeinsamen Auswahl.
 
@@ -44,7 +45,7 @@ Der Browser-Smoke-Test prüft die Zählungen am HSA für 1908–1913 und 1914–
 
 ## Bestandssuche und weitere Ansichten
 
-Die Startseite bietet Autocomplete für Bestandstitel und Datenanbieter, eine vollständige Liste sowie Einstiege für Datei, URL und Personensuche. Der Atlas-Dialog übernimmt die Auswahl und zeigt den Ladeumfang. Ein lokal bereitgestellter Auszug aus dem CMIF-Verzeichnis von correspSearch enthält Titel, Datenanbieter und Quell-URL. Das Eingabefeld filtert Titel und Datenanbieter beim Tippen. Die Jahresfelder begrenzen die anschließende Abfrage von Briefnachweisen. Die Anwendung ruft die gewählten Quellen mit der correspSearch-API ab. Die aktuelle Abrufobergrenze steht in der Konfiguration und im Dialog. Der Katalog enthält registrierte Briefverzeichnisse. Weitere Dateien lassen sich per URL oder lokal laden.
+Seit 2026-11-29 ersetzt die [Bestandssuche im Einstieg](design.md#bestandssuche-im-einstieg) die Beispiele. Sie sucht Personen und Bestände zugleich und zählt sie live in correspSearch. Im Atlas bleiben Katalog, Personensuche und Import über das Bestandsmenü erreichbar. Der Atlas-Dialog übernimmt die Auswahl und zeigt den Ladeumfang. Ein lokal bereitgestellter Auszug aus dem CMIF-Verzeichnis von correspSearch enthält Titel, Datenanbieter und Quell-URL. Das Eingabefeld filtert Titel und Datenanbieter beim Tippen. Die Jahresfelder begrenzen die anschließende Abfrage von Briefnachweisen. Die Anwendung ruft die gewählten Quellen mit der correspSearch-API ab. Die aktuelle Abrufobergrenze steht in der Konfiguration und im Dialog. Der Katalog enthält registrierte Briefverzeichnisse. Weitere Dateien lassen sich per URL oder lokal laden.
 
 Pfeiltasten, Enter und Escape bedienen die Vorschläge. Die Bestandsvorschläge suchen im gebündelten Katalog. Erst das Laden ruft Briefnachweise ab. Die getrennte Personensuche schlägt Namen mit Normdaten aus dem Hugo Schuchardt Archiv vor und akzeptiert für weitere Personen auch eine GND-Nummer oder eine von correspSearch unterstützte Normdaten-URI. Die Abfrage kann Rollen und Zeitraum einschränken.
 
@@ -55,7 +56,7 @@ Erwähnungen und Ortsverbindungen erscheinen bei entsprechenden Angaben. Erwähn
 - [CMIF-Verzeichnis](https://correspsearch.net/en/data.html?view=cmiFiles)
 - [correspSearch-API](https://correspsearch.net/en/api.html)
 - [CMIF-Dokumentation](https://correspsearch.net/en/documentation.html)
-- [Erschließung und Quellen des Atlas](../../data.md)
+- [Erschließung und Quellen des Atlas](data.md)
 
 ## Ortsvergleich in Raum und Zeit
 
@@ -69,7 +70,7 @@ Die Auswahl eines zweiten kartierbaren Absendeorts nimmt die Nachweise beider Or
 
 Wann verschiebt sich das zeitliche Aufkommen der Briefnachweise zwischen zwei Absendeorten, und welche Editionsbelege erklären die auffälligen Jahre? Die Aufgabe prüft, ob die Schrägansicht aufeinanderfolgende Schwerpunkte lesbar macht. Die Bezugsgröße ist der Briefnachweis des geladenen Bestands. Historische Ursachen werden am Brieftext geprüft.
 
-Der Referenzfall verwendet das gebündelte Hugo Schuchardt Archiv, die Ortskennungen Graz `2778067` und Wien-Stadt `2761369` und das Zeitfenster 1900–1919. Im geprüften [Datenstand](../../../docs/data/hsa-letters.json) liegt das Maximum für Graz 1912 bei 132 Nachweisen und für Wien-Stadt 1915 bei sieben. Für jedes Maximum soll ein Beleg aus dem richtigen Ort und Jahr geöffnet werden. Der zweite gleich beschriftete Wien-Eintrag bleibt eine eigene Kennung.
+Der Referenzfall verwendet das gebündelte Hugo Schuchardt Archiv, die Ortskennungen Graz `2778067` und Wien-Stadt `2761369` und das Zeitfenster 1900–1919. Im geprüften [Datenstand](../docs/data/hsa-letters.json) liegt das Maximum für Graz 1912 bei 132 Nachweisen und für Wien-Stadt 1915 bei sieben. Für jedes Maximum soll ein Beleg aus dem richtigen Ort und Jahr geöffnet werden. Der zweite gleich beschriftete Wien-Eintrag bleibt eine eigene Kennung.
 
 Für den Nutzungsvergleich erhalten Forschende dieselbe Aufgabenform entweder in der Schrägansicht oder mit Karte und Jahresprofil. Bei einem Wechsel der Ansicht verwenden sie ein anderes Ortspaar oder Zeitfenster mit vorab berechneter Referenzlösung. Die Reihenfolge der Ansichten wird gewechselt. Erfasst werden die richtigen Jahre und Zahlen, der geöffnete Editionsbeleg und die Zeit bis zur belegten Antwort. Der automatisierte Ortsvergleich prüft bereits Zählung und Belegweg. Die Nutzungsprüfung erfordert noch Aufgabenbearbeitungen durch Personen.
 
@@ -127,3 +128,15 @@ Schönbach öffnet zwei Briefwechsel mit fünf datierten Marken auf derselben Sk
 ## Jahresbelege eines Orts
 
 Wer einen Absendeort und mehrere Jahre wählt, liest in der Schrägansicht die Zeitachse für den gewählten Zeitraum. Erste und letzte belegte Jahresmarke zeigen Jahr und Briefzahl. Die Jahresmarke und das Feld „Jahresbelege“ zeigen eine Vorschau mit Ort, Jahr und Briefzahl. Von dort lassen sich die Jahresbelege öffnen. Der Kopf der Grafik öffnet die Briefliste der gesamten Auswahl. Beide Wege führen zur Liste unter der Karte und behalten deren Breite bei. Die Zeitansicht bietet die Jahreseingrenzung in der Grafik und über die Jahresgrenzen der Filterleiste.
+
+## Schönbach in zwei Editionen
+
+Die Raum-Zeit-Ansicht verlinkt den fokussierten Editionsvergleich in `edition-cube.html`. Die Ansicht verbindet die als identisch nachgewiesenen Normkennungen für Schönbach als Absender oder Empfänger. [Der GND-Datensatz](https://lobid.org/gnd/116859989.json) verknüpft die GND-Kennung der Nachlassedition mit der VIAF-Kennung des HSA. Die Briefe behalten ihre Editionszugehörigkeit.
+
+Die Grundfläche zeigt verknüpfte Absendeorte, die Höhe das Versandjahr und die Farbe die Edition. Ein Punkt mit mehreren Nachweisen erlaubt die Einzelauswahl. Die Gesamtausdehnung schließt Kairo ein. Ein Brief ohne kartierbaren Ort bleibt im Register erreichbar.
+
+Der Editionsvergleich zeichnet die Karte mit demselben Renderer wie der Atlas. `edition-cube-map.js` reicht die regional oder vollständig gefilterten Nachweise an den Renderer. In der Karte teilen Nachweise desselben Absendeorts und Jahres eine Marke. Editionsfarben gliedern diese Marke nach der Zahl der Nachweise. Die Briefauswahl und der Ortskonflikt liegen weiter in der Editionsansicht. Der URL-Parameter `record` öffnet einen bestimmten Brief.
+
+Der [Brief vom 3. Dezember 1898](https://schoenbach.acdh.oeaw.ac.at/schoenbach001.html) nennt Habrovan in Mähren. Die [CMIF-Ortskennung](https://www.geonames.org/3076059) führt über Wikidata P1566 und P625 zu [Habrovany u Řehlovic](https://www.wikidata.org/wiki/Q1566967) in Böhmen. Die Ansicht kennzeichnet den Konflikt an der kartierten Normdatenposition. Eine historische Ortsidentifikation bleibt offen.
+
+`node verification/check-edition-cube.cjs http://127.0.0.1:60943/edition-cube.html` prüft den Kartenpunkt, Editions- und Ortslinks, die Jahresüberlagerung, den nicht kartierbaren Nachweis sowie Rotation und Ausdehnung in Chromium. Die Basis-URL kann auf einen anderen lokalen Server für `docs/` zeigen.

@@ -49,13 +49,13 @@ Der Lesetest öffnet Graz 1913, wählt 1912 und prüft den Wechsel auf 132 Brief
 
 ### Datenvorschauen am Atlas-Einstieg
 
-Der integrierte Lesetest prüft vier Beispiel-Links, die Grazer Jahresmarke, die fünf Nachlassbelege und den einzelnen zusätzlichen Punkt des Editionsvergleichs. Ein gesonderter Browserlauf prüfte in Chrome und WebKit bei Desktop- und Handybreiten die Ausrichtung gemeinsamer Schönbach-Punkte, die Navigation und das Verhalten bei blockierter Profildatei. Eine unabhängige Erstlektüre bestätigte die Zuordnung des Grazer Einstiegs und die Lesbarkeit der beiden Zählungen. Die Prüfung der interaktiven Fassung wählt Graz 1912 und die Schönbach-Lesart „Editionsanmerkung“. Die Ziele im Atlas zeigen die dazugehörigen Auswahlzahlen. Am Desktop wurde der Link per Enter und mobil durch emuliertes Antippen geöffnet. axe-core meldete für die Startseite mit der alternativen Schönbach-Datierung bei 1280 und 390 Pixeln keine automatisiert erkannten Verstöße.
+Bis 2026-11-29, seither entfallen. Der integrierte Lesetest prüfte vier Beispiel-Links, die Grazer Jahresmarke, die fünf Nachlassbelege und den einzelnen zusätzlichen Punkt des Editionsvergleichs. Ein gesonderter Browserlauf prüfte in Chrome und WebKit bei Desktop- und Handybreiten die Ausrichtung gemeinsamer Schönbach-Punkte, die Navigation und das Verhalten bei blockierter Profildatei. Eine unabhängige Erstlektüre bestätigte die Zuordnung des Grazer Einstiegs und die Lesbarkeit der beiden Zählungen. Die Prüfung der interaktiven Fassung wählt Graz 1912 und die Schönbach-Lesart „Editionsanmerkung“. Die Ziele im Atlas zeigen die dazugehörigen Auswahlzahlen. Am Desktop wurde der Link per Enter und mobil durch emuliertes Antippen geöffnet. axe-core meldete für die Startseite mit der alternativen Schönbach-Datierung bei 1280 und 390 Pixeln keine automatisiert erkannten Verstöße.
 
 ### Kompakte Katalog- und Belegdialoge
 
 Die Katalogprüfung sucht nach „Hu“, wählt einen Bestand, öffnet die Jahresfelder und prüft den Rückfokus nach Escape. Kalender und Information wurden in Chrome und WebKit mit Maus, Tastatur und emuliertem Touch geprüft. Nach dem Einklappen blieb der Zeitraum neben dem Kalendersymbol sichtbar. Eine unabhängige Lesung bestätigte die sichtbare Ladeaktion am Desktop und am Handy. Die Prüfung der abgefangenen Abfrage kontrollierte Quelle und Jahresgrenzen auch bei eingeklapptem Zeitraum. Die Personensuche wurde mit Rollen, Jahreswerten und Formularfehlern geprüft. Für die Briefliste vergleicht der Lesetest weiterhin die Export-IDs mit der Suche. Er misst außerdem die mobile Namensspalte und prüft, dass der Datenlage-Dialog die Zeile zum fehlenden Versandjahr nur einmal anbietet. axe-core meldete in Chrome bei 1280 und 390 Pixeln für Katalog, Personensuche, Briefliste und Datenlage keine automatisiert erkannten Verstöße.
 
-## Transferprüfung des nächsten Promptotypes
+## Transferprüfung an einem zurückgehaltenen Bestand
 
 Als zusätzliche, beim Bau zurückzuhaltende Quelle ist der [CMIF-Stand des Corpus of Berlin Intellectuals](https://raw.githubusercontent.com/DiScholEd/berlin-intellectuals/6272fa2d8140c0b1aecf737d93bd3b66c6767d09/cmif_bi.xml) festgelegt. Die XML-Datei an diesem Commit war bei der Vorbereitung lesbar und enthält 182 Briefbeschreibungen. Vorab geprüft sind Quelle und Struktur. Ein Import oder eine fachliche Abnahme am nächsten Werkzeug steht aus.
 
@@ -368,11 +368,11 @@ Der Smoke-Test prüft den Direktlink zum Personenvergleich, die Wiederaufnahme z
 
 ## Gemeinsames Jahr im Briefwechselvergleich, 2026-11-28
 
-Die vier Richtungszahlen pro Jahr für 1912 und 1913 wurden am Versanddatum und den beiden Rollen im CMIF nachgezählt. Die Werte und zwei Einzelbelege stehen beim [Prüffall der Variante](variants/next-promptotype/testing.md#briefwechselvergleich-im-hsa). Der bestehende Aufgabensatz wurde mit `uv run verification/task_set.py --json` aus dem mitgelieferten HSA-Bestand neu berechnet. Diese Quellenkontrolle prüft die Zählregel. Die Gebrauchstauglichkeit beim freien Vergleich beurteilen Forschende an der Ansicht.
+Die vier Richtungszahlen pro Jahr für 1912 und 1913 wurden am Versanddatum und den beiden Rollen im CMIF nachgezählt. Die Werte und zwei Einzelbelege stehen beim [Prüffall der Variante](testing.md#briefwechselvergleich-im-hsa). Der bestehende Aufgabensatz wurde mit `uv run verification/task_set.py --json` aus dem mitgelieferten HSA-Bestand neu berechnet. Diese Quellenkontrolle prüft die Zählregel. Die Gebrauchstauglichkeit beim freien Vergleich beurteilen Forschende an der Ansicht.
 
 ## Lokale Briefliste und Export
 
-Der [Lesepfad in der lokalen Vorschau](variants/next-promptotype/interface-study.md#lesepfad-und-export-der-auswahl) wird mit `research-artefacts/interface-study/check-reading.mjs` geprüft. Der Check lädt CSV und JSON über die Oberfläche herunter und vergleicht die Kennungen mit den geöffneten Briefzeilen. Er unterscheidet die Jahresauswahl einer Edition vom gesamten Vergleichszeitraum, prüft die Suche innerhalb der Liste sowie Herkunft und fehlende Angaben bei lokalen Importen. Die Argumente sind der Playwright-Modulpfad, das Ausgabeverzeichnis für Screenshots und optional die Vorschauadresse.
+Der [Lesepfad in der lokalen Vorschau](interface-study.md#lesepfad-und-export-der-auswahl) wird mit `research-artefacts/interface-study/check-reading.mjs` geprüft. Der Check lädt CSV und JSON über die Oberfläche herunter und vergleicht die Kennungen mit den geöffneten Briefzeilen. Er unterscheidet die Jahresauswahl einer Edition vom gesamten Vergleichszeitraum, prüft die Suche innerhalb der Liste sowie Herkunft und fehlende Angaben bei lokalen Importen. Die Argumente sind der Playwright-Modulpfad, das Ausgabeverzeichnis für Screenshots und optional die Vorschauadresse.
 
 ## Symbolaktionen und Dichte im Atlas
 
@@ -423,3 +423,49 @@ Zwanzig Gruppen mit Fehlerverdacht prüfte je ein eigener Agent nach. Er stellte
 Zusätzlich fand der eigene Lauf zwei Regressionen der Korrekturen. Ein Klick auf „CSV“ legt in WebKit den Fokus auf `main`, und das neue Schließen beim Fokusverlust schloss das Menü vor dem Download. Seither gilt diese Regel nur für Tastaturbedienung. Außerdem war in `paintPopover()` eine Variable doppelt deklariert, sodass das Modul nicht lud. `node --check` erkennt das nur, wenn die Datei als Modul geprüft wird.
 
 Prüfläufe auf dem Endstand dieser Runde: Modultests 199 von 199, Offline-Smoke 42 von 42, fester Aufgabensatz im Browser 35 bestanden und 22 Handaufgaben unberührt, Lesepfad `check-reading.mjs` in Chrome, Firefox und WebKit bei vier Breiten bestanden.
+
+## Prüffälle am Material
+
+Die Pfade beziehen sich auf die Wurzel des Repositorys am Referenzcommit `e0ca23ba2af450ca908319d09e042e57d7ddd7a6` vom 28. November 2026. Referenzstand und neue Fassung bekamen dieselbe Eingabe und Forschungsfrage. Pro Aufgabe stehen das erwartete Ergebnis, der sichtbare Bedienweg, die tatsächlich erreichten Einzelbelege und eine mögliche Verschlechterung im Vergleichsbericht. Die Form der Darstellung ist frei.
+
+| Aufgabe | Quelle und Erwartung |
+| --- | --- |
+| Jahresauswahl auf ihre zeitliche Auflösung prüfen | `data/hsa/CMIF.xml`, 1913. Die 333 Briefe enthalten 328 Tages-, drei Monats- und zwei Jahresdatierungen. Alle fünf ohne genauen Tag bleiben im Jahresbestand zugänglich. |
+| Einen Tagesbefund belegen | Dieselbe Quelle, 30. Dezember 1913. Vier Briefe, davon drei an die Bezugsperson und einer von ihr. Die eingehende Teilmenge umfasst genau drei. Jeder Brief führt zur Edition. |
+| Rolle eines Ortes beim Export erhalten | `docs/data/schoenbach.xml`, Eintrag mit `key="5"`, 1. September 1911. Detail, gefiltertes CSV und JSON enthalten Zdislavice als Absendeort und Graz als Empfangsort. Der GeoNames-Identifier des Empfangsorts lautet 2778067. |
+| Filter wechseln und die Auswahl wieder öffnen | HSA, 1887 und Deutsch: 160 Briefe. Die Wahl außerhalb der Jahresachse ersetzt das Jahr und erhält die Sprache: 206 Briefe. Das Wiederöffnen desselben Zustands liefert dieselbe Auswahl. |
+| Gewissheit von Auflösung unterscheiden | `docs/data/test-uncertainty.xml` ist eine synthetische Regression. Fall 006 nennt einen Tag mit niedriger Gewissheit, Fall 025 Grenzen von 1850 bis 1950. Gesondert prüfen, dass die Jahresstatistik den zweiten Fall nicht dem Jahr 1850 zuschlägt. |
+
+### Zusätzlich für die Vergleichsvariante
+
+Zwei Editionen getrennt einlesen, je Edition auf dieselbe Zeitspanne einschränken und die Befunde über Quellenkennung und Einzelbrief zurückverfolgen. Bei gleichlautenden lokalen Schlüsseln, unaufgelösten Namen oder fehlender Datierung die jeweilige Entscheidung festhalten. Vergleichsresultate an den XML-Einträgen nachzählen. Eine weitere Edition erst nach dem ersten Bau zum Übertragungstest heranziehen. Ein unabhängiger Leser prüft dabei auch, was die neue Fassung verloren hat. Der Versuch mit Forschenden, die ihre eigenen Daten einbringen, bleibt eine eigene fachliche Prüfung.
+
+### Erster editionsübergreifender Sollbefund
+
+Über die volle erfasste Zeitspanne werden pro Edition die Briefbeschreibungen gezählt, deren Versand- oder Empfangsaktion die betreffende Personenkennung nennt. Die beiden XML-Bestände haben keine identische ursprüngliche Personen-URI. Im [GND-Datensatz](https://lobid.org/gnd/116859989.json) steht VIAF 7520092 als `sameAs` zu GND 116859989. Das ist der Nachweis für genau diese Zuordnung. Eine Gleichsetzung allein nach dem Nachnamen würde hier auch den zweiten Schönbach-Eintrag verwechseln.
+
+- `data/hsa/CMIF.xml`: 32 Briefbeschreibungen mit `https://viaf.org/viaf/7520092`. [Ein Editionsbeleg](https://gams.uni-graz.at/o:hsa.letter.8307).
+- `docs/data/schoenbach.xml`: 4 Briefbeschreibungen mit `https://d-nb.info/gnd/116859989`. [Ein Editionsbeleg](https://schoenbach.acdh.oeaw.ac.at/schoenbach001.html).
+
+### Briefwechselvergleich im HSA
+
+`uv run tests/browser/briefwechsel.py <Basisadresse>` prüft die erreichbaren Editionslinks gegen Absender und Empfänger der CMIF-Datei. Jeder Brief muss innerhalb seines Briefwechsels genau einmal erreichbar sein. Erwähnte Personen zählen nicht als Briefpartner. Kalenderjahre nutzen die bestehende Regel `axisYear`; alle übrigen Belege stehen außerhalb der Achse. Die fachliche Evaluation mit Forschenden ist offen.
+
+2026-11-28, am CMIF ohne Orts- oder Themenfilter nachgezählt. Die Zahlen geben Briefe von Schuchardt / an Schuchardt an.
+
+| Gemeinsames Jahr | Lacombe | Urquijo |
+| --- | --- | --- |
+| 1913 | 18 / 28 | 21 / 24 |
+| 1912 | 45 / 50 | 43 / 35 |
+
+1913 überwiegen in beiden Paaren die an Schuchardt adressierten Briefe. 1912 kehrt sich die Richtung im Urquijo-Paar um. Der [Brief vom 13. Juni 1913](https://gams.uni-graz.at/o:hsa.letter.654) nennt Lacombe in einem Registerverweis, während Versand und Empfang Urquijo und Schuchardt nennen. Er gehört allein in die Urquijo-Auswahl. Der [Brief vom 2. Januar 1912](https://gams.uni-graz.at/o:hsa.letter.5357) belegt die Gegenrichtung für Lacombe. Prüfe im Browser für jedes Jahr, ob beide sichtbaren Richtungszählungen am selben Jahr hängen und die Beleglisten zum gewählten Paar gehören. Ein Jahr mit null Treffern unter einem Filter und eine fehlende Jahreszuordnung sind getrennte Fälle.
+
+## Bestandssuche und zweite Fehlerrunde, 2026-11-29
+
+Die correspSearch-API antwortete in einer Messung nach etwa 20 schnellen Abfragen mit 429 und ohne CORS-Kopf. Der Browser sieht dann nur einen Netzfehler. In getrennten Folgen von je 25 Abfragen mit einer, zwei und drei Abfragen pro Sekunde blieben alle Antworten bei 200. Seither taktet `fetchWithRetry()` in `correspsearch-api.js` alle Abfragen an correspSearch über einen Eimer mit sechs Sofortabfragen und einer weiteren alle 0,6 Sekunden. Nach 429 wartet die Funktion länger. Import und Bestandssuche nutzen diese eine Stelle. Der Atlas lud danach die 297 Briefe der Abfrage „Bessel, schreibt“ vollständig.
+
+Die Bestandssuche wurde bei 1280 und 360 px mit „Bessel“ durchgespielt. Bessel hat 499 Briefe, als Absender 297, in den 1820ern 123. Die Jahrzehnte ergeben 499. Eine künstlich blockierte Zählung erschien als „nicht gezählt“ und wurde über „Erneut zählen“ nachgeholt. Zwei frische Leser beschrieben die Seite ohne Vorwissen so, wie geplant. Ihre unklaren Stellen führten zu Beschriftung der API-Abfrage, „im Atlas öffnen“, „1800er“, einem stärker markierten Rollenschalter, einer Quellenzeile und einer Erklärung von CMIF. Die Dichtemessung ergibt vier statt drei Textstile. Der vierte stammt aus dem gemeinsamen Fuß.
+
+Ein Gegenprüfer widerlegte drei Punkte, die anschließend behoben wurden. Beim Bestand „Briefe an Johann Wolfgang Goethe“ ergeben die Jahrzehnte 15.347 bei 15.312 Briefen, weil Datumsspannen mehrfach zählen. Personen erschienen doppelt über VIAF und GND. Die Trefferzählung wartete bei einem ausgefallenen Dienst bis zu 45 Sekunden. lobid sortierte live nach Namensähnlichkeit, sodass „Goethe“ und „Gauß“ die bekannten Personen nicht fanden. Seither liest die Suche ein mitgeliefertes Register. `preprocessing/build_correspsearch_persons.py` hat es am 2026-11-29 aus der BEACON-Liste (15.623 GND-Kennungen) und lobid-gnd gebaut. 15.141 Kennungen haben einen Namen, 482 hat lobid nicht. Danach fand die Suche Carl Friedrich Gauß, Johann Wolfgang von Goethe, Friedrich Wilhelm Bessel und Hugo Schuchardt mit Briefzahl, ohne Anfrage an lobid. Die Smoke-Prüfung scheitert, wenn das Register fehlt oder diese drei GND-Kennungen nicht enthält.
+
+Zwölf weitere Befundgruppen der Durchsicht mit 30 Prüfern wurden einzeln nachgestellt. Sieben Fehler wurden behoben und im Browser nachgeprüft ([plan.md](plan.md#kritische-durchsicht-mit-30-prüfern-2026-11-29)). Prüfpfade, die die entfernten Beispiele oder die Kopfsuche des Einstiegs nutzten, öffnen die Bestände jetzt über ihre Direktlinks. Der Katalogdialog wird über seine Adresse geöffnet. Nach dem Schließen des Dialogs kehrt der Fokus zur Bestandssuche zurück.

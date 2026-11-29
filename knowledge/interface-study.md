@@ -1,17 +1,26 @@
 ---
 title: Vergleich der Einstiege in CorrespExplorer
-project: CorrespExplorer
-method: Promptotyping
-status: proposed
+project:
+  name: CorrespExplorer
+  repository: https://github.com/DigitalHumanitiesCraft/CorrespExplorer
+method:
+  name: Promptotyping
+  url: https://dhcraft.org/Promptotyping/
+status: active
+language: de
+authors: [Christopher Pollin]
 created: 2026-11-29
 updated: 2026-11-29
+related: [design, atlas, testing]
 ---
 
 # Vergleich der Einstiege in CorrespExplorer
 
+Dieses Dokument hält die Studie unter `research-artefacts/interface-study/` fest und beschreibt den Stand bis zum 29. November 2026. Seither ersetzt die [Bestandssuche](design.md#bestandssuche-im-einstieg) die Beispiele des Einstiegs, und die Kopfsuche entfällt dort. Die lokale Studie behält ihre eigenen Beispiele.
+
 ## Referenz und Forschungsaufgaben
 
-Die öffentliche [Startseite](https://dhcraft.org/CorrespExplorer/) führt über eine Bestandssuche im Hauptteil zum Atlas. In der lokalen Arbeitskopie steht die Suche bereits im Header. Der Atlas bündelt Suche und Import in beiden Fällen im Bestandsmenü. Die Teilmengen stimmen rechnerisch, aber ihr Geltungsbereich wechselt. Im personenbezogenen Jahresvergleich kann die Tabelle fünf Nachweise zeigen, während der Fuß den ganzen Zeitraum exportiert. Die Arbeitskopie bei Beginn basierte auf `7c9bff2` mit weiteren Änderungen an Startseite, Katalog-CSS, Jahresprofilen und Browser-Smoke. Die [lokale Studie](../../../research-artefacts/interface-study/) verwendet die Daten und Module dieser Arbeitskopie. Die drei Einstiege teilen denselben Atlas, damit Änderungen am Parser oder an der Zählung den Vergleich nicht beeinflussen.
+Die öffentliche [Startseite](https://dhcraft.org/CorrespExplorer/) führt über eine Bestandssuche im Hauptteil zum Atlas. In der lokalen Arbeitskopie steht die Suche bereits im Header. Der Atlas bündelt Suche und Import in beiden Fällen im Bestandsmenü. Die Teilmengen stimmen rechnerisch, aber ihr Geltungsbereich wechselt. Im personenbezogenen Jahresvergleich kann die Tabelle fünf Nachweise zeigen, während der Fuß den ganzen Zeitraum exportiert. Die Arbeitskopie bei Beginn basierte auf `7c9bff2` mit weiteren Änderungen an Startseite, Katalog-CSS, Jahresprofilen und Browser-Smoke. Die [lokale Studie](../research-artefacts/interface-study/) verwendet die Daten und Module dieser Arbeitskopie. Die drei Einstiege teilen denselben Atlas, damit Änderungen am Parser oder an der Zählung den Vergleich nicht beeinflussen.
 
 1. Eine Grafikmarke muss genau die zugehörigen Nachweise erschließen. Für HSA 1913 müssen es 333 sein. Der einzelne Nachweis muss zu Jahr, Beteiligten und Edition passen. Eine allgemeine Trefferliste ohne diese Einschränkung ist ein fachlicher Fehler.
 2. Beim Editionsvergleich ist die Aufgabe erst mit der richtigen Erklärung und einer nachvollziehbaren Exportzeile gelöst. Die Neudatierung verschiebt einen Nachweis. Beide Datumsangaben und die Links zu ihren Quellen bleiben erhalten. Die Zahl am Export muss seinem tatsächlichen Umfang entsprechen.
@@ -40,7 +49,7 @@ Alle drei verwenden den Header mit Bestandssuche und Dateiimport, die Projektsch
 - Im [Briefwechselregister](http://127.0.0.1:48627/paare/) öffnet ein Personenpaar seine gemeinsame Achse. Für 1926 führte die Auswahl im Paar Lacombe/Schuchardt zu sieben und vier Briefen je Richtung und zu elf Belegen. Der Fuß zeigte weiterhin den ganzen HSA-Bestand. Die Vorauswahl der häufigsten Paare erleichtert Fragen nach großen Briefwechseln, erschwert aber den Einstieg über selten belegte Personen.
 - Im [Belegregister](http://127.0.0.1:48627/belege/) öffnet ein Eintrag die Edition mit seinen Metadaten. Die fünf Schönbach-Nachweise stehen in der überarbeiteten Fassung direkt im Register. Bei großen Beständen führt der Weg zu einer Jahresauswahl über einen zusätzlichen Ansichtswechsel. Nach dem unabhängigen Durchgang erhielten die Briefdetails beide Korrespondenzrollen und das Exportmenü aller Varianten die tatsächliche Zahl der ausgegebenen Nachweise.
 
-Die automatisierten Prüfungen verwenden Chromium bei 360 × 740, 950 × 800 und 1920 × 1080 Pixeln. Sie verfolgen in jedem Entwurf die Jahresmenge 1913, den Editionslink, Suche mit und ohne Treffer, Dateiimport, Filter, leere Briefsuche, Nachweise ohne Jahresangabe, Tastaturwechsel der Datierung und den zurückgelesenen JSON-Export. Der mobile Import wurde per emuliertem Touch bedient. Die unabhängige Erstbenutzung lief am Desktop mit einem Agenten in der Reihenfolge Belege, Zeit, Paare. Diese Reihenfolge erlaubt Lerneffekte. Die Suchvorschläge wurden zusätzlich mit dem längsten Titel des lokalen Katalogs geprüft. Die wirkliche leere Jahresauswahl im Nachlass für 1900 ergab null Nachweise. Die Projekt-Testsuite bestand mit 198 von 198 Prüfungen. Beim Dichtecheck lagen Jahresprofil und HSA-Atlas in beiden Messbreiten innerhalb der Grenzen. Das alternative Belegregister zeigt mobil vier statt der angesetzten drei Überschriften. Eine Nutzungsbeurteilung durch Forschende und ein Test auf physischer Touch-Hardware stehen aus.
+Die automatisierten Prüfungen verwenden Chromium bei 360 × 740, 950 × 800 und 1920 × 1080 Pixeln. Sie verfolgen in jedem Entwurf die Jahresmenge 1913, den Editionslink, Suche mit und ohne Treffer, Dateiimport, Filter, leere Briefsuche, Nachweise ohne Jahresangabe, Tastaturwechsel der Datierung und den zurückgelesenen JSON-Export. Der mobile Import wurde per emuliertem Touch bedient. Die unabhängige Erstbenutzung lief am Desktop mit einem Agenten in der Reihenfolge Belege, Zeit, Paare. Diese Reihenfolge erlaubt Lerneffekte. Die Suchvorschläge wurden zusätzlich mit dem längsten Titel des lokalen Katalogs geprüft. Die wirkliche leere Jahresauswahl im Nachlass für 1900 ergab null Nachweise. Die Projekt-Testsuite bestand vollständig. Beim Dichtecheck lagen Jahresprofil und HSA-Atlas in beiden Messbreiten innerhalb der Grenzen. Das alternative Belegregister zeigt mobil vier statt der angesetzten drei Überschriften. Eine Nutzungsbeurteilung durch Forschende und ein Test auf physischer Touch-Hardware stehen aus.
 
 Für den geprüften Ablauf empfehlen wir das Jahresprofil. Den Ausschlag gibt der direkte Weg von einer datierten Teilmenge zur Edition. Der Vergleich begründet keine generelle Überlegenheit für seltene Personen, räumliche Fragen oder die Lektüre einer kleinen Edition. Die Übertragung der Richtung auf weitere Ansichten wartet auf die Bildschirmabnahme.
 
@@ -48,7 +57,7 @@ Die Vorschau startet im Repository mit `node research-artefacts/interface-study/
 
 ## Entscheidung zur Startseite am 29. November 2026
 
-Der Operator legte die Startseite vom 10. November mit großem Projektlogo und eigener Uploadfläche als Ausgangspunkt fest. Die [lokale Vorschau](http://127.0.0.1:48628/start/) zeigt zuerst das Werkzeug und öffnet eigene CMIF-Dateien über den aktuellen Atlas-Import. Katalogsuche, URL-Import und die drei Beispielbestände bleiben erreichbar. Das historische Logo wird für die Vorschau aus dem lokalen Quellenordner geladen. Die Rechtefrage für eine öffentliche Verwendung steht in [plan.md](../../plan.md).
+Der Operator legte die Startseite vom 10. November mit großem Projektlogo und eigener Uploadfläche als Ausgangspunkt fest. Die [lokale Vorschau](http://127.0.0.1:48628/start/) zeigt zuerst das Werkzeug und öffnet eigene CMIF-Dateien über den aktuellen Atlas-Import. Katalogsuche, URL-Import und die drei Beispielbestände bleiben erreichbar. Das historische Logo wird für die Vorschau aus dem lokalen Quellenordner geladen. Die Rechtefrage für eine öffentliche Verwendung steht in [plan.md](plan.md).
 
 Die Vorschau startet mit `node research-artefacts/interface-study/serve.mjs 48628`. Der Test `research-artefacts/interface-study/check-upload.mjs` öffnet die Auswahl per Tastatur, lädt den Schönbach-Bestand, verfolgt einen Nachweis bis zum Editionslink und prüft Mehrdatei-Drop, URL-Dialog und Importfehler in drei Bildschirmbreiten.
 
