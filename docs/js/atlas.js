@@ -468,7 +468,7 @@ function changePerspective(next) {
     if (next === 'map') atlasMap.restoreView(focus);
 }
 
-function draw() {
+function draw(reuseMarks = false) {
     const top = view === 'map';
     const sites = top ? knownPlaces : cubePlaces;
     const mark = top && point ? { ...point, year: null } : point;
@@ -477,7 +477,7 @@ function draw() {
         point: sites.has(mark?.geo) ? mark : null, bySite: top ? shapeFrame.bySite : cubeBySite,
         groups: top ? shapeFrame.groups.filter(group => group.year !== null) : groups,
         pointRows: pointRows(), topColor: mapColor, emphasizedSites,
-        axisLabel: viewport.width < 620 ? "" : undefined, showFocusedYear: viewport.width >= 620
+        axisLabel: viewport.width < 620 ? "" : undefined, showFocusedYear: viewport.width >= 620, reuseMarks
     });
 }
 function placesForMap() {
@@ -774,7 +774,7 @@ function endMotion() {
 function finishMotion() {
     if(!$('stage').classList.contains('moving'))return;
     endMotion();
-    draw();
+    draw(true);
     pin(popover,anchor());
 }
 function queueDraw() {
@@ -787,8 +787,10 @@ function queueDraw() {
     });
 }
 function zoomBy(factor) {
+    const next = Math.min(3.5, Math.max(.65, camera.zoom * factor));
+    if (next === camera.zoom) return;
     cameraTouched = true;
-    camera.zoom=Math.min(3.5,Math.max(.65,camera.zoom*factor));
+    camera.zoom = next;
     queueDraw();
 }
 function updateFilterLabel() {

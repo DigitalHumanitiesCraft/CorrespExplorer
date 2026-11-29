@@ -33,16 +33,35 @@ export function groupSpaceTimeRows(rows) {
     return { buckets, bySite, groups: [...buckets.values()] };
 }
 
-function traceRing(ctx, points, project) {
-    ctx.moveTo(...project(points[0]));
-    for (let i = 1; i < points.length; i++) ctx.lineTo(...project(points[i]));
-    ctx.closePath();
+function traceRing(path, points) {
+    path.moveTo(...points[0]);
+    for (let i = 1; i < points.length; i++) path.lineTo(...points[i]);
+    path.closePath();
+}
+
+const groundPaths = new WeakMap();
+
+function groundPath(rings, project) {
+    let path = groundPaths.get(rings);
+    if (!path) {
+        path = new Path2D();
+        for (const ring of rings) traceRing(path, ring);
+        groundPaths.set(rings, path);
+    }
+    // The floor is affine. Transform its path in Canvas and stroke in screen coordinates so
+    // outlines stay the same width at every pitch and zoom.
+    const [x, y] = project([0, 0]);
+    const [eastX, eastY] = project([1, 0]);
+    const [northX, northY] = project([0, 1]);
+    const projected = new Path2D();
+    projected.addPath(path, new DOMMatrix([eastX - x, eastY - y, northX - x, northY - y, x, y]));
+    return projected;
 }
 
 function drawCanvasGround(ctx, floor, rings, project, { sea, land, frame, coast }) {
     ctx.lineWidth = 1;
     ctx.beginPath();
-    traceRing(ctx, floor, point => point);
+    traceRing(ctx, floor);
     ctx.fillStyle = sea;
     ctx.fill();
     ctx.strokeStyle = frame;
@@ -50,13 +69,12 @@ function drawCanvasGround(ctx, floor, rings, project, { sea, land, frame, coast 
     if (!rings.length) return;
     ctx.save();
     ctx.clip();
-    ctx.beginPath();
-    for (const ring of rings) traceRing(ctx, ring, project);
+    const countries = groundPath(rings, project);
     ctx.fillStyle = land;
-    ctx.fill();
+    ctx.fill(countries);
     ctx.strokeStyle = coast;
     ctx.lineWidth = 0.85;
-    ctx.stroke();
+    ctx.stroke(countries);
     ctx.restore();
 }
 
@@ -174,20 +192,36 @@ function segmentsForRows(rows, series) {
     return series.flatMap(([id, , color]) => counts.has(id) ? [[color, counts.get(id) / rows.length]] : []);
 }
 
+const rowSegments = new WeakMap();
+
+function cachedSegmentsForRows(rows, series) {
+    const cached = rowSegments.get(rows);
+    if (cached?.series === series) return cached.segments;
+    const segments = segmentsForRows(rows, series);
+    rowSegments.set(rows, { series, segments });
+    return segments;
+}
+
+const renderedMarks = new WeakMap();
+
 function pieWedge(x,y,r,start,end){
     const a=[x+r*Math.cos(start),y+r*Math.sin(start)];
     const b=[x+r*Math.cos(end),y+r*Math.sin(end)];
     return 'M'+x+' '+y+' L'+a.join(' ')+' A'+r+' '+r+' 0 '+(end-start>Math.PI?1:0)+' 1 '+b.join(' ')+' Z';
 }
 export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, floorRings, knownPlaces,
-    point, bySite: rowsBySite, groups, pointRows, axisLabel = "Versandjahr", countLabel = "Nachweise", controlsId = "records", selectionLabel, topColor, emphasizedSites, showFocusedYear = true }) {
+    point, bySite: rowsBySite, groups, pointRows, axisLabel = "Versandjahr", countLabel = "Nachweise", controlsId = "records", selectionLabel, topColor, emphasizedSites, showFocusedYear = true, reuseMarks = false }) {
+    const saved = reuseMarks ? renderedMarks.get(svg) : null;
+    const canReuse = saved && saved.marks.parentNode === svg && saved.groups === groups && saved.bySite === rowsBySite &&
+        saved.knownPlaces === knownPlaces && saved.top === camera.top && saved.geo === point?.geo && saved.year === point?.year;
     const project=projector(config,camera,viewport);
     const corners = mapCorners(config.bounds);
     const floor=corners.map(p=>project(...p));
     const path=ps=>ps.map(([x,y],i)=>(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)).join(' ')+'Z';
     const base=makeSvg('g');
     const axis=makeSvg('g',{'pointer-events':'none'});
-    const marks=makeSvg('g');
+    const marks = canReuse ? saved.marks : makeSvg('g');
+    const markOrigins = canReuse ? saved.origins : new Map();
     const counts = [];
     const numbers = new Intl.NumberFormat('de');
     function line(on,a,b,stroke,width=1) {
@@ -229,7 +263,7 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
             axis.append(makeSvg('text',{x:a[0]-8,y:a[1]+4,class:'axis','text-anchor':'end'},y));
         }
     }
-    const scenePoints=new Map();
+    const scenePoints = canReuse ? saved.points : new Map();
     const bySite=[...rowsBySite].sort((a,b)=>b[1].length-a[1].length);
     const datedSites = bySite.filter(([, rows]) => rows.some(row => Number.isFinite(row.year)));
     const drawnSites = camera.top ? bySite : datedSites;
@@ -282,12 +316,27 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
         const key=geo+'|'+year;
         const width = markSize(rows.length, maxCount, camera.top, config.comparison);
         const height = active ? 7 : config.comparison ? 6 : 4;
+        if (camera.top && width >= 26) counts.push({ x, y, count: rows.length, active });
+        if (showYearCounts && year !== null) {
+            const onRight = x + width / 2 + 32 < viewport.width;
+            counts.push({ x: x + (onRight ? 1 : -1) * (width / 2 + 6), y,
+                count: rows.length, active, anchor: onRight ? 'start' : 'end' });
+        }
+        const emphasized = Boolean(emphasizedSites?.has(geo));
+        if (camera.top && (emphasized || (topColor && (active || config.labels.includes(site.name))))) {
+            placeLabels.push({ x, y, radius: width / 2, name: site.name, active, count: rows.length, emphasized });
+        }
+        if (canReuse) {
+            const [left, top] = markOrigins.get(key);
+            scenePoints.get(key).setAttribute('transform', 'translate(' + [x - left, y - top].join(' ') + ')');
+            continue;
+        }
         const group=makeSvg('g',{class:'mark','data-geo':geo,'data-year':year===null?'':year,'aria-label':site.name+(year===null?'':', '+year)+', '+rows.length+' '+countLabel,role:'button',tabindex:active||drawSites.has(geo)?0:-1});
         const hitHeight = camera.top ? Math.max(14, width + 4) : config.comparison ? 16 : 9;
         group.append(makeSvg('rect',{class:'target',x:x-Math.max(7,width/2+2),y:y-hitHeight/2,width:Math.max(14,width+4),height:hitHeight,rx:3,fill:'transparent'}));
         let offset=x-width/2;
         let angle=-Math.PI/2;
-        const segments = camera.top && topColor ? [[topColor, 1]] : segmentsForRows(rows, config.series);
+        const segments = camera.top && topColor ? [[topColor, 1]] : cachedSegmentsForRows(rows, config.series);
         for(const [color, fraction] of segments) {
             const w=width*fraction;
             const style={fill:color,'pointer-events':'none',opacity:point&&!active?.57:1};
@@ -299,16 +348,6 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
             } else group.append(makeSvg('rect', { x: offset, y: y - height / 2, width: w, height, ...style }));
             offset+=w;
         }
-        if (camera.top && width >= 26) counts.push({ x, y, count: rows.length, active });
-        if (showYearCounts && year !== null) {
-            const onRight = x + width / 2 + 32 < viewport.width;
-            counts.push({ x: x + (onRight ? 1 : -1) * (width / 2 + 6), y,
-                count: rows.length, active, anchor: onRight ? 'start' : 'end' });
-        }
-        const emphasized = Boolean(emphasizedSites?.has(geo));
-        if (camera.top && (emphasized || (topColor && (active || config.labels.includes(site.name))))) {
-            placeLabels.push({ x, y, radius: width / 2, name: site.name, active, count: rows.length, emphasized });
-        }
         if(active){
             const border=camera.top?makeSvg('circle',{cx:x,cy:y,r:width/2+4,fill:'none',stroke:'#273a3e','stroke-width':1.5,'pointer-events':'none'}):makeSvg('rect',{x:x-width/2-4,y:y-7,width:width+8,height:14,rx:4,fill:'none',stroke:'#273a3e','stroke-width':1.5,'pointer-events':'none'});
             group.append(border);
@@ -317,6 +356,7 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
         }
         marks.append(group);
         scenePoints.set(key,group);
+        markOrigins.set(key, [x, y]);
     }
     if(point?.year && !camera.top && knownPlaces.has(point.geo)){
         const site=knownPlaces.get(point.geo);
@@ -367,13 +407,23 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
                 'text-anchor': side === 1 ? 'start' : 'end', class: 'map-label active' }, label.name));
         }
     }
-    svg.replaceChildren(base, axis, marks, placesLayer, countsLayer);
+    if (canReuse) {
+        // The marks retain focus and their hit areas. The guides and labels still depend on the camera.
+        saved.base.replaceWith(base);
+        saved.axis.replaceWith(axis);
+        saved.placesLayer.replaceWith(placesLayer);
+        saved.countsLayer.replaceWith(countsLayer);
+    } else {
+        svg.replaceChildren(base, axis, marks, placesLayer, countsLayer);
+    }
+    renderedMarks.set(svg, { base, axis, marks, placesLayer, countsLayer, groups, bySite: rowsBySite,
+        knownPlaces, top: camera.top, geo: point?.geo, year: point?.year, points: scenePoints, origins: markOrigins });
     return scenePoints;
 }
 export function prepareAtlasMotion({config,groups,knownPlaces,bySite,dataset}) {
     const band = ({geo,year,rows})=>{
         const {lon,lat,name}=knownPlaces.get(geo);
-        return {lon,lat,name,year,geo,count:rows.length,segments:segmentsForRows(rows, config.series)};
+        return {lon,lat,name,year,geo,count:rows.length,segments:cachedSegmentsForRows(rows, config.series)};
     };
     const bands=groups.map(band);
     const locations=[...bySite].sort((a,b)=>b[1].length-a[1].length);
@@ -512,7 +562,7 @@ function profileProjection(ground, cam, width, height) {
 
 // The Explorer paints continuous year profiles, with hit targets and labels returned together.
 export function drawSpacetimeProfile(canvas, {
-    width, height, model, cam, ink, pickedYear, hoverYear, hoverPlace, languageInk, rings
+    width, height, model, cam, ink, pickedYear, hoverYear, hoverPlace, languageInk, rings, interactive = true
 }) {
     const dpr = window.devicePixelRatio || 1;
     if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
@@ -542,11 +592,11 @@ export function drawSpacetimeProfile(canvas, {
         ctx.closePath();
     };
 
-    const projectGround = ({ x, z }) => {
+    const projectGround = ([x, z]) => {
         const { X, Y } = pr.at(x, z, h0);
         return [X, Y];
     };
-    const floor = [[-ax, -az], [ax, -az], [ax, az], [-ax, az]].map(([x, z]) => projectGround({ x, z }));
+    const floor = [[-ax, -az], [ax, -az], [ax, az], [-ax, az]].map(projectGround);
     drawCanvasGround(ctx, floor, rings, projectGround, { ...ink, coast: ink.frame });
 
     const { latMin, latMax, lonMin, lonMax, toGround } = model.ground;
@@ -636,9 +686,13 @@ export function drawSpacetimeProfile(canvas, {
     const footMax = rMax * 1.9;
     const footRadius = total => Math.max(2, areaRadius(total, model.maxTotal, footMax));
     // Screen distance of one year, the cap above and below a profile
-    const yearPx = span ? Math.abs(pr.at(0, 0, yearToHeight(model.yearMin + 1)).Y - pr.at(0, 0, yearToHeight(model.yearMin)).Y) : 0;
-    const cap = Math.max(1.5, yearPx / 2);
-    const columns = model.places.map((place, i) => ({ place, i, foot: pr.at(place.x, place.z, h0), depth: pr.at(place.x, place.z, (h0 + h1) / 2).depth }));
+    // With an orthographic camera every year shifts by the same amount from its own foot.
+    const yearStepY = span ? (pr.at(0, 0, h1).Y - pr.at(0, 0, h0).Y) / span : 0;
+    const cap = Math.max(1.5, Math.abs(yearStepY) / 2);
+    const columns = model.places.map((place, i) => {
+        const foot = pr.at(place.x, place.z, h0);
+        return { place, i, foot, depth: foot.depth };
+    });
     let dMin = Infinity;
     let dMax = -Infinity;
     for (const c of columns) {
@@ -656,9 +710,6 @@ export function drawSpacetimeProfile(canvas, {
         // Rule 6: a chosen place in full colour before the others at the opacity of the pale whole
         const alpha = selected || hovered ? 1 : hasSelection ? OUTSIDE_OPACITY : fade(depth);
         const X = foot.X;
-        const points = place.years.map(({ year, count, lang }) => ({ year, lang, Y: pr.at(place.x, place.z, yearToHeight(year)).Y, w: halfWidth(count) }));
-        const bottomY = points[0].Y;
-        const topY = points[points.length - 1].Y;
         const ring = footRadius(place.total);
         ctx.lineWidth = selected ? 2 : 1;
 
@@ -676,10 +727,15 @@ export function drawSpacetimeProfile(canvas, {
         ctx.globalAlpha = alpha * (selected ? 1 : 0.7);
         ctx.stroke();
         if (!upright) {
-            hitMarks.push({ i, year: null, X, Y: foot.Y, r: Math.max(5, ring), total: place.total });
+            if (interactive) hitMarks.push({ i, year: null, X, Y: foot.Y, r: Math.max(5, ring), total: place.total });
             return;
         }
 
+        const points = place.years.map(({ year, count, lang }) => ({
+            year, lang, Y: foot.Y + (year - model.yearMin) * yearStepY, w: halfWidth(count)
+        }));
+        const bottomY = points[0].Y;
+        const topY = points[points.length - 1].Y;
         ctx.lineWidth = 1;
         ctx.strokeStyle = selected ? ink.chosen : hovered ? ink.text : ink.stem;
         if (i < LEAD_COUNT || selected || hovered) {
@@ -723,9 +779,9 @@ export function drawSpacetimeProfile(canvas, {
                 ctx.fillStyle = colour;
                 ctx.fill();
             }
-            hitMarks.push({ i, year: p.year, X, Y: p.Y, r: Math.max(5, p.w), total: place.total });
+            if (interactive) hitMarks.push({ i, year: p.year, X, Y: p.Y, r: Math.max(5, p.w), total: place.total });
         }
-        if (selected && points.length > 1 && Math.abs(bottomY - topY) > 24) {
+        if (interactive && selected && points.length > 1 && Math.abs(bottomY - topY) > 24) {
             overlay.push(`<text class="st-tick st-tick--picked" x="${(X + 10).toFixed(1)}" y="${bottomY.toFixed(1)}" dominant-baseline="middle">${points[0].year}</text>`
                 + `<text class="st-tick st-tick--picked" x="${(X + 10).toFixed(1)}" y="${topY.toFixed(1)}" dominant-baseline="middle">${points[points.length - 1].year}</text>`);
         }
@@ -741,11 +797,13 @@ export function drawSpacetimeProfile(canvas, {
                 ctx.stroke();
             }
         }
-        hitColumns.push({ i, X, y0: Math.min(foot.Y, topY), y1: Math.max(foot.Y, topY), total: place.total });
+        if (interactive) hitColumns.push({ i, X, y0: Math.min(foot.Y, topY), y1: Math.max(foot.Y, topY), total: place.total });
     };
     for (const column of columns) if (!isEmphasised(column.place)) drawColumn(column);
     for (const column of columns) if (isEmphasised(column.place)) drawColumn(column);
     ctx.globalAlpha = 1;
+
+    if (!interactive) return { hitMarks, hitColumns, lastScreen: pr, overlay: '' };
 
     // Labels of the busiest places and the chosen one at the foot of their column, the first
     // label that would overlap an earlier one is left out

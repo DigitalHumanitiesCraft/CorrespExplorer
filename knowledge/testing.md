@@ -181,6 +181,20 @@ Lücke: axe-core ist seit der Aufnahme von Raum-Zeit in `VIEWS` nicht gelaufen. 
 - Kontraste nach der WCAG-Formel, Ergebnisse in [design.md](design.md#kontraste).
 - Bildrate beim Drehen der Raum-Zeit-Figur, vor und nach dem Umbau auf die Zeichenfläche, nur einmal gemessen.
 
+### Kamerabewegung in Raum und Zeit
+
+Vergleich vom 2026-11-29 mit `d873156`, Hugo Schuchardt Archiv, Headless Chrome 158.0.8127.37, 1280 × 900. Je Zustand und Bedienweg gab es drei Durchläufe nach dem Aufbau der Szene. Der Prüfer bewegt den Zeiger beim Drehen in 24 Schritten und löst beim Zoomen 32 Radereignisse in acht Gruppen aus. Gemessen wird die synchrone Zeit im instrumentierten JavaScript-Renderer. Die Zeitwerte sind Mediane über die drei Durchläufe. Für Bildrate, Eingabelatenz und Anzeigezeit liegen aus diesem Versuch keine Messwerte vor.
+
+| Schritt | Baseline | Optimierter Stand |
+|---|---|---|
+| Atlas, Abschluss nach Drehung | 7.397 neue SVG-Elemente, 31,8 ms | 108 neue SVG-Elemente, 6,5 ms |
+| Atlas, Abschluss nach Zoom | 7.398 neue SVG-Elemente, 29,3 ms | 109 neue SVG-Elemente, 7,2 ms |
+| Atlas, Sprachanteile bei Drehung oder Zoom | 5.141 Berechnungen | 529 Berechnungen |
+| Klassischer Explorer, Zoom | 32 Zeichnungen, zusammen 71,4 ms | 8 Zeichnungen, zusammen 18,6 ms |
+| Klassischer Explorer, Drehung | 25 Zeichnungen, zusammen 57,0 ms | 25 Zeichnungen, zusammen 54,2 ms |
+
+`uv run verification/spacetime_motion.py http://127.0.0.1:60958 --runs 3` gibt die Einzelwerte als JSON aus. Für die Baseline ergänzt man `--ref d873156`. Beide Läufe nutzen dieselben HSA-Daten und Kartenumrisse vom lokalen Server. Die unabhängige Browserprüfung verfolgte den gewählten Atlas-Punkt über Rotation und Zoom bis zur Edition. Die projizierte Trefferposition bei denselben Eingaben stimmte mit dem Ausgangsstand überein. Die Marke Graz 1913 behielt den Tastaturfokus und zeigte 59 Nachweise wie in der Gegenzählung aus dem CMIF. Der Atlas nennt Wikidata als Koordinatenquelle. Atlas und klassischer Explorer öffneten den GAMS-Beleg `o:hsa.letter.5744`. Auf schmalem Bildschirm war der direkte Touch-Weg mit Orts- und Jahresfilter erfolgreich.
+
 ## Aufgabenprüfung durch Browser-Agenten
 
 Agenten mit Browserzugang prüfen die Oberfläche an Forschungsaufgaben, getrennt von den Agenten, die bauen. Ein Prüfer erhält Ansichten, Aufgaben mit prüfbarer Antwort, den Maßstab mit seiner Strukturmessung und keinen Hinweis auf die Einschätzung der Bauenden. Datenbefunde eines Prüfers werden an den Quelldateien nachgeprüft, bevor darauf gebaut wird. Ein Prüferbericht ist eine Beobachtung, das Urteil liegt beim Operator. Die Runden vom 2026-10-29, 2026-11-05 und 2026-11-14 stehen im [Journal](journal.md).

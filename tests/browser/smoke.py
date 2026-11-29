@@ -32,6 +32,7 @@ import argparse
 import csv
 import functools
 import json
+import re
 import sys
 import tempfile
 import threading
@@ -1568,11 +1569,19 @@ class Smoke:
             expect(source).to_be_visible()
 
             target = graz.locator("rect.target")
-            initial_x = target.get_attribute("x")
-            page.locator("#map").press("ArrowRight")
-            expect(target).not_to_have_attribute("x", initial_x)
-            rotated_x = target.get_attribute("x")
-            rotated_y = target.get_attribute("y")
+            projected_position = """rect => {
+                const svg = rect.ownerSVGElement;
+                const matrix = svg.getCTM().inverse().multiply(rect.getCTM());
+                const point = new DOMPoint(rect.x.baseVal.value, rect.y.baseVal.value);
+                const {x, y} = point.matrixTransform(matrix);
+                return [x, y];
+            }"""
+            initial = target.evaluate(projected_position)
+            graz.press("ArrowRight")
+            expect(graz).to_have_attribute("transform", re.compile(r"^translate"))
+            expect(graz).to_be_focused()
+            rotated = target.evaluate(projected_position)
+            assert abs(rotated[0] - initial[0]) > 0.1
 
             for perspective in (top, oblique):
                 perspective.press("Enter")
@@ -1584,8 +1593,10 @@ class Smoke:
                 expect(comparison).to_have_value(comparison_value)
                 expect(page.locator("#from")).to_have_value(str(years[0]))
                 expect(page.locator("#to")).to_have_value(str(years[1]))
-            expect(target).to_have_attribute("x", rotated_x)
-            expect(target).to_have_attribute("y", rotated_y)
+            restored = target.evaluate(projected_position)
+            assert all(abs(a - b) < 0.1 for a, b in zip(rotated, restored, strict=True)), (
+                rotated, restored
+            )
         finally:
             context.close()
 

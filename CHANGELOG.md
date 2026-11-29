@@ -6,6 +6,8 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Reduce space-time redraw work during camera gestures and keep focus on the selected Atlas mark after rotation or zoom.
+
 - Use shared letter evidence in the Atlas, classic Explorer and HSA demo. Show date precision and editorial uncertainty next to the date, and distinguish the original edition record from the metadata source.
 - Use shared import and letter-filter logic in the Atlas and classic Explorer. Mark partial imports, restore earlier filters on Back, and retain import provenance and applied filters in JSON exports.
 - Find registered letter inventories from the start page and preview the scope before import. Search correspSearch by authority identifier and role. Keep the loaded records with a coverage notice if a later result page fails.

@@ -44,6 +44,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-29 Zeichenarbeit der Raum-Zeit-Ansicht
+
+Die Kameramessung trennt die Zeichnung während der Bewegung vom erneuten Aufbau der interaktiven Ansicht. Der klassische Explorer zeichnete bei einer Folge von Mausradereignissen mehrfach pro Bild. Der Atlas ersetzte beim Kamerastopp auch die unveränderten Trefferflächen und verlor dabei den Fokus. Die Korrektur hält die Trefferflächen im Dokument, bündelt Radereignisse und verwendet den Pfad der Länderumrisse erneut. Der unabhängige Nachtest öffnete den Editionsbeleg für Graz 1913 aus Atlas und klassischem Explorer. [Messablauf und Nachweise](testing.md#kamerabewegung-in-raum-und-zeit)
+
 ### 2026-11-29 Gemeinsame Briefbelege
 
 Atlas, klassischer Explorer und HSA-Demo zeigen Versanddatum, Orte und Herkunft über eine gemeinsame Komponente. Der Editionslink bleibt von der Metadatenquelle getrennt. In der unabhängigen Bildschirmprüfung lag der Editionslink am Kartenpunkt zunächst unter dem sichtbaren Ausschnitt. Der Beleg öffnet nun oben und stellt den Editionslink vor die technischen Herkunftsfelder. Die [Prüfung](testing.md#gemeinsame-briefbelege) hält die Fälle am Original fest.

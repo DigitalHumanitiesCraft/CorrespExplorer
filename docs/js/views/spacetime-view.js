@@ -288,7 +288,10 @@ function landOnGround(ground) {
     if (groundCache.land) return groundCache.land;
     const { latMin, latMax, lonMin, lonMax, raw } = ground;
     const kept = countryRings(land, [lonMin, lonMax, latMin, latMax])
-        .map(ring => ring.map(([lon, lat]) => raw(lat, lon)));
+        .map(ring => ring.map(([lon, lat]) => {
+            const { x, z } = raw(lat, lon);
+            return [x, z];
+        }));
     groundCache.land = kept;
     return kept;
 }
@@ -298,13 +301,16 @@ function draw() {
     const canvas = el('spacetime-canvas');
     const { clientWidth: width, clientHeight: height } = svg;
     if (!width || !height || !model || !canvas || !ink) return;
-    svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+    const viewBox = '0 0 ' + width + ' ' + height;
+    if (svg.getAttribute('viewBox') !== viewBox) svg.setAttribute('viewBox', viewBox);
     const result = drawSpacetimeProfile(canvas, {
         width, height, model, cam, ink, pickedYear, hoverYear, hoverPlace, languageInk,
-        rings: landOnGround(model.ground)
+        rings: landOnGround(model.ground), interactive: !moving
     });
     ({ hitMarks, hitColumns, lastScreen } = result);
-    svg.innerHTML = result.overlay ? "<title>" + escapeHtml(figureTitle()) + "</title>" + result.overlay : "";
+    if (result.overlay) svg.innerHTML = '<title>' + escapeHtml(figureTitle()) + '</title>' + result.overlay;
+    else if (svg.childElementCount) svg.replaceChildren();
+
 }
 
 /**
@@ -423,6 +429,7 @@ function moveCamera(target) {
     const turn = ((to.yaw - from.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
     to.yaw = from.yaw + turn;
     cancelAnimationFrame(frame);
+    frame = 0;
     if (prefersReducedMotion()) {
         Object.assign(cam, to);
         moving = false;
@@ -438,7 +445,10 @@ function moveCamera(target) {
         moving = t < 1;
         draw();
         if (t < 1) frame = requestAnimationFrame(step);
-        else syncCameraButtons();
+        else {
+            frame = 0;
+            syncCameraButtons();
+        }
     };
     frame = requestAnimationFrame(step);
 }
@@ -449,11 +459,14 @@ const clampZoom = z => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
 // Redraw at most once per frame while the pointer moves
 function scheduleDraw() {
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => draw());
+    frame = requestAnimationFrame(() => {
+        frame = 0;
+        draw();
+    });
 }
 
 // Zoom about a point of the figure, so the place under the pointer stays where it is
-function zoomAt(factor, mx, my) {
+function zoomAt(factor, mx, my, defer = false) {
     const svg = el('spacetime-figure');
     const next = clampZoom(cam.zoom * factor);
     const applied = next / cam.zoom;
@@ -471,7 +484,10 @@ function zoomAt(factor, mx, my) {
         cam.panX = 0;
         cam.panY = 0;
     }
-    draw();
+    if (defer) {
+        moving = false;
+        scheduleDraw();
+    } else draw();
 }
 
 function showTooltipAt(place, year) {
@@ -592,6 +608,12 @@ function bind() {
     // leaving the place list, hover) replaces the elements, so a click event could lose its target
     svg.addEventListener('pointerdown', (e) => {
         if (e.button !== 0) return;
+        if (frame) {
+            cancelAnimationFrame(frame);
+            frame = 0;
+            moving = false;
+            draw();
+        }
         const hit = under(e);
         drag = {
             x: e.clientX, y: e.clientY, moved: false, pan: e.shiftKey || isFlat(),
@@ -638,6 +660,8 @@ function bind() {
         const press = drag;
         drag = null;
         if (moving) {
+            cancelAnimationFrame(frame);
+            frame = 0;
             moving = false;
             draw();
             syncCameraButtons();
@@ -664,7 +688,7 @@ function bind() {
     svg.addEventListener('wheel', (e) => {
         e.preventDefault();
         const rect = svg.getBoundingClientRect();
-        zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - rect.left, e.clientY - rect.top);
+        zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - rect.left, e.clientY - rect.top, true);
     }, { passive: false });
     svg.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && model?.selected) {

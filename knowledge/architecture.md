@@ -131,6 +131,10 @@ Was ungenutzt bleibt und im [Plan](plan.md#aufräumen) steht:
 5. Die geteilten Teile verwenden statt eigener: `countOf()` für Zählungen, `renderLanguageKey()` für Sprachen, die Werte `PALE_TOKEN` oder `OUTSIDE_OPACITY` für das blasse Ganze, `deps.renderLanguageKey` für die Sprachlegende, `CHOOSABLE` und `OVER_MARK` für wählbare Marken, `renderDataTable()` mit eigenem `label` für die Tabelle, `revealLetters()` für die Briefe. Die Ansicht setzt keine eigene Zahl der Auswahl und keinen eigenen Filtersatz, beides steht in der Auswahlzeile.
 6. `VIEWS` und `GROUP_OF` in `tests/browser/smoke.py`, eine Suite für die reinen Funktionen, registriert in `run-all-tests.js`, `knowledge/context-maps/views.md`, und die Story in [specification.md](specification.md).
 
+## Kamera in Raum und Zeit
+
+Die Länderumrisse der Canvas-Zeichnungen liegen als wiederverwendbarer Pfad in Kartenkoordinaten vor. Die Kamera transformiert diesen Pfad und setzt die Konturbreite im Bildschirmmaß. Im Atlas bleiben beim Kamerastopp die SVG-Marken der aktuellen Auswahl im Dokument. Ihre Positionen, Achsen und Beschriftungen werden an die neue Projektion angepasst. Die Sprachanteile werden pro Beleggruppe und Farbreihe gespeichert. Der klassische Explorer bündelt Mausradereignisse pro Bild. Beim Drehen entfallen Ortsbeschriftungen und Trefferberechnung bis zum Abschluss.
+
 ## Gemeinsame Briefbelege
 
 `letter-evidence.js` rendert die gemeinsamen Belegfelder und Links. Der Atlas nutzt sie im Kartenpunkt und in der Belegtabelle, der klassische Explorer im Briefdialog und die HSA-Demo beim Öffnen einer Zeile. Die CMIF-Dateien eines Mehrdateiimports behalten ihre Herkunftsangaben je Datei. Der klassische Explorer löst sie über die Herkunftsdatei des Belegs auf. Bei mehreren gleichnamigen Dateien bleibt die dateibezogene Zuordnung offen. Die Quellenangabe am einzelnen Brief hat Vorrang vor der Sammlung.
