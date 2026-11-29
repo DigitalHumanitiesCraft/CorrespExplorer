@@ -5,11 +5,12 @@ import { join, resolve } from 'node:path';
 
 const [library, output, base = 'http://127.0.0.1:48628/start/'] = process.argv.slice(2);
 const require = createRequire(import.meta.url);
-const { chromium } = require(resolve(library));
+const { chromium, firefox, webkit } = require(resolve(library));
 const { csvParse } = require('../../docs/vendor/d3/d3.v7.min.js');
 const data = name => new URL('../../docs/data/' + name, import.meta.url);
 const evidence = JSON.parse(await readFile(data('atlas/schoenbach-evidence.json'), 'utf8'));
-const browser = await chromium.launch({ channel: 'chrome' });
+const engine = process.env.CORRESP_ENGINE || 'chrome';
+const browser = engine === 'chrome' ? await chromium.launch({ channel: 'chrome' }) : await ({ firefox, webkit }[engine]).launch();
 
 async function download(page, button) {
     // Chrome throttles bursts of automatic downloads. Keep repeated user gestures apart.
@@ -36,7 +37,10 @@ async function records(page, count) {
     const beforePagination = count === 59 && await more.isVisible()
         ? JSON.parse(await download(page, dialog.getByRole('button', { name: 'JSON', exact: true })))
         : null;
-    if (count === 59) assert.ok(beforePagination, 'Graz exercises pagination');
+    if (count === 59) {
+        assert.ok(beforePagination, 'Graz exercises pagination');
+        assert.equal(await dialog.getByRole('status').innerText(), '45 von 59 Briefnachweisen angezeigt');
+    }
     while (await more.isVisible()) await more.click();
     const ids = await dialog.locator('tbody [data-record]').evaluateAll(buttons => buttons.map(b => b.dataset.record));
     assert.equal(ids.length, count);

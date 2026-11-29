@@ -105,7 +105,7 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
             button.disabled = !matchingRows.length;
             button.title = num(matchingRows.length) + ' Nachweise als ' + button.textContent;
         }
-        count.textContent = num(matching.length) + (matching.length === 1 ? ' Briefnachweis' : ' Briefnachweise');
+        count.textContent = matching.length > limit ? num(limit) + ' von ' + num(matching.length) + ' Briefnachweisen angezeigt' : num(matching.length) + (matching.length === 1 ? ' Briefnachweis' : ' Briefnachweise');
         list.replaceChildren(...matching.slice(0, limit).map(({ row }) => {
             const tr = node('tr');
             const button = node('button', direction(row), { type: 'button' });
@@ -113,9 +113,10 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
             button.onclick = () => showRecord(row, button);
             const principal = node('td');
             principal.append(button);
+            if (inline && row.letter.sourceKey) principal.append(node('small', 'Nr. ' + row.letter.sourceKey, {className:'reading-letter-number'}));
             const date = node('td');
             date.innerHTML = formatDateWithPrecision(row.letter);
-            if (inline && row.dateDecision) date.append(node('small', 'Zwei Datierungen', {className:'reading-conflict'}));
+            if (inline && row.dateDecision) date.append(node('small', (row.dateDecision.choice === 'cmif' ? 'CMIF-Datierung' : 'Datierung der Editionsanmerkung') + ' für Auswahl und Export', {className:'reading-conflict'}));
             tr.append(date, principal, node('td', row.place || 'Unbekannt'),
                 node('td', row.collection));
             return tr;
@@ -126,9 +127,9 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
     search.oninput = () => { limit = 45; render(); };
     more.onclick = () => { limit += 45; render(); };
     return {
-        open(rows, record = null, title = 'Briefnachweise', focus = true) {
+        open(rows, record = null, title = 'Briefnachweise', focus = true, opener = document.activeElement) {
             if (!dialog.open) {
-                returnTo = document.activeElement;
+                returnTo = opener;
                 openingScroll = window.scrollY;
             }
             heading.textContent = title;

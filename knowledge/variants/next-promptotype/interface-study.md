@@ -56,11 +56,13 @@ Die Vorschau startet mit `node research-artefacts/interface-study/serve.mjs 4862
 
 Die lokale Startseite, der Atlas und die Projektinformation verwenden denselben Kopf mit Startlink, Bestandssuche und CMIF-Import. Die Fußzeile folgt DoCTA und dem Web-Specimen der DHCraft-Brand-Assets. Links stehen die DHCraft-Marke und der Betreiber, rechts Projektinformation, Lizenzen, die Hinweise zur Datenverarbeitung, GitHub und das zentrale [Impressum](https://dhcraft.org/imprint/). Die Auswahl- und Exportaktionen bleiben im Atlas am Datenbestand.
 
-Die Beispielzugänge öffnen die Grazer Absendeorte im Jahr 1913, das Briefwechselregister im Dreiecksbestand und die Chronologie der fünf Nachlassbriefe. Der Browsertest prüft die zugehörigen Mengen, die Linkziele und den gemeinsamen Seitenrahmen an drei Breiten.
+Die Beispielzugänge öffnen die Grazer Absendeorte im Jahr 1913, das Briefwechselregister im Dreiecksbestand und die Chronologie der fünf Nachlassbriefe sowie den Editionsvergleich für 1900. Jede Auswahl beginnt mit einer Frage an den Bestand. Der Browsertest prüft die zugehörigen Mengen, die Linkziele und den gemeinsamen Seitenrahmen an drei Breiten.
 
 ## Lesepfad und Export der Auswahl
 
 Der [Graz-Einstieg](http://127.0.0.1:48628/start/atlas.html?dataset=hsa&view=time&place=2778067&from=1913&to=1913) nennt Absendeort, Jahr und Bestand. Ort und Zeit im Titel folgen den Filtern. Eine Jahresmarke oder die Zahl öffnet die Briefliste. Bei breiter Ansicht steht sie neben der Grafik, bei schmaler darunter. Die Rückkehr aus einem Brief stellt die zuvor benutzte Zeile und Scrollposition wieder her.
+
+Die Trefferzeile nennt bei einer teilweise dargestellten Liste die sichtbare und die gesamte Zahl. Die Exportaktionen nennen ihre eigene Bezugsmenge. Die Liste enthält vorhandene Briefnummern. Am strittig datierten Brief steht die Lesart, die Auswahl und Export verwenden.
 
 Der lokale Export schreibt alle Treffer der geöffneten Briefliste einschließlich der weiteren Seiten. Eine Suche innerhalb der Liste grenzt auch den Export ein. Im Fuß der Arbeitsfläche bleibt die gesamte gefilterte Auswahl exportierbar. In beiden Formaten identifiziert `atlas_record_id` die Zeile im geladenen Bestand. Im JSON liegt der Wert im Atlas-Objekt jedes Nachweises. Quelldatum und dokumentierte Lesarten folgen dem bestehenden Datenmodell.
 

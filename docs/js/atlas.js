@@ -1304,16 +1304,16 @@ function readingTitle() {
     const period = from !== config.years[0] || to !== config.years[1] || activeDay || activeMonth;
     return ['Briefe', locations.length ? 'aus ' + locations.join(' und ') : '', period ? time : ''].filter(Boolean).join(' ');
 }
-function openReading(focus = true) {
+function openReading(focus = true, opener = document.activeElement) {
     panelEdition = null;
     panelScope = 'selection';
-    records.open(selectedRows, null, 'Briefnachweise der Auswahl', focus);
+    records.open(selectedRows, null, 'Briefnachweise der Auswahl', focus, opener);
 }
 if (inlineReading) {
     const title = element('h1', {id:'reading-title'});
     const summary = element('p', {id:'reading-summary'});
     const button = element('button', {id:'reading-open',type:'button'});
-    button.onclick = () => openReading();
+    button.onclick = () => openReading(true, button);
     const header = element('section', {id:'reading-header',hidden:true});
     header.append(title, summary, button);
     const area = element('div', {className:'reading-workspace'});

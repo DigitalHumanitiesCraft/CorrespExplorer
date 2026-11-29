@@ -46,6 +46,13 @@ Als Ausgangspunkt der Startseite ist die [lokale Fassung mit Projektlogo und Upl
 
 ## Einträge
 
+### 2026-11-29, kuratierte Bestandszugänge und Briefliste
+
+- Anlass: lokale Bildschirmprüfung für Graz, eigene CMIF-Dateien und den Editionsvergleich.
+- Geändert: Forschungsfragen beim Einstieg, sichtbare Teilmenge bei seitenweiser Anzeige, Quellenangabe für den Schönbach-Nachlass und Rückkehr zum Öffner der Grazer Liste nach Mausklick in WebKit.
+- Belege: Lesepfad in Firefox und WebKit, unabhängige Sichtprüfung bei 360 und 1280 Pixel Breite. Die historische Logodatei bleibt außerhalb des öffentlichen Verzeichnisses.
+
+
 ### 2026-11-29 Briefliste und mengengetreuer Export
 
 Die lokale Vorschau öffnet den Graz-Nachweisweg und exportiert die Treffer der jeweils geöffneten Liste. Die [Prüfung des Lesepfads](variants/next-promptotype/interface-study.md#lesepfad-und-export-der-auswahl) gleicht beide Exportformate mit den IDs der Oberfläche ab.

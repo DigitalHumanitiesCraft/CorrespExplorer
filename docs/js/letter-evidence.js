@@ -76,7 +76,8 @@ export function renderLetterEvidence(letter, { edition, source, provider, licenc
     ].filter(Boolean);
     const dateWording = letter.dateWording && letter.dateWording !== letter.dateText &&
         (letter.dateImplausible || letter.datePrecision !== 'day') ? letter.dateWording : '';
-    const origins = field('Edition', escapeHtml(letter.sourceCitation || edition), 'edition') +
+    const missingLicence = letter.file && !safeUrl(licence) ? field('Metadatenlizenz', 'Kein Lizenzlink angegeben.') : '';
+    const origins = missingLicence + field('Edition', escapeHtml(letter.sourceCitation || edition), 'edition') +
         field('Datenanbieter', escapeHtml(provider), 'provider') +
         field('Briefnummer', escapeHtml(letter.sourceKey), 'number') +
         field('Signatur', escapeHtml(letter.signature), 'signature') +

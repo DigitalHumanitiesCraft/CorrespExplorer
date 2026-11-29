@@ -18,8 +18,9 @@ body:not(.upload-entry) .upload-home{display:none}
 .project-site .study-head .brand{font:700 1.2rem var(--font-headings)}
 .project-site .study-head form{max-width:none}
 .examples{margin:2rem auto 0;text-align:left}
-.examples ul{list-style:none;margin:.9rem 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.examples ul{list-style:none;margin:.9rem 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .examples a{position:relative;display:grid;gap:.35rem;padding:.9rem 1.65rem .9rem 0;text-decoration:none;color:var(--color-text)}
+.reading-letter-number{display:block;color:var(--color-text-light)}
 .examples strong{font:700 1.08rem/1.35 var(--font-headings)}
 .examples span{font-size:.92rem;color:var(--color-text-light)}
 .examples a::after{content:'→';position:absolute;right:.2rem;top:.9rem;color:var(--color-link)}
@@ -45,7 +46,7 @@ body:not(.upload-entry) .upload-home{display:none}
 .reading-workspace .evidence-table table{font-size:.9rem}
 .reading-workspace #atlas-evidence .evidence-search label{width:100%}
 .reading-workspace #atlas-evidence input{max-width:100%;width:100%}
-.reading-workspace #atlas-evidence .evidence-search + p{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.reading-workspace #atlas-evidence .evidence-search + p{margin:.6rem 0;font-size:.92rem}
 .evidence-downloads{margin-block:.55rem}
 .reading-workspace #atlas-evidence p,.reading-workspace #atlas-evidence a{overflow-wrap:anywhere}
 @media(min-width:1100px){.reading-workspace:has(#atlas-evidence[open]){grid-template-columns:minmax(0,1.3fr) minmax(22rem,1fr);gap:1rem;padding-right:1rem}}
