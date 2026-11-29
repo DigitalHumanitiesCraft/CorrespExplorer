@@ -86,6 +86,12 @@ Die Modultests prüfen nicht das gezeichnete Bild (D3, MapLibre, Zeichenflächen
 | Lässt sich die Oberfläche bedienen? | Bedienprüfung durch Agenten mit Zeiger und Tastatur | Agent im Browser | Raum-Zeit am 2026-11-14 geprüft und umgebaut |
 | Dient sie den Forschenden? | Urteil am Bildschirm | Operator, Forschende | nichts abgenommen. Gutgeheißen hat der Operator die Startansicht im Stand von `b189cb5`, die Startseite als Figur und die Wahl von Raster und Anteile ([design.md](design.md)) |
 
+## Schönbach in zwei Editionen
+
+Die Gegenzählung am CMIF für 1888–1905 ergibt 22 HSA-Nachweise (21 als Absender, einen als Empfänger) und vier Nachweise aus dem Nachlass (alle als Empfänger). 1905 öffnen die Jahreszahlen zwei HSA-Nachweise und einen Nachlassnachweis. Bei 1900 ergeben sich vier HSA-Nachweise und kein Nachlassnachweis. Der Konfliktbrief bleibt im CMIF bei 1919 und ist über die Datierungsanmerkung im Vergleich erreichbar.
+
+Der Browser-Smoke prüft Startlink, Normdaten- und Zuordnungslinks, beide Belegwege für 1905, die Wiederherstellung des Vergleichsjahrs, die getrennten Quellen zu 1919 und 1900 und die Dialogdarstellung bei 1280 und 360 Pixeln. Die unabhängige Prüfung hat die beiden Editionsbelege und den Datierungskonflikt per Tastatur und Touch in der jeweiligen Edition geöffnet. Der Dichtecheck des Bestandsvergleichs bestand an beiden Breiten.
+
 ## Mobile Zeitansicht
 
 Der Browser-Smoke prüft im klassischen Explorer bei 1280 × 800 und 360 × 740, ob Legende, Jahresprofil und Einzelmarke per Tastatur und Touch erreichbar sind. Der HSA-Zeitfilter für Graz, 1913 und Deutsch führt zum nur aufs Jahr datierten Editionsbeleg `o:hsa.letter.2835`. Der mobile Aufklapper enthält die Sprachfilter, die Eingrenzung auf ein einzelnes Jahr lässt sich an der Filtermarke lösen.

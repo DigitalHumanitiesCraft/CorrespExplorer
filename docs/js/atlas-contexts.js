@@ -1,4 +1,5 @@
 import { formatNumber, plural } from './formatters.js';
+import { renderDateReadings } from './letter-evidence.js';
 import { foldText, isKnownPlace, personAuthority, safeUrl } from './utils.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -75,12 +76,17 @@ export function atlasContextCapabilities(rows) {
     };
 }
 
-function collectionsOf(rows) {
-    return Array.from(uniqueSourceRecords(rows).values(), group => {
+function collectionsOf(rows, references = []) {
+    const countsBySource = uniqueSourceRecords(rows);
+    const inputs = references.length
+        ? references.map(ref => [countsBySource.get(ref.source), ref])
+        : [...countsBySource.values()].map(group => [group]);
+    return inputs.map(([group, ref]) => {
         const years = new Map();
         const undated = [];
-        const records = [...group.values()];
-        const { collection, provider, source } = records[0];
+        const records = group ? [...group.values()] : [];
+        const { collection, provider, source } = ref
+            ? { collection: ref.title, provider: '', source: ref.source } : records[0];
         // The catalogue includes legacy typographic control codes in some source titles.
         const title = collection?.replace(/\u0096/g, '–').replace(/\u0097/g, '—');
         for (const row of records) {
@@ -91,7 +97,7 @@ function collectionsOf(rows) {
             if (!years.has(row.year)) years.set(row.year, []);
             years.get(row.year).push(row);
         }
-        return { title, provider, source, records, years, undated };
+        return { title, provider, source, records, years, undated, matches: ref?.matches };
     });
 }
 
@@ -213,7 +219,10 @@ function renderProfiles(collections, validYears, selectedYear, openRecords, chan
         controls.append(label, field, scale);
         section.append(controls);
     } else {
-        section.append(element('p', 'Für diese Auswahl sind nur Nachweise ohne Jahreszuordnung dokumentiert.'));
+        const hasUndated = collections.some(group => group.undated.length > 0);
+        section.append(element('p', hasUndated
+            ? 'Für diese Auswahl sind nur Nachweise ohne Jahreszuordnung dokumentiert.'
+            : 'Diese Auswahl enthält keine Briefnachweise.'));
     }
 
     const list = element('ul', undefined, 'atlas-contexts__list');
@@ -230,6 +239,12 @@ function renderProfiles(collections, validYears, selectedYear, openRecords, chan
             heading.append(element('span', group.title || 'Bestand'));
         }
         if (group.provider) heading.append(element('small', group.provider));
+        if (group.matches) {
+            const sent = group.records.filter(row => row.senders.some(group.matches)).length;
+            const received = group.records.filter(row => row.recipients.some(group.matches)).length;
+            heading.append(element('small', plural(group.records.length, 'Nachweis', 'Nachweise') +
+                ' im Zeitraum, ' + formatNumber(sent) + ' als Absender, ' + formatNumber(received) + ' als Empfänger'));
+        }
         source.append(heading);
         if (axis) {
             const marks = element('div', undefined, 'atlas-contexts__marks');
@@ -249,6 +264,32 @@ function renderProfiles(collections, validYears, selectedYear, openRecords, chan
         list.append(source);
     }
     section.append(list);
+    return section;
+}
+
+function renderIdentity(comparison) {
+    const identity = element('p', undefined, 'atlas-contexts__identity');
+    const links = comparison.sources.map(ref => [ref.label, ref.identifier]);
+    links.push(['Zuordnung der Deutschen Nationalbibliothek', comparison.authoritySource]);
+    for (const [label, url] of links) {
+        const href = safeUrl(url);
+        if (!href) continue;
+        const link = element('a', label);
+        link.href = href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        identity.append(link);
+    }
+    return identity;
+}
+
+function renderDateConflict(row, openRecords) {
+    const section = element('section', undefined, 'atlas-contexts__date-conflict');
+    section.append(element('h2', 'Datierungswiderspruch im HSA'));
+    const dates = element('div');
+    dates.innerHTML = renderDateReadings(row.dateReadings);
+    section.append(dates, element('p', 'Für die Jahreszählung gilt das CMIF-Datum ' + row.year + '.', 'atlas-contexts__muted'),
+        evidenceButton([row], 'Briefnachweis öffnen', 'Datierungswiderspruch', openRecords));
     return section;
 }
 
@@ -338,35 +379,40 @@ function renderConnections(groups, kind, openRecords) {
     return body;
 }
 
-export function mountAtlasContexts(stage, { openRecords }) {
+export function mountAtlasContexts(stage, { openRecords, onYearChange }) {
     let currentRows;
     let currentOptions;
-    let year = null;
     let kind = 'mentions';
 
-    function update(rows, { view = 'collections', capabilities = atlasContextCapabilities(rows) } = {}) {
+    function update(rows, { view = 'collections', capabilities = atlasContextCapabilities(rows),
+        comparison, collectionYear } = {}) {
         currentRows = rows;
-        currentOptions = { view, capabilities };
+        currentOptions = { view, capabilities, comparison, collectionYear };
         stage.classList.add('atlas-contexts');
         if (view === 'collections') {
-            const groups = collectionsOf(rows);
-            const title = element('h1', 'Bestände vergleichen');
+            const groups = collectionsOf(rows, comparison?.sources);
+            const title = element('h1', comparison ? comparison.person + ' in zwei Editionen' : 'Bestände vergleichen');
             if (groups.length < 2) {
                 stage.replaceChildren(title, element('p', 'Für den Vergleich müssen mindestens zwei Bestände in der Auswahl liegen.'));
                 return;
             }
             const years = [...new Set(groups.flatMap(group => [...group.years.keys()]))].sort((a, b) => a - b);
+            let year = collectionYear ?? comparison?.year;
             if (!years.includes(year)) {
                 const coverage = date => groups.filter(group => group.years.has(date)).length;
                 year = years.reduce((best, date) => coverage(date) > coverage(best) ? date : best, years[0] ?? null);
             }
             const profiles = renderProfiles(groups, years, year, openRecords, value => {
-                year = value;
-                update(currentRows, currentOptions);
+                onYearChange?.(value);
+                update(currentRows, { ...currentOptions, collectionYear: value });
                 stage.querySelector('#atlas-context-year')?.focus();
             });
-            const shared = renderShared(groups, openRecords);
-            stage.replaceChildren(title, profiles, shared);
+            if (comparison) {
+                stage.replaceChildren(title, renderIdentity(comparison), profiles);
+                if (comparison.conflict) stage.append(renderDateConflict(comparison.conflict, openRecords));
+            } else {
+                stage.replaceChildren(title, profiles, renderShared(groups, openRecords));
+            }
             return;
         }
 

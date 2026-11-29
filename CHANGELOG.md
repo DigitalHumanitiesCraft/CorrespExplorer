@@ -6,6 +6,8 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Compare Schönbach across two editions using a sourced VIAF–GND match. Show both reported dates for the conflicting HSA record and retain the comparison year in shared links.
+
 - Keep the annual profile clear on narrow screens by folding the language and dating key and showing a single removal control for a single active filter.
 
 - Share the filter sidebar, keyboard controls and year fields in the Atlas and classic Explorer. Keep the active Atlas filters visible in the selection bar.

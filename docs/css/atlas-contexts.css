@@ -18,6 +18,23 @@
 
 .atlas-contexts p { margin: 0; }
 
+.atlas-contexts__identity {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-md);
+    font-size: var(--font-size-sm);
+}
+
+.atlas-contexts__date-conflict {
+    display: grid;
+    gap: var(--space-xs);
+    justify-items: start;
+    padding-block-start: var(--space-md);
+    border-block-start: 1px solid var(--color-border-light);
+}
+
+.atlas-contexts__date-conflict h2 { margin-block-end: 0; }
+
 .atlas-contexts .atlas-contexts__muted {
     font-size: var(--font-size-sm);
     color: var(--color-text-light);

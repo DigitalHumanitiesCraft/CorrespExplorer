@@ -3,7 +3,7 @@ import { isCorrespSearchUrl } from './correspsearch-api.js';
 import { letterEvidenceSource } from './letter-evidence.js';
 import { letterMonth } from './letter-filters.js';
 import { NO_LANGUAGE } from './constants.js';
-import { axisYear, buildIndices, csvCell, datedYearRange, letterRecipients, letterSenders, personKey, placeKey, safeUrl } from './utils.js';
+import { axisYear, buildIndices, csvCell, datedYearRange, letterRecipients, letterSenders, parseAuthorityRef, personAuthority, personKey, placeKey, safeUrl } from './utils.js';
 import { CSV_BOM, LETTER_EXPORT_COLUMNS, datasetToJson, letterExportRow } from './export.js';
 
 const TRIANGLE = [
@@ -94,6 +94,28 @@ export async function openAtlasExample(id, cache) {
         const [, source, a, b] = TRIANGLE[i];
         return rowsOf({ ...dataset, letters: dataset.letters.filter(letter => matchesPair(letter, a, b)) }, source, 'Korrespondenz', String(i), cache);
     });
+}
+
+export async function openSchoenbachComparison(cache) {
+    const evidence = await loadJson('data/atlas/schoenbach-evidence.json');
+    const sources = await Promise.all(evidence.sources.map(async source => {
+        const ref = parseAuthorityRef(source.identifier);
+        if (!ref || ref.type === 'unknown') throw new Error('Ungültige Normdatenkennung für ' + source.title + '.');
+        const matches = person => {
+            const authority = personAuthority(person);
+            return authority?.authority === ref.type && String(authority.id) === ref.id;
+        };
+        const raw = await openAtlasExample(source.dataset, cache);
+        const records = raw.filter(row => [...row.senders, ...row.recipients].some(matches))
+            .map(row => ({ ...row, series: source.dataset }));
+        if (!records.length) throw new Error('Keine Nachweise für ' + source.title + ' im Schönbach-Vergleich.');
+        return { ...source, label: ref.type.toUpperCase() + ' ' + ref.id, records, matches, source: records[0].source };
+    }));
+    const rows = sources.flatMap(source => source.records);
+    const { record, indexedDate, readings } = evidence.dateConflict;
+    const conflict = rows.find(row => row.url === record && row.letter.date === indexedDate);
+    if (conflict) conflict.dateReadings = readings;
+    return { rows, comparison: { ...evidence, sources, conflict } };
 }
 
 export async function importAtlasSources({ files = [], queries = [] }, cache, existing = [], onProgress, signal) {

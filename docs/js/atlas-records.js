@@ -4,7 +4,7 @@ import { renderLetterEvidence } from './letter-evidence.js';
 export function renderAtlasLetterEvidence(row) {
     return renderLetterEvidence(row.letter, {
         edition: row.edition || row.bib, source: row.source, provider: row.provider,
-        licence: row.licence, coordinateSource: row.coordinate?.source
+        licence: row.licence, coordinateSource: row.coordinate?.source, dateReadings: row.dateReadings
     });
 }
 

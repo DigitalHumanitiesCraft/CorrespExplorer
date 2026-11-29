@@ -1,5 +1,5 @@
 import { mountFilterSidebar, readFilterYears } from './filter-sidebar.js';
-import { openAtlasData, openAtlasExample, importAtlasSources, authorityOptions, fitImportedData, exportAtlasRows, atlasViewProfile, atlasMonth, describeAtlasSource } from './atlas-data.js';
+import { openAtlasData, openAtlasExample, openSchoenbachComparison, importAtlasSources, authorityOptions, fitImportedData, exportAtlasRows, atlasViewProfile, atlasMonth, describeAtlasSource } from './atlas-data.js';
 import { countryRings, drawAtlasMotion, drawSpacetimeScene, groundProjection, groupSpaceTimeRows, prepareAtlasMotion } from './spacetime-renderer.js';
 import { downloadFile, placeKey, safeUrl } from './utils.js';
 import { formatDateWithPrecision, formatSingleDate } from './formatters.js';
@@ -23,6 +23,7 @@ const viewButtons = {
     exchanges: 'view-exchanges', collections: 'view-collections', connections: 'view-connections'
 };
 const isSpatial = mode => mode === 'map' || mode === 'spacetime';
+const collectionColors = ['#25668c','#9b4635','#247561','#705aa2','#92630e'];
 const datasets = {
     triangle: {
         bounds: [-1.8, 24, 44, 57], years: [1804, 1854], type: 'Briefwechsel',
@@ -72,7 +73,7 @@ let spatialView = 'spacetime';
 let perspectiveCameras = {};
 let cameraTouched = false;
 let view = 'time', profile, currentFilterView, hasExchanges, contextCapabilities;
-let exchangeState = {};
+let exchangeState = {}, collectionYear = null;
 let activeDay = '', activeMonth = '', timeRows = [], baseTimeRows = [], profileBase = [], undatedRows = [], importTask, loadingExample = 0;
 let selectedRows=[], dataGroups={}, excluded=null, qualityLimit=40;
 let point, rowsAtPoint = [], selectedLetter, renderedPointRecord, hovered, focusKey;
@@ -227,7 +228,7 @@ function loadDataset(id, query = null) {
     profile = atlasViewProfile(data[id], knownPlaces, cubePlaces);
     hasExchanges = hasAtlasExchanges(data[id]);
     contextCapabilities = atlasContextCapabilities(data[id]);
-    view = availableView(requestedView(query));
+    view = availableView(requestedView(query) || (config.comparison ? 'collections' : null));
     spatialView = isSpatial(view) ? view : profile.spacetime ? 'spacetime' : 'map';
     resetCamera(spatialView !== 'spacetime');
     const firstLoad = !$('atlas-entry').hidden;
@@ -252,17 +253,20 @@ function loadDataset(id, query = null) {
     restoreSelection(query);
 }
 function restoreSelection(query) {
-    const target = availableView(requestedView(query));
+    const target = availableView(requestedView(query) || (config.comparison ? 'collections' : null));
     const perspective = isSpatial(target) ? target : query?.get('camera') === 'top' && profile.map ? 'map'
         : query?.get('camera') === 'oblique' && profile.spacetime ? 'spacetime' : null;
     if (perspective) changePerspective(perspective);
     view = target;
     exchangeState = exchangeFrom(query);
+    const requestedYear = query?.get('collectionYear') || '';
+    collectionYear = /^\d{4}$/.test(requestedYear) ? Number(requestedYear) : null;
 
     const keys = query?.get('series')?.split(',');
     for (const input of $('series').querySelectorAll('input')) input.checked = !keys || keys.includes(input.value);
-    $('from').value = query?.get('from') || config.years[0];
-    $('to').value = query?.get('to') || config.years[1];
+    const period = config.comparison?.period ?? config.years;
+    $('from').value = query?.get('from') || period[0];
+    $('to').value = query?.get('to') || period[1];
     $('place').value = normalizePlaceKey(query?.get('place')) || '';
     for (const key of roles) $(key).value = query?.get(key) || '';
     $('compare-place').value = normalizePlaceKey(query?.get('comparePlace')) || '';
@@ -689,7 +693,9 @@ function refresh() {
         if (!canUseMapLibre) draw();
         paintPopover();
     } else if (showingExchanges) exchanges.update(selection, exchangeState);
-    else if (showingContexts) contexts.update(selection, { view, capabilities: contextCapabilities });
+    else if (showingContexts) contexts.update(selection, {
+        view, capabilities: contextCapabilities, comparison: config.comparison, collectionYear
+    });
     const empty = showingSpace && (usingMap ? placesForMap().length === 0 : groups.length === 0);
     $('map-empty').hidden = !empty;
     if (empty) text('map-empty', !selectedRows.length ? 'Keine Briefnachweise für diese Auswahl.' :
@@ -1097,6 +1103,7 @@ function atlasURL() {
     }
     url.searchParams.set('series', state.series.join(','));
     if (view === 'exchanges') updateExchangeQuery(url.searchParams);
+    if (view === 'collections' && collectionYear) url.searchParams.set('collectionYear', collectionYear);
     if (point) {
         url.searchParams.set('geo', point.geo);
         if (point.year !== null) url.searchParams.set('year', point.year);
@@ -1160,8 +1167,18 @@ async function chooseDataset(id, query = null) {
     const request = ++loadingExample;
     if (!data[id]) {
         const resources = await baseResources;
-        data[id] = await openAtlasExample(id, resources.cache);
-        configureExample(id);
+        if (id === 'schoenbach-comparison') {
+            const { rows, comparison } = await openSchoenbachComparison(resources.cache);
+            data[id] = rows;
+            datasets[id] = {
+                ...fitImportedData(rows), comparison, type: 'Bestände', labels: [],
+                series: comparison.sources.map(({ dataset, title }, index) =>
+                    [dataset, title, collectionColors[index % collectionColors.length]])
+            };
+        } else {
+            data[id] = await openAtlasExample(id, resources.cache);
+            configureExample(id);
+        }
     }
     if (request !== loadingExample) return;
     loadDataset(id, query);
@@ -1200,7 +1217,6 @@ async function loadSources(payload) {
             ...outcome.partial, ...outcome.incomplete])];
         if (!outcome.rows.length) throw new Error(notices.join(' ') || 'Keine Briefnachweise geladen.');
         const rows = [...existing, ...outcome.rows];
-        const palette = ['#25668c','#9b4635','#247561','#705aa2','#92630e'];
         const editions = new Map(rows.map(row => [row.series, row.collection]));
         const workspace = {
             rows,
@@ -1211,7 +1227,7 @@ async function loadSources(payload) {
             title: editions.size === 1 ? editions.values().next().value : 'Geladene Bestände',
             config: {
                 ...fitImportedData(rows), type: 'Bestände',
-                series: [...editions].map(([key, label], index) => [key, label, palette[index % palette.length]]),
+                series: [...editions].map(([key, label], index) => [key, label, collectionColors[index % collectionColors.length]]),
                 labels: [...new Set(rows.filter(row => row.coordinate).map(row => row.place))].slice(0,14)
             }
         };
@@ -1240,7 +1256,13 @@ const exchanges = mountAtlasExchanges($('atlas-exchanges'), {
         if (view === 'exchanges') updateAtlasHistory();
     }
 });
-const contexts = mountAtlasContexts($('atlas-contexts'), { openRecords: openAnalysisRecords });
+const contexts = mountAtlasContexts($('atlas-contexts'), {
+    openRecords: openAnalysisRecords,
+    onYearChange: year => {
+        collectionYear = year;
+        updateAtlasHistory();
+    }
+});
 const people = mountAtlasPeople($('atlas-people'));
 const catalogue = mountAtlasCatalog({ dialog: $('atlas-import'), onLoad: loadSources });
 $('open-evidence').onclick = () => { if (config) records.open(selectedRows); };
@@ -1271,7 +1293,7 @@ $('cmif').onchange = async event => {
 
 function exampleFrom(query) {
     const id = query.get('dataset');
-    if (['hsa', 'triangle', 'schoenbach'].includes(id)) return id;
+    if (['hsa', 'triangle', 'schoenbach', 'schoenbach-comparison'].includes(id)) return id;
     return !id && requestedView(query) && !query.has('source') ? 'hsa' : null;
 }
 

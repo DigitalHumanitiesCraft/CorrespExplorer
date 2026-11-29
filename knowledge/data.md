@@ -292,6 +292,8 @@ Scheitert eine correspSearch-Folgeseite, zeigen beide Arbeitsbereiche die bis da
 
 ## Normdaten und Anschlüsse
 
+Für den Schönbach-Vergleich hält [schoenbach-evidence.json](../docs/data/atlas/schoenbach-evidence.json) die Kennungen beider Editionen und den [Normdatensatz der Deutschen Nationalbibliothek](https://d-nb.info/gnd/116859989/about/lds) fest, der GND 116859989 mit VIAF 7520092 verknüpft. Der Vergleich zählt die belegten Rollen getrennt je Edition. Der [Briefnachweis o:hsa.letter.8307](https://gams.uni-graz.at/o:hsa.letter.8307/sdef:TEI/get) führt im CMIF und im Editionskopf den 25. Februar 1919. Die Anmerkung der Edition nennt den 25. Februar 1900, wie der transkribierte Poststempel. Beide Angaben bleiben mit ihren Quellen verbunden. Die Zählung folgt dem importierten Datum.
+
 Normdaten-URIs sind der primäre Schlüssel für Abgleich und Aggregation, Anzeigenamen dienen nur der Darstellung ([ADR-001](specification.md#adr-001-normdaten-uris-als-primärer-schlüssel)).
 
 | Entität | System | URL-Muster | Erkannt in |

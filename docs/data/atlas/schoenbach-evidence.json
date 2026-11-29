@@ -1,0 +1,37 @@
+{
+  "person": "Anton Emanuel Schönbach",
+  "authoritySource": "https://d-nb.info/gnd/116859989/about/lds",
+  "period": [
+    1888,
+    1905
+  ],
+  "year": 1905,
+  "sources": [
+    {
+      "dataset": "hsa",
+      "title": "Hugo Schuchardt Archiv",
+      "identifier": "https://viaf.org/viaf/7520092"
+    },
+    {
+      "dataset": "schoenbach",
+      "title": "Nachlass Schönbach",
+      "identifier": "https://d-nb.info/gnd/116859989"
+    }
+  ],
+  "dateConflict": {
+    "record": "https://gams.uni-graz.at/o:hsa.letter.8307",
+    "indexedDate": "1919-02-25",
+    "readings": [
+      {
+        "date": "1919-02-25",
+        "label": "CMIF",
+        "source": "https://gams.uni-graz.at/context:hsa/CMIF"
+      },
+      {
+        "date": "1900-02-25",
+        "label": "Editionsanmerkung und Poststempel",
+        "source": "https://gams.uni-graz.at/o:hsa.letter.8307/sdef:TEI/get"
+      }
+    ]
+  }
+}

@@ -219,6 +219,13 @@
     text-decoration: underline;
 }
 
+.workbench-examples .workbench-example-related {
+    display: inline-flex;
+    padding-block: 0 var(--space-md);
+    font-size: var(--font-size-sm);
+    text-decoration: underline;
+}
+
 .workbench-example-note {
     display: block;
     color: var(--color-text-light);

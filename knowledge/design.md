@@ -169,6 +169,8 @@ Der Operator hat zwei kleine Fassungen am selben gefilterten Bestand verglichen 
 
 ### Bestandsfindung und zusätzliche Atlas-Ansichten
 
+„Schönbach in zwei Editionen“ öffnet den Bestandsvergleich mit einer Zeile je Edition und einer gemeinsamen Jahresachse. Neben den Jahresbelegen stehen die Rollen im eingestellten Zeitraum. Die VIAF- und GND-Kennungen verweisen mit ihrer Zuordnung auf die Deutsche Nationalbibliothek. Der Datierungswiderspruch steht unter dem Profil und im Briefbeleg. Das Datierungsfeld des CMIF bleibt die Grundlage der Jahreszählung.
+
 Das Suchfeld ist der erste Arbeitsgegenstand der Startseite. Vorschläge zeigen Titel und Datenanbieter. Die vollständige Liste und die drei Ladewege führen in den Atlas. Dort teilen Zeit, Raum–Zeit und Briefwechsel einen Arbeitskopf. Weitere Ansichten erscheinen gemäß Bestand. Bei schmalem Fenster bedient ein Auswahlfeld dieselben Ansichten.
 
 Im Briefwechselregister führt die Jahreswahl durch dieselbe Achse für beide Paare. Der Bestandsvergleich verwendet je Quelle eine Zeile. Erwähnungen und Ortsverbindungen sind nach belegten Beziehungen benannt. Ein Ergebnis öffnet seine eigene Belegmenge. Fußzeile und Export verwenden die gemeinsamen Filter. [Atlas-Ansichten und Zählregeln](variants/next-promptotype/atlas.md#bestandssuche-und-weitere-ansichten)

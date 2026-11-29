@@ -1630,6 +1630,112 @@ class Smoke:
         finally:
             context.close()
 
+    def atlas_schoenbach_comparison(self) -> None:
+        """Compare both editions and reach the conflicting original record."""
+        for width, height in ((1280, 800), (360, 740)):
+            with self.context() as context:
+                page = context.new_page()
+                page.set_viewport_size({"width": width, "height": height})
+                page.goto(self.base + "index.html")
+                page.get_by_role(
+                    "link", name="Mit dem Hugo Schuchardt Archiv vergleichen"
+                ).click()
+                comparison = page.locator("#atlas-contexts")
+                expect(comparison.get_by_role("heading", level=1)).to_have_text(
+                    "Anton Emanuel Schönbach in zwei Editionen"
+                )
+                for label, link in (
+                    ("VIAF 7520092", "https://viaf.org/viaf/7520092"),
+                    ("GND 116859989", "https://d-nb.info/gnd/116859989"),
+                    (
+                        "Zuordnung der Deutschen Nationalbibliothek",
+                        "https://d-nb.info/gnd/116859989/about/lds",
+                    ),
+                ):
+                    expect(
+                        comparison.get_by_role("link", name=label)
+                    ).to_have_attribute("href", link)
+                year = comparison.get_by_label("Vergleichsjahr")
+                expect(year).to_have_value("1905")
+                expect(page.locator("#summary-count")).to_have_attribute(
+                    "data-count", "26"
+                )
+                sources = comparison.locator(".atlas-contexts__source")
+                expect(sources.first).to_contain_text(
+                    "22 Nachweise im Zeitraum, 21 als Absender, 1 als Empfänger"
+                )
+                expect(sources.last).to_contain_text(
+                    "4 Nachweise im Zeitraum, 0 als Absender, 4 als Empfänger"
+                )
+                evidence = page.locator("#atlas-evidence")
+                for index, sample_date, address in (
+                    (0, "22.4.1905", "https://gams.uni-graz.at/o:hsa.letter.8317"),
+                    (
+                        1,
+                        "20.10.1905",
+                        "https://schoenbach.acdh.oeaw.ac.at/schoenbach003.html",
+                    ),
+                ):
+                    sources.nth(index).get_by_role("button").click()
+                    expect(evidence).to_be_visible()
+                    evidence.get_by_role(
+                        "row", name=re.compile(re.escape(sample_date))
+                    ).get_by_role("button").click()
+                    expect(
+                        evidence.get_by_role("link", name="Brief in der Edition öffnen")
+                    ).to_have_attribute("href", address)
+                    evidence.get_by_role("button", name="Schließen", exact=True).click()
+                    expect(sources.nth(index).get_by_role("button")).to_be_focused()
+
+                year.select_option("1900")
+                expect(sources.first.get_by_role("button")).to_contain_text(
+                    "4 Nachweise"
+                )
+                expect(sources.last).to_contain_text("0 Nachweise")
+                page.reload()
+                expect(year).to_have_value("1900")
+                expect(comparison).to_contain_text("25.2.1919")
+                expect(comparison).to_contain_text("25.2.1900")
+                expect(
+                    comparison.get_by_role("link", name="CMIF", exact=True)
+                ).to_have_attribute("href", "https://gams.uni-graz.at/context:hsa/CMIF")
+                expect(
+                    comparison.get_by_role(
+                        "link", name="Editionsanmerkung und Poststempel"
+                    )
+                ).to_have_attribute(
+                    "href", "https://gams.uni-graz.at/o:hsa.letter.8307/sdef:TEI/get"
+                )
+                comparison.get_by_role(
+                    "button", name="Briefnachweis öffnen, Datierungswiderspruch"
+                ).click()
+                evidence.get_by_role(
+                    "row", name=re.compile(re.escape("25.2.1919"))
+                ).get_by_role("button").click()
+                readings = evidence.locator('[data-evidence-field="date-readings"]')
+                expect(readings).to_contain_text("25.2.1919")
+                expect(readings).to_contain_text("25.2.1900")
+                expect(
+                    evidence.locator(".letter-evidence").get_by_text(
+                        "25.2.1919", exact=False
+                    )
+                ).to_have_count(1)
+                expect(
+                    evidence.get_by_role("link", name="Brief in der Edition öffnen")
+                ).to_have_attribute(
+                    "href", "https://gams.uni-graz.at/o:hsa.letter.8307"
+                )
+                assert page.evaluate(
+                    "document.documentElement.scrollWidth <= innerWidth"
+                )
+                page.goto(
+                    self.base + "atlas.html?dataset=schoenbach-comparison&series="
+                )
+                expect(comparison).to_contain_text(
+                    "Diese Auswahl enthält keine Briefnachweise."
+                )
+                expect(sources).to_have_count(2)
+
     def atlas_topic_coverage(self) -> None:
         """Check stable coverage denominators and the compact filter keyboard route."""
         context = self.context()
@@ -2074,6 +2180,10 @@ def _checks(
         ("Atlas history restores public, bundled, and mixed local imports", smoke.atlas_import_history),
         ("Filter links, browser history, and exports agree in both views", smoke.filter_history_and_exports),
         ("Atlas exchange, collection and connection views", smoke.atlas_metadata_views),
+        (
+            "Schönbach: linked authorities, both editions and the documented date conflict",
+            smoke.atlas_schoenbach_comparison,
+        ),
         ("Atlas map: coverage, camera, offline basemap and evidence", smoke.atlas_map),
         ("Atlas map: SVG fallback with keyboard evidence", smoke.atlas_map_fallback),
         ("classic space-time permalink restores map selection and letter evidence", smoke.spacetime_evidence),

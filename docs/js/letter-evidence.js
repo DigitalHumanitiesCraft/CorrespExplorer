@@ -1,4 +1,4 @@
-import { formatDateWithPrecision } from './formatters.js';
+import { formatDateWithPrecision, formatSingleDate } from './formatters.js';
 import { escapeHtml, isKnownPlace, safeUrl } from './utils.js';
 
 export function letterEvidenceSource(meta = {}, sourceInfo = null, file = '') {
@@ -53,9 +53,18 @@ function field(label, html, key = '') {
     return html ? '<dt>' + label + '</dt><dd' + (key ? ' data-evidence-field="' + key + '"' : '') + '>' + html + '</dd>' : '';
 }
 
-export function renderLetterEvidence(letter, { edition, source, provider, licence, coordinateSource } = {}) {
+export function renderDateReadings(readings = []) {
+    return readings.map(({ date, label, source }) =>
+        '<div>' + escapeHtml(formatSingleDate(date)) + ' (' + externalLink(source, escapeHtml(label)) + ')</div>'
+    ).join('');
+}
+
+export function renderLetterEvidence(letter, { edition, source, provider, licence, coordinateSource, dateReadings } = {}) {
     const dateNote = [datedNote(letter), letter.dateInferred && 'Von der Edition erschlossen.',
         letter.dateCertainty === 'low' && 'Von der Edition als unsicher markiert.'].filter(Boolean).join(' ');
+    const date = dateReadings?.length
+        ? '<div data-evidence-field="date-readings">' + renderDateReadings(dateReadings) + '</div>'
+        : formatDateWithPrecision(letter) + note(dateNote);
     const places = letter.places_received || [];
     const editionLink = externalLink(letter.url, 'Brief in der Edition öffnen', 'edition') ||
         '<span data-evidence-status="no-edition">Kein Editionslink angegeben.</span>';
@@ -73,7 +82,7 @@ export function renderLetterEvidence(letter, { edition, source, provider, licenc
         field('Herkunftsdatei', escapeHtml(letter.file), 'file') +
         field('Koordinatenquelle', escapeHtml(coordinateSource), 'coordinates');
     return '<div class="letter-evidence"><dl class="letter-evidence__fields">' +
-        field('Versanddatum', formatDateWithPrecision(letter) + note(dateNote), 'date') +
+        field('Versanddatum', date, 'date') +
         field('Ergänztes Datum', escapeHtml(letter.dateSupplied)) +
         field('Datum im Brief', escapeHtml(dateWording)) +
         field('Absendeort', placeValue(letter.place_sent), 'origin') +

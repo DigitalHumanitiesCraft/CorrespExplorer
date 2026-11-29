@@ -44,6 +44,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-29 Schönbach in zwei Editionen
+
+Der Atlas führt über einen belegten VIAF–GND-Abgleich in die beiden Quellen. Der Datierungswiderspruch eines HSA-Briefs erscheint mit getrennten Quellenlinks im Vergleich und im Beleg. Die Jahresskala verwendet das CMIF-Datum. [Browserprüfung](testing.md#schönbach-in-zwei-editionen)
+
 ### 2026-11-29 Mobile Zeitansicht
 
 Die Sprachwahl und die Erläuterung der Datierungsmarken teilen sich auf schmalen Fenstern einen Aufklapper. Bei einem Filter genügt die Entfernen-Schaltfläche seiner Marke. Senkrechtes Wischen am Jahresprofil scrollt die Ansicht. Die gemeinsame Legende und der Belegweg aus der Grafik sind in [Testing](testing.md#mobile-zeitansicht) geprüft.
