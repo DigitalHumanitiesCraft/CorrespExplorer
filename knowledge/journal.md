@@ -44,6 +44,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-29 Gemeinsamer Import und Filterauswertung
+
+Atlas und klassischer Explorer verwenden dieselbe Importgrenze und dieselben Briefprädikate. Der klassische Explorer hält seine Filter im State Manager. Im Atlas verwenden Ansicht, Export, Adresse und Verlauf dieselbe Auswahl. Die bestehenden Direktlinks und die Herkunft der importierten Nachweise sind Teil der [Prüfung](testing.md#import-filter-und-verlauf). Der [Aufräumplan](plan.md#aufräumen) führt die offenen Arbeiten an den Belegen und öffentlichen Einstiegen.
+
 ### 2026-11-29 Gemeinsame Auswertung der Briefwechsel
 
 Atlas, klassischer Personenvergleich und HSA-Demo bilden ihre Jahresreihen und die Belegauswahl aus `exchange-analysis.js`. Das Modul erhält die Beteiligtenkennungen der jeweiligen Ansicht und verwendet Versand- und Empfangsrollen. Briefe ohne eindeutiges Jahr bleiben als Gruppe erreichbar. Beide Schreibrichtungen in einem Nachweis zählen je Paar einmal und erhalten eine eigene Kategorie. Der Quellenvergleich in `tests/browser/briefwechsel.py` liest die HSA-CMIF-Datei und prüft daraus beide Richtungszahlen und die Mitgliedschaft der einzelnen Beleggruppen. Die noch offenen Schritte stehen im [Aufräumplan](plan.md#aufräumen).

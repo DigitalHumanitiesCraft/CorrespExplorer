@@ -29,6 +29,7 @@ magnitude, not machine noise. Introduced with decision E9 of 2026-11-05.
 from __future__ import annotations
 
 import argparse
+import csv
 import functools
 import json
 import sys
@@ -38,10 +39,19 @@ import time
 from collections import Counter
 from collections.abc import Callable
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from io import StringIO
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse
+from xml.etree import ElementTree
 
-from playwright.sync_api import Browser, BrowserContext, Page, expect, sync_playwright
+from playwright.sync_api import (
+    Browser,
+    BrowserContext,
+    Page,
+    Route,
+    expect,
+    sync_playwright,
+)
 
 DOCS = Path(__file__).resolve().parents[2] / "docs"
 VIEWS = (
@@ -111,6 +121,39 @@ def _hsa_letters_between(first: int, last: int) -> int:
         for letter in data["letters"]
         if letter.get("year") and first <= letter["year"] <= last
     )
+
+
+def _download_export(page: Page, kind: str, *, atlas: bool) -> bytes:
+    if atlas:
+        menu = page.locator("#export-menu")
+        if not menu.evaluate("menu => menu.open"):
+            menu.locator("summary").click()
+        button = page.locator(f"#{kind}")
+    else:
+        page.get_by_role("button", name="Weitere Werkzeuge").click()
+        page.locator("#export-btn").click()
+        button = page.locator(f'#export-modal .export-option[data-format="{kind}"]')
+    with page.expect_download() as downloaded:
+        button.click()
+    return downloaded.value.path().read_bytes()
+
+
+def _sender_ids(letter: dict, *, include_recipients: bool) -> set[str]:
+    people = letter.get("senders") or [letter.get("sender")]
+    if include_recipients:
+        people = people + (letter.get("recipients") or [letter.get("recipient")])
+    return {str(person.get("id")) for person in people if person}
+
+
+def _expect_selection(page: Page, count: int, view: str, *, atlas: bool) -> None:
+    if atlas:
+        expect(page.locator("#summary-count")).to_have_attribute(
+            "data-count", str(count)
+        )
+        expect(page.locator(f"#view-{view}")).to_have_attribute("aria-pressed", "true")
+    else:
+        expect(page.locator(f"#{view}-view.active")).to_be_visible()
+        expect(page.locator("#letters-drawer-count")).to_contain_text(f"{count} ")
 
 
 class Smoke:
@@ -207,20 +250,44 @@ class Smoke:
         assert not errors, f"{len(errors)} errors, first: {errors[0]}"
 
     def fixture_network(self) -> None:
-        # The tutorial dataset stays as fixture; uploaded through the start page, its network is
-        # not empty with the default threshold
-        ctx = self.context()
-        page = ctx.new_page()
-        page.goto(self.base + "index.html?dataset=hsa")
-        page.set_input_files("#file-input", str(DOCS / "data" / "demo-showcase.xml"))
-        page.click("#config-skip-btn")
-        page.wait_for_url("**/explore.html*")
-        _loaded(page)
-        _open_view(page, "network")
-        page.wait_for_timeout(1500)
-        nodes = page.locator("#network-graph g.node").count()
-        ctx.close()
-        assert nodes > 0, "fixture network is empty with its default threshold"
+        """Open the real CMIF fixture even when its sibling upload is malformed."""
+        fixture = DOCS / "data" / "demo-showcase.xml"
+        with self.context() as context:
+            page = context.new_page()
+            page.goto(self.base + "index.html?dataset=hsa")
+            page.set_input_files(
+                "#file-input",
+                [
+                    {
+                        "name": fixture.name,
+                        "mimeType": "application/xml",
+                        "buffer": fixture.read_bytes(),
+                    },
+                    {
+                        "name": "broken.xml",
+                        "mimeType": "application/xml",
+                        "buffer": b"<TEI>",
+                    },
+                ],
+            )
+            config_notice = page.locator("#config-import-status")
+            expect(config_notice).to_be_visible()
+            expect(config_notice).to_contain_text("broken.xml")
+            page.locator("#config-skip-btn").click()
+            page.wait_for_url("**/explore.html*")
+            _loaded(page)
+            notice = page.locator("#import-notice")
+            expect(notice).to_be_visible()
+            expect(notice).to_contain_text("broken.xml")
+            assert "broken.xml" not in page.url and fixture.name not in page.url
+            _open_view(page, "network")
+            expect(page.locator("#network-graph g.node").first).to_be_visible()
+            exported = json.loads(_download_export(page, "json", atlas=False))
+            assert exported["letterCount"] > 0
+            assert {letter["file"] for letter in exported["letters"]} == {fixture.name}
+            files = exported["dataset"]["files"]
+            assert files["loaded"] == 1 and files["total"] == 2
+            assert [failure["name"] for failure in files["skipped"]] == ["broken.xml"]
 
     def retired_links(self) -> None:
         # Links of the retired tutorial, days and chronicle views still open without an error:
@@ -1039,30 +1106,296 @@ class Smoke:
         finally:
             context.close()
 
-    def atlas_api_partial(self) -> None:
-        """Keep a recorded first API page when the next HTTP request fails."""
-        context = self.context()
-        try:
-            page = context.new_page()
-            fixture = DOCS / "data/test-correspsearch.json"
-            raw = json.loads(fixture.read_text(encoding="utf-8"))
-            expected = len(raw["teiHeader"]["profileDesc"]["correspDesc"])
+    def partial_api_imports(self) -> None:
+        """Compare both remote imports and exports after page two fails."""
+        fixture = DOCS / "data/test-correspsearch.json"
+        header = json.loads(fixture.read_text(encoding="utf-8"))["teiHeader"]
+        records = header["profileDesc"]["correspDesc"]
+        source_urls = Counter(record.get("ref", "") for record in records)
+        total_hits = int(
+            header["fileDesc"]["notesStmt"]["note"].split(" of ")[1].split()[0]
+        )
+        assert total_hits > len(records) > 0
 
-            def serve_page(route) -> None:
+        with self.context() as context:
+            page = context.new_page()
+            pages: set[str] = set()
+
+            def serve_page(route: Route) -> None:
                 page_number = parse_qs(urlparse(route.request.url).query)["x"][0]
+                pages.add(page_number)
                 if page_number == "1":
                     route.fulfill(path=fixture, content_type="application/json")
                 else:
                     route.fulfill(status=503, body="")
 
             page.route("https://correspsearch.net/api/**", serve_page)
+            for atlas in (True, False):
+                pages.clear()
+                entry = "atlas.html" if atlas else "explore.html"
+                query = (
+                    {"source": CS_QUERY}
+                    if atlas
+                    else {"cs": CS_QUERY, "view": "letters"}
+                )
+                page.goto(self.base + entry + "?" + urlencode(query))
+                if atlas:
+                    expect(page.locator("#atlas-import-coverage")).to_be_visible()
+                    expect(page.locator("#summary-count")).to_have_attribute(
+                        "data-count", str(len(records))
+                    )
+                    page.locator("#coverage").click()
+                    expect(page.locator("#quality-import-coverage")).to_contain_text(
+                        "unvollständig"
+                    )
+                    page.keyboard.press("Escape")
+                else:
+                    _loaded(page)
+                    expect(page.locator("#import-notice")).to_be_visible()
+                    expect(page.locator("#import-notice")).to_contain_text(
+                        "unvollständig"
+                    )
+                    expect(page.locator("#letters-drawer-count")).to_contain_text(
+                        str(len(records))
+                    )
+                assert {"1", "2"} <= pages, (
+                    f"Expected one successful and one failed page: {pages}"
+                )
+                export = json.loads(_download_export(page, "json", atlas=atlas))
+                assert export["letterCount"] == len(records)
+                assert (
+                    Counter(letter.get("url") or "" for letter in export["letters"])
+                    == source_urls
+                )
+                if atlas:
+                    [source] = export["atlasImport"]
+                    assert source["status"] == "partial"
+                    assert (
+                        source["loaded"] == len(records)
+                        and source["total"] == total_hits
+                    )
+                    assert source["request"] == CS_QUERY
+                    assert all(
+                        row["atlas"]["atlas_source"] == CS_QUERY
+                        for row in export["letters"]
+                    )
+                else:
+                    assert export["dataset"]["incomplete"] is True
+                    assert export["dataset"]["total_hits"] == total_hits
+                    assert export["source"]["source"] == CS_QUERY
+
+                # A reload follows the same public query, including the partial outcome.
+                page.reload()
+                expect(
+                    page.locator(
+                        "#atlas-import-coverage" if atlas else "#import-notice"
+                    )
+                ).to_be_visible()
+                key = "source" if atlas else "cs"
+                assert parse_qs(urlparse(page.url).query)[key] == [CS_QUERY]
+
+    def atlas_import_history(self) -> None:
+        """Restore independent public and local import snapshots across Back and Forward."""
+        api_fixture = DOCS / "data/test-correspsearch.json"
+        header = json.loads(api_fixture.read_text(encoding="utf-8"))["teiHeader"]
+        api_records = header["profileDesc"]["correspDesc"]
+        api_urls = Counter(record.get("ref", "") for record in api_records)
+        local_fixture = DOCS / "data/schoenbach.xml"
+        local_records = ElementTree.parse(local_fixture).findall(".//{*}correspDesc")
+        local_urls = Counter(record.attrib["ref"] for record in local_records)
+
+        with self.context() as context:
+            page = context.new_page()
+
+            def serve_page(route: Route) -> None:
+                page_number = parse_qs(urlparse(route.request.url).query)["x"][0]
+                if page_number == "1":
+                    route.fulfill(path=api_fixture, content_type="application/json")
+                else:
+                    route.fulfill(status=503, body="")
+
+            def expect_count(count: int) -> None:
+                expect(page.locator("#summary-count")).to_have_attribute(
+                    "data-count", str(count)
+                )
+
+            def expect_export(expected_urls: Counter[str]) -> list[dict]:
+                export = json.loads(_download_export(page, "json", atlas=True))
+                assert export["letterCount"] == sum(expected_urls.values())
+                assert (
+                    Counter(letter.get("url") or "" for letter in export["letters"])
+                    == expected_urls
+                )
+                return export["atlasImport"]
+
+            page.route("https://correspsearch.net/api/**", serve_page)
             page.goto(self.base + "atlas.html?" + urlencode({"source": CS_QUERY}))
+            expect_count(len(api_records))
+
+            page.locator("#atlas-collection-actions > summary").click()
+            page.locator("#dataset").select_option("schoenbach")
+            expect_count(len(local_records))
+            page.locator("#cmif").set_input_files(local_fixture)
+            expect_count(len(api_records) + len(local_records))
+            private_url = page.url
+            private_query = parse_qs(urlparse(private_url).query)
+            assert private_query.get("dataset") == ["imported"]
+            assert "source" not in private_query
+            assert local_fixture.name not in private_url
+
+            page.go_back()
+            expect_count(len(local_records))
+            page.go_back()
+            expect_count(len(api_records))
+            assert parse_qs(urlparse(page.url).query)["source"] == [CS_QUERY]
+            [public] = expect_export(api_urls)
+            assert public["request"] == CS_QUERY
+            assert public["status"] == "partial"
+            assert public["loaded"] == len(api_records)
+
+            page.go_forward()
+            expect_count(len(local_records))
+            page.go_forward()
+            expect_count(len(api_records) + len(local_records))
+            assert page.url == private_url
+            [public_again, local] = expect_export(api_urls + local_urls)
+            assert public_again == public
+            assert local["file"] == local_fixture.name
+            assert local["status"] == "complete"
+            assert local["loaded"] == local["total"] == len(local_records)
+
+            page.go_back()
+            page.go_back()
+            expect_count(len(api_records))
+            page.reload()
+            expect_count(len(api_records))
             expect(page.locator("#atlas-import-coverage")).to_be_visible()
-            expect(page.locator("#summary-count")).to_have_attribute("data-count", str(expected))
-            page.locator("#coverage").click()
-            expect(page.locator("#quality-import-coverage")).to_contain_text("unvollständig")
-        finally:
-            context.close()
+            assert expect_export(api_urls) == [public]
+
+            page.go_forward()
+            expect_count(len(local_records))
+            page.go_forward()
+            expect(page.locator("#message")).to_contain_text(
+                "Öffnen Sie die CMIF-Datei erneut."
+            )
+            expect(page.locator("#summary-count")).to_have_text("")
+
+    def filter_history_and_exports(self) -> None:
+        """Keep a HSA URL's selected letters through navigation, Back, and export."""
+        hsa = json.loads(
+            (DOCS / "data" / "hsa-letters.json").read_text(encoding="utf-8")
+        )
+        year, graz, schuchardt = 1912, "2778067", "261931943"
+        for atlas in (True, False):
+            candidates = [
+                row
+                for row in hsa["letters"]
+                if row.get("year") == year
+                and not row.get("dateBound")
+                and not row.get("dateImplausible")
+                and str((row.get("place_sent") or {}).get("geonames_id")) == graz
+                and schuchardt in _sender_ids(row, include_recipients=not atlas)
+            ]
+            by_language = {
+                code: [
+                    row
+                    for row in candidates
+                    if (row.get("language") or {}).get("code") == code
+                ]
+                for code in ("de", "es")
+            }
+            assert all(by_language.values()), (
+                "The HSA no longer contains both tested languages"
+            )
+            expected = by_language["de"]
+            expanded_count = len(expected) + len(by_language["es"])
+            with self.context() as context:
+                page = context.new_page()
+                if atlas:
+                    entry = "atlas.html"
+                    filters = {
+                        "dataset": "hsa",
+                        "view": "time",
+                        "from": year,
+                        "to": year,
+                        "place": graz,
+                        "sender": schuchardt,
+                        "series": "de",
+                    }
+                    next_view = "spacetime"
+                else:
+                    entry = "explore.html"
+                    filters = {
+                        "json": "data/hsa-letters.json",
+                        "view": "letters",
+                        "yearMin": year,
+                        "yearMax": year,
+                        "place": graz,
+                        "person": schuchardt,
+                        "langs": "de",
+                    }
+                    next_view = "timeline"
+                page.goto(self.base + entry + "?" + urlencode(filters))
+                if not atlas:
+                    _loaded(page)
+
+                initial_view = str(filters["view"])
+                _expect_selection(page, len(expected), initial_view, atlas=atlas)
+                if atlas:
+                    page.locator(f"#view-{next_view}").click()
+                    page.locator('#series input[value="es"]').check()
+                else:
+                    _open_view(page, next_view)
+                    page.locator("#rail-lang-btn").click()
+                    spanish = page.locator('input[name="language"][value="es"]')
+                    if not spanish.is_visible():
+                        page.locator("#rail-lang details summary").click()
+                    spanish.check()
+                _expect_selection(page, expanded_count, next_view, atlas=atlas)
+                language_key = "series" if atlas else "langs"
+                assert set(
+                    parse_qs(urlparse(page.url).query)[language_key][0].split(",")
+                ) == {"de", "es"}
+
+                page.go_back()
+                _expect_selection(page, len(expected), initial_view, atlas=atlas)
+                assert parse_qs(urlparse(page.url).query)[language_key] == ["de"]
+                page.go_forward()
+                _expect_selection(page, expanded_count, next_view, atlas=atlas)
+                page.go_back()
+                _expect_selection(page, len(expected), initial_view, atlas=atlas)
+
+                json_export = json.loads(_download_export(page, "json", atlas=atlas))
+                csv_export = _download_export(page, "csv", atlas=atlas)
+                assert csv_export.startswith(b"\xef\xbb\xbf")
+                rows = list(csv.DictReader(StringIO(csv_export.decode("utf-8-sig"))))
+                assert json_export["letterCount"] == len(expected)
+                assert Counter(row["id"] for row in rows) == Counter(
+                    row["id"] for row in expected
+                )
+                assert Counter(row["url"] for row in rows) == Counter(
+                    row["url"] for row in expected
+                )
+                assert Counter(row["id"] for row in json_export["letters"]) == Counter(
+                    row["id"] for row in expected
+                )
+                assert {row["language"] for row in rows} == {"de"}
+                assert {row["id"]: row["sender_authority"] for row in rows} == {
+                    row["id"]: (row.get("sender") or {}).get("authority") or ""
+                    for row in expected
+                }
+                if atlas:
+                    assert json_export["atlasFilters"]["sender"] == schuchardt
+                    assert json_export["atlasFilters"]["series"] == ["de"]
+                    assert all(
+                        row["atlas_source"]
+                        == "https://gams.uni-graz.at/context:hsa/CMIF"
+                        for row in rows
+                    )
+                else:
+                    assert json_export["filters"]["person"] == schuchardt
+                    assert json_export["filters"]["languages"] == ["de"]
+                    assert json_export["source"]["source"] == "data/hsa-letters.json"
 
     def atlas_metadata_views(self) -> None:
         """Compare letter pairs and source profiles and open the underlying records."""
@@ -1532,7 +1865,9 @@ def _checks(
             smoke.atlas_topic_coverage,
         ),
         ("Atlas catalogue and authority-ID entry points", smoke.atlas_discovery),
-        ("Atlas retains a partial API import and discloses the gap", smoke.atlas_api_partial),
+        ("Partial API imports preserve records and provenance in both views", smoke.partial_api_imports),
+        ("Atlas history restores public, bundled, and mixed local imports", smoke.atlas_import_history),
+        ("Filter links, browser history, and exports agree in both views", smoke.filter_history_and_exports),
         ("Atlas exchange, collection and connection views", smoke.atlas_metadata_views),
         ("Atlas map: coverage, camera, offline basemap and evidence", smoke.atlas_map),
         ("Atlas map: SVG fallback with keyboard evidence", smoke.atlas_map_fallback),
@@ -1542,7 +1877,7 @@ def _checks(
             smoke.views_without_errors,
         ),
         (
-            "uploaded fixture demo-showcase.xml, network not empty",
+            "Classic keeps a valid XML upload and names the malformed sibling",
             smoke.fixture_network,
         ),
         (

@@ -1,25 +1,10 @@
 // State manager: one filter state for all views (ADR-003), so every view and the URL see the same
 // letter set, and subscribers learn about changes without importing each other
 
-import { personKey, placeKey, letterSenders, letterRecipients, axisYear, isOffYearAxis } from './utils.js';
+import { LETTER_FEATURES } from './constants.js';
+import { matchesLetterFilters, normalizePlaceKey } from './letter-filters.js';
 
-const LEGACY_PLACE_PREFIX = 'name:';
-import { NO_LANGUAGE, LETTER_FEATURES } from './constants.js';
-
-/**
- * Whether a letter passed between two persons: one of them sent it and the other is among its
- * recipients. A letter of one of them to a third person, or to both at once from a third, is not
- * between them. The network's ties count the same letters.
- * @param {Object} letter
- * @param {string} a - personKey
- * @param {string} b - personKey
- * @returns {boolean}
- */
-export function isLetterBetween(letter, a, b) {
-    const senders = letterSenders(letter).map(personKey);
-    const recipients = letterRecipients(letter).map(personKey);
-    return (senders.includes(a) && recipients.includes(b)) || (senders.includes(b) && recipients.includes(a));
-}
+export { isLetterBetween } from './letter-filters.js';
 
 /**
  * AppState
@@ -252,60 +237,7 @@ class AppState {
      * @returns {Array} Matching letters
      */
     filterLetters(filters) {
-        return this.data.letters.filter(letter => {
-            if (filters.temporal?.undated) {
-                if (!isOffYearAxis(letter)) return false;
-            } else if (filters.temporal) {
-                const year = axisYear(letter, { includeSpans: filters.temporal.min !== filters.temporal.max });
-                if (year === null || year < filters.temporal.min || year > filters.temporal.max) {
-                    return false;
-                }
-            }
-
-            // A picked year holds the letters dated within it; a span over several years has no
-            // place in one year, as on the time axes of the figures
-            if (filters.year != null && axisYear(letter) !== filters.year) return false;
-
-            if (filters.languages) {
-                const langCode = letter.language?.code || NO_LANGUAGE;
-                if (!filters.languages.includes(langCode)) {
-                    return false;
-                }
-            }
-
-            if (filters.person && filters.partner) {
-                if (!isLetterBetween(letter, filters.person, filters.partner)) return false;
-            } else if (filters.person) {
-                if (!letterSenders(letter).some(p => personKey(p) === filters.person) &&
-                    !letterRecipients(letter).some(r => personKey(r) === filters.person)) {
-                    return false;
-                }
-            }
-
-            if (filters.subject) {
-                const hasSubject = letter.mentions?.subjects?.some(s =>
-                    (s.uri || s.id || s.label) === filters.subject
-                );
-                if (!hasSubject) return false;
-            }
-
-            if (filters.place) {
-                const place = letter.place_sent;
-                if (!place || placeKey(place) !== filters.place) {
-                    return false;
-                }
-            }
-
-            if (filters.quality?.preciseDates && letter.datePrecision !== 'day') return false;
-            if (filters.quality?.knownPersons && (!letter.sender?.id || !letterRecipients(letter).every(r => r.id) || !letter.recipient)) return false;
-            if (filters.features?.length) {
-                const holds = key => LETTER_FEATURES.find(f => f.key === key)?.test(letter);
-                if (!filters.features.every(holds)) return false;
-            }
-            if (filters.quality?.locatedPlaces && (!letter.place_sent?.lat || !letter.place_sent?.lon)) return false;
-
-            return true;
-        });
+        return this.data.letters.filter(letter => matchesLetterFilters(letter, filters));
     }
 
     /**
@@ -424,8 +356,7 @@ class AppState {
 
         // Links shared before ADR-001 named a place without GeoNames id as name:<Ort>; placeKey
         // keys such a place by its bare name, so the prefix is dropped to keep old links working
-        let place = params.get('place') || null;
-        if (place?.startsWith(LEGACY_PLACE_PREFIX)) place = place.slice(LEGACY_PLACE_PREFIX.length) || null;
+        const place = normalizePlaceKey(params.get('place'));
 
         // Unknown tokens are dropped, so a hand-edited link cannot name a filter that does not exist
         const featureKeys = (params.get('feat') || '').split(',').filter(key => LETTER_FEATURES.some(f => f.key === key));

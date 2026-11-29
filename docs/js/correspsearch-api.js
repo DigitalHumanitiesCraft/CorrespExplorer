@@ -29,10 +29,11 @@ export function isCorrespSearchUrl(url) {
  * documentation (100) and the observed responses (10) differ.
  * @param {string} url - Full API URL
  * @param {Function} [onProgress] - Progress callback (loaded, totalHits)
- * @param {Object} [options] - Cancellation signal and whether to keep results on a later page failure
+ * @param {{signal?: AbortSignal}} [options] - Cancellation of the entire import
  * @returns {Promise<Object>} Parsed data in internal format
  */
-export async function fetchFromCorrespSearchUrl(url, onProgress = null, { signal, keepPartial = false } = {}) {
+export async function fetchFromCorrespSearchUrl(url, onProgress = null, { signal } = {}) {
+    signal?.throwIfAborted();
     const urlObj = new URL(url);
 
     // The paging and the transform read the TEI-JSON structure; an XML endpoint would fail later
@@ -54,15 +55,20 @@ export async function fetchFromCorrespSearchUrl(url, onProgress = null, { signal
 
     for (let page = 1; ; page++) {
         urlObj.searchParams.set('x', String(page));
-        let data;
+        let data, pageLetters;
         try {
             data = await fetchPage(urlObj.toString(), signal);
+            pageLetters = extractLettersFromResponse(data).length;
         } catch (error) {
-            if (signal?.aborted || !keepPartial || letterCount === 0) throw error;
+            signal?.throwIfAborted();
+            if (letterCount === 0) throw error;
             incomplete = true;
             break;
         }
-        const pageLetters = extractLettersFromResponse(data).length;
+        if (pageLetters === 0 && letterCount > 0) {
+            incomplete = true;
+            break;
+        }
         pages.push(data);
         letterCount += pageLetters;
         totalHits ??= parseTotalHits(data);
@@ -76,6 +82,7 @@ export async function fetchFromCorrespSearchUrl(url, onProgress = null, { signal
         }
     }
 
+    signal?.throwIfAborted();
     const result = datasetFromPages(pages);
     result.meta.total_hits = totalHits;
     result.meta.truncated = truncated;

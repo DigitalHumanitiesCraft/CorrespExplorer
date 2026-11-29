@@ -86,6 +86,10 @@ Die Modultests prüfen nicht das gezeichnete Bild (D3, MapLibre, Zeichenflächen
 | Lässt sich die Oberfläche bedienen? | Bedienprüfung durch Agenten mit Zeiger und Tastatur | Agent im Browser | Raum-Zeit am 2026-11-14 geprüft und umgebaut |
 | Dient sie den Forschenden? | Urteil am Bildschirm | Operator, Forschende | nichts abgenommen. Gutgeheißen hat der Operator die Startansicht im Stand von `b189cb5`, die Startseite als Figur und die Wahl von Raster und Anteile ([design.md](design.md)) |
 
+## Import, Filter und Verlauf
+
+Der Smoke-Test lädt eine gespeicherte correspSearch-Seite und lässt die Folgeseite mit HTTP 503 scheitern. In beiden Arbeitsbereichen müssen die empfangenen Briefnachweise, der Hinweis und die Quellenangaben im JSON-Export zusammenpassen. Ein zweiter Prüffall ermittelt die erwarteten Brief-IDs aus dem mitgelieferten HSA. Er verbindet Jahr, Absendeort, Person und Briefsprache, prüft den Direktlink, wechselt die Ansicht und liest nach Browser-Zurück sowie Browser-Vorwärts die Brief-IDs im CSV- und JSON-Export. Der Atlas stellt beim Navigieren im Verlauf auch die jeweils importierten Quellen wieder her. Ein Neuladen leert den Speicher für lokale Dateien und zeigt beim Öffnen eines solchen Verlaufseintrags den Hinweis zum erneuten Import.
+
 ## Jahresvergleich der Briefwechsel
 
 `tests/browser/briefwechsel.py` liest die originale CMIF-Datei und prüft die beiden Schreibrichtungen und vollständigen Belegmengen für 1912 und 1913 im Atlas, klassischen Explorer und in der HSA-Demo. Die Gruppe ohne eindeutiges Jahr wird getrennt auf ihre Nachweise und erreichbaren Editionslinks geprüft. Der Modultest verwendet den vorhandenen TEI-Testfall mit einer Spanne von 1850 bis 1950 und prüft, dass ihr Nachweis außerhalb der Achse bleibt.

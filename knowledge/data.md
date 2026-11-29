@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-11-28
+updated: 2026-11-29
 authors: [Christopher Pollin]
 template:
   name: Vorlage Datengrundlage
@@ -276,6 +276,10 @@ Für das Archiv sind `postmarkYears` leer und `recordsDiffer` null, weil es kein
 ### Namensvorschläge für die Personensuche
 
 `preprocessing/build_atlas_people.mjs` erzeugt `docs/data/atlas/people.json` aus den Beteiligten im mitgelieferten HSA-JSON. Pro expliziter Normdaten-URI steht ein Vorschlag. Der [Quellennachweis](../docs/data/atlas/SOURCES.html) nennt Herausgeber und Lizenz. Der Suchmodus kann weitere Normdaten-URIs direkt übernehmen. Eine Namensübereinstimmung setzt keine Übereinstimmung der Personen voraus. Bei einem Ausfall nach der ersten API-Seite bleiben die erfolgreich geladenen Nachweise als Teilbestand mit Abdeckungsangabe in der Datenlage zugänglich.
+
+## Teilimporte und Herkunft
+
+Scheitert eine correspSearch-Folgeseite, zeigen beide Arbeitsbereiche die bis dahin gelesenen Nachweise und kennzeichnen den Teilbestand. Liegt die Gesamttrefferzahl vor, nennt der Hinweis den geladenen Anteil. Beim Mehrdateiimport erscheinen übersprungene Dateien mit Namen. Der klassische JSON-Export enthält Datenquellen, Abdeckung und Filter. Im Atlas hält `atlasImport` die Ergebnisse der Quellenimporte fest. Die bestehende `atlas`-Provenienz am einzelnen Brief bleibt erhalten. Der Atlas hält lokale Dateien im Speicher des Tabs. Reproduzierbare Direktlinks sind für Beispielbestände und unterstützte öffentliche API-Abfragen verfügbar.
 
 ## Grenzen
 

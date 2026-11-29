@@ -680,7 +680,7 @@ Wahl. Der Filterzustand liegt zentral in `state-manager.js`, keine Ansicht hält
 
 Begründung. Doppelte Zustände führen zu Synchronisationsfehlern zwischen Ansichten.
 
-Effekt. Zeitraum, gewähltes Jahr, Sprachen, Person und Gegenüber, Ort, Thema, Qualität und Merkmale laufen über den state-manager. `explore.js` hält die Filtereingaben der Seitenleiste und die gefilterte Menge zusätzlich als Arbeitskopie und gleicht sie in `applyFilters()` ab ([architecture.md](architecture.md#entwurfsmuster)). Raum-Zeit, Themen, Netzwerk, das Profil der Zeitansicht und jede kleine Darstellung der Startansicht zeichnen die Briefe aller Filter außer dem, der in ihnen selbst gewählt ist, damit eine Wahl unter den übrigen hervortritt.
+Effekt. Zeitraum, gewähltes Jahr, Sprachen, Person und Gegenüber, Ort, Thema, Qualität und Merkmale laufen über den state-manager. `explore.js` leitet die Eingaben und die Briefauswahl aus dem State Manager ab. Der Atlas verwendet dieselbe Auswertung aus `letter-filters.js` mit eigener Darstellungsauswahl. Auf beiden Oberflächen stellt Browser-Zurück die Filter des früheren Ansichtseintrags wieder her ([architecture.md](architecture.md#entwurfsmuster)). Raum-Zeit, Themen, Netzwerk, das Profil der Zeitansicht und jede kleine Darstellung der Startansicht zeichnen die Briefe aller Filter außer dem, der in ihnen selbst gewählt ist, damit eine Wahl unter den übrigen hervortritt.
 
 ### ADR-004 Epistemische Kategorien für Forschungsfragen
 

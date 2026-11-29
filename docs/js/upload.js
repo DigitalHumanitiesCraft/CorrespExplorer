@@ -2,7 +2,7 @@ import { fetchListedFiles } from './corpus-list.js';
 // Upload Component - Handles CMIF file upload and URL loading
 // Parses CMIF-XML and stores data for visualization
 
-import { parseCMIF, parseCMIFFiles, addTableCoordinates } from './cmif-parser.js';
+import { addTableCoordinates, datasetImportNotices, importCMIF, parseCMIFFiles } from './cmif-parser.js';
 import { isCorrespSearchUrl } from './correspsearch-api.js';
 import { summarizeCorpus } from './research-paths.js';
 import { enrichPersonsBatch } from './wikidata-enrichment.js';
@@ -25,6 +25,7 @@ let pendingSourceInfo = null;
 
 // Aborted when the dialog closes, so a running enrichment neither redirects nor touches cleared state
 let enrichmentController = null;
+let sourceController = null;
 
 // The element that started loading; it is hidden while loading, so focus returns to it explicitly
 let lastTrigger = null;
@@ -198,36 +199,12 @@ async function handleUrlSubmit() {
         return;
     }
 
-    hideError();
-
-    // Check if this is a correspSearch API URL
-    if (isCorrespSearchUrl(url)) {
-        showLoading('Lade von correspSearch API...');
-        try {
-            const data = await parseCMIF(url, (loaded, totalHits) => {
-                updateLoadingText(totalHits
-                    ? `Lade Briefe... ${loaded} von ${totalHits}`
-                    : `Lade Briefe... ${loaded}`);
-            });
-            await presentDataset(data, { type: 'correspsearch', source: url });
-        } catch (error) {
-            console.error('correspSearch load failed:', error);
-            showError(`Fehler beim Laden: ${error.message}`);
-            hideLoading();
-        }
-        return;
-    }
-
-    showLoading('Lade CMIF von URL...');
-
-    try {
-        const data = await parseCMIF(url);
-        await presentDataset(data, { type: 'url', source: url });
-    } catch (error) {
-        console.error('CMIF URL load failed:', error);
-        showError(`Fehler beim Laden: ${error.message}`);
-        hideLoading();
-    }
+    const isApi = isCorrespSearchUrl(url);
+    await runSourceImport(isApi ? 'Lade von correspSearch API...' : 'Lade CMIF von URL...',
+        signal => importCMIF(url, (loaded, total) => {
+            if (!signal.aborted) updateLoadingText(total ? `Lade Briefe... ${loaded} von ${total}` : `Lade Briefe... ${loaded}`);
+        }, { signal }),
+        (data, signal) => presentDataset(data, { type: isApi ? 'correspsearch' : 'url', source: url }, signal));
 }
 
 // A corpus mounted under data/local appears as a choice of the figure where its file list
@@ -274,61 +251,44 @@ async function loadFileList(listPath, { view = null, feat = null } = {}) {
         showError('Die Dateiliste muss ein relativer Pfad unter data/ mit der Endung .json sein.');
         return;
     }
-    showLoading('Lade Dateiliste...');
+    await runSourceImport('Lade Dateiliste...', async signal => {
+        const { texts, names, skipped } = await fetchListedFiles(listPath, (done, total) => {
+            if (!signal.aborted) updateLoadingText(`Lade Dateien... ${done} von ${total}`);
+        }, { signal, keepPartial: true });
+        return parseCMIFFiles(texts, null, names, { signal, forImport: true, skippedFiles: skipped });
+    }, (data, signal) => showConfigDialog(data, {
+        type: 'file', source: `${data.meta.title} (${data.meta.files.loaded} Dateien)`, view, feat
+    }, signal));
+}
+
+async function runSourceImport(label, load, show) {
+    sourceController?.abort();
+    const request = new AbortController();
+    sourceController = request;
+    hideError();
+    showLoading(label);
     try {
-        const { texts, names } = await fetchListedFiles(listPath, (done, total) => updateLoadingText(`Lade Dateien... ${done} von ${total}`));
-        const data = await parseCMIFFiles(texts, null, names);
-        await showConfigDialog(data, { type: 'file', source: `${data.meta.title} (${data.meta.files.loaded} Dateien)`, view, feat });
+        const data = await load(request.signal);
+        request.signal.throwIfAborted();
+        await show(data, request.signal);
     } catch (error) {
-        console.error('File list load failed:', error);
-        showError(`Fehler beim Laden der Dateiliste: ${error.message}`);
+        if (request.signal.aborted) return;
+        showError(`Fehler beim Laden: ${error.message}`);
         hideLoading();
+    } finally {
+        if (sourceController === request) sourceController = null;
     }
 }
 
-// One file loads as before; several files of one edition load as one dataset
 async function processFiles(files) {
-    if (files.length === 1) return processFile(files[0]);
-
-    const xmlFiles = files.filter(file => file.name.endsWith('.xml') || file.type.includes('xml'));
-    if (xmlFiles.length === 0) {
-        showError('Bitte wählen Sie XML-Dateien aus.');
-        return;
-    }
-
-    hideError();
-    showLoading(`Verarbeite ${xmlFiles.length} Dateien...`);
-    try {
-        const data = await parseCMIFFiles(xmlFiles, (done, total) => {
+    const singleFile = files.length === 1;
+    await runSourceImport(singleFile ? `Verarbeite ${files[0].name}...` : `Verarbeite ${files.length} Dateien...`,
+        signal => singleFile ? importCMIF(files[0], null, { signal }) : parseCMIFFiles(files, (done, total) => {
             if (done % 10 === 0 || done === total) updateLoadingText(`Verarbeite Dateien... ${done} von ${total}`);
-        });
-        await presentDataset(data, { type: 'file', source: `${data.meta.title} (${data.meta.files.loaded} Dateien)` });
-    } catch (error) {
-        console.error('CMIF files parse failed:', error);
-        showError(`Fehler beim Parsen: ${error.message}`);
-        hideLoading();
-    }
-}
-
-// Process uploaded file
-async function processFile(file) {
-    // Validate file type
-    if (!file.name.endsWith('.xml') && !file.type.includes('xml')) {
-        showError('Bitte wählen Sie eine XML-Datei aus.');
-        return;
-    }
-
-    hideError();
-    showLoading(`Verarbeite ${file.name}...`);
-
-    try {
-        const data = await parseCMIF(file);
-        await presentDataset(data, { type: 'file', source: file.name });
-    } catch (error) {
-        console.error('CMIF file parse failed:', error);
-        showError(`Fehler beim Parsen: ${error.message}`);
-        hideLoading();
-    }
+        }, null, { signal, forImport: true }),
+        (data, signal) => presentDataset(data, {
+            type: 'file', source: singleFile ? files[0].name : `${data.meta.title} (${data.meta.files.loaded} Dateien)`
+        }, signal));
 }
 
 // One's own data, once read: the figure takes them as a further choice and shows which parts of
@@ -336,17 +296,16 @@ async function processFile(file) {
 // "Im Explorer öffnen" brings it back after it was closed
 let ownData = null;
 
-async function presentDataset(data, sourceInfo) {
+async function presentDataset(data, sourceInfo, signal) {
+    await showConfigDialog(data, sourceInfo, signal);
+    signal?.throwIfAborted();
     ownData = { data, sourceInfo };
     try {
-        // Coordinates from the table first, as the dialog adds them, so the maps can draw the places
-        await addTableCoordinates(data);
         if (uploadZone) showOwnDataset(data, ownName(data, sourceInfo));
     } catch (error) {
-        // The figure is an addition; the way into the explorer must not depend on it
+        // The figure is an addition; the way into the explorer must not depend on it.
         console.error('Start figure could not show the loaded data:', error);
     }
-    await showConfigDialog(data, sourceInfo);
 }
 
 // The name of one's own holding in the choice: the title of the file, else its name or address
@@ -362,14 +321,12 @@ function openOwnData(view = null, feat = null) {
 }
 
 // Show configuration dialog
-async function showConfigDialog(data, sourceInfo) {
+async function showConfigDialog(data, sourceInfo, signal) {
+    await addTableCoordinates(data);
+    signal?.throwIfAborted();
     hideLoading();
-
-    // Store pending data
     pendingData = data;
     pendingSourceInfo = sourceInfo;
-
-    await addTableCoordinates(data);
 
     const coordStats = analyzeCoordinateNeeds(data);
 
@@ -388,6 +345,10 @@ async function showConfigDialog(data, sourceInfo) {
         : letterCount.toLocaleString('de-DE');
     document.getElementById('config-persons-count').textContent = personCount.toLocaleString('de-DE');
     document.getElementById('config-places-count').textContent = placeCount.toLocaleString('de-DE');
+    const notices = datasetImportNotices(data);
+    const importStatus = document.getElementById('config-import-status');
+    importStatus.textContent = notices.join(' ');
+    importStatus.classList.toggle('hidden', notices.length === 0);
 
     // Coordinate enrichment option
     const coordOption = document.getElementById('config-option-coordinates');

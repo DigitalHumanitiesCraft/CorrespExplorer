@@ -5,10 +5,11 @@ import { httpErrorMessage } from './utils.js';
  * to the list. Shared by the figure and by upload.js, which opens the same edition.
  * @param {string} listPath
  * @param {function(number, number): void} [onProgress]
- * @returns {Promise<{texts: string[], names: string[]}>}
+ * @param {{signal?: AbortSignal, keepPartial?: boolean}} [options]
+ * @returns {Promise<{texts: string[], names: string[], skipped: object[]}>}
  */
-export async function fetchListedFiles(listPath, onProgress = null) {
-    const response = await fetch(listPath);
+export async function fetchListedFiles(listPath, onProgress = null, { signal, keepPartial = false } = {}) {
+    const response = await fetch(listPath, { signal });
     if (!response.ok) throw new Error(httpErrorMessage(response.status, response.statusText));
     const list = await response.json();
     const names = list?.files;
@@ -21,11 +22,21 @@ export async function fetchListedFiles(listPath, onProgress = null) {
     }
     const base = new URL('.', response.url);
     const texts = [];
+    const loadedNames = [];
+    const skipped = [];
     for (let i = 0; i < names.length; i++) {
-        const fileResponse = await fetch(new URL(encodeURIComponent(names[i]), base));
-        if (!fileResponse.ok) throw new Error(names[i] + ': ' + httpErrorMessage(fileResponse.status, fileResponse.statusText));
-        texts.push(await fileResponse.text());
+        const name = names[i];
+        try {
+            const fileResponse = await fetch(new URL(encodeURIComponent(name), base), { signal });
+            if (!fileResponse.ok) throw new Error(httpErrorMessage(fileResponse.status, fileResponse.statusText));
+            texts.push(await fileResponse.text());
+            loadedNames.push(name);
+        } catch (error) {
+            signal?.throwIfAborted();
+            if (!keepPartial) throw new Error(name + ': ' + error.message, { cause: error });
+            skipped.push({ name, reason: error.message });
+        }
         if (onProgress && (i % 10 === 0 || i === names.length - 1)) onProgress(i + 1, names.length);
     }
-    return { texts, names };
+    return { texts, names: loadedNames, skipped };
 }

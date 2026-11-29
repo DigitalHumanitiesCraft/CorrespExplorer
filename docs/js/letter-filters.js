@@ -1,0 +1,55 @@
+import { LETTER_FEATURES, NO_LANGUAGE } from './constants.js';
+import { axisYear, isOffYearAxis, letterRecipients, letterSenders, personKey, placeKey } from './utils.js';
+
+export const normalizePlaceKey = key => key?.replace(/^name:/, '') || null;
+const contains = (people, key) => people?.some(person => personKey(person) === key);
+
+export function isLetterBetween(letter, first, second) {
+    const senders = letterSenders(letter);
+    const recipients = letterRecipients(letter);
+    return (contains(senders, first) && contains(recipients, second)) ||
+        (contains(senders, second) && contains(recipients, first));
+}
+
+export function letterMonth(letter) {
+    if (!['day', 'month'].includes(letter.datePrecision)) return '';
+    const month = letter.date?.slice(0, 7) || '';
+    return /^\d{4}-(0[1-9]|1[0-2])$/.test(month) && Number(month.slice(0, 4)) === axisYear(letter) ? month : '';
+}
+
+const topicKey = topic => topic.uri || topic.id || topic.label;
+
+export function matchesLetterFilters(letter, filters) {
+    const { temporal, year, day, month, languages, person, partner, sender, recipient,
+        mention, subject, subjectKey = topicKey, place, places, receiving, quality, features } = filters;
+
+    if (temporal?.undated) {
+        if (!isOffYearAxis(letter)) return false;
+    } else if (temporal) {
+        const includeSpans = temporal.includeSpans ?? (temporal.min !== temporal.max);
+        const datedYear = axisYear(letter, { includeSpans });
+        if (datedYear === null || datedYear < temporal.min || datedYear > temporal.max) return false;
+    }
+    if (year != null && axisYear(letter) !== year) return false;
+    if (day && (letter.datePrecision !== 'day' || letter.date !== day)) return false;
+    if (month && letterMonth(letter) !== month) return false;
+    if (languages && !languages.includes(letter.language?.code || NO_LANGUAGE)) return false;
+
+    if (person && partner) {
+        if (!isLetterBetween(letter, person, partner)) return false;
+    } else if (person && !contains(letterSenders(letter), person) && !contains(letterRecipients(letter), person)) {
+        return false;
+    }
+    if (sender && !contains(letterSenders(letter), sender)) return false;
+    if (recipient && !contains(letterRecipients(letter), recipient)) return false;
+    if (mention && !contains(letter.mentions?.persons, mention)) return false;
+    if (subject && !letter.mentions?.subjects?.some(topic => subjectKey(topic) === subject)) return false;
+    if (place && placeKey(letter.place_sent) !== place) return false;
+    if (places && !places.includes(placeKey(letter.place_sent))) return false;
+    if (receiving && !letter.places_received?.some(location => placeKey(location) === receiving)) return false;
+
+    if (quality?.preciseDates && letter.datePrecision !== 'day') return false;
+    if (quality?.knownPersons && (!letter.sender?.id || !letter.recipient || !letterRecipients(letter).every(r => r.id))) return false;
+    if (quality?.locatedPlaces && (!letter.place_sent?.lat || !letter.place_sent?.lon)) return false;
+    return !features?.length || features.every(key => LETTER_FEATURES.find(feature => feature.key === key)?.test(letter));
+}

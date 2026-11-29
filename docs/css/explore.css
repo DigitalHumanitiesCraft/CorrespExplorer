@@ -2034,3 +2034,10 @@
 #loading-state:not(.active), #error-message:not(.active) { display: none; }
 #loading-state.active, #error-message.active { position: fixed; inset: auto 1rem 2.5rem; z-index: var(--z-raised); padding: .5rem 1rem; background: var(--color-bg); }
 @media (max-width: 680px) { .dashboard-import { font-size: .8rem; } }
+
+.import-notice {
+    margin: var(--space-sm) var(--space-lg);
+    padding-inline-start: var(--space-sm);
+    border-inline-start: 2px solid var(--color-primary);
+    color: var(--color-text);
+}

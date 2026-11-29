@@ -7,7 +7,7 @@ import { debounce, escapeHtml, isAllowedJsonPath, sameFilterParams, datedYearRan
 import { datasetQuality, summarizeCorpus } from './research-paths.js';
 import { datasetToJson, lettersToCsv } from './export.js';
 import { initKnowledgePath } from './knowledge-path.js';
-import { loadUrlDataset } from './cmif-parser.js';
+import { datasetImportNotices, loadUrlDataset } from './cmif-parser.js';
 import { isCorrespSearchUrl, correspSearchShareUrl } from './correspsearch-api.js';
 import { state } from './state-manager.js';
 import { elements, initDOMCache } from './dom-cache.js';
@@ -26,15 +26,13 @@ import { initMentionsView, renderMentionsFlow as renderMentionsFlowView } from '
 import { initTopicsView, renderTopicsList as renderTopicsListView, topicCounts, topicVariant, setTopicVariant } from './views/topics-view.js';
 import { initPlacesView, renderPlacesList as renderPlacesListView } from './views/places-view.js';
 
-// Module-level copies of the loaded data and the filter inputs. state-manager.js holds the
-// filter logic; applyFilters() writes these inputs into it and reads the result back.
+// The state manager owns all filters. These references are the data shown by the views.
 let allLetters = [];
 let filteredLetters = [];
 let placeAggregation = {};
 // Places of the whole dataset that the map can draw, the total of its title
 let mapPlacesTotal = 0;
 let dataIndices = {};
-let temporalFilter = null;
 let dateRange = { min: 1800, max: 2000 };
 // Letters, persons and places of the whole dataset, set once in updateUI
 let corpusSummary = null;
@@ -44,17 +42,6 @@ let historyReady = false;
 // sourceInfo of the loaded dataset; a correspSearch query goes into shared links as cs=
 let datasetSource = null;
 let restoringFromHistory = false;
-let qualityFilter = { preciseDates: false, knownPersons: false, locatedPlaces: false };
-let featureFilter = new Set();
-let selectedPersonId = null;
-// Second person beside selectedPersonId: only the letters between the two
-let selectedPartnerId = null;
-let selectedPlaceFilter = null;
-// One year picked in the space-time figure; the period of the sidebar stays as it is
-let pickedYearFilter = null;
-// The subject filter; choosing a row of the topics figure sets it
-let activeSubjectFilter = null;
-let initialLanguageFilter = null;
 let currentView = 'overview';
 
 // Mentions Flow view state
@@ -330,17 +317,18 @@ async function init() {
             switchView,
             getFilteredLetters: () => filteredLetters,
             getFilterState: () => ({
-                person: selectedPersonId,
-                place: selectedPlaceFilter,
-                subject: activeSubjectFilter,
-                features: [...featureFilter],
-                languages: languageSelection(),
-                years: temporalFilter && !temporalFilter.undated ? [temporalFilter.start, temporalFilter.end] : null,
+                person: state.filters.person,
+                place: state.filters.place,
+                subject: state.filters.subject,
+                features: state.filters.features || [],
+                languages: state.filters.languages,
+                years: state.filters.temporal && !state.filters.temporal.undated
+                    ? [state.filters.temporal.min, state.filters.temporal.max] : null,
                 active: hasActiveFilter()
             }),
-            togglePerson: key => (selectedPersonId === key ? clearPersonFilter() : applyPersonFilter(key)),
-            togglePlace: key => (selectedPlaceFilter === key ? clearPlaceFilter() : applyPlaceFilter(key)),
-            toggleSubject: key => (activeSubjectFilter === key ? clearSubjectFilter() : applySubjectFilter(key)),
+            togglePerson: key => (state.filters.person === key ? clearPersonFilter() : applyPersonFilter(key)),
+            togglePlace: key => (state.filters.place === key ? clearPlaceFilter() : applyPlaceFilter(key)),
+            toggleSubject: key => (state.filters.subject === key ? clearSubjectFilter() : applySubjectFilter(key)),
             toggleLanguage,
             toggleFeature,
             setYearRange,
@@ -358,24 +346,17 @@ async function init() {
         });
         initSpacetimeView({
             getDataIndices: () => dataIndices,
-            togglePlace: key => (selectedPlaceFilter === key ? clearPlaceFilter() : applyPlaceFilter(key)),
+            togglePlace: key => (state.filters.place === key ? clearPlaceFilter() : applyPlaceFilter(key)),
             // The letters of one place in one year, the other filters stay as they are. The
             // year is picked, not set as the period, so the figure keeps its time axis
             showLettersOfPlaceYear: (key, year) => {
                 clearLetterSearch();
-                selectedPlaceFilter = key;
-                if (year != null && temporalFilter?.undated) temporalFilter = null;
-                pickedYearFilter = year;
-                applyFilters();
+                applyFilters({ place: key, year });
                 revealLetters();
             },
             // A year chosen in the place list narrows the selection without opening the letters,
             // because a keyboard walks through the years of a select one by one
-            pickYear: year => {
-                if (year != null && temporalFilter?.undated) temporalFilter = null;
-                pickedYearFilter = year;
-                applyFilters();
-            },
+            pickYear: year => applyFilters({ year }),
             renderLanguageKey: renderViewLanguageKey
         });
         initPersonsView({
@@ -412,9 +393,9 @@ async function init() {
             onVariantChange: updateUrlState,
             getFilteredLetters: () => filteredLetters,
             getAllLetters: () => allLetters,
-            toggleSubject: key => (activeSubjectFilter === key ? clearSubjectFilter() : applySubjectFilter(key)),
-            togglePerson: key => (selectedPersonId === key ? clearPersonFilter() : applyPersonFilter(key)),
-            togglePlace: key => (selectedPlaceFilter === key ? clearPlaceFilter() : applyPlaceFilter(key)),
+            toggleSubject: key => (state.filters.subject === key ? clearSubjectFilter() : applySubjectFilter(key)),
+            togglePerson: key => (state.filters.person === key ? clearPersonFilter() : applyPersonFilter(key)),
+            togglePlace: key => (state.filters.place === key ? clearPlaceFilter() : applyPlaceFilter(key)),
             renderLanguageKey: renderViewLanguageKey
         });
         initPlacesView({
@@ -477,7 +458,7 @@ async function init() {
         handOverDatasetToBasketPage(data);
 
         // Every filter read from the URL applies before the first view renders
-        applyFilters({ render: false });
+        renderFilters({ render: false });
         switchView(currentView);
         // A shared link may carry the open drawer; it opens without taking the focus
         if (state.ui.drawerOpen) setDrawerOpen(true);
@@ -579,6 +560,12 @@ function updateUI(data) {
         if (pageTitle) pageTitle.textContent = `${data.meta.title} im CorrespExplorer`;
     }
 
+    const importNotice = document.getElementById('import-notice');
+    if (importNotice) {
+        importNotice.textContent = datasetImportNotices(data).join(' ');
+        importNotice.classList.toggle('hidden', !importNotice.textContent);
+    }
+
     // The one summary of the whole dataset: persons and places are counted from the letters
     // (summarizeCorpus), because meta.unique_senders and meta.unique_places count differently per source.
     corpusSummary = summarizeCorpus(allLetters, dataIndices);
@@ -628,7 +615,7 @@ function buildLanguageFilter() {
             label.title = tooltip;
         }
         label.innerHTML = `
-            <input type="checkbox" name="language" value="${escapeHtml(code)}"${!initialLanguageFilter || initialLanguageFilter.includes(code) ? ' checked' : ''}>
+            <input type="checkbox" name="language" value="${escapeHtml(code)}"${!state.filters.languages || state.filters.languages.includes(code) ? ' checked' : ''}>
             ${more && isRestLanguage(code) ? '' : `<span class="lang-swatch" style="background: ${LANGUAGE_COLORS[code] || LANGUAGE_COLORS.other}" aria-hidden="true"></span>`}
             <span>${escapeHtml(displayLabel)}</span>
             <span class="filter-count" id="count-lang-${escapeHtml(code)}">(${counts[code].toLocaleString('de-DE')})</span>
@@ -640,7 +627,10 @@ function buildLanguageFilter() {
     filterGroup.classList.remove('hidden');
 
     container.querySelectorAll('input[name="language"]').forEach(cb => {
-        cb.addEventListener('change', debounce(() => applyFilters(), 300));
+        cb.addEventListener('change', () => {
+            const selected = getCheckedValues('language');
+            applyFilters({ languages: selected.length === languageKeys.length ? null : selected });
+        });
     });
 }
 
@@ -678,7 +668,36 @@ function buildMentionedPersonsIndex(letters) {
     return mentioned;
 }
 
-// Initialize filters
+const qualityControls = () => ({
+    preciseDates: elements.filterPreciseDates,
+    knownPersons: elements.filterKnownPersons,
+    locatedPlaces: elements.filterLocatedPlaces
+});
+
+function syncFilterInputs() {
+    const { temporal, languages, quality, features } = state.filters;
+    for (const input of document.querySelectorAll('input[name="language"]')) {
+        input.checked = languages === null || languages.includes(input.value);
+    }
+    for (const input of document.querySelectorAll('input[name="feature"]')) {
+        input.checked = Boolean(features?.includes(input.value));
+    }
+    for (const [key, checkbox] of Object.entries(qualityControls())) {
+        if (checkbox) checkbox.checked = quality[key];
+    }
+
+    const range = temporal && !temporal.undated ? [temporal.min, temporal.max] : [dateRange.min, dateRange.max];
+    const slider = elements.yearRangeSlider?.noUiSlider;
+    if (slider && slider.get().some((value, index) => Number(value) !== range[index])) {
+        slider.set(range, false);
+    }
+    if (elements.yearRangeText) {
+        elements.yearRangeText.textContent = temporal?.undated
+            ? 'Briefe außerhalb der Jahresachse'
+            : range.join(' - ');
+    }
+}
+
 function initFilters() {
     const yearRangeSlider = elements.yearRangeSlider;
     const yearRangeText = elements.yearRangeText;
@@ -686,17 +705,14 @@ function initFilters() {
 
     if (!yearRangeSlider) return;
 
-    // Wrapped, because applyFilters reads options from its first parameter, not from an event
-    const debouncedApply = debounce(() => applyFilters(), 300);
-
-    // Year range slider
     if (typeof noUiSlider !== 'undefined' && dateRange.min < dateRange.max) {
-        const urlRange = temporalFilter && !temporalFilter.undated;
+        const temporal = state.filters.temporal;
+        const range = temporal && !temporal.undated ? [temporal.min, temporal.max] : [dateRange.min, dateRange.max];
         noUiSlider.create(yearRangeSlider, {
-            start: urlRange ? [temporalFilter.start, temporalFilter.end] : [dateRange.min, dateRange.max],
+            start: range,
             connect: true,
             step: 1,
-            range: { 'min': dateRange.min, 'max': dateRange.max },
+            range: { min: dateRange.min, max: dateRange.max },
             handleAttributes: [{ 'aria-label': 'Startjahr' }, { 'aria-label': 'Endjahr' }],
             format: {
                 to: value => Math.round(value),
@@ -704,53 +720,27 @@ function initFilters() {
             }
         });
 
-        // 'update' fires on binding and while dragging, 'set' only for committed values
-        // (release, keyboard, set()); binding the filter to 'update' reset a URL filter at load
-        yearRangeSlider.noUiSlider.on('update', (values) => {
-            if (yearRangeText) yearRangeText.textContent = `${parseInt(values[0])} - ${parseInt(values[1])}`;
+        // Preview the period during a drag. Only committed values change the selection.
+        yearRangeSlider.noUiSlider.on('update', values => {
+            if (yearRangeText) yearRangeText.textContent = values.join(' - ');
         });
-        yearRangeSlider.noUiSlider.on('set', (values) => {
-            const startYear = parseInt(values[0]);
-            const endYear = parseInt(values[1]);
-            const isDefaultRange = startYear === dateRange.min && endYear === dateRange.max;
-            temporalFilter = isDefaultRange ? null : { start: startYear, end: endYear };
-            debouncedApply();
+        yearRangeSlider.noUiSlider.on('set', values => {
+            const [min, max] = values.map(Number);
+            const current = state.filters.temporal;
+            const whole = min === dateRange.min && max === dateRange.max;
+            if (whole ? current === null : current?.min === min && current?.max === max) return;
+            applyFilters({ temporal: whole ? null : { min, max } });
         });
-    } else if (yearRangeText) {
-        yearRangeText.textContent = `${dateRange.min} - ${dateRange.max}`;
     }
 
-    const qualityCheckboxes = {
-        preciseDates: elements.filterPreciseDates,
-        knownPersons: elements.filterKnownPersons,
-        locatedPlaces: elements.filterLocatedPlaces
-    };
-    Object.entries(qualityCheckboxes).forEach(([key, checkbox]) => {
-        if (!checkbox) return;
-        checkbox.checked = qualityFilter[key];
-        checkbox.addEventListener('change', () => {
-            qualityFilter[key] = checkbox.checked;
-            applyFilters();
-        });
-    });
+    for (const [key, checkbox] of Object.entries(qualityControls())) {
+        checkbox?.addEventListener('change', () => applyFilters({ quality: { [key]: checkbox.checked } }));
+    }
 
     resetButton?.addEventListener('click', () => {
-        document.querySelectorAll('input[name="language"]').forEach(cb => { cb.checked = true; });
-        if (yearRangeSlider.noUiSlider) {
-            yearRangeSlider.noUiSlider.set([dateRange.min, dateRange.max]);
-        }
-        temporalFilter = null;
-        selectedPersonId = null;
-        selectedPartnerId = null;
-        selectedPlaceFilter = null;
-        pickedYearFilter = null;
-        activeSubjectFilter = null;
-        qualityFilter = { preciseDates: false, knownPersons: false, locatedPlaces: false };
-        Object.values(qualityCheckboxes).forEach(cb => { if (cb) cb.checked = false; });
-        featureFilter.clear();
-        document.querySelectorAll('input[name="feature"]').forEach(cb => { cb.checked = false; });
         const hadFocus = document.activeElement === resetButton;
-        applyFilters();
+        state.resetFilters();
+        renderFilters();
         if (hadFocus) focusViewHeading(currentView);
     });
 }
@@ -764,37 +754,13 @@ const announceResultCount = debounce(() => {
         : `Alle ${allLetters.length.toLocaleString('de-DE')} Briefe`;
 }, 600);
 
-/**
- * Write the filter inputs into the state manager, read the filtered letters back and update
- * badges, counts, URL and, unless render is false, the active view.
- */
-function applyFilters({ render = true } = {}) {
-    const languageFilters = getCheckedValues('language');
-    const filterUpdates = {};
+function applyFilters(updates) {
+    if (updates) state.updateFilters(updates);
+    renderFilters();
+}
 
-    if (temporalFilter?.undated) {
-        filterUpdates.temporal = { undated: true };
-    } else if (temporalFilter) {
-        filterUpdates.temporal = { min: temporalFilter.start, max: temporalFilter.end };
-    } else {
-        filterUpdates.temporal = null;
-    }
-    if (temporalFilter?.undated && elements.yearRangeText) {
-        elements.yearRangeText.textContent = 'Briefe außerhalb der Jahresachse';
-    }
-
-    // All boxes checked (or none present) means no language filter, none checked means no letters
-    const allLanguagesChecked = languageFilters.length === document.querySelectorAll('input[name="language"]').length;
-    filterUpdates.languages = allLanguagesChecked ? null : languageFilters;
-    filterUpdates.person = selectedPersonId || null;
-    filterUpdates.partner = (selectedPersonId && selectedPartnerId) || null;
-    filterUpdates.place = selectedPlaceFilter || null;
-    filterUpdates.year = pickedYearFilter;
-    filterUpdates.subject = activeSubjectFilter || null;
-    filterUpdates.quality = { ...qualityFilter };
-    filterUpdates.features = featureFilter.size ? [...featureFilter] : null;
-
-    state.updateFilters(filterUpdates);
+function renderFilters({ render = true } = {}) {
+    syncFilterInputs();
     filteredLetters = state.getFilteredLetters();
     allLetters = state.getAllLetters();
 
@@ -814,14 +780,6 @@ function applyFilters({ render = true } = {}) {
     if (render) renderView(currentView);
     updateViewTitle();
     elements.resetFiltersBtn?.classList.toggle('hidden', !hasActiveFilter());
-}
-
-// The filters as the charts of the start view set them. Each goes through the same state as the
-// sidebar control of its kind, so both always agree.
-function languageSelection() {
-    const boxes = [...document.querySelectorAll('input[name="language"]')];
-    const checked = boxes.filter(cb => cb.checked);
-    return checked.length === boxes.length ? null : checked.map(cb => cb.value);
 }
 
 // Letters per language category of the whole dataset, counted once after loading
@@ -857,7 +815,7 @@ function renderViewLanguageKey(host, { others = [] } = {}) {
     renderLanguageKey(host, {
         counts,
         totals: languageTotals,
-        chosen: languageSelection(),
+        chosen: state.filters.languages,
         onToggle: toggleLanguage,
         onRest: button => openRailPanel('lang', button),
         // The count stands in the accessible name; the pointer reads it in the native tooltip
@@ -866,64 +824,47 @@ function renderViewLanguageKey(host, { others = [] } = {}) {
     });
 }
 
-// One language or the rest alone; the same choice again releases it
+// One language or the rest alone; the same choice again releases it.
 function toggleLanguage(code) {
-    const matches = value => (code === 'other' ? isRestLanguage(value) : value === code);
     const boxes = [...document.querySelectorAll('input[name="language"]')];
-    const only = boxes.some(cb => !cb.checked) && boxes.every(cb => cb.checked === matches(cb.value));
-    boxes.forEach(cb => { cb.checked = only || matches(cb.value); });
-    applyFilters();
+    const values = boxes.map(box => box.value);
+    const only = values.filter(value => code === 'other' ? isRestLanguage(value) : value === code);
+    const current = state.filters.languages;
+    const repeats = current?.length === only.length && only.every(value => current.includes(value));
+    applyFilters({ languages: repeats || only.length === values.length ? null : only });
+}
+
+function setFeature(key, enabled) {
+    const features = new Set(state.filters.features || []);
+    if (enabled) features.add(key);
+    else features.delete(key);
+    applyFilters({ features: features.size ? [...features] : null });
 }
 
 function toggleFeature(key) {
-    if (featureFilter.has(key)) featureFilter.delete(key); else featureFilter.add(key);
-    document.querySelectorAll('input[name="feature"]').forEach(cb => { cb.checked = featureFilter.has(cb.value); });
-    applyFilters();
+    setFeature(key, !state.filters.features?.includes(key));
 }
 
-function setYearRange(start, end) {
-    const slider = elements.yearRangeSlider?.noUiSlider;
-    if (!slider) return;
-    slider.set([start, end]);
-    const { min, max } = slider.options.range;
-    temporalFilter = start === min && end === max ? null : { start, end };
-    applyFilters();
+function setYearRange(min, max) {
+    const whole = min === dateRange.min && max === dateRange.max;
+    applyFilters({ temporal: whole ? null : { min, max } });
 }
 
-/**
- * The period chosen in the time view is the period of the sidebar, so slider, selection sentence,
- * title, drawer and URL name one period. A year picked in the space-time view gives way to it.
- * The slider moves without its set event, which would apply the same filter a second time.
- * @param {number|null} start - first year, or null to release the period
- * @param {number} [end] - last year
- */
-function setPeriod(start, end = start) {
-    pickedYearFilter = null;
-    const slider = elements.yearRangeSlider?.noUiSlider;
-    const whole = start == null || (start <= dateRange.min && end >= dateRange.max);
-    if (slider) slider.set(whole ? [dateRange.min, dateRange.max] : [start, end], false);
-    temporalFilter = whole ? null : { start, end };
-    // An unchanged slider fires no update, so the text leaves "Briefe außerhalb der Jahresachse" here
-    if (elements.yearRangeText) elements.yearRangeText.textContent = whole ? `${dateRange.min} - ${dateRange.max}` : `${start} - ${end}`;
-    applyFilters();
+/** A period chosen in the time view replaces a year picked in another figure. */
+function setPeriod(min, max = min) {
+    const whole = min == null || (min <= dateRange.min && max >= dateRange.max);
+    applyFilters({ year: null, temporal: whole ? null : { min, max } });
 }
 
-// The letters of one year, set through the year slider like a click on a bar of the time view
 function showLettersOfYear(year) {
-    if (hasActiveFilter()) elements.resetFiltersBtn?.click();
+    if (hasActiveFilter()) state.resetFilters();
     clearLetterSearch();
-    const slider = elements.yearRangeSlider?.noUiSlider;
-    if (slider) slider.set([year, year]);
-    temporalFilter = { start: year, end: year };
-    applyFilters();
+    applyFilters({ temporal: { min: year, max: year } });
     revealLetters();
 }
 
-// Undated letters have no place on the year slider, so they get their own temporal filter
 function showUndatedLetters() {
-    pickedYearFilter = null;
-    temporalFilter = { undated: true };
-    applyFilters();
+    applyFilters({ year: null, temporal: { undated: true } });
     revealLetters();
 }
 
@@ -942,47 +883,37 @@ function revealLetters() {
 // A new person is a new centre of the selection, so a partner chosen beside the last one goes
 function applyPersonFilter(personId) {
     clearLetterSearch();
-    selectedPersonId = personId;
-    selectedPartnerId = null;
-    applyFilters();
+    applyFilters({ person: personId, partner: null });
 }
 
 function clearPersonFilter() {
-    selectedPersonId = null;
-    selectedPartnerId = null;
-    applyFilters();
+    applyFilters({ person: null, partner: null });
 }
 
 // The letters exchanged between two persons, from a tie of the network
 function showLettersBetween(personId, partnerId) {
     clearLetterSearch();
-    selectedPersonId = personId;
-    selectedPartnerId = partnerId;
-    applyFilters();
+    applyFilters({ person: personId, partner: partnerId });
     revealLetters();
 }
 
 // Goes through the state manager like the other filters, so every view and the reset button see it
 function applyPlaceFilter(placeId) {
     clearLetterSearch();
-    selectedPlaceFilter = placeId;
-    applyFilters();
+    applyFilters({ place: placeId });
 }
 
 function clearPlaceFilter() {
-    selectedPlaceFilter = null;
-    applyFilters();
+    applyFilters({ place: null });
 }
 
 // Only these two change the subject filter
 function applySubjectFilter(subjectId) {
-    activeSubjectFilter = subjectId;
-    applyFilters();
+    applyFilters({ subject: subjectId });
 }
 
 function clearSubjectFilter() {
-    activeSubjectFilter = null;
-    applyFilters();
+    applyFilters({ subject: null });
 }
 
 function hasActiveFilter() {
@@ -1003,35 +934,26 @@ function updateSelectionLine() {
 function releaseMark(key) {
     if (key === 'person') {
         // Of two persons the other one stays, so removing one name leaves the other's letters
-        if (selectedPartnerId) applyPersonFilter(selectedPartnerId); else clearPersonFilter();
+        const { partner } = state.filters;
+        if (partner) applyPersonFilter(partner);
+        else clearPersonFilter();
     } else if (key === 'partner') {
-        selectedPartnerId = null;
-        applyFilters();
+        applyFilters({ partner: null });
     } else if (key === 'place') {
         clearPlaceFilter();
     } else if (key === 'time') {
-        temporalFilter = null;
-        const slider = elements.yearRangeSlider?.noUiSlider;
-        if (slider) slider.set([slider.options.range.min, slider.options.range.max]);
-        applyFilters();
+        applyFilters({ temporal: null });
     } else if (key === 'year') {
-        pickedYearFilter = null;
-        applyFilters();
+        applyFilters({ year: null });
     } else if (key === 'languages') {
-        document.querySelectorAll('input[name="language"]').forEach(cb => { cb.checked = true; });
-        applyFilters();
+        applyFilters({ languages: null });
     } else if (key === 'subject') {
         clearSubjectFilter();
     } else if (key.startsWith('feature:')) {
-        featureFilter.delete(key.slice('feature:'.length));
-        document.querySelectorAll('input[name="feature"]').forEach(cb => { cb.checked = featureFilter.has(cb.value); });
-        applyFilters();
+        setFeature(key.slice('feature:'.length), false);
     } else if (key.startsWith('quality:')) {
         const name = key.slice('quality:'.length);
-        qualityFilter[name] = false;
-        const box = { preciseDates: elements.filterPreciseDates, knownPersons: elements.filterKnownPersons, locatedPlaces: elements.filterLocatedPlaces }[name];
-        if (box) box.checked = false;
-        applyFilters();
+        applyFilters({ quality: { [name]: false } });
     }
 }
 
@@ -1144,21 +1066,6 @@ function initUrlState() {
     } else if (VIEWS.includes(view)) {
         currentView = view;
     }
-
-    const f = state.filters;
-    if (f.temporal?.undated) {
-        temporalFilter = { undated: true };
-    } else if (f.temporal) {
-        temporalFilter = { start: f.temporal.min, end: f.temporal.max };
-    }
-    selectedPersonId = f.person;
-    selectedPartnerId = f.partner;
-    selectedPlaceFilter = f.place;
-    pickedYearFilter = f.year;
-    activeSubjectFilter = f.subject;
-    initialLanguageFilter = f.languages;
-    qualityFilter = { preciseDates: false, knownPersons: false, locatedPlaces: false, ...f.quality };
-    featureFilter = new Set(f.features || []);
 }
 
 /**
@@ -1185,16 +1092,13 @@ function buildFeatureFilter() {
     group.classList.toggle('hidden', present.length === 0);
     container.innerHTML = present.map(feature => `
         <label class="filter-checkbox" data-tip="${escapeHtml(feature.label)}">
-            <input type="checkbox" name="feature" value="${feature.key}" ${featureFilter.has(feature.key) ? 'checked' : ''}>
+            <input type="checkbox" name="feature" value="${feature.key}" ${state.filters.features?.includes(feature.key) ? 'checked' : ''}>
             <i class="fas ${FEATURE_ICONS[feature.key] || 'fa-circle'}" aria-hidden="true"></i>
             <span>${escapeHtml(feature.label)}</span>
             <span class="filter-count" id="count-feature-${feature.key}"></span>
         </label>`).join('');
     container.querySelectorAll('input[name="feature"]').forEach(cb => {
-        cb.addEventListener('change', () => {
-            if (cb.checked) featureFilter.add(cb.value); else featureFilter.delete(cb.value);
-            applyFilters();
-        });
+        cb.addEventListener('change', () => setFeature(cb.value, cb.checked));
     });
 }
 
@@ -1255,6 +1159,7 @@ function restoreViewVariant(params) {
 }
 
 function updateUrlState(variantNavigation = false) {
+    if (restoringFromHistory) return;
     const urlParams = new URLSearchParams(window.location.search);
     const newParams = state.toURLParams();
 
@@ -1281,26 +1186,27 @@ function updateUrlState(variantNavigation = false) {
     // A view change is a navigation step with its own history entry, so Back returns to the
     // previous view (decision E1). Filter changes replace the entry: a slider drag would flood it.
     const viewChanged = urlParams.get('view') !== newParams.get('view');
-    if (historyReady && (viewChanged || variantNavigation) && !restoringFromHistory) {
+    if (historyReady && (viewChanged || variantNavigation)) {
         window.history.pushState({}, '', newUrl);
     } else {
         window.history.replaceState({}, '', newUrl);
     }
 }
 
-// Back and Forward: an entry with the current filters only switches the view, an entry with other
-// filters reloads, because init() reads view and filters from the URL in one place
+// Reuse the loaded dataset for history entries in this workspace, including partial imports.
 function handleHistoryNavigation() {
     const params = new URLSearchParams(window.location.search);
-    if (!sameFilterParams(params, state.toURLParams())) {
-        window.location.reload();
-        return;
-    }
     const view = params.get('view');
+    const drawer = params.get('drawer') === '1';
     restoringFromHistory = true;
     try {
+        if (!sameFilterParams(params, state.toURLParams())) {
+            state.fromURLParams(params);
+            renderFilters({ render: false });
+        }
         restoreViewVariant(params);
         switchView(VIEWS.includes(view) ? view : 'overview');
+        setDrawerOpen(drawer && currentView !== 'letters');
     } finally {
         restoringFromHistory = false;
     }
@@ -1406,10 +1312,8 @@ function switchView(view) {
 // The letter list under one transmission feature, alone or added to the features already set
 function showLettersWithFeature(key, { keepOthers = false } = {}) {
     clearLetterSearch();
-    if (!keepOthers) featureFilter.clear();
-    featureFilter.add(key);
-    document.querySelectorAll('input[name="feature"]').forEach(cb => { cb.checked = featureFilter.has(cb.value); });
-    applyFilters();
+    const features = keepOthers ? state.filters.features || [] : [];
+    applyFilters({ features: [...new Set([...features, key])] });
     revealLetters();
 }
 
@@ -1449,7 +1353,10 @@ function initExport() {
             if (option.dataset.format === 'csv') {
                 downloadFile(lettersToCsv(filteredLetters), 'korrespondenz.csv', 'text/csv;charset=utf-8');
             } else {
-                downloadFile(datasetToJson(filteredLetters, { meta: state.getMeta(), source: datasetSource, indices: dataIndices }), 'korrespondenz.json', 'application/json');
+                const json = datasetToJson(filteredLetters, {
+                    meta: state.getMeta(), source: datasetSource, indices: dataIndices, filters: state.filters
+                });
+                downloadFile(json, 'korrespondenz.json', 'application/json');
             }
             closeModal(modal);
         });

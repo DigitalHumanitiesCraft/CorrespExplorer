@@ -108,11 +108,11 @@ export function lettersToCsv(letters) {
  * and subjects counted from the same letters (personKey, placeKey, as the lists count), and the
  * dataset metadata with its source. The CSV keeps the flat rows for spreadsheets.
  * @param {Array} letters - filtered letters
- * @param {{meta?: Object, source?: Object, indices?: Object, exported?: string}} [context] - indices give
+ * @param {{meta?: Object, source?: Object, indices?: Object, filters?: Object, exported?: string}} [context] - indices give
  *   the coordinates that preprocessed datasets keep in their place index
  * @returns {string}
  */
-export function datasetToJson(letters, { meta = null, source = null, indices = {}, exported = new Date().toISOString() } = {}) {
+export function datasetToJson(letters, { meta = null, source = null, indices = {}, filters, exported = new Date().toISOString() } = {}) {
     const corpus = summarizeCorpus(letters, indices);
     const index = (map, extra) => [...map.values()]
         .sort((a, b) => b.count - a.count)
@@ -122,6 +122,7 @@ export function datasetToJson(letters, { meta = null, source = null, indices = {
         exported,
         dataset: meta,
         source,
+        ...(filters === undefined ? {} : { filters }),
         letterCount: letters.length,
         letters,
         indices: {

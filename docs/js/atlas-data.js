@@ -1,5 +1,6 @@
-import { parseCMIF } from './cmif-parser.js';
-import { isCorrespSearchUrl, fetchFromCorrespSearchUrl } from './correspsearch-api.js';
+import { datasetImportNotices, importCMIF, parseCMIF } from './cmif-parser.js';
+import { isCorrespSearchUrl } from './correspsearch-api.js';
+import { letterMonth } from './letter-filters.js';
 import { NO_LANGUAGE } from './constants.js';
 import { axisYear, buildIndices, csvCell, datedYearRange, letterRecipients, letterSenders, personKey, placeKey, safeUrl } from './utils.js';
 import { CSV_BOM, LETTER_EXPORT_COLUMNS, datasetToJson, letterExportRow } from './export.js';
@@ -97,51 +98,53 @@ export async function openAtlasExample(id, cache) {
 }
 
 export async function importAtlasSources({ files = [], queries = [] }, cache, existing = [], onProgress, signal) {
-    const rows = [], failures = [], partial = [], incomplete = [];
+    const rows = [], failures = [], partial = [], incomplete = [], imports = [];
     const importedKeys = new Set(existing.map(row => row.importKey).filter(Boolean));
     const start = existing.length ? Math.max(...new Set(existing.map(row => Number(row.series)))) + 1 : 0;
     const sources = [...files.map(file => ({ input: file, title: file.name, file: file.name })),
-        ...queries.map(query => ({ input: query.url, title: query.title, source: query.source, provider: query.provider }))];
+        ...queries.map(query => ({ input: query.url, title: query.title || query.url, source: query.source, provider: query.provider }))];
     for (const [index, entry] of sources.entries()) {
         const progress = (loaded, total) => onProgress?.(entry.title, index + 1, sources.length, loaded, total);
         progress();
+        const request = typeof entry.input === 'string' ? safeUrl(entry.input) || null : null;
+        const origin = { title: entry.title, source: safeUrl(entry.source) || request, request, file: entry.file || null };
         try {
-            if (signal?.aborted) throw signal.reason;
-            const metadataAPI = typeof entry.input === 'string' && isCorrespSearchUrl(entry.input);
-            let importKey = typeof entry.input === 'string' ? new URL(entry.input).href : null;
-            if (!importKey && crypto.subtle) {
+            signal?.throwIfAborted();
+            if (typeof entry.input === 'string' && !request) throw new Error('Die Quelle braucht eine HTTP- oder HTTPS-Adresse.');
+            let importKey = request ? new URL(request).href : null;
+            if (typeof entry.input !== 'string' && crypto.subtle) {
                 const hash = await crypto.subtle.digest('SHA-256', await entry.input.arrayBuffer());
                 importKey = 'sha256:' + [...new Uint8Array(hash)].map(byte => byte.toString(16).padStart(2,'0')).join('');
             }
+            signal?.throwIfAborted();
             if (importKey && importedKeys.has(importKey)) {
-                partial.push(entry.title + ': bereits geladen.');
+                const reason = 'Bereits geladen.';
+                partial.push(entry.title + ': ' + reason);
+                imports.push({ ...origin, status: 'skipped', loaded: 0, total: null, notices: [reason] });
                 continue;
             }
-            const dataset = metadataAPI
-                ? await fetchFromCorrespSearchUrl(entry.input, progress, { signal, keepPartial: true })
-                : await parseCMIF(entry.input, null, { merge: false, sourceReferences: true });
-            if (signal?.aborted) throw signal.reason;
-            const usable = dataset.letters.filter(letter => letter.url || letter.sourceKey || letter.signature || letter.date || letter.dateText
-                || letter.place_sent?.name || letter.places_received?.length || letter.sender?.name || letter.recipient?.name);
-            if (!usable.length) throw new Error('Die Quelle enthält keine nutzbaren Briefnachweise.');
-            if (usable.length !== dataset.letters.length) partial.push(entry.title + ': leere Briefnachweise übersprungen.');
-            const source = safeUrl(entry.source) || safeUrl(dataset.meta?.cmifUrl)
-                || (entry.file ? null : safeUrl(entry.input));
-            const loaded = rowsOf({ ...dataset, letters: usable, meta: { ...dataset.meta, sourceProvider: entry.provider } }, source, entry.title, String(start + index), cache, entry.file, metadataAPI ? entry.title : '');
-            for (const row of loaded) rows.push({ ...row, importKey });
+            const dataset = await importCMIF(entry.input, progress, { merge: false, signal });
+            const source = safeUrl(entry.source) || safeUrl(dataset.meta?.cmifUrl) || request;
+            const notices = datasetImportNotices(dataset);
+            const loaded = dataset.letters.length;
+            const total = dataset.meta.total_hits ??
+                (dataset.meta.incomplete || dataset.meta.truncated ? null : loaded + (dataset.meta.skippedRecords || 0));
+            const details = { ...origin, source, status: notices.length ? 'partial' : 'complete', loaded, total, notices };
+            const collectionTitle = request && isCorrespSearchUrl(request) ? entry.title : '';
+            const collected = rowsOf({ ...dataset, meta: { ...dataset.meta, sourceProvider: entry.provider } },
+                source, entry.title, String(start + index), cache, entry.file, collectionTitle);
+            for (const row of collected) rows.push({ ...row, importKey, importStatus: details });
+            imports.push(details);
+            incomplete.push(...notices.map(notice => entry.title + ': ' + notice));
             if (importKey) importedKeys.add(importKey);
-            if (dataset.meta?.incomplete) {
-                const total = dataset.meta.total_hits;
-                const coverage = total ? usable.length + ' von ' + total : String(usable.length);
-                incomplete.push(entry.title + ': ' + coverage + ' Nachweisen geladen. Eine Folgeseite war nicht erreichbar. Der Bestand ist unvollständig.');
-            }
-            if (dataset.meta?.truncated) partial.push(entry.title + ': ' + usable.length + ' Treffer geladen. Zeitraum eingrenzen, um die Abfrage zu vervollständigen.');
         } catch (error) {
-            if (signal?.aborted) throw error;
+            signal?.throwIfAborted();
             failures.push({ title: entry.title, message: error.message });
+            imports.push({ ...origin, status: 'failed', loaded: 0, total: null, notices: [error.message] });
         }
     }
-    return { rows, failures, partial, incomplete };
+    if (rows.length) incomplete.push(...failures.map(failure => failure.title + ': ' + failure.message));
+    return { rows, failures, partial, incomplete, imports };
 }
 
 export function authorityOptions(rows, role) {
@@ -186,9 +189,7 @@ export function atlasViewProfile(rows, sites, spacetimeSites = sites) {
 }
 
 export function atlasMonth(row) {
-    if (!Number.isInteger(row.year) || !['day', 'month'].includes(row.datePrecision)) return '';
-    const month = row.date?.slice(0, 7) || '';
-    return /^\d{4}-(0[1-9]|1[0-2])$/.test(month) && Number(month.slice(0, 4)) === row.year ? month : '';
+    return letterMonth(row.letter);
 }
 
 export function fitImportedData(rows) {
@@ -209,7 +210,7 @@ export function fitImportedData(rows) {
     return {bounds,years:range};
 }
 
-export function exportAtlasRows(rows,status,filters,type) {
+export function exportAtlasRows(rows, status, filters, type, { source = null, imports = [] } = {}) {
     const provenance=row=>({
         atlas_edition:row.bib,atlas_source:row.source,atlas_provider:row.provider,atlas_file:row.file,atlas_licence:row.licence,atlas_letter_number:row.key,
         atlas_coordinate_source:row.coordinate?.source,atlas_map_status:status(row)
@@ -222,8 +223,11 @@ export function exportAtlasRows(rows,status,filters,type) {
         });
         return CSV_BOM+[columns.join(','),...values].join('\r\n');
     }
-    const letters=rows.map(row=>({...row.letter,atlas:provenance(row)}));
-    const result=JSON.parse(datasetToJson(letters,{indices:buildIndices(letters)}));
-    result.atlasFilters=filters;
+    const letters = rows.map(row => ({
+        ...row.letter, atlas: { ...provenance(row), ...(row.importStatus && { import: row.importStatus }) }
+    }));
+    const result = JSON.parse(datasetToJson(letters, { indices: buildIndices(letters), source }));
+    result.atlasFilters = filters;
+    if (imports.length) result.atlasImport = imports;
     return JSON.stringify(result,null,2);
 }

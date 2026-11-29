@@ -14,7 +14,8 @@ const TEI_NS = 'http://www.tei-c.org/ns/1.0';
  * @param {Function} [onProgress] - Progress callback for correspSearch API
  * @returns {Promise<Object>} Parsed data with letters, indices, and meta
  */
-export async function parseCMIF(source, onProgress = null, { merge = true, sourceReferences = false } = {}) {
+export async function parseCMIF(source, onProgress = null, { merge = true, sourceReferences = false, signal } = {}) {
+    signal?.throwIfAborted();
     let xmlString;
 
     if (source instanceof File) {
@@ -26,16 +27,17 @@ export async function parseCMIF(source, onProgress = null, { merge = true, sourc
     } else if (/^https?:\/\//i.test(source)) {
         // Check if this is a correspSearch API URL
         if (isCorrespSearchUrl(source)) {
-            return await fetchFromCorrespSearchUrl(source, onProgress);
+            return await fetchFromCorrespSearchUrl(source, onProgress, { signal });
         }
 
         try {
-            const response = await fetch(source);
+            const response = await fetch(source, { signal });
             if (!response.ok) {
                 throw new Error(httpErrorMessage(response.status, response.statusText));
             }
             xmlString = await response.text();
         } catch (fetchError) {
+            signal?.throwIfAborted();
             // fetch rejects with a TypeError for unknown hosts, missing network and CORS alike;
             // the browser does not tell them apart, so the message names all three
             if (fetchError.name === 'TypeError') {
@@ -49,16 +51,18 @@ export async function parseCMIF(source, onProgress = null, { merge = true, sourc
     } else {
         // Relative URL (local file path like 'data/test.xml')
         try {
-            const response = await fetch(source);
+            const response = await fetch(source, { signal });
             if (!response.ok) {
                 throw new Error(httpErrorMessage(response.status, response.statusText));
             }
             xmlString = await response.text();
         } catch (fetchError) {
+            signal?.throwIfAborted();
             throw new Error(`Fehler beim Laden der lokalen Datei: ${fetchError.message}`);
         }
     }
 
+    signal?.throwIfAborted();
     if (!xmlString || !xmlString.trim()) {
         throw new Error('Die Datei ist leer. Bitte wählen Sie eine CMIF-Datei mit Briefdaten aus.');
     }
@@ -259,34 +263,87 @@ function flagImplausibleYears(letters) {
 }
 
 /**
+ * Load a source for either workspace and retain its references. The raw parser remains available
+ * to corpus tools that deliberately inspect every correspDesc, even empty entries.
+ */
+export async function importCMIF(source, onProgress = null, { merge = true, signal } = {}) {
+    if (source instanceof File && !/\.xml$/i.test(source.name) && !source.type.includes('xml')) {
+        throw new Error('Die Datei hat kein XML-Format.');
+    }
+    const data = await parseCMIF(source, onProgress, { merge, sourceReferences: true, signal });
+    signal?.throwIfAborted();
+    const letters = data.letters.filter(letter => letter.url || letter.sourceKey || letter.signature ||
+        letter.date || letter.dateText || letter.place_sent?.name || letter.places_received?.length ||
+        letter.sender?.name || letter.recipient?.name);
+    if (!letters.length) throw new Error('Die Quelle enthält keine nutzbaren Briefnachweise.');
+    if (source instanceof File) letters.forEach(letter => { letter.file = source.name; });
+    const skipped = data.letters.length - letters.length;
+    if (skipped) {
+        data.letters = letters;
+        data.indices = buildIndices(letters);
+        data.meta.total_letters = letters.length;
+        data.meta.skippedRecords = skipped;
+    }
+    return data;
+}
+
+export function datasetImportNotices(data) {
+    const { meta = {}, letters = [] } = data;
+    const num = value => value.toLocaleString('de-DE');
+    const notices = [];
+    if (meta.incomplete || meta.truncated) {
+        const coverage = num(letters.length) + (meta.total_hits ? ' von ' + num(meta.total_hits) : '');
+        const reason = meta.incomplete
+            ? 'Eine Folgeseite war nicht erreichbar. Der Bestand ist unvollständig.'
+            : 'Das Ladelimit ist erreicht. Grenzen Sie den Zeitraum für eine vollständigere Abfrage ein.';
+        notices.push(coverage + ' Briefnachweise geladen. ' + reason);
+    }
+    for (const { name, reason } of meta.files?.skipped || []) {
+        notices.push('Datei „' + name + '“ übersprungen. ' + reason);
+    }
+    if (meta.skippedRecords) notices.push(num(meta.skippedRecords) + ' leere Briefnachweise übersprungen.');
+    return notices;
+}
+
+/**
  * Parse several files as one dataset, for editions that publish one TEI file per correspondence.
  * A file without letters or without valid XML is skipped and named in meta.files, the others
  * load. Letter ids are made unique across files.
  * @param {File[]|string[]} sources - Files or XML strings
  * @param {Function} [onProgress] - Called with (done, total)
  * @param {string[]} [names] - Names of the sources, where they are no File objects
+ * @param {{merge?: boolean, signal?: AbortSignal, forImport?: boolean, skippedFiles?: object[]}} [options]
  * @returns {Promise<Object>} Parsed data with letters, indices and meta
  */
-export async function parseCMIFFiles(sources, onProgress = null, names = null, { merge = true } = {}) {
+export async function parseCMIFFiles(sources, onProgress = null, names = null, options = {}) {
+    const { merge = true, signal, forImport = false, skippedFiles = [] } = options;
     const parts = [];
-    const skipped = [];
+    const skipped = [...skippedFiles];
+    const total = sources.length + skippedFiles.length;
+    const parse = forImport ? importCMIF : parseCMIF;
     for (let i = 0; i < sources.length; i++) {
         const name = names?.[i] || sources[i].name || `Datei ${i + 1}`;
+        // Manifest bodies are documents. A body that resembles a URL must never be fetched.
+        const original = sources[i];
+        const source = typeof original === 'string' ? new File([original], name, { type: 'application/xml' }) : original;
         try {
             // Records are merged once, across all files
-            const part = await parseCMIF(sources[i], null, { merge: false });
-            // With several files every letter says which one it comes from
-            if (sources.length > 1) part.letters.forEach(letter => { letter.file = name; });
+            const part = await parse(source, null, { merge: false, signal });
+            // Imported records name their file, including the lone entry of a manifest.
+            if (forImport || sources.length > 1) part.letters.forEach(letter => { letter.file = name; });
             parts.push(part);
         } catch (error) {
+            signal?.throwIfAborted();
             skipped.push({ name, reason: error.message });
         }
         onProgress?.(i + 1, sources.length);
     }
+    signal?.throwIfAborted();
     if (parts.length === 0) {
-        throw new Error(`Keine der ${sources.length} Dateien enthält Briefe. ${skipped[0]?.reason || ''}`.trim());
+        const first = skipped[0];
+        throw new Error((`Keine der ${total} Dateien enthält Briefe. ` + (first ? first.name + ': ' + first.reason : '')).trim());
     }
-    return mergeDatasets(parts, { total: sources.length, skipped }, merge);
+    return mergeDatasets(parts, { total, skipped }, merge);
 }
 
 // A value all parts share, else null
@@ -331,6 +388,7 @@ function mergeDatasets(parts, files, merge) {
 
     const metas = parts.map(p => p.meta);
     const first = metas[0];
+    const skippedRecords = metas.reduce((count, meta) => count + (meta.skippedRecords || 0), 0);
     const years = letters.map(l => l.year).filter(y => y !== null);
     const publishers = [...new Map(metas.flatMap(m => m.publishers).map(p => [p.name, p])).values()];
     const editors = [...new Map(metas.flatMap(m => m.editors).map(e => [e.name, e])).values()];
@@ -357,7 +415,8 @@ function mergeDatasets(parts, files, merge) {
             unique_places: new Set(letters.map(l => l.place_sent?.geonames_id).filter(Boolean)).size,
             date_range: { min: years.length ? Math.min(...years) : null, max: years.length ? Math.max(...years) : null },
             uncertainty: calculateUncertaintyStats(letters),
-            files: { total: files.total, loaded: parts.length, skipped: files.skipped, records: recordCount }
+            files: { total: files.total, loaded: parts.length, skipped: files.skipped, records: recordCount },
+            ...(skippedRecords && { skippedRecords })
         }
     };
 }
@@ -1185,11 +1244,12 @@ export async function addTableCoordinates(data) {
  * A dataset from a URL as the start page prepares it, coordinates from the table and no Wikidata
  * enrichment (ADR-006). The sourceInfo matches the start page, so the basket key stays the same.
  * @param {string} url - Bundled CMIF path or correspSearch API URL
- * @param {{type?: string}} [options] - type as the start page sets it (url, correspsearch)
+ * @param {{type?: string, signal?: AbortSignal}} [options] - source type and cancellation
  * @returns {Promise<Object>}
  */
-export async function loadUrlDataset(url, { type = 'url' } = {}) {
-    const data = await addTableCoordinates(await parseCMIF(url));
+export async function loadUrlDataset(url, { type = 'url', signal } = {}) {
+    const data = await addTableCoordinates(await importCMIF(url, null, { signal }));
+    signal?.throwIfAborted();
     data.sourceInfo = { type, source: url };
     return data;
 }
