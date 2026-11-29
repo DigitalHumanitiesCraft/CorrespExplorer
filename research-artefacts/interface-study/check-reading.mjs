@@ -134,7 +134,7 @@ async function catalogueDialog(page) {
     await dialog.getByRole('button', { name: '1 Bestand laden' }).waitFor();
     assert.ok(!await dialog.locator('#atlas-catalog-from').isVisible());
     await shot(page, 'bestandsdialog');
-    await dialog.getByText('Zeitraum eingrenzen', { exact: true }).click();
+    await dialog.locator('summary[aria-label="Zeitraum eingrenzen"]').press('Enter');
     await dialog.locator('#atlas-catalog-from').waitFor();
     await first.press('Escape');
     await page.waitForFunction(() => document.activeElement.id === 'start-catalogue-query');

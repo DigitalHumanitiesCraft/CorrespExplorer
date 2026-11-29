@@ -12,6 +12,16 @@ function element(tag, properties = {}, ...children) {
     return node;
 }
 
+function disclosureIcon(path) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const line = document.createElementNS(svg.namespaceURI, 'path');
+    line.setAttribute('d', path);
+    svg.append(line);
+    return svg;
+}
+
 function sourceURL(input) {
     const url = new URL(input);
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) {
@@ -68,15 +78,20 @@ export function mountAtlasCatalog({ dialog, onLoad }) {
         + ' Nachweise je API-Abfrage. Bei großen Beständen den Zeitraum eingrenzen.');
     from.setAttribute('aria-describedby', scope.id);
     to.setAttribute('aria-describedby', scope.id);
-    const rangeLabel = element('summary', {}, 'Zeitraum eingrenzen');
+    const yearsLabel = element('span', { hidden: true });
+    const rangeLabel = element('summary', { ariaLabel: 'Zeitraum eingrenzen' },
+        disclosureIcon('M4 6h16v14H4zM8 4v4m8-4v4M4 10h16'), yearsLabel);
+    rangeLabel.dataset.tooltip = 'Zeitraum eingrenzen';
     const range = element('details', { className: 'atlas-catalog-range' }, rangeLabel,
         element('div', { className: 'atlas-catalog-years' },
             element('label', { htmlFor: from.id }, 'Ab Jahr', from),
             element('label', { htmlFor: to.id }, 'Bis Jahr', to)));
     const external = element('a', { href: INVENTORY, target: '_blank', rel: 'noopener noreferrer' }, 'Verzeichnis bei correspSearch');
     const help = element('details', { className: 'atlas-catalog-help' },
-        element('summary', { id: 'atlas-catalog-scope' }, 'Quelle und Abrufgrenze'),
+        element('summary', { id: 'atlas-catalog-scope', ariaLabel: 'Quelle und Abrufgrenze' },
+            disclosureIcon('M12 11v5m0-8v.01M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0')),
         scope, element('p', { className: 'atlas-catalog-source' }, external));
+    help.querySelector('summary').dataset.tooltip = 'Quelle und Abrufgrenze';
     const catalog = element('form', { className: 'atlas-catalog-form', id: 'atlas-import-catalog' },
         element('div', { className: 'atlas-catalog-controls' },
             element('label', { htmlFor: search.id }, 'Titel oder Datenanbieter', search), range),
@@ -207,9 +222,15 @@ export function mountAtlasCatalog({ dialog, onLoad }) {
         actions.append(mode.button);
     }
     for (const field of [from, to]) field.addEventListener('input', () => {
-        if (!from.value && !to.value) rangeLabel.textContent = 'Zeitraum eingrenzen';
-        else if (!from.value || !to.value || Number(from.value) > Number(to.value)) rangeLabel.textContent = 'Zeitraum prüfen';
-        else rangeLabel.textContent = 'Zeitraum ' + (from.value === to.value ? from.value : from.value + '–' + to.value);
+        let label = '';
+        if (from.value || to.value) {
+            label = !from.value || !to.value || Number(from.value) > Number(to.value)
+                ? 'Prüfen' : from.value === to.value ? from.value : from.value + '–' + to.value;
+        }
+        yearsLabel.textContent = label;
+        yearsLabel.hidden = !label;
+        rangeLabel.ariaLabel = label ? 'Zeitraum ' + label : 'Zeitraum eingrenzen';
+        rangeLabel.dataset.tooltip = rangeLabel.ariaLabel;
         range.classList.toggle('atlas-catalog-range--active', Boolean(from.value || to.value));
         if (status.textContent === INVALID_YEAR_RANGE &&
             ((!from.value && !to.value) || (from.value && to.value && Number(from.value) <= Number(to.value)))) {

@@ -46,6 +46,10 @@ Als Ausgangspunkt der Startseite ist die [lokale Fassung mit Projektlogo und Upl
 
 ## Einträge
 
+### 2026-11-29, Symbolaktionen im Katalog
+
+Nebenaktionen im Katalog verwenden Kalender und Information. Suche, Treffer und Ladeaktion bleiben ausgeschrieben. Die Beschriftungen der Symbole sind bei Tastaturfokus und beim Zeigen sichtbar. Antippen öffnet den jeweiligen Bereich. Die gesetzten Jahresgrenzen bleiben auch im eingeklappten Zustand sichtbar.
+
 ### 2026-11-29, Ebenen und Trennlinien in Such- und Belegdialogen
 
 Die markierte Bildschirmaufnahme des Katalogs führte zu einer kompakteren Suche. Zeitraum und Abrufinformationen bleiben zugänglich, der Ladebutton benennt die Auswahl. Ein unabhängiger Lesetest bestätigte den Weg am Desktop und auf dem Handy. Die gleiche Gestaltungsregel gilt in Personensuche, Briefliste, Datenlage und Editionsvergleich. Beim Schließen eines direkt geöffneten Katalogs kehrt der Fokus zur sichtbaren Bestandssuche zurück.

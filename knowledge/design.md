@@ -312,7 +312,7 @@ Der Atlas-Einstieg hält Bestandssuche, Projektlogo und Dateiimport sichtbar. Ge
 
 ## Katalog, Personensuche und Belegdialoge
 
-Die Dialoge stellen die Aufgabe voran. Im Katalog bilden Suche, Treffer und Ladeaktion den Hauptweg. Zeitraum, Quelle, Abrufdatum und Abfragegrenze öffnen sich bei Bedarf. Die Zahl der gewählten Bestände steht am Ladebutton. Anbieter und Bestandstitel bleiben im Treffer verbunden. Auswahl und ein gesetzter Zeitraum bleiben auch bei geänderter Suche oder eingeklapptem Zeitraum erhalten.
+Die Dialoge stellen die Aufgabe voran. Im Katalog bilden Suche, Treffer und Ladeaktion den Hauptweg. Ein Kalender öffnet die Jahresgrenzen, ein Info-Symbol die Quelle, das Abrufdatum und die Abfragegrenze. Beide haben einen zugänglichen Namen und zeigen ihre Funktion beim Zeigen und bei Tastaturfokus. Ein gesetzter Zeitraum bleibt neben dem Kalender sichtbar. Die Zahl der gewählten Bestände steht am Ladebutton. Anbieter und Bestandstitel bleiben im Treffer verbunden. Auswahl und ein gesetzter Zeitraum bleiben auch bei geänderter Suche oder eingeklapptem Zeitraum erhalten.
 
 Die Personensuche gruppiert Name und Rolle. Der Briefdialog führt Trefferzahl und Exportformate in einer Zeile zusammen. Gemeinsame Herkunft steht einmal bei der Liste, unterschiedliche Herkunft am jeweiligen Brief. Die Datumsspalte lässt auf schmalen Bildschirmen Raum für die Korrespondierenden. Die Datenlage nennt einen fehlenden Versandzeitpunkt mit dem Bezug zu Ort oder Thema. Die wiederholte Zeile entfällt, wenn derselbe Bestand oder eine leere Jahresauswahl bereits durch den Link zu undatierten Nachweisen erläutert ist.
 

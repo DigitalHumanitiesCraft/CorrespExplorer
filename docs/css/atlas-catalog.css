@@ -97,20 +97,47 @@
     cursor: pointer;
 }
 
-.atlas-catalog-range summary::before,
-.atlas-catalog-help summary::before {
-    content: "";
-    inline-size: .45em;
-    block-size: .45em;
-    border-block-start: 1px solid;
-    border-inline-end: 1px solid;
-    transform: rotate(45deg);
+.atlas-catalog-range summary,
+.atlas-catalog-help summary {
+    position: relative;
+    justify-content: center;
+    min-inline-size: 44px;
+    padding-inline: var(--space-xs);
+    border-radius: var(--radius-sm);
+    list-style: none;
 }
-
-.atlas-catalog-range[open] summary::before,
-.atlas-catalog-help[open] summary::before {
-    transform: rotate(135deg);
+.atlas-catalog-range summary svg,
+.atlas-catalog-help summary svg {
+    inline-size: 21px;
+    block-size: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
+.atlas-catalog-range summary:is(:hover, :focus-visible),
+.atlas-catalog-help summary:is(:hover, :focus-visible),
+.atlas-catalog-range[open] summary,
+.atlas-catalog-help[open] summary {
+    background: var(--color-bg-light);
+}
+.atlas-catalog-range:not([open]) summary:is(:hover, :focus-visible)::after,
+.atlas-catalog-help:not([open]) summary:is(:hover, :focus-visible)::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    z-index: var(--z-raised);
+    inset-block-end: calc(100% + var(--space-xs));
+    inline-size: max-content;
+    max-inline-size: 12rem;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    background: var(--color-text);
+    color: var(--color-bg);
+    pointer-events: none;
+}
+.atlas-catalog-range summary::after { inset-inline-end: 0; }
+.atlas-catalog-help summary::after { inset-inline-start: 0; }
 
 .atlas-catalog-range summary::-webkit-details-marker,
 .atlas-catalog-help summary::-webkit-details-marker {
