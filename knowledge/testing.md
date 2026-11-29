@@ -47,6 +47,10 @@ Bei der unabhängigen Browserbedienung fiel in WebKit der verlorene Rücksprung 
 
 Der Lesetest öffnet Graz 1913, wählt 1912 und prüft den Wechsel auf 132 Briefnachweise ohne Öffnen der Liste. Er kehrt zu 1913 zurück und prüft die Stellung der Jahreswahl oberhalb der Grafik, Sprachsegmente und die Gesamtansicht. Themenabdeckung und Nachweise ohne Versandjahr sind in der Datenlage erreichbar. Ein Mehrjahresimport prüft denselben Jahresfilter an eigener CMIF. Ein unabhängiger Leser prüfte Desktop und Handy, einschließlich Fokusrückkehr aus der Briefliste.
 
+### Datenvorschauen am Atlas-Einstieg
+
+Der integrierte Lesetest prüft vier Beispiel-Links, die Grazer Jahresmarke, die fünf Nachlassbelege und den einzelnen zusätzlichen Punkt des Editionsvergleichs. Ein gesonderter Browserlauf prüfte in Chrome und WebKit bei Desktop- und Handybreiten die Ausrichtung gemeinsamer Schönbach-Punkte, die Navigation und das Verhalten bei blockierter Profildatei. Eine unabhängige Erstlektüre bestätigte die Zuordnung des Grazer Einstiegs und die Lesbarkeit der beiden Zählungen.
+
 ## Transferprüfung des nächsten Promptotypes
 
 Als zusätzliche, beim Bau zurückzuhaltende Quelle ist der [CMIF-Stand des Corpus of Berlin Intellectuals](https://raw.githubusercontent.com/DiScholEd/berlin-intellectuals/6272fa2d8140c0b1aecf737d93bd3b66c6767d09/cmif_bi.xml) festgelegt. Die XML-Datei an diesem Commit war bei der Vorbereitung lesbar und enthält 182 Briefbeschreibungen. Vorab geprüft sind Quelle und Struktur. Ein Import oder eine fachliche Abnahme am nächsten Werkzeug steht aus.

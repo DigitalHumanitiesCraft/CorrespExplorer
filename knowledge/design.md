@@ -306,6 +306,10 @@ Die Bildentwürfe für Graz und Wien sowie für Schönbach erprobten eine helle 
 
 Im Schönbach-Entwurf zeigte der rostrote fünfte Brief unmittelbar, was sich beim Wechsel der Datierungsgrundlage ändert. Die vier gemeinsamen Briefe waren leicht versetzt. Der daraus abgeleitete Entwurfsvorschlag richtet sie exakt aneinander aus und führt von der zusätzlichen Marke zur Datierungsquelle. In der Graz-Wien-Studie konkurrierten Relief, Ortsnamen und Linien mit der eigentlichen Vergleichsfrage. Der gebaute Prototyp folgt deshalb dem belegten Absendeort und verknüpft Karte und Personennetz. Eine gemeinsame Akzentpalette und eine überarbeitete Schönbach-Figur gehören zum Entwurfsstand.
 
+## Datenvorschauen im Einstieg
+
+Der Atlas-Einstieg hält Bestandssuche, Projektlogo und Dateiimport sichtbar. Gemeinsame Abstände und Flächenfarben verbinden Kopf, Uploadbereich und Footer. Vier Beispiel-Links zeigen unter einem kurzen Titel jeweils eine Vorschau. Jahresreihen setzen Versandjahr und Briefzahl zueinander in Beziehung. Der Grazer Einstieg markiert 1913 in der Grazer Zeitreihe. Kleine Mengen zeigen einen Punkt je Briefnachweis. Im Schönbach-Vergleich stehen die gemeinsamen Punkte an denselben Positionen. Die abweichende Datierungsgrundlage ergänzt den fünften Punkt für 1900. Der Hinweis auf eigene Skalen gehört zur Lesbarkeit der Vorschauen. Jeder Einstieg bleibt auch ohne geladene Profildaten als Link verfügbar.
+
 ## Rückmeldungen des Operators
 
 ### 2026-11-29, Platz und Beschriftungen in der Raum-Zeit-Ansicht

@@ -46,6 +46,10 @@ Als Ausgangspunkt der Startseite ist die [lokale Fassung mit Projektlogo und Upl
 
 ## Einträge
 
+### 2026-11-29, Datenzeichen als Einstieg in die Beispiele
+
+Die Rückmeldung zum Bildschirmbild benannte zu viel Text und zu viele Ebenen. Die Atlas-Startseite bündelt deshalb Titel, Grafik und Ziel in einem Link je Beispiel. Datenprofile und Schönbach-Zählungen werden aus den Auswertungsfunktionen des Atlas erzeugt. Die [Browserprüfung](testing.md#datenvorschauen-am-atlas-einstieg) bestätigt Startwege und Datenzeichen.
+
 ### 2026-11-29, Bestandsübergreifende Zeitansicht
 
 Das Zeitprofil trennt die Auswahl von der Brieföffnung. Jahr und Briefzahl stehen an der Marke, die Jahreswahl vor der Grafik. Die Gesamtansicht bietet auf Wunsch Sprach- oder Bestandsgruppen. Thema, genaues Datum und Datenabdeckung sind über ihre jeweiligen Bedienelemente erreichbar. Der [Lesetest](testing.md#überarbeitetes-zeitprofil) verwendet Grazer Nachweise und einen CMIF-Import. Die Zeitansicht ist der erste geprüfte Arbeitsbereich für dieses Bedienmuster.

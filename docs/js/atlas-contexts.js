@@ -17,7 +17,7 @@ function recordKey(row) {
     return id && !/^(?:letter|cs)-\d+$/.test(id) ? 'local:' + id : 'row:' + row.id;
 }
 
-function uniqueSourceRecords(rows) {
+export function uniqueSourceRecords(rows) {
     const bySource = new Map();
     for (const row of rows) {
         const source = sourceKey(row);

@@ -1738,7 +1738,7 @@ class Smoke:
                 page.set_viewport_size({"width": width, "height": height})
                 page.goto(self.base + "index.html")
                 page.get_by_role(
-                    "link", name=re.compile("^Schönbach in zwei Editionen")
+                    "link", name=re.compile("^Schönbach 1900")
                 ).click()
                 comparison = page.locator("#atlas-contexts")
                 expect(comparison.get_by_role("heading", level=1)).to_have_text(

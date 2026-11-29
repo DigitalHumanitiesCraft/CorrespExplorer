@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="css/atlas-records-compact.css">
 <script type="module" src="js/start-catalog.js"></script>
 <script type="module" src="js/upload-entry.js"></script>
+<script type="module" src="js/atlas-entry-profiles.js"></script>
 </head>
 <body class="project-site upload-entry">
 <a class="workbench-skip" href="#upload-home">Zum Inhalt</a>
@@ -29,24 +30,47 @@
 <button type="submit">Suchen</button><ul id="start-catalogue-options" class="start-catalogue-options" role="listbox" aria-label="Bestandstreffer" hidden></ul></div>
 <p id="start-catalogue-status" role="status"></p></form><a class="import" href="atlas.html?import=files">CMIF öffnen</a></header>
 <main class="upload-home" id="upload-home" tabindex="-1">
-  <h1><img src="assets/dhcraft/dhcraft-mark-watercolor-128.png" alt="" width="72" height="72">CorrespExplorer</h1>
-  <p class="intro">Erkunden Sie historische Briefwechsel. Wer schrieb wem, wann und von wo?</p>
-  <section class="drop-area" aria-labelledby="upload-title">
-    <h2 id="upload-title">Eigene CMIF-Dateien öffnen</h2>
-    <p>Ziehen Sie eine oder mehrere CMIF-Dateien (XML) hierher. Ihre Dateien werden im Browser verarbeitet.</p>
-    <button id="choose-files" type="button">Dateien auswählen</button>
-    <a href="atlas.html?import=url">CMIF über eine URL laden</a>
-    <p id="upload-status" role="status"></p>
-  </section>
-  <section class="examples" aria-labelledby="examples-title">
-    <h2 id="examples-title">Beispielbestände erkunden</h2>
-    <ul>
-      <li><a href="atlas.html?dataset=hsa&amp;view=time&amp;place=2778067&amp;from=1913&amp;to=1913"><strong>Hugo Schuchardt Archiv</strong><span>Welche Briefe wurden 1913 aus Graz verschickt?</span></a></li>
-      <li><a href="atlas.html?dataset=triangle&amp;view=exchanges"><strong>Humboldt, Gauß und Bessel</strong><span>In welchen Jahren schrieben die drei einander?</span></a></li>
-      <li><a href="atlas.html?dataset=schoenbach&amp;view=time"><strong>Nachlass Schönbach</strong><span>An wen gingen die fünf Briefe?</span></a></li>
-      <li><a href="atlas.html?dataset=schoenbach-comparison&amp;collectionYear=1900"><strong>Schönbach in zwei Editionen</strong><span>Warum zählt das Schuchardt Archiv für 1900 vier oder fünf Briefe?</span></a></li>
-    </ul>
-  </section>
+    <div class="upload-home__intro">
+        <h1><img src="assets/dhcraft/dhcraft-mark-watercolor-128.png" alt="" width="72" height="72">CorrespExplorer</h1>
+        <p class="intro">Erkunden Sie historische Briefwechsel. Wer schrieb wem, wann und von wo?</p>
+    </div>
+    <section class="drop-area" aria-labelledby="upload-title">
+        <div>
+            <h2 id="upload-title">Eigene CMIF-Dateien öffnen</h2>
+            <p>Der Browser verarbeitet Ihre XML-Dateien lokal.<span class="drop-area__drag-hint"> Dateien können Sie auch hierher ziehen.</span></p>
+        </div>
+        <div class="drop-area__actions">
+            <button id="choose-files" type="button">Dateien auswählen</button>
+            <a href="atlas.html?import=url">CMIF über eine URL laden</a>
+        </div>
+        <p id="upload-status" role="status"></p>
+    </section>
+    <section class="examples" aria-labelledby="examples-title">
+        <h2 id="examples-title">Beispiele</h2>
+        <p class="examples__scale" hidden>Eigene Skala je Beispiel</p>
+        <ul role="list">
+            <li><a href="atlas.html?dataset=hsa&amp;view=time&amp;place=2778067&amp;from=1913&amp;to=1913">
+                <span class="examples__title">Briefe aus Graz 1913</span>
+                <span class="examples__arrow" aria-hidden="true">→</span>
+                <span class="examples__profile" data-entry-profile="hsa-graz" data-focus-year="1913" hidden></span>
+            </a></li>
+            <li><a href="atlas.html?dataset=triangle&amp;view=exchanges">
+                <span class="examples__title">Humboldt, Gauß und Bessel</span>
+                <span class="examples__arrow" aria-hidden="true">→</span>
+                <span class="examples__profile" data-entry-profile="triangle" hidden></span>
+            </a></li>
+            <li><a href="atlas.html?dataset=schoenbach&amp;view=time">
+                <span class="examples__title">Nachlass Schönbach</span>
+                <span class="examples__arrow" aria-hidden="true">→</span>
+                <span class="examples__profile" data-entry-profile="schoenbach" hidden></span>
+            </a></li>
+            <li><a href="atlas.html?dataset=schoenbach-comparison&amp;collectionYear=1900">
+                <span class="examples__title">Schönbach 1900</span>
+                <span class="examples__arrow" aria-hidden="true">→</span>
+                <span class="examples__profile" data-entry-profile="schoenbach-comparison" hidden></span>
+            </a></li>
+        </ul>
+    </section>
 </main>
 <header class="workbench-head atlas-head public-head" role="presentation">
     <section class="workbench-frame" aria-label="Atlas bedienen">

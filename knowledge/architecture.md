@@ -147,6 +147,10 @@ Die Länderumrisse der Canvas-Zeichnungen liegen als wiederverwendbarer Pfad in 
 
 `letter-evidence.js` rendert die gemeinsamen Belegfelder und Links. Der Atlas nutzt sie im Kartenpunkt und in der Belegtabelle, der klassische Explorer im Briefdialog und die HSA-Demo beim Öffnen einer Zeile. Die CMIF-Dateien eines Mehrdateiimports behalten ihre Herkunftsangaben je Datei. Der klassische Explorer löst sie über die Herkunftsdatei des Belegs auf. Bei mehreren gleichnamigen Dateien bleibt die dateibezogene Zuordnung offen. Die Quellenangabe am einzelnen Brief hat Vorrang vor der Sammlung.
 
+## Profildaten des Atlas-Einstiegs
+
+`preprocessing/build_atlas_example_profiles.cjs` berechnet die Jahresprofile aus den gebündelten Beständen. Der Grazer Ausschnitt nutzt den Ortsindex des Atlas. Der Schönbach-Vergleich verwendet die Datierungsentscheidung und dieselbe Belegidentität wie der Auswertungsbereich. Die vollständigen Bestandsprofile bleiben in der bereits verwendeten Datei erhalten. `atlas-entry-profiles.js` liest die kompakte Datei nur am Atlas-Einstieg und ergänzt die Links um ihre Grafik.
+
 ## Datenfluss
 
 Atlas und klassischer Explorer verwenden `importCMIF()` als Grenze für eine Datei oder eine URL und `datasetImportNotices()` für Abdeckung und übersprungene Eingaben. Im klassischen Explorer können mehrere Dateien einer Edition gemeinsam ausgewertet werden. Der Atlas hält die Herkunft der einzeln geladenen Quellen fest. Scheitert eine API-Folgeseite, werden die geladenen Nachweise mit einem Hinweis auf den Teilbestand übernommen. Ein Abbruch beendet den Import.

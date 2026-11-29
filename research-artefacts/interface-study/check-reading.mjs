@@ -125,6 +125,21 @@ async function comparison(page) {
     }
 }
 
+async function entryProfiles(page) {
+    await page.goto(new URL('atlas.html', base).href);
+    const examples = page.locator('.examples li a');
+    assert.equal(await examples.count(), 4);
+    const profiles = page.locator('[data-entry-profile]:not([hidden])');
+    await profiles.nth(3).waitFor();
+    assert.match(await profiles.first().innerText(), /1913.*59/s);
+    assert.equal(await page.locator('[data-entry-profile="schoenbach"] circle').count(), 5);
+    const comparison = page.locator('[data-entry-profile="schoenbach-comparison"]');
+    assert.equal(await comparison.locator('circle').count(), 9);
+    assert.equal(await comparison.locator('circle.examples__comparison-reading').count(), 1);
+    assert.match(await comparison.innerText(), /CMIF: 4.*Poststempel: 5/s);
+    await shot(page, 'einstieg');
+}
+
 async function linkedNetwork(page) {
     await page.goto(new URL('atlas.html?dataset=hsa&view=time&from=1913&to=1913&place=2778067', base).href);
     await page.getByRole('link', { name: 'Graz mit Wien vergleichen' }).click();
@@ -199,6 +214,7 @@ try {
         page.on('pageerror', error => console.error(error));
         page.on('console', message => { if (message.type() === 'warning') console.warn(message.text()); });
         try {
+            await entryProfiles(page);
             await linkedNetwork(page);
             await spatialSelection(page);
             await page.goto(base);
