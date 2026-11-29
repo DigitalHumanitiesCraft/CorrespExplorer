@@ -182,7 +182,8 @@
     font-style: italic;
 }
 
-.date-implausible .date-flag {
+.date-implausible .date-flag,
+.date-uncertain .date-flag {
     font-size: var(--font-size-xs);
     padding: 0 var(--space-xs);
     border: 1px solid var(--color-border);

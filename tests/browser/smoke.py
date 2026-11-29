@@ -1132,11 +1132,8 @@ class Smoke:
         context = self.context()
         try:
             page = context.new_page()
-            page.goto(self.base + "start.html")
-            page.wait_for_url("**/atlas.html")
-            page.get_by_role(
-                "link", name=re.compile("^Nachlass Schönbach")
-            ).click()
+            # The entry lists no examples since 2026-11-29; the bundled collection opens by its link.
+            page.goto(self.base + "atlas.html?dataset=schoenbach&view=time")
             page.locator(".atlas-event").first.wait_for()
             assert page.locator("#view-time").get_attribute("aria-pressed") == "true"
             assert not page.locator("#view-space").is_visible()
@@ -1272,12 +1269,10 @@ class Smoke:
         try:
             page = context.new_page()
             page.set_viewport_size({"width": 360, "height": 740})
-            page.goto(self.base + "start.html")
-            search = page.get_by_role("combobox", name="Briefbestände suchen")
-            search.fill("Hugo Schuchardt")
-            expect(page.get_by_role("option", name="Correspondence Metadata", exact=False)).to_be_visible()
-            search.press("ArrowDown")
-            search.press("Enter")
+            # The Atlas entry searches correspSearch live (collection-search.js); the registered
+            # catalogue stays reachable through the collection menu, addressed here by its URL.
+            page.goto(self.base + "atlas.html?import=catalog&q=Hugo+Schuchardt"
+                      "&catalogSource=https%3A%2F%2Fgams.uni-graz.at%2Fcontext%3Ahsa%2FCMIF")
             catalogue = page.locator("#atlas-import-catalog")
             expect(catalogue).to_be_visible()
             expect(
@@ -1374,7 +1369,7 @@ class Smoke:
                 )
 
                 page.goto(self.base + "index.html")
-                page.get_by_role("link", name="CMIF über eine URL laden").click()
+                page.get_by_role("link", name="CMIF-Datei aus dem Netz laden").click()
                 page.locator("#atlas-import-address").fill(
                     self.base + "data/schoenbach.xml"
                 )
@@ -1740,10 +1735,7 @@ class Smoke:
             with self.context() as context:
                 page = context.new_page()
                 page.set_viewport_size({"width": width, "height": height})
-                page.goto(self.base + "index.html")
-                page.get_by_role(
-                    "link", name=re.compile("^Schönbach 1900")
-                ).click()
+                page.goto(self.base + "atlas.html?dataset=schoenbach-comparison&collectionYear=1900")
                 comparison = page.locator("#atlas-contexts")
                 expect(comparison.get_by_role("heading", level=1)).to_have_text(
                     "Anton Emanuel Schönbach in zwei Editionen"
@@ -2282,10 +2274,16 @@ class Smoke:
         ctx = self.context()
         page = ctx.new_page()
         page.goto(self.base + "index.html")
-        expect(page.locator("#start-catalogue")).to_be_visible()
         expect(page.locator("#model .stmt")).to_have_count(0)
         expect(page.locator("#upload-home")).to_be_visible()
-        expect(page.locator(".examples li")).to_have_count(4)
+        # The entry offers the collection search instead of example figures (design.md).
+        expect(page.locator("#collection-search-query")).to_be_visible()
+        expect(page.locator(".examples")).to_have_count(0)
+        # Without the person index the search silently finds only HSA persons, so its absence fails.
+        index = json.loads((DOCS / "data/atlas/correspsearch-persons.json").read_text(encoding="utf-8"))
+        gnd = {row[2] for row in index["persons"]}
+        assert len(gnd) > 10000, f"person index holds only {len(gnd)} GND persons"
+        assert {"118540238", "118510215", "104234644"} <= gnd, "known correspondents missing in the person index"
         page.goto(self.base + "start.html?dataset=hsa#classic-preview")
         page.wait_for_selector("#model .stmt")
         reopened = urlparse(page.url)

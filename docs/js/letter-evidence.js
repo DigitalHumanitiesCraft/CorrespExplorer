@@ -88,6 +88,7 @@ export function renderLetterEvidence(letter, { edition, source, provider, licenc
         field('Ergänztes Datum', escapeHtml(letter.dateSupplied)) +
         field('Datum im Brief', escapeHtml(dateWording)) +
         field('Absendeort', placeValue(letter.place_sent), 'origin') +
+        field('Ortsangabe im Brief', escapeHtml(letter.placeText), 'origin-wording') +
         field(places.length === 1 ? 'Empfangsort' : 'Empfangsorte', places.map(placeValue).join(', '), 'destination') +
         '</dl><div class="letter-evidence__links">' + editionLink + '</div>' +
         (origins ? '<dl class="letter-evidence__fields">' + origins + '</dl>' : '') +

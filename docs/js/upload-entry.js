@@ -21,9 +21,12 @@ area.addEventListener('drop', event => {
     chooser.files = event.dataTransfer.files;
     chooser.dispatchEvent(new Event('change', {bubbles:true}));
 });
-new MutationObserver(() => {
+function mirrorMessage() {
     if (!message.hidden && message.textContent) status.textContent = message.textContent;
-}).observe(message, {attributes:true, childList:true, subtree:true, characterData:true});
+}
+new MutationObserver(mirrorMessage).observe(message, {attributes:true, childList:true, subtree:true, characterData:true});
+// atlas.js may report synchronously before this module runs, e.g. after reloading an import.
+mirrorMessage();
 function updateEntry() {
     const show = views.hidden;
     const changed = document.body.classList.contains('upload-entry') !== show;

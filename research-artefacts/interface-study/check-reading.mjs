@@ -137,37 +137,20 @@ async function catalogueDialog(page) {
     await dialog.locator('summary[aria-label="Zeitraum eingrenzen"]').press('Enter');
     await dialog.locator('#atlas-catalog-from').waitFor();
     await first.press('Escape');
-    await page.waitForFunction(() => document.activeElement.id === 'start-catalogue-query');
+    await page.waitForFunction(() => document.activeElement.id === 'collection-search-query');
 }
 
-async function entryProfiles(page) {
+async function entrySearch(page) {
+    // The entry offers the collection search; it stays offline until three characters are typed.
     await page.goto(new URL('atlas.html', base).href);
-    const examples = page.locator('.examples li a');
-    assert.equal(await examples.count(), 4);
-    const profiles = page.locator('[data-entry-profile]:not([hidden])');
-    await profiles.nth(3).waitFor();
-    assert.match(await profiles.first().innerText(), /1913.*59/s);
-    assert.equal(await page.locator('[data-entry-profile="schoenbach"] circle').count(), 5);
-    const comparison = page.locator('[data-entry-profile="schoenbach-comparison"]');
-    assert.equal(await comparison.locator('circle').count(), 9);
-    assert.equal(await comparison.locator('circle.examples__comparison-reading').count(), 1);
-    assert.match(await comparison.innerText(), /CMIF: 4.*Poststempel: 5/s);
+    const field = page.locator('#collection-search-query');
+    await field.waitFor();
+    assert.equal(await page.locator('.examples').count(), 0);
+    assert.ok(!await page.locator('.study-head .start-catalogue').isVisible());
+    await field.fill('Be');
+    await page.waitForTimeout(500);
+    assert.ok(await page.locator('#collection-search-options').isHidden());
     await shot(page, 'einstieg');
-    const grazYear = page.getByLabel('Versandjahr für Briefe aus Graz');
-    await grazYear.selectOption('1912');
-    assert.match(await examples.first().innerText(), /132 Briefe im Atlas/);
-    assert.equal(new URL(await examples.first().getAttribute('href')).searchParams.get('from'), '1912');
-    if (page.viewportSize().width > 360) {
-        await profiles.first().locator('[data-preview-value="1913"]').click();
-        assert.equal(await grazYear.inputValue(), '1913');
-    }
-    const reading = page.getByLabel('Datierung für Schönbach 1900');
-    assert.match(await examples.last().innerText(), /4 Briefe im Atlas/);
-    await reading.selectOption('editorial-note');
-    assert.match(await examples.last().innerText(), /5 Briefe im Atlas/);
-    await examples.last().click();
-    await page.locator('#atlas-contexts .atlas-contexts__edition').first()
-        .getByRole('button', { name: /5 Nachweise für 1900/ }).waitFor();
 }
 
 async function linkedNetwork(page) {
@@ -245,11 +228,10 @@ try {
         page.on('console', message => { if (message.type() === 'warning') console.warn(message.text()); });
         try {
             await catalogueDialog(page);
-            await entryProfiles(page);
+            await entrySearch(page);
             await linkedNetwork(page);
             await spatialSelection(page);
-            await page.goto(base);
-            await page.locator('.examples a').filter({ hasText: /Graz/ }).click();
+            await page.goto(new URL('atlas.html?dataset=hsa&view=time&place=2778067&from=1913&to=1913', base).href);
             const year = page.locator('.atlas-time__figure');
             await year.press('ArrowLeft');
             await year.press('Enter');

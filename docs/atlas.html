@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CorrespExplorer – Raum und Zeit</title><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="vendor/fonts/fonts.css">
+<title>CorrespExplorer – Raum und Zeit</title><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="vendor/fontawesome/css/all.min.css"><link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="css/workbench-home.css">
 <link rel="stylesheet" href="css/site-frame.css">
 <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="css/atlas-records-compact.css">
 <script type="module" src="js/start-catalog.js"></script>
 <script type="module" src="js/upload-entry.js"></script>
-<script type="module" src="js/atlas-entry-profiles.js"></script>
+<script type="module" src="js/collection-search.js"></script>
 </head>
 <body class="project-site upload-entry">
 <a class="workbench-skip" href="#upload-home">Zum Inhalt</a>
@@ -31,54 +31,22 @@
 <p id="start-catalogue-status" role="status"></p></form><a class="import" href="atlas.html?import=files">CMIF öffnen</a></header>
 <main class="upload-home" id="upload-home" tabindex="-1">
     <h1 class="upload-home__intro"><img src="assets/correspexplorer/correspexplorer-logo-144.png" alt="" width="72" height="72">CorrespExplorer</h1>
-    <section class="drop-area" aria-labelledby="upload-title">
-        <div>
-            <h2 id="upload-title">Eigene CMIF-Dateien öffnen</h2>
-            <p>Der Browser verarbeitet Ihre XML-Dateien lokal.<span class="drop-area__drag-hint"> Dateien können Sie auch hierher ziehen.</span></p>
+    <form class="collection-search" id="collection-search" role="search" aria-label="Briefbestände suchen">
+        <div class="collection-search__field">
+            <input id="collection-search-query" type="search" autocomplete="off" aria-label="Briefbestände suchen" placeholder="Person oder Bestand suchen">
+            <ul id="collection-search-options" class="collection-search__options" role="listbox" aria-label="Treffer mit Briefen in correspSearch" hidden></ul>
         </div>
+        <p id="collection-search-status" class="collection-search__status" role="status"></p>
+        <p class="collection-search__source" id="collection-search-source">Durchsucht <a href="https://correspsearch.net/">correspSearch</a>, das Verzeichnis edierter Briefe der Berlin-Brandenburgischen Akademie der Wissenschaften.</p>
+    </form>
+    <section id="collection-search-detail" class="collection-search__detail" aria-labelledby="collection-search-name" hidden></section>
+    <section class="drop-area" aria-labelledby="upload-title">
+        <p id="upload-title">Eigene Briefverzeichnisse im CMIF-Format öffnen. Die Dateien verlassen Ihren Rechner nicht<span class="drop-area__drag-hint">, Sie können sie auch hierher ziehen</span>.</p>
         <div class="drop-area__actions">
             <button id="choose-files" type="button">Dateien auswählen</button>
-            <a href="atlas.html?import=url">CMIF über eine URL laden</a>
+            <a href="atlas.html?import=url">CMIF-Datei aus dem Netz laden</a>
         </div>
         <p id="upload-status" role="status"></p>
-    </section>
-    <section class="examples" aria-labelledby="examples-title">
-        <h2 id="examples-title">Beispiele</h2>
-        <div class="examples__guide" hidden>
-            <span><i aria-hidden="true"></i> Briefnachweise</span>
-            <span><i aria-hidden="true"></i> Auswahl</span>
-            <span>Jahr oder Datierung wählen und im Atlas öffnen.</span>
-        </div>
-        <ul role="list">
-            <li>
-                <h3 class="examples__title">Briefe aus Graz</h3>
-                <span class="examples__profile" data-entry-profile="hsa-graz" data-focus-year="1913" hidden></span>
-                <div class="examples__actions">
-                    <a href="atlas.html?dataset=hsa&amp;view=time&amp;place=2778067&amp;from=1913&amp;to=1913"><span class="sr">Briefe aus Graz: </span><span data-preview-action>Im Atlas öffnen</span><span aria-hidden="true">→</span></a>
-                </div>
-            </li>
-            <li>
-                <h3 class="examples__title">Humboldt, Gauß und Bessel</h3>
-                <span class="examples__profile" data-entry-profile="triangle" hidden></span>
-                <div class="examples__actions">
-                    <a href="atlas.html?dataset=triangle&amp;view=exchanges"><span class="sr">Humboldt, Gauß und Bessel: </span><span data-preview-action>Im Atlas öffnen</span><span aria-hidden="true">→</span></a>
-                </div>
-            </li>
-            <li>
-                <h3 class="examples__title">Nachlass Schönbach</h3>
-                <span class="examples__profile" data-entry-profile="schoenbach" hidden></span>
-                <div class="examples__actions">
-                    <a href="atlas.html?dataset=schoenbach&amp;view=time"><span class="sr">Nachlass Schönbach: </span><span data-preview-action>Im Atlas öffnen</span><span aria-hidden="true">→</span></a>
-                </div>
-            </li>
-            <li>
-                <h3 class="examples__title">Schönbach 1900</h3>
-                <span class="examples__profile" data-entry-profile="schoenbach-comparison" hidden></span>
-                <div class="examples__actions">
-                    <a href="atlas.html?dataset=schoenbach-comparison&amp;collectionYear=1900"><span class="sr">Schönbach 1900: </span><span data-preview-action>Im Atlas öffnen</span><span aria-hidden="true">→</span></a>
-                </div>
-            </li>
-        </ul>
     </section>
 </main>
 <header class="workbench-head atlas-head public-head" role="presentation">

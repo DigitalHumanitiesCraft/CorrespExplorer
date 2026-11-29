@@ -1198,12 +1198,12 @@ function renderQuality() {
     }));
 }
 $('coverage').onclick=()=>{
-    dataGroups = isSpatial(view) ? { year: [], coordinates: [], outside: [] } : { year: [], coordinates: [] };
+    // Undated rows never fall inside a year range, so the year reason counts the same rows as #atlas-undated.
+    dataGroups = isSpatial(view) ? { year: [...undatedRows], coordinates: [], outside: [] } : { year: [...undatedRows], coordinates: [] };
     if (view === 'time' && profile.time === 'months') dataGroups.month = [];
     const selection = selectedRows;
     const locationWindow = new Map();
     for (const row of selection) {
-        if (row.year === null) dataGroups.year.push(row);
         if (dataGroups.month && !atlasMonth(row)) dataGroups.month.push(row);
         if (!row.coordinate) dataGroups.coordinates.push(row);
         else if (dataGroups.outside) {
@@ -1219,9 +1219,8 @@ $('coverage').onclick=()=>{
     $('quality-import-coverage').hidden = !importCoverage;
     text('quality-overview', num(mappable) + ' von ' + num(selection.length) + ' Nachweisen haben einen kartierbaren Absendeort.');
     const undatedLinkVisible = !$('atlas-undated').hidden;
-    const sameUndatedGroup = !dataGroups.year.length || dataGroups.year.length === undatedRows.length;
     const reasons = Object.entries(reasonLabel).filter(([id]) => id in dataGroups
-        && !(id === 'year' && undatedLinkVisible && sameUndatedGroup));
+        && !(id === 'year' && undatedLinkVisible));
     $('quality-items').replaceChildren(...reasons.map(([id,label])=>{
         const item=element('li',{}), button=element('button',{type:'button'},label+' ('+num(dataGroups[id]?.length||0)+')');
         button.onclick=()=>{
@@ -1562,7 +1561,9 @@ $('atlas-import').addEventListener('close', () => {
     if (!focused || focused === document.body || $('atlas-import').contains(focused)
         || $('atlas-collection-actions').contains(focused)) {
         const menu = $('atlas-collection-actions').querySelector('summary');
-        (menu.getClientRects().length ? menu : $('start-catalogue-query')).focus({ preventScroll: true });
+        // On the entry the header is hidden; the collection search takes the focus back.
+        const fallback = [$('collection-search-query'), $('start-catalogue-query')].find(field => field?.getClientRects().length);
+        (menu.getClientRects().length ? menu : fallback)?.focus({ preventScroll: true });
     }
 });
 $('cmif').onchange = async event => {
@@ -1622,6 +1623,10 @@ async function restoreLocation(query, version) {
     else if (query.get('dataset') === 'imported') {
         if (config) location.reload();
         else report('Öffnen Sie die CMIF-Datei erneut. Der Bestand ist an diesen Tab gebunden.');
+    }
+    else if (query.has('dataset') && !query.has('source')) {
+        if (config) location.reload();
+        else report('Der Direktlink nennt einen unbekannten Bestand. Suchen Sie einen Bestand oder öffnen Sie eine CMIF-Datei.');
     }
     else if (!query.has('source') && config) location.reload();
     else if (query.has('source')) report('Der Direktlink enthält keine unterstützte correspSearch-Adresse.');

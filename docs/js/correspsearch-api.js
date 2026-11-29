@@ -134,18 +134,51 @@ function hasNextPage(data) {
     return items.some(item => item?.type === 'next');
 }
 
+// correspSearch answers more than about twenty quick requests with 429 and without a CORS header,
+// so the browser sees only a network error (measured 2026-11-29, knowledge/testing.md). Every
+// request of this tool to correspsearch.net passes this token bucket: a burst of BURST requests,
+// then one request every REFILL_MS. Import and collection search share it.
+const BURST = 6;
+const REFILL_MS = 600;
+let tokens = BURST;
+let refilled = performance.now();
+
+function pause(ms, signal) {
+    return new Promise((resolve, reject) => {
+        if (signal?.aborted) return reject(signal.reason);
+        const onAbort = () => { clearTimeout(timer); reject(signal.reason); };
+        const timer = setTimeout(() => { signal?.removeEventListener('abort', onAbort); resolve(); }, ms);
+        signal?.addEventListener('abort', onAbort, { once: true });
+    });
+}
+
+async function takeToken(signal) {
+    for (;;) {
+        const now = performance.now();
+        tokens = Math.min(BURST, tokens + (now - refilled) / REFILL_MS);
+        refilled = now;
+        if (tokens >= 1) {
+            tokens -= 1;
+            return;
+        }
+        await pause((1 - tokens) * REFILL_MS, signal);
+    }
+}
+
 /**
- * Fetch with retry logic
+ * Paced fetch against correspSearch with retries. A refused (429) or failed request waits
+ * longer before the next attempt; abort propagates at once.
  */
-async function fetchWithRetry(url, signal, retries = 3) {
+export async function fetchWithRetry(url, signal, retries = 3) {
     for (let i = 0; i < retries; i++) {
+        await takeToken(signal);
         try {
             const response = await fetch(url, {
                 headers: {
                     'Accept': 'application/json'
                 }, signal
             });
-            return response;
+            if (response.status !== 429 || i === retries - 1) return response;
         } catch (error) {
             if (signal?.aborted) throw signal.reason;
             if (i === retries - 1) {
@@ -153,8 +186,10 @@ async function fetchWithRetry(url, signal, retries = 3) {
                 console.error('correspSearch request failed:', error);
                 throw new Error(`correspSearch ist nicht erreichbar (${new URL(url).hostname}). Möglich sind eine fehlende Netzwerkverbindung, eine vorübergehende Störung des Dienstes oder eine vom Browser blockierte Anfrage (CORS). Bitte versuchen Sie es später erneut oder laden Sie das Ergebnis als Datei herunter und verwenden Sie den Datei-Upload.`);
             }
-            await new Promise(r => setTimeout(r, 1000 * (i + 1)));
         }
+        // A refusal empties the bucket, so the retry waits for fresh capacity.
+        tokens = 0;
+        await pause(3000 * (i + 1), signal);
     }
 }
 

@@ -741,7 +741,6 @@ export function showLetterDetail(record) {
     html += detailRow('Absender', buildPersonLink(letter.sender));
     // The source names several senders, such as a person and a publishing house
     if (letter.senders) html += detailRow('Absender laut Quelle', letter.senders.map(p => escapeHtml(p.name)).join('; '));
-    if (letter.placeText) html += detailRow('Ortsangabe im Brief', escapeHtml(letter.placeText));
     html += detailRow('Empfänger', letterRecipients(letter).map(buildPersonLink).join('; ') || buildPersonLink(null));
     // Further places of sending the source names; the place above stays the one the views count
     if (letter.placeAlternatives?.length) {

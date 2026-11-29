@@ -1,0 +1,403 @@
+// Collection search on the Atlas entry: text to correspSearch queries.
+// The correspSearch API v2.0 has no name or full-text search; it filters by authority URIs
+// (s = person, c = CMIF file, d = period). This module maps typed text onto such URIs from three
+// sources, counts each candidate with the API and opens the composed query in the Atlas
+// (atlas.html?source=..., the existing import path with its fetch limit).
+//
+// Sources: the bundled CMIF directory of correspSearch (catalogue-index.js), the GND persons with
+// letters in correspSearch (data/atlas/correspsearch-persons.json, built from the correspSearch
+// BEACON list and lobid-gnd by preprocessing/build_correspsearch_persons.py) and the VIAF persons
+// of the Hugo Schuchardt Archiv (data/atlas/people.json). Typed text stays in the browser; only
+// counts and queries go to correspsearch.net (about.html says so).
+
+import { openCatalogueIndex, searchCatalogueIndex } from './catalogue-index.js';
+import { foldText } from './utils.js';
+import { formatNumber, plural } from './formatters.js';
+import { API_DEFAULTS } from './constants.js';
+// All correspSearch requests share the paced client of the import (token bucket, retry on 429).
+import { fetchWithRetry as paced } from './correspsearch-api.js';
+
+const API = 'https://correspsearch.net/api/v2.0/tei-json.xql';
+const MAX_PERSONS = 5;
+const MAX_FILES = 3;
+const PARALLEL = 2;
+
+
+const root = document.getElementById('collection-search');
+const input = document.getElementById('collection-search-query');
+const list = document.getElementById('collection-search-options');
+const status = document.getElementById('collection-search-status');
+const panel = document.getElementById('collection-search-detail');
+
+const counts = new Map();
+let people;
+let persons;
+let request;
+let options = [];
+let active = -1;
+let chosen = null;
+let role = '';
+let decade = null;
+let profile = null;
+
+const element = (tag, props = {}, ...children) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+};
+
+function apiUrl(params) {
+    const url = new URL(API);
+    for (const [key, value] of Object.entries(params)) if (value) url.searchParams.set(key, value);
+    return url.href;
+}
+
+// The hit count stands in notesStmt/note ("1-10 of 499 hits"); a query without hits has no note.
+async function count(params, signal, retries = 3) {
+    const url = apiUrl(params);
+    if (!counts.has(url)) {
+        counts.set(url, paced(url, signal, retries).then(async response => {
+            if (!response.ok) throw new Error('correspSearch antwortet mit Fehler ' + response.status + '.');
+            const data = await response.json();
+            const note = data?.teiHeader?.fileDesc?.notesStmt?.note;
+            const match = typeof note === 'string' ? note.match(/of\s+(\d+)\s+hits/i) : null;
+            return { total: match ? Number(match[1]) : 0, data };
+        }).catch(error => {
+            counts.delete(url);
+            throw error;
+        }));
+    }
+    return counts.get(url);
+}
+
+// Runs tasks with at most PARALLEL requests at a time, so a search never floods the API.
+async function limited(tasks) {
+    const results = new Array(tasks.length);
+    let next = 0;
+    const worker = async () => {
+        while (next < tasks.length) {
+            const index = next++;
+            results[index] = await tasks[index]().catch(error => error);
+        }
+    };
+    await Promise.all(Array.from({ length: Math.min(PARALLEL, tasks.length) }, worker));
+    return results;
+}
+
+async function loadPeople() {
+    people ??= fetch(new URL('../data/atlas/people.json', import.meta.url)).then(r => r.ok ? r.json() : [])
+        .then(rows => rows.map(([label, uri]) => {
+            const name = label.replace(/\s*\((GND|VIAF)[^)]*\)\s*$/, '');
+            return { kind: 'person', name, detail: '', uri, fold: foldText(name) };
+        })).catch(() => []);
+    return people;
+}
+
+async function loadPersons() {
+    persons ??= fetch(new URL('../data/atlas/correspsearch-persons.json', import.meta.url))
+        .then(r => r.ok ? r.json() : { persons: [] })
+        .then(data => data.persons.map(([name, detail, gnd]) => ({
+            kind: 'person', name, detail, gnd, uri: 'http://d-nb.info/gnd/' + gnd, fold: foldText(name)
+        }))).catch(() => []);
+    return persons;
+}
+
+// Without letter counts for every person, the candidates to count are ranked by how well the name
+// matches (surname equal to a typed word, then the name starting with the input) and then by how
+// richly the GND describes the person (life dates and occupations). This is a heuristic: the
+// correspSearch count decides the final order among the counted candidates.
+function rankPersons(rows, tokens) {
+    const phrase = tokens.join(' ');
+    const score = row => {
+        const surname = row.fold.split(',')[0].trim();
+        return (tokens.includes(surname) ? 4 : 0) + (row.fold.startsWith(phrase) ? 2 : 0)
+            + (/\d{3,4}/.test(row.detail) ? 1 : 0) + Math.min(row.detail.length, 120) / 240;
+    };
+    return rows.map(row => [score(row), row]).sort((a, b) => b[0] - a[0]).map(([, row]) => row);
+}
+
+function queryFor(item, { withRole = true, period = decade } = {}) {
+    const key = item.kind === 'person' ? 's' : 'c';
+    const value = item.kind === 'person' && withRole && role ? item.uri + '::' + role : item.uri;
+    return { [key]: value, d: period ? period + '-' + (period + 9) : '' };
+}
+
+function setActive(next) {
+    list.children[active]?.setAttribute('aria-selected', 'false');
+    active = next;
+    if (active < 0) return input.removeAttribute('aria-activedescendant');
+    list.children[active].setAttribute('aria-selected', 'true');
+    input.setAttribute('aria-activedescendant', list.children[active].id);
+}
+
+function closeList() {
+    setActive(-1);
+    list.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+}
+
+function renderList() {
+    list.replaceChildren(...options.map((item, index) => {
+        const option = element('li', { id: 'collection-search-option-' + index, className: 'collection-search__option' },
+            element('span', {}, element('strong', {}, item.name), item.detail ? element('small', {}, ' ' + item.detail) : ''),
+            element('span', { className: 'collection-search__count' }, item.total === null ? 'Briefzahl offen' : plural(item.total, 'Brief', 'Briefe')));
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', 'false');
+        option.addEventListener('click', () => choose(item));
+        return option;
+    }));
+    list.hidden = !options.length;
+    input.setAttribute('aria-expanded', String(!list.hidden));
+}
+
+async function search() {
+    request?.abort();
+    const query = input.value.trim();
+    if (query.length < 3) {
+        options = [];
+        closeList();
+        status.textContent = '';
+        return;
+    }
+    request = new AbortController();
+    const { signal } = request;
+    status.textContent = 'Suche in correspSearch …';
+    try {
+        const folded = foldText(query);
+        const tokens = folded.split(/\s+/).filter(Boolean);
+        const matches = row => tokens.every(token => row.fold.includes(token));
+        const [catalogue, local, gnd] = await Promise.all([
+            openCatalogueIndex().then(index => searchCatalogueIndex(index.entries, query)).catch(() => []),
+            loadPeople().then(rows => rows.filter(matches)),
+            loadPersons().then(rows => rankPersons(rows.filter(matches), tokens))
+        ]);
+        const remote = gnd.slice(0, MAX_PERSONS + 2);
+        const unique = new Map();
+        // A person of the HSA index (VIAF) and the same name from the GND count as one; the GND
+        // entry stays, because correspSearch harmonises persons to GND.
+        const gndNames = new Set(remote.map(person => foldText(person.name)));
+        for (const person of [...remote, ...local.filter(person => !gndNames.has(person.fold))]) {
+            if (!unique.has(person.uri)) unique.set(person.uri, person);
+        }
+        // Some registered titles carry a Windows-1252 dash as C1 control character (U+0097).
+        const clean = text => String(text).replace(/\u0097/g, '–').replace(/[\u0080-\u009f]/g, '');
+        const files = catalogue.slice(0, 6).map(entry => ({ kind: 'file', name: clean(entry.title), detail: 'Bestand' + (entry.provider ? ', ' + clean(entry.provider) : ''), uri: entry.source }));
+        const candidates = [...[...unique.values()].slice(0, MAX_PERSONS + 2), ...files.slice(0, MAX_FILES + 1)];
+        // One attempt per hit: a failing service is reported at once instead of after every retry.
+        const totals = await limited(candidates.map(item => () => count(queryFor(item, { withRole: false, period: null }), signal, 1)));
+        if (signal.aborted) return;
+        if (totals.every(result => result instanceof Error)) throw totals[0];
+        // A failed count stays open (null): the hit remains selectable, its profile retries.
+        candidates.forEach((item, index) => { item.total = totals[index] instanceof Error ? null : totals[index]?.total ?? 0; });
+        const uncounted = totals.filter(result => result instanceof Error).length;
+        const found = candidates.filter(item => item.total === null || item.total > 0);
+        const byCount = (a, b) => (b.total ?? -1) - (a.total ?? -1);
+        options = [
+            ...found.filter(item => item.kind === 'person').sort(byCount).slice(0, MAX_PERSONS),
+            ...found.filter(item => item.kind === 'file').sort(byCount).slice(0, MAX_FILES)
+        ];
+        renderList();
+        setActive(-1);
+        status.textContent = options.length ? plural(options.length, 'Treffer', 'Treffer') + ' mit Briefen in correspSearch.'
+            : 'Keine Briefe in correspSearch. Die API findet Personen über GND oder VIAF und registrierte CMIF-Dateien.';
+        if (uncounted) status.textContent += ' ' + plural(uncounted, 'Treffer ließ', 'Treffer ließen') + ' sich nicht zählen.';
+    } catch (error) {
+        if (signal.aborted) return;
+        closeList();
+        status.textContent = 'correspSearch ist gerade nicht erreichbar. Eigene CMIF-Dateien lassen sich weiter öffnen.';
+    }
+}
+
+// The API sorts by date with undated letters last: the first and the last page bound the period.
+function datesOf(data) {
+    const descriptions = data?.teiHeader?.profileDesc?.correspDesc;
+    return [descriptions].flat().filter(Boolean).flatMap(description => [description.correspAction].flat())
+        .filter(action => action?.type === 'sent').flatMap(action => [action.date].flat())
+        .map(date => Number(String(date?.when || date?.from || date?.notBefore || date?.to || date?.notAfter || '').slice(0, 4)))
+        .filter(Number.isInteger).filter(year => year > 0);
+}
+
+async function loadProfile(item, signal) {
+    const base = queryFor(item, { period: null });
+    const first = await count(base, signal);
+    if (!first.total) return { total: 0, decades: [] };
+    const perPage = Math.max(1, [first.data?.teiHeader?.profileDesc?.correspDesc].flat().filter(Boolean).length);
+    const lastPage = Math.ceil(first.total / perPage);
+    const pages = [first.data];
+    for (let page = lastPage; page > 1 && page >= lastPage - 1; page--) {
+        const response = await paced(apiUrl({ ...base, x: String(page) }), signal);
+        if (response.ok) pages.push(await response.json());
+        if (datesOf(pages.at(-1)).length) break;
+    }
+    const years = pages.flatMap(datesOf);
+    if (!years.length) return { total: first.total, decades: [] };
+    const from = Math.floor(Math.min(...years) / 10) * 10;
+    const to = Math.floor(Math.max(...years) / 10) * 10;
+    const starts = [];
+    for (let year = from; year <= to; year += 10) starts.push(year);
+    const results = await limited(starts.map(start => () => count(queryFor(item, { period: start }), signal)));
+    // A failed count stays unknown (null); it is never shown as zero.
+    return { total: first.total, decades: starts.map((start, index) => ({
+        start, total: results[index] instanceof Error ? null : results[index]?.total ?? null })) };
+}
+
+async function choose(item) {
+    chosen = item;
+    role = '';
+    decade = null;
+    profile = null;
+    input.value = item.name;
+    closeList();
+    status.textContent = '';
+    await refresh();
+}
+
+async function refresh() {
+    request?.abort();
+    request = new AbortController();
+    const { signal } = request;
+    const item = chosen;
+    renderDetail(true);
+    try {
+        profile = await loadProfile(item, signal);
+        if (signal.aborted || item !== chosen) return;
+        renderDetail(false);
+    } catch (error) {
+        if (signal.aborted) return;
+        panel.replaceChildren(element('p', { className: 'collection-search__note' }, 'correspSearch ist gerade nicht erreichbar.'));
+    }
+}
+
+function selectedTotal() {
+    if (!profile) return null;
+    if (decade === null) return profile.total;
+    return profile.decades.find(entry => entry.start === decade)?.total ?? 0;
+}
+
+function renderDetail(loading) {
+    panel.hidden = false;
+    const heading = element('h2', { className: 'collection-search__name', id: 'collection-search-name' }, chosen.name);
+    const head = element('div', { className: 'collection-search__head' }, heading);
+    if (chosen.kind === 'person') {
+        const group = element('div', { className: 'collection-search__roles' });
+        group.setAttribute('role', 'group');
+        group.setAttribute('aria-label', 'Rolle');
+        for (const [value, label] of [['', 'alle'], ['sent', 'schreibt'], ['received', 'erhält']]) {
+            const button = element('button', { type: 'button' }, label);
+            button.setAttribute('aria-pressed', String(role === value));
+            button.addEventListener('click', () => {
+                if (role === value) return;
+                role = value;
+                decade = null;
+                refresh().then(() => panel.querySelector('.collection-search__roles [aria-pressed="true"]')?.focus());
+            });
+            group.append(button);
+        }
+        head.append(group);
+    }
+    const body = [head];
+    if (loading || !profile) {
+        body.push(element('p', { className: 'collection-search__note' }, 'Briefe je Jahrzehnt werden gezählt …'));
+        panel.setAttribute('aria-busy', 'true');
+        panel.replaceChildren(...body);
+        return;
+    }
+    panel.removeAttribute('aria-busy');
+    const peak = Math.max(1, ...profile.decades.map(entry => entry.total ?? 0));
+    const bars = element('div', { className: 'collection-search__decades' });
+    bars.setAttribute('role', 'group');
+    bars.setAttribute('aria-label', 'Briefe je Jahrzehnt, Auswahl des Zeitraums');
+    for (const entry of profile.decades) {
+        const known = entry.total !== null;
+        const label = entry.start + 'er: ' + (known ? plural(entry.total, 'Brief', 'Briefe') : 'nicht gezählt');
+        const button = element('button', { type: 'button', className: 'collection-search__decade', title: label, disabled: !entry.total },
+            element('span', { className: 'collection-search__value' }, known ? formatNumber(entry.total) : '?'),
+            element('span', { className: 'collection-search__bar' }),
+            element('span', { className: 'collection-search__year' }, entry.start + 'er'));
+        button.style.setProperty('--share', String((entry.total ?? 0) / peak));
+        button.toggleAttribute('data-unknown', !known);
+        button.setAttribute('aria-label', label);
+        button.setAttribute('aria-pressed', String(decade === entry.start));
+        button.dataset.start = String(entry.start);
+        button.addEventListener('click', () => {
+            decade = decade === entry.start ? null : entry.start;
+            renderDetail(false);
+            panel.querySelector(`.collection-search__decade[data-start="${entry.start}"]`)?.focus();
+        });
+        bars.append(button);
+    }
+    if (profile.decades.length) body.push(bars);
+    if (profile.decades.some(entry => entry.total === null)) {
+        const retry = element('button', { type: 'button', className: 'collection-search__retry' }, 'Erneut zählen');
+        retry.addEventListener('click', () => refresh());
+        body.push(element('p', { className: 'collection-search__note' }, 'Ein Teil der Jahrzehnte ließ sich nicht zählen. ', retry));
+    } else {
+        const dated = profile.decades.reduce((sum, entry) => sum + entry.total, 0);
+        if (profile.total > dated) body.push(element('p', { className: 'collection-search__note' }, plural(profile.total - dated, 'Brief', 'Briefe') + ' ohne Datum'));
+        // correspSearch counts a letter with a date range in every decade it touches, so the
+        // decades can add up to more than the total; then no undated remainder can be named.
+        if (dated > profile.total) body.push(element('p', { className: 'collection-search__note' }, 'Briefe mit Datumsspanne zählen in jedem berührten Jahrzehnt.'));
+    }
+    const total = selectedTotal();
+    const url = apiUrl(queryFor(chosen));
+    const shown = new URL(url);
+    const copy = element('button', { type: 'button', className: 'collection-search__copy', title: 'API-Abfrage kopieren' });
+    copy.setAttribute('aria-label', 'API-Abfrage kopieren');
+    copy.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+    copy.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(url);
+            status.textContent = 'API-Abfrage kopiert.';
+        } catch {
+            status.textContent = 'Kopieren nicht möglich. Die Abfrage steht in der Zeile daneben.';
+        }
+    });
+    const code = element('code', { className: 'collection-search__query', title: 'Abfrage an die correspSearch-API: s Person, c CMIF-Datei, d Zeitraum, ::sent und ::received Rolle' },
+        shown.pathname.split('/').pop() + decodeURIComponent(shown.search));
+    const limit = API_DEFAULTS.correspSearchMaxLetters;
+    const open = element('a', { className: 'collection-search__open' },
+        total > limit ? 'Erste ' + formatNumber(limit) + ' von ' + plural(total, 'Brief', 'Briefen') + ' im Atlas öffnen'
+            : plural(total, 'Brief', 'Briefe') + ' im Atlas öffnen');
+    open.href = 'atlas.html?source=' + encodeURIComponent(url);
+    if (!total) open.removeAttribute('href');
+    body.push(element('div', { className: 'collection-search__actions' },
+        element('span', { className: 'collection-search__api' },
+            element('span', { className: 'collection-search__api-label' }, 'API-Abfrage'), code, copy), open));
+    panel.replaceChildren(...body);
+}
+
+input.setAttribute('role', 'combobox');
+input.setAttribute('aria-autocomplete', 'list');
+input.setAttribute('aria-controls', list.id);
+input.setAttribute('aria-expanded', 'false');
+let timer;
+input.addEventListener('input', () => {
+    clearTimeout(timer);
+    options = [];
+    closeList();
+    timer = setTimeout(search, 300);
+});
+input.addEventListener('focus', () => { if (options.length && input.value.trim() !== chosen?.name) renderList(); });
+list.addEventListener('mousedown', event => event.preventDefault());
+input.addEventListener('blur', closeList);
+input.addEventListener('keydown', event => {
+    if (event.isComposing) return;
+    if (event.key === 'Escape' && !list.hidden) {
+        event.preventDefault();
+        closeList();
+        return;
+    }
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        if (!list.hidden && active >= 0) choose(options[active]);
+        return;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    if (list.hidden && options.length) renderList();
+    if (list.hidden) return;
+    event.preventDefault();
+    const next = event.key === 'ArrowDown' ? (active + 1) % options.length
+        : active < 0 ? options.length - 1 : (active - 1 + options.length) % options.length;
+    setActive(next);
+});
+root.addEventListener('submit', event => event.preventDefault());

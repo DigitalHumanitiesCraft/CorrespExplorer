@@ -288,7 +288,8 @@
     gap: var(--space-sm) var(--space-lg);
     font-size: var(--font-size-sm);
 }
-.start-related .classic-preview { margin-block-start: 0; }
+/* The opened preview centres itself on its container, so it must span the whole row. */
+.start-related .classic-preview { flex-basis: 100%; margin-block-start: 0; }
 
 @media (min-width: 46rem) {
     .start-head .start-head__inner {

@@ -207,8 +207,10 @@ export function formatDateWithPrecision(letter) {
     if (letter.dateInferred) {
         tooltip = tooltip ? `${tooltip}. Datum von der Edition erschlossen` : 'Datum von der Edition erschlossen';
     }
+    // A title is not shown on touch screens, so an uncertain date also carries a visible word.
+    const flag = certainty === 'low' ? ' <span class="date-flag">unsicher</span>' : '';
     if (icon || letter.dateInferred) {
-        return `<span class="date-with-precision${letter.dateInferred ? ' date-inferred' : ''}" title="${tooltip}">${icon} ${text}</span>`;
+        return `<span class="date-with-precision${letter.dateInferred ? ' date-inferred' : ''}${certainty === 'low' ? ' date-uncertain' : ''}" title="${tooltip}">${icon} ${text}${flag}</span>`;
     }
     return text;
 }

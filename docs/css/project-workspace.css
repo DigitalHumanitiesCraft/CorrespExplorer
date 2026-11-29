@@ -34,28 +34,27 @@ body:not(.upload-entry) .upload-home {
     font: 700 clamp(1.3rem, 2vw, 1.65rem)/1.25 var(--font-headings);
 }
 .drop-area {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-md) var(--space-xl);
-    padding: clamp(1rem, 3vw, 2rem);
-    border: 1px dashed var(--color-border-control);
-    border-radius: var(--radius-md);
-    background: var(--project-surface);
+    gap: var(--space-xs) var(--space-md);
+    margin-block-start: clamp(1.5rem, 4vw, 2.5rem);
+    padding-block-start: var(--space-md);
+    border-block-start: 1px solid var(--color-border-light);
 }
 .drop-area[data-drag] {
-    border-color: var(--color-primary);
-    outline: 2px solid var(--color-primary);
+    outline: 2px dashed var(--color-primary);
+    outline-offset: var(--space-xs);
 }
 .drop-area p {
-    margin: var(--space-xs) 0 0;
-    line-height: 1.5;
+    flex: 1 1 16rem;
+    margin: 0;
 }
 .drop-area__actions {
     display: flex;
-    flex-direction: column;
-    align-items: start;
-    gap: var(--space-xs);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-md);
 }
 .drop-area button,
 .drop-area a {
@@ -63,17 +62,18 @@ body:not(.upload-entry) .upload-home {
     align-items: center;
     min-block-size: 44px;
 }
+.drop-area a { color: var(--color-link); }
 .drop-area button {
     padding-inline: var(--space-md);
-    border: 0;
+    border: 1px solid var(--color-border-control);
     border-radius: var(--radius-sm);
-    background: var(--color-link);
-    color: white;
-    font: 700 1rem var(--font-base);
+    background: transparent;
+    color: var(--color-text);
+    font: 1rem var(--font-base);
     cursor: pointer;
 }
 #upload-status {
-    grid-column: 1 / -1;
+    flex-basis: 100%;
 }
 #upload-status:empty {
     display: none;
@@ -96,69 +96,141 @@ body:not(.upload-entry) .upload-home {
 .project-site .study-head form {
     max-inline-size: none;
 }
-.examples {
-    margin-block-start: clamp(1.5rem, 4vw, 2.75rem);
+/* Collection search on the Atlas entry (design.md, Bestandssuche im Einstieg). */
+.collection-search { margin: 0; }
+.collection-search__field { position: relative; }
+.collection-search__field input {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 48px;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    font: 1.05rem var(--font-base);
 }
-.examples ul {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-xs) var(--space-lg);
-    margin: var(--space-sm) 0 0;
+.collection-search__options {
+    position: absolute;
+    z-index: var(--z-raised);
+    inset-inline: 0;
+    margin: 0;
     padding: 0;
     list-style: none;
+    border: 1px solid var(--color-border-control);
+    border-block-start: 0;
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    background: var(--color-bg);
 }
-.examples li {
-    min-inline-size: 0;
-    padding: var(--space-sm) 0;
-}
-.examples__title {
-    margin: 0 0 var(--space-xs);
-    font: 700 var(--font-size-lg)/1.3 var(--font-headings);
-}
-.examples__actions,
-.examples__guide {
+.collection-search__option {
     display: flex;
-    align-items: center;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+    cursor: pointer;
+}
+.collection-search__option + .collection-search__option { border-block-start: 1px solid var(--color-border-light); }
+.collection-search__option:is(:hover, [aria-selected="true"]) { background: var(--color-bg-light); }
+.collection-search__option strong { font-weight: 600; }
+.collection-search__option small,
+.collection-search__count,
+.collection-search__note,
+.collection-search__status { color: var(--color-text-light); font-size: var(--font-size-sm); }
+.collection-search__count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.collection-search__status { margin: var(--space-xs) 0 0; }
+.collection-search__status:empty { display: none; }
+.collection-search__source { margin: var(--space-xs) 0 0; }
+.collection-search__source a { color: var(--color-link); }
+.collection-search:has(.collection-search__status:not(:empty)) .collection-search__source { display: none; }
+.collection-search__detail { margin-block-start: clamp(1.25rem, 3vw, 2rem); }
+.collection-search__detail[hidden] { display: none; }
+.collection-search__head {
+    display: flex;
     flex-wrap: wrap;
-    gap: var(--space-xs) var(--space-sm);
-}
-.examples__guide {
-    margin-block-start: var(--space-xs);
-    color: var(--color-text-light);
-    font-size: var(--font-size-sm);
-}
-.examples__guide[hidden] {
-    display: none;
-}
-.examples__guide span {
-    display: inline-flex;
     align-items: center;
-    gap: var(--space-xs);
+    justify-content: space-between;
+    gap: var(--space-sm) var(--space-md);
+    margin-block-end: var(--space-md);
 }
-.examples__guide i {
-    inline-size: .65rem;
-    block-size: .65rem;
-    border-radius: 50%;
-    background: var(--color-data);
-}
-.examples__guide span:nth-child(2) i {
-    border: 2px solid var(--color-primary-dark);
-    border-radius: 2px;
+.collection-search__name { margin: 0; font: 700 var(--font-size-lg)/1.3 var(--font-headings); }
+.collection-search__roles { display: inline-flex; border: 1px solid var(--color-border-control); border-radius: var(--radius-sm); }
+.collection-search__roles button {
+    min-block-size: 36px;
+    padding-inline: var(--space-sm);
+    border: 0;
     background: transparent;
+    color: var(--color-text);
+    font: var(--font-size-sm) var(--font-base);
+    cursor: pointer;
 }
-.examples__actions :is(select, a) {
+.collection-search__roles button + button { border-inline-start: 1px solid var(--color-border-control); }
+.collection-search__roles button[aria-pressed="true"] { background: var(--color-text); color: var(--color-bg); font-weight: 600; }
+.collection-search__decades { display: flex; align-items: stretch; gap: var(--space-xs); block-size: 7.5rem; }
+.collection-search__decade {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    display: grid;
+    grid-template-rows: 1.3rem 1fr auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-light);
+    font: var(--font-size-sm) var(--font-base);
+    cursor: pointer;
+}
+.collection-search__decade:disabled { cursor: default; }
+.collection-search__value { visibility: hidden; font-variant-numeric: tabular-nums; color: var(--color-text); }
+.collection-search__decade:is(:hover, :focus-visible, [aria-pressed="true"]) .collection-search__value { visibility: visible; }
+.collection-search__bar {
+    align-self: end;
+    block-size: calc(var(--share) * 100%);
+    min-block-size: 2px;
+    background: var(--color-data);
+    border-radius: 2px 2px 0 0;
+}
+.collection-search__decades:has([aria-pressed="true"]) .collection-search__decade:not([aria-pressed="true"]) .collection-search__bar { opacity: .45; }
+.collection-search__decade[aria-pressed="true"] .collection-search__bar { background: var(--color-link); }
+.collection-search__decade[aria-pressed="true"] .collection-search__year { color: var(--color-text); font-weight: 600; }
+.collection-search__year { padding-block-start: var(--space-xs); border-block-start: 1px solid var(--color-border-control); }
+.collection-search__note { margin: var(--space-xs) 0 0; text-align: end; }
+.collection-search__decade[data-unknown] .collection-search__bar { background: repeating-linear-gradient(45deg, var(--color-border-control) 0 2px, transparent 2px 6px); block-size: 100%; opacity: .5; }
+.collection-search__retry { min-block-size: 36px; border: 0; background: transparent; color: var(--color-link); text-decoration: underline; font: inherit; cursor: pointer; }
+.collection-search__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm) var(--space-md);
+    margin-block-start: var(--space-md);
+}
+.collection-search__api { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-xs); min-inline-size: 0; }
+.collection-search__api-label { flex-basis: 100%; color: var(--color-text-light); font-size: var(--font-size-sm); }
+/* Leave room so the open hit list does not cover the footer on a short page. */
+.upload-home:has(.collection-search__options:not([hidden])) { padding-block-end: 22rem; }
+.collection-search__query { overflow-wrap: break-word; word-break: break-word; color: var(--color-text-light); font-size: var(--font-size-sm); }
+.collection-search__copy {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 44px;
     min-block-size: 44px;
-    font: inherit;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-link);
+    cursor: pointer;
 }
-.examples__actions select {
-    max-inline-size: 100%;
-}
-.examples__actions a {
+.collection-search__open {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-xs);
-    color: var(--color-link);
+    min-block-size: 44px;
+    padding-inline: var(--space-md);
+    border-radius: var(--radius-sm);
+    background: var(--color-link);
+    color: white;
+    font-weight: 700;
+    text-decoration: none;
 }
+.collection-search__open:not([href]) { opacity: .55; }
 .reading-letter-number {
     display: block;
     color: var(--color-text-light);
@@ -193,10 +265,6 @@ body:not(.upload-entry) .upload-home {
 @media (max-width: 42rem) {
     .project-site .study-head {
         grid-template-columns: minmax(0, 1fr) auto;
-    }
-    .examples ul,
-    .drop-area {
-        grid-template-columns: minmax(0, 1fr);
     }
     .project-footer {
         align-items: flex-start;
@@ -266,12 +334,10 @@ body:not(.upload-entry) .upload-home {
 .study-head input{min-width:0;flex:1}
 .study-head input,.study-head button{font:inherit;padding:.5rem .7rem}
 .study-head #start-catalogue-status{position:absolute;background:var(--color-bg);margin:0}
-/* The landing title already identifies the project. */
-.upload-entry .study-head :is(.brand, .import) {
+/* On the entry the title names the project and the collection search replaces the header search,
+   so the header has nothing left to show. */
+.upload-entry .study-head {
     display: none;
-}
-.upload-entry .study-head form {
-    grid-column: 2;
 }
 @media (pointer: coarse) {
     .drop-area__drag-hint {
@@ -286,10 +352,6 @@ body:not(.upload-entry) .upload-home {
     .study-head .import {
         grid-column: 2;
         grid-row: 1;
-    }
-    .upload-entry .study-head form {
-        grid-row: 1;
-        grid-column: 1 / -1;
     }
 }
 
@@ -500,52 +562,3 @@ body.project-site[data-atlas-workspace="space"] :is(#atlas-basemap, #reset-camer
     border-block-end: 1px solid var(--color-border-light);
 }
 
-.examples__profile {
-    grid-column: 1 / -1;
-    min-inline-size: 0;
-}
-.examples__profile[hidden] {
-    display: none;
-}
-.examples__profile svg {
-    display: block;
-    inline-size: 100%;
-    max-inline-size: 24rem;
-    block-size: auto;
-}
-.examples__profile text {
-    fill: var(--color-text-light);
-    font: 11px var(--font-base);
-}
-.examples__profile line {
-    stroke: var(--color-border-light);
-    stroke-width: 1px;
-}
-.examples__profile :is(rect, circle) {
-    fill: var(--color-data);
-}
-.examples__profile .examples__comparison-reading {
-    fill: var(--color-bg);
-    stroke: var(--color-data);
-    stroke-width: 2px;
-}
-.examples__profile .examples__addition-sign {
-    stroke: var(--color-data);
-    stroke-width: 1.2;
-}
-.examples__profile .examples__focus-year {
-    fill: var(--color-primary-dark);
-}
-.examples__profile .examples__selection-line {
-    stroke: var(--color-primary-dark);
-    stroke-width: 2;
-}
-.examples__profile .examples__selection-band {
-    fill: var(--project-surface);
-    stroke: var(--color-primary-dark);
-    stroke-width: 1;
-}
-.examples__profile .examples__hit {
-    fill: transparent;
-    cursor: pointer;
-}
