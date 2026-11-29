@@ -9,7 +9,7 @@ Verification status `built`.
 - Find registered letter inventories from the start page and preview the scope before import. Search correspSearch by authority identifier and role. Keep the loaded records with a coverage notice if a later result page fails.
 - In the Atlas, inspect and compare letter pairs on one year scale. Compare loaded sources and open the evidence for shared correspondents, documented mentions and recorded sending and receiving places.
 
-- Select a year once for both HSA correspondences and open each set of edition records from the comparison.
+- Select a year once for both HSA correspondences and open each set of edition records from the comparison. The Atlas, classic Explorer and HSA demo now use the same year, direction and evidence groups.
 
 - In the Atlas annual profile, show topic counts against the number of records with topic metadata in the same filtered period. Keep records without an assigned year accessible alongside the profile.
 - Keep the footer count, records and exports tied to the filtered selection when a map point is open. Offer a separate table and exports for the point. Group collection switching, search and import in the header and restore keyboard focus when closing the filters.

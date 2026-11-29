@@ -1,3 +1,4 @@
+import { indexExchanges } from './exchange-analysis.js';
 import { formatNumber } from './formatters.js';
 import { foldText, personAuthority } from './utils.js';
 
@@ -35,34 +36,7 @@ export function hasAtlasExchanges(rows) {
 }
 
 export function atlasExchangePairs(rows) {
-    const pairs = new Map();
-    // The incoming Atlas row preserves the edition and stays a distinct record across imports.
-    for (const row of new Set(rows)) {
-        const senders = participants(row.senders, row);
-        const recipients = participants(row.recipients, row);
-        const roles = new Map();
-        for (const sender of senders) {
-            for (const recipient of recipients) {
-                if (sender.key === recipient.key) continue;
-                const forward = sender.key < recipient.key;
-                const people = forward ? [sender, recipient] : [recipient, sender];
-                const key = JSON.stringify(people.map(person => person.key));
-                if (!pairs.has(key)) pairs.set(key, { key, people, count: 0, years: new Map() });
-                const signs = roles.get(key) || [false, false];
-                signs[forward ? 0 : 1] = true;
-                roles.set(key, signs);
-            }
-        }
-        for (const [key, [forward, reverse]] of roles) {
-            const pair = pairs.get(key);
-            const year = Number.isInteger(row.year) ? row.year : null;
-            if (!pair.years.has(year)) pair.years.set(year, { rows: [], forward: 0, reverse: 0, both: 0 });
-            const bucket = pair.years.get(year);
-            bucket.rows.push(row);
-            bucket[forward && reverse ? 'both' : forward ? 'forward' : 'reverse']++;
-            pair.count++;
-        }
-    }
+    const pairs = indexExchanges(rows, { identify: participant, letterOf: row => row.letter });
     const labels = new Map();
     for (const pair of pairs.values()) {
         const years = [...pair.years.keys()].filter(Number.isInteger).sort((a, b) => a - b);

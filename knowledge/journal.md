@@ -44,6 +44,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-29 Gemeinsame Auswertung der Briefwechsel
+
+Atlas, klassischer Personenvergleich und HSA-Demo bilden ihre Jahresreihen und die Belegauswahl aus `exchange-analysis.js`. Das Modul erhält die Beteiligtenkennungen der jeweiligen Ansicht und verwendet Versand- und Empfangsrollen. Briefe ohne eindeutiges Jahr bleiben als Gruppe erreichbar. Beide Schreibrichtungen in einem Nachweis zählen je Paar einmal und erhalten eine eigene Kategorie. Der Quellenvergleich in `tests/browser/briefwechsel.py` liest die HSA-CMIF-Datei und prüft daraus beide Richtungszahlen und die Mitgliedschaft der einzelnen Beleggruppen. Die noch offenen Schritte stehen im [Aufräumplan](plan.md#aufräumen).
+
 ### 2026-11-29 Bereinigung des klassischen Explorers
 
 Die ausgeblendeten Kennzahlen der alten Seitenleiste wurden nach der Datenauswahl noch berechnet. Ihre Aktualisierung, das HTML und die zugehörigen CSS-Regeln sind entfernt. Die Datenlage der Übersicht nutzt weiter dieselben Zählungen. Der Vergleich setzt seinen Modus vor der Navigation. Zuvor wurde nach der Navigation ein verborgener Knopf ausgelöst. Die Moduswechsel und die Wiederherstellung der Zeiträume prüft `classic_comparison_navigation()` im Browser. Der [Aufräumplan](plan.md#aufräumen) führt die getrennten nächsten Umbauten an Briefwechsel, Import, Filterzustand, Belegen und öffentlichen Seiten.

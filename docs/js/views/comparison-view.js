@@ -8,7 +8,8 @@ import { languageLabel } from '../constants.js';
 import { debounce, escapeHtml, isKnownPlace, letterSenders, letterRecipients, personKey, placeKey } from '../utils.js';
 import { plural } from '../formatters.js';
 import { elements } from '../dom-cache.js';
-import { isLetterBetween, state } from '../state-manager.js';
+import { state } from '../state-manager.js';
+import { exchangeYears, indexExchanges } from '../exchange-analysis.js';
 import { bindCombobox } from './view-support.js';
 
 // A letter involves a person as sender or as any of its recipients
@@ -324,28 +325,15 @@ function selectInitialExchanges() {
     if (comparisonMode !== 'persons' || comparisonA || comparisonB) return;
     const focal = getComparisonCentre();
     if (!focal) return;
-    const counts = new Map();
-    for (const letter of getFilteredLetters()) {
-        const senders = letterSenders(letter);
-        const recipients = letterRecipients(letter);
-        const partners = [
-            ...(senders.some(p => personKey(p) === focal.id) ? recipients : []),
-            ...(recipients.some(p => personKey(p) === focal.id) ? senders : [])
-        ];
-        const seen = new Set();
-        for (const partner of partners) {
-            const id = personKey(partner);
-            if (!id || id === focal.id || seen.has(id)) continue;
-            seen.add(id);
-            const entry = counts.get(id) || {id, name: partner.name || id, count: 0};
-            entry.count++;
-            counts.set(id, entry);
-        }
-    }
-    const ranked = [...counts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+    const index = indexExchanges(getFilteredLetters().filter(letter => involves(letter, focal.id)));
+    const ranked = [...index.values()].flatMap(({ people: [first, second], count }) => {
+        const partner = first.key === focal.id ? second : second.key === focal.id ? first : null;
+        return partner ? [{ id: partner.key, name: partner.name || partner.key, count }] : [];
+    }).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
     if (ranked.length >= 2) {
         [comparisonA, comparisonB] = ranked;
         changeUrl?.();
+        return index;
     }
 }
 
@@ -354,7 +342,7 @@ export function renderComparison() {
     if (!container) return;
 
     // The view has no sidebar of its own; the shared key is its language filter (rule 2)
-    selectInitialExchanges();
+    const initialExchanges = selectInitialExchanges();
     renderLanguageKey?.(document.getElementById('comparison-key'));
     renderComparisonQuickSelect();
     updatePeriodInputHint();
@@ -367,7 +355,7 @@ export function renderComparison() {
     }
 
     if (comparisonA && comparisonB) {
-        renderComparisonResults();
+        renderComparisonResults(initialExchanges);
     } else {
         setExchangeLayout(false);
         document.getElementById('comparison-results')?.classList.add('hidden');
@@ -481,7 +469,7 @@ function selectComparisonItem(side, item) {
 /**
  * Renders comparison results
  */
-function renderComparisonResults() {
+function renderComparisonResults(initialExchanges) {
     const resultsContainer = document.getElementById('comparison-results');
     const placeholder = document.getElementById('comparison-placeholder');
 
@@ -520,12 +508,14 @@ function renderComparisonResults() {
             resultsContainer.append(details);
         }
         chart.hidden = false;
-        const rows = [comparisonA, comparisonB].map((person, index) => ({
-            centreKey: focal.id,
+        const compared = [comparisonA, comparisonB];
+        const index = initialExchanges || indexExchanges(getFilteredLetters(), {
+            pairs: compared.map(person => [focal.id, person.id])
+        });
+        const rows = compared.map(person => ({
             centreName: focal.name,
-            partnerKey: person.id,
             label: focal.name + ' ↔ ' + person.name,
-            letters: (index ? lettersB : lettersA).filter(l => isLetterBetween(l, focal.id, person.id))
+            byYear: exchangeYears(index, focal.id, person.id)
         }));
         renderExchangeYearChart(chart, {
             rows, selectedYear: chartYear ?? state.filters.year ?? undefined,

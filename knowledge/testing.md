@@ -88,6 +88,8 @@ Die Modultests prüfen nicht das gezeichnete Bild (D3, MapLibre, Zeichenflächen
 
 ## Jahresvergleich der Briefwechsel
 
+`tests/browser/briefwechsel.py` liest die originale CMIF-Datei und prüft die beiden Schreibrichtungen und vollständigen Belegmengen für 1912 und 1913 im Atlas, klassischen Explorer und in der HSA-Demo. Die Gruppe ohne eindeutiges Jahr wird getrennt auf ihre Nachweise und erreichbaren Editionslinks geprüft. Der Modultest verwendet den vorhandenen TEI-Testfall mit einer Spanne von 1850 bis 1950 und prüft, dass ihr Nachweis außerhalb der Achse bleibt.
+
 Die unabhängige Gegenzählung am 2026-11-28 im CMIF zählt für 1913 bei Lacombe 46 und bei Urquijo 45 Briefdatensätze mit Schuchardt auf der Gegenseite. Ohne eindeutiges Jahr bleiben neun beziehungsweise sechs. Der Archivdatensatz `o:hsa.letter.654` gehört trotz der Erwähnung Lacombes nur zur Urquijo-Reihe. Bei einem Jahresfilter muss die Prüfung berücksichtigen, welche Datensätze dieser Filter noch einschließt.
 
 ## Feste Aufgaben

@@ -25,7 +25,7 @@ CorrespExplorer ist eine statische Browser-Anwendung ohne Backend und ohne Build
 
 ## Briefwechsel im Personenvergleich
 
-Der Personenvergleich übergibt zwei Briefmengen an `docs/js/views/exchange-year-chart.js`. Die Figur verwendet `axisYear` für die zeitliche Zuordnung. Beim Öffnen einer Säule gibt sie genau deren Datensätze an die Vergleichsansicht zurück. Das Stylesheet steht in `docs/css/exchange-year-chart.css`. Das Beispiel im Werkzeugmenü öffnet die integrierte Ansicht mit beiden Partnern und dem Vergleichsjahr in der URL.
+`exchange-analysis.js` bildet aus Versand- und Empfangsrollen die Beleggruppen für Atlas, klassischen Personenvergleich und eigenständige HSA-Demo. `axisYear` ordnet Briefe einem eindeutigen Kalenderjahr zu. Die Gruppe ohne Jahr enthält auch quellenbelegte Mehrjahresspannen. Ein Nachweis mit beiden Richtungen steht je Paar einmal in der Beleggruppe und zählt in einer eigenen Richtungskategorie. Die Oberflächen übergeben beim Öffnen die ursprünglichen Briefe oder Atlas-Nachweise. Der Atlas gibt dem Modul nach Sammlung qualifizierte lokale Kennungen und Normdaten, der klassische Explorer seine Indexschlüssel und die HSA-Demo ihre VIAF-Kennungen. Die Auswertung führt keine Belege aus verschiedenen Editionen zusammen. Das Stylesheet steht in `docs/css/exchange-year-chart.css`. Das Beispiel im Werkzeugmenü öffnet die integrierte Ansicht mit beiden Partnern und dem Vergleichsjahr in der URL.
 
 ## Stack
 
@@ -92,7 +92,7 @@ Einzelne Ansichten:
 
 Die Startseite und der Katalogdialog verwenden denselben lokalen Katalogindex aus `catalogue-index.js`. Ein Direktlink übergibt Suchbegriff und Quellen-URL an den Dialog. `atlas-people.js` baut aus geprüften Normdaten-URIs und Rollen den bestehenden correspSearch-Ladeweg auf.
 
-`atlas-exchanges.js` gruppiert die aktive Auswahl nach Briefpaar und Jahr. `atlas-contexts.js` berechnet Quellenprofile, gemeinsame Normdaten, dokumentierte Erwähnungen und Paare von Absende- und Empfangsorten. Die Komponenten erhalten die Auswahl aus `atlas.js` und öffnen über dessen Belegtabelle die jeweils zugehörigen Nachweise.
+`atlas-exchanges.js` löst Beteiligte im Geltungsbereich ihrer Kennung auf und gibt die Auswahl an `exchange-analysis.js` weiter. `atlas-contexts.js` berechnet Quellenprofile, gemeinsame Normdaten, dokumentierte Erwähnungen und Paare von Absende- und Empfangsorten. Die Komponenten erhalten die Auswahl aus `atlas.js` und öffnen über dessen Belegtabelle die jeweils zugehörigen Nachweise.
 
 ## Stylesheets
 
@@ -160,7 +160,7 @@ Die Briefe der HSA-Datei haben bei Personen und Orten kein Feld `precision`. Par
 
 ## Jahresauswahl im Briefwechselvergleich
 
-`docs/js/briefwechsel.js` verwendet die bestehende Jahreszuordnung `axisYear` und die Versand- und Empfangsrollen derselben HSA-Briefe für beide Reihen. `briefwechsel.html?year=1913` bezeichnet das gemeinsame Kalenderjahr. Die Wahl des Partners für die Belegliste ist eine zweite, davon getrennte Entscheidung. Briefe ohne eindeutige Jahreszuordnung behalten ihren gesonderten Zugang. Das Datenmodell des Hauptdashboards bleibt die Grundlage.
+`docs/js/briefwechsel.js` liest die beiden Reihen aus der gemeinsamen Auswertung und wendet Orts- und Themenfilter auf ihre Belege an. `briefwechsel.html?year=1913` bezeichnet das gemeinsame Kalenderjahr. Die Wahl des Partners für die Belegliste ist eine zweite, davon getrennte Entscheidung. Briefe ohne eindeutige Jahreszuordnung behalten ihren gesonderten Zugang. Das Datenmodell des Hauptdashboards bleibt die Grundlage.
 
 ## Grenzen
 

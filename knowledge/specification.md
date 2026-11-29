@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-11-28
+updated: 2026-11-29
 authors: [Christopher Pollin]
 template:
   name: Vorlage Specification
@@ -646,7 +646,7 @@ Funktionen, die der Operator verlangt hat und die noch keine angenommene Story h
 
 ### Vergleich zweier Briefwechsel im Arbeitsbereich Personen
 
-Als Forschende möchte ich die Briefwechsel einer Bezugsperson mit zwei ausgewählten Personen über die Jahre vergleichen und aus einem Jahr die zugrunde liegenden Briefe öffnen. Die Auswahl des Bestands und die aktiven Filter gelten für beide Reihen. Erwähnungen begründen keine Teilnahme am Briefwechsel. Ein Brief mit mehreren Beteiligten kann zu beiden Reihen gehören, zählt je Reihe aber höchstens einmal. Briefe ohne eindeutiges Kalenderjahr bleiben getrennt erreichbar.
+Als Forschende möchte ich die Briefwechsel einer Bezugsperson mit zwei ausgewählten Personen über die Jahre vergleichen und aus einem Jahr die zugrunde liegenden Briefe öffnen. Die Auswahl des Bestands und die aktiven Filter gelten für beide Reihen. Erwähnungen begründen keine Teilnahme am Briefwechsel. Ein Brief mit mehreren Beteiligten kann zu beiden Reihen gehören und wird je Reihe einmal gezählt. Sind für dasselbe Paar beide Schreibrichtungen belegt, erhält der Brief eine eigene Richtungskategorie. Briefe ohne eindeutiges Kalenderjahr bleiben getrennt erreichbar. Atlas, klassischer Explorer und HSA-Demo verwenden dafür dieselbe Auswertung.
 
 ## Entscheidungen
 

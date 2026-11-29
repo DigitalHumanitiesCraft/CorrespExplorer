@@ -1,19 +1,4 @@
-import { axisYear, letterRecipients, letterSenders, personKey } from '../utils.js';
 import { plural } from '../formatters.js';
-
-function groupLetters(letters) {
-    const byYear = new Map();
-    const seen = new Set();
-    for (const letter of letters) {
-        const key = letter.id || letter;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const year = axisYear(letter);
-        if (!byYear.has(year)) byYear.set(year, []);
-        byYear.get(year).push(letter);
-    }
-    return byYear;
-}
 
 function svgNode(name, attributes, parent, text) {
     const node = document.createElementNS('http://www.w3.org/2000/svg', name);
@@ -28,13 +13,12 @@ const chartResizes = new WeakMap();
 
 export function renderExchangeYearChart(container, { rows, selectedYear, onSelectYear, onOpenLetters }) {
     chartResizes.get(container)?.disconnect();
-    const series = rows.map(row => ({ ...row, byYear: groupLetters(row.letters) }));
-    const years = [...new Set(series.flatMap(row => [...row.byYear.keys()]))]
+    const years = [...new Set(rows.flatMap(row => [...row.byYear.keys()]))]
         .filter(Number.isInteger).sort((a, b) => a - b);
     const first = years[0];
     const last = years.at(-1);
     let year = Number.isInteger(selectedYear) && selectedYear >= first && selectedYear <= last ? selectedYear : last;
-    const peak = Math.max(1, ...series.flatMap(row => years.map(y => row.byYear.get(y)?.length || 0)));
+    const peak = Math.max(1, ...rows.flatMap(row => years.map(y => row.byYear.get(y)?.rows.length || 0)));
     const magnitude = 10 ** Math.floor(Math.log10(peak));
     const ceiling = Math.ceil(peak / magnitude) * magnitude;
 
@@ -49,24 +33,19 @@ export function renderExchangeYearChart(container, { rows, selectedYear, onSelec
     const actions = document.createElement('div');
     actions.className = 'exchange-years__actions';
     function bucketButton(rowIndex, bucketYear, parent, title) {
-        const row = series[rowIndex];
-        const letters = row.byYear.get(bucketYear) || [];
+        const row = rows[rowIndex];
+        const bucket = row.byYear.get(bucketYear);
+        const letters = bucket?.rows || [];
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = title;
         button.disabled = !letters.length;
-        if (bucketYear !== null && row.centreKey && letters.length) {
-            let outgoing = 0;
-            let incoming = 0;
-            for (const letter of letters) {
-                const senders = letterSenders(letter).map(personKey);
-                const recipients = letterRecipients(letter).map(personKey);
-                outgoing += Number(senders.includes(row.centreKey) && recipients.includes(row.partnerKey));
-                incoming += Number(senders.includes(row.partnerKey) && recipients.includes(row.centreKey));
-            }
+        if (bucketYear !== null && row.centreName && bucket) {
             const direction = document.createElement('small');
             direction.className = 'exchange-years__direction';
-            direction.textContent = outgoing + ' von ' + row.centreName + ', ' + incoming + ' an ' + row.centreName;
+            const both = bucket.both ? ', ' + bucket.both + ' in beiden Richtungen' : '';
+            direction.textContent = bucket.forward + ' von ' + row.centreName + ', ' +
+                bucket.reverse + ' an ' + row.centreName + both;
             button.append(direction);
         }
         button.addEventListener('click', () => onOpenLetters(letters, { rowIndex, year: bucketYear, label: row.label }));
@@ -97,7 +76,7 @@ export function renderExchangeYearChart(container, { rows, selectedYear, onSelec
         const decade = span > 100 ? 50 : span > 40 ? 10 : span > 12 ? 5 : 1;
         for (let y = Math.ceil(first / decade) * decade; y <= last; y += decade) usedYears.add(y);
         svgNode('text', { x: narrow ? width-3 : leftBack-6, y: 18, 'text-anchor': narrow?'end':'start', class: 'exchange-years__unit' }, svg, 'Briefe');
-        for (const [rowIndex, row] of series.entries()) {
+        for (const [rowIndex, row] of rows.entries()) {
             const base = baseOf(rowIndex);
             const origin = left + (rowIndex === 0 ? depthShift : 0);
             svgNode('line', { x1: origin, y1: base, x2: origin + plotWidth, y2: base, class: 'exchange-years__axis' }, svg);
@@ -125,7 +104,7 @@ export function renderExchangeYearChart(container, { rows, selectedYear, onSelec
                 }
             }
             for (const y of years) {
-                const letters = row.byYear.get(y);
+                const letters = row.byYear.get(y)?.rows;
                 if (!letters?.length) continue;
                 const x = xOf(y, rowIndex);
                 const height = maxHeight * letters.length / ceiling;
@@ -144,7 +123,7 @@ export function renderExchangeYearChart(container, { rows, selectedYear, onSelec
                 if (y === year) svgNode('text', { x, y:top-depth-6, 'text-anchor':'middle', class:'exchange-years__value' }, svg, letters.length);
             }
             if (!row.byYear.has(year)) svgNode('text', {x:xOf(year,rowIndex), y:base-6, 'text-anchor':'middle', class:'exchange-years__value'}, svg, 0);
-            bucketButton(rowIndex, year, actions, row.label + ' — ' + letterCount(row.byYear.get(year)?.length || 0));
+            bucketButton(rowIndex, year, actions, row.label + ' — ' + letterCount(row.byYear.get(year)?.rows.length || 0));
         }
         for (const y of [...usedYears].sort((a,b)=>a-b)) {
             if (y !== year && Math.abs(y-year)*step < 39) continue;
@@ -182,13 +161,13 @@ export function renderExchangeYearChart(container, { rows, selectedYear, onSelec
     } else {
         controls.textContent = 'Keine Briefe mit eindeutigem Jahr in dieser Auswahl.';
     }
-    const outside = series.filter(row => row.byYear.has(null));
+    const outside = rows.filter(row => row.byYear.has(null));
     if (outside.length) {
         const other = document.createElement('div');
         other.className = 'exchange-years__outside';
         other.append('Ohne eindeutiges Jahr ');
-        series.forEach((row,i) => {
-            if (row.byYear.has(null)) bucketButton(i, null, other, row.label + ' (' + row.byYear.get(null).length + ')');
+        rows.forEach((row,i) => {
+            if (row.byYear.has(null)) bucketButton(i, null, other, row.label + ' (' + row.byYear.get(null).rows.length + ')');
         });
         figure.append(other);
     }
