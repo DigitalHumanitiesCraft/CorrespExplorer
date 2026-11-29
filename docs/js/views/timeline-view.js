@@ -7,7 +7,7 @@
 // letters to that person below it, so the exchange reads as a dialogue. This view absorbs the
 // former representations Jahre, Tage and Chronik (US-05, US-28 to US-32, US-34).
 //
-// The chosen period is the period of the sidebar (state.filters.temporal): one period for slider,
+// The chosen period is the period of the sidebar (state.filters.temporal): one period for year fields,
 // selection sentence, title, letters drawer and URL. The profile draws the selection under every
 // filter except the period, as the space-time view draws all years beside a picked one, so the
 // period stands as chosen against the whole and can be moved or released there.
@@ -61,6 +61,26 @@ export function initTimelineView(dependencies) {
         onEnriched: () => renderDetail()
     });
     bindDetail();
+    bindChartKey();
+}
+
+function bindChartKey() {
+    const key = document.getElementById('timeline-chart-key');
+    if (!key) return;
+    const compact = matchMedia('(max-width: 767px)');
+    let openOnPhone = false;
+    key.open = !compact.matches;
+    compact.addEventListener('change', ({ matches }) => {
+        if (matches) {
+            key.open = openOnPhone || key.contains(document.activeElement);
+        } else {
+            openOnPhone = key.open;
+            key.open = true;
+            if (document.activeElement === key.querySelector('summary')) {
+                (key.querySelector('button') || document.querySelector('#timeline-chart [tabindex="0"]'))?.focus();
+            }
+        }
+    });
 }
 
 // Dates as day numbers (days since 1970-01-01 in UTC), so a time zone never shifts a day
@@ -512,6 +532,7 @@ function renderLegend(hasLanguages, uncertain) {
     deps.renderLanguageKey?.(document.getElementById('timeline-key'));
     const legend = document.getElementById('timeline-stack-legend');
     if (!legend) return;
+    legend.parentElement.querySelector('summary').textContent = hasLanguages ? 'Sprachen und Datierung' : 'Legende';
     const items = hasLanguages ? [] : ['<span class="tv-legend__item">Keine Sprachdaten im Korpus</span>'];
     // One mark for every date that is no exact reading of the source: hatching in the profile, an
     // open ring with its span below

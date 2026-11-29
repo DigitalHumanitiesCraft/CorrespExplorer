@@ -639,6 +639,65 @@ class Smoke:
         )
         assert in_list, "focus did not move into the list of letters"
 
+    def timeline_letter_evidence(self) -> None:
+        """Follow an actual year-only HSA letter through the responsive timeline."""
+        for width, height, touch in ((1280, 800, False), (360, 740, True)):
+            with self.browser.new_context(
+                viewport={"width": width, "height": height}, has_touch=touch
+            ) as context:
+                page = context.new_page()
+                if touch:
+                    page.goto(f"{self.base}explore.html?view=timeline&{HSA}&year=1913")
+                    _loaded(page)
+                    expect(page.locator("#reset-filters")).to_be_hidden()
+                    page.get_by_role("button", name="1913 entfernen").tap()
+                    expect(page.locator("#workspace-selection")).to_be_hidden()
+                page.goto(
+                    f"{self.base}explore.html?view=timeline&{HSA}&place=2778067&langs=de"
+                )
+                _loaded(page)
+                legend = page.locator("#timeline-chart-key")
+                german = legend.locator('.language-key__mark[data-key="de"]')
+                if touch:
+                    expect(german).to_be_hidden()
+                    summary = legend.locator("summary")
+                    summary.tap()
+                    expect(german).to_be_visible()
+                    expect(german).to_have_attribute("aria-pressed", "true")
+                    summary.tap()
+                    expect(german).to_be_hidden()
+                else:
+                    expect(german).to_be_visible()
+                    expect(legend.locator("summary")).to_be_hidden()
+                year = page.locator('.tv-bar[data-year="1913"]')
+                if touch:
+                    year.tap()
+                else:
+                    year.press("Enter")
+                expect(page.locator("#letters-drawer-count")).to_contain_text("59 von")
+                expect(page.locator("#tv-unit")).to_have_text("Einzelne Briefe")
+                mark = page.get_by_role(
+                    "button", name=re.compile("^1913, nur Jahr bekannt")
+                )
+                if touch:
+                    mark.scroll_into_view_if_needed()
+                    bounds = mark.bounding_box()
+                    assert bounds is not None
+                    page.touchscreen.tap(bounds["x"], bounds["y"])
+                else:
+                    mark.press("Enter")
+
+                evidence = page.locator("#letter-modal")
+                expect(evidence).to_contain_text("Nur das Jahr ist angegeben.")
+                expect(
+                    evidence.locator(
+                        'a[href^="https://gams.uni-graz.at/o:hsa.letter.2835"]'
+                    )
+                ).to_be_visible()
+                assert page.evaluate(
+                    "document.documentElement.scrollWidth <= innerWidth"
+                )
+
     def off_axis_replaces_year(self) -> None:
         data = json.loads((DOCS / "data/hsa-letters.json").read_text(encoding="utf-8"))
         expected = sum(
@@ -2058,6 +2117,10 @@ def _checks(
         (
             "a year bar opens its letters in the drawer, the timeline stays",
             smoke.drawer_keeps_the_view,
+        ),
+        (
+            "timeline year and mark open the same real letter on desktop and mobile",
+            smoke.timeline_letter_evidence,
         ),
         (
             "off-axis letters replace the selected year and retain language",

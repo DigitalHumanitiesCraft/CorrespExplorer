@@ -44,6 +44,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-29 Mobile Zeitansicht
+
+Die Sprachwahl und die Erläuterung der Datierungsmarken teilen sich auf schmalen Fenstern einen Aufklapper. Bei einem Filter genügt die Entfernen-Schaltfläche seiner Marke. Senkrechtes Wischen am Jahresprofil scrollt die Ansicht. Die gemeinsame Legende und der Belegweg aus der Grafik sind in [Testing](testing.md#mobile-zeitansicht) geprüft.
+
 ### 2026-11-29 Gemeinsame Filterseitenleiste
 
 Atlas und klassischer Explorer verwenden dasselbe Panel mit Jahresfeldern, Fokusführung und Rücksetzknopf. Die früheren separaten Fenster der klassischen Symbolschiene entfallen. Die Filter beider Arbeitsbereiche behalten ihre fachliche Bedeutung und den Bezug zur Auswahl. Der Atlas nennt gesetzte Personenrollen in der Auswahlzeile. [Browserprüfung](testing.md#gemeinsame-filterseitenleiste)

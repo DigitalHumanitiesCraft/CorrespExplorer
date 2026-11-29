@@ -213,7 +213,16 @@
     outline-offset: 2px;
 }
 
-/* The language key stands flush with the figure; the view sets its own padding */
+/* The same key stays beside the profile on both layouts. */
+.tv-chart-key > summary {
+    display: none;
+}
+
+.tv-chart-key > .view-key:not(:empty) + .tv-legend:not(:empty) {
+    margin-block-start: var(--space-sm);
+}
+
+
 #timeline-key {
     padding: 0;
 }
@@ -400,6 +409,25 @@
 
     .tv-profile {
         height: 110px;
+    }
+
+    .tv-bars {
+        touch-action: pan-y pinch-zoom;
+    }
+
+    /* A single filter already has its own removal button beside its label. */
+    .main-content:has(> #timeline-view.active)
+        .workspace-selection:has(.selection-mark):not(:has(.selection-mark ~ .selection-mark))
+        #reset-filters {
+        display: none;
+    }
+
+    .tv-chart-key > summary {
+        display: list-item;
+        min-block-size: 36px;
+        padding-block: var(--space-xs);
+        color: var(--color-link);
+        cursor: pointer;
     }
 
     .tv-bins {
