@@ -29,7 +29,11 @@ Die Prüfung von CorrespExplorer hat fünf Ebenen: Modultests im Browser an echt
 
 Der Lesetest in `research-artefacts/interface-study/check-reading.mjs` bedient die Kartenmarken und öffnet die jeweils stärkste Verbindung per Tastatur. Die exportierten Brief-IDs stimmen mit den geöffneten Zeilen überein. Er prüft außerdem den Fokusrücksprung und den gewählten Absendeort nach dem Neuladen.
 
-Für Code-Stand `48cc894` lief dieser Lesepfad in WebKit bei vier Breiten. Ein gesonderter Lauf prüfte die Wiener Kartenmarke, den mobilen Sprunglink, die geöffneten Brief-IDs und den Fokusrücksprung in Chrome und WebKit bei 1280 und 390 Pixeln. Die unabhängige Browserdurchsicht führte zum Sprunglink, weil das Netz am Handy unter dem ersten sichtbaren Ausschnitt lag. Frühere Prüfungen mit Orca, echtem Browserzoom und axe-core bezogen sich auf die damalige Oberfläche. Für den gekoppelten Ortsvergleich stehen sie aus.
+Für Code-Stand `48cc894` lief dieser Lesepfad in WebKit bei vier Breiten. Ein gesonderter Lauf prüfte die Wiener Kartenmarke, den mobilen Sprunglink, die geöffneten Brief-IDs und den Fokusrücksprung in Chrome und WebKit bei 1280 und 390 Pixeln. Die unabhängige Browserdurchsicht führte zum Sprunglink, weil das Netz am Handy unter dem ersten sichtbaren Ausschnitt lag. Frühere Orca-Prüfungen bezogen sich auf die damalige Oberfläche.
+
+Am 29. November 2026 wurde der Ortsvergleich erneut geprüft. Der Browserlesetest öffnete den Vergleich aus dem Grazer Zeitprofil, verglich die Brief-IDs in Liste, CSV und JSON und kehrte anschließend zu Graz 1913 zurück. Ein unabhängiger Prüflauf bediente in Chromium bei echtem Browserzoom von 200 Prozent die Wiener Ortsmarke, den Sprung zum Personennetz und die Briefverbindung. Die Liste enthielt die zwei belegten Brief-IDs, Escape brachte den Fokus zur Kante zurück. Die Seite blieb ohne horizontalen Dokumentüberlauf. axe-core meldete bei Desktop- und Handybreite für Grazer Netz, Wiener Netz, Wiener Briefliste und Briefdetail keine automatisiert erkannten Verstöße. Der Bericht kennzeichnet zusätzlich Kontrastbefunde, die eine manuelle Prüfung erfordern.
+
+Die Navigation, die beiden stärksten Verbindungen und ihre Briefexporte wurden in Chrome, Firefox und WebKit bei vier Fensterbreiten geprüft. Die separate Inspektion des Accessibility Tree bestätigte Namen und Rollen für die Verbindung, die Briefliste, Suche und Export. Eine Prüfung mit laufendem Screenreader bleibt offen. In der Prüfungsumgebung war kein verifizierbarer Sprachausgabekanal verfügbar.
 
 ### Raum-Zeit, Briefliste und Import
 

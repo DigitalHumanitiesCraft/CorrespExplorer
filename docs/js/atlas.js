@@ -801,6 +801,13 @@ function refresh() {
         text('reading-summary', collection);
         text('open-evidence', num(selection.length) + (selection.length === 1 ? ' Brief öffnen' : ' Briefe öffnen'));
         $('open-evidence').disabled = !selection.length;
+        const comparisonLink = $('graz-vienna-link');
+        comparisonLink.hidden = dataset !== 'hsa' || from !== 1913 || to !== 1913
+            || place !== '2778067' || Boolean(comparePlace && comparePlace !== '2761369');
+        const comparisonRoute = networkVisible ? 'view=time&place=2778067'
+            : 'view=map&place=2778067&comparePlace=2761369&network=places';
+        comparisonLink.href = 'atlas.html?dataset=hsa&from=1913&to=1913&' + comparisonRoute;
+        comparisonLink.textContent = networkVisible ? 'Graz in der Zeitansicht' : 'Graz mit Wien vergleichen';
     }
     sidebar.showCount(selection.length);
     $('summary-count').dataset.count = selection.length;
@@ -1422,7 +1429,7 @@ if (inlineReading) {
     area.append(graphic, evidence);
     const actions = element('div', {className:'reading-actions'});
     header.append(actions);
-    actions.append(button, $('export-menu'), $('coverage'));
+    actions.append(element('a', {id:'graz-vienna-link', hidden:true}), button, $('export-menu'), $('coverage'));
 }
 
 const personNetwork = mountPersonNetwork($('atlas-person-network'), {

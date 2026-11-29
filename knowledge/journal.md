@@ -46,6 +46,10 @@ Als Ausgangspunkt der Startseite ist die [lokale Fassung mit Projektlogo und Upl
 
 ## Einträge
 
+### 2026-11-29, Einstieg in den Grazer Ortsvergleich
+
+Das Grazer Zeitprofil verlinkt den Vergleich mit Wien. Der Rückweg öffnet Graz 1913 im Zeitprofil. Die [Browserprüfung](testing.md#karte-und-personennetz) beginnt deshalb am sichtbaren Einstieg und schließt mit dem Rückweg.
+
 ### 2026-11-29, Wissensstand des gekoppelten Ortsvergleichs
 
 Die Projektübersicht berücksichtigt den Raum-Zeit-Umbau in `439d8d2` und den Ortsvergleich in `48cc894`. XML und abgeleitetes JSON bestätigen die fehlenden Empfangsorte in der Grazer und Wiener HSA-Auswahl. Die ältere Aussage über fehlende Empfangsorte wurde auf das HSA eingegrenzt. Der Schönbach-Nachlass liefert ein Gegenbeispiel. Der [Entwurfsbefund](design.md#visuelle-studien-zum-vergleich) und der [Prüfstand](testing.md#karte-und-personennetz) machen Bildstudien und gebaute Funktionen auffindbar.

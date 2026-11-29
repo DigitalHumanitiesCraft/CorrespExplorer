@@ -220,3 +220,11 @@ body:not(.upload-entry) .upload-home{display:none}
         min-block-size: 320px;
     }
 }
+
+
+.reading-actions #graz-vienna-link:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    font-size: var(--font-size-sm);
+}

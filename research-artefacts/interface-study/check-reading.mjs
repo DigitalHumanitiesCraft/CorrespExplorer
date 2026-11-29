@@ -126,7 +126,8 @@ async function comparison(page) {
 }
 
 async function linkedNetwork(page) {
-    await page.goto(new URL('atlas.html?dataset=hsa&view=map&from=1913&to=1913&place=2778067&comparePlace=2761369&network=places', base).href);
+    await page.goto(new URL('atlas.html?dataset=hsa&view=time&from=1913&to=1913&place=2778067', base).href);
+    await page.getByRole('link', { name: 'Graz mit Wien vergleichen' }).click();
     const network = page.locator('#atlas-person-network');
     for (const [geo, name, count] of [['2778067', 'Graz', 21], ['2761369', 'Wien', 2]]) {
         const mark = page.locator('#map .mark[data-geo="' + geo + '"]');
@@ -150,6 +151,9 @@ async function linkedNetwork(page) {
     await network.getByRole('heading', { name: 'Briefwechsel aus Wien' }).waitFor();
     await page.evaluate(() => window.scrollTo(0, 0));
     await shot(page, 'personennetz');
+    await page.getByRole('link', { name: 'Graz in der Zeitansicht' }).click();
+    await page.locator('#atlas-time-chart').waitFor();
+    assert.equal(await page.locator('#summary-count').getAttribute('data-count'), '59');
 }
 
 async function spatialSelection(page) {
