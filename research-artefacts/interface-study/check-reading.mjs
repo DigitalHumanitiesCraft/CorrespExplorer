@@ -125,6 +125,33 @@ async function comparison(page) {
     }
 }
 
+async function linkedNetwork(page) {
+    await page.goto(new URL('atlas.html?dataset=hsa&view=map&from=1913&to=1913&place=2778067&comparePlace=2761369&network=places', base).href);
+    const network = page.locator('#atlas-person-network');
+    for (const [geo, name, count] of [['2778067', 'Graz', 21], ['2761369', 'Wien', 2]]) {
+        const mark = page.locator('#map .mark[data-geo="' + geo + '"]');
+        if (page.viewportSize().width === 360) await mark.tap();
+        else await mark.click();
+        await network.getByRole('heading', { name: 'Briefwechsel aus ' + name }).waitFor();
+        if (page.viewportSize().width === 360) {
+            await page.getByRole('link', { name: 'Zum Personennetz' }).tap();
+            assert.ok(await network.evaluate(node => node === document.activeElement));
+        }
+        const edge = network.locator('.atlas-person-network__edge').first();
+        await edge.press('Enter');
+        const selection = await records(page, count);
+        assert.ok(selection.json.letters.every(row => row.year === 1913 && String(row.place_sent.geonames_id) === geo));
+        if (name === 'Wien') assert.deepEqual(selection.ids.toSorted(), ['o:hsa.letter.12304', 'o:hsa.letter.12305']);
+        await closeRecords(page);
+        assert.ok(await edge.evaluate(node => node === document.activeElement), 'Network edge retains return focus');
+    }
+    assert.equal(new URL(page.url()).searchParams.get('geo'), '2761369');
+    await page.reload();
+    await network.getByRole('heading', { name: 'Briefwechsel aus Wien' }).waitFor();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await shot(page, 'personennetz');
+}
+
 async function spatialSelection(page) {
     await page.goto(new URL('atlas.html?dataset=hsa&view=spacetime&from=1885&to=1913&place=2778067', base).href);
     const picker = page.locator('#atlas-mark-year');
@@ -168,6 +195,7 @@ try {
         page.on('pageerror', error => console.error(error));
         page.on('console', message => { if (message.type() === 'warning') console.warn(message.text()); });
         try {
+            await linkedNetwork(page);
             await spatialSelection(page);
             await page.goto(base);
             await page.locator('.examples a').filter({ hasText: /Graz/ }).click();

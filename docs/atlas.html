@@ -14,6 +14,7 @@
 <link rel="icon" href="assets/dhcraft/dhcraft-mark-watercolor-128.png">
 <link rel="stylesheet" href="css/start-catalogue.css">
 <link rel="stylesheet" href="css/project-workspace.css">
+<link rel="stylesheet" href="css/atlas-person-network.css">
 <link rel="stylesheet" href="css/atlas-records-compact.css">
 <script type="module" src="js/start-catalog.js"></script>
 <script type="module" src="js/upload-entry.js"></script>
@@ -153,6 +154,11 @@
 <section class="map-area" aria-label="Absendeorte und Versandjahre">
 <h1 id="atlas-space-heading" class="sr" hidden>Karte der Absendeorte</h1>
 <div class="controls" id="atlas-map-controls" hidden>
+    <div id="atlas-network-places" hidden role="group" aria-label="Absendeort wählen">
+        <button type="button" aria-pressed="false"></button>
+        <button type="button" aria-pressed="false"></button>
+        <a class="atlas-network-jump" href="#atlas-person-network">Zum Personennetz</a>
+    </div>
     <div class="atlas-perspectives" id="atlas-perspectives" role="group" aria-label="Kartenperspektive" hidden>
         <button id="perspective-oblique" type="button" aria-pressed="false">Schräg</button>
         <button id="perspective-top" type="button" aria-pressed="false">Draufsicht</button>
@@ -201,6 +207,7 @@
         <button type="button" id="clear-day" hidden>Tag aufheben</button>
     </div>
 </section>
+<section id="atlas-person-network" aria-label="Personennetz" tabindex="-1" hidden></section>
 <section id="atlas-exchanges" class="atlas-analysis" aria-label="Briefwechsel" hidden></section>
 <section id="atlas-contexts" class="atlas-analysis atlas-contexts" aria-labelledby="atlas-contexts-heading" hidden></section>
 <p id="map-empty" class="map-empty" hidden></p>

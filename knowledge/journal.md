@@ -46,6 +46,10 @@ Als Ausgangspunkt der Startseite ist die [lokale Fassung mit Projektlogo und Upl
 
 ## Einträge
 
+### 2026-11-29, Absendeorte und Personennetz für Graz und Wien
+
+Das HSA-Beispiel für 1913 verknüpft die Karte mit dem Personennetz der Wahl. Die Briefbelege werden aus dem gemeinsamen Index der Briefwechsel geöffnet. Im gebündelten CMIF fehlen Empfangsorte, daher beruht die Karte auf den belegten Absendeorten. Der Browserprüffall steht in [Testing](testing.md#karte-und-personennetz).
+
 ### 2026-11-29, Raum-Zeit-Grafik mit eigener Briefvorschau
 
 Nach dem markierten Bildschirmbild wurde der Entwurf mit großem Kartenbereich und gemeinsamem Briefpanel unter der Grafik freigegeben. Die vorherige Anordnung in zwei Spalten entfällt in der Schrägansicht. Die Jahresmarken zeigen eine auswählbare Vorschau. Gleiche Metadaten werden in der Briefliste zusammengefasst. Die lokale Prüfung in `research-artefacts/interface-study/check-reading.mjs` kontrolliert, dass die Karte beim Öffnen der Briefliste ihre Breite behält und die Jahresvorschau die richtige Teilmenge öffnet.

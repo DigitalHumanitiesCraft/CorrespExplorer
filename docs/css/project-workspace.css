@@ -84,14 +84,14 @@ body:not(.upload-entry) .upload-home{display:none}
 .upload-entry .study-head .import{visibility:hidden}
 @media(max-width:42rem){.study-head form{grid-row:2;grid-column:1/-1}.study-head .import{grid-column:2;grid-row:1}}
 
-.project-site[data-atlas-view="spacetime"] .map-area #reading-header {
+.project-site:is([data-atlas-view="spacetime"], [data-place-network]) .map-area #reading-header {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-xs) var(--space-md);
     padding-block: var(--space-sm);
 }
-.project-site[data-atlas-view="spacetime"] #reading-title {
+.project-site:is([data-atlas-view="spacetime"], [data-place-network]) #reading-title {
     flex-basis: auto;
     font-size: clamp(1.2rem, 2vw, 1.65rem);
 }
@@ -121,20 +121,20 @@ body:not(.upload-entry) .upload-home{display:none}
 .project-site :is(#toggle, #reset-camera, #coverage, #export-menu > summary) svg {
     vertical-align: middle;
 }
-.project-site[data-atlas-view="spacetime"] :is(#toggle, #reset-camera, #coverage, #export-menu > summary):not([hidden]) {
+.project-site:is([data-atlas-view="spacetime"], [data-place-network]) :is(#toggle, #reset-camera, #coverage, #export-menu > summary):not([hidden]) {
     box-sizing: border-box;
     display: inline-grid;
     place-items: center;
     min-inline-size: 44px;
     min-block-size: 44px;
 }
-.project-site[data-atlas-view="spacetime"] #export-menu > summary {
+.project-site:is([data-atlas-view="spacetime"], [data-place-network]) #export-menu > summary {
     list-style: none;
 }
-.project-site[data-atlas-view="spacetime"] #export-menu > summary::-webkit-details-marker {
+.project-site:is([data-atlas-view="spacetime"], [data-place-network]) #export-menu > summary::-webkit-details-marker {
     display: none;
 }
-.project-site[data-atlas-view="spacetime"] .atlas-control-text {
+.project-site:is([data-atlas-view="spacetime"], [data-place-network]) .atlas-control-text {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -159,5 +159,64 @@ body:not(.upload-entry) .upload-home{display:none}
         overflow: hidden;
         clip-path: inset(50%);
         white-space: nowrap;
+    }
+}
+
+.project-site[data-place-network] .reading-graphic {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+}
+.project-site[data-place-network] #atlas-map-controls {
+    grid-column: 1;
+    grid-row: 1;
+}
+.project-site[data-place-network] #stage {
+    grid-column: 1;
+    grid-row: 2;
+    min-block-size: clamp(340px, 54dvh, 580px);
+}
+.project-site[data-place-network] #atlas-person-network {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    min-inline-size: 0;
+    padding-inline: var(--space-md);
+}
+.project-site[data-place-network] .reading-workspace:has(#atlas-evidence[open]) {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline-end: 0;
+}
+.project-site[data-place-network] :is(#atlas-perspectives, #reading-summary) {
+    display: none;
+}
+#atlas-network-places:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+}
+#atlas-network-places button {
+    min-block-size: 44px;
+    padding-inline: var(--space-sm);
+}
+#atlas-network-places button[aria-pressed="true"] {
+    color: var(--color-bg);
+    background: var(--color-primary-dark);
+}
+.atlas-network-jump {
+    display: none;
+}
+@media (max-width: 850px) {
+    .atlas-network-jump {
+        display: inline-flex;
+        pointer-events: auto;
+        align-items: center;
+        min-block-size: 44px;
+    }
+    .project-site[data-place-network] .reading-graphic {
+        display: block;
+    }
+    .project-site[data-place-network] #stage {
+        min-block-size: 320px;
     }
 }

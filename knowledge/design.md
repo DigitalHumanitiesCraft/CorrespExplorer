@@ -290,6 +290,10 @@ Die Schrägansicht nutzt den Arbeitsbereich über der Briefliste. Ort und Jahre 
 
 In der Briefliste erscheinen übereinstimmende Orts- und Editionsangaben einmal. Unterschiedliche oder fehlende Angaben bleiben in den Briefzeilen sichtbar. Suche und Export beziehen sich auf dieselbe gefilterte Menge, die Seitenlänge beeinflusst den Exportumfang nicht.
 
+## Absendeort und Personennetz
+
+Der Vergleich Graz und Wien 1913 zeigt die beiden Absendeorte in der Karte. Wahl eines Orts wechselt das zugehörige Personennetz. Die stärksten Verbindungen sind in der Grafik bedienbar, die vollständige Liste führt auch kleinere Verbindungen. Eine Verbindung öffnet ihre Briefnachweise unter Karte und Netz. Im HSA-Beispiel fehlen Empfangsorte. Die Karte zeigt die bekannten Absendeorte und das Netz die Personenbeziehungen.
+
 ## Rückmeldungen des Operators
 
 ### 2026-11-29, Platz und Beschriftungen in der Raum-Zeit-Ansicht

@@ -8,6 +8,7 @@ import { renderAtlasTime, renderAtlasMonths, renderAtlasChronology } from './atl
 import { mountAtlasCatalog } from './atlas-catalog.js';
 import { compareRecordDates, mountAtlasRecords, renderAtlasLetterEvidence } from './atlas-records.js';
 import { mountAtlasMap } from './atlas-map.js';
+import { mountPersonNetwork } from './atlas-person-network.js';
 import { hasAtlasExchanges, mountAtlasExchanges } from './atlas-exchanges.js';
 import { atlasContextCapabilities, mountAtlasContexts } from './atlas-contexts.js';
 import { mountAtlasPeople } from './atlas-people.js';
@@ -86,6 +87,9 @@ let dateReading, datedConflict;
 let activeDay = '', activeMonth = '', timeRows = [], baseTimeRows = [], profileBase = [], undatedRows = [], importTask, loadingExample = 0;
 let selectedRows=[], dataGroups={}, excluded=null, qualityLimit=40;
 let pointOpener;
+let usePlaceNetwork = false;
+let networkRows;
+const showingPlaceNetwork = () => usePlaceNetwork && view === 'map' && Boolean(comparePlace);
 let point, rowsAtPoint = [], selectedLetter, renderedPointRecord, hovered, focusKey;
 let camera = {yaw:0,pitch:Math.PI/2,zoom:1,dx:0,dy:0,top:true};
 let groups = [], scenePoints=new Map();
@@ -239,6 +243,7 @@ function loadDataset(id, query = null) {
     hasExchanges = hasAtlasExchanges(data[id]);
     contextCapabilities = atlasContextCapabilities(data[id]);
     view = availableView(requestedView(query) || (config.comparison ? 'collections' : null));
+    usePlaceNetwork = query?.get('network') === 'places';
     spatialView = isSpatial(view) ? view : profile.spacetime ? 'spacetime' : 'map';
     resetCamera(spatialView !== 'spacetime');
     const firstLoad = !$('atlas-entry').hidden;
@@ -269,6 +274,7 @@ function restoreSelection(query) {
         : query?.get('camera') === 'oblique' && profile.spacetime ? 'spacetime' : null;
     if (perspective) changePerspective(perspective);
     view = target;
+    usePlaceNetwork = query?.get('network') === 'places';
     exchangeState = exchangeFrom(query);
     const requestedYear = query?.get('collectionYear') || '';
     collectionYear = /^\d{4}$/.test(requestedYear) ? Number(requestedYear) : null;
@@ -403,6 +409,10 @@ function filter() {
     mapPlaces = null;
     motion = null;
     if (point && !pointRows().length) point = null;
+    if (!point && showingPlaceNetwork()) {
+        const geo = [place, comparePlace].map(key => placeSites.get(key)).find(site => shapeFrame.bySite.has(site));
+        if (geo) point = { geo, year: null };
+    }
     if (selectedLetter) selectedLetter = pointRows().find(row => row.id === selectedLetter.id) ?? null;
     refresh();
 }
@@ -611,6 +621,11 @@ function renderList() {
     pin(popover,anchor());
 }
 function paintPopover() {
+    if (showingPlaceNetwork()) {
+        yearPreview.hidden = true;
+        popover.hidden = true;
+        return;
+    }
     const compact = inlineReading && view === 'spacetime' && point && !selectedLetter;
     yearPreview.hidden = !compact;
     if (compact) {
@@ -692,16 +707,37 @@ function refresh() {
     $('perspective-top').setAttribute('aria-pressed', view === 'map');
     const selection = selectedRows;
     const usingMap = view === 'map';
-    const canUseMapLibre = usingMap && mapAvailable;
-    $('atlas-map').hidden = !usingMap;
+    const networkVisible = showingPlaceNetwork();
+    document.body.toggleAttribute('data-place-network', networkVisible);
+    $('atlas-person-network').hidden = !networkVisible;
+    $('atlas-network-places').hidden = !networkVisible;
+    if (networkVisible) {
+        const currentRows = shapeFrame.bySite.get(point?.geo) || null;
+        const placeButtons = $('atlas-network-places').querySelectorAll('button');
+        for (const [index, key] of [place, comparePlace].entries()) {
+            const site = placeSites.get(key);
+            const button = placeButtons[index];
+            const count = shapeFrame.bySite.get(site)?.length ?? 0;
+            button.textContent = knownPlaces.get(site).name + ' (' + num(count) + ')';
+            button.dataset.geo = site;
+            button.disabled = count === 0;
+            button.setAttribute('aria-pressed', String(point?.geo === site));
+        }
+        if (currentRows !== networkRows) {
+            personNetwork.update(currentRows || [], knownPlaces.get(point?.geo)?.name || '');
+            networkRows = currentRows;
+        }
+    } else networkRows = undefined;
+    const canUseMapLibre = usingMap && mapAvailable && !networkVisible;
+    $('atlas-map').hidden = !usingMap || networkVisible;
     svg.toggleAttribute('hidden', canUseMapLibre);
     $('atlas-basemap').hidden = !canUseMapLibre;
     if (view !== currentFilterView) {
         $('series-filter').open = view !== 'map';
         currentFilterView = view;
     }
-    $('atlas-map-counts').hidden = !usingMap;
-    if (usingMap) {
+    $('atlas-map-counts').hidden = !usingMap || networkVisible;
+    if (usingMap && !networkVisible) {
         const counts = new Map();
         for (const { geo, coordinate } of selection) {
             if (coordinate) counts.set(geo, (counts.get(geo) || 0) + 1);
@@ -799,7 +835,7 @@ function refresh() {
         const scope = $('topic').value ? ' zum Thema' : '';
         text('atlas-undated', num(undatedRows.length) + scope + ' ohne Versandjahr' + (inlineReading && (from !== config.years[0] || to !== config.years[1]) ? ' (außerhalb der Jahresauswahl)' : ''));
     }
-    const mapReading = mapAvailable ? 'Absendeorte öffnen Briefe. Ringe bündeln Nachweise.' : 'Kreisfläche nach Briefzahl';
+    const mapReading = networkVisible ? 'Absendeort wählen, um sein Personennetz zu öffnen.' : mapAvailable ? 'Absendeorte öffnen Briefe. Ringe bündeln Nachweise.' : 'Kreisfläche nach Briefzahl';
     const cubeReading = 'Höhe = Versandjahr, Breite = Briefzahl';
     text('reading', showingTime ? (activeDay ? dateLabel({date: activeDay}) : activeMonth ? monthLabel.format(new Date(activeMonth + '-01T00:00:00Z')) : '')
         : showingSpace ? (camera.top ? mapReading : cubeReading) : '');
@@ -826,6 +862,7 @@ function choose(mark) {
     choosePlace(mark.dataset.geo, mark.dataset.year ? Number(mark.dataset.year) : null);
 }
 function choosePlace(geo, year = null, opener = null) {
+    if (showingPlaceNetwork() && evidence.open) evidence.close();
     pointOpener = opener;
     if(camera.top&&point?.geo===geo&&point.year!==null)year=point.year;
     if (camera.top && from === to && shapeFrame.buckets.has(geo + '|' + from)) year = from;
@@ -836,6 +873,7 @@ function choosePlace(geo, year = null, opener = null) {
     $('search').value='';
     refresh();
     updateAtlasHistory();
+    if (showingPlaceNetwork()) return;
     if (inlineReading && view === 'spacetime' && !selectedLetter) {
         if (!opener) yearPreviewOpen.focus({ preventScroll: true });
     } else $('close').focus({preventScroll:true});
@@ -1085,7 +1123,7 @@ $('atlas-collection-actions').addEventListener('keydown', event => {
         closeCollectionMenu();
     }
 });
-const sidebar = mountFilterSidebar($('toggle'), () => inlineReading && view === 'spacetime');
+const sidebar = mountFilterSidebar($('toggle'), () => inlineReading && (view === 'spacetime' || (view === 'map' && usePlaceNetwork)));
 function fitViewport() {
     const stage = $('stage');
     const width = stage.clientWidth, height = stage.clientHeight;
@@ -1192,6 +1230,7 @@ function atlasURL() {
     for (const key of ['view', 'from', 'to', 'place', 'comparePlace', 'day', 'month', ...roles, 'camera']) {
         if (state[key]) url.searchParams.set(key, state[key]);
     }
+    if (usePlaceNetwork) url.searchParams.set('network', 'places');
     if (state.series.length !== config.series.length) url.searchParams.set('series', state.series.join(','));
     if (view === 'exchanges') updateExchangeQuery(url.searchParams);
     if (view === 'collections' && collectionYear) url.searchParams.set('collectionYear', collectionYear);
@@ -1357,7 +1396,7 @@ function readingTitle() {
         .map(field => field.selectedOptions[0].text);
     const time = activeDay || activeMonth || (from === to ? 'im Jahr ' + from : 'von ' + from + ' bis ' + to);
     const period = from !== config.years[0] || to !== config.years[1] || activeDay || activeMonth;
-    if (view === 'spacetime' && locations.length) {
+    if ((view === 'spacetime' || showingPlaceNetwork()) && locations.length) {
         const years = from === to ? String(from) : from + '–' + to;
         return locations.join(' und ') + ' ' + (activeDay || activeMonth || years);
     }
@@ -1378,13 +1417,28 @@ if (inlineReading) {
     const graphic = element('div', {className:'reading-graphic'});
     $('atlas-space-heading').before(header);
     $('atlas-time').before(area);
-    graphic.append($('atlas-map-controls'), $('stage'), $('map-empty'), $('atlas-time'), $('atlas-exchanges'), $('atlas-contexts'));
+    graphic.append($('atlas-map-controls'), $('stage'), $('map-empty'), $('atlas-person-network'), $('atlas-time'), $('atlas-exchanges'), $('atlas-contexts'));
     $('other-filters').append($('compare-place-filter'));
     area.append(graphic, evidence);
     const actions = element('div', {className:'reading-actions'});
     header.append(actions);
     actions.append(button, $('export-menu'), $('coverage'));
 }
+
+const personNetwork = mountPersonNetwork($('atlas-person-network'), {
+    openRecords: (rows, title, opener) => openAnalysisRecords(rows, title, null, opener)
+});
+document.querySelector('.atlas-network-jump').addEventListener('click', event => {
+    event.preventDefault();
+    const network = $('atlas-person-network');
+    network.focus({ preventScroll: true });
+    network.scrollIntoView({ block: 'start' });
+});
+$('atlas-network-places').addEventListener('click', event => {
+    const placeButton = event.target.closest('button[data-geo]');
+    if (!placeButton) return;
+    choosePlace(placeButton.dataset.geo);
+});
 
 const exchanges = mountAtlasExchanges($('atlas-exchanges'), {
     openRecords: openAnalysisRecords,
