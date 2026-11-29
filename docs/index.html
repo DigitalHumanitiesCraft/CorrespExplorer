@@ -34,84 +34,78 @@
 </head>
 <body class="workbench-site start-page">
     <a class="workbench-skip" href="#main-content">Zum Inhalt</a>
-    <header class="workbench-head public-head">
-        <div class="workbench-frame">
+    <header class="workbench-head public-head start-head">
+        <div class="workbench-frame start-head__inner">
             <a class="public-brand" href="index.html" aria-current="page">CorrespExplorer</a>
+            <form class="start-catalogue" id="start-catalogue" action="atlas.html" method="get" role="search">
+                <input type="hidden" name="import" value="catalog">
+                <label class="visually-hidden" for="start-catalogue-query">Briefbestände suchen</label>
+                <div class="start-catalogue-field">
+                    <input id="start-catalogue-query" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Briefbestände suchen">
+                    <button type="submit">Suchen</button>
+                    <ul class="start-catalogue-options" id="start-catalogue-options" role="listbox" aria-label="Vorgeschlagene Briefbestände" hidden></ul>
+                </div>
+                <p class="start-catalogue-status" id="start-catalogue-status" role="status"></p>
+            </form>
+            <nav class="start-head__actions" aria-label="Katalog und Import">
+                <details class="start-head__menu" name="start-head-menu">
+                    <summary>Katalog</summary>
+                    <div>
+                        <a href="atlas.html?import=catalog">Alle Bestände</a>
+                        <a href="atlas.html?import=people">Personen suchen</a>
+                    </div>
+                </details>
+                <details class="start-head__menu start-head__import" name="start-head-menu">
+                    <summary>CMIF öffnen</summary>
+                    <div>
+                        <a href="atlas.html?import=files">CMIF-Dateien öffnen</a>
+                        <a href="atlas.html?import=url">Über eine URL laden</a>
+                    </div>
+                </details>
+            </nav>
         </div>
     </header>
     <main class="workbench-page workbench-frame" id="main-content" tabindex="-1">
         <div class="error-message" id="error-message" role="alert"></div>
-        <section aria-labelledby="start-title">
-            <h1 id="start-title">Briefbestände erkunden</h1>
-            <p class="workbench-intro">Wer schrieb wem, wann und von wo?</p>
-            <div class="start-access">
-                <div>
-                    <form class="start-catalogue" id="start-catalogue" action="atlas.html" method="get">
-                        <input type="hidden" name="import" value="catalog">
-                        <label for="start-catalogue-query">Briefbestände suchen</label>
-                        <div class="start-catalogue-field">
-                            <input id="start-catalogue-query" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Titel oder Datenanbieter">
-                            <button type="submit">Suchen</button>
-                            <ul class="start-catalogue-options" id="start-catalogue-options" role="listbox" aria-label="Vorgeschlagene Briefbestände" hidden></ul>
-                        </div>
-                        <p class="start-catalogue-status" id="start-catalogue-status" role="status"></p>
-                    </form>
-                    <div class="start-access__links">
-                        <a href="atlas.html?import=catalog">Alle Bestände</a>
-                        <a href="atlas.html?import=people">Personen suchen</a>
-                    </div>
-                </div>
-                <nav class="start-access__import" aria-label="Eigene CMIF-Daten">
-                    <div class="start-access__links">
-                        <a class="start-access__file" href="atlas.html?import=files">CMIF-Dateien öffnen</a>
-                        <a href="atlas.html?import=url" aria-label="Über eine URL laden">URL laden</a>
-                    </div>
-                </nav>
+        <h1 id="start-title">Briefbestände erkunden</h1>
+        <figure class="start-timeline" aria-labelledby="start-title">
+            <div class="start-timeline__axis" hidden>
+                <span>Versandjahr öffnen</span>
+                <div class="start-timeline__ticks" aria-hidden="true"></div>
             </div>
-        </section>
-        <section class="start-examples" aria-labelledby="examples-title">
-            <figure class="start-examples__figure">
-                <figcaption class="start-examples__heading">
-                    <h2 id="examples-title">Beispielbestände</h2>
-                    <p>Nachweise je Jahr, eigene Skalen. Markiertes Jahr öffnen.</p>
-                </figcaption>
-                <ul class="start-examples__list" role="list">
-                    <li class="start-example" data-start-example="hsa">
+            <ul class="start-timeline__list" role="list">
+                <li class="start-example" data-start-example="hsa">
+                    <div class="start-example__heading">
                         <a class="start-example__name" href="atlas.html?dataset=hsa">Hugo Schuchardt Archiv</a>
-                        <p class="start-example__question">Wann häufen sich Schuchardts Briefe?</p>
-                        <a class="start-example__profile" href="atlas.html?dataset=hsa" hidden>
-                            <span class="start-example__axis">
-                                <span class="start-example__range"></span>
-                                <span class="start-example__year"></span>
-                            </span>
-                        </a>
-                        <span class="start-example__coverage" id="profile-coverage-hsa" hidden></span>
-                    </li>
-                    <li class="start-example" data-start-example="triangle">
+                        <span class="start-example__coverage" hidden></span>
+                        <select class="start-example__picker" hidden>
+                            <option value="">Jahr öffnen</option>
+                        </select>
+                    </div>
+                    <div class="start-example__track" role="group" hidden></div>
+                </li>
+                <li class="start-example" data-start-example="triangle">
+                    <div class="start-example__heading">
                         <a class="start-example__name" href="atlas.html?dataset=triangle">Humboldt, Gauß und Bessel</a>
-                        <p class="start-example__question">Wie verteilen sich die drei Briefwechsel über die Zeit?</p>
-                        <a class="start-example__profile" href="atlas.html?dataset=triangle" hidden>
-                            <span class="start-example__axis">
-                                <span class="start-example__range"></span>
-                                <span class="start-example__year"></span>
-                            </span>
-                        </a>
-                        <span class="start-example__coverage" id="profile-coverage-triangle" hidden></span>
-                    </li>
-                    <li class="start-example" data-start-example="schoenbach">
+                        <span class="start-example__coverage" hidden></span>
+                        <select class="start-example__picker" hidden>
+                            <option value="">Jahr öffnen</option>
+                        </select>
+                    </div>
+                    <div class="start-example__track" role="group" hidden></div>
+                </li>
+                <li class="start-example" data-start-example="schoenbach">
+                    <div class="start-example__heading">
                         <a class="start-example__name" href="atlas.html?dataset=schoenbach">Fünf Briefe aus dem Nachlass Schönbach</a>
-                        <p class="start-example__question">Aus welchen Jahren stammen die fünf Nachweise?</p>
-                        <a class="start-example__profile" href="atlas.html?dataset=schoenbach" hidden>
-                            <span class="start-example__axis">
-                                <span class="start-example__range"></span>
-                                <span class="start-example__year"></span>
-                            </span>
-                        </a>
-                        <span class="start-example__coverage" id="profile-coverage-schoenbach" hidden></span>
-                    </li>
-                </ul>
-            </figure>
-        </section>
+                        <span class="start-example__coverage" hidden></span>
+                        <select class="start-example__picker" hidden>
+                            <option value="">Jahr öffnen</option>
+                        </select>
+                    </div>
+                    <div class="start-example__track" role="group" hidden></div>
+                </li>
+            </ul>
+        </figure>
         <div class="start-related">
             <a href="atlas.html?dataset=schoenbach-comparison">Schönbach mit Schuchardt vergleichen</a>
             <details class="classic-preview" id="classic-preview">

@@ -1322,32 +1322,33 @@ class Smoke:
                 page.set_viewport_size({"width": width, "height": height})
                 page.goto(self.base + "index.html#main-content")
                 expect(page.locator("[data-start-example]")).to_have_count(3)
+                expect(page.locator("header #start-catalogue")).to_be_visible()
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 for dataset, year, count in cases:
                     example = page.locator(f'[data-start-example="{dataset}"]')
                     expect(example.locator(".start-example__name")).to_have_attribute(
                         "href", f"atlas.html?dataset={dataset}"
                     )
-                    chart = example.locator(".start-example__profile")
-                    expect(chart).to_be_visible()
-                    expect(chart).to_have_attribute(
-                        "aria-label", re.compile(rf"{year}: {count} Briefnachweise öffnen")
-                    )
-                    expect(example.locator("svg .start-example__peak")).to_have_count(1)
+                    chart = example.locator(".start-example__track")
+                    mark = chart.locator(f'[data-year="{year}"]')
+                    expect(mark).to_be_visible()
+                    expect(mark).to_have_attribute("data-count", count)
                     if dataset == "hsa":
-                        expect(
-                            example.get_by_text("304 ohne Jahreszuordnung")
-                        ).to_be_visible()
+                        expect(example.get_by_text("304 ohne eindeutiges Jahr")).to_be_visible()
                     if dataset == "triangle":
-                        expect(
-                            example.get_by_text("10 ohne Jahreszuordnung")
-                        ).to_be_visible()
+                        expect(example.get_by_text("10 ohne eindeutiges Jahr")).to_be_visible()
                     if width == 360 and dataset == "hsa":
-                        chart.locator(".start-example__peak").click()
+                        example.get_by_role("combobox").select_option(
+                            mark.get_attribute("href")
+                        )
                     elif width == 360:
-                        chart.locator(".start-example__year").click()
+                        mark.click()
                     else:
-                        chart.press("Enter")
+                        mark.focus()
+                        mark.press("ArrowRight")
+                        if dataset == "hsa":
+                            expect(chart.locator('[data-year="1913"]')).to_be_focused()
+                        mark.press("Enter")
                     expect(page.locator("#summary-count")).to_have_attribute(
                         "data-count", count, timeout=20_000
                     )
@@ -1355,7 +1356,7 @@ class Smoke:
                     assert query.get("dataset") == [dataset]
                     assert query.get("from") == query.get("to") == [year]
                     page.go_back()
-                    expect(example.locator(".start-example__profile")).to_be_visible()
+                    expect(example.locator(".start-example__track")).to_be_visible()
 
                 catalog = page.get_by_role("combobox", name="Briefbestände suchen")
                 catalog.fill("Hugo Schuchardt")
