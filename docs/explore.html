@@ -35,6 +35,8 @@
     <link rel="stylesheet" href="css/rail.css">
     <link rel="stylesheet" href="css/time.css">
     <link rel="stylesheet" href="css/exchange-year-chart.css">
+    <link rel="stylesheet" href="css/site-frame.css">
+    <script type="module" src="js/site-frame.js"></script>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Zum Inhalt springen</a>
@@ -57,47 +59,37 @@
     <!-- Result count after filtering, for screen readers -->
     <div id="filter-status" class="visually-hidden" role="status" aria-live="polite"></div>
 
-    <!-- Simple Navigation for Explore -->
-    <nav class="navbar" aria-label="Hauptnavigation">
+    <header class="navbar public-head">
         <div class="nav-brand">
-            <a href="index.html" class="nav-brand-link">
-                <span class="visually-hidden">Zur Startseite: </span>
-                <span class="brand-text" id="dataset-title">CorrespExplorer</span>
-            </a>
+            <a href="index.html" class="public-brand">CorrespExplorer</a>
+            <span class="public-dataset-name" id="dataset-title"></span>
         </div>
-        <div class="view-groups" role="group" aria-label="Ansichten">
+        <nav class="view-groups" aria-label="Ansichten">
             <button type="button" class="view-group-btn" data-group="overview" aria-pressed="true">Übersicht</button>
             <button type="button" class="view-group-btn" data-group="letters" aria-pressed="false">Briefe</button>
             <button type="button" class="view-group-btn" data-group="persons" aria-pressed="false">Personen</button>
             <button type="button" class="view-group-btn" data-group="places" aria-pressed="false">Orte</button>
             <button type="button" class="view-group-btn" data-group="time" aria-pressed="false">Zeit</button>
             <button type="button" class="view-group-btn" data-group="topics" aria-pressed="false">Themen</button>
-        </div>
+        </nav>
         <div class="nav-links">
             <button id="sidebar-toggle" class="nav-link sidebar-toggle" aria-controls="explore-sidebar" aria-expanded="false" aria-label="Filter anzeigen" title="Filter">
                 <i class="fas fa-sliders-h" aria-hidden="true"></i>
             </button>
             <input id="file-input" class="visually-hidden" type="file" accept=".xml,application/xml,text/xml" multiple>
-            <label for="file-input" class="dashboard-import">Eigene CMIF-Datei öffnen</label>
+            <label for="file-input" class="dashboard-import">CMIF öffnen</label>
             <button type="button" class="nav-link" popovertarget="dashboard-tools" aria-label="Weitere Werkzeuge">Mehr</button>
             <div id="dashboard-tools" popover>
             <a href="explore.html?json=data/hsa-letters.json&amp;view=comparison&amp;compareA=34446283&amp;compareB=18030027&amp;compareYear=1913" class="nav-link">HSA-Briefwechsel vergleichen</a>
-            <a href="index.html?dataset=hsa" class="nav-link">Beispielbrief und URL-Import</a>
+            <a href="index.html?dataset=hsa#classic-preview" class="nav-link">Beispielbrief und URL-Import</a>
             <a href="wissenskorb.html" class="nav-link basket-nav-link" title="Wissenskorb" id="basket-nav-link">
                 <i class="fas fa-star" aria-hidden="true"></i>
                 <span class="nav-link-text">Korb</span>
                 <span class="basket-badge" id="basket-badge">0</span>
             </a>
-            <button id="export-btn" class="nav-link" aria-label="Export" title="Daten exportieren">
-                <i class="fas fa-download" aria-hidden="true"></i> <span class="nav-link-text">Export</span>
-            </button>
-            <a href="about.html" class="nav-link" title="About">
-                <i class="fas fa-info-circle" aria-hidden="true"></i>
-                <span class="nav-link-text">About</span>
-            </a>
             </div>
         </div>
-    </nav>
+    </header>
     <div id="error-message" role="alert"></div>
     <div id="loading-state" role="status"><span id="loading-text"></span></div>
 
@@ -766,7 +758,7 @@
                 </div>
 
                 <!-- The letters of the selection under every view but the letter list (letters-drawer.js) -->
-                <div class="letters-drawer" id="letters-drawer">
+                <footer class="letters-drawer public-foot public-foot--workspace" id="letters-drawer" role="contentinfo" aria-label="Auswahl und Projekt">
                     <div class="letters-drawer__panel hidden" id="letters-drawer-panel" role="region" aria-label="Briefe der Auswahl" tabindex="-1">
                         <div class="letters-drawer__grip" id="letters-drawer-grip" role="separator" aria-orientation="horizontal" aria-label="Höhe der Briefliste, Pfeiltasten ändern sie" aria-controls="letters-drawer-list" aria-valuemin="96" tabindex="0"></div>
                         <div class="letters-drawer__evidence hidden" id="letters-drawer-evidence">
@@ -783,8 +775,12 @@
                             <i class="fas fa-chevron-up letters-drawer__chevron" aria-hidden="true"></i>
                         </button>
                         <button type="button" class="letters-drawer__all hidden" id="letters-drawer-all">Alle in der Liste</button>
+                        <div class="public-foot-actions">
+                            <button type="button" id="export-btn" class="public-foot-export">Export</button>
+                            <div data-project-links><a href="about.html">Über CorrespExplorer</a></div>
+                        </div>
                     </div>
-                </div>
+                </footer>
 
             </main>
         </div>

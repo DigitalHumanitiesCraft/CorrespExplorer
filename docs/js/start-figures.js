@@ -282,9 +282,13 @@ function setRecord(next, { move = true } = {}) {
     applyTags();
     textAlternative.textContent = describe(entry?.summary, DATASETS[current], next);
     if (!DATASETS[current]?.own) {
-        const params = new URLSearchParams({ dataset: current });
-        if (next?.id) params.set('letter', next.id);
-        history.replaceState(history.state, '', `${window.location.pathname}?${params.toString()}`);
+        const url = new URL(location.href);
+        // The figure shares the start route with file lists and notices, which own those addresses.
+        if (url.searchParams.has('files') || url.searchParams.has('notice')) return;
+        url.searchParams.set('dataset', current);
+        if (next?.id) url.searchParams.set('letter', next.id);
+        else url.searchParams.delete('letter');
+        history.replaceState(history.state, '', url);
     }
 }
 

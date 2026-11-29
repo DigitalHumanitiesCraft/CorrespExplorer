@@ -30,7 +30,7 @@ Version 0.9.0 mit dem Prüfstand `reviewed` wurde am 2026-11-16 als GitHub Pre-r
 Beim Wiedereinstieg ohne den Operator zu tun:
 
 1. Vor der Vergabe einer neuen Versionsnummer den Entwicklungsstand gegen den festen Aufgabensatz und die fachliche Bildschirmabnahme beurteilen.
-2. Das beauftragte und zurückgestellte gemeinsame Register aus Briefen, Personen und Orten und die Anpassung von Kopf und Fuß des Explorers. Startseite, Startansicht und die Wahl von Raster und Treemap bleiben, wie der Operator sie gutgeheißen hat.
+2. Das beauftragte und zurückgestellte gemeinsame Register aus Briefen, Personen und Orten.
 3. Die Prüfungen ohne fachliche Entscheidung: manuelle Aufgaben des Aufgabensatzes, Screenreader, andere Browser, eine vollständige Prüfung bei 200 Prozent Zoom, ein neuer Lauf von axe-core und die Überschreitungen der Dichtemessung aus [testing.md](testing.md). Weitere Befunde wie doppelte Ortskennungen, zusätzliche Sprachlisten und die Bedienung des Wissenskorbs führt [plan.md](plan.md).
 
 Der [räumliche Arbeitsbereich des Atlas](variants/next-promptotype/atlas.md#ortsvergleich-in-raum-und-zeit) steht zur Bildschirmabnahme. Die [Spezifikation](specification.md#bestandsfindung-und-zusätzliche-atlas-ansichten) beschreibt Autocomplete, Briefwechsel und die datenabhängigen Atlas-Ansichten. Ihre Eignung für unterschiedlich gut erschlossene Bestände bleibt eine fachliche Prüfung. Beim älteren Explorer-Link mit `cs=` blieb der Ladezustand in einem frischen Browser länger als 30 Sekunden stehen. Der direkte API-Aufruf und der Atlas-Import für Bullinger 1545 antworteten. Die Ursache des älteren Ladewegs ist offen.
@@ -43,6 +43,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 - Den Einstieg in das Hugo Schuchardt Archiv nannte sie „fast ein bisschen überfordernd“. Der Explorer öffnet mit allen Personen, Karte, Zeitleiste und Themenraster zugleich.
 
 ## Einträge
+
+### 2026-11-29 Gemeinsamer öffentlicher Einstieg
+
+Die Startseite führt Katalog, Beispielbestände und klassische Vorschau zusammen. Die ältere Startadresse erhält Parameter und Fragment. Atlas und klassischer Explorer verwenden dieselbe Wortmarke und dieselben Projektlinks. Beide bieten Export neben der Auswahl an. In der unabhängigen Prüfung fehlte der Fokus auf die Vorschau bei alten Beispielbrief-Links und das Atlas-Exportmenü ragte bei schmalem Fenster aus dem Bild. Die Vorschau öffnet jetzt am Inhalt, das Exportmenü bleibt innerhalb des Fensters. [Browserprüfung](testing.md#öffentliche-einstiege-und-seitenrahmen)
 
 ### 2026-11-29 Zeichenarbeit der Raum-Zeit-Ansicht
 

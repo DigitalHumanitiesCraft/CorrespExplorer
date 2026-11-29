@@ -9,12 +9,14 @@
     <link rel="stylesheet" href="vendor/fonts/fonts.css">
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/workbench-home.css">
+    <link rel="stylesheet" href="css/site-frame.css">
+    <script type="module" src="js/site-frame.js"></script>
 </head>
 <body class="workbench-site">
     <a class="workbench-skip" href="#about-content">Zum Inhalt</a>
-    <header class="workbench-head">
+    <header class="workbench-head public-head">
         <div class="workbench-frame">
-            <a class="workbench-brand" href="start.html">CorrespExplorer</a>
+            <a class="public-brand" href="index.html">CorrespExplorer</a>
             <div class="workbench-head-actions">
                 <a href="atlas.html?import=files">CMIF-Dateien öffnen</a>
             </div>
@@ -78,14 +80,6 @@
             </ul>
         </section>
     </main>
-    <footer class="workbench-foot">
-        <div class="workbench-frame">
-            <nav aria-label="Informationen zum Werkzeug">
-                <a href="about.html" aria-current="page">Über CorrespExplorer</a>
-                <a href="about.html#quellen">Quellen und Lizenzen</a>
-                <a href="https://github.com/DigitalHumanitiesCraft/CorrespExplorer">Quellcode</a>
-            </nav>
-        </div>
-    </footer>
+    <footer class="workbench-foot public-foot"><div class="workbench-frame" data-project-links><a href="about.html">Über CorrespExplorer</a></div></footer>
 </body>
 </html>

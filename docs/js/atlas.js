@@ -232,7 +232,7 @@ function loadDataset(id, query = null) {
     const firstLoad = !$('atlas-entry').hidden;
     $('atlas-entry').hidden = true;
     if (firstLoad) toggleSidebar(profile.time !== 'chronology' && !matchMedia('(max-width: 860px)').matches, false);
-    for (const control of ['toggle', 'atlas-views', 'open-evidence', 'coverage', 'csv', 'json', 'share']) $(control).hidden = false;
+    for (const control of ['toggle', 'atlas-views', 'open-evidence', 'coverage', 'export-menu', 'csv', 'json', 'share']) $(control).hidden = false;
     $('view-space').hidden = !profile.map || profile.spacetime;
     $('view-spacetime').hidden = !profile.spacetime;
     $('view-exchanges').hidden = !hasExchanges;
@@ -1140,6 +1140,12 @@ function updateAtlasHistory(push = false) {
         history[push ? 'pushState' : 'replaceState'](version === null ? null : { atlasImport: version }, '', url);
     }
 }
+$('export-menu').addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !event.currentTarget.open) return;
+    event.preventDefault();
+    event.currentTarget.open = false;
+    event.currentTarget.querySelector('summary').focus({ preventScroll: true });
+});
 $('share').onclick=async()=>{
     const url = atlasURL();
     try{

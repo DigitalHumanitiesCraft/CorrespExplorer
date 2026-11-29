@@ -1,57 +1,4 @@
-/* Start page (index.html only)
- * Under the shared header (css/site-frame.css) one line says what the page shows, then the choice
- * of the holding and one figure fills the screen: the letter of the holding at the left and the
- * small views of the explorer, composed from what the holding carries (start-figures.js). The
- * shared footer follows below the first screen. design.md, Startseite. */
-
-/* The start page has no fixed header of the explorer, so the offset other pages keep is not needed */
-body:has(.landing) {
-    padding-top: 0;
-}
-
-/* The first screen is the header and this area; below 680px the page grows and scrolls instead.
-   The footer of the project sites follows under it */
-.landing {
-    height: max(calc(100dvh - var(--site-head-height)), 620px);
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: var(--space-md);
-    width: 100%;
-    max-width: 120rem;
-    margin: 0 auto;
-    padding: var(--space-md) var(--space-2xl) var(--space-lg);
-}
-
-.landing:focus {
-    outline: none;
-}
-
-/* Files dragged anywhere onto the page are taken (upload.js); the frame says so while they hover */
-.landing.drag-over {
-    outline: 3px dashed var(--color-primary);
-    outline-offset: -8px;
-}
-
-/* The mark of the tool without its name, which the header carries, and the one line beside it */
-.landing-intro {
-    display: flex;
-    align-items: center;
-    gap: var(--space-lg);
-}
-
-.landing-mark {
-    flex: none;
-    width: 48px;
-    height: auto;
-}
-
-.landing-lead {
-    margin: 0;
-    max-width: 80ch;
-    font-size: var(--font-size-lg);
-    line-height: var(--line-height-tight);
-    color: var(--color-text);
-}
+/* Example figures and classic import in the start-page disclosure. */
 
 .landing-figure {
     display: flex;
@@ -224,12 +171,6 @@ body:has(.landing) {
 .url-submit-btn:hover {
     border-color: var(--color-primary);
     color: var(--color-link);
-}
-
-.landing-hint {
-    margin: 0;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-light);
 }
 
 .model-status {
@@ -693,16 +634,6 @@ a.record-link {
 /* Below this width each band follows its sheet of the letter in one column, with the same
    content; the numbered tags carry the connection, as on wide screens */
 @media (max-width: 1023px) {
-    .landing {
-        height: auto;
-        min-height: 100dvh;
-        padding: var(--space-lg);
-    }
-
-    .landing-intro {
-        align-items: flex-start;
-    }
-
     .model {
         display: flex;
         flex-direction: column;
@@ -788,8 +719,6 @@ a.record-link {
 
 /* Dataset configuration dialog */
 /* Config Summary */
-.landing { max-width: 120rem; height: auto; min-height: calc(100dvh - var(--site-head-height)); }
-.landing-intro h1 { margin: 0; font-size: clamp(1.45rem, 3vw, 2.4rem); }
 .perspective { min-width: 0; display: flex; flex-direction: column; gap: var(--space-lg); }
 .perspective-choice { align-self: flex-start; }
 .perspective-content .stmt-figure { flex: none; height: clamp(19rem, 60vh, 53rem); }
@@ -802,8 +731,6 @@ a.record-link {
     paint-order: stroke;
 }
 
-.landing-intro { justify-content: space-between; flex-wrap: wrap; padding-block: var(--space-lg); border-bottom: 1px solid var(--color-border); }
-.landing-intro p { margin: var(--space-xs) 0 0; }
 .file-entry { position: relative; }
 .file-entry summary, .holding-options button { font: inherit; color: var(--color-link); cursor: pointer; }
 .file-entry details { margin-top: var(--space-xs); font-size: var(--font-size-sm); }
@@ -820,6 +747,5 @@ a.record-link {
 .figure-bar .figure-open { background: none; border: 0; color: var(--color-link); padding-inline: 0; text-decoration: underline; }
 @media (max-width: 680px) {
     .figure-bar { margin-left: 0; }
-    .landing-intro { align-items: flex-start; }
     .perspective-content .stmt-figure { height: clamp(16rem, 48svh, 27rem); }
 }

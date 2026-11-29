@@ -37,7 +37,7 @@ CorrespExplorer ist eine statische Browser-Anwendung ohne Backend und ohne Build
 | d3-sankey | 0.12.3 | Erwähnungsfluss | BSD-3-Clause |
 | Font Awesome Free | 6.4.0 | Symbole (nur woff2) | Icons CC BY 4.0, Schriften OFL 1.1, Code MIT |
 | Inter, Lato, Merriweather | Stand 2026-10-29 | Schriften des Werkzeugs | OFL 1.1 |
-| Bausteine der DHCraft-Projektseiten (`dhcraft-tokens.css`, `dhcraft-components.css`, Sora, Instrument Sans) | `brand-assets` bei `b0641cc` | Kopf und Fuß von Startseite und Projektseite | Stylesheets MIT, Schriften OFL 1.1, DHCraft-Zeichen geschützt |
+| Bausteine der DHCraft-Projektseiten (`dhcraft-tokens.css`, `dhcraft-components.css`, Sora, Instrument Sans) | `brand-assets` bei `b0641cc` | DHCraft-Favicon und archivierte Stile | Stylesheets MIT, Schriften OFL 1.1, DHCraft-Zeichen geschützt |
 
 Alle Bibliotheken liegen versioniert in `docs/vendor/` mit ihrer Lizenzdatei, dazu die Länderumrisse von Natural Earth (`docs/vendor/natural-earth/`, [data.md](data.md#länderumrisse)). Die Bausteine der Projektseiten liegen in `docs/assets/dhcraft/`. Raum-Zeit, das Raster der Themen, die untere Figur der Zeit und Kreis und Karte der Startansicht zeichnen ohne Bibliothek auf eine Zeichenfläche. Extern bleibt allein die Grundkarte von OpenFreeMap, die erst angefragt wird, wenn die Kartenansicht zum ersten Mal erscheint. Ohne sie zeigt die Karte die Orte auf einfarbiger Fläche. Wikidata, GeoNames über Wikidata und correspSearch werden nur auf Aktion abgefragt ([ADR-006](specification.md#adr-006-externe-dienste-nur-auf-ausdrückliche-aktion)).
 
@@ -45,14 +45,15 @@ Alle Bibliotheken liegen versioniert in `docs/vendor/` mit ihrer Lizenzdatei, da
 
 | Seite | Skript | Aufgabe |
 |---|---|---|
-| `index.html` | `upload.js` mit `start-figures.js` und `start-compose.js` | Startseite aus dem gewählten Bestand, Element der Bestände mit eigenen Daten, Laden von Dateien, Dateilisten und Adressen, Dialog „Datensatz konfigurieren“ für die Anreicherung, Kopf und Fuß der Projektseiten |
+| `index.html` | `start-catalog.js`, `upload.js` und `start-figures.js` | Gemeinsamer öffentlicher Einstieg mit Katalog und Beispielbeständen. Die aufklappbare klassische Vorschau enthält eigene Daten, Dateilisten und Adressen sowie den Konfigurationsdialog. |
+| `start.html` | Weiterleitung | Erhält Suchparameter und Fragment und öffnet `index.html`. |
 | `explore.html` | `explore.js` | Explorer mit Gegenständen, Darstellungen, Schiene, Auswahlzeile mit Briefauszug und Export |
 | `atlas.html` | `atlas.js` | Bestandsabhängige Zeit- und Kartenrecherche mit einem Filterzustand und einem Belegweg. Die gemeinsame geografische Kamerareferenz der zwei Renderer ist in der [Atlas-Variante](variants/next-promptotype/atlas.md#implementierung-und-wiedereinstieg) beschrieben. |
 | `wissenskorb.html` | `wissenskorb.js` | Analyseseite des Korbs mit Listen, Zeitleiste, Netzwerk, Karte, Export und Teilen |
-| `about.html` | keines | Projektinformation und Lizenzen, Kopf und Fuß der Projektseiten |
+| `about.html` | `site-frame.js` | Projektinformation, Quellen und Lizenzen |
 | `test.html` | `tests/run-all-tests.js` | Test-Runner, einziger Auslöser eines Laufs |
 
-Kopf und Fuß in der Form der Projektseiten haben `index.html` und seit `8464b92` `about.html`. `explore.html` behält seine eigene Kopfzeile, weil sie die Navigation des Explorers ist ([plan.md](plan.md#kopf-und-fuß-für-den-explorer)).
+Startseite, Atlas, klassischer Explorer und Projektseite verwenden die gemeinsame Wortmarke und die Projektlinks aus `site-frame.js` und `site-frame.css`. Die Auswahlleiste am unteren Rand enthält den Export und die Briefbelege der jeweils aktiven Auswahl.
 
 ## Module
 
@@ -146,7 +147,7 @@ Atlas und klassischer Explorer verwenden `importCMIF()` als Grenze für eine Dat
 `letter-filters.js` prüft Briefdatierung, Beteiligte, Orte, Sprache, Thema und die vorhandenen Zusatzmerkmale. Im klassischen Explorer besitzt `state-manager.js` den Filterzustand. Der Atlas hält die Werte seiner Bedienelemente in einer Auswahl, aus der sichtbare Belege, Filterparameter und Exporte folgen. Seine Analyseansichten können die Zeit- oder Themenachse im Kontext des gesamten Bestands anzeigen. Das ändert die zur Auswahl gehörende Belegmenge nicht.
 
 1. Laden. `upload.js` übergibt Datei, Dateien oder Adresse an den Parser, ergänzt Koordinaten aus `docs/data/geonames_coordinates.json` und auf Wunsch aus Wikidata, legt das Ergebnis in sessionStorage und leitet zum Explorer. `explore.html?json=data/….json` lädt einen vorprozessierten Datensatz direkt (nur relative Pfade unter `data/`), `?files=` eine Dateiliste, `cs=` eine correspSearch-Abfrage. Ohne Datensatz leitet der Explorer zur Startseite mit Hinweis.
-2. Startseite. Die Basisadresse leitet in die Arbeitsübersicht weiter. Explizite Beispiel- und Dateilistenlinks öffnen die bisherige Eingangsseite. Der Import aus dem Dashboard nutzt denselben Parser und Konfigurationsdialog. Die Schalter für Orte, Personen und Zeit ersetzen nur die aktive Grafik. Die ausgewählte Brief-ID und der Briefkopf bleiben im gemeinsamen Zustand erhalten. `start-figures.js` lädt den gewählten Bestand (HSA aus `examples.json`, lokaler Bestand über die Dateiliste, eigene Daten aus dem Parser), fasst ihn mit `summarizeLetters()` zusammen, lässt `composeFigure()` die Figuren wählen und zeichnet sie. Ein Titel öffnet den Explorer in ihrer Darstellung, bei eigenen Daten über `upload.js`.
+2. Startseite. Die Basisadresse zeigt Katalog, Importwege und Beispielbestände für den Atlas. Die klassische Vorschau lädt ihre Figur beim Öffnen aus `start-figures.js`. Links mit Bestand oder Beispielbrief öffnen die Vorschau direkt. Dateilisten und fehlende Browser-Datensätze behalten ihre bisherige Behandlung in `upload.js`. Der klassische Explorer liest den Konfigurationsdialog bei einem Dateiimport aus `index.html`.
 3. Indizes und Kennzahlen. Beim Laden bildet `explore.js` einmal `summarizeCorpus()` und `datasetQuality()` über alle Briefe. Die Indexformen von Parser und HSA-Datei unterscheiden sich ([Datenmodell](#datenmodell)), Zählungen kommen deshalb aus den Briefen.
 4. Filter. `fromURLParams()` setzt alle Filter vor dem ersten Zeichnen. `applyFilters()` ruft für geänderte Werte `state.updateFilters()` auf und liest die gefilterten Briefe zurück. Auswahlzeile und Titel der Ansichten folgen daraus. `axisYear()` ordnet einen Brief einem Jahresbalken zu. Die Startseite berechnet die gebündelten Beispiele mit derselben Regel in `build_examples.py`. Mehrjährige Spannen haben in der Zeitansicht eine eigene Gruppe.
 5. Ansichten. Die aktive Ansicht zeichnet die gefilterten Briefe. Raum-Zeit, Themen, Korrespondenzkreis, das Profil der Zeitansicht und die kleinen Darstellungen der Startansicht zeichnen die Briefe aller Filter außer dem, der in ihnen gewählt ist, und heben die Wahl hervor.

@@ -89,6 +89,14 @@ a {color:var(--accent);text-underline-offset:3px}
     padding: var(--space-sm) var(--space-md);
     min-inline-size: 12rem;
 }
+@media (max-width: 620px) {
+    .map-foot { position: relative; }
+    #export-menu { position: static; }
+    #export-menu > div {
+        inset: auto var(--space-md) 100%;
+        min-inline-size: 0;
+    }
+}
 #export-menu :is(button, a) {display:block;padding:var(--space-xs) 0;text-align:start}
 .point-actions {
     display: flex;
@@ -390,7 +398,6 @@ body[data-atlas-workspace="space"] .map-empty { z-index: 3; }
 }
 
 @media (max-width: 450px) {
-    .atlas-head .workbench-brand { font-size: var(--font-size-lg); }
     #atlas-basemap, body[data-atlas-workspace="space"] #reset-camera { min-block-size: 40px; }
 }
 

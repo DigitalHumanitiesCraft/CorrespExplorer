@@ -45,7 +45,7 @@ Briefe, Personen und Orte als ein Register mit Facetten, zurückgestellt, bis de
 
 ## Kopf und Fuß für den Explorer
 
-Kopf und Fuß der Startseite hat seit `8464b92` auch `about.html`. Für `explore.html` ist der Schritt zurückgestellt, weil seine Kopfzeile die Navigation des Explorers mit den Gegenständen ist. Der Operator hat danach nicht ausdrücklich verlangt. Herkunft: Bauende, koordinierende Session.
+Startseite, Atlas, klassischer Explorer und Projektseite verwenden dieselbe Wortmarke und dieselben Projektlinks. Export liegt in beiden Arbeitsbereichen bei der Auswahl. Die mobile Darstellung und der Fokus sind unter [Öffentliche Einstiege und Seitenrahmen](testing.md#öffentliche-einstiege-und-seitenrahmen) geprüft.
 
 ## Aufgabensatz und Prüfungen
 
@@ -65,7 +65,7 @@ Import, Filterauswertung und Briefbelege sind vereinheitlicht. [Datenfluss](arch
 
 Die [Kameramessung](testing.md#kamerabewegung-in-raum-und-zeit) schließt die Prüfung der wiederholten Zeichenarbeit ab. Im schmalen Atlas ohne Filter können sich dicht beieinanderliegende Marken überdecken. Graz 1913 lässt sich nach Orts- und Jahresfilter antippen.
 
-Veröffentlichte Einstiege und Stile konsolidieren. `start.html` ist der Einstieg ohne Parameter, `index.html` nimmt Bestandslinks entgegen, der klassische Explorer und der Atlas haben eigene Kopfzeilen und Belegzugänge. Vor dem Ablösen einer Seite die unterstützten Parameter, die dokumentierten Demo-Links und die Wege für Upload, Wissenskorb und Export in beiden Fassungen abgleichen. Den sichtbaren Aufbau auf Mobil und Desktop vergleichen. Favicon, `schoenbach.xml` und `hsa.xml` haben aktive Verbraucher. Testdateien lassen sich erst nach Anpassung des Browser-Testservers aus dem öffentlichen Ordner verlagern.
+Der [öffentliche Einstieg](architecture.md#seiten) ist zusammengeführt. Die [Browserprüfung](testing.md#öffentliche-einstiege-und-seitenrahmen) umfasst ältere Direktlinks, Dateiimport und Export. Favicon, `schoenbach.xml` und `hsa.xml` haben aktive Verbraucher. Testdateien lassen sich erst nach Anpassung des Browser-Testservers aus dem öffentlichen Ordner verlagern.
 
 Offene kleinere Befunde bleiben die Modulnamen `knowledge-path.js` und `research-paths.js`, die direkten `style.display`-Schreibzugriffe in Erwähnungen und Orten und wiederholte Helfer für Hinweise und Trefferprüfung. Sie gehören zu dem jeweiligen Umbau, sobald dort ein gemeinsamer Verbraucher feststeht.
 

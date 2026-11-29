@@ -86,6 +86,10 @@ Die Modultests prüfen nicht das gezeichnete Bild (D3, MapLibre, Zeichenflächen
 | Lässt sich die Oberfläche bedienen? | Bedienprüfung durch Agenten mit Zeiger und Tastatur | Agent im Browser | Raum-Zeit am 2026-11-14 geprüft und umgebaut |
 | Dient sie den Forschenden? | Urteil am Bildschirm | Operator, Forschende | nichts abgenommen. Gutgeheißen hat der Operator die Startansicht im Stand von `b189cb5`, die Startseite als Figur und die Wahl von Raster und Anteile ([design.md](design.md)) |
 
+## Öffentliche Einstiege und Seitenrahmen
+
+Der Smoke-Test prüft Wortmarke, Projektlinks und Sprung zum Hauptinhalt an Startseite, Atlas, klassischem Explorer und Projektseite bei 360 und 1280 Pixeln. Das Atlas-Exportmenü bleibt im Fenster. Escape schließt das Menü und setzt den Fokus auf den Auslöser. Ein Link über `start.html` öffnet den Beispielbrief auf `index.html` und erhält das Fragment. Der unabhängige Gegencheck verfolgt eine alte Dateiliste mit Ansicht und Zusatzfilter bis zum Explorer sowie alte Kalender-, Vergleichs- und Beleglinks. Der Import des Nachlasses Schönbach liefert in beiden Arbeitsbereichen dieselben Editionsadressen in CSV und JSON wie in der CMIF-Datei.
+
 ## Import, Filter und Verlauf
 
 Der Smoke-Test lädt eine gespeicherte correspSearch-Seite und lässt die Folgeseite mit HTTP 503 scheitern. In beiden Arbeitsbereichen müssen die empfangenen Briefnachweise, der Hinweis und die Quellenangaben im JSON-Export zusammenpassen. Ein zweiter Prüffall ermittelt die erwarteten Brief-IDs aus dem mitgelieferten HSA. Er verbindet Jahr, Absendeort, Person und Briefsprache, prüft den Direktlink, wechselt die Ansicht und liest nach Browser-Zurück sowie Browser-Vorwärts die Brief-IDs im CSV- und JSON-Export. Der Atlas stellt beim Navigieren im Verlauf auch die jeweils importierten Quellen wieder her. Ein Neuladen leert den Speicher für lokale Dateien und zeigt beim Öffnen eines solchen Verlaufseintrags den Hinweis zum erneuten Import.

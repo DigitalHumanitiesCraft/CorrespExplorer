@@ -60,7 +60,7 @@ async function init() {
             fileInput.disabled = true;
             try {
                 if (!configModal) {
-                    const response = await fetch('index.html?dataset=hsa');
+                    const response = await fetch('index.html');
                     if (!response.ok) throw new Error('Importdialog konnte nicht geladen werden.');
                     const template = new DOMParser().parseFromString(await response.text(), 'text/html');
                     configModal = document.importNode(template.getElementById('config-modal'), true);
@@ -76,9 +76,24 @@ async function init() {
         });
         return;
     }
-    showLocalDataset();
-    initStartFigure({ openOwn: (view, feat) => openOwnData(view, feat) });
-    document.getElementById('own-open')?.addEventListener('click', () => openOwnData());
+    const preview = document.getElementById('classic-preview');
+    const startParams = new URLSearchParams(location.search);
+    let figureReady = false;
+    function openPreview() {
+        if (figureReady || !preview.open) return;
+        figureReady = true;
+        showLocalDataset();
+        initStartFigure({ openOwn: (view, feat) => openOwnData(view, feat) });
+    }
+    preview.addEventListener('toggle', openPreview);
+    const previewLink = location.hash === '#classic-preview' ||
+        ['dataset', 'letter', 'demo'].some(key => startParams.has(key));
+    preview.open = previewLink || startParams.has('files') || startParams.has('notice');
+    openPreview();
+    if (previewLink && !startParams.has('files')) {
+        requestAnimationFrame(() => preview.scrollIntoView({ block: 'start' }));
+    }
+    document.getElementById('own-open').addEventListener('click', () => openOwnData());
 
     // Config modal
     configModal = document.getElementById('config-modal');
@@ -86,7 +101,6 @@ async function init() {
     setupEventListeners();
     enableModalKeyboard();
 
-    const startParams = new URLSearchParams(window.location.search);
     if (startParams.get('files')) {
         // The figure links a view of a local edition through here, so view and feat pass on
         loadFileList(startParams.get('files'), { view: startParams.get('view'), feat: startParams.get('feat') });

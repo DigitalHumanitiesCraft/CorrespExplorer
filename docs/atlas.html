@@ -2,6 +2,7 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CorrespExplorer – Raum und Zeit</title><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="css/workbench-home.css">
+<link rel="stylesheet" href="css/site-frame.css"><script type="module" src="js/site-frame.js"></script>
 <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
 <link rel="stylesheet" href="css/atlas.css"><link rel="stylesheet" href="css/letter-evidence.css">
 <link rel="stylesheet" href="css/atlas-catalog.css">
@@ -10,9 +11,10 @@
 <link rel="stylesheet" href="css/atlas-people.css">
 <link rel="stylesheet" href="css/atlas-timeline.css"><script defer src="vendor/maplibre-gl/maplibre-gl.js"></script><script type="module" src="js/atlas.js"></script></head>
 <body>
-<header class="workbench-head atlas-head">
+<a class="workbench-skip" href="#main-content">Zum Inhalt</a>
+<header class="workbench-head atlas-head public-head">
     <div class="workbench-frame">
-        <a href="start.html" class="workbench-brand">CorrespExplorer</a>
+        <a href="index.html" class="workbench-brand public-brand">CorrespExplorer</a>
         <nav class="workbench-nav" id="atlas-views" aria-label="Darstellung" hidden>
             <button type="button" id="view-time" aria-pressed="false">Zeit</button>
             <button type="button" id="view-space" aria-pressed="false" hidden>Karte</button>
@@ -58,7 +60,7 @@
     </div>
 </header>
 <input id="cmif" hidden type="file" multiple accept=".xml,.tei,.cmif,text/xml,application/xml">
-<main class="layout">
+<main class="layout" id="main-content" tabindex="-1">
 <aside id="sidebar" aria-label="Bestandsfilter" hidden>
 <div class="side-head"><h2>Filter</h2><button id="collapse" aria-label="Filter einklappen">‹</button></div>
 <fieldset id="year-filter"><legend>Versandjahre</legend><div class="years"><label>Von<input type="number" id="from"></label><label>Bis<input type="number" id="to"></label></div></fieldset>
@@ -135,7 +137,7 @@
 <section id="atlas-exchanges" class="atlas-analysis" aria-label="Briefwechsel" hidden></section>
 <section id="atlas-contexts" class="atlas-analysis" aria-label="Bestände und Zusammenhänge" hidden></section>
 <p id="map-empty" class="map-empty" hidden></p>
-<footer class="map-foot" aria-label="Auswahl und Quellen">
+<footer class="map-foot public-foot public-foot--workspace" role="contentinfo" aria-label="Auswahl und Projekt">
     <div class="map-foot-state">
         <span id="summary-count" role="status"></span>
         <span id="atlas-import-coverage" hidden>Teilbestand</span>
@@ -146,15 +148,15 @@
     <div class="output">
         <button id="open-evidence" type="button" hidden>Briefe der Auswahl</button>
         <button id="coverage" type="button" hidden>Datenlage</button>
-        <details id="export-menu">
-            <summary>Mehr</summary>
+        <details id="export-menu" hidden>
+            <summary>Export</summary>
             <div>
                 <button id="csv" type="button" hidden>Auswahl als CSV</button>
                 <button id="json" type="button" hidden>Auswahl als JSON</button>
                 <button id="share" type="button" hidden>Ansichtslink kopieren</button>
-                <a href="about.html">Über CorrespExplorer</a>
             </div>
         </details>
+        <div data-project-links><a href="about.html">Über CorrespExplorer</a></div>
     </div>
 </footer>
 <dialog id="atlas-import"></dialog>

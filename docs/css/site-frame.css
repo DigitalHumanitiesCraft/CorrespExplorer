@@ -1,125 +1,129 @@
-/* Header and footer of the tool in the shared form of the DHCraft project sites
- * (assets/dhcraft/dhcraft-components.css, copied unchanged from the repository brand-assets).
- * Those building blocks sit in the cascade layer dh; the tool's own unlayered rules in base.css
- * (links, body font, and the reset of margin and padding on every element) win over every
- * layered rule, so this file restates the spacing and colours the header and the footer need.
- * The fonts of header and footer are the shared ones (Sora, Instrument Sans), the page body keeps
- * the tool's fonts and palette (knowledge/design.md). Meant for every page of the tool;
- * index.html takes it first. */
-
-/* Height of the header, which a page with a full first screen subtracts */
-:root {
-    --site-head-height: 57px;
+.workbench-site {
+    padding-block-start: 0;
 }
 
-/* base.css reserves room for the fixed navbar of the explorer; the shared header stands in the flow */
-body:has(> .site-head) {
-    padding-top: 0;
-}
-
-.site-head {
-    position: relative;
-    z-index: var(--z-sticky);
-    height: var(--site-head-height);
-    flex-wrap: nowrap;
-    padding: var(--dh-space-2) var(--dh-gutter);
-    font-family: var(--dh-font-text);
-    color: var(--color-text);
-}
-
-/* Header text takes the tool's text colours, so the page keeps one palette of text (design.md);
-   the shared form would use its own ink and soft ink, two more tones beside the tool's */
-.site-head .dh-brand {
-    color: var(--color-text);
-    font-family: var(--dh-font-display);
-    font-size: var(--font-size-lg);
+.public-head .public-brand {
+    display: inline-block;
+    max-inline-size: 100%;
+    min-block-size: 24px;
+    overflow: hidden;
+    color: var(--color-primary-dark);
+    font: 700 clamp(var(--font-size-sm), 2.6vw, var(--font-size-xl)) / var(--line-height-tight) var(--font-headings);
+    letter-spacing: 0;
     text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.site-head .dh-brand:hover {
-    color: var(--color-text);
-    text-decoration: none;
-}
-
-/* The status of the tool, said once in the header and explained in the footer */
-.site-status {
-    padding: 2px var(--space-sm);
-    border: 1px solid var(--color-border-control);
-    border-radius: var(--radius-full);
-    font-size: var(--font-size-xs);
+.public-dataset-name {
+    display: block;
+    overflow: hidden;
     color: var(--color-text-light);
-    text-decoration: none;
+    font: 400 var(--font-size-xs) / var(--line-height-tight) var(--font-base);
+    letter-spacing: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.site-status:hover {
-    color: var(--color-text);
-    text-decoration: underline;
+.public-foot,
+.public-head {
+    background: var(--color-bg);
 }
 
-.site-head .dh-nav {
+.public-head :focus-visible,
+.public-foot :focus-visible {
+    outline: 2px solid var(--color-info);
+    outline-offset: 2px;
+}
+
+.public-project-links,
+.public-foot-actions {
     display: flex;
-    justify-content: flex-end;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-md);
 }
 
-.site-head .dh-nav a {
-    padding: var(--dh-space-2) var(--dh-space-3);
-    color: var(--color-text-light);
+.public-project-links a,
+.public-foot-export {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link);
     font-size: var(--font-size-sm);
-    text-decoration: none;
+    text-underline-offset: .16em;
 }
 
-.site-head .dh-nav a:hover,
-.site-head .dh-nav a:focus-visible {
-    color: var(--color-text);
+.public-foot-actions {
+    margin-inline-start: auto;
+}
+
+.public-foot-export {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.public-foot-export:hover {
     text-decoration: underline;
 }
 
-.site-foot {
-    margin: 0;
-    font-family: var(--dh-font-text);
-    font-size: var(--font-size-sm);
+.classic-preview {
+    margin-block-start: var(--space-xl);
 }
 
-.site-foot .dh-foot__frame {
-    max-inline-size: 120rem;
-    padding: var(--dh-space-6) var(--dh-gutter) var(--dh-space-5);
+.classic-preview > summary {
+    padding-block: var(--space-sm);
+    color: var(--color-link);
+    cursor: pointer;
 }
 
-.site-foot .dh-foot__licence {
-    padding-block-start: var(--dh-space-4);
+.classic-preview__workarea {
+    --preview-width: min(calc(100vw - 2 * var(--workbench-gutter)), 105rem);
+    inline-size: var(--preview-width);
+    margin-inline-start: calc((100% - var(--preview-width)) / 2);
+    padding-block-start: var(--space-sm);
 }
 
-.site-foot a,
-.site-foot a:hover {
-    color: inherit;
+.classic-preview__workarea.drag-over {
+    outline: 2px dashed var(--color-link);
+    outline-offset: var(--space-sm);
 }
 
-.site-foot .dh-foot__links a {
-    text-decoration: none;
+.classic-preview__workarea .file-entry {
+    margin-block-end: var(--space-lg);
 }
 
-.site-foot .dh-foot__links a:hover,
-.site-foot .dh-foot__links a:focus-visible {
-    text-decoration: underline;
+@media (max-width: 900px) {
+    .public-foot--workspace :is(.public-project-links a:not(:first-child), .public-link-name) {
+        display: none;
+    }
 }
 
-.site-foot .dh-foot__licence a,
-.site-foot .dh-foot__brand a {
-    text-decoration: underline;
-}
-
-/* The notice of the experiment, the first line under brand and links */
-.site-notice {
-    grid-column: 1 / -1;
-    margin: 0;
-    max-width: 80ch;
-    color: var(--dh-paper);
-}
-
-/* On narrow screens the navigation takes its own line, as in the shared form */
 @media (max-width: 767px) {
-    .site-head {
-        height: auto;
+    .public-head .public-brand {
+        font-size: var(--font-size-lg);
+    }
+
+    .public-head .nav-brand {
+        min-inline-size: 0;
+        max-inline-size: none;
+        margin-inline-end: var(--space-xs);
+        overflow: visible;
+    }
+
+    .public-head .dashboard-import {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: 44px;
+    }
+
+
+    .public-foot-actions,
+    .public-foot .letters-drawer__line {
         flex-wrap: wrap;
+        gap: 0 var(--space-sm);
     }
 }

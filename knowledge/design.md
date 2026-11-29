@@ -70,17 +70,9 @@ Mit der Zeile sind der getönte Block „Gefiltert nach …“ in der Seitenleis
 
 ### Startseite
 
-Der öffentliche Einstieg öffnet die bestehende Arbeitsübersicht. Personen, Absendeorte und Zeit beruhen auf derselben Auswahl. Eine CMIF-Datei lässt sich direkt im Kopf öffnen. Unter „Mehr“ liegen Export, Wissenskorb, Projektinformation und der Beispielbrief mit URL-Import. Die nachstehende Einzelfigur bleibt als verlinktes Beispiel erhalten.
+Die Startseite zeigt die Bestandssuche, die Zugänge zu eigener CMIF und die Beispielbestände für den Atlas. „Klassischer Explorer und Beispielbrief“ öffnet die bestehende Figur mit Karte, Personen und Zeit sowie den Datei- und URL-Import des klassischen Explorers. Ein Link mit Beispielbrief öffnet die Vorschau bereits an der richtigen Stelle.
 
-Die Hauptaktion öffnet die Dateiauswahl für eine eigene CMIF-Datei. Die URL-Eingabe ist separat aufklappbar. Das vorausgewählte Archiv wird am Beispielbrief genannt. Die Perspektiven stehen an der Grafik, darunter führt „Im Dashboard untersuchen“ zur Arbeitsansicht.
-
-Die Startseite zeigt einen Beispielbrief und daneben eine Perspektive auf den Bestand. Bei Ortsangaben erscheint zuerst die Karte oder, ohne Koordinaten, die Ortsliste. Personen und Zeit lassen sich am selben Brief untersuchen. Der Quellenlink und die Briefwahl stehen am Briefkopf. Die folgenden Absätze dokumentieren die frühere Startfigur.
-
-Die Startseite `index.html` ist eine Figur aus den kleinen Darstellungen des Explorers und einem Beispielbrief, zusammengesetzt aus dem, was der gewählte Bestand enthält (`start-figures.js`, `start-compose.js`).
-
-Kopf und Fuß folgen der Form der Projektseiten des Operators. Die Bausteine kommen unverändert aus dem Repository `brand-assets` (`docs/assets/dhcraft/`, [data.md](data.md#gemeinsame-bausteine-der-projektseiten)), `docs/css/site-frame.css` passt sie an das Werkzeug an. Seit `8464b92` hat die Projektseite `about.html` denselben Kopf und Fuß, der Explorer behält seine eigene Kopfzeile, weil sie seine Navigation ist. Der Kopf nennt das Werkzeug mit dem DHCraft-Zeichen, einen Link „Forschungsprototyp“ auf den Hinweis im Fuß und About, Wissensbasis und Quellcode. Der Fuß führt zu Quellcode, Rückmeldungen, Promptotyping und Impressum, nennt die Lizenzen und enthält den Hinweis auf das Experiment. Über der Figur steht ein Satz zu dem, was das Werkzeug zeigt, ohne den Namen zu wiederholen.
-
-Ein Element wählt den Bestand, mit dem Hugo Schuchardt Archiv als Vorgabe, Stefan Zweig Digital nur auf einem lokalen Host, wo die lokale Dateiliste besteht, und „Eigene Daten“. „Eigene Daten“ öffnet an Ort und Stelle Dateiwahl, Adressfeld und den Hinweis auf correspSearch, die ganze Seite nimmt gezogene Dateien an. Geladene eigene Daten füllen die Figur, der Eintrag zeigt dann ihren Namen. Daneben öffnet „Im Explorer öffnen“ den gewählten Bestand. Tutorial und Tour sind seit dem Refactoring vom 2026-11-15 entfernt. Eine Adresse mit `dataset=demo` fällt auf das Archiv zurück, `index.html?demo=true` bleibt auf der Startseite und zeigt das Archiv (am 2026-11-15 im Browser gesehen).
+Die Wortmarke im Kopf führt in beiden Arbeitsbereichen zur Startseite. Namen von Beständen und die jeweils verfügbaren Ansichten stehen im Arbeitskopf. Der Fuß verbindet Auswahl, Belegzugang und Export mit dem Projektlink. Auf schmalen Arbeitsflächen führt „Über“ direkt zur Projektseite mit Quellen, Lizenzen und Quellcode.
 
 `composeFigure()` setzt die Figur nach festen Regeln zusammen:
 

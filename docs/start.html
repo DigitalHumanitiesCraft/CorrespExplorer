@@ -1,86 +1,13 @@
 <!doctype html>
-<html lang="de" data-theme="light">
+<html lang="de">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="CMIF-Dateien öffnen und Briefeditionen nach Absendeort und Versandjahr erkunden.">
     <title>CorrespExplorer</title>
-    <link rel="icon" type="image/png" href="assets/dhcraft/dhcraft-mark-watercolor-128.png">
-    <link rel="stylesheet" href="vendor/fonts/fonts.css">
-    <link rel="stylesheet" href="css/tokens.css">
-    <link rel="stylesheet" href="css/workbench-home.css">
-    <link rel="stylesheet" href="css/start-catalogue.css">
-    <script type="module" src="js/start-catalog.js"></script>
+    <link rel="canonical" href="index.html">
+    <script>location.replace('index.html' + location.search + location.hash);</script>
 </head>
-<body class="workbench-site">
-    <a class="workbench-skip" href="#main-content">Zum Inhalt</a>
-    <header class="workbench-head">
-        <div class="workbench-frame">
-            <a class="workbench-brand" href="start.html" aria-current="page">CorrespExplorer</a>
-        </div>
-    </header>
-    <main class="workbench-page workbench-frame" id="main-content" tabindex="-1">
-        <section aria-labelledby="start-title">
-            <h1 id="start-title">Briefbestände erkunden</h1>
-            <p class="workbench-intro">Untersuchen Sie, wer wem wann und von wo schrieb. Nutzen Sie den Katalog oder öffnen Sie eigene CMIF-Dateien.</p>
-            <form class="start-catalogue" id="start-catalogue" action="atlas.html" method="get">
-                <input type="hidden" name="import" value="catalog">
-                <label for="start-catalogue-query">Briefbestände suchen</label>
-                <div class="start-catalogue-field">
-                    <input id="start-catalogue-query" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Titel oder Datenanbieter">
-                    <button type="submit">Suchen</button>
-                    <ul class="start-catalogue-options" id="start-catalogue-options" role="listbox" aria-label="Vorgeschlagene Briefbestände" hidden></ul>
-                </div>
-                <p class="start-catalogue-status" id="start-catalogue-status" role="status"></p>
-            </form>
-            <div class="workbench-entry start-catalogue-actions">
-                <a href="atlas.html?import=catalog">Alle Bestände durchsuchen</a>
-                <a href="atlas.html?import=people">Personen suchen</a>
-                <a href="atlas.html?import=files">CMIF-Dateien öffnen</a>
-                <a href="atlas.html?import=url">Über eine URL laden</a>
-            </div>
-        </section>
-        <section class="workbench-examples" aria-labelledby="examples-title">
-            <h2 id="examples-title">Beispielbestände</h2>
-            <ul>
-                <li>
-                    <a href="atlas.html?dataset=hsa">
-                        <span>
-                            <strong>Hugo Schuchardt Archiv</strong>
-                            <span class="workbench-example-note">Digitales Briefverzeichnis der Universität Graz</span>
-                        </span>
-                        <span class="workbench-example-open" aria-hidden="true">→</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="atlas.html?dataset=triangle">
-                        <span>
-                            <strong>Humboldt, Gauß und Bessel</strong>
-                            <span class="workbench-example-note">Drei Briefwechsel aus gedruckten Editionen</span>
-                        </span>
-                        <span class="workbench-example-open" aria-hidden="true">→</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="atlas.html?dataset=schoenbach">
-                        <span>
-                            <strong>Fünf Briefe aus dem Nachlass Schönbach</strong>
-                            <span class="workbench-example-note">Eine digitale Edition der Österreichischen Akademie der Wissenschaften</span>
-                        </span>
-                        <span class="workbench-example-open" aria-hidden="true">→</span>
-                    </a>
-                </li>
-            </ul>
-        </section>
-    </main>
-    <footer class="workbench-foot">
-        <div class="workbench-frame">
-            <nav aria-label="Informationen zum Werkzeug">
-                <a href="about.html">Über CorrespExplorer</a>
-                <a href="about.html#quellen">Quellen und Lizenzen</a>
-                <a href="https://github.com/DigitalHumanitiesCraft/CorrespExplorer">Quellcode</a>
-            </nav>
-        </div>
-    </footer>
+<body>
+    <p><a href="index.html">CorrespExplorer öffnen</a></p>
 </body>
 </html>

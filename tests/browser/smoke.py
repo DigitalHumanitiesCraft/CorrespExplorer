@@ -131,7 +131,6 @@ def _download_export(page: Page, kind: str, *, atlas: bool) -> bytes:
             menu.locator("summary").click()
         button = page.locator(f"#{kind}")
     else:
-        page.get_by_role("button", name="Weitere Werkzeuge").click()
         page.locator("#export-btn").click()
         button = page.locator(f'#export-modal .export-option[data-format="{kind}"]')
     with page.expect_download() as downloaded:
@@ -476,7 +475,6 @@ class Smoke:
             f"{self.base}explore.html?view=letters&{HSA}&yearMin=1890&yearMax=1890"
         )
         _loaded(page)
-        page.get_by_role("button", name="Weitere Werkzeuge").click()
         page.click("#export-btn")
         with page.expect_download() as info:
             page.click('#export-modal .export-option[data-format="csv"]')
@@ -499,7 +497,6 @@ class Smoke:
         timeline_rows = page.locator("#timeline-table tbody tr").count()
         # Days are part of the time view since 2026-11-14: its lower figure has its own table
         day_rows = page.locator("#tv-table tbody tr").count()
-        page.get_by_role("button", name="Weitere Werkzeuge").click()
         page.click("#export-btn")
         with page.expect_download() as info:
             page.click('#export-modal .export-option[data-format="json"]')
@@ -941,12 +938,50 @@ class Smoke:
         finally:
             context.close()
 
+    def shared_public_frame(self) -> None:
+        """Keep the site navigation and the selection tools usable at narrow widths."""
+        for width in (1280, 360):
+            with self.context() as context:
+                page = context.new_page()
+                page.set_viewport_size({"width": width, "height": 850})
+                for route in (
+                    "index.html",
+                    "about.html",
+                    f"explore.html?{HSA}",
+                    "atlas.html?dataset=hsa&view=spacetime",
+                ):
+                    page.goto(self.base + route)
+                    if route.startswith("explore"):
+                        _loaded(page)
+                    brand = page.locator(".public-head .public-brand")
+                    expect(brand).to_have_text("CorrespExplorer")
+                    expect(brand).to_have_attribute("href", "index.html")
+                    assert brand.evaluate("link => link.scrollWidth <= link.clientWidth")
+                    footer = page.locator(".public-foot nav[aria-label='Projekt']")
+                    expect(footer.get_by_role("link", name="Über CorrespExplorer")).to_be_visible()
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                    skip = page.get_by_role("link", name=re.compile("^Zum Inhalt"))
+                    destination = skip.get_attribute("href")
+                    assert destination and destination.startswith("#")
+                    skip.press("Enter")
+                    expect(page.locator(destination)).to_be_focused()
+                    if route.startswith("atlas"):
+                        export = page.locator("#export-menu")
+                        export.locator("summary").click()
+                        panel = export.locator("div").first
+                        bounds = panel.bounding_box()
+                        assert bounds and 0 <= bounds["x"] <= width - bounds["width"]
+                        expect(panel.get_by_role("button", name="Auswahl als CSV")).to_be_visible()
+                        panel.get_by_role("button", name="Auswahl als CSV").press("Escape")
+                        expect(export).not_to_have_attribute("open", "")
+                        expect(export.locator("summary")).to_be_focused()
+
     def atlas_workspace(self) -> None:
         context = self.context()
         try:
             page = context.new_page()
-            page.goto(self.base + "index.html")
-            page.wait_for_url("**/start.html")
+            page.goto(self.base + "start.html")
+            page.wait_for_url("**/index.html")
             page.get_by_role("link", name="Fünf Briefe", exact=False).click()
             page.locator(".atlas-event").first.wait_for()
             assert page.locator("#view-time").get_attribute("aria-pressed") == "true"
@@ -1759,9 +1794,14 @@ class Smoke:
         ctx = self.context()
         page = ctx.new_page()
         page.goto(self.base + "index.html")
-        page.wait_for_url("**/start.html")
-        page.goto(self.base + "index.html?dataset=hsa")
+        expect(page.locator("#start-catalogue")).to_be_visible()
+        expect(page.locator("#model .stmt")).to_have_count(0)
+        expect(page.locator("#classic-preview")).not_to_have_attribute("open", "")
+        page.goto(self.base + "start.html?dataset=hsa#classic-preview")
         page.wait_for_selector("#model .stmt")
+        reopened = urlparse(page.url)
+        assert reopened.path.endswith("/index.html") and reopened.fragment == "classic-preview"
+        assert parse_qs(reopened.query)["dataset"] == ["hsa"]
         differs = page.evaluate(
             "async () => { const { summarizeLetters } = await import('./js/start-summary.js');"
             " const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x)"
@@ -1863,6 +1903,7 @@ def _checks(
 ) -> list[tuple[str, Callable[[], None]]]:
     checks = [
         ("test runner without failure", smoke.test_runner),
+        ("Shared public frame at desktop and mobile widths", smoke.shared_public_frame),
         (
             "Atlas workspace: evidence, role filters, export and CMIF upload",
             smoke.atlas_workspace,
