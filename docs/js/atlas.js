@@ -457,7 +457,7 @@ function renderTopicProfile() {
     const period = profile.time === 'records' ? 'Geladener Bestand' : activeDay ? dateLabel({ date: activeDay })
         : activeMonth ? monthLabel.format(new Date(activeMonth + '-01T00:00:00Z'))
             : from === to ? String(from) : from + '–' + to;
-    const base = period + ': ' + num(total) + (total === 1 ? ' Briefnachweis' : ' Briefnachweise')
+    const base = period + ': ' + num(total) + (total === 1 ? ' Brief' : ' Briefe')
         + ', davon ' + num(annotated) + ' mit Themenangabe';
     const topicSelected = Boolean($('topic').value);
     counts.hidden = inlineReading && !topicSelected;
@@ -469,7 +469,7 @@ function renderTopicProfile() {
     }
     const matching = profile.time === 'records' ? selectedRows.length
         : selectedRows.filter(row => Number.isInteger(row.year)).length;
-    const share = annotated ? percent.format(matching / annotated) + ' der Nachweise mit Themenangabe'
+    const share = annotated ? percent.format(matching / annotated) + ' der Briefe mit Themenangabe'
         : 'Anteil nicht berechenbar';
     counts.textContent = base + '. ' + num(matching) + ' zum Thema (' + share + ').';
 }
@@ -607,7 +607,7 @@ function pinToMap() {
 function renderList() {
     const term=fold($('search').value.trim());
     const hits=rowsAtPoint.filter(r=>!term||fold(direction(r)+' '+r.date+' '+dateLabel(r)+' '+formatSingleDate(r.letter.date)).includes(term));
-    text('list-count',term?num(hits.length)+' von '+num(rowsAtPoint.length)+' Nachweisen':num(rowsAtPoint.length)+(rowsAtPoint.length===1?' Nachweis':' Nachweise'));
+    text('list-count',term?num(hits.length)+' von '+num(rowsAtPoint.length)+' Briefen':num(rowsAtPoint.length)+(rowsAtPoint.length===1?' Brief':' Briefe'));
     const colors=new Map(config.series.map(([id,,color])=>[id,color]));
     const entries=hits.map(r=>{
         const li=element('li',{});
@@ -635,7 +635,10 @@ function paintPopover() {
     // shift under the pointer and a second tap hits the intended year.
     // Before a choice the row carries a short hint instead of empty space; its buttons stay invisible.
     yearPreview.hidden = !(inlineReading && view === 'spacetime' && !selectedLetter);
-    for (const button of [yearPreviewOpen, yearPreviewClose]) button.style.visibility = compact ? '' : 'hidden';
+    // The main action opens the chosen year mark (ADR-014), so the row keeps only its label and close.
+    yearPreviewOpen.hidden = true;
+    yearPreviewClose.style.visibility = compact ? '' : 'hidden';
+    if (inlineReading) updateMainAction();
     const previewSite = compact ? knownPlaces.get(point.geo) : null;
     const previewText = compact
         ? previewSite.name + (point.year === null ? '' : ', ' + point.year) + ': ' + num(pointRows().length) + (pointRows().length === 1 ? ' Brief' : ' Briefe')
@@ -785,7 +788,7 @@ function refresh() {
             renderAtlasMonths($('atlas-month-chart'), { rows, year: profile.year, selected: activeMonth, selectMonth });
         } else {
             renderAtlasChronology($('atlas-chronology'), selection, {
-                title: kind === 'chronology' ? 'Chronologie der Briefe' : 'Briefnachweise',
+                title: kind === 'chronology' ? 'Chronologie der Briefe' : 'Briefe',
                 timeline: kind === 'chronology', dateLabel, direction,
                 openRecord: row => {
                     panelEdition = null;
@@ -803,7 +806,7 @@ function refresh() {
     });
     const empty = showingSpace && (usingMap ? placesForMap().length === 0 : groups.length === 0);
     $('map-empty').hidden = !empty;
-    if (empty) text('map-empty', !selectedRows.length ? 'Keine Briefnachweise für diese Auswahl.' :
+    if (empty) text('map-empty', !selectedRows.length ? 'Keine Briefe für diese Auswahl.' :
         usingMap ? 'Für diese Auswahl fehlen kartierbare Absendeorte.' : 'Für diese Auswahl fehlen Absendeorte mit Koordinaten und Versandjahr im dargestellten Gebiet.');
     $('atlas-import-coverage').hidden = dataset !== 'imported' || !incompleteImports.length;
     if (inlineReading) {
@@ -811,8 +814,7 @@ function refresh() {
         header.hidden = false;
         text('reading-title', readingTitle());
         $('reading-title').hidden = showingContexts;
-        text('open-evidence', num(selection.length) + (selection.length === 1 ? ' Brief öffnen' : ' Briefe öffnen'));
-        $('open-evidence').disabled = !selection.length;
+        updateMainAction();
         const comparisonLink = $('graz-vienna-link');
         comparisonLink.hidden = dataset !== 'hsa' || from !== 1913 || to !== 1913
             || place !== '2778067' || Boolean(comparePlace && comparePlace !== '2761369');
@@ -823,7 +825,7 @@ function refresh() {
     }
     sidebar.showCount(selection.length);
     $('summary-count').dataset.count = selection.length;
-    text('summary-count', num(selection.length) + (selection.length === 1 ? ' Briefnachweis' : ' Briefnachweise') + ' in der Auswahl');
+    text('summary-count', num(selection.length) + (selection.length === 1 ? ' Brief' : ' Briefe') + ' in der Auswahl');
     const activeFilters = [];
     if (from !== config.years[0] || to !== config.years[1]) activeFilters.push(from === to ? String(from) : from + '–' + to);
     if (place) {
@@ -859,9 +861,9 @@ function refresh() {
         const origin = [$('place'), $('compare-place')].filter(field => field.value)
             .map(field => field.selectedOptions[0].text).join(' und ');
         const location = origin ? ' aus ' + origin : '';
-        text('atlas-undated', num(undatedRows.length) + ' ' + (undatedRows.length === 1 ? 'Nachweis' : 'Nachweise') + location + scope + ' ohne bestimmbares Versandjahr');
+        text('atlas-undated', num(undatedRows.length) + ' ' + (undatedRows.length === 1 ? 'Brief' : 'Briefe') + location + scope + ' ohne bestimmbares Versandjahr');
     }
-    const mapReading = networkVisible ? (point?.geo ? '' : 'Absendeort wählen, um sein Personennetz zu öffnen.') : mapAvailable ? 'Absendeorte öffnen Briefe. Ringe bündeln Nachweise.' : 'Kreisfläche nach Briefzahl';
+    const mapReading = networkVisible ? (point?.geo ? '' : 'Absendeort wählen, um sein Personennetz zu öffnen.') : mapAvailable ? 'Absendeorte öffnen ihre Briefe. Ringe fassen nahe Orte zusammen.' : 'Kreisfläche nach Briefzahl';
     const cubeReading = 'Höhe = Versandjahr, Breite = Briefzahl';
     text('reading', showingTime ? (activeDay ? dateLabel({date: activeDay}) : activeMonth ? monthLabel.format(new Date(activeMonth + '-01T00:00:00Z')) : '')
         : showingSpace ? (camera.top ? mapReading : cubeReading) : '');
@@ -1176,7 +1178,7 @@ const reasonLabel={
 function renderQuality() {
     const term=fold($('quality-search').value.trim());
     const rows=(dataGroups[excluded]||[]).filter(r=>!term||fold(direction(r)+' '+dateLabel(r)+' '+r.place).includes(term));
-    text('quality-count',num(rows.length)+' Nachweise');
+    text('quality-count',num(rows.length)+' Briefe');
     $('quality-more').hidden=rows.length<=qualityLimit;
     $('quality-results').replaceChildren(...rows.slice(0,qualityLimit).map(r=>{
         const item=element('li',{});
@@ -1206,7 +1208,7 @@ $('coverage').onclick=()=>{
     const importCoverage = dataset === 'imported' ? incompleteImports.join(' ') : '';
     text('quality-import-coverage', importCoverage);
     $('quality-import-coverage').hidden = !importCoverage;
-    text('quality-overview', num(mappable) + ' von ' + num(selection.length) + ' Nachweisen haben einen kartierbaren Absendeort.');
+    text('quality-overview', num(mappable) + ' von ' + num(selection.length) + ' Briefen haben einen kartierbaren Absendeort.');
     const undatedLinkVisible = !$('atlas-undated').hidden;
     const reasons = Object.entries(reasonLabel).filter(([id]) => id in dataGroups
         && !(id === 'year' && undatedLinkVisible));
@@ -1245,6 +1247,13 @@ function exportSelection(type, scope) {
     const filters = { ...snapshot(), scope, point: isPoint ? point : null };
     downloadRows(type, isPoint ? pointRows() : selectedRows, filters, isPoint ? 'punktbelege' : 'auswahl');
 }
+// The file name says which collection and period it holds, so several downloads stay apart.
+function exportFileName(scopeName, filters) {
+    const slug = text => fold(text || '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+    const title = slug($('dataset').selectedOptions[0]?.text) || slug(dataset);
+    const period = filters.from === filters.to ? String(filters.from ?? '') : filters.from + '-' + filters.to;
+    return ['correspexplorer', title, period, scopeName].filter(Boolean).join('_');
+}
 function downloadRows(type, rows, filters, scopeName) {
     // atlas_map_status describes the coordinate, not what the active view happens to draw,
     // so the same selection exports the same status from every view.
@@ -1254,7 +1263,7 @@ function downloadRows(type, rows, filters, scopeName) {
         source: dataset === 'imported' && importedSource ? { type: 'correspsearch', source: importedSource } : null,
         imports: dataset === 'imported' ? importReports : []
     }),
-        'correspexplorer-' + scopeName + '.' + type,
+        exportFileName(scopeName, filters) + '.' + type,
         type === 'csv' ? 'text/csv;charset=utf-8' : 'application/json');
 }
 for (const type of ['csv', 'json']) {
@@ -1381,7 +1390,7 @@ async function loadSources(payload) {
         if (request.signal.aborted || importTask !== request) return;
         const notices = [...new Set([...outcome.failures.map(failure => failure.title + ': ' + failure.message),
             ...outcome.partial, ...outcome.incomplete])];
-        if (!outcome.rows.length) throw new Error(notices.join(' ') || 'Keine Briefnachweise geladen.');
+        if (!outcome.rows.length) throw new Error(notices.join(' ') || 'Keine Briefe geladen.');
         const rows = [...existing, ...outcome.rows];
         const editions = new Map(rows.map(row => [row.series, row.collection]));
         const workspace = {
@@ -1404,7 +1413,7 @@ async function loadSources(payload) {
         await chooseDataset('imported', payload.query || null);
         if (payload.query) history.replaceState({ atlasImport: version }, '', location.href);
         else updateAtlasHistory(Boolean(openDataset && openDataset !== 'imported'));
-        report(notices.length ? notices.join(' ') : num(outcome.rows.length) + ' Briefnachweise geladen.');
+        report(notices.length ? notices.join(' ') : num(outcome.rows.length) + ' Briefe geladen.');
     } catch (error) {
         if (importTask === request && !request.signal.aborted) report(error.message);
         throw error;
@@ -1421,6 +1430,25 @@ const records = mountAtlasRecords(evidence, { dateLabel, direction, fold, num,
         ...snapshot(), scope: 'evidence', label, search, collectionYear: panelEdition ? (collectionYear ?? config.comparison?.year) : null, edition: panelEdition
     }, 'briefnachweise') : null
 });
+// The main action follows the local choice (ADR-014): with a year mark in space-time, a year in
+// the exchanges or a comparison year chosen, it opens those letters and names their number.
+function localScope() {
+    if (!inlineReading || !config) return null;
+    if (view === 'spacetime' && point && !selectedLetter)
+        return { rows: pointRows(), title: (knownPlaces.get(point.geo)?.name ?? '') + (point.year === null ? '' : ', ' + point.year) };
+    if (view === 'exchanges' && exchangeState.year != null && exchangeState.yearRows?.length)
+        return { rows: exchangeState.yearRows, title: 'Briefwechsel ' + exchangeState.year };
+    const year = collectionYear ?? config.comparison?.year;
+    if (view === 'collections' && config.comparison && Number.isInteger(year))
+        return { rows: selectedRows.filter(row => row.year === year), title: 'Bestände ' + year };
+    return null;
+}
+function updateMainAction() {
+    const local = localScope();
+    const count = local ? local.rows.length : selectedRows.length;
+    text('open-evidence', num(count) + (count === 1 ? ' Brief öffnen' : ' Briefe öffnen'));
+    $('open-evidence').disabled = !count;
+}
 function openAnalysisRecords(rows, title, edition = null, opener = document.activeElement) {
     panelEdition = edition;
     panelScope = 'subset';
@@ -1440,7 +1468,7 @@ function readingTitle() {
 function openReading(focus = true, opener = document.activeElement) {
     panelEdition = null;
     panelScope = 'selection';
-    records.open(selectedRows, null, 'Briefnachweise der Auswahl', focus, opener);
+    records.open(selectedRows, null, 'Briefe der Auswahl', focus, opener);
 }
 if (inlineReading) {
     const title = element('h1', {id:'reading-title'});
@@ -1481,6 +1509,7 @@ const exchanges = mountAtlasExchanges($('atlas-exchanges'), {
     hasWorkspaceHeading: inlineReading,
     onStateChange: next => {
         exchangeState = next;
+        if (inlineReading) updateMainAction();
         if (view === 'exchanges') updateAtlasHistory();
     }
 });
@@ -1491,6 +1520,7 @@ const contexts = mountAtlasContexts($('atlas-contexts'), {
     },
     onYearChange: year => {
         collectionYear = year;
+        if (inlineReading) updateMainAction();
         updateAtlasHistory();
     },
     onDateReadingChange: reading => {
@@ -1501,7 +1531,12 @@ const contexts = mountAtlasContexts($('atlas-contexts'), {
 });
 const people = mountAtlasPeople($('atlas-people'));
 const catalogue = mountAtlasCatalog({ dialog: $('atlas-import'), onLoad: loadSources });
-$('open-evidence').onclick = () => { if (config) inlineReading ? openReading(true, $('open-evidence')) : records.open(selectedRows); };
+$('open-evidence').onclick = () => {
+    if (!config) return;
+    const local = localScope();
+    if (local) openAnalysisRecords(local.rows, local.title, null, $('open-evidence'));
+    else inlineReading ? openReading(true, $('open-evidence')) : records.open(selectedRows);
+};
 for (const [button, mode] of [['open-catalog', 'catalog'], ['open-import', 'files']]) {
     $(button).onclick = () => {
         $('atlas-collection-actions').open = false;

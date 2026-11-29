@@ -39,7 +39,7 @@ async function records(page, count) {
         : null;
     if (count === 59) {
         assert.ok(beforePagination, 'Graz exercises pagination');
-        assert.equal(await dialog.getByRole('status').innerText(), '45 von 59 Briefnachweisen angezeigt');
+        assert.equal(await dialog.getByRole('status').innerText(), '59 Briefe, die ersten 45 in der Liste');
     }
     while (await more.isVisible()) {
         const before = await dialog.locator('tbody button').count();
@@ -86,13 +86,28 @@ async function globalRecords(page, count) {
     return result;
 }
 
+// With a comparison year chosen, the main action opens that year (ADR-014). The whole period is
+// read from the selection export instead.
+async function periodRecords(page, count, yearCount) {
+    await page.waitForFunction(n => document.querySelector('#summary-count')?.dataset.count === String(n), count);
+    assert.equal(await page.locator('#open-evidence').innerText(), yearCount + ' Briefe öffnen');
+    const menu = page.locator('#export-menu');
+    if (!await menu.evaluate(node => node.open)) await menu.locator('summary').click();
+    const json = JSON.parse(await download(page, page.locator('#json')));
+    const ids = json.letters.map(row => row.atlas.atlas_record_id);
+    assert.equal(ids.length, count);
+    await compareDownloads(page, ids, true);
+    if (await menu.evaluate(node => node.open)) await menu.locator('summary').click();
+    return { ids };
+}
+
 async function comparison(page) {
     await page.goto(new URL('atlas.html?dataset=schoenbach-comparison&collectionYear=1900', base).href);
     const hsa = page.locator('#atlas-contexts .atlas-contexts__edition').filter({ hasText: 'Hugo Schuchardt Archiv' });
     let previous;
     for (const [yearCount, periodCount] of [[4, 26], [5, 27]]) {
-        const period = await globalRecords(page, periodCount);
-        await hsa.getByRole('button', { name: new RegExp(yearCount + ' Nachweise für 1900') }).click();
+        const period = await periodRecords(page, periodCount, yearCount);
+        await hsa.getByRole('button', { name: new RegExp(yearCount + ' Briefe für 1900') }).click();
         const local = await records(page, yearCount);
         assert.ok(local.ids.every(id => period.ids.includes(id)));
         const conflict = local.json.letters.find(row => row.url === evidence.dateConflict.record);
@@ -196,7 +211,9 @@ async function spatialSelection(page) {
     await picker.selectOption('1913');
     const preview = page.locator('.spacetime-preview');
     await preview.getByText(/Graz.*1913.*59/).waitFor();
-    await preview.getByRole('button', { name: 'Briefe öffnen' }).click();
+    // ADR-014: the main action opens the chosen year mark.
+    assert.equal(await page.locator('#open-evidence').innerText(), '59 Briefe öffnen');
+    await page.locator('#open-evidence').click();
     const dialog = page.locator('#atlas-evidence');
     await dialog.getByRole('heading', { name: /Graz.*1913/ }).waitFor();
     assert.match(await dialog.getByRole('status').innerText(), /59/);

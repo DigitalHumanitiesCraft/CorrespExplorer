@@ -214,7 +214,7 @@ export function mountAtlasExchanges(stage, { openRecords, onStateChange, hasWork
     const result = make('section', undefined, 'atlas-exchanges__result');
     result.setAttribute('aria-label', 'Schreibrichtung und Jahresnachweise');
     const plot = make('div', undefined, 'atlas-exchanges__plot');
-    const key = make('p', 'Briefnachweise nach Schreibrichtung', 'atlas-exchanges__key');
+    const key = make('p', 'Briefe nach Schreibrichtung', 'atlas-exchanges__key');
     const rowsOfEvidence = make('div', undefined, 'atlas-exchanges__evidence');
     const yearLabel = makeLabel('Jahr', yearPicker);
     const empty = make('p', undefined, 'atlas-exchanges__empty');
@@ -295,7 +295,7 @@ export function mountAtlasExchanges(stage, { openRecords, onStateChange, hasWork
                 const bucket = pair.years.get(year);
                 if (!bucket?.rows.length) continue;
                 const label = year === null ? formatNumber(bucket.rows.length) + ' ohne eindeutiges Jahr'
-                    : 'Belege für ' + year + ' öffnen (' + formatNumber(bucket.rows.length) + ')';
+                    : 'Briefe für ' + year + ' öffnen (' + formatNumber(bucket.rows.length) + ')';
                 const button = make('button', label, 'atlas-exchanges__records');
                 button.type = 'button';
                 button.dataset.pair = pair.key;
@@ -332,7 +332,10 @@ export function mountAtlasExchanges(stage, { openRecords, onStateChange, hasWork
     function emit() {
         const [first, second] = selected;
         sourceParams = { pair: first?.key || '', comparePair: second?.key || '', year: focusedYear };
-        onStateChange?.(sourceParams);
+        // The letters of the chosen year in the shown exchanges, for the main action (ADR-014).
+        const yearRows = focusedYear === null ? [] : [...new Map(selected.flatMap(pair => pair.years.get(focusedYear)?.rows ?? [])
+            .map(row => [row.id, row])).values()];
+        onStateChange?.({ ...sourceParams, yearRows });
     }
 
     function selectYear(year) {
@@ -347,7 +350,12 @@ export function mountAtlasExchanges(stage, { openRecords, onStateChange, hasWork
         const first = pairIndex.get(params.pair) || pairs[0];
         const second = pairIndex.get(params.comparePair);
         selected = [first, second === first ? null : second].filter(Boolean);
-        series = selected.map(pair => orient(pair, personOrientation(selected)));
+        const shared = personOrientation(selected);
+        series = selected.map(pair => orient(pair, shared));
+        // ADR-015: the shared person stands on top in both rows, and the key says so.
+        const sharedName = shared ? series[0].first.name : '';
+        key.textContent = sharedName ? 'Briefe nach Schreibrichtung, oben in beiden Reihen ' + sharedName + ' als gemeinsame Person'
+            : 'Briefe nach Schreibrichtung';
         years = [...new Set(selected.flatMap(pair => [...pair.years.keys()]))].filter(Number.isInteger).sort((a, b) => a - b);
         const requestedYear = params.year === null || params.year === undefined || params.year === '' ? null : Number(params.year);
         const firstYear = years[0];
@@ -357,7 +365,7 @@ export function mountAtlasExchanges(stage, { openRecords, onStateChange, hasWork
         result.hidden = !selected.length;
         controls.hidden = !selected.length;
         empty.hidden = Boolean(selected.length);
-        empty.textContent = 'In dieser Auswahl gibt es keine Briefnachweise mit zwei zuweisbaren Beteiligten.';
+        empty.textContent = 'In dieser Auswahl gibt es keine Briefe mit zwei zuweisbaren Beteiligten.';
         key.hidden = !years.length;
         plot.hidden = !years.length;
         yearLabel.hidden = !years.length;

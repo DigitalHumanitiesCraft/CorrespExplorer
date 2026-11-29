@@ -13,7 +13,8 @@ const TRIANGLE = [
 ];
 const HSA = 'https://gams.uni-graz.at/context:hsa/CMIF';
 const SCHOENBACH = 'https://raw.githubusercontent.com/acdh-oeaw/schoenbach/main/cmif_schoenbach.xml';
-const EXTERNAL_COLUMNS = ['atlas_edition','atlas_source','atlas_provider','atlas_file','atlas_licence','atlas_letter_number','atlas_coordinate_source','atlas_map_status'];
+// atlas_uid names a letter across collections: letter ids repeat between editions, the source does not.
+const EXTERNAL_COLUMNS = ['atlas_edition','atlas_source','atlas_provider','atlas_file','atlas_licence','atlas_letter_number','atlas_coordinate_source','atlas_map_status','atlas_uid'];
 const DATE_DECISION_COLUMNS = [
     'atlas_date_cmif', 'atlas_date_cmif_source', 'atlas_date_alternative', 'atlas_date_alternative_source',
     'atlas_date_applied', 'atlas_date_decision'
@@ -112,7 +113,7 @@ export async function openSchoenbachComparison(cache) {
         const raw = await openAtlasExample(source.dataset, cache);
         const records = raw.filter(row => [...row.senders, ...row.recipients].some(matches))
             .map(row => ({ ...row, series: source.dataset }));
-        if (!records.length) throw new Error('Keine Nachweise für ' + source.title + ' im Schönbach-Vergleich.');
+        if (!records.length) throw new Error('Keine Briefe für ' + source.title + ' im Schönbach-Vergleich.');
         return { ...source, label: ref.type.toUpperCase() + ' ' + ref.id, records, matches, source: records[0].source };
     }));
     const rows = sources.flatMap(source => source.records);
@@ -262,7 +263,8 @@ function exportDateDecision(decision) {
 export function exportAtlasRows(rows, status, filters, type, { meta = null, source = null, imports = [], recordIds = false } = {}) {
     const provenance=row=>({
         ...(recordIds && {atlas_record_id:row.id}), atlas_edition:row.bib,atlas_source:row.source,atlas_provider:row.provider,atlas_file:row.file,atlas_licence:row.licence,atlas_letter_number:row.key,
-        atlas_coordinate_source:row.coordinate?.source,atlas_map_status:status(row)
+        atlas_coordinate_source:row.coordinate?.source,atlas_map_status:status(row),
+        atlas_uid:(row.source||row.file||meta?.id||'')+'#'+(row.sourceLetter??row.letter).id
     });
     if(type==='csv'){
         const columns = [...LETTER_EXPORT_COLUMNS, ...EXTERNAL_COLUMNS, ...(recordIds ? ['atlas_record_id'] : []),

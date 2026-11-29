@@ -48,7 +48,7 @@ function renderRow(row, profile, first, last) {
     const peak = profile.years.reduce((best, entry) => entry[1] > best[1] ? entry : best)[0];
     const marks = profile.years.map(([year, count]) => {
         const url = atlasYearUrl(collection.href, year);
-        const countLabel = plural(count, 'Nachweis', 'Nachweise') + ' für ' + year;
+        const countLabel = plural(count, 'Brief', 'Briefe') + ' für ' + year;
         const mark = node('a', null, 'start-example__year');
         mark.href = url;
         mark.tabIndex = year === peak ? 0 : -1;

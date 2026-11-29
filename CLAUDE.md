@@ -75,7 +75,7 @@ Check the available tools and runtimes before dependent steps. Name any check th
 - Fixed task set: `uv run verification/task_set.py` lists every task with its answer computed from the bundled data (`--json` for JSON), `--browser` also reads each answer in the rendered view against a running server on `docs/` (default http://localhost:8137/)
 - Reading path with CSV and JSON export check: `CORRESP_ENGINE=chrome|firefox|webkit node research-artefacts/interface-study/check-reading.mjs <path to Playwright module> <screenshot folder> <base URL of docs/>`
 - Preprocessing: `python preprocessing/build_hsa_data.py`, then `uv run preprocessing/build_examples.py` for the start figure
-- Person register of the collection search: `python preprocessing/build_correspsearch_persons.py` (reads the correspSearch BEACON list and lobid-gnd, paced; correspSearch also rate-limits browser requests, see `knowledge/testing.md`)
+- Person register of the collection search: `python preprocessing/build_correspsearch_persons.py` (reads the correspSearch BEACON list and lobid-gnd, paced; correspSearch also rate-limits browser requests, see `knowledge/testing.md`), then `python preprocessing/build_correspsearch_counts.py --cache <file>` for the letter count per person (one paced request per person, several hours, resumable from the cache)
 
 ### Conventions
 

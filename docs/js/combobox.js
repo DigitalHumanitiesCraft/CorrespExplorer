@@ -4,18 +4,19 @@
 
 /**
  * @param {HTMLInputElement} input - the field with role="combobox"
- * @param {HTMLElement} list - the element with role="listbox" whose children are the options
+ * @param {HTMLElement} list - the element with role="listbox"; its options may sit inside groups
  */
 export function createListbox(input, list) {
     let active = -1;
+    const optionAt = index => list.querySelectorAll('[role="option"]')[index];
     function setActive(next) {
-        list.children[active]?.setAttribute('aria-selected', 'false');
+        optionAt(active)?.setAttribute('aria-selected', 'false');
         active = next;
         if (active < 0) {
             input.removeAttribute('aria-activedescendant');
             return;
         }
-        const option = list.children[active];
+        const option = optionAt(active);
         option.setAttribute('aria-selected', 'true');
         input.setAttribute('aria-activedescendant', option.id);
         option.scrollIntoView({ block: 'nearest' });

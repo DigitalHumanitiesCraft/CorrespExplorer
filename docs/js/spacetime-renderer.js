@@ -210,7 +210,7 @@ function pieWedge(x,y,r,start,end){
     return 'M'+x+' '+y+' L'+a.join(' ')+' A'+r+' '+r+' 0 '+(end-start>Math.PI?1:0)+' 1 '+b.join(' ')+' Z';
 }
 export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, floorRings, knownPlaces,
-    point, bySite: rowsBySite, groups, pointRows, axisLabel = "Versandjahr", countLabel = "Nachweise", countLabelOne = "Nachweis", controlsId = "records", selectionLabel, topColor, emphasizedSites, showFocusedYear = true, reuseMarks = false }) {
+    point, bySite: rowsBySite, groups, pointRows, axisLabel = "Versandjahr", countLabel = "Briefe", countLabelOne = "Brief", controlsId = "records", selectionLabel, topColor, emphasizedSites, showFocusedYear = true, reuseMarks = false }) {
     const saved = reuseMarks ? renderedMarks.get(svg) : null;
     const canReuse = saved && saved.marks.parentNode === svg && saved.groups === groups && saved.bySite === rowsBySite &&
         saved.knownPlaces === knownPlaces && saved.top === camera.top && saved.geo === point?.geo && saved.year === point?.year;

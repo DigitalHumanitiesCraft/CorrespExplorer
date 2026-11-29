@@ -6,6 +6,10 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Count letters with one word: the Atlas says "Briefe" wherever it said Briefnachweise, Nachweise or Belege. Group search hits under "Personen" and "Bestände", name who provides a collection, and explain CMIF in one sentence on the entry.
+- Let the main action follow the local choice: with a year mark in space-time, a year in the exchanges or a comparison year chosen, "N Briefe öffnen" opens and counts those letters. Name the shared person that stands on top in both rows of an exchange comparison.
+- Export a unique `atlas_uid` per letter across collections and a `topics` column, and name downloaded files after the collection, period and scope. Say "59 Briefe, die ersten 45 in der Liste" instead of a count that read like lost letters, and keep long words whole in letter details on phones.
+
 - Lay out the Atlas entry around the collection search: the footer sits at the bottom of the window, the shared header shows the brand, and focusing the empty search field opens an overview of what can be searched with examples. Hits appear at once and fill in their letter counts while a spinner shows the search is running. A given name such as "Hugo" now also counts persons with another surname, led by those in the bundled HSA index.
 
 - Replace the example figures on the Atlas entry with a collection search. Find persons and registered collections, see their correspSearch letters per decade and role, copy the API query, and open it in the Atlas. All correspSearch requests share one paced client that respects the API rate limit. Show uncertain dates with a visible word, show the place wording of a letter, report reloaded imports and unknown collections on the entry, and count undated records consistently in the data coverage.

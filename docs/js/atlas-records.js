@@ -22,7 +22,7 @@ function node(tag, text, attributes) {
 }
 
 export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exportRows }) {
-    const heading = node('h2', 'Briefnachweise', { id: 'evidence-heading', tabIndex: -1 });
+    const heading = node('h2', 'Briefe', { id: 'evidence-heading', tabIndex: -1 });
     const close = node('button', '×', { type: 'button', ariaLabel: 'Schließen', title: 'Schließen', className: 'evidence-close' });
     close.onclick = () => dialog.close();
     const header = node('header');
@@ -121,7 +121,8 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
             const scope = search.value.trim() ? 'Suchergebnis' : 'Briefauswahl';
             button.title = scope + ' als ' + button.textContent + ' exportieren (' + num(matchingRows.length) + ')';
         }
-        count.textContent = matching.length > limit ? num(limit) + ' von ' + num(matching.length) + ' Briefnachweisen angezeigt' : num(matching.length) + (matching.length === 1 ? ' Briefnachweis' : ' Briefnachweise');
+        // "45 von 59 angezeigt" read like a filter losing letters; the list is only paged.
+        count.textContent = matching.length > limit ? num(matching.length) + ' Briefe, die ersten ' + num(limit) + ' in der Liste' : num(matching.length) + (matching.length === 1 ? ' Brief' : ' Briefe');
         list.replaceChildren(...matching.slice(0, limit).map(({ row }) => {
             const tr = node('tr');
             const button = node('button', direction(row), { type: 'button' });
@@ -149,7 +150,7 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
         list.rows[firstNew]?.querySelector('button').focus();
     };
     return {
-        open(rows, record = null, title = 'Briefnachweise', focus = true, opener = document.activeElement) {
+        open(rows, record = null, title = 'Briefe', focus = true, opener = document.activeElement) {
             if (!dialog.open) {
                 returnTo = opener;
                 openingScroll = window.scrollY;

@@ -329,8 +329,8 @@ export function mountAtlasMap(container, { onPlace, onMove, onAvailability, onBa
             }
             const { letterCount, point_count: placeCount, count, name } = feature.properties;
             const caption = placeCount
-                ? COUNT_FORMAT.format(letterCount) + ' Briefnachweise an ' + COUNT_FORMAT.format(placeCount) + ' Orten. Klick vergrößert den Ausschnitt.'
-                : name + ', ' + COUNT_FORMAT.format(count) + ' Briefnachweise. Klick öffnet die Briefe.';
+                ? COUNT_FORMAT.format(letterCount) + ' Briefe an ' + COUNT_FORMAT.format(placeCount) + ' Orten. Klick vergrößert den Ausschnitt.'
+                : name + ', ' + COUNT_FORMAT.format(count) + ' Briefe. Klick öffnet die Briefe.';
             if (canvas.title !== caption) canvas.title = caption;
         });
         map.on('mouseout', () => {

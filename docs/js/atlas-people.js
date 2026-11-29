@@ -90,9 +90,9 @@ export function mountAtlasPeople(dialog) {
         element('fieldset', { className: 'atlas-person-years' }, element('legend', {}, 'Zeitraum (optional)'),
             element('label', {}, 'Ab Jahr', from), element('label', {}, 'Bis Jahr', to)),
         status, element('div', { className: 'atlas-people-actions' },
-            element('button', { type: 'submit', className: 'atlas-import-primary' }, 'Briefnachweise laden'),
+            element('button', { type: 'submit', className: 'atlas-import-primary' }, 'Briefe laden'),
             element('p', { className: 'atlas-people-source' }, source,
-                element('span', {}, 'Bis zu ' + cap + ' Nachweise je Abfrage'))));
+                element('span', {}, 'Bis zu ' + cap + ' Briefe je Abfrage'))));
     dialog.replaceChildren(element('div', { className: 'atlas-import-shell' },
         element('header', { className: 'atlas-import-head' }, name, close), form));
 

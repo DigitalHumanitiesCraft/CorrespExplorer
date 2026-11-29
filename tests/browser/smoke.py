@@ -1117,7 +1117,7 @@ class Smoke:
                     expect(end).to_have_value("1927")
                     if width < 861:
                         count = sidebar.locator(".filter-sidebar__result")
-                        expect(count).to_have_text("11.576 Briefnachweise")
+                        expect(count).to_have_text("11.576 Briefe")
                         last = sidebar.locator(
                             "#reset" if atlas else "#classic-dataset-info > summary"
                         )
@@ -1172,7 +1172,10 @@ class Smoke:
             graz.press("Enter")
             preview = page.locator(".spacetime-preview")
             expect(preview).to_contain_text("Graz, 1913: 59 Briefe")
-            preview.get_by_role("button", name="Briefe öffnen").click()
+            # ADR-014: the main action follows the chosen year mark and names its count.
+            main_action = page.locator("#open-evidence")
+            expect(main_action).to_have_text("59 Briefe öffnen")
+            main_action.click()
             evidence = page.locator("#atlas-evidence")
             evidence.get_by_role("searchbox").fill("Lacombe")
             evidence.locator('[data-record="o:hsa.letter.5744"]').click()
@@ -1234,7 +1237,7 @@ class Smoke:
             page.goto(self.base + "atlas.html?dataset=triangle&open=1")
             preview = page.locator(".spacetime-preview")
             expect(preview).to_contain_text("Königsberg, 1835: 2 Briefe")
-            preview.get_by_role("button", name="Briefe öffnen").click()
+            page.locator("#open-evidence").click()
             evidence = page.locator("#atlas-evidence")
             expect(evidence.locator("tbody tr")).to_have_count(2)
             evidence.get_by_role("button", name="Bessel → Humboldt").click()
@@ -1291,7 +1294,7 @@ class Smoke:
             people.get_by_role("combobox", name="Rolle der zweiten Person").select_option("received")
             people.get_by_label("Ab Jahr").fill("1793")
             people.get_by_label("Bis Jahr").fill("1794")
-            people.get_by_role("button", name="Briefnachweise laden").click()
+            people.get_by_role("button", name="Briefe laden").click()
             page.wait_for_url("**/atlas.html?source=*")
             address = parse_qs(urlparse(page.url).query)["source"][0]
             assert urlparse(address).hostname == "correspsearch.net"
@@ -1782,7 +1785,7 @@ class Smoke:
                     ),
                 ):
                     sources.nth(index).get_by_role(
-                        "button", name=re.compile(r"Nachweise? für 1905")
+                        "button", name=re.compile(r"Briefe? für 1905")
                     ).click()
                     expect(evidence).to_be_visible()
                     evidence.get_by_role(
@@ -1794,14 +1797,14 @@ class Smoke:
                     evidence.get_by_role("button", name="Schließen", exact=True).click()
                     expect(
                         sources.nth(index).get_by_role(
-                            "button", name=re.compile(r"Nachweise? für 1905")
+                            "button", name=re.compile(r"Briefe? für 1905")
                         )
                     ).to_be_focused()
 
                 year.select_option("1900")
                 expect(
                     sources.first.get_by_role(
-                        "button", name=re.compile(r"4 Nachweise für 1900")
+                        "button", name=re.compile(r"4 Briefe für 1900")
                     )
                 ).to_be_visible()
                 expect(
@@ -1851,7 +1854,7 @@ class Smoke:
                     self.base + "atlas.html?dataset=schoenbach-comparison&series="
                 )
                 expect(comparison).to_contain_text(
-                    "Diese Auswahl enthält keine Briefnachweise."
+                    "Diese Auswahl enthält keine Briefe."
                 )
                 expect(sources).to_have_count(2)
 
@@ -1879,7 +1882,7 @@ class Smoke:
                 expect(original).to_be_checked()
                 expect(hsa).to_contain_text("22 gesamt")
                 expect(
-                    hsa.get_by_role("button", name=re.compile(r"4 Nachweise für 1900"))
+                    hsa.get_by_role("button", name=re.compile(r"4 Briefe für 1900"))
                 ).to_be_visible()
                 expect(schoenbach).to_contain_text("4 gesamt")
 
@@ -1890,7 +1893,7 @@ class Smoke:
                 expect(alternative).to_be_focused()
                 expect(hsa).to_contain_text("23 gesamt")
                 expect(
-                    hsa.get_by_role("button", name=re.compile(r"5 Nachweise für 1900"))
+                    hsa.get_by_role("button", name=re.compile(r"5 Briefe für 1900"))
                 ).to_be_visible()
                 expect(schoenbach).to_contain_text("4 gesamt")
                 expect(page.locator("#summary-count")).to_have_attribute(
@@ -1899,7 +1902,7 @@ class Smoke:
                 expect(page).to_have_url(re.compile("dateReading=editorial-note"))
 
                 hsa.get_by_role(
-                    "button", name=re.compile(r"5 Nachweise für 1900")
+                    "button", name=re.compile(r"5 Briefe für 1900")
                 ).press("Enter")
                 dialog = page.locator("#atlas-evidence")
                 dialog.get_by_role("row", name=re.compile(r"25\.2\.1900")).get_by_role(
@@ -1951,7 +1954,7 @@ class Smoke:
                 original.check()
                 expect(hsa).to_contain_text("22 gesamt")
                 expect(
-                    hsa.get_by_role("button", name=re.compile(r"4 Nachweise für 1900"))
+                    hsa.get_by_role("button", name=re.compile(r"4 Briefe für 1900"))
                 ).to_be_visible()
                 expect(page.locator("#summary-count")).to_have_attribute(
                     "data-count", "26"
@@ -1978,7 +1981,7 @@ class Smoke:
                 )
                 counts = page.locator("#atlas-topic-counts")
                 expect(counts).to_contain_text(
-                    f"{total} Briefnachweise, davon {annotated} mit Themenangabe"
+                    f"{total} Briefe, davon {annotated} mit Themenangabe"
                 )
                 expect(counts).to_contain_text(f"{matches} zum Thema ({share}")
                 expect(page.locator(".atlas-time__topic").first).to_be_visible()
@@ -2055,7 +2058,7 @@ class Smoke:
                 mark = page.locator(f'#map [data-geo="{geo}"][data-year="1913"]')
                 expect(mark).to_be_visible()
                 expect(mark).to_have_attribute(
-                    "aria-label", f"{city}, 1913, {count} Nachweise"
+                    "aria-label", f"{city}, 1913, {count} Briefe"
                 )
 
             graz = page.locator('#map [data-geo="2778067"][data-year="1913"]')
@@ -2243,7 +2246,7 @@ class Smoke:
             page.locator("#atlas-month-chart").wait_for(timeout=150_000)
             assert (
                 page.locator("#atlas-month-chart h1").inner_text()
-                == "Briefnachweise 1545"
+                == "Briefe 1545"
             )
             assert page.locator("#atlas-month-chart [data-month]").count() == 12
             assert page.locator("#view-time").get_attribute("aria-pressed") == "true"

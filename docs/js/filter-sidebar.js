@@ -69,7 +69,7 @@ export function mountFilterSidebar(toggle, preferClosed = () => false) {
         revealToggle,
         openFrom: (trigger, control) => setOpen(true, trigger, control),
         showCount(count) {
-            result.textContent = count.toLocaleString('de-DE') + (count === 1 ? ' Briefnachweis' : ' Briefnachweise');
+            result.textContent = count.toLocaleString('de-DE') + (count === 1 ? ' Brief' : ' Briefe');
         }
     };
 }

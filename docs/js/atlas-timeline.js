@@ -12,7 +12,7 @@ export function renderAtlasMonths(stage, { rows, year, selected, selectMonth }) 
         if (month && row.year === year) counts[Number(month.slice(5)) - 1]++;
     }
     const heading = document.createElement('h1');
-    heading.textContent = 'Briefnachweise ' + year;
+    heading.textContent = 'Briefe ' + year;
     const chart = document.createElement('div');
     chart.className = 'atlas-months';
     chart.tabIndex = 0;
@@ -30,7 +30,7 @@ export function renderAtlasMonths(stage, { rows, year, selected, selectMonth }) 
         button.setAttribute('aria-disabled', String(count === 0));
         button.setAttribute('aria-selected', String(selected === key));
         const label = fullMonth.format(new Date(Date.UTC(2000, index, 1)));
-        button.setAttribute('aria-label', label + ' ' + year + ', ' + plural(count, 'Nachweis', 'Nachweise'));
+        button.setAttribute('aria-label', label + ' ' + year + ', ' + plural(count, 'Brief', 'Briefe'));
         const barHeight = count / peak * 100;
         const name = document.createElement('span');
         name.textContent = MONTHS[index];
@@ -222,12 +222,12 @@ export function renderAtlasChronology(stage, rows, { title, timeline, dateLabel,
         const partial = events.some(({ extent }) => extent[0] !== extent[1]);
         const missing = ordered.length - events.length;
         note.textContent = (partial ? 'Ein Punkt bezeichnet einen Tag, eine Linie einen Datumsbereich.' : 'Ein Punkt steht für einen Brief. Öffnen Sie ihn für den Beleg.')
-            + (missing ? ' Nachweise ohne zuweisbaren Zeitraum stehen in der Briefliste.' : '');
+            + (missing ? ' Briefe ohne zuweisbaren Zeitraum stehen in der Briefliste.' : '');
         stage.replaceChildren(heading, chart, note, detail);
     } else stage.replaceChildren(heading, list);
     if (ordered.length === 0 || ordered.length > list.childElementCount) {
         const note = document.createElement('p');
-        note.textContent = ordered.length ? 'Alle Nachweise sind unter „Briefe“ zugänglich.' : 'Keine Briefe für diese Auswahl.';
+        note.textContent = ordered.length ? 'Alle Briefe sind unter „Briefe“ zugänglich.' : 'Keine Briefe für diese Auswahl.';
         stage.append(note);
     }
 }
@@ -277,7 +277,7 @@ function renderPlot(figure, { years, topicYears, series, first, last, period, se
     const scale = (bottom - top) / peak;
     const yearTicks = axisStep(last - first, Math.max(2, Math.floor((right - left) / 64)));
     const axis = svg('g', { class: 'atlas-time__axis' });
-    axis.append(svg('text', { x: left, y: 15 }, 'Briefnachweise je Versandjahr'));
+    axis.append(svg('text', { x: left, y: 15 }, 'Briefe je Versandjahr'));
     for (let tick = 0; tick <= peak; tick += step) {
         const y = bottom - tick * scale;
         axis.append(svg('line', { x1: left, x2: right, y1: y, y2: y }));
@@ -357,7 +357,7 @@ function renderPlot(figure, { years, topicYears, series, first, last, period, se
 
 function createChart(stage) {
     const figure = svg('svg', {
-        class: 'atlas-time__figure', tabindex: '0', role: 'group', 'aria-label': 'Briefnachweise pro Jahr',
+        class: 'atlas-time__figure', tabindex: '0', role: 'group', 'aria-label': 'Briefe pro Jahr',
         'aria-describedby': 'atlas-time-instructions atlas-time-current'
     });
     const instruction = document.createElement('p');
@@ -430,7 +430,7 @@ function createChart(stage) {
             matches += state.topicYears?.get(year)?.total || 0;
         }
         const label = first === last ? String(first) : first + '–' + last;
-        current.textContent = label + ': ' + plural(count, 'Nachweis', 'Nachweise')
+        current.textContent = label + ': ' + plural(count, 'Brief', 'Briefe')
             + (state.topicYears ? ', ' + formatNumber(matches) + ' zum Thema' : '');
     }
 

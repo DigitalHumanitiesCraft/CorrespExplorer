@@ -75,7 +75,7 @@ export function mountAtlasCatalog({ dialog, onLoad }) {
     const load = element('button', { type: 'submit', className: 'atlas-import-primary', disabled: true }, 'Bestände laden');
     const scope = element('p', { className: 'atlas-catalog-scope', id: 'atlas-catalog-limit' },
         'Bis zu ' + new Intl.NumberFormat('de-AT').format(API_DEFAULTS.correspSearchMaxLetters)
-        + ' Nachweise je API-Abfrage. Bei großen Beständen den Zeitraum eingrenzen.');
+        + ' Briefe je API-Abfrage. Bei großen Beständen den Zeitraum eingrenzen.');
     from.setAttribute('aria-describedby', scope.id);
     to.setAttribute('aria-describedby', scope.id);
     const yearsLabel = element('span', { hidden: true });

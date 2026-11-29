@@ -43,7 +43,7 @@
     </form>
     <section id="collection-search-detail" class="collection-search__detail" aria-labelledby="collection-search-name" hidden></section>
     <section class="drop-area" aria-labelledby="upload-title">
-        <p id="upload-title">Eigene Briefverzeichnisse im CMIF-Format öffnen. Die Dateien verlassen Ihren Rechner nicht<span class="drop-area__drag-hint">, Sie können sie auch hierher ziehen</span>.</p>
+        <p id="upload-title">Eigene Briefverzeichnisse im CMIF-Format öffnen, dem Austauschformat für Briefmetadaten, in dem auch correspSearch sammelt. Die Dateien verlassen Ihren Rechner nicht<span class="drop-area__drag-hint">, Sie können sie auch hierher ziehen</span>.</p>
         <div class="drop-area__actions">
             <button id="choose-files" type="button">Dateien auswählen</button>
             <a href="atlas.html?import=url">CMIF-Datei aus dem Netz laden</a>
@@ -179,7 +179,7 @@
 <svg id="map" viewBox="0 0 1080 650" tabindex="0" aria-label="Karte, mit den Pfeiltasten drehen oder verschieben. Plus und Minus zoomen."></svg>
 <div id="hover" role="tooltip" hidden></div>
 <aside id="records" class="popover" aria-labelledby="point-title" hidden>
-<div class="point-heading"><h2 id="point-title"></h2><button id="close" aria-label="Belege schließen">×</button></div>
+<div class="point-heading"><h2 id="point-title"></h2><button id="close" aria-label="Briefe schließen">×</button></div>
 <div class="point-actions">
     <button id="point-evidence" type="button" aria-label="Punktbelege als Tabelle">Tabelle</button>
     <details id="point-export-menu">
@@ -194,8 +194,8 @@
 </aside>
 </div>
 <div id="atlas-entry"><h1>Bestand öffnen</h1><p>Wählen Sie einen Beispielbestand, suchen Sie in correspSearch oder öffnen Sie eine CMIF-Datei.</p></div>
-<section id="atlas-time" aria-label="Zeit und Briefnachweise" hidden>
-    <h1 id="atlas-year-heading" hidden>Briefnachweise nach Jahr</h1>
+<section id="atlas-time" aria-label="Zeit und Briefe" hidden>
+    <h1 id="atlas-year-heading" hidden>Briefe nach Jahr</h1>
     <details id="atlas-time-options" class="atlas-time-options">
         <summary aria-label="Weitere Zeitfilter" data-atlas-tip="Weitere Zeitfilter"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM8 4v4m8-4v4M4 10h16"/></svg></summary>
         <div class="atlas-topic-profile" id="atlas-topic-profile" hidden>
@@ -251,11 +251,11 @@
     <ul id="quality-items"></ul>
     <button id="atlas-undated" type="button" hidden></button>
     <div id="quality-selection" hidden>
-        <label class="sr" for="quality-search">Nachweise durchsuchen</label>
-        <input id="quality-search" type="search" placeholder="Nachweise durchsuchen">
+        <label class="sr" for="quality-search">Briefe durchsuchen</label>
+        <input id="quality-search" type="search" placeholder="Briefe durchsuchen">
         <p id="quality-count" role="status"></p>
         <ol id="quality-results"></ol>
-        <button id="quality-more" type="button" hidden>Mehr Nachweise anzeigen</button>
+        <button id="quality-more" type="button" hidden>Mehr Briefe anzeigen</button>
     </div>
     <footer><a href="data/atlas/SOURCES.html">Kartenquellen und Lizenzen</a></footer>
 </dialog><p id="message" role="status" class="atlas-notice" hidden></p>

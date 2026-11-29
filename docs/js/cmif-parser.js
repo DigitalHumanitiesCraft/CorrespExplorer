@@ -275,7 +275,7 @@ export async function importCMIF(source, onProgress = null, { merge = true, sign
     const letters = data.letters.filter(letter => letter.url || letter.sourceKey || letter.signature ||
         letter.date || letter.dateText || letter.place_sent?.name || letter.places_received?.length ||
         letter.sender?.name || letter.recipient?.name);
-    if (!letters.length) throw new Error('Die Quelle enthält keine nutzbaren Briefnachweise.');
+    if (!letters.length) throw new Error('Die Quelle enthält keine nutzbaren Briefe.');
     if (source instanceof File) letters.forEach(letter => { letter.file = source.name; });
     const skipped = data.letters.length - letters.length;
     if (skipped) {
@@ -296,12 +296,12 @@ export function datasetImportNotices(data) {
         const reason = meta.incomplete
             ? 'Eine Folgeseite war nicht erreichbar. Der Bestand ist unvollständig.'
             : 'Das Ladelimit ist erreicht. Grenzen Sie den Zeitraum für eine vollständigere Abfrage ein.';
-        notices.push(coverage + ' Briefnachweise geladen. ' + reason);
+        notices.push(coverage + ' Briefe geladen. ' + reason);
     }
     for (const { name, reason } of meta.files?.skipped || []) {
         notices.push('Datei „' + name + '“ übersprungen. ' + reason);
     }
-    if (meta.skippedRecords) notices.push(num(meta.skippedRecords) + ' leere Briefnachweise übersprungen.');
+    if (meta.skippedRecords) notices.push(num(meta.skippedRecords) + ' leere Einträge übersprungen.');
     return notices;
 }
 

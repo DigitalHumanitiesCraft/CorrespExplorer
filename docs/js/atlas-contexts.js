@@ -193,8 +193,8 @@ function evidenceButton(rows, label, title, openRecords) {
 
 function summaryButton(rows, title, openRecords) {
     return rows.length
-        ? evidenceButton(rows, plural(rows.length, 'Nachweis', 'Nachweise') + ' öffnen', title, openRecords)
-        : element('span', '0 Nachweise');
+        ? evidenceButton(rows, plural(rows.length, 'Brief', 'Briefe') + ' öffnen', title, openRecords)
+        : element('span', '0 Briefe');
 }
 
 function profileAxis(collections, validYears) {
@@ -228,8 +228,8 @@ function renderProfiles(collections, validYears, selectedYear, openRecords, chan
     } else {
         const hasUndated = collections.some(group => group.undated.length > 0);
         section.append(element('p', hasUndated
-            ? 'Für diese Auswahl sind nur Nachweise ohne Jahreszuordnung dokumentiert.'
-            : 'Diese Auswahl enthält keine Briefnachweise.'));
+            ? 'Für diese Auswahl sind nur Briefe ohne Jahreszuordnung dokumentiert.'
+            : 'Diese Auswahl enthält keine Briefe.'));
     }
 
     const list = element('ul', undefined, 'atlas-contexts__list');
@@ -258,7 +258,7 @@ function renderProfiles(collections, validYears, selectedYear, openRecords, chan
             evidence.append(summaryButton(group.years.get(selectedYear) ?? [], title + ', ' + selectedYear, openRecords));
         }
         if (group.undated.length) {
-            const undatedLabel = plural(group.undated.length, 'Nachweis', 'Nachweise') + ' ohne Jahr öffnen';
+            const undatedLabel = plural(group.undated.length, 'Brief', 'Briefe') + ' ohne Jahr öffnen';
             evidence.append(evidenceButton(group.undated, undatedLabel, title, openRecords));
         }
         source.append(evidence);
@@ -401,7 +401,7 @@ function mountEditionComparison(stage, title, { comparison, groups, changeYear, 
             syncEdition?.(group.dataset, yearRecords, yearTitle);
             count.textContent = formatNumber(yearRecords.length);
             mobileYear.textContent = zeroYear.textContent = ' in ' + year;
-            const label = plural(yearRecords.length, 'Nachweis', 'Nachweise') + ' für ' + year;
+            const label = plural(yearRecords.length, 'Brief', 'Briefe') + ' für ' + year;
             // The name starts with the visible text ("4 in 1900") so voice control can address it.
             selected.setAttribute('aria-label', formatNumber(yearRecords.length) + ' in ' + year + ' öffnen: ' + label + ', ' + group.title);
             selected.title = label + ' öffnen';
@@ -426,7 +426,7 @@ function mountEditionComparison(stage, title, { comparison, groups, changeYear, 
             undated.replaceChildren();
             undated.hidden = !group.undated.length;
             if (group.undated.length) {
-                const label = plural(group.undated.length, 'Nachweis', 'Nachweise') + ' ohne Jahr öffnen';
+                const label = plural(group.undated.length, 'Brief', 'Briefe') + ' ohne Jahr öffnen';
                 undated.append(evidenceButton(group.undated, label, group.title, openRecords));
             }
             if (datedConflict && datedConflict.series === group.dataset) {
@@ -456,13 +456,13 @@ function mountEditionComparison(stage, title, { comparison, groups, changeYear, 
         yearPicker.disabled = !years.length;
         empty.hidden = years.length > 0;
         empty.textContent = groups.some(group => group.undated.length)
-            ? 'Für diese Auswahl sind nur Nachweise ohne Jahreszuordnung dokumentiert.'
-            : 'Diese Auswahl enthält keine Briefnachweise.';
+            ? 'Für diese Auswahl sind nur Briefe ohne Jahreszuordnung dokumentiert.'
+            : 'Diese Auswahl enthält keine Briefe.';
         const axis = profileAxis(groups, years);
         scale.hidden = !axis;
         if (axis) {
             scale.replaceChildren(element('span', axis.first), element('span', 'bis ' +
-                formatNumber(axis.peak) + ' Nachweise / Jahr'), element('span', axis.last));
+                formatNumber(axis.peak) + ' Briefe / Jahr'), element('span', axis.last));
         }
         for (const [index, updateRow] of rows.entries()) updateRow(groups[index], axis, year, datedConflict);
     };

@@ -23,22 +23,25 @@ related: [project, specification, plan]
 
 ## Open
 
-Stand vom 2026-11-29, Abschluss der Arbeitsphase. Die öffentliche Fassung unter https://dhcraft.org/CorrespExplorer/ entspricht `main`. Der Atlas-Einstieg sucht Personen und Bestände in correspSearch ([design.md](design.md#bestandssuche-im-einstieg)), der Atlas öffnet die gefundenen Briefe. Der Einstieg für eine neue Session ist [CorrespExplorer als Forschungswerkzeug](research-workspace.md), der Prüfstand steht in [testing.md](testing.md), die offenen Entscheidungen in [plan.md](plan.md#warten-auf-den-operator). Version 0.9.0 ist das letzte Pre-release, der [Changelog](../CHANGELOG.md) führt den Stand danach unter Unreleased.
+Stand vom 2026-11-29 abends. Die Arbeit folgt dem [Ausbauplan bis 0.12.0](plan.md#ausbau-bis-0120), Iteration 0.10.0 ist großenteils gebaut und nicht gepusht. Die öffentliche Fassung unter https://dhcraft.org/CorrespExplorer/ steht auf `4e5e12d`. Der Einstieg für eine neue Session ist [CorrespExplorer als Forschungswerkzeug](research-workspace.md), der Prüfstand steht in [testing.md](testing.md).
 
-Ohne Entscheidung des Operators zu tun:
+Für 0.10.0 ohne Entscheidung des Operators zu tun:
 
-1. Prüfungen, die auf dem Prüfrechner fehlten: ein Screenreader mit prüfbarer Sprachausgabe (weder NVDA noch Orca installiert), 200 Prozent Zoom in Firefox und WebKit, physische Touchgeräte, ein neuer Lauf von axe-core, die manuellen Aufgaben des Aufgabensatzes.
-2. Die nicht übernommenen Befunde der Durchsicht mit 30 Prüfern ([plan.md](plan.md#kritische-durchsicht-mit-30-prüfern-2026-11-29), vollständige Liste unter `research-artefacts/review-2026-11-29/`): Parallelüberlieferung im Atlas-Import, Wien unter zwei GeoNames-Kennungen, Querformat am Handy, die kleineren Gruppen.
-3. Die Dichtemessung des Einstiegs ergibt fünf statt drei Textstile, weil gemeinsamer Kopf und Fuß je einen eigenen beitragen, und schmal zwei statt einer Fläche (Suchfeld und Dateiknopf). Die Seite „Über“ liegt ebenfalls darüber.4. Das Personenregister der Bestandssuche (`docs/data/atlas/correspsearch-persons.json`) bildet den Stand vom 2026-11-29 ab. Es wird mit `python preprocessing/build_correspsearch_persons.py` erneuert. 482 GND-Kennungen der BEACON-Liste haben bei lobid keinen Datensatz. Personen, die correspSearch nur über VIAF führt, findet die Suche außerhalb des HSA nicht. Je Anfrage zählt die Suche höchstens zehn Personen, bei einem Vornamen wie „Hugo“ bleiben deshalb bekannte Personen außerhalb dieses Pools ungezählt, etwa Hugo von Hofmannsthal. Abhilfe wäre eine Briefzahl je Person im Register, die bei rund 15.000 gedrosselten Abfragen einige Stunden Laufzeit braucht.
-5. Beim älteren Explorer-Link mit `cs=` blieb der Ladezustand in einem frischen Browser länger als 30 Sekunden stehen. Die Ursache ist offen.
-6. Das Journal ist auf fast 1.000 Zeilen angewachsen. Eine Übergabe in der Tiefe nach Promptotyping verdichtet es: ältere Einträge unverändert nach `journal-archive.md`, im Journal eine Zusammenfassung je Meilenstein.
+1. Briefzahl je Person im Register: `preprocessing/build_correspsearch_counts.py` lief am 2026-11-29 ab 21:15 im Hintergrund mit einem Cache in der Session-Ablage, rund 100 Personen in zwei bis drei Minuten. Ist der Lauf nicht beendet, erneut starten mit `--cache <Datei>`. Ein abgebrochener Lauf ohne Cache beginnt von vorn. Der Lauf schreibt `docs/data/atlas/correspsearch-persons.json` erst am Ende. Danach prüfen, dass die Suche „Hugo“ Hofmannsthal als Person zeigt, und den Smoke-Test um die vierte Spalte ergänzen. Solange der Lauf andauert, teilt er sich das Rate-Limit von correspSearch mit dem Browser.
+2. Die Prüferrunde für Startseite und Bestandssuche, die die Abnahme von 0.10.0 verlangt, steht aus. Danach Changelog-Abschnitt auf 0.10.0 setzen. Tag und Release macht der Operator.
+3. Journal verdichten (Übergabe in der Tiefe): ältere Einträge unverändert nach `journal-archive.md`, im Journal eine Zusammenfassung je Meilenstein.
+4. Prüfungen, die auf dem Prüfrechner fehlten: Screenreader mit prüfbarer Sprachausgabe (weder NVDA noch Orca installiert), 200 Prozent Zoom in Firefox und WebKit, physische Touchgeräte, axe-core, die manuellen Aufgaben des Aufgabensatzes.
+5. Dichtemessung des Einstiegs: fünf statt drei Textstile (Kopf und Fuß tragen je einen bei), schmal zwei statt einer Fläche. Die Seite „Über“ liegt ebenfalls darüber.
+6. Wien steht im HSA unter den GeoNames-Kennungen 2761368 (761 Briefe) und 2761369 (94 Briefe). Nach [project.md](project.md#abgrenzungen) korrigiert das Werkzeug das nicht, offen ist eine Rückmeldung an das HSA.
+7. Beim älteren Explorer-Link mit `cs=` blieb der Ladezustand in einem frischen Browser länger als 30 Sekunden stehen. Erledigt sich mit dem Wegfall des Explorers in 0.11.0, falls die Weiterleitung den Fall abdeckt.
 
 Beim Operator:
 
-7. Die fünfzehn Gestaltungsfragen vom 2026-11-29 in [plan.md](plan.md#warten-auf-den-operator) und [plan.md](plan.md#kritische-durchsicht-mit-30-prüfern-2026-11-29), darunter Umfang der Hauptaktion bei gewählter Jahresteilmenge, Verlauf und Teilen, Benennung der Zähleinheit, die Datierungsspalten im Schönbach-Export und die Schreibrichtung im Briefwechselvergleich.
-8. Urheber und Lizenz des seit 2026-11-29 ausgelieferten Werkzeuglogos, nachzutragen in `docs/assets/correspexplorer/PROVENANCE.md`.
-9. Die älteren Entscheidungen, die die koordinierende Session am 2026-11-18 in ACTIVE-WORK gestellt hat: die Form des Netzwerks ([network-figures.md](network-figures.md)), Herkunft und Rechte der Altlogos, das Löschen der Dateien ohne Verweis (`docs/data/hsa.xml` bleibt, weil der Aufgabensatz sie liest), ob die Daten von Stefan Zweig Digital nur lokal bleiben, ob die Startseite auch bei erwähnten Orten und Themen Briefe zählt.
-10. Die fachliche Abnahme des Atlas als Forschungswerkzeug durch Forschende, insbesondere ob der Einstieg ohne mitgelieferte Beispiele Erstnutzende ausreichend führt.
+8. Die Frage, wofür sein Bildschirmfoto der Seite „One object, many descriptions“ des Charlemagne-Atlas als Vorbild dient: Seitennavigation für 0.11.0, Darstellung für den Editionsvergleich in 0.12.0 oder Gestaltung insgesamt.
+9. Die übrigen Gestaltungsfragen in [plan.md](plan.md#warten-auf-den-operator) und [plan.md](plan.md#kritische-durchsicht-mit-30-prüfern-2026-11-29). Hauptaktion, Schreibrichtung, Zähleinheit und Richtung sind seit 2026-11-29 entschieden (ADR-012 bis ADR-015).
+10. Urheber und Lizenz des Werkzeuglogos, nachzutragen in `docs/assets/correspexplorer/PROVENANCE.md`.
+11. Die älteren Entscheidungen aus ACTIVE-WORK vom 2026-11-18: Form des Netzwerks ([network-figures.md](network-figures.md)), Altlogos, Dateien ohne Verweis, Daten von Stefan Zweig Digital, Zählung erwähnter Orte und Themen auf der Startseite.
+12. Die fachliche Abnahme durch Forschende, geplant als Erprobung in 0.12.0.
 
 Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session eingegangen und an der öffentlichen Seite nachgestellt, nichts davon ist behoben:
 
@@ -46,6 +49,14 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 - Den Einstieg in das Hugo Schuchardt Archiv nannte sie „fast ein bisschen überfordernd“. Der Explorer öffnet mit allen Personen, Karte, Zeitleiste und Themenraster zugleich.
 
 ## Einträge
+
+### 2026-11-29, Iteration 0.10.0, erster Teil
+
+- Anlass: Plan [Ausbau bis 0.12.0](plan.md#ausbau-bis-0120), Abschnitt 0.10.0, und ADR-014 und ADR-015.
+- Geändert: Trefferliste der Bestandssuche in den Gruppen „Personen“ und „Bestände“ (`combobox.js` findet Optionen in Gruppen), Bestände mit „bereitgestellt von“, ein Satz zu CMIF auf der Startseite. „Briefe“ als einzige Zähleinheit in den Oberflächentexten des Atlas und in den Meldungen des Parsers. Export mit `atlas_uid` (Quelle und Kennung), Spalte `topics` am Ende und Dateinamen aus Bestand, Zeitraum und Umfang. Statuszeile „59 Briefe, die ersten 45 in der Liste“. Briefangaben brechen an Wortgrenzen. Hauptaktion nach lokaler Wahl in Raum–Zeit, Briefwechsel und Editionsvergleich (`localScope()` in `atlas.js`), der Zweitknopf der Jahresmarke entfällt. Im Briefwechselvergleich nennt der Schlüssel die gemeinsame Person. Neues Skript `preprocessing/build_correspsearch_counts.py` für die Briefzahl je Person, die Suche ordnet danach, sobald das Register sie führt.
+- Entschieden: Wien unter zwei GeoNames-Kennungen bleibt, weil das Werkzeug Quellenangaben nicht korrigiert. Die gemeinsame Person stand schon oben (`personOrientation()`), es fehlte nur der Hinweis.
+- Nicht geprüft: Die Worttrennung von „Editionsanmerkung“ ließ sich am Bildschirm nicht nachstellen. Die Änderung folgt der Ursache, die der Leser nannte. Smoke und Lesepfad prüfen die Hauptaktion in Raum–Zeit und Editionsvergleich, nicht im Briefwechsel.
+- Belege: Modultests 199 von 199, Smoke 42 von 42, Lesepfad bei 360, 950, 1280 und 1920 px bestanden, Aufgabensatz 35 ohne Fehler. Smoke und Lesepfad sind an ADR-014 angepasst: Der Lesepfad liest im Editionsvergleich das gewählte Jahr über die Hauptaktion und den Zeitraum über den Export der Auswahl.
 
 ### 2026-11-29, Ausbauplan bis 0.12.0
 

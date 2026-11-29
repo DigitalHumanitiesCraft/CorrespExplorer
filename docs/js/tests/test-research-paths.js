@@ -112,8 +112,8 @@ export const ResearchPathTests = {
             name: 'CSV-Export: ergänztes Datum, weitere Absendeorte, alle Anschriften, geteilte Signatur (test-parser-cases.xml)',
             async run() {
                 const header = lettersToCsv([]).slice(CSV_BOM.length).split(',');
-                assert(header.slice(-6).join(',') === 'date_supplied,place_alternatives,addresses_all,shared_signature,places_received,places_received_geonames',
-                    `Neue Spalten am Ende erwartet: ${header.slice(-6).join(',')}`);
+                assert(header.slice(-7).join(',') === 'date_supplied,place_alternatives,addresses_all,shared_signature,places_received,places_received_geonames,topics',
+                    `Neue Spalten am Ende erwartet: ${header.slice(-7).join(',')}`);
                 const { letters } = await parseCMIF('data/test-parser-cases.xml');
                 const row = id => letterExportRow(letters.find(l => l.id === id));
                 assert(row('TP.P01').place_alternatives === 'Neustadt', `Weiterer Absendeort: ${row('TP.P01').place_alternatives}`);

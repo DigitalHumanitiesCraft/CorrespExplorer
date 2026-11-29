@@ -99,8 +99,8 @@ async function loadPeople() {
 async function loadPersons() {
     persons ??= fetch(new URL('../data/atlas/correspsearch-persons.json', import.meta.url))
         .then(r => r.ok ? r.json() : { persons: [] })
-        .then(data => data.persons.map(([name, detail, gnd]) => ({
-            kind: 'person', name, detail, gnd, uri: 'http://d-nb.info/gnd/' + gnd, fold: foldText(name)
+        .then(data => data.persons.map(([name, detail, gnd, letters]) => ({
+            kind: 'person', name, detail, gnd, letters, uri: 'http://d-nb.info/gnd/' + gnd, fold: foldText(name)
         }))).catch(() => []);
     return persons;
 }
@@ -140,16 +140,34 @@ function setBusy(busy) {
     field.setAttribute('aria-busy', String(busy));
 }
 
+// Persons and collections are two groups of the listbox, each with a visible label, because a
+// first reader could not tell them apart in one list. Options keep one running index for the
+// keyboard, since `options` lists persons before collections.
+const GROUPS = [['person', 'Personen'], ['file', 'Bestände']];
+
+function renderOption(item, index) {
+    const option = element('li', { id: 'collection-search-option-' + index, className: 'collection-search__option' },
+        element('span', {}, element('strong', {}, item.name), item.detail ? element('small', {}, ' ' + item.detail) : ''),
+        element('span', { className: 'collection-search__count' }, countText(item)));
+    option.setAttribute('role', 'option');
+    option.setAttribute('aria-selected', 'false');
+    option.toggleAttribute('data-pending', item.total === undefined);
+    option.addEventListener('click', () => choose(item));
+    return option;
+}
+
 function renderList() {
-    list.replaceChildren(...options.map((item, index) => {
-        const option = element('li', { id: 'collection-search-option-' + index, className: 'collection-search__option' },
-            element('span', {}, element('strong', {}, item.name), item.detail ? element('small', {}, ' ' + item.detail) : ''),
-            element('span', { className: 'collection-search__count' }, countText(item)));
-        option.setAttribute('role', 'option');
-        option.setAttribute('aria-selected', 'false');
-        option.toggleAttribute('data-pending', item.total === undefined);
-        option.addEventListener('click', () => choose(item));
-        return option;
+    list.replaceChildren(...GROUPS.flatMap(([kind, label]) => {
+        const members = options.map((item, index) => [item, index]).filter(([item]) => item.kind === kind);
+        if (!members.length) return [];
+        const labelId = 'collection-search-group-' + kind;
+        const inner = element('ul', { className: 'collection-search__group-list' }, ...members.map(([item, index]) => renderOption(item, index)));
+        inner.setAttribute('role', 'none');
+        const group = element('li', { className: 'collection-search__group' },
+            element('span', { id: labelId, className: 'collection-search__group-label' }, label), inner);
+        group.setAttribute('role', 'group');
+        group.setAttribute('aria-labelledby', labelId);
+        return [group];
     }));
     list.hidden = !options.length;
     input.setAttribute('aria-expanded', String(!list.hidden));
@@ -181,12 +199,15 @@ async function search() {
             loadPersons().then(rows => rows.filter(matches))
         ]);
         const gnd = rankPersons(persons, tokens, new Set(local.map(person => person.fold)));
-        // Pool to count: the best name matches and a few richly described persons whose surname
-        // differs (typing "Hugo" should also count Hugo Schuchardt, not only people called Hugo).
+        // Pool to count. The register stores a letter count per person (build_correspsearch_counts.py),
+        // which orders the matches directly. Without it, the best name matches and a few richly
+        // described persons whose surname differs are counted, so "Hugo" also reaches Hugo Schuchardt.
         const surnameHit = row => tokens.includes(row.fold.split(',')[0].trim());
-        const named = gnd.filter(surnameHit).slice(0, 4);
-        const others = gnd.filter(row => !surnameHit(row)).slice(0, 10 - named.length);
-        const remote = [...named, ...others];
+        const stored = persons.length > 0 && persons.every(row => Number.isInteger(row.letters));
+        const named = stored ? [] : gnd.filter(surnameHit).slice(0, 4);
+        const remote = stored
+            ? persons.filter(row => row.letters > 0).sort((a, b) => b.letters - a.letters).slice(0, 10)
+            : [...named, ...gnd.filter(row => !surnameHit(row)).slice(0, 10 - named.length)];
         const unique = new Map();
         // A person of the HSA index (VIAF) and the same name from the GND count as one; the GND
         // entry stays, because correspSearch harmonises persons to GND.
@@ -196,7 +217,7 @@ async function search() {
         }
         // Some registered titles carry a Windows-1252 dash as C1 control character (U+0097).
         const clean = text => String(text).replace(/\u0097/g, '–').replace(/[\u0080-\u009f]/g, '');
-        const files = catalogue.slice(0, 6).map(entry => ({ kind: 'file', name: clean(entry.title), detail: 'Bestand' + (entry.provider ? ', ' + clean(entry.provider) : ''), uri: entry.source }));
+        const files = catalogue.slice(0, 6).map(entry => ({ kind: 'file', name: clean(entry.title), detail: entry.provider ? 'bereitgestellt von ' + clean(entry.provider) : '', uri: entry.source }));
         const candidates = [...[...unique.values()].slice(0, 10), ...files.slice(0, MAX_FILES)];
         // The hits appear at once; their counts fill in as correspSearch answers, then the list is
         // sorted by letters. Two attempts per hit: a single rate-limit answer is waited out, a
@@ -210,7 +231,7 @@ async function search() {
                 if (signal.aborted) return;
                 const item = candidates[index];
                 item.total = result instanceof Error ? null : result?.total ?? 0;
-                const row = list.children[options.indexOf(item)];
+                const row = document.getElementById('collection-search-option-' + options.indexOf(item));
                 if (row) {
                     row.querySelector('.collection-search__count').textContent = countText(item);
                     row.removeAttribute('data-pending');

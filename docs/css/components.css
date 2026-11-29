@@ -863,10 +863,13 @@
     row-gap: var(--space-xs);
 }
 
+/* break-word, not anywhere: words such as "Editionsanmerkung" stay whole at 360 px, only a
+   string longer than the line (a URL) breaks. */
 .letter-meta .letter-meta__labelled {
     display: inline;
     min-width: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    hyphens: auto;
 }
 
 .letter-meta .letter-meta__label {
