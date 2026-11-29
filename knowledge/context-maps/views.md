@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2026-11-16
-updated: 2026-11-28
+updated: 2026-11-29
 related: [../architecture, ../testing, ../design]
 ---
 
@@ -33,7 +33,7 @@ Die Spalte Exporte nennt, was andere Module importieren. Was nur die Tests impor
 | network-view.js | Zwei Arten. Zuerst der Korrespondenzkreis um eine Person (Standard `mostConnectedPerson()`) mit ihren Korrespondenten und auf einer zweiten Ebene den Personen, die deren Briefe erwähnen, jeder Knoten beschriftet, Sehnen für Briefe zwischen Korrespondenten. Daneben das Netzwerk aller (D3-Kräftelayout) des Briefwechsels, der Zeitgenossen oder der Themen, Aufbau über `NETWORK_BUILDERS`, das Layout wird vorab berechnet. Knoten mit Roving Tabindex, Enter wählt, eine Kante öffnet die Briefe zwischen zwei Personen, breitere Sehnen liegen beim Zeigen oben (`chordPaintOrder()`). Stufenschalter, Info-Zeichen, Weg zurück und „Auswahl aufheben“ stehen in einer Zeile über der Figur, darunter die Sprachlegende. Tabelle der Verbindungen als Textalternative | getFilteredLetters, getAllLetters, applyPersonFilter, applySubjectFilter, showLettersBetween, revealLetters, renderLanguageKey | initNetworkView, renderNetwork, findEgo, mostConnectedPerson, buildEgoNetwork, egoLayout |
 | mentions-view.js | Erwähnungsfluss als Sankey-Diagramm (d3-sankey) mit Suchfeld als Combobox in der Figur, Flüsse und Seitenknoten in der Farbe der häufigsten Sprache ihrer Briefe, Seitenknoten fokussierbar, Tabelle aller Erwähnungspaare als Textalternative, Briefliste im Dialog `.modal` | getFilteredLetters, showLetterDetail, renderLanguageKey | initMentionsView, renderMentionsFlow |
 | chronik-view.js | Keine eigene Ansicht, liefert der Zeitansicht Kontext zu einem Brief: seine Stelle im Briefwechsel zweier Personen, Lebensdaten und Alter nach einer Wikidata-Anreicherung auf Klick | über timeline-view.js: getFilteredLetters, getAllLetters, onEnriched | initChronikView, correspondenceContext, contextText, personAge, lifeDatesOf |
-| comparison-view.js | Vergleich zweier Personen, Zeiträume oder Orte über die Indexschlüssel, Suchfelder als Combobox, Top-Orte ohne Platzhalter „Unbekannt“ (`isKnownPlace`) | getFilteredLetters, getIndices, getMeta, applyPersonFilter, applyPlaceFilter, applyFilters, switchView, showLetterDetail, renderLanguageKey | initComparisonView, renderComparison |
+| comparison-view.js | Vergleich zweier Personen, Zeiträume oder Orte über die Indexschlüssel, Suchfelder als Combobox, Top-Orte ohne Platzhalter „Unbekannt“ (`isKnownPlace`) | getFilteredLetters, getIndices, applyPersonFilter, applyPlaceFilter, applyFilters, switchView, renderLanguageKey | initComparisonView, setComparisonMode, renderComparison |
 | view-support.js | keine, gemeinsame Helfer | keine | selectionMarks, filterSentence, readTokens, bindCombobox, renderDataTable, toggleBasketButton, focusViewHeading, detailRow, correspSearchLink, authorityUrl, buildCorrespSearchUrl, buildPersonLink, buildPlaceLink |
 
 ## Gemeinsame Helfer

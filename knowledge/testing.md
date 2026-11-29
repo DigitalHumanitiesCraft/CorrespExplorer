@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-12-03
-updated: 2026-11-28
+updated: 2026-11-29
 authors: [Christopher Pollin]
 template:
   name: Vorlage Testing
@@ -269,6 +269,10 @@ Der separate Browser-Regressionslauf für den HSA-Vergleich prüft die Editionsl
 Die Browser-Suite prüft die Tastaturauswahl im Startkatalog bis zum vorausgewählten HSA-Verzeichnis, den Aufbau der rollenbezogenen Personenabfrage, den Vergleich des Humboldt–Gauß–Bessel-Bestands und die Rückkehr zur gewählten Paar- und Jahresauswahl über die URL. Für Schönbach folgt sie der belegten Ortsverbindung Zdislavice–Graz bis zum Editionsbeleg. Beim HSA-Prüffall steht die Ansicht für Erwähnungen zur Verfügung. Ein separater Live-Lauf prüfte eine Abfrage mit zwei GND-Kennungen und getrennten Rollen bis zum hinterlegten Editionslink. Der Browser-Regressionslauf verwendet eine aufgezeichnete API-Seite und prüft nach dem Ausfall der Folgeseite die erhaltenen Nachweise und den Hinweis unter Datenlage.
 
 Der Smoke-Lauf bestand sämtliche Prüfungen. Der feste Aufgabensatz bestätigte die 35 automatisierten Browseraufgaben. Die dort markierten manuellen Aufgaben und die fachliche Erprobung durch Forschende stehen aus.
+
+## Vergleichsnavigation, 2026-11-29
+
+Der Smoke-Test prüft den Direktlink zum Personenvergleich, die Wiederaufnahme zweier Zeiträume, den Tastaturwechsel zum Ortsvergleich und die Adressparameter nach dem Neuladen. Browser-Zurück stellt die zuvor gewählten Zeiträume wieder her. Der Lauf nutzt das mitgelieferte HSA.
 
 ## Gemeinsames Jahr im Briefwechselvergleich, 2026-11-28
 

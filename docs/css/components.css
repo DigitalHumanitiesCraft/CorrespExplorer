@@ -81,13 +81,6 @@
  * STAT CARDS (KPI Boxes)
  * ========================================== */
 
-.stats-cards {
-    display: grid;
-    gap: var(--space-sm);
-    margin-bottom: var(--space-xl);
-    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-}
-
 .stat-card {
     flex: 1;
     padding: var(--space-md);
@@ -113,13 +106,6 @@
     line-height: 1.2;
     margin-bottom: var(--space-xs);
     font-variant-numeric: tabular-nums;
-}
-
-.stat-value__of {
-    display: block;
-    font-size: var(--font-size-xs);
-    font-weight: 400;
-    color: var(--color-text-light);
 }
 
 .stat-label {

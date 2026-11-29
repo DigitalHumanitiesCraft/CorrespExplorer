@@ -7,7 +7,6 @@ import { debounce, escapeHtml, isAllowedJsonPath, sameFilterParams, datedYearRan
 import { datasetQuality, summarizeCorpus } from './research-paths.js';
 import { datasetToJson, lettersToCsv } from './export.js';
 import { initKnowledgePath } from './knowledge-path.js';
-import { formatCountOf } from './formatters.js';
 import { loadUrlDataset } from './cmif-parser.js';
 import { isCorrespSearchUrl, correspSearchShareUrl } from './correspsearch-api.js';
 import { state } from './state-manager.js';
@@ -21,7 +20,7 @@ import { initSpacetimeView, renderSpacetime, spacetimeCounts } from './views/spa
 import { initPersonsView, renderPersonsList } from './views/persons-view.js';
 import { initLettersView, renderLettersList, showLetterDetail, clearLetterSearch, restoreCalendarDay, calendarDay, calendarDayDirection } from './views/letters-view.js';
 import { initTimelineView, renderTimeline as renderTimelineView } from './views/timeline-view.js';
-import { initComparisonView, getComparisonCentre, setComparisonPersons, restoreComparison, writeComparisonParams, renderComparison as renderComparisonView } from './views/comparison-view.js';
+import { initComparisonView, getComparisonCentre, setComparisonMode, setComparisonPersons, restoreComparison, writeComparisonParams, renderComparison as renderComparisonView } from './views/comparison-view.js';
 import { initNetworkView as initNetworkViewModule, renderNetwork as renderNetworkView, networkVariant, setNetworkVariant } from './views/network-view.js';
 import { initMentionsView, renderMentionsFlow as renderMentionsFlowView } from './views/mentions-view.js';
 import { initTopicsView, renderTopicsList as renderTopicsListView, topicCounts, topicVariant, setTopicVariant } from './views/topics-view.js';
@@ -38,7 +37,6 @@ let dataIndices = {};
 let temporalFilter = null;
 let dateRange = { min: 1800, max: 2000 };
 // Letters, persons and places of the whole dataset, set once in updateUI
-let corpusTotals = null;
 let corpusSummary = null;
 let corpusQuality = null;
 // History entries start after the first render; Back then leaves the explorer as before
@@ -208,14 +206,10 @@ function syncWorkspaceHeader() {
 // The header line of a view says what it currently shows; the subject itself stands in the header
 function updateViewTitle() {
     const title = document.querySelector(`#${currentView}-view .view-header__title`);
-    if (!title || !corpusTotals) return;
+    if (!title || !corpusSummary || currentView === 'comparison') return;
     const group = groupOf(currentView);
-    const shown = hasActiveFilter() ? summarizeCorpus(filteredLetters, dataIndices) : null;
-    if (currentView === 'comparison') {
-        title.textContent = document.getElementById('comparison-view').dataset.exchangeLayout === 'true'
-            ? 'Zwei Briefwechsel im Vergleich'
-            : { persons: 'Zwei Personen im Vergleich', places: 'Zwei Orte im Vergleich', time: 'Zwei Zeiträume im Vergleich' }[group];
-    } else if (currentView === 'map') {
+    const selectedCorpus = () => hasActiveFilter() ? summarizeCorpus(filteredLetters, dataIndices) : corpusSummary;
+    if (currentView === 'map') {
         // The map draws the places that have coordinates; the same count form as every title (rule 7)
         title.textContent = `${countOf(Object.keys(placeAggregation).length, mapPlacesTotal, 'Orte', 'Orten')} auf der Karte`;
     } else if (currentView === 'spacetime') {
@@ -227,9 +221,9 @@ function updateViewTitle() {
         // Not visible: both name what they show in their own line under the header
         title.textContent = currentView === 'network' ? 'Netzwerk der Personen' : 'Erwähnungen';
     } else if (group === 'persons') {
-        title.textContent = countOf(shown ? shown.persons.size : corpusTotals.persons, corpusTotals.persons, 'Personen');
+        title.textContent = countOf(selectedCorpus().persons.size, corpusSummary.persons.size, 'Personen');
     } else if (group === 'places') {
-        title.textContent = countOf(shown ? shown.places.size : corpusTotals.places, corpusTotals.places, 'Orte', 'Orten');
+        title.textContent = countOf(selectedCorpus().places.size, corpusSummary.places.size, 'Orte', 'Orten');
     } else if (group === 'time') {
         // Count and period of the selection stand once, in the line at the lower edge (rule 1)
         title.textContent = 'Briefe im Lauf der Zeit';
@@ -238,7 +232,7 @@ function updateViewTitle() {
         const topics = topicCounts();
         title.textContent = topics
             ? countOf(topics.shown, topics.total, 'Themen')
-            : countOf((shown || corpusSummary).subjects.size, corpusSummary.subjects.size, 'Themen');
+            : countOf(selectedCorpus().subjects.size, corpusSummary.subjects.size, 'Themen');
     } else if (group === 'overview') {
         // Not visible: the header carries the name of the dataset, the page starts with its figures
         title.textContent = elements.getById('dataset-title')?.textContent?.trim() || 'Datensatz';
@@ -449,7 +443,6 @@ async function init() {
             onVariantChange: updateUrlState,
             getFilteredLetters: () => state.getFilteredLetters(),
             getIndices: () => dataIndices,
-            getMeta: () => state.getMeta(),
             applyPersonFilter,
             applyPlaceFilter,
             applyFilters,
@@ -587,45 +580,13 @@ function updateUI(data) {
     }
 
     // The one summary of the whole dataset: persons and places are counted from the letters
-    // (summarizeCorpus), because meta.unique_senders and meta.unique_places count differently per
-    // source. Sidebar counts, quality icons and the overview all read from it.
+    // (summarizeCorpus), because meta.unique_senders and meta.unique_places count differently per source.
     corpusSummary = summarizeCorpus(allLetters, dataIndices);
     corpusQuality = datasetQuality(allLetters, corpusSummary);
-    corpusTotals = { letters: allLetters.length, persons: corpusSummary.persons.size, places: corpusSummary.places.size };
-    updateStatCounts();
-
-    updateQualityIcons(corpusQuality);
-
     // Build language filter
     buildLanguageFilter();
     buildFeatureFilter();
 }
-
-// Quality icons next to the sidebar counts, from the same figures as the overview chips
-function updateQualityIcons(quality) {
-    updateQualityIcon('letters-quality-icon', quality.dates.total - quality.dates.known, quality.dates.total, 'ohne tagesgenaues Datum');
-    updateQualityIcon('senders-quality-icon', quality.persons.total - quality.persons.known, quality.persons.total, 'Personen ohne Normdatei-ID');
-    updateQualityIcon('places-quality-icon', quality.places.total - quality.places.known, quality.places.total, 'Orte ohne Koordinaten');
-}
-
-// Update quality icon visibility and tooltip
-function updateQualityIcon(iconId, count, total, label) {
-    const iconEl = document.getElementById(iconId);
-    if (!iconEl) return;
-
-    if (count === 0) {
-        iconEl.classList.add('hidden');
-        return;
-    }
-
-    const percentage = total > 0 ? ((count / total) * 100).toFixed(1) : 0;
-    iconEl.title = `${count} ${label} (${percentage}%)`;
-    iconEl.setAttribute('aria-label', iconEl.title);
-    iconEl.setAttribute('role', 'img');
-    iconEl.classList.remove('hidden');
-}
-
-// Number of languages the sidebar lists before the rest folds into "weitere Sprachen"
 
 // Build language filter checkboxes dynamically
 function buildLanguageFilter() {
@@ -845,7 +806,6 @@ function applyFilters({ render = true } = {}) {
     updateFilterCounts();
     updateFeatureCounts();
     updateQualityCounts();
-    updateStatCounts();
     updateUrlState();
     renderSelectionSentence();
     announceResultCount();
@@ -1107,30 +1067,6 @@ document.getElementById('selection-sentence')?.addEventListener('click', (e) => 
     if (next) next.focus(); else focusViewHeading(currentView);
 });
 
-// The sidebar figures show the filtered share of the dataset, so an active filter is never silent
-function updateStatCounts() {
-    if (!corpusTotals) return;
-    const shown = hasActiveFilter()
-        ? summarizeCorpus(filteredLetters, dataIndices)
-        : null;
-    const pairs = [
-        [elements.totalLettersCount, shown ? shown.total : corpusTotals.letters, corpusTotals.letters],
-        [elements.totalSendersCount, shown ? shown.persons.size : corpusTotals.persons, corpusTotals.persons],
-        [elements.totalPlacesCount, shown ? shown.places.size : corpusTotals.places, corpusTotals.places]
-    ];
-    for (const [el, part, total] of pairs) {
-        if (!el) continue;
-        const { value, of } = formatCountOf(part, total);
-        el.textContent = value;
-        if (of) {
-            const small = document.createElement('span');
-            small.className = 'stat-value__of';
-            small.textContent = of;
-            el.append(small);
-        }
-    }
-}
-
 // Language counts under all other active filters, so each checkbox shows what selecting it would add
 function updateFilterCounts() {
     const languageCounts = {};
@@ -1390,8 +1326,8 @@ function initViewSwitcher() {
             // Compare what the current subject lists: two persons, two places or two periods
             const from = groupOf(currentView);
             comparisonGroup = from in COMPARISON_MODE ? from : 'persons';
+            setComparisonMode(COMPARISON_MODE[comparisonGroup]);
             switchView('comparison');
-            document.querySelector(`.comparison-mode-btn[data-mode="${COMPARISON_MODE[comparisonGroup]}"]`)?.click();
             btn.focus({ preventScroll: true });
         });
         // The tooltip shows the description only to mouse users; a hidden text gives it to screen readers

@@ -57,19 +57,6 @@ export const formatNumber = n => n.toLocaleString('de-DE');
 export const plural = (n, one, many) => `${formatNumber(n)} ${n === 1 ? one : many}`;
 
 /**
- * A filtered count with its total ("8" and "von 35"), or the total alone when nothing is filtered out
- * @param {number} part
- * @param {number} total
- * @returns {{value: string, of: string}} of is empty without filter
- */
-export function formatCountOf(part, total) {
-    const totalText = total.toLocaleString('de-DE');
-    return part === total
-        ? { value: totalText, of: '' }
-        : { value: part.toLocaleString('de-DE'), of: `von ${totalText}` };
-}
-
-/**
  * Format person name with uncertainty indicator
  * @param {string} name - Person name
  * @param {string} precision - identified, named, partial, unknown

@@ -79,6 +79,15 @@ export function writeComparisonParams(params) {
     if (Number.isInteger(chartYear)) params.set('compareYear', String(chartYear));
 }
 
+export function setComparisonMode(mode) {
+    if (mode === comparisonMode) return;
+    comparisonMode = mode;
+    comparisonA = null;
+    comparisonB = null;
+    comparisonData = null;
+    chartYear = undefined;
+}
+
 export function setComparisonPersons(a, b) {
     comparisonMode = 'persons';
     comparisonA = a;
@@ -89,7 +98,6 @@ export function setComparisonPersons(a, b) {
 // External dependencies - injected via init
 let getFilteredLetters = null;
 let getIndices = null;
-let getMeta = null;
 let applyPersonFilter = null;
 let applyPlaceFilter = null;
 let applyFilters = null;
@@ -104,7 +112,6 @@ export function initComparisonView(deps) {
     changeUrl = deps.onVariantChange;
     getFilteredLetters = deps.getFilteredLetters;
     getIndices = deps.getIndices;
-    getMeta = deps.getMeta;
     applyPersonFilter = deps.applyPersonFilter;
     applyPlaceFilter = deps.applyPlaceFilter;
     applyFilters = deps.applyFilters;
@@ -349,7 +356,6 @@ export function renderComparison() {
     // The view has no sidebar of its own; the shared key is its language filter (rule 2)
     selectInitialExchanges();
     renderLanguageKey?.(document.getElementById('comparison-key'));
-    setupComparisonModeSelector();
     renderComparisonQuickSelect();
     updatePeriodInputHint();
     document.getElementById('comparison-input-a').value = comparisonA?.name || '';
@@ -369,9 +375,6 @@ export function renderComparison() {
     }
 }
 
-/**
- * Initializes mode selection
- */
 function setExchangeLayout(active) {
     const container = document.getElementById('comparison-view');
     container.dataset.exchangeLayout = String(active);
@@ -380,36 +383,6 @@ function setExchangeLayout(active) {
     );
     container.querySelector('.view-header__title').textContent = active ? 'Zwei Briefwechsel im Vergleich' :
         {persons: 'Zwei Personen im Vergleich', places: 'Zwei Orte im Vergleich', periods: 'Zwei Zeiträume im Vergleich'}[comparisonMode];
-}
-
-function setupComparisonModeSelector() {
-    const buttons = document.querySelectorAll('.comparison-mode-btn');
-    const markActive = (active) => buttons.forEach(b => {
-        b.classList.toggle('active', b === active);
-        b.setAttribute('aria-pressed', String(b === active));
-    });
-    buttons.forEach(btn => {
-        if (btn.dataset.mode === comparisonMode) markActive(btn);
-        btn.onclick = () => {
-            if (comparisonMode === btn.dataset.mode) return;
-            chartYear = undefined;
-            comparisonMode = btn.dataset.mode;
-            comparisonA = null;
-            comparisonB = null;
-            markActive(btn);
-            setExchangeLayout(false);
-            renderComparisonQuickSelect();
-            document.getElementById('comparison-results')?.classList.add('hidden');
-            document.getElementById('comparison-placeholder')?.classList.remove('hidden');
-            const inputA = document.getElementById('comparison-input-a');
-            const inputB = document.getElementById('comparison-input-b');
-            if (inputA) inputA.value = '';
-            if (inputB) inputB.value = '';
-            updatePeriodInputHint();
-            renderComparison();
-            changeUrl?.();
-        };
-    });
 }
 
 // In period mode the search fields take a typed period, and the placeholder says so

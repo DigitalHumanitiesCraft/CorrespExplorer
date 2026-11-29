@@ -471,6 +471,44 @@ class Smoke:
             assert switcher.bounding_box() == origin, "The switch moved on returning to the list"
             assert person_list.get_attribute("aria-pressed") == "true"
 
+    def classic_comparison_navigation(self) -> None:
+        """Restore each comparison's mode and previous selection through normal navigation."""
+        with self.context() as context:
+            page = context.new_page()
+            page.goto(f"{self.base}explore.html?view=comparison&{HSA}")
+            _loaded(page)
+            panel = page.locator("#comparison-view")
+            expect(panel.locator(".view-header__title")).to_have_text(
+                "Zwei Briefwechsel im Vergleich"
+            )
+
+            page.goto(
+                f"{self.base}explore.html?view=comparison&{HSA}"
+                "&compareMode=periods&compareA=1890-1891&compareB=1912-1913"
+            )
+            heading = panel.locator(".view-header__title")
+            expect(heading).to_have_text("Zwei Zeiträume im Vergleich")
+            expect(panel.locator("#comparison-input-a")).to_have_value("1890-1891")
+            expect(panel.locator("#comparison-input-b")).to_have_value("1912-1913")
+
+            page.locator('.view-group-btn[data-group="places"]').press("Enter")
+            page.locator('#workspace-view-actions [data-view="comparison"]').press(
+                "Enter"
+            )
+            expect(heading).to_have_text("Zwei Orte im Vergleich")
+            expect(panel.locator("#comparison-input-a")).to_have_value("")
+            expect(panel.locator("#comparison-input-b")).to_have_value("")
+            assert parse_qs(urlparse(page.url).query)["compareMode"] == ["places"]
+
+            page.reload()
+            expect(heading).to_have_text("Zwei Orte im Vergleich")
+            page.go_back()
+            expect(panel).to_be_hidden()
+            page.go_back()
+            expect(heading).to_have_text("Zwei Zeiträume im Vergleich")
+            expect(panel.locator("#comparison-input-a")).to_have_value("1890-1891")
+            expect(panel.locator("#comparison-input-b")).to_have_value("1912-1913")
+
     def basket_takes_person(self) -> None:
         ctx = self.context()
         page = ctx.new_page()
@@ -1526,6 +1564,10 @@ def _checks(
         (
             "workspace header: one stable keyboard switch for the persons list and network",
             smoke.workspace_header_keyboard,
+        ),
+        (
+            "classic comparison restores modes and selections",
+            smoke.classic_comparison_navigation,
         ),
         ("person star puts the person into the basket", smoke.basket_takes_person),
         (

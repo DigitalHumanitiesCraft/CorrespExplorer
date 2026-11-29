@@ -95,17 +95,6 @@
     --navbar-height: 60px;
 
     /* ========================================
-     * RESPONSIVE BREAKPOINTS
-     * ======================================== */
-
-    /* Mobile-first breakpoints - Standardized across all files */
-    --breakpoint-sm: 480px;   /* Small phones */
-    --breakpoint-md: 768px;   /* Tablets */
-    --breakpoint-lg: 1024px;  /* Small laptops */
-    --breakpoint-xl: 1200px;  /* Desktops */
-    --breakpoint-2xl: 1400px; /* Large screens */
-
-    /* ========================================
      * DESIGN ELEMENTS
      * ======================================== */
 
@@ -210,20 +199,6 @@
     margin-left: 4px;
 }
 
-/* Stats Quality Icon (shows uncertainty with tooltip) */
-.stat-quality-icon {
-    position: absolute;
-    top: var(--space-xs);
-    right: var(--space-xs);
-    font-size: var(--font-size-sm);
-    color: var(--color-warning);
-    cursor: help;
-}
-
-.stat-quality-icon:hover {
-    color: var(--color-primary);
-}
-
 .stat-card {
     position: relative;
 }
@@ -247,11 +222,6 @@ Colour contrast (WCAG AA), measured against --color-bg (#F5F3E8):
 Spacing Convention:
 - Use --space-* tokens exclusively
 - Consistent spacing creates visual rhythm
-
-Breakpoint Usage:
-Custom properties do not work inside media queries, so queries repeat the values:
-@media (max-width: 767px) { ... }   below --breakpoint-md
-@media (max-width: 1024px) { ... }  up to --breakpoint-lg
 
 Design Authority:
 These tokens are derived from knowledge/design.md

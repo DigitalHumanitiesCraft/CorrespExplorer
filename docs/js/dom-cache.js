@@ -46,9 +46,6 @@ export const elements = {
     get datasetTitle() { return cache.byId('dataset-title'); },
 
     // Stats cards
-    get totalLettersCount() { return cache.byId('total-letters-count'); },
-    get totalSendersCount() { return cache.byId('total-senders-count'); },
-    get totalPlacesCount() { return cache.byId('total-places-count'); },
 
     // Filter controls
     get resetFiltersBtn() { return cache.byId('reset-filters'); },

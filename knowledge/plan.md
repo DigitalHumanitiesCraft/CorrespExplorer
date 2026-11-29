@@ -9,7 +9,7 @@ method:
 status: active
 language: de
 created: 2026-10-28
-updated: 2026-11-28
+updated: 2026-11-29
 authors: [Christopher Pollin]
 template:
   name: Vorlage Plan
@@ -57,15 +57,14 @@ Kopf und Fuß der Startseite hat seit `8464b92` auch `about.html`. Für `explore
 
 ## Aufräumen
 
-Das Refactoring vom 2026-11-15 hat Tutorial und Tour, die Tagesansicht mit ihren Knöpfen und Regeln, die Maschinerie der Forschungspfade, tote Regeln, ungenutzte Exporte und Getter und `renderFilterNotice()` entfernt und gemeinsame Helfer zusammengeführt ([Journal](journal.md)). Was danach ungenutzt bleibt, führt [architecture.md](architecture.md#ungenutzt). Herkunft: Operator (Folge der Schritte), Bauende, kuratierende Session.
+Der Aufräumplan hält Briefnachweise, Datierungsgenauigkeit, Quellenangaben und veröffentlichte Direktlinks als Prüfgrößen fest. Jeder Umbau erhält einen eigenen Vergleich gegen den bisherigen Stand. Die technische Bereinigung der alten Seitenleiste, der Vergleichssteuerung und der zugehörigen CSS-Regeln steht im [Journal](journal.md#2026-11-29-bereinigung-des-klassischen-explorers).
 
-- Der separate Briefwechselvergleich und die lokale Korpusprüfung verwenden `docs/favicon.svg`. Der Atlas und die Tests lesen `schoenbach.xml`. Der feste Aufgabensatz greift für US-01 und US-02 auf `hsa.xml` zu. Die technische Voraussetzung für eine Entfernung ist die Migration der jeweiligen Verbraucher.
-- Irreführende Modulnamen: `knowledge-path.js` enthält nur noch den Korb, `research-paths.js` nur noch die Zählung. Ein Umbenennen ändert Importe, Tests und die Context Maps.
-- Mehrfach gebaute Helfer: Hinweisfelder in Startansicht, Zeit, Raum-Zeit und Themen, Trefferprüfung auf Zeichenflächen, die zentrale Person in Briefliste (`rowCentre()`), Zeit und Netzwerk.
-- Weitere Token-Kandidaten (Breakpoints und Rahmen) erst nach Abgleich mit allen Laufzeit- und Druckstilen entfernen.
-- Ausgeblendete Kacheln der Seitenleiste und verborgene Moduswahl des Vergleichs stehen im Markup und werden befüllt. Herkunft: Durchsicht.
-- `style.display` in `mentions-view.js` und `places-view.js` gegen die Regel `.hidden`. `wissenskorb.css` und `test-runner.js` setzen einzelne Werte ohne Token. Herkunft: Durchsicht.
-- `explore.js` hält die Filtereingaben neben dem state-manager und gleicht beide ab ([ADR-003](specification.md#adr-003-ein-zentraler-filterzustand)). Ein Besitzer des Filterzustands würde den Abgleich ersparen, der Umbau ändert Verhalten. Herkunft: Bauende.
+1. Briefwechsel über dieselben Zählregeln prüfen. Der Atlas gruppiert nach Paar und Quelle in `atlas-exchanges.js`. Der klassische Explorer übergibt vorbereitete Mengen an `exchange-year-chart.js`. Die HSA-Demo wertet beide Schreibrichtungen in `briefwechsel.js` aus. Zuerst die gemeinsame Zuordnung zu Jahr und Schreibrichtung herauslösen. Editionen und Nachweise mit derselben Briefnummer getrennt betrachten, bis die Belegidentität geklärt ist. Die Gegenprobe vergleicht 1912, 1913, Belege ohne eindeutiges Jahr und einen gemeinsamen Editionslink. [Prüffall](testing.md#jahresvergleich-der-briefwechsel)
+2. Import und Filterzustand getrennt betrachten. `upload.js` und `atlas-data.js` nutzen denselben CMIF-Parser und API-Lader, behandeln Teilimporte aber verschieden. Zuerst Abbruch, Teilresultat und Herkunft über beide Einstiegspfade prüfen. Danach in `explore.js` die Filtereingaben und `state-manager.js` Feld für Feld auf einen Besitzer je Filter zurückführen. `atlas.js` hält seine Auswahl gesondert. Die Gegenprobe liest Datierung, Sprache, Ort und Person aus der URL zurück und prüft Auswahl, Export und Browser-Zurück. [ADR-003](specification.md#adr-003-ein-zentraler-filterzustand)
+3. Briefbelege und räumliche Darstellung an ihren Grenzen prüfen. Atlas, klassischer Explorer und HSA-Demo haben verschiedene Belegoberflächen. Zuerst die Reihenfolge und Anzeige der Felder für Quelle, Datum und Unsicherheit abgleichen. Beim Raum-Zeit-Code teilen die Ansichten bereits `spacetime-renderer.js`. Die nächste Prüfung verfolgt die Auswahl eines Ortes und Jahres bis zum Nachweis und misst, welche Arbeit bei Kamerabewegung erneut ausgeführt wird. Einen Renderer erst bei gemessener Wiederholung oder nachgewiesenem Darstellungsfehler umbauen.
+4. Veröffentlichte Einstiege und Stile konsolidieren. `start.html` ist der Einstieg ohne Parameter, `index.html` nimmt Bestandslinks entgegen, der klassische Explorer und der Atlas haben eigene Kopfzeilen und Belegzugänge. Vor dem Ablösen einer Seite die unterstützten Parameter, die dokumentierten Demo-Links und die Wege für Upload, Wissenskorb und Export in beiden Fassungen abgleichen. Den sichtbaren Aufbau auf Mobil und Desktop vergleichen. Favicon, `schoenbach.xml` und `hsa.xml` haben aktive Verbraucher. Testdateien lassen sich erst nach Anpassung des Browser-Testservers aus dem öffentlichen Ordner verlagern.
+
+Offene kleinere Befunde bleiben die Modulnamen `knowledge-path.js` und `research-paths.js`, die direkten `style.display`-Schreibzugriffe in Erwähnungen und Orten und wiederholte Helfer für Hinweise und Trefferprüfung. Sie gehören zu dem jeweiligen Umbau, sobald dort ein gemeinsamer Verbraucher feststeht.
 
 ## Neubau der gemeinsamen Arbeitsfläche
 

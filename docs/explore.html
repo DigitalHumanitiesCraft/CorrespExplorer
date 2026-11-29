@@ -107,43 +107,6 @@
             <!-- Sidebar -->
             <aside class="sidebar" id="explore-sidebar" aria-label="Datensatz und Filter">
 
-                <!-- ========================================
-                     SECTION 1: DATENSATZ (Kontext zuerst)
-                     ======================================== -->
-                <div class="sidebar-section hidden" id="sidebar-dataset">
-                    <div class="sidebar-section-header">
-                        <h2 class="visually-hidden">Datensatz</h2>
-                    </div>
-
-                    <!-- Stats Cards -->
-                    <div class="stats-cards">
-                        <div class="stat-card">
-                            <div class="stat-value" id="total-letters-count">-</div>
-                            <div class="stat-label">Briefe</div>
-                            <span class="stat-quality-icon hidden" id="letters-quality-icon" title="">
-                                <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
-                            </span>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-value" id="total-senders-count">-</div>
-                            <div class="stat-label">Personen</div>
-                            <span class="stat-quality-icon hidden" id="senders-quality-icon" title="">
-                                <i class="fas fa-question-circle" aria-hidden="true"></i>
-                            </span>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-value" id="total-places-count">-</div>
-                            <div class="stat-label">Orte</div>
-                            <span class="stat-quality-icon hidden" id="places-quality-icon" title="">
-                                <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ========================================
-                     SECTION 2: FILTER (Interaktive Elemente)
-                     ======================================== -->
                 <!-- The filters as a narrow rail of signs (design.md, rule 3): a sign carries its
                      name as tooltip and accessible name, the control at the top opens the rail to
                      full labels. Holding, period and languages open as panels beside the rail -->
@@ -734,17 +697,6 @@
                         <div class="view-header">
                             <h2 class="view-header__title">Vergleichsanalyse</h2>
                             <p class="view-header__description">Zwei Personen, Zeiträume oder Orte nebeneinander, mit ihren Briefen, Orten und Überschneidungen.</p>
-                            <div class="view-header__actions hidden">
-                                <button class="comparison-mode-btn active" data-mode="persons">
-                                    <i class="fas fa-users" aria-hidden="true"></i> Personen
-                                </button>
-                                <button class="comparison-mode-btn" data-mode="periods">
-                                    <i class="fas fa-clock" aria-hidden="true"></i> Zeiträume
-                                </button>
-                                <button class="comparison-mode-btn" data-mode="places">
-                                    <i class="fas fa-map-marker-alt" aria-hidden="true"></i> Orte
-                                </button>
-                            </div>
                         </div>
 
                         <!-- The shared language key, the language filter of a view without sidebar -->

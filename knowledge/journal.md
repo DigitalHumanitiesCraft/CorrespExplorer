@@ -9,7 +9,7 @@ method:
 status: active
 language: de
 created: 2025-11-26
-updated: 2026-11-28
+updated: 2026-11-29
 authors: [Christopher Pollin]
 template:
   name: Vorlage Journal
@@ -43,6 +43,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 - Den Einstieg in das Hugo Schuchardt Archiv nannte sie „fast ein bisschen überfordernd“. Der Explorer öffnet mit allen Personen, Karte, Zeitleiste und Themenraster zugleich.
 
 ## Einträge
+
+### 2026-11-29 Bereinigung des klassischen Explorers
+
+Die ausgeblendeten Kennzahlen der alten Seitenleiste wurden nach der Datenauswahl noch berechnet. Ihre Aktualisierung, das HTML und die zugehörigen CSS-Regeln sind entfernt. Die Datenlage der Übersicht nutzt weiter dieselben Zählungen. Der Vergleich setzt seinen Modus vor der Navigation. Zuvor wurde nach der Navigation ein verborgener Knopf ausgelöst. Die Moduswechsel und die Wiederherstellung der Zeiträume prüft `classic_comparison_navigation()` im Browser. Der [Aufräumplan](plan.md#aufräumen) führt die getrennten nächsten Umbauten an Briefwechsel, Import, Filterzustand, Belegen und öffentlichen Seiten.
 
 ### 2026-11-28 Bestandsfindung und weitere Atlas-Ansichten
 

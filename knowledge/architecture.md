@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-11-28
+updated: 2026-11-29
 authors: [Christopher Pollin]
 template:
   name: Vorlage Architecture
@@ -60,7 +60,7 @@ Die Module stehen in `docs/js/`, die Ansichten in `docs/js/views/`. In der Brief
 
 - Daten: `cmif-parser.js` liest CMIF und TEI-Briefsätze, auch mehrere Dateien als einen Bestand (`parseCMIF()`, `parseCMIFFiles()`), führt Einträge gleicher Signatur zusammen, markiert Entsprechungen und unplausible Jahre ([data.md](data.md#was-der-parser-liest)). `correspsearch-api.js` lädt die correspSearch-API seitenweise. Beide bilden die Indizes mit `buildIndices()` aus `utils.js`.
 - Zustand: `state-manager.js` hält Daten, Filter und Darstellungszustand. `toURLParams()` und `fromURLParams()` übersetzen den gemeinsamen Zustand in URL-Parameter und zurück. Die Browseradresse und den Verlauf führt `explore.js`. Filter: `temporal` (Zeitraum oder undatiert), `year` (ein in einer Figur gewähltes Jahr neben dem Zeitraum), `languages`, `person` und `partner` (die Briefe zwischen zwei Personen), `subject`, `place`, `features` (Merkmale der Überlieferung) und `quality`. Darstellung: `currentView` und `drawerOpen`. `filterLetters()` filtert einen beliebigen Filtersatz, damit eine Ansicht die Briefe aller Filter außer ihrem eigenen zeichnen kann.
-- Helfer: `utils.js` (Escaping, Schlüssel `personKey` und `placeKey`, Datumsklassifikation `classifyDate()`, `datedYearRange()`, `isMultiYearSpan()`, Indizes, Dialoge, Toast), `formatters.js` (Datum, Person, Ort mit Unsicherheit, `formatNumber()`, `plural()`, `formatCountOf()` und `sharedLetterLabel()`, das einen anderen Brief derselben Signatur als „Brief vom …“ benennt), `constants.js` (`VIEWS`, `LETTER_FEATURES`, Sprachpalette, Vorgaben, Korbgrenzen), `dom-cache.js`, `export.js` (CSV und JSON).
+- Helfer: `utils.js` (Escaping, Schlüssel `personKey` und `placeKey`, Datumsklassifikation `classifyDate()`, `datedYearRange()`, `isMultiYearSpan()`, Indizes, Dialoge, Toast), `formatters.js` (Datum, Person, Ort mit Unsicherheit, `formatNumber()`, `plural()` und `sharedLetterLabel()`, das einen anderen Brief derselben Signatur als „Brief vom …“ benennt), `constants.js` (`VIEWS`, `LETTER_FEATURES`, Sprachpalette, Vorgaben, Korbgrenzen), `dom-cache.js`, `export.js` (CSV und JSON).
 - Zählung: `research-paths.js` liefert `summarizeCorpus()` und `datasetQuality()`, die Quelle der Kennzahlen von Startansicht, Schiene, Export und Upload. Mehr enthält das Modul nicht mehr, sein Name stammt von den entfernten Forschungspfaden.
 - Geteilte Teile der Auswahl: `selection-ui.js` hält, was nach den [gemeinsamen Regeln](design.md#gemeinsame-regeln-aller-ansichten) jede Ansicht gleich tun soll. Es nutzen die Startansicht, `explore.js` für die Titel und die Sprachlegende jeder Ansicht und die Ansichten selbst für Sprachfarben und das blasse Ganze.
   - `countOf(part, total, one, of)` gibt die eine Zählform („774 Orte“, unter einem Filter „95 von 774 Orten“, Regel 7).
@@ -114,12 +114,12 @@ Das Refactoring vom 2026-11-15 (Schritt „refactoren“ der Promptotyping-Folge
 - Tutorial und Tour: `demo-tour.js`, der Einstieg `demo=true` mit `loadDemoDataset()` und `DEMO_DATASET_URL`, Markup und Regeln der Tour, ihr Knopf im Block des Bestands und der Abschnitt der Tour in `about.html`. Ältere Links mit `demo=true` oder `tour=0` öffnen ohne Fehler, ein Link mit `demo=true` ohne Datensatz führt ohne Hinweis auf die Startseite. `docs/data/demo-showcase.xml` bleibt als Testdatei.
 - `views/activity-view.js` mit der Kalender-Heatmap und seinen Tests, die Knöpfe „Chronik“ und „Tage“ und die Regeln `.chronik-*` und `.activity-*`. `view=activity` und `view=chronik` öffnen weiter die Zeitansicht, beide Namen stehen dafür in `VIEWS`.
 - Die Maschinerie der Forschungspfade mit Pfadleiste, Fragekarten und `analyzeResearchQuestions()`. `knowledge-path.js` enthält nur noch den Korb, `research-paths.js` nur noch `summarizeCorpus()` und `datasetQuality()`.
+- Die alte Seitenleiste berechnet keine verborgenen Kennzahlen mehr. Die sichtbare Übersicht nutzt weiter `datasetQuality()`. Der klassische Vergleich erhält den Modus direkt vor dem Ansichtswechsel.
 - Tote Regeln, ungenutzte Exporte, ungenutzte Getter in `dom-cache.js` und `renderFilterNotice()`. Einige Exporte sind modulintern geworden. `PALE_TOKEN` und `OUTSIDE_OPACITY` exportiert `selection-ui.js` seit `7e04269` wieder.
 
 Was ungenutzt bleibt und im [Plan](plan.md#aufräumen) steht:
 
 - Die Dateien `docs/data/hsa.xml` und `docs/data/schoenbach.xml` sind direkte Testabhängigkeiten. Die eigenständige Briefwechselseite verwendet `docs/favicon.svg`.
-- Die Kacheln `#sidebar-dataset` sind ausgeblendet und werden befüllt, die Moduswahl des Vergleichs steht verborgen im Markup.
 - Mehrfach gebaute Helfer für Hinweisfelder, Trefferprüfung und die zentrale Person in Startansicht, Zeit, Raum-Zeit, Themen, Briefliste und Netzwerk.
 
 ## Wo eine neue Ansicht ansetzt
