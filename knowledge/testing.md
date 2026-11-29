@@ -25,6 +25,8 @@ Die Prüfung von CorrespExplorer hat fünf Ebenen: Modultests im Browser an echt
 
 ## Browserprüfung der Briefauswahl
 
+Die Überarbeitung der Raum-Zeit-Ansicht prüft den geschlossenen Startfilter, die Jahresvorschau und den Rücksprung des Fokus. Beim Öffnen der gesamten Briefliste bleibt die Breite der Karte gleich. Eine unabhängige Browserprüfung wählte Graz 1910 am Desktop per Enter und mobil per emuliertem Antippen. In beiden Fällen enthielt der JSON-Export 60 Grazer Briefnachweise aus 1910. Direkt verlinkte Briefdetails bleiben über ihre Editionsquelle prüfbar.
+
 Der lokale Prüfablauf in `research-artefacts/interface-study/check-reading.mjs` öffnet die Raum-Zeit-Karte für Graz 1885 bis 1913 und wählt die Jahresbelege für 1913. Er prüft die Zahl der Briefe, den Fokus nach dem Schließen und die Lage der Briefliste relativ zur Karte. Der anschließende Durchgang gleicht die IDs in CSV und JSON mit der Auswahl ab, auch nach einer Metadatensuche, beim Wechsel der Datierungsquelle und beim Import eigener CMIF-Dateien.
 
 Bei der unabhängigen Browserbedienung fiel in WebKit der verlorene Rücksprung aus dem Chronologiedetail auf. Nach der Korrektur erreichten beide Wege den Ausgangspunkt wieder, sowohl der Einstieg über die Grafik als auch jener über einen Listeneintrag. Im klassischen Explorer wurde in Chrome bei 360 und 390 Pixeln der Weg über Netzknoten, Jahresfilter und „Alle in der Liste“ geprüft. Physische Touchgeräte, Screenreader und Browserzoom waren kein Teil dieses Durchgangs.

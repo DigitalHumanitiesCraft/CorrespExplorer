@@ -41,7 +41,8 @@ function labelExport() {
     const count=selection.dataset.count;
     if (count === undefined) return;
     const label=new Intl.NumberFormat('de').format(Number(count))+' '+(count==='1'?'Nachweis':'Nachweise');
-    exportMenu.querySelector('summary').textContent='Exportieren';
+    const exportLabel = exportMenu.querySelector('summary .atlas-control-text, summary:not(:has(svg))');
+    if (exportLabel) exportLabel.textContent = 'Exportieren';
     for(const [id,format] of [['csv','CSV'],['json','JSON']]) document.getElementById(id).textContent=label+' als '+format;
 }
 new MutationObserver(labelExport).observe(selection,{attributes:true,attributeFilter:['data-count']});

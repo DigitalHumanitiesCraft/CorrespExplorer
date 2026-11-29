@@ -27,19 +27,24 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
     close.onclick = () => dialog.close();
     const header = node('header');
     header.append(heading, close);
+    header.className = 'evidence-heading';
     const lookup = node('label', 'Metadaten durchsuchen');
     const search = node('input', '', { type: 'search', placeholder: 'Person, Ort, Datum oder Briefnummer' });
     lookup.append(search);
     const count = node('p');
     count.setAttribute('role', 'status');
+    const shared = node('p', '', {className:'evidence-shared'});
     const table = node('table');
     const columns = table.createTHead().insertRow();
-    for (const title of ['Datum', 'Absender → Empfänger', 'Absendeort', 'Edition']) {
-        const cell = node('th', title);
-        cell.scope = 'col';
-        if (title === 'Datum') cell.setAttribute('aria-sort', 'ascending');
-        columns.append(cell);
-    }
+    const setColumns = () => {
+        columns.replaceChildren();
+        for (const title of ['Datum', 'Absender → Empfänger', ...(table.dataset.hasPlace === 'true' ? ['Absendeort'] : []), ...(table.dataset.hasEdition === 'true' ? ['Edition'] : [])]) {
+            const cell = node('th', title);
+            cell.scope = 'col';
+            if (title === 'Datum') cell.setAttribute('aria-sort', 'ascending');
+            columns.append(cell);
+        }
+    };
     const list = table.createTBody();
     const tableBox = node('div', '', { className: 'evidence-table' });
     tableBox.append(table);
@@ -49,7 +54,7 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
         href: 'https://correspsearch.net/en/search.html', target: '_blank', rel: 'noopener noreferrer'
     }));
     const overview = node('section');
-    overview.append(toolbar, count, tableBox, more);
+    overview.append(toolbar, shared, count, tableBox, more);
     const detail = node('section');
     dialog.append(header, overview, detail);
     let limit = 45, selection = [];
@@ -107,7 +112,10 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
         const term = fold(search.value.trim());
         const matching = selection.filter(row => !term || row.search.includes(term));
         matchingRows = matching.map(item => item.row);
-        if (inline) outputs.firstElementChild.textContent = num(matchingRows.length) + (matchingRows.length === 1 ? ' Nachweis exportieren' : ' Nachweise exportieren');
+        if (inline) {
+            const scope = search.value.trim() ? 'aus dem Suchergebnis' : 'aus der Auswahl';
+            outputs.firstElementChild.textContent = num(matchingRows.length) + (matchingRows.length === 1 ? ' Brief ' : ' Briefe ') + scope;
+        }
         for (const button of outputs.querySelectorAll('button')) {
             button.disabled = !matchingRows.length;
             button.title = num(matchingRows.length) + ' Nachweise als ' + button.textContent;
@@ -124,8 +132,9 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
             const date = node('td');
             date.innerHTML = formatDateWithPrecision(row.letter);
             if (inline && row.dateDecision) date.append(node('small', (row.dateDecision.choice === 'cmif' ? 'CMIF-Datierung' : 'Datierung der Editionsanmerkung') + ' für Auswahl und Export', {className:'reading-conflict'}));
-            tr.append(date, principal, node('td', row.place || 'Unbekannt'),
-                node('td', row.collection));
+            tr.append(date, principal);
+            if (table.dataset.hasPlace === 'true') tr.append(node('td', row.place || 'Unbekannt'));
+            if (table.dataset.hasEdition === 'true') tr.append(node('td', row.collection || 'Unbekannt'));
             return tr;
         }));
         more.hidden = matching.length <= limit;
@@ -149,6 +158,22 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
                 direction(row), dateLabel(row), formatSingleDate(row.letter.date), row.place, row.key, row.bib,
                 ...(row.letter.places_received || []).map(place => place.name)
             ].filter(Boolean).join(' ')) }));
+            const uniform = key => {
+                const values = rows.map(row => row[key]);
+                if (!values.length || values.some(value => !value)) return null;
+                const distinct = [...new Set(values)];
+                return distinct.length === 1 ? distinct[0] : null;
+            };
+            const place = uniform('place');
+            const edition = uniform('collection');
+            table.dataset.hasPlace = String(place === null);
+            table.dataset.hasEdition = String(edition === null);
+            setColumns();
+            const contexts = [];
+            if (place !== null) contexts.push(place);
+            if (edition !== null) contexts.push(edition);
+            shared.textContent = contexts.join(' | ');
+            shared.hidden = !contexts.length;
             limit = 45;
             search.value = '';
             detail.hidden = true;

@@ -284,7 +284,26 @@ Die Befunde hat ein lesender Agent am 2026-11-14 aus den Volltexten zusammengetr
 - Wolfe, J. M., & Horowitz, T. S. (2017). Five factors that guide attention in visual search. *Nature Human Behaviour*, 1, 0058. https://doi.org/10.1038/s41562-017-0058. Review der Laborforschung mit einfachen Displays.
 - W3C. Understanding SC 1.4.1 Use of Color, Technique G183 und Understanding SC 1.4.11 Non-text Contrast, WCAG 2.2.
 
+## Grafik und Briefnachweise im Raum-Zeit-Atlas
+
+Die Schrägansicht nutzt den Arbeitsbereich über der Briefliste. Ort und Jahre bilden den Titel. Der Bestand ist in der Navigation benannt. Filter, Export, Datenlage und Kamerarückstellung sind über Symbole mit zugänglichen Namen erreichbar. Die räumliche und zeitliche Einordnung bleibt an der Grafik sichtbar. Zeigen und Fokussieren erläutern die Jahresmarke, Aktivieren hält die Auswahl fest. Ein eigener Knopf öffnet ihre Briefnachweise. Die Jahreswahl bedient dieselbe Auswahl.
+
+In der Briefliste erscheinen übereinstimmende Orts- und Editionsangaben einmal. Unterschiedliche oder fehlende Angaben bleiben in den Briefzeilen sichtbar. Suche und Export beziehen sich auf dieselbe gefilterte Menge, die Seitenlänge beeinflusst den Exportumfang nicht.
+
 ## Rückmeldungen des Operators
+
+### 2026-11-29, Platz und Beschriftungen in der Raum-Zeit-Ansicht
+
+> Alles, was ich hier jetzt gelb markiert habe, sind mir zu viele Strukturen, zu viel Text.
+>
+> - Besser mit Icons arbeiten, Dinge zusammenführen.
+> - Das User Interface noch mal auf Redundanzen checken.
+> - Mehr Platz für die Visualisierung nehmen.
+> - Sich besser überlegen, wie wir die Briefdaten anzeigen, wahrscheinlich besser über Tooltips.
+> - Die Grafik braucht mehr Platz und soll wirklich einen großen Teil auch einnehmen, also den Hauptteil.
+> - Vielleicht müssen wir diese 3D-Karten-Zeitgrafik auch mit einer besseren Technologie machen, wo wir die Dinge noch besser dynamischer anpassen können.
+
+Folge: Der Operator gab den Entwurf für die lokale Graz-Ansicht frei. Die Briefnachweise öffnen unter der Grafik, die Jahresauswahl zeigt zunächst eine Vorschau. Die Projektion bleibt im vorhandenen SVG- und Canvas-Renderer.
 
 „Ich will 1913 bei beiden Briefwechseln gezielt öffnen können, ohne dass wieder eine Menüebene dazukommt.“
 

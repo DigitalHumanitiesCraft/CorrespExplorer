@@ -1,4 +1,4 @@
-export function mountFilterSidebar(toggle) {
+export function mountFilterSidebar(toggle, preferClosed = () => false) {
     const sidebar = document.getElementById(toggle.getAttribute('aria-controls'));
     const closeButton = sidebar.querySelector('.filter-sidebar__close');
     const header = toggle.closest('header');
@@ -57,11 +57,11 @@ export function mountFilterSidebar(toggle) {
         sidebar.style.setProperty('--filter-sidebar-clearance', header.offsetHeight + 'px');
     }).observe(header);
     desktop.addEventListener('change', () => {
-        if (!toggle.hidden && !openedByUser && !sidebar.contains(document.activeElement)) setOpen(desktop.matches);
+        if (!toggle.hidden && !openedByUser && !sidebar.contains(document.activeElement)) setOpen(desktop.matches && !preferClosed());
     });
 
     function revealToggle() {
-        setOpen(desktop.matches);
+        setOpen(desktop.matches && !preferClosed());
         toggle.hidden = false;
     }
 

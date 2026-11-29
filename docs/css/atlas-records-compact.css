@@ -1,0 +1,56 @@
+#atlas-evidence:has(.evidence-heading) {
+    padding: var(--space-md);
+}
+
+#atlas-evidence .evidence-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+}
+
+#atlas-evidence .evidence-heading h2 {
+    font-size: var(--font-size-lg);
+}
+
+#atlas-evidence .evidence-search {
+    justify-content: flex-start;
+    margin-top: var(--space-md);
+}
+
+#atlas-evidence .evidence-search label {
+    flex: 1 1 18rem;
+    min-width: 0;
+    font-size: var(--font-size-sm);
+}
+
+#atlas-evidence .evidence-search input {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 30rem;
+}
+
+#atlas-evidence .evidence-shared {
+    margin: var(--space-sm) 0 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+}
+
+#atlas-evidence .evidence-search + .evidence-shared[hidden] {
+    display: none;
+}
+
+#atlas-evidence .evidence-export-label {
+    flex: 1 1 14rem;
+}
+
+@media (max-width: 480px) {
+    #atlas-evidence .evidence-table :is(th, td) {
+        display: table-cell;
+    }
+
+    #atlas-evidence .evidence-table th,
+    #atlas-evidence .evidence-table td {
+        padding: var(--space-xs);
+    }
+}

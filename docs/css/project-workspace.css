@@ -83,3 +83,81 @@ body:not(.upload-entry) .upload-home{display:none}
 .study-head #start-catalogue-status{position:absolute;background:var(--color-bg);margin:0}
 .upload-entry .study-head .import{visibility:hidden}
 @media(max-width:42rem){.study-head form{grid-row:2;grid-column:1/-1}.study-head .import{grid-column:2;grid-row:1}}
+
+.project-site[data-atlas-view="spacetime"] .map-area #reading-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-md);
+    padding-block: var(--space-sm);
+}
+.project-site[data-atlas-view="spacetime"] #reading-title {
+    flex-basis: auto;
+    font-size: clamp(1.2rem, 2vw, 1.65rem);
+}
+.project-site[data-atlas-view="spacetime"] :is(#reading-summary, .filter-sidebar__result) {
+    display: none;
+}
+.project-site[data-atlas-view="spacetime"] .reading-actions {
+    gap: var(--space-xs);
+}
+.project-site[data-atlas-view="spacetime"] .reading-workspace:has(#atlas-evidence[open]) {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline-end: 0;
+}
+.project-site[data-atlas-view="spacetime"] .reading-workspace #atlas-evidence[open] {
+    margin-inline: auto;
+    max-inline-size: 58rem;
+}
+.project-site[data-atlas-view="spacetime"] .stage {
+    min-block-size: max(390px, 69dvh);
+}
+.project-site[data-atlas-view="spacetime"] #atlas-map-controls {
+    padding-inline: clamp(.65rem, 2vw, 2rem);
+}
+.project-site svg + .atlas-control-text {
+    margin-inline-start: var(--space-xs);
+}
+.project-site :is(#toggle, #reset-camera, #coverage, #export-menu > summary) svg {
+    vertical-align: middle;
+}
+.project-site[data-atlas-view="spacetime"] :is(#toggle, #reset-camera, #coverage, #export-menu > summary):not([hidden]) {
+    box-sizing: border-box;
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+}
+.project-site[data-atlas-view="spacetime"] #export-menu > summary {
+    list-style: none;
+}
+.project-site[data-atlas-view="spacetime"] #export-menu > summary::-webkit-details-marker {
+    display: none;
+}
+.project-site[data-atlas-view="spacetime"] .atlas-control-text {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.project-site[data-atlas-view="spacetime"] #atlas-mark-year-filter {
+    font-size: var(--font-size-sm);
+}
+@media (max-width: 600px) {
+    .project-site[data-atlas-view="spacetime"] .stage {
+        min-block-size: max(350px, 62dvh);
+    }
+}
+
+@media (max-width: 600px) {
+    .project-site[data-atlas-view="spacetime"] #atlas-mark-year-filter > span {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}

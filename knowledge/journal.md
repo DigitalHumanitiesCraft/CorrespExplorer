@@ -46,6 +46,10 @@ Als Ausgangspunkt der Startseite ist die [lokale Fassung mit Projektlogo und Upl
 
 ## Einträge
 
+### 2026-11-29, Raum-Zeit-Grafik mit eigener Briefvorschau
+
+Nach dem markierten Bildschirmbild wurde der Entwurf mit großem Kartenbereich und gemeinsamem Briefpanel unter der Grafik freigegeben. Die vorherige Anordnung in zwei Spalten entfällt in der Schrägansicht. Die Jahresmarken zeigen eine auswählbare Vorschau. Gleiche Metadaten werden in der Briefliste zusammengefasst. Die lokale Prüfung in `research-artefacts/interface-study/check-reading.mjs` kontrolliert, dass die Karte beim Öffnen der Briefliste ihre Breite behält und die Jahresvorschau die richtige Teilmenge öffnet.
+
 ### 2026-11-29, Briefliste neben der Raum-Zeit-Karte
 
 Die Browserprüfung reproduzierte die unter die Karte gerutschte Briefliste für Graz 1885 bis 1913. Karte und Liste teilen sich auf breiten Bildschirmen eine Zeile. Die Zeitachse zeigt den gewählten mehrjährigen Zeitraum eines Orts. Eine Jahreswahl öffnet dieselben Belege wie die jeweilige Kartenmarke. In der mobilen Zeitansicht lassen sich einzelne Jahre ebenfalls über ein Auswahlfeld filtern. Die gemeinsame Briefliste sortiert nach Datum. Beim Schließen eines Chronologiedetails kehrt der Fokus zum auslösenden Element zurück. Abläufe und Grenzen der Nachprüfung stehen in [Testing](testing.md#browserprüfung-der-briefauswahl).

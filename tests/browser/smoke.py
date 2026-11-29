@@ -1021,6 +1021,8 @@ class Smoke:
                     expect(footer.get_by_role("link", name="Über CorrespExplorer")).to_be_visible()
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                     skip = page.get_by_role("link", name=re.compile("^Zum Inhalt"))
+                    if route.startswith("atlas"):
+                        expect(skip).to_have_attribute("href", "#main-content")
                     destination = skip.get_attribute("href")
                     assert destination and destination.startswith("#")
                     skip.press("Enter")
@@ -1055,7 +1057,7 @@ class Smoke:
                     sidebar = page.get_by_role(
                         "complementary", name="Filter", exact=True
                     )
-                    if width >= 861:
+                    if width >= 861 and not atlas:
                         expect(toggle).to_have_attribute("aria-expanded", "true")
                         toggle.press("Enter")
                     expect(toggle).to_have_attribute("aria-expanded", "false")
@@ -1171,9 +1173,16 @@ class Smoke:
             page.locator("#dismiss-quality").click()
 
             graz.press("Enter")
-            assert page.locator("#record-list li").count() == 59
-            page.locator("#search").fill("Lacombe")
-            page.locator('#record-list [data-record="o:hsa.letter.5744"]').click()
+            preview = page.locator(".spacetime-preview")
+            expect(preview).to_contain_text("Graz, 1913: 59 Briefe")
+            preview.get_by_role("button", name="Briefe öffnen").click()
+            evidence = page.locator("#atlas-evidence")
+            evidence.get_by_role("searchbox").fill("Lacombe")
+            evidence.locator('[data-record="o:hsa.letter.5744"]').click()
+            expect(evidence.locator('[data-evidence-link="edition"]')).to_have_attribute(
+                "href", "https://gams.uni-graz.at/o:hsa.letter.5744"
+            )
+            page.goto(page.url + "&record=o:hsa.letter.5744")
             assert page.locator('#detail [data-evidence-link="edition"]').get_attribute("href") == (
                 "https://gams.uni-graz.at/o:hsa.letter.5744"
             )
@@ -1194,6 +1203,7 @@ class Smoke:
             page.locator("#search").fill("")
             assert page.locator("#record-list li").count() == 59
 
+            page.locator("#toggle").click()
             page.locator("#other-filters summary").click()
             page.locator("#sender").select_option(label="Hugo Schuchardt")
             assert page.locator("#record-list li").count() == 48
@@ -1225,15 +1235,18 @@ class Smoke:
             ), "Atlas export omitted the filtered record's source"
 
             page.goto(self.base + "atlas.html?dataset=triangle&open=1")
-            point = page.locator("#point-title")
-            point.wait_for()
-            assert point.text_content() == "Königsberg, 1835"
-            assert page.locator("#record-list li").count() == 2
-            page.get_by_role("button", name="Bessel → Humboldt").click()
-            assert page.locator('#detail [data-evidence-field="number"]').inner_text() == "37"
-            page.locator("#back").click()
-            page.get_by_role("button", name="Bessel → Gauß").click()
-            assert page.locator('#detail [data-evidence-field="number"]').inner_text() == "173"
+            preview = page.locator(".spacetime-preview")
+            expect(preview).to_contain_text("Königsberg, 1835: 2 Briefe")
+            preview.get_by_role("button", name="Briefe öffnen").click()
+            evidence = page.locator("#atlas-evidence")
+            expect(evidence.locator("tbody tr")).to_have_count(2)
+            evidence.get_by_role("button", name="Bessel → Humboldt").click()
+            expect(evidence.locator('[data-evidence-field="number"]')).to_have_text("37")
+            page.keyboard.press("Escape")
+            evidence.get_by_role("button", name="Bessel → Gauß").click()
+            expect(evidence.locator('[data-evidence-field="number"]')).to_have_text("173")
+            page.keyboard.press("Escape")
+            page.keyboard.press("Escape")
 
             page.locator("#cmif").set_input_files(
                 [str(DOCS / "data" / "schoenbach.xml"), str(DOCS / "data" / "test-uncertainty.xml")]
@@ -2021,6 +2034,7 @@ class Smoke:
 
             primary = page.locator("#place")
             comparison = page.locator("#compare-place")
+            page.locator("#toggle").click()
             primary_value = primary.select_option(label="Graz")[0]
             page.locator("#other-filters summary").click()
             # HSA also labels the distinct Wienfluss authority record as Wien.
@@ -2048,9 +2062,9 @@ class Smoke:
 
             graz = page.locator('#map [data-geo="2778067"][data-year="1913"]')
             graz.press("Enter")
-            expect(page.locator("#point-title")).to_have_text("Graz, 1913")
-            expect(page.locator("#record-list li")).to_have_count(
-                counts[places["Graz"], 1913]
+            graz_count = counts[places["Graz"], 1913]
+            expect(page.locator(".spacetime-preview")).to_contain_text(
+                f"Graz, 1913: {graz_count} Briefe"
             )
             selection = page.locator("#summary-count")
             expect(selection).to_have_attribute("data-count", str(sum(totals.values())))
@@ -2063,7 +2077,9 @@ class Smoke:
             assert contents["atlasFilters"]["point"] is None
             page.locator("#export-menu summary").click()
 
-            page.locator('#record-list [data-record="o:hsa.letter.5744"]').press("Enter")
+            page.goto(page.url + "&record=o:hsa.letter.5744")
+            page.locator("#toggle").click()
+            page.locator("#other-filters summary").click()
             source = page.locator(
                 '#detail a[href="https://gams.uni-graz.at/o:hsa.letter.5744"]'
             )

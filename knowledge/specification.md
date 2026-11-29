@@ -608,6 +608,8 @@ Prüfaufgabe im HSA. Graz und Wien als Stadt für 1907–1913 wählen. Für 1913
 
 ## Bestandsfindung und zusätzliche Atlas-Ansichten
 
+Als Forschende möchte ich einzelne Jahresmarken prüfen und ihre Nachweise öffnen, um die Karte beim Lesen der Briefauswahl in voller Breite zu behalten. Lokaler Prüffall: Graz 1885 bis 1913 öffnen, das Jahr 1913 auswählen, Briefe öffnen und die Breite der Grafik vor und nach dem Öffnen vergleichen. Die Browserprüfung steht in [Testing](testing.md#browserprüfung-der-briefauswahl).
+
 Als Forschende möchte ich auf der Startseite einen Bestand finden, eigene CMIF laden oder anhand eines Jahresprofils in ein Beispiel einsteigen. Suche, Datei und URL öffnen ihren jeweiligen Atlas-Einstieg. Die drei verlinkten Jahresprofile verwenden dieselbe Zuordnung zum Versandjahr wie der Atlas. Das markierte Jahr öffnet den passenden Jahresfilter. Wenn die Profildatei fehlt, bleiben die Beispielbestände über ihre Namen zugänglich.
 
 - Als Forschende möchte ich auf der Startseite nach einem Briefverzeichnis suchen, um einen Bestand zu öffnen, dessen Namen ich nur ungefähr kenne. Abnahme: Eine Teilzeichenfolge liefert Vorschläge aus Titel und Datenanbieter. Die Auswahl lässt sich mit Pfeiltasten, Enter und Escape bedienen. Ohne Suchbegriff ist das Verzeichnis erreichbar. Bei einer begrenzten Abfrage ist der geladene Umfang am Eintritt in den Atlas nachvollziehbar.

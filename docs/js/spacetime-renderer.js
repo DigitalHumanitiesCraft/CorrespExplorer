@@ -140,7 +140,7 @@ function projector(config,camera,viewport) {
     const maxWidth=Math.abs(c)*breadth+Math.abs(s)*depth;
     const projectedDepth=(Math.abs(s)*breadth+Math.abs(c)*depth)*p;
     const {width,height}=viewport;
-    const left=width<700?46:69, right=width<700?15:29, top=66, bottom=31;
+    const left=width<700?46:69, right=width<700?15:29, top=44, bottom=24;
     const availableWidth=width-left-right, availableHeight=height-top-bottom;
     const groundLimit=camera.top?availableHeight:availableHeight*.55;
     const scale=Math.min(availableWidth/maxWidth,groundLimit/Math.max(.01,projectedDepth));

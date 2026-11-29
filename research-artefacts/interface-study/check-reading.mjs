@@ -129,20 +129,26 @@ async function spatialSelection(page) {
     await page.goto(new URL('atlas.html?dataset=hsa&view=spacetime&from=1885&to=1913&place=2778067', base).href);
     const picker = page.locator('#atlas-mark-year');
     await picker.waitFor();
+    assert.equal(await page.locator('#toggle').getAttribute('aria-expanded'), 'false');
     assert.match(await picker.locator('option[value="1913"]').innerText(), /59/);
+    const width = (await page.locator('#stage').boundingBox()).width;
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await shot(page, 'raum-zeit');
     await picker.selectOption('1913');
-    await page.locator('#records').waitFor();
-    assert.match(await page.locator('#point-title').innerText(), /1913/);
-    await page.locator('#close').click();
+    const preview = page.locator('.spacetime-preview');
+    await preview.getByText(/Graz.*1913.*59/).waitFor();
+    await preview.getByRole('button', { name: 'Briefe öffnen' }).click();
+    const dialog = page.locator('#atlas-evidence');
+    await dialog.getByRole('heading', { name: /Graz.*1913/ }).waitFor();
+    assert.match(await dialog.getByRole('status').innerText(), /59/);
+    await closeRecords(page);
+    await preview.getByRole('button', { name: 'Jahresauswahl schließen' }).click();
     assert.equal(await page.locator(':focus').getAttribute('id'), 'atlas-mark-year');
     await page.locator('#open-evidence').click();
     const chart = await page.locator('#stage').boundingBox();
-    const list = await page.locator('#atlas-evidence').boundingBox();
-    if (page.viewportSize().width >= 1100) {
-        assert.ok(list.x >= chart.x + chart.width - 1 && list.y < chart.y + chart.height);
-    } else {
-        assert.ok(list.y >= chart.y + chart.height - 1);
-    }
+    const list = await dialog.boundingBox();
+    assert.ok(list.y >= chart.y + chart.height - 1, 'Evidence stays below the map');
+    assert.ok(Math.abs(chart.width - width) <= 1, 'Opening evidence preserves the map width');
     await shot(page, 'raum-zeit-briefliste');
 }
 
