@@ -30,6 +30,8 @@ ES-Module ohne Build-Schritt. Aufbau und Datenfluss beschreibt [architecture.md]
 ## Startgrafik
 
 - corpus-list.js - Gemeinsamer Import lokaler XML-Dateilisten für Upload und Startfigur. Er lädt die benannten Dateien relativ zum Manifest und meldet ungültige Einträge und HTTP-Lesefehler.
+- atlas-menus.js - `initDisclosureMenus()` für die Menüs der Atlas-Werkzeugleiste: nur eines offen, Schließen bei Außenklick, bei Wegtabben und mit Escape, Fokus zurück zum Menüknopf
+- combobox.js - `createListbox()`, gemeinsamer Tastaturzustand von Suchfeld und Vorschlagsliste für `start-catalog.js` und `collection-search.js`
 - collection-search.js - Bestandssuche auf dem Atlas-Einstieg: Personen aus `data/atlas/correspsearch-persons.json` (GND-Register aus BEACON und lobid, `preprocessing/build_correspsearch_persons.py`) und `data/atlas/people.json` (HSA, VIAF), Bestände aus dem Katalog, Zählabfragen und Jahrzehntprofil über die correspSearch-API, Rolle und Jahrzehnt als Parameter `s` und `d`, Öffnen über `atlas.html?source=`
 - start-figures.js - Grafik der Startseite: ein Dashboard der Visualisierungen des Explorers im Kleinen, zusammengesetzt aus dem, was der gewählte Datensatz enthält, links ein Beispielbrief, dessen Zeilen und Marken nummerierte Zeichen teilen. Exporte für `upload.js`: `initStartFigure()`, `showOwnDataset()` für eigene Daten im Browser. Zahlen aus `summarizeLetters()` oder aus `data/examples.json`
 - start-compose.js - `composeFigure()` setzt die Startgrafik nach festen Regeln aus den Aussagen zusammen, die ein Bestand enthält, `missingSentence()` nennt in einem Satz, was ihm fehlt. Rein und für jeden Datensatz gleich

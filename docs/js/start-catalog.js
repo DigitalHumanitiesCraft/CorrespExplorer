@@ -1,4 +1,5 @@
 import { openCatalogueIndex, searchCatalogueIndex } from './catalogue-index.js';
+import { createListbox } from './combobox.js';
 
 const form = document.getElementById('start-catalogue');
 const input = document.getElementById('start-catalogue-query');
@@ -9,26 +10,10 @@ let index;
 let loadState = 'idle';
 let dismissed = false;
 let options = [];
-let active = -1;
 
-function setActive(next) {
-    list.children[active]?.setAttribute('aria-selected', 'false');
-    active = next;
-    if (active < 0) {
-        input.removeAttribute('aria-activedescendant');
-        return;
-    }
-    const option = list.children[active];
-    option.setAttribute('aria-selected', 'true');
-    input.setAttribute('aria-activedescendant', option.id);
-    option.scrollIntoView({ block: 'nearest' });
-}
-
-function closeSuggestions() {
-    setActive(-1);
-    list.hidden = true;
-    input.setAttribute('aria-expanded', 'false');
-}
+const box = createListbox(input, list);
+const setActive = next => box.setActive(next);
+const closeSuggestions = () => box.close();
 
 function openResult(entry) {
     const url = new URL(form.action);
@@ -125,13 +110,11 @@ input.addEventListener('keydown', event => {
     }
     if (list.hidden) return;
     event.preventDefault();
-    const next = event.key === 'ArrowDown' ? (active + 1) % options.length
-        : active < 0 ? options.length - 1 : (active - 1 + options.length) % options.length;
-    setActive(next);
+    box.move(event.key, options.length);
 });
 
 form.addEventListener('submit', event => {
-    if (list.hidden || active < 0 || document.activeElement !== input) return;
+    if (list.hidden || box.active < 0 || document.activeElement !== input) return;
     event.preventDefault();
-    openResult(options[active]);
+    openResult(options[box.active]);
 });

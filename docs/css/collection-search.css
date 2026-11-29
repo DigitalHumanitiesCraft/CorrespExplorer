@@ -1,0 +1,136 @@
+/* Collection search on the Atlas entry: field, hit list, decade profile and query line.
+   Design: knowledge/design.md, Bestandssuche im Einstieg. Loaded by atlas.html only. */
+.collection-search { margin: 0; }
+.collection-search__field { position: relative; }
+.collection-search__field input {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 48px;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    font: 1.05rem var(--font-base);
+}
+.collection-search__options {
+    position: absolute;
+    z-index: var(--z-raised);
+    inset-inline: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--color-border-control);
+    border-block-start: 0;
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    background: var(--color-bg);
+}
+.collection-search__option {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+    cursor: pointer;
+}
+.collection-search__option + .collection-search__option { border-block-start: 1px solid var(--color-border-light); }
+.collection-search__option:is(:hover, [aria-selected="true"]) { background: var(--color-bg-light); }
+.collection-search__option strong { font-weight: 600; }
+.collection-search__option small,
+.collection-search__count,
+.collection-search__note,
+.collection-search__status { color: var(--color-text-light); font-size: var(--font-size-sm); }
+.collection-search__count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.collection-search__status { margin: var(--space-xs) 0 0; }
+.collection-search__status:empty { display: none; }
+.collection-search__source { margin: var(--space-xs) 0 0; }
+.collection-search__source a { color: var(--color-link); }
+.collection-search:has(.collection-search__status:not(:empty)) .collection-search__source { display: none; }
+.collection-search__detail { margin-block-start: clamp(1.25rem, 3vw, 2rem); }
+.collection-search__detail[hidden] { display: none; }
+.collection-search__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm) var(--space-md);
+    margin-block-end: var(--space-md);
+}
+.collection-search__name { margin: 0; font: 700 var(--font-size-lg)/1.3 var(--font-headings); }
+.collection-search__roles { display: inline-flex; border: 1px solid var(--color-border-control); border-radius: var(--radius-sm); }
+.collection-search__roles button {
+    min-block-size: 36px;
+    padding-inline: var(--space-sm);
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    font: var(--font-size-sm) var(--font-base);
+    cursor: pointer;
+}
+.collection-search__roles button + button { border-inline-start: 1px solid var(--color-border-control); }
+.collection-search__roles button[aria-pressed="true"] { background: var(--color-text); color: var(--color-bg); font-weight: 600; }
+.collection-search__decades { display: flex; align-items: stretch; gap: var(--space-xs); block-size: 7.5rem; }
+.collection-search__decade {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    display: grid;
+    grid-template-rows: 1.3rem 1fr auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-light);
+    font: var(--font-size-sm) var(--font-base);
+    cursor: pointer;
+}
+.collection-search__decade:disabled { cursor: default; }
+.collection-search__value { visibility: hidden; font-variant-numeric: tabular-nums; color: var(--color-text); }
+.collection-search__decade:is(:hover, :focus-visible, [aria-pressed="true"]) .collection-search__value { visibility: visible; }
+.collection-search__bar {
+    align-self: end;
+    block-size: calc(var(--share) * 100%);
+    min-block-size: 2px;
+    background: var(--color-data);
+    border-radius: 2px 2px 0 0;
+}
+.collection-search__decades:has([aria-pressed="true"]) .collection-search__decade:not([aria-pressed="true"]) .collection-search__bar { opacity: .45; }
+.collection-search__decade[aria-pressed="true"] .collection-search__bar { background: var(--color-link); }
+.collection-search__decade[aria-pressed="true"] .collection-search__year { color: var(--color-text); font-weight: 600; }
+.collection-search__year { padding-block-start: var(--space-xs); border-block-start: 1px solid var(--color-border-control); }
+.collection-search__note { margin: var(--space-xs) 0 0; text-align: end; }
+.collection-search__decade[data-unknown] .collection-search__bar { background: repeating-linear-gradient(45deg, var(--color-border-control) 0 2px, transparent 2px 6px); block-size: 100%; opacity: .5; }
+.collection-search__retry { min-block-size: 36px; border: 0; background: transparent; color: var(--color-link); text-decoration: underline; font: inherit; cursor: pointer; }
+.collection-search__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm) var(--space-md);
+    margin-block-start: var(--space-md);
+}
+.collection-search__api { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-xs); min-inline-size: 0; }
+.collection-search__api-label { flex-basis: 100%; color: var(--color-text-light); font-size: var(--font-size-sm); }
+/* Leave room so the open hit list does not cover the footer on a short page. */
+.upload-home:has(.collection-search__options:not([hidden])) { padding-block-end: 22rem; }
+.collection-search__query { overflow-wrap: break-word; word-break: break-word; color: var(--color-text-light); font-size: var(--font-size-sm); }
+.collection-search__copy {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-link);
+    cursor: pointer;
+}
+.collection-search__open {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: var(--space-md);
+    border-radius: var(--radius-sm);
+    background: var(--color-link);
+    color: white;
+    font-weight: 700;
+    text-decoration: none;
+}
+.collection-search__open:not([href]) { opacity: .55; }

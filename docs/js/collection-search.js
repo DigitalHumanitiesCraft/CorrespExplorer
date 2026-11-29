@@ -11,6 +11,7 @@
 // counts and queries go to correspsearch.net (about.html says so).
 
 import { openCatalogueIndex, searchCatalogueIndex } from './catalogue-index.js';
+import { createListbox } from './combobox.js';
 import { foldText } from './utils.js';
 import { formatNumber, plural } from './formatters.js';
 import { API_DEFAULTS } from './constants.js';
@@ -34,7 +35,6 @@ let people;
 let persons;
 let request;
 let options = [];
-let active = -1;
 let chosen = null;
 let role = '';
 let decade = null;
@@ -122,19 +122,9 @@ function queryFor(item, { withRole = true, period = decade } = {}) {
     return { [key]: value, d: period ? period + '-' + (period + 9) : '' };
 }
 
-function setActive(next) {
-    list.children[active]?.setAttribute('aria-selected', 'false');
-    active = next;
-    if (active < 0) return input.removeAttribute('aria-activedescendant');
-    list.children[active].setAttribute('aria-selected', 'true');
-    input.setAttribute('aria-activedescendant', list.children[active].id);
-}
-
-function closeList() {
-    setActive(-1);
-    list.hidden = true;
-    input.setAttribute('aria-expanded', 'false');
-}
+const box = createListbox(input, list);
+const setActive = next => box.setActive(next);
+const closeList = () => box.close();
 
 function renderList() {
     list.replaceChildren(...options.map((item, index) => {
@@ -389,15 +379,13 @@ input.addEventListener('keydown', event => {
     }
     if (event.key === 'Enter') {
         event.preventDefault();
-        if (!list.hidden && active >= 0) choose(options[active]);
+        if (!list.hidden && box.active >= 0) choose(options[box.active]);
         return;
     }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     if (list.hidden && options.length) renderList();
     if (list.hidden) return;
     event.preventDefault();
-    const next = event.key === 'ArrowDown' ? (active + 1) % options.length
-        : active < 0 ? options.length - 1 : (active - 1 + options.length) % options.length;
-    setActive(next);
+    box.move(event.key, options.length);
 });
 root.addEventListener('submit', event => event.preventDefault());

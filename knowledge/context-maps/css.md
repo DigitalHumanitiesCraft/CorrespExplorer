@@ -54,7 +54,7 @@ Alle fünf Seiten laden die Schritte 1 bis 5 vollständig über `<link>`. Kein S
 
 ## Atlas mit Personennetz
 
-`project-workspace.css` ordnet Karte und Netz bei aktivem Ortsvergleich an. `atlas-person-network.css` wird von `atlas.html` nach den Regeln für den Arbeitsbereich geladen und gestaltet Grafik und Verbindungsliste.
+`collection-search.css` gestaltet die Bestandssuche des Atlas-Einstiegs und wird nur von `atlas.html` geladen. `project-workspace.css` ordnet Karte und Netz bei aktivem Ortsvergleich an. `atlas-person-network.css` wird von `atlas.html` nach den Regeln für den Arbeitsbereich geladen und gestaltet Grafik und Verbindungsliste.
 
 ## Muster
 

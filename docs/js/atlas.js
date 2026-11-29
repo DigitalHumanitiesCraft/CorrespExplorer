@@ -1,4 +1,5 @@
 import { mountFilterSidebar, readFilterYears } from './filter-sidebar.js';
+import { initDisclosureMenus } from './atlas-menus.js';
 import { openAtlasData, openAtlasExample, openSchoenbachComparison, applyAtlasDateReading, importAtlasSources, authorityOptions, fitImportedData, exportAtlasRows, atlasViewProfile, atlasMonth, describeAtlasSource } from './atlas-data.js';
 import { countryRings, drawAtlasMotion, drawSpacetimeScene, groundProjection, groupSpaceTimeRows, prepareAtlasMotion } from './spacetime-renderer.js';
 import { downloadFile, placeKey, safeUrl } from './utils.js';
@@ -1049,12 +1050,6 @@ for (const mode of ['collections', 'connections']) {
         moreViews.querySelector('summary').focus({ preventScroll: true });
     };
 }
-moreViews.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !moreViews.open) return;
-    event.preventDefault();
-    moreViews.open = false;
-    moreViews.querySelector('summary').focus({ preventScroll: true });
-});
 $('atlas-view-select').onchange = event => {
     const mode = event.target.value;
     openView(mode === 'spacetime' ? spatialView : mode);
@@ -1156,12 +1151,6 @@ function closeCollectionMenu() {
     menu.open = false;
     menu.querySelector('summary').focus({ preventScroll: true });
 }
-$('atlas-collection-actions').addEventListener('keydown', event => {
-    if (event.key === 'Escape' && event.currentTarget.open) {
-        event.preventDefault();
-        closeCollectionMenu();
-    }
-});
 const sidebar = mountFilterSidebar($('toggle'), () => inlineReading && (['time', 'spacetime', 'exchanges'].includes(view) || showingPlaceNetwork()));
 function fitViewport() {
     const stage = $('stage');
@@ -1301,40 +1290,7 @@ function updateAtlasHistory(push = false) {
         history[push ? 'pushState' : 'replaceState'](version === null ? null : { atlasImport: version }, '', url);
     }
 }
-// The disclosure menus are overlays: one at a time, closed when focus or a click leaves them.
-// Each keeps its own Escape handler; the point export menu gets one here.
-const atlasMenus = ['atlas-more-views', 'atlas-collection-actions', 'export-menu', 'point-export-menu'].map($).filter(Boolean);
-// WebKit moves focus to the surrounding <main> when a menu button is clicked, so focus leaving
-// a menu only closes it for keyboard use; pointer use is handled by the outside-click rule below.
-let pointerPressed = false;
-document.addEventListener('pointerdown', () => { pointerPressed = true; }, true);
-document.addEventListener('pointerup', () => setTimeout(() => { pointerPressed = false; }), true);
-for (const menu of atlasMenus) {
-    menu.addEventListener('toggle', () => {
-        if (menu.open) for (const other of atlasMenus) if (other !== menu) other.open = false;
-    });
-    // A null relatedTarget (native select popup, window switch) keeps the menu open.
-    menu.addEventListener('focusout', event => {
-        if (!pointerPressed && event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
-    });
-}
-$('point-export-menu')?.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !event.currentTarget.open) return;
-    event.preventDefault();
-    // Escape closes the menu only; the surrounding point popover stays open.
-    event.stopPropagation();
-    event.currentTarget.open = false;
-    event.currentTarget.querySelector('summary').focus({ preventScroll: true });
-});
-document.addEventListener('pointerdown', event => {
-    for (const menu of atlasMenus) if (menu.open && !menu.contains(event.target)) menu.open = false;
-});
-$('export-menu').addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !event.currentTarget.open) return;
-    event.preventDefault();
-    event.currentTarget.open = false;
-    event.currentTarget.querySelector('summary').focus({ preventScroll: true });
-});
+initDisclosureMenus(['atlas-more-views', 'atlas-collection-actions', 'export-menu', 'point-export-menu'].map($).filter(Boolean));
 $('share').onclick=async()=>{
     const url = atlasURL();
     try{

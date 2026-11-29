@@ -23,31 +23,38 @@ related: [project, specification, plan]
 
 ## Open
 
-Stand vom 2026-11-29. Der [Promptotyping-Handoff](research-workspace.md) führt zu den Quellen, Werkzeugen, Prüfungen und lokalen Einstiegen. Datenmodell, Filter, Tageslinks, Kalender, Themenanteile und Personenkreis sind lokal geprüft. Die fachliche Abnahme des Atlas als Forschungswerkzeug steht aus. Für die nächste Durchsicht sind die Briefbelege, die Lesbarkeit der Kartenkodierung auf dem Handy und der Unterschied zwischen ausgewähltem Netz und gesamter Vergleichsmenge entscheidend.
+Stand vom 2026-11-29, Abschluss der Arbeitsphase. Die öffentliche Fassung unter https://dhcraft.org/CorrespExplorer/ entspricht `main`. Der Atlas-Einstieg sucht Personen und Bestände in correspSearch ([design.md](design.md#bestandssuche-im-einstieg)), der Atlas öffnet die gefundenen Briefe. Der Einstieg für eine neue Session ist [CorrespExplorer als Forschungswerkzeug](research-workspace.md), der Prüfstand steht in [testing.md](testing.md), die offenen Entscheidungen in [plan.md](plan.md#warten-auf-den-operator). Version 0.9.0 ist das letzte Pre-release, der [Changelog](../CHANGELOG.md) führt den Stand danach unter Unreleased.
 
-Version 0.9.0 mit dem Prüfstand `reviewed` wurde am 2026-11-16 als GitHub Pre-release veröffentlicht. Der [Changelog](../CHANGELOG.md) führt den anschließenden Entwicklungsstand des Atlas und des klassischen Explorers unter Unreleased. Prüfungen und ihre Grenzen stehen in [testing.md](testing.md).
+Ohne Entscheidung des Operators zu tun:
 
-Beim Wiedereinstieg ohne den Operator zu tun:
+1. Prüfungen, die auf dem Prüfrechner fehlten: ein Screenreader mit prüfbarer Sprachausgabe (weder NVDA noch Orca installiert), 200 Prozent Zoom in Firefox und WebKit, physische Touchgeräte, ein neuer Lauf von axe-core, die manuellen Aufgaben des Aufgabensatzes.
+2. Die nicht übernommenen Befunde der Durchsicht mit 30 Prüfern ([plan.md](plan.md#kritische-durchsicht-mit-30-prüfern-2026-11-29), vollständige Liste unter `research-artefacts/review-2026-11-29/`): Parallelüberlieferung im Atlas-Import, Wien unter zwei GeoNames-Kennungen, Querformat am Handy, die kleineren Gruppen.
+3. Die Dichtemessung des Einstiegs ergibt vier statt drei Textstile, weil der gemeinsame Fuß zwei beiträgt. Die Seite „Über“ liegt ebenfalls darüber.
+4. Das Personenregister der Bestandssuche (`docs/data/atlas/correspsearch-persons.json`) bildet den Stand vom 2026-11-29 ab. Es wird mit `python preprocessing/build_correspsearch_persons.py` erneuert. 482 GND-Kennungen der BEACON-Liste haben bei lobid keinen Datensatz. Personen, die correspSearch nur über VIAF führt, findet die Suche außerhalb des HSA nicht.
+5. Beim älteren Explorer-Link mit `cs=` blieb der Ladezustand in einem frischen Browser länger als 30 Sekunden stehen. Die Ursache ist offen.
+6. Das Journal ist auf fast 1.000 Zeilen angewachsen. Eine Übergabe in der Tiefe nach Promptotyping verdichtet es: ältere Einträge unverändert nach `journal-archive.md`, im Journal eine Zusammenfassung je Meilenstein.
 
-1. Vor der Vergabe einer neuen Versionsnummer den Entwicklungsstand gegen den festen Aufgabensatz und die fachliche Bildschirmabnahme beurteilen.
-2. Das beauftragte und zurückgestellte gemeinsame Register aus Briefen, Personen und Orten.
-3. Die Prüfungen ohne fachliche Entscheidung: manuelle Aufgaben des Aufgabensatzes, ein Screenreader-Lauf (auf dem Prüfrechner fehlt ein Screenreader mit prüfbarer Ausgabe), 200 Prozent Zoom in Firefox und WebKit, ein neuer Lauf von axe-core und die Überschreitungen der Dichtemessung aus [testing.md](testing.md). Die Chrome-Prüfung bei 200 Prozent Zoom vom 2026-11-29 steht in [testing.md](testing.md#bildschirmprüfung-bei-200-prozent-zoom-2026-11-29).
-4. Die Befunde der unabhängigen Leser vom 2026-11-29 ohne Entscheidung: schmale Jahresbalken am Handy, Kontextzeile der Briefliste ohne Jahr, Worttrennung im Schönbach-Beleg, nicht zusammengeführte Paralleldateien ([plan.md](plan.md#barrierefreiheit-und-telefon)).
-5. Urheber und Lizenz des seit 2026-11-29 ausgelieferten Werkzeuglogos in `docs/assets/correspexplorer/PROVENANCE.md` nachtragen. Weitere Befunde wie doppelte Ortskennungen, zusätzliche Sprachlisten und die Bedienung des Wissenskorbs führt [plan.md](plan.md).
-6. Die nicht übernommenen Befunde der Durchsicht mit 30 Prüfern ([plan.md](plan.md#kritische-durchsicht-mit-30-prüfern-2026-11-29)), davon die Gestaltungsfragen beim Operator.
+Beim Operator:
 
-Der [räumliche Arbeitsbereich des Atlas](atlas.md#ortsvergleich-in-raum-und-zeit) steht zur Bildschirmabnahme. Die [Spezifikation](specification.md#bestandsfindung-und-zusätzliche-atlas-ansichten) beschreibt Autocomplete, Briefwechsel und die datenabhängigen Atlas-Ansichten. Ihre Eignung für unterschiedlich gut erschlossene Bestände bleibt eine fachliche Prüfung. Beim älteren Explorer-Link mit `cs=` blieb der Ladezustand in einem frischen Browser länger als 30 Sekunden stehen. Der direkte API-Aufruf und der Atlas-Import für Bullinger 1545 antworteten. Die Ursache des älteren Ladewegs ist offen.
-
-Beim Operator liegen die Entscheidungen aus [plan.md](plan.md#warten-auf-den-operator), seit 2026-11-29 auch der Umfang der Hauptaktion bei gewählter Jahresteilmenge, die Datierungsspalten im Schönbach-Export und die Schreibrichtung im Briefwechselvergleich. Die koordinierende Session hat diese fünf am 2026-11-18 in ACTIVE-WORK gestellt: ob die Startseite auch bei erwähnten Orten und Themen Briefe zählt, die Form des Netzwerks ([network-figures.md](network-figures.md)), Herkunft und Rechte der Altlogos, das Löschen der Dateien ohne Verweis (`docs/data/hsa.xml` bleibt, weil der Aufgabensatz sie liest) und ob die Daten von Stefan Zweig Digital nur lokal bleiben.
+7. Die fünfzehn Gestaltungsfragen vom 2026-11-29 in [plan.md](plan.md#warten-auf-den-operator) und [plan.md](plan.md#kritische-durchsicht-mit-30-prüfern-2026-11-29), darunter Umfang der Hauptaktion bei gewählter Jahresteilmenge, Verlauf und Teilen, Benennung der Zähleinheit, die Datierungsspalten im Schönbach-Export und die Schreibrichtung im Briefwechselvergleich.
+8. Urheber und Lizenz des seit 2026-11-29 ausgelieferten Werkzeuglogos, nachzutragen in `docs/assets/correspexplorer/PROVENANCE.md`.
+9. Die älteren Entscheidungen, die die koordinierende Session am 2026-11-18 in ACTIVE-WORK gestellt hat: die Form des Netzwerks ([network-figures.md](network-figures.md)), Herkunft und Rechte der Altlogos, das Löschen der Dateien ohne Verweis (`docs/data/hsa.xml` bleibt, weil der Aufgabensatz sie liest), ob die Daten von Stefan Zweig Digital nur lokal bleiben, ob die Startseite auch bei erwähnten Orten und Themen Briefe zählt.
+10. Die fachliche Abnahme des Atlas als Forschungswerkzeug durch Forschende, insbesondere ob der Einstieg ohne mitgelieferte Beispiele Erstnutzende ausreichend führt.
 
 Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session eingegangen und an der öffentlichen Seite nachgestellt, nichts davon ist behoben:
 
-- Die Themenkachel der Startseite reagiert nicht auf den gewählten Brief. Bei `o:hsa.letter.654` und bei `o:hsa.letter.3994` zeigt sie dieselben drei Zeilen (Baskisch, Publikationsversand, Cercle d'Études Euskariennes), nur die Markierung mit der Nummer wandert. Die Leserin schrieb, bei den Themen passiere nichts, wenn man eine andere Person wählt. Dass sie diese Stelle meint, ist eine Zuordnung der koordinierenden Session. Im Explorer filtert die Personenwahl die Themen, geprüft an drei Personen.
+- Die Themenkachel der klassischen Startfigur reagiert nicht auf den gewählten Brief. Bei `o:hsa.letter.654` und bei `o:hsa.letter.3994` zeigt sie dieselben drei Zeilen (Baskisch, Publikationsversand, Cercle d'Études Euskariennes), nur die Markierung mit der Nummer wandert. Die Leserin schrieb, bei den Themen passiere nichts, wenn man eine andere Person wählt. Dass sie diese Stelle meint, ist eine Zuordnung der koordinierenden Session. Im Explorer filtert die Personenwahl die Themen, geprüft an drei Personen.
 - Den Einstieg in das Hugo Schuchardt Archiv nannte sie „fast ein bisschen überfordernd“. Der Explorer öffnet mit allen Personen, Karte, Zeitleiste und Themenraster zugleich.
 
-Als Ausgangspunkt der Startseite ist die [lokale Fassung mit Projektlogo und Uploadfläche](interface-study.md#entscheidung-zur-startseite-am-29-november-2026) festgelegt.
-
 ## Einträge
+
+### 2026-11-29, Refactoring und Abschluss der Arbeitsphase
+
+- Anlass: Der Operator bat, alles sauber zu refaktorieren, zu kuratieren und das Projekt kontrolliert zu beenden.
+- Geändert: Die Stile der Bestandssuche stehen in `docs/css/collection-search.css`. Die Menülogik der Atlas-Werkzeugleiste mit den vier gleichen Escape-Handlern steht in `docs/js/atlas-menus.js`. Die Tastaturlogik der beiden Vorschlagsfelder teilen `start-catalog.js` und `collection-search.js` über `docs/js/combobox.js`. Modulübersichten, Architektur, Agentenanweisungen, Wiedereinstieg und der Abschnitt `## Open` sind neu gefasst.
+- Korrigiert: Beim Umbau von `start-catalog.js` war `openResult()` mitentfernt worden. Enter in der Katalogsuche von `index.html` warf daraufhin einen Fehler. Die Smoke-Prüfung der Startseite zeigte das, die Funktion ist aus dem vorigen Commit wiederhergestellt.
+- Nicht gemacht: Das Verdichten des Journals in ein Archiv steht aus, weil es eine eigene Übergabe in der Tiefe braucht.
+- Belege: Modultests 199 von 199, Aufgabensatz 35 ohne Fehler, Lesepfad bestanden. Die Smoke-Suite ergab 41 von 42. In jedem Gesamtlauf überschritt eine andere Prüfung des klassischen Explorers ein Zeitlimit beim Laden des HSA-Bestands, zuletzt „page structure“. Einzeln bestand jede dieser Prüfungen. Dazu kommen die Prüfskripte für Menüs und Bestandssuche bei 1280 und 360 px.
 
 ### 2026-11-29, Personenregister der Bestandssuche und Kuration
 
