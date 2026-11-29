@@ -46,6 +46,13 @@ Als Ausgangspunkt der Startseite ist die [lokale Fassung mit Projektlogo und Upl
 
 ## Einträge
 
+### 2026-11-29, Einstieg und Tastaturbedienung der Briefliste
+
+- Anlass: Prüfung der statischen Fassung und Aufräumen nach der Übernahme der Studienoberfläche.
+- Geändert: Ortsdaten werden beim Öffnen eines Bestands und die Kartenbibliothek bei der ersten Draufsicht angefordert. Die Studienfassung übernimmt die Layoutregeln der Webfassung. Die mobile Briefliste öffnet bei der ersten Zeile. Wer weitere Briefe lädt, erreicht den ersten neuen Nachweis per Tastatur.
+- Belege: Netzwerkprüfung im lokalen Browser, Exportabgleich mit check-reading.mjs und Prüfung von Einstieg, Briefauswahl und Projektinformation mit axe-core.
+
+
 ### 2026-11-29, statische Webfassung zur lokalen Abnahme
 
 - Anlass: Übernahme von Projektkopf, Fußzeile, Dateiimport und vier Bestandsfragen in die statische Auslieferung.

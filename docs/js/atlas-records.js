@@ -125,7 +125,12 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
     }
 
     search.oninput = () => { limit = 45; render(); };
-    more.onclick = () => { limit += 45; render(); };
+    more.onclick = () => {
+        const firstNew = list.rows.length;
+        limit += 45;
+        render();
+        list.rows[firstNew]?.querySelector('button').focus();
+    };
     return {
         open(rows, record = null, title = 'Briefnachweise', focus = true, opener = document.activeElement) {
             if (!dialog.open) {
@@ -146,7 +151,14 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
                 if (inline) dialog.show();
                 else dialog.showModal();
             }
-            if (focus) heading.focus();
+            if (focus) {
+                tableBox.scrollTop = 0;
+                heading.focus();
+                const graphic = inline && dialog.previousElementSibling;
+                if (graphic && dialog.getBoundingClientRect().top >= graphic.getBoundingClientRect().bottom) {
+                    dialog.scrollIntoView({block: 'start'});
+                }
+            }
             if (record) {
                 const button = list.querySelector('[data-record="' + CSS.escape(record.id) + '"]');
                 showRecord(record, button || search);

@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/atlas-exchanges.css">
 <link rel="stylesheet" href="css/atlas-contexts.css">
 <link rel="stylesheet" href="css/atlas-people.css">
-<link rel="stylesheet" href="css/atlas-timeline.css"><script defer src="vendor/maplibre-gl/maplibre-gl.js"></script><script type="module" src="js/atlas.js"></script>
+<link rel="stylesheet" href="css/atlas-timeline.css"><script type="module" src="js/atlas.js"></script>
 <link rel="icon" href="assets/dhcraft/dhcraft-mark-watercolor-128.png">
 <link rel="stylesheet" href="css/start-catalogue.css">
 <link rel="stylesheet" href="css/project-workspace.css">
@@ -44,8 +44,8 @@
     </ul>
   </section>
 </main>
-<header class="workbench-head atlas-head public-head" role="group" aria-label="Atlas">
-    <div class="workbench-frame">
+<header class="workbench-head atlas-head public-head" role="presentation">
+    <section class="workbench-frame" aria-label="Atlas bedienen">
         <nav class="workbench-nav" id="atlas-views" aria-label="Darstellung" hidden>
             <button type="button" id="view-time" aria-pressed="false">Zeit</button>
             <button type="button" id="view-space" aria-pressed="false" hidden>Karte</button>
@@ -89,7 +89,7 @@
             </details>
             <button type="button" class="filter-sidebar-toggle" id="toggle" aria-expanded="false" hidden aria-controls="sidebar">Filter</button>
         </div>
-    </div>
+    </section>
 </header>
 <input id="cmif" hidden type="file" multiple accept=".xml,.tei,.cmif,text/xml,application/xml">
 <main class="layout" id="main-content" tabindex="-1">

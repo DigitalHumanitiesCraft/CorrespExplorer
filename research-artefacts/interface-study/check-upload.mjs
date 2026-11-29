@@ -11,9 +11,14 @@ await mkdir(output,{recursive:true});
 try {
     for(const width of [360,950,1920]) {
         const page=await browser.newPage({viewport:{width,height:width===360?780:900}});
+        const requested = new Set();
+        page.on('request', request => requested.add(new URL(request.url()).pathname));
         await page.goto(base);
         const logo=page.getByRole('heading',{name:'CorrespExplorer',exact:true}).locator('img');
         await logo.waitFor();
+        for (const file of ['maplibre-gl.js', 'countries-110m.geo.json', 'geonames_coordinates.json', 'atlas/geonames.json']) {
+            assert.ok(![...requested].some(path => path.endsWith('/' + file)), file + ' was loaded before opening a collection');
+        }
         assert.ok(await logo.evaluate(img=>img.complete && img.naturalWidth>0));
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
         await page.screenshot({path:join(output,'start-'+width+'.png'),fullPage:true});

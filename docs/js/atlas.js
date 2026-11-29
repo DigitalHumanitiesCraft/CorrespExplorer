@@ -66,7 +66,14 @@ const data = Object.create(null);
 let incompleteImports = [], importReports = [], importedSource = null;
 const importedWorkspaces = new Map();
 let importVersion = null;
-const baseResources = openAtlasData();
+let baseResources;
+function getBaseResources() {
+    baseResources ??= openAtlasData().then(resources => {
+        land = resources.land;
+        return resources;
+    });
+    return baseResources;
+}
 let land, dataset, config, series, from, to, place, comparePlace;
 let sceneConfig, placeSites, comparisonKey;
 let emphasizedSites = new Set();
@@ -1204,7 +1211,7 @@ function configureExample(id) {
 async function chooseDataset(id, query = null) {
     const request = ++loadingExample;
     if (!data[id]) {
-        const resources = await baseResources;
+        const resources = await getBaseResources();
         if (id === 'schoenbach-comparison') {
             const { rows, comparison } = await openSchoenbachComparison(resources.cache);
             data[id] = rows;
@@ -1240,7 +1247,7 @@ async function loadSources(payload) {
     const request = new AbortController();
     importTask = request;
     const existing = payload.replace ? [] : data.imported || [];
-    const resources = await baseResources;
+    const resources = await getBaseResources();
     if (payload.signal?.aborted) request.abort(payload.signal.reason);
     else payload.signal?.addEventListener('abort', () => request.abort(payload.signal.reason), { once: true });
     try {
@@ -1315,7 +1322,7 @@ if (inlineReading) {
     const summary = element('p', {id:'reading-summary'});
     const button = $('open-evidence');
     const header = element('section', {id:'reading-header',hidden:true});
-    header.append(title, summary, button);
+    header.append(title, summary);
     const area = element('div', {className:'reading-workspace'});
     const graphic = element('div', {className:'reading-graphic'});
     $('atlas-space-heading').before(header);
@@ -1431,8 +1438,7 @@ async function restoreLocation(query, version) {
     else if (query.has('source')) report('Der Direktlink enthält keine unterstützte correspSearch-Adresse.');
 }
 
-baseResources.then(async loaded => {
-    land = loaded.land;
+async function startAtlas() {
     const mode = params.get('import');
     if (mode === 'people') {
         people.open($('atlas-collection-actions').querySelector('summary'));
@@ -1443,7 +1449,9 @@ baseResources.then(async loaded => {
         return;
     }
     await restoreLocation(params);
-}).catch(error=>{
+}
+
+startAtlas().catch(error=>{
     text('coverage','Daten konnten nicht geladen werden');
     report(error.message);
 });

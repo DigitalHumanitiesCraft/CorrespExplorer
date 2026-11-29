@@ -41,7 +41,11 @@ async function records(page, count) {
         assert.ok(beforePagination, 'Graz exercises pagination');
         assert.equal(await dialog.getByRole('status').innerText(), '45 von 59 Briefnachweisen angezeigt');
     }
-    while (await more.isVisible()) await more.click();
+    while (await more.isVisible()) {
+        const before = await dialog.locator('tbody button').count();
+        await more.press('Enter');
+        assert.ok(await dialog.locator('tbody button').nth(before).evaluate(button => button === document.activeElement));
+    }
     const ids = await dialog.locator('tbody [data-record]').evaluateAll(buttons => buttons.map(b => b.dataset.record));
     assert.equal(ids.length, count);
     assert.equal(new Set(ids).size, count, 'distinct visible IDs');
@@ -61,6 +65,10 @@ async function shot(page, name) {
 
 async function showList(page, name) {
     await page.locator('#open-evidence').click();
+    if (page.viewportSize().width === 360) {
+        const first = await page.locator('#atlas-evidence tbody button').first().boundingBox();
+        assert.ok(first && first.y >= 0 && first.y < page.viewportSize().height, 'First letter visible on opening');
+    }
     const anchor = page.viewportSize().width <= 950 ? '#atlas-evidence' : '#reading-header';
     await page.locator(anchor).evaluate(node => node.scrollIntoView({ block: 'start' }));
     await shot(page, name);

@@ -6,7 +6,7 @@ CorrespExplorer is a research tool for exploring correspondence metadata. It con
 
 ## Explore a collection
 
-The start page brings together catalogue search, CMIF import and example collections. Open the classic preview on the same page to inspect an example letter or import a collection into the classic Explorer. Both workspaces offer export beside the active selection.
+Open a local CMIF file from the start page, search the catalogue, or choose one of the four research questions. In the Atlas, open the letters behind a figure and export the selection as CSV or JSON. The [classic Explorer](https://dhcraft.org/CorrespExplorer/index.html#classic-preview) retains its own import and example letter.
 
 The development Atlas opens a collection with a time profile suited to its data. Where topics are available, the annual profile shows how many records have a topic and the share for the selected topic. Collections with enough located records offer a map and, where enough records share places across years, an oblique space-time view. Search registered inventories on the start page by title or publisher, or use the person search to query correspSearch by authority identifier and role. The Atlas offers correspondence pairs, comparisons of loaded collections, mentioned persons, and recorded place connections as the data permit. The collection menu also opens local CMIF files. The footer exports the filtered selection. An open map point has its own record table and export. [Data sources and licences](docs/data/atlas/SOURCES.html).
 

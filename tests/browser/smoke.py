@@ -1012,11 +1012,12 @@ class Smoke:
                     page.goto(self.base + route)
                     if route.startswith("explore"):
                         _loaded(page)
-                    brand = page.locator(".public-head .public-brand")
+                    classic = route.startswith("explore")
+                    brand = page.locator(".public-head .public-brand" if classic else ".study-head .brand")
                     expect(brand).to_have_text("CorrespExplorer")
-                    expect(brand).to_have_attribute("href", "index.html")
+                    expect(brand).to_have_attribute("href", "index.html" if classic else "atlas.html")
                     assert brand.evaluate("link => link.scrollWidth <= link.clientWidth")
-                    footer = page.locator(".public-foot nav[aria-label='Projekt']")
+                    footer = page.get_by_role("contentinfo")
                     expect(footer.get_by_role("link", name="Über CorrespExplorer")).to_be_visible()
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                     skip = page.get_by_role("link", name=re.compile("^Zum Inhalt"))
@@ -1030,8 +1031,8 @@ class Smoke:
                         panel = export.locator("div").first
                         bounds = panel.bounding_box()
                         assert bounds and 0 <= bounds["x"] <= width - bounds["width"]
-                        expect(panel.get_by_role("button", name="Auswahl als CSV")).to_be_visible()
-                        panel.get_by_role("button", name="Auswahl als CSV").press("Escape")
+                        expect(panel.get_by_role("button", name=re.compile("als CSV$"))).to_be_visible()
+                        panel.get_by_role("button", name=re.compile("als CSV$")).press("Escape")
                         expect(export).not_to_have_attribute("open", "")
                         expect(export.locator("summary")).to_be_focused()
 
@@ -1130,9 +1131,9 @@ class Smoke:
         try:
             page = context.new_page()
             page.goto(self.base + "start.html")
-            page.wait_for_url("**/index.html")
+            page.wait_for_url("**/atlas.html")
             page.get_by_role(
-                "link", name="Fünf Briefe aus dem Nachlass Schönbach", exact=True
+                "link", name=re.compile("^Nachlass Schönbach")
             ).click()
             page.locator(".atlas-event").first.wait_for()
             assert page.locator("#view-time").get_attribute("aria-pressed") == "true"
@@ -1306,7 +1307,7 @@ class Smoke:
             with self.context() as context:
                 page = context.new_page()
                 page.set_viewport_size({"width": width, "height": height})
-                page.goto(self.base + "index.html")
+                page.goto(self.base + "index.html#main-content")
                 expect(page.locator("[data-start-example]")).to_have_count(3)
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 for dataset, year, count in cases:
@@ -1351,15 +1352,15 @@ class Smoke:
                 expect(page.locator("#atlas-import-catalog")).to_be_visible()
 
                 page.goto(self.base + "index.html")
-                page.get_by_role("link", name="CMIF-Dateien öffnen", exact=True).click()
-                page.locator("#atlas-import-files-input").set_input_files(fixture)
-                page.get_by_role("button", name="Dateien laden").click()
+                with page.expect_file_chooser() as choosing:
+                    page.get_by_role("button", name="Dateien auswählen").press("Enter")
+                choosing.value.set_files(fixture)
                 expect(page.locator("#summary-count")).to_have_attribute(
                     "data-count", "5"
                 )
 
                 page.goto(self.base + "index.html")
-                page.get_by_role("link", name="Über eine URL laden", exact=True).click()
+                page.get_by_role("link", name="CMIF über eine URL laden").click()
                 page.locator("#atlas-import-address").fill(
                     self.base + "data/schoenbach.xml"
                 )
@@ -1371,7 +1372,7 @@ class Smoke:
         with self.context() as context:
             page = context.new_page()
             page.route("**/data/atlas/example-profiles.json", lambda route: route.abort())
-            page.goto(self.base + "index.html")
+            page.goto(self.base + "index.html#main-content")
             expect(page.locator(".start-example__name:visible")).to_have_count(3)
             expect(page.locator(".start-example__profile:visible")).to_have_count(0)
 
@@ -1722,7 +1723,7 @@ class Smoke:
                 page.set_viewport_size({"width": width, "height": height})
                 page.goto(self.base + "index.html")
                 page.get_by_role(
-                    "link", name="Schönbach mit Schuchardt vergleichen"
+                    "link", name=re.compile("^Schönbach in zwei Editionen")
                 ).click()
                 comparison = page.locator("#atlas-contexts")
                 expect(comparison.get_by_role("heading", level=1)).to_have_text(
@@ -1742,7 +1743,8 @@ class Smoke:
                     ).to_have_attribute("href", link)
                 comparison.get_by_text("Normdaten", exact=True).click()
                 year = comparison.get_by_label("Vergleichsjahr")
-                expect(year).to_have_value("1905")
+                expect(year).to_have_value("1900")
+                year.select_option("1905")
                 expect(page.locator("#summary-count")).to_have_attribute(
                     "data-count", "26"
                 )
@@ -2020,6 +2022,7 @@ class Smoke:
             primary = page.locator("#place")
             comparison = page.locator("#compare-place")
             primary_value = primary.select_option(label="Graz")[0]
+            page.locator("#other-filters summary").click()
             # HSA also labels the distinct Wienfluss authority record as Wien.
             comparison_value = comparison.select_option(value=places["Wien"])[0]
             expect(comparison.locator("option:checked")).to_have_text("Wien")
@@ -2259,7 +2262,8 @@ class Smoke:
         page.goto(self.base + "index.html")
         expect(page.locator("#start-catalogue")).to_be_visible()
         expect(page.locator("#model .stmt")).to_have_count(0)
-        expect(page.locator("#classic-preview")).not_to_have_attribute("open", "")
+        expect(page.locator("#upload-home")).to_be_visible()
+        expect(page.locator(".examples li")).to_have_count(4)
         page.goto(self.base + "start.html?dataset=hsa#classic-preview")
         page.wait_for_selector("#model .stmt")
         reopened = urlparse(page.url)

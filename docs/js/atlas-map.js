@@ -180,7 +180,7 @@ function clampLatitude(value) {
  * @param {{onPlace?: Function, onMove?: Function, onAvailability?: Function, onBasemap?: Function}} callbacks
  */
 export function mountAtlasMap(container, { onPlace, onMove, onAvailability, onBasemap } = {}) {
-    let map, colors, availability, bounds, pendingView;
+    let map, colors, availability, bounds, pendingView, libraryRequest;
     let land = EMPTY_DATA, data = EMPTY_DATA, places;
     let visible = false, refit = true, styleTimeout, detailReady = false, detailFailed = false;
     let selected = null, selection = EMPTY_DATA;
@@ -384,6 +384,12 @@ export function mountAtlasMap(container, { onPlace, onMove, onAvailability, onBa
         show() {
             visible = true;
             if (availability === false) return;
+            if (!globalThis.maplibregl) {
+                libraryRequest ??= import('../vendor/maplibre-gl/maplibre-gl.js')
+                    .then(() => { if (visible && !map) createMap(); })
+                    .catch(failMap);
+                return;
+            }
             if (!map) createMap();
             if (!map) return;
             map.resize();
