@@ -86,6 +86,12 @@ Die Modultests prüfen nicht das gezeichnete Bild (D3, MapLibre, Zeichenflächen
 | Lässt sich die Oberfläche bedienen? | Bedienprüfung durch Agenten mit Zeiger und Tastatur | Agent im Browser | Raum-Zeit am 2026-11-14 geprüft und umgebaut |
 | Dient sie den Forschenden? | Urteil am Bildschirm | Operator, Forschende | nichts abgenommen. Gutgeheißen hat der Operator die Startansicht im Stand von `b189cb5`, die Startseite als Figur und die Wahl von Raster und Anteile ([design.md](design.md)) |
 
+## Datierungswahl im Schönbach-Vergleich
+
+Der Browser-Smoke öffnet den Atlas bei 1280 und 360 Pixeln. Beim Wechsel auf die Lesart der Editionsanmerkung steigt die HSA-Zahl für 1888–1905 von 22 auf 23 und für das Jahr 1900 von vier auf fünf. Der Nachlass bleibt bei vier Nachweisen im Zeitraum. Der Konfliktbrief führt aus der Jahresauswahl zu seinem Editionsbeleg. Nach einem Reload bleibt die Wahl erhalten. Beim Rückwechsel zum CMIF-Datum zählen wieder 22 HSA-Nachweise.
+
+Die Prüfung liest die tatsächlichen CSV- und JSON-Downloads. Am Konfliktbrief stehen das Originaldatum 1919-02-25, beide Lesarten und Quellenlinks sowie die angewandte Entscheidung für 1900-02-25. Das JSON enthält die Auswahl zusätzlich in den Filtern.
+
 ## Schönbach in zwei Editionen
 
 Die Gegenzählung am CMIF für 1888–1905 ergibt 22 HSA-Nachweise (21 als Absender, einen als Empfänger) und vier Nachweise aus dem Nachlass (alle als Empfänger). 1905 öffnen die Jahreszahlen zwei HSA-Nachweise und einen Nachlassnachweis. Bei 1900 ergeben sich vier HSA-Nachweise und kein Nachlassnachweis. Der Konfliktbrief bleibt im CMIF bei 1919 und ist über die Datierungsanmerkung im Vergleich erreichbar.

@@ -1,5 +1,5 @@
 import { mountFilterSidebar, readFilterYears } from './filter-sidebar.js';
-import { openAtlasData, openAtlasExample, openSchoenbachComparison, importAtlasSources, authorityOptions, fitImportedData, exportAtlasRows, atlasViewProfile, atlasMonth, describeAtlasSource } from './atlas-data.js';
+import { openAtlasData, openAtlasExample, openSchoenbachComparison, applyAtlasDateReading, importAtlasSources, authorityOptions, fitImportedData, exportAtlasRows, atlasViewProfile, atlasMonth, describeAtlasSource } from './atlas-data.js';
 import { countryRings, drawAtlasMotion, drawSpacetimeScene, groundProjection, groupSpaceTimeRows, prepareAtlasMotion } from './spacetime-renderer.js';
 import { downloadFile, placeKey, safeUrl } from './utils.js';
 import { formatDateWithPrecision, formatSingleDate } from './formatters.js';
@@ -74,6 +74,7 @@ let perspectiveCameras = {};
 let cameraTouched = false;
 let view = 'time', profile, currentFilterView, hasExchanges, contextCapabilities;
 let exchangeState = {}, collectionYear = null;
+let dateReading, datedConflict;
 let activeDay = '', activeMonth = '', timeRows = [], baseTimeRows = [], profileBase = [], undatedRows = [], importTask, loadingExample = 0;
 let selectedRows=[], dataGroups={}, excluded=null, qualityLimit=40;
 let point, rowsAtPoint = [], selectedLetter, renderedPointRecord, hovered, focusKey;
@@ -261,6 +262,7 @@ function restoreSelection(query) {
     exchangeState = exchangeFrom(query);
     const requestedYear = query?.get('collectionYear') || '';
     collectionYear = /^\d{4}$/.test(requestedYear) ? Number(requestedYear) : null;
+    dateReading = query?.get('dateReading');
 
     const keys = query?.get('series')?.split(',');
     for (const input of $('series').querySelectorAll('input')) input.checked = !keys || keys.includes(input.value);
@@ -343,7 +345,11 @@ function filter() {
     const { sender, recipient, mention, receiving, language, topic } = letterFilters;
     const dimensions = { sender, recipient, mention, receiving, languages: language ? [language] : null,
         places: place ? [place, comparePlace].filter(Boolean) : null };
-    baseTimeRows = data[dataset].filter(row => series.has(row.series) && matchesLetterFilters(row.letter, dimensions));
+    const conflict = config.comparison?.conflict;
+    datedConflict = conflict ? applyAtlasDateReading(conflict, dateReading) : null;
+    dateReading = datedConflict?.dateDecision.choice;
+    const rows = datedConflict ? data[dataset].map(row => row === conflict ? datedConflict : row) : data[dataset];
+    baseTimeRows = rows.filter(row => series.has(row.series) && matchesLetterFilters(row.letter, dimensions));
 
     const limitedYears = from !== config.years[0] || to !== config.years[1];
     const period = { temporal: limitedYears ? { min: from, max: to, includeSpans: false } : null,
@@ -369,7 +375,7 @@ function filter() {
     mapPlaces = null;
     motion = null;
     if (point && !pointRows().length) point = null;
-    if (selectedLetter && !pointRows().some(row => row.id === selectedLetter.id)) selectedLetter = null;
+    if (selectedLetter) selectedLetter = pointRows().find(row => row.id === selectedLetter.id) ?? null;
     refresh();
 }
 
@@ -694,7 +700,7 @@ function refresh() {
         paintPopover();
     } else if (showingExchanges) exchanges.update(selection, exchangeState);
     else if (showingContexts) contexts.update(selection, {
-        view, capabilities: contextCapabilities, comparison: config.comparison, collectionYear
+        view, capabilities: contextCapabilities, comparison: config.comparison, collectionYear, datedConflict
     });
     const empty = showingSpace && (usingMap ? placesForMap().length === 0 : groups.length === 0);
     $('map-empty').hidden = !empty;
@@ -1074,7 +1080,8 @@ $('dismiss-quality').onclick=()=>$('quality').close();
 $('quality-search').oninput=()=>{qualityLimit=40;renderQuality();};
 $('quality-more').onclick=()=>{qualityLimit+=40;renderQuality();};
 function snapshot() {
-    return {dataset,view,from,to,place,comparePlace,day:activeDay,month:activeMonth,series:[...series],...letterFilters,point,camera:camera.top?'top':'oblique'};
+    return {dataset,view,from,to,place,comparePlace,day:activeDay,month:activeMonth,series:[...series],
+        ...letterFilters,point,camera:camera.top?'top':'oblique', ...(dateReading && {dateReading})};
 }
 function exportSelection(type, scope) {
     const isPoint = scope === 'point';
@@ -1104,6 +1111,7 @@ function atlasURL() {
     url.searchParams.set('series', state.series.join(','));
     if (view === 'exchanges') updateExchangeQuery(url.searchParams);
     if (view === 'collections' && collectionYear) url.searchParams.set('collectionYear', collectionYear);
+    if (dateReading && dateReading !== 'cmif') url.searchParams.set('dateReading', dateReading);
     if (point) {
         url.searchParams.set('geo', point.geo);
         if (point.year !== null) url.searchParams.set('year', point.year);
@@ -1261,6 +1269,11 @@ const contexts = mountAtlasContexts($('atlas-contexts'), {
     onYearChange: year => {
         collectionYear = year;
         updateAtlasHistory();
+    },
+    onDateReadingChange: reading => {
+        dateReading = reading;
+        applyFilterChange();
+        $('atlas-contexts').querySelector('input[name="atlas-date-reading"]:checked')?.focus({ preventScroll: true });
     }
 });
 const people = mountAtlasPeople($('atlas-people'));

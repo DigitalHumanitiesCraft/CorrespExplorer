@@ -14,6 +14,10 @@ const TRIANGLE = [
 const HSA = 'https://gams.uni-graz.at/context:hsa/CMIF';
 const SCHOENBACH = 'https://raw.githubusercontent.com/acdh-oeaw/schoenbach/main/cmif_schoenbach.xml';
 const EXTERNAL_COLUMNS = ['atlas_edition','atlas_source','atlas_provider','atlas_file','atlas_licence','atlas_letter_number','atlas_coordinate_source','atlas_map_status'];
+const DATE_DECISION_COLUMNS = [
+    'atlas_date_cmif', 'atlas_date_cmif_source', 'atlas_date_alternative', 'atlas_date_alternative_source',
+    'atlas_date_applied', 'atlas_date_decision'
+];
 
 async function loadJson(url) {
     const response = await fetch(url);
@@ -116,6 +120,20 @@ export async function openSchoenbachComparison(cache) {
     const conflict = rows.find(row => row.url === record && row.letter.date === indexedDate);
     if (conflict) conflict.dateReadings = readings;
     return { rows, comparison: { ...evidence, sources, conflict } };
+}
+
+export function applyAtlasDateReading(row, readingId) {
+    const readings = row.dateReadings;
+    const reading = readings.find(item => item.id === readingId) ?? readings[0];
+    const dateDecision = { choice: reading.id, appliedDate: reading.date, readings };
+    if (reading.date === row.letter.date) return { ...row, dateDecision };
+
+    // Use an analysis copy so the imported date remains available for export.
+    const year = Number(reading.date.slice(0, 4));
+    return {
+        ...row, date: reading.date, year, sourceLetter: row.letter,
+        letter: { ...row.letter, date: reading.date, year }, dateDecision
+    };
 }
 
 export async function importAtlasSources({ files = [], queries = [] }, cache, existing = [], onProgress, signal) {
@@ -231,21 +249,36 @@ export function fitImportedData(rows) {
     return {bounds,years:range};
 }
 
+function exportDateDecision(decision) {
+    if (!decision) return {};
+    const [original, alternative] = decision.readings;
+    return {
+        atlas_date_cmif: original.date, atlas_date_cmif_source: original.source,
+        atlas_date_alternative: alternative.date, atlas_date_alternative_source: alternative.source,
+        atlas_date_applied: decision.appliedDate, atlas_date_decision: decision.choice
+    };
+}
+
 export function exportAtlasRows(rows, status, filters, type, { source = null, imports = [] } = {}) {
     const provenance=row=>({
         atlas_edition:row.bib,atlas_source:row.source,atlas_provider:row.provider,atlas_file:row.file,atlas_licence:row.licence,atlas_letter_number:row.key,
         atlas_coordinate_source:row.coordinate?.source,atlas_map_status:status(row)
     });
     if(type==='csv'){
-        const columns=[...LETTER_EXPORT_COLUMNS,...EXTERNAL_COLUMNS];
+        const columns = [...LETTER_EXPORT_COLUMNS, ...EXTERNAL_COLUMNS,
+            ...(filters.dateReading ? DATE_DECISION_COLUMNS : [])];
         const values=rows.map(row=>{
-            const flat={...letterExportRow(row.letter),...provenance(row)};
+            const flat = { ...letterExportRow(row.sourceLetter ?? row.letter), ...provenance(row),
+                ...exportDateDecision(row.dateDecision) };
             return columns.map(key=>csvCell(flat[key])).join(',');
         });
         return CSV_BOM+[columns.join(','),...values].join('\r\n');
     }
     const letters = rows.map(row => ({
-        ...row.letter, atlas: { ...provenance(row), ...(row.importStatus && { import: row.importStatus }) }
+        ...(row.sourceLetter ?? row.letter), atlas: {
+            ...provenance(row), ...(row.importStatus && { import: row.importStatus }),
+            ...(row.dateDecision && { dateDecision: row.dateDecision })
+        }
     }));
     const result = JSON.parse(datasetToJson(letters, { indices: buildIndices(letters), source }));
     result.atlasFilters = filters;

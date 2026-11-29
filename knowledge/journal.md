@@ -44,6 +44,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-29 Wählbare Datierung im Schönbach-Vergleich
+
+Die Datierung des HSA-Konfliktbriefs lässt sich zwischen CMIF und Editionsanmerkung wechseln. Die Wahl wirkt auf die gemeinsame Auswahl und Jahreszählung. Beide Datierungen, ihre Quellen und die angewandte Lesart stehen im Export am Brief. [Browserprüfung](testing.md#datierungswahl-im-schönbach-vergleich)
+
 ### 2026-11-29 Schönbach in zwei Editionen
 
 Der Atlas führt über einen belegten VIAF–GND-Abgleich in die beiden Quellen. Der Datierungswiderspruch eines HSA-Briefs erscheint mit getrennten Quellenlinks im Vergleich und im Beleg. Die Jahresskala verwendet das CMIF-Datum. [Browserprüfung](testing.md#schönbach-in-zwei-editionen)

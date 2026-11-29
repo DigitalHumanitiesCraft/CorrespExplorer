@@ -1736,6 +1736,93 @@ class Smoke:
                 )
                 expect(sources).to_have_count(2)
 
+    def atlas_schoenbach_date_choice(self) -> None:
+        """Switch the analysis date in the real Atlas and read both downloads."""
+        record_url = "https://gams.uni-graz.at/o:hsa.letter.8307"
+        source_cmif = "https://gams.uni-graz.at/context:hsa/CMIF"
+        source_note = record_url + "/sdef:TEI/get"
+        for width, height in ((1280, 800), (360, 740)):
+            with self.context() as context:
+                page = context.new_page()
+                page.set_viewport_size({"width": width, "height": height})
+                page.goto(
+                    self.base
+                    + "atlas.html?dataset=schoenbach-comparison&collectionYear=1900"
+                )
+                original = page.get_by_role("radio", name="25.2.1919")
+                alternative = page.get_by_role("radio", name="25.2.1900")
+                sources = page.locator("#atlas-contexts .atlas-contexts__source")
+                hsa, schoenbach = sources.first, sources.last
+                expect(original).to_be_checked()
+                expect(hsa).to_contain_text("22 Nachweise im Zeitraum")
+                expect(hsa.get_by_role("button")).to_contain_text("4 Nachweise")
+                expect(schoenbach).to_contain_text("4 Nachweise im Zeitraum")
+
+                alternative.check()
+                expect(alternative).to_be_checked()
+                expect(alternative).to_be_focused()
+                expect(hsa).to_contain_text("23 Nachweise im Zeitraum")
+                expect(hsa.get_by_role("button")).to_contain_text("5 Nachweise")
+                expect(schoenbach).to_contain_text("4 Nachweise im Zeitraum")
+                expect(page.locator("#summary-count")).to_have_attribute(
+                    "data-count", "27"
+                )
+                expect(page).to_have_url(re.compile("dateReading=editorial-note"))
+
+                hsa.get_by_role("button").click()
+                dialog = page.locator("#atlas-evidence")
+                dialog.get_by_role("row", name=re.compile(r"25\.2\.1900")).get_by_role(
+                    "button"
+                ).click()
+                expect(
+                    dialog.get_by_role("link", name="Brief in der Edition öffnen")
+                ).to_have_attribute("href", record_url)
+                expect(
+                    dialog.locator(
+                        '[data-evidence-field="date-readings"] > div'
+                    ).filter(has_text="25.2.1900")
+                ).to_contain_text("Für die Auswertung gewählt.")
+                dialog.get_by_role("button", name="Schließen", exact=True).click()
+
+                exported = json.loads(_download_export(page, "json", atlas=True))
+                assert len(exported["letters"]) == 27
+                assert exported["atlasFilters"]["dateReading"] == "editorial-note"
+                conflict = next(
+                    row for row in exported["letters"] if row["url"] == record_url
+                )
+                assert conflict["date"] == "1919-02-25"
+                decision = conflict["atlas"]["dateDecision"]
+                assert decision["choice"] == "editorial-note"
+                assert decision["appliedDate"] == "1900-02-25"
+                assert {
+                    value["date"]: value["source"] for value in decision["readings"]
+                } == {
+                    "1919-02-25": source_cmif,
+                    "1900-02-25": source_note,
+                }
+
+                csv_text = _download_export(page, "csv", atlas=True).decode("utf-8-sig")
+                csv_rows = list(csv.DictReader(StringIO(csv_text)))
+                assert len(csv_rows) == 27
+                csv_conflict = next(row for row in csv_rows if row["url"] == record_url)
+                assert csv_conflict["date"] == "1919-02-25"
+                assert csv_conflict["atlas_date_cmif"] == "1919-02-25"
+                assert csv_conflict["atlas_date_cmif_source"] == source_cmif
+                assert csv_conflict["atlas_date_alternative"] == "1900-02-25"
+                assert csv_conflict["atlas_date_alternative_source"] == source_note
+                assert csv_conflict["atlas_date_applied"] == "1900-02-25"
+                assert csv_conflict["atlas_date_decision"] == "editorial-note"
+
+                page.reload()
+                expect(alternative).to_be_checked()
+                expect(hsa).to_contain_text("23 Nachweise im Zeitraum")
+                original.check()
+                expect(hsa).to_contain_text("22 Nachweise im Zeitraum")
+                expect(hsa.get_by_role("button")).to_contain_text("4 Nachweise")
+                expect(page.locator("#summary-count")).to_have_attribute(
+                    "data-count", "26"
+                )
+
     def atlas_topic_coverage(self) -> None:
         """Check stable coverage denominators and the compact filter keyboard route."""
         context = self.context()
@@ -2183,6 +2270,10 @@ def _checks(
         (
             "Schönbach: linked authorities, both editions and the documented date conflict",
             smoke.atlas_schoenbach_comparison,
+        ),
+        (
+            "Schönbach: alternative date changes the counts and is exported with its sources",
+            smoke.atlas_schoenbach_date_choice,
         ),
         ("Atlas map: coverage, camera, offline basemap and evidence", smoke.atlas_map),
         ("Atlas map: SVG fallback with keyboard evidence", smoke.atlas_map_fallback),

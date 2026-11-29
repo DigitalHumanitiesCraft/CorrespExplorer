@@ -596,7 +596,7 @@ Aufgabe: Wählen Sie in der Startansicht die Sprache Französisch. Welche Zahl n
 
 Als Forschende möchte ich die Rollen einer Person in zwei Editionen mit unterschiedlichen Normdatensystemen vergleichen und die Aussagen bis zum Editionsbeleg prüfen. Die Rolle und die Jahreszuordnung bleiben am Nachweis seiner Edition. Die belegte Zuordnung der Kennungen und beide Quellen des Datierungswiderspruchs sind zugänglich.
 
-Abnahme: Der Vergleich öffnet für 1888–1905 und das Bezugsjahr 1905. Aus beiden Reihen lässt sich ein Editionsbeleg öffnen. Die Vergleichsansicht und der HSA-Briefnachweis zeigen die Datumslesarten 1919 und 1900. Das Jahresprofil zählt nach CMIF. Der Link erhält das gewählte Vergleichsjahr.
+Abnahme: Der Vergleich öffnet für 1888–1905 und das Bezugsjahr 1905. Aus beiden Reihen lässt sich ein Editionsbeleg öffnen. Die Vergleichsansicht und der HSA-Briefnachweis zeigen die Datumslesarten 1919 und 1900. Die Voreinstellung zählt nach CMIF. Bei Wahl der Editionsanmerkung geht der HSA-Nachweis in das Jahr 1900 ein. Der Link erhält Vergleichsjahr und Datierungswahl. CSV und JSON enthalten am exportierten Konfliktbeleg beide Datierungen, ihre Quellen sowie die für die Auswertung gewählte Lesart.
 
 ### Vergleich von zwei Absendeorten im Atlas
 

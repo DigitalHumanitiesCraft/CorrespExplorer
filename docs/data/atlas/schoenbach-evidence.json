@@ -23,11 +23,13 @@
     "indexedDate": "1919-02-25",
     "readings": [
       {
+        "id": "cmif",
         "date": "1919-02-25",
         "label": "CMIF",
         "source": "https://gams.uni-graz.at/context:hsa/CMIF"
       },
       {
+        "id": "editorial-note",
         "date": "1900-02-25",
         "label": "Editionsanmerkung und Poststempel",
         "source": "https://gams.uni-graz.at/o:hsa.letter.8307/sdef:TEI/get"

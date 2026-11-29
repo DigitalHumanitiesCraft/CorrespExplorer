@@ -53,17 +53,18 @@ function field(label, html, key = '') {
     return html ? '<dt>' + label + '</dt><dd' + (key ? ' data-evidence-field="' + key + '"' : '') + '>' + html + '</dd>' : '';
 }
 
-export function renderDateReadings(readings = []) {
-    return readings.map(({ date, label, source }) =>
-        '<div>' + escapeHtml(formatSingleDate(date)) + ' (' + externalLink(source, escapeHtml(label)) + ')</div>'
+function renderDateReadings(readings, chosen) {
+    return readings.map(({ id, date, label, source }) =>
+        '<div>' + escapeHtml(formatSingleDate(date)) + ' (' + externalLink(source, escapeHtml(label)) + ')' +
+        (id === chosen ? note('Für die Auswertung gewählt.') : '') + '</div>'
     ).join('');
 }
 
-export function renderLetterEvidence(letter, { edition, source, provider, licence, coordinateSource, dateReadings } = {}) {
+export function renderLetterEvidence(letter, { edition, source, provider, licence, coordinateSource, dateDecision } = {}) {
     const dateNote = [datedNote(letter), letter.dateInferred && 'Von der Edition erschlossen.',
         letter.dateCertainty === 'low' && 'Von der Edition als unsicher markiert.'].filter(Boolean).join(' ');
-    const date = dateReadings?.length
-        ? '<div data-evidence-field="date-readings">' + renderDateReadings(dateReadings) + '</div>'
+    const date = dateDecision
+        ? '<div data-evidence-field="date-readings">' + renderDateReadings(dateDecision.readings, dateDecision.choice) + '</div>'
         : formatDateWithPrecision(letter) + note(dateNote);
     const places = letter.places_received || [];
     const editionLink = externalLink(letter.url, 'Brief in der Edition öffnen', 'edition') ||

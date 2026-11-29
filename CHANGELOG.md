@@ -6,6 +6,8 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Let researchers apply either sourced date for the Schönbach conflict record. Save the analysis choice in the link and record both dates, their sources and the applied date in CSV and JSON.
+
 - Compare Schönbach across two editions using a sourced VIAF–GND match. Show both reported dates for the conflicting HSA record and retain the comparison year in shared links.
 
 - Keep the annual profile clear on narrow screens by folding the language and dating key and showing a single removal control for a single active filter.

@@ -1,5 +1,4 @@
-import { formatNumber, plural } from './formatters.js';
-import { renderDateReadings } from './letter-evidence.js';
+import { formatNumber, formatSingleDate, plural } from './formatters.js';
 import { foldText, isKnownPlace, personAuthority, safeUrl } from './utils.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -283,13 +282,35 @@ function renderIdentity(comparison) {
     return identity;
 }
 
-function renderDateConflict(row, openRecords) {
+function renderDateConflict(row, openRecords, onDateReadingChange) {
     const section = element('section', undefined, 'atlas-contexts__date-conflict');
     section.append(element('h2', 'Datierungswiderspruch im HSA'));
-    const dates = element('div');
-    dates.innerHTML = renderDateReadings(row.dateReadings);
-    section.append(dates, element('p', 'Für die Jahreszählung gilt das CMIF-Datum ' + row.year + '.', 'atlas-contexts__muted'),
-        evidenceButton([row], 'Briefnachweis öffnen', 'Datierungswiderspruch', openRecords));
+    const controls = element('fieldset');
+    controls.append(element('legend', 'Datierung für die Auswertung'));
+    for (const { id, date, label: sourceLabel, source } of row.dateReadings) {
+        const option = element('div', undefined, 'atlas-contexts__date-option');
+        const label = element('label');
+        const input = element('input');
+        input.type = 'radio';
+        input.name = 'atlas-date-reading';
+        input.value = id;
+        input.checked = id === row.dateDecision.choice;
+        input.addEventListener('change', () => onDateReadingChange(id));
+        label.append(input, formatSingleDate(date));
+        option.append(label);
+        const href = safeUrl(source);
+        if (href) {
+            const link = element('a', sourceLabel);
+            link.id = 'atlas-date-source-' + id;
+            input.setAttribute('aria-describedby', link.id);
+            link.href = href;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            option.append(' (', link, ')');
+        }
+        controls.append(option);
+    }
+    section.append(controls, evidenceButton([row], 'Briefnachweis öffnen', 'Datierungswiderspruch', openRecords));
     return section;
 }
 
@@ -379,15 +400,15 @@ function renderConnections(groups, kind, openRecords) {
     return body;
 }
 
-export function mountAtlasContexts(stage, { openRecords, onYearChange }) {
+export function mountAtlasContexts(stage, { openRecords, onYearChange, onDateReadingChange }) {
     let currentRows;
     let currentOptions;
     let kind = 'mentions';
 
     function update(rows, { view = 'collections', capabilities = atlasContextCapabilities(rows),
-        comparison, collectionYear } = {}) {
+        comparison, collectionYear, datedConflict } = {}) {
         currentRows = rows;
-        currentOptions = { view, capabilities, comparison, collectionYear };
+        currentOptions = { view, capabilities, comparison, collectionYear, datedConflict };
         stage.classList.add('atlas-contexts');
         if (view === 'collections') {
             const groups = collectionsOf(rows, comparison?.sources);
@@ -409,7 +430,7 @@ export function mountAtlasContexts(stage, { openRecords, onYearChange }) {
             });
             if (comparison) {
                 stage.replaceChildren(title, renderIdentity(comparison), profiles);
-                if (comparison.conflict) stage.append(renderDateConflict(comparison.conflict, openRecords));
+                if (datedConflict) stage.append(renderDateConflict(datedConflict, openRecords, onDateReadingChange));
             } else {
                 stage.replaceChildren(title, profiles, renderShared(groups, openRecords));
             }

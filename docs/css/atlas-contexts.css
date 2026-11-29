@@ -35,6 +35,33 @@
 
 .atlas-contexts__date-conflict h2 { margin-block-end: 0; }
 
+.atlas-contexts__date-conflict fieldset {
+    min-inline-size: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+}
+
+.atlas-contexts__date-conflict legend {
+    padding: 0;
+    margin-block-end: var(--space-xs);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+}
+
+.atlas-contexts__date-option label {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 24px;
+    gap: var(--space-xs);
+    cursor: pointer;
+}
+
+.atlas-contexts__date-option input {
+    margin: 0;
+    accent-color: var(--color-primary);
+}
+
 .atlas-contexts .atlas-contexts__muted {
     font-size: var(--font-size-sm);
     color: var(--color-text-light);
