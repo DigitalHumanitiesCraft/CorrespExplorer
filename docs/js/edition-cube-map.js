@@ -48,7 +48,7 @@ export function mountEditionMap(svg, records, land, onPick) {
         const point = record && context.knownPlaces.has(record.geo) ? record : null;
         scenePoints = drawSpacetimeScene(svg, {
             camera, viewport, config, ...context, point,
-            axisLabel: 'Sending year', countLabel: 'records', controlsId: 'record-panel',
+            axisLabel: 'Sending year', countLabel: 'records', countLabelOne: 'record', controlsId: 'record-panel',
             selectionLabel: (site, year) => site.name + ' ' + year
         });
         for (const [key, mark] of scenePoints) {

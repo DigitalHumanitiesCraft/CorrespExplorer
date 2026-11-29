@@ -477,6 +477,20 @@ function createChart(stage) {
         else describeSelection();
     }
 
+    // A committed multi-year period is the cursor range, so first focus, Escape and Enter keep the
+    // whole period instead of narrowing it to one year. A single year keeps the year as cursor.
+    function resetCursorToSelection() {
+        const [min, max] = state.period;
+        if (!Number.isInteger(state.selectedYear) && min !== max) {
+            rangeStart = min;
+            active = max;
+            return;
+        }
+        rangeStart = undefined;
+        if (Number.isInteger(state.selectedYear) && state.selectedYear >= state.first && state.selectedYear <= state.last) active = state.selectedYear;
+        else if (!(document.activeElement === figure && active >= min && active <= max)) active = min;
+    }
+
     function update({
         rows, topicRows, showPeriod, yearRange, period, series, seriesLabel = 'Nach Gruppen', selectedYear, selectPeriod,
         annotateYear = true
@@ -499,8 +513,7 @@ function createChart(stage) {
             years: aggregate(rows, first, last),
             topicYears: topicRows ? aggregate(topicRows, first, last) : null
         };
-        active = Number.isInteger(selectedYear) && selectedYear >= first && selectedYear <= last
-            ? selectedYear : document.activeElement === figure && active >= first && active <= last ? active : min;
+        resetCursorToSelection();
         figure.toggleAttribute('hidden', !state.years.size);
         instruction.hidden = !state.years.size;
         toolbar.hidden = !state.years.size;
@@ -549,7 +562,7 @@ function createChart(stage) {
         clearCursor();
     });
     figure.addEventListener('pointerleave', () => { if (!drag) clearCursor(); });
-    figure.addEventListener('focus', () => { if (state) showCursor(active); });
+    figure.addEventListener('focus', () => { if (state) showCursor(rangeStart ?? active, active); });
     figure.addEventListener('blur', clearCursor);
 
     figure.addEventListener('keydown', event => {
@@ -562,7 +575,8 @@ function createChart(stage) {
             return;
         }
         if (event.key === 'Escape') {
-            rangeStart = undefined;
+            // Discard the cursor as announced: a following Enter keeps the current selection.
+            resetCursorToSelection();
             clearCursor();
             return;
         }

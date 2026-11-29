@@ -210,7 +210,7 @@ function pieWedge(x,y,r,start,end){
     return 'M'+x+' '+y+' L'+a.join(' ')+' A'+r+' '+r+' 0 '+(end-start>Math.PI?1:0)+' 1 '+b.join(' ')+' Z';
 }
 export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, floorRings, knownPlaces,
-    point, bySite: rowsBySite, groups, pointRows, axisLabel = "Versandjahr", countLabel = "Nachweise", controlsId = "records", selectionLabel, topColor, emphasizedSites, showFocusedYear = true, reuseMarks = false }) {
+    point, bySite: rowsBySite, groups, pointRows, axisLabel = "Versandjahr", countLabel = "Nachweise", countLabelOne = "Nachweis", controlsId = "records", selectionLabel, topColor, emphasizedSites, showFocusedYear = true, reuseMarks = false }) {
     const saved = reuseMarks ? renderedMarks.get(svg) : null;
     const canReuse = saved && saved.marks.parentNode === svg && saved.groups === groups && saved.bySite === rowsBySite &&
         saved.knownPlaces === knownPlaces && saved.top === camera.top && saved.geo === point?.geo && saved.year === point?.year;
@@ -321,6 +321,9 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
         boundaryYears.add(Math.min(...years));
         boundaryYears.add(Math.max(...years));
     }
+    // The focused year's own label (drawn below) takes precedence over a boundary label next to it.
+    const focusSite = point?.year && !camera.top && showFocusedYear ? knownPlaces.get(point.geo) : null;
+    const focusLabelY = focusSite ? project(focusSite.lon, focusSite.lat, point.year)[1] - 12 : null;
     for(const record of ordering){
         const {geo,year,rows}=record;
         const site=knownPlaces.get(geo);
@@ -344,7 +347,7 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
             scenePoints.get(key).setAttribute('transform', 'translate(' + [x - left, y - top].join(' ') + ')');
             continue;
         }
-        const group=makeSvg('g',{class:'mark','data-geo':geo,'data-year':year===null?'':year,'aria-label':site.name+(year===null?'':', '+year)+', '+rows.length+' '+countLabel,role:'button',tabindex:active||drawSites.has(geo)?0:-1});
+        const group=makeSvg('g',{class:'mark','data-geo':geo,'data-year':year===null?'':year,'aria-label':site.name+(year===null?'':', '+year)+', '+rows.length+' '+(rows.length===1?countLabelOne:countLabel),role:'button',tabindex:active||drawSites.has(geo)?0:-1});
         const hitHeight = camera.top ? Math.max(14, width + 4) : config.comparison ? 16 : 9;
         group.append(makeSvg('rect',{class:'target',x:x-Math.max(7,width/2+2),y:y-hitHeight/2,width:Math.max(14,width+4),height:hitHeight,rx:3,fill:'transparent'}));
         let offset=x-width/2;
@@ -373,11 +376,11 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
                 'text-anchor': onLeft ? 'end' : 'start', class:'map-label active', 'pointer-events':'none'
             }, site.name + ', ' + year + ' (' + numbers.format(rows.length) + ')'));
         }
-        if (boundaryYears.has(year) && !active) {
+        const boundaryLabelY = y + (year === Math.max(...boundaryYears) ? -6 : 12);
+        if (boundaryYears.has(year) && !active && (focusLabelY === null || Math.abs(boundaryLabelY - focusLabelY) >= 18)) {
             const onLeft = x > viewport.width / 2;
-            const latest = year === Math.max(...boundaryYears);
             group.append(makeSvg('text', {
-                x: x + (onLeft ? -1 : 1) * (width / 2 + 6), y: y + (latest ? -6 : 12),
+                x: x + (onLeft ? -1 : 1) * (width / 2 + 6), y: boundaryLabelY,
                 'text-anchor': onLeft ? 'end' : 'start', class: 'map-label active', 'pointer-events': 'none'
             }, year + ': ' + numbers.format(rows.length) + (rows.length === 1 ? ' Brief' : ' Briefe')));
         }

@@ -219,6 +219,7 @@ body:not(.upload-entry) .upload-home {
 .reading-actions { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; margin-inline-start: auto; }
 .reading-actions button, .reading-actions summary { font: inherit; cursor: pointer; }
 .reading-actions #open-evidence { padding: .5rem .8rem; background: var(--color-link); color: white; border: 0; border-radius: .25rem; }
+.reading-actions #open-evidence:disabled { opacity: .55; cursor: default; }
 .reading-actions #coverage { background: transparent; border: 0; color: var(--color-link); }
 .reading-actions #export-menu { position: relative; }
 .reading-actions #export-menu > div { inset: 100% 0 auto auto; z-index: 4; min-inline-size: max-content; }

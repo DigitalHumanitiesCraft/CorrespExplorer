@@ -630,12 +630,18 @@ function paintPopover() {
         return;
     }
     const compact = inlineReading && view === 'spacetime' && point && !selectedLetter;
-    yearPreview.hidden = !compact;
-    if (compact) {
-        const site = knownPlaces.get(point.geo);
-        yearPreviewLabel.textContent = site.name + (point.year === null ? '' : ', ' + point.year)
-            + ': ' + num(pointRows().length) + (pointRows().length === 1 ? ' Brief' : ' Briefe');
-    }
+    // The row keeps its height while the space-time reading is open, so the figure does not
+    // shift under the pointer and a second tap hits the intended year.
+    // Before a choice the row carries a short hint instead of empty space; its buttons stay invisible.
+    yearPreview.hidden = !(inlineReading && view === 'spacetime' && !selectedLetter);
+    for (const button of [yearPreviewOpen, yearPreviewClose]) button.style.visibility = compact ? '' : 'hidden';
+    const previewSite = compact ? knownPlaces.get(point.geo) : null;
+    const previewText = compact
+        ? previewSite.name + (point.year === null ? '' : ', ' + point.year) + ': ' + num(pointRows().length) + (pointRows().length === 1 ? ' Brief' : ' Briefe')
+        : 'Jahresmarke wählen, um ihre Briefe zu öffnen.';
+    // The label is a live region: rewrite it only on a change so it is not announced again.
+    if (yearPreviewLabel.textContent !== previewText) yearPreviewLabel.textContent = previewText;
+    yearPreviewLabel.classList.toggle('spacetime-preview__label--hint', !compact);
     popover.hidden = !point || Boolean(compact);
     if (!point || compact) return;
     const site=knownPlaces.get(point.geo);
@@ -842,8 +848,10 @@ function refresh() {
         ? 'Datenlage (' + num(visible) + ' auf der Karte)' : 'Datenlage';
     $('coverage').setAttribute('aria-label', coverageLabel);
     $('coverage').dataset.atlasTip = coverageLabel;
-    $('summary-count').hidden = inlineReading || showingTime && !$('atlas-topic-profile').hidden
-        && (profile.time === 'records' || selection.every(row => Number.isInteger(row.year)));
+    // Only the visible duplicate is suppressed; the status region stays in the accessibility tree,
+    // otherwise changes of the selection size are never announced.
+    $('summary-count').classList.toggle('atlas-status-only', inlineReading || showingTime && !$('atlas-topic-profile').hidden
+        && (profile.time === 'records' || selection.every(row => Number.isInteger(row.year))));
     $('atlas-undated').hidden = !undatedRows.length || profile.time === 'records' || !showingTime;
     if (undatedRows.length) {
         const scope = $('topic').value ? ' zum Thema' : '';
@@ -852,7 +860,7 @@ function refresh() {
         const location = origin ? ' aus ' + origin : '';
         text('atlas-undated', num(undatedRows.length) + ' ' + (undatedRows.length === 1 ? 'Nachweis' : 'Nachweise') + location + scope + ' ohne bestimmbares Versandjahr');
     }
-    const mapReading = networkVisible ? 'Absendeort wählen, um sein Personennetz zu öffnen.' : mapAvailable ? 'Absendeorte öffnen Briefe. Ringe bündeln Nachweise.' : 'Kreisfläche nach Briefzahl';
+    const mapReading = networkVisible ? (point?.geo ? '' : 'Absendeort wählen, um sein Personennetz zu öffnen.') : mapAvailable ? 'Absendeorte öffnen Briefe. Ringe bündeln Nachweise.' : 'Kreisfläche nach Briefzahl';
     const cubeReading = 'Höhe = Versandjahr, Breite = Briefzahl';
     text('reading', showingTime ? (activeDay ? dateLabel({date: activeDay}) : activeMonth ? monthLabel.format(new Date(activeMonth + '-01T00:00:00Z')) : '')
         : showingSpace ? (camera.top ? mapReading : cubeReading) : '');
@@ -891,7 +899,11 @@ function choosePlace(geo, year = null, opener = null) {
     $('search').value='';
     refresh();
     updateAtlasHistory();
-    if (showingPlaceNetwork()) return;
+    if (showingPlaceNetwork()) {
+        // The redraw replaced the focused mark, so hand focus to its successor.
+        if (document.activeElement === document.body) scenePoints.get(geo + '|' + (camera.top ? null : point.year))?.focus({ preventScroll: true });
+        return;
+    }
     if (inlineReading && view === 'spacetime' && !selectedLetter) {
         if (!opener) yearPreviewOpen.focus({ preventScroll: true });
     } else $('close').focus({preventScroll:true});
@@ -1089,7 +1101,8 @@ $('atlas-basemap').onclick = event => {
     atlasMap.setBasemap(showDetails ? 'detail' : 'overview');
 };
 $('close').onclick=closePanel;
-$('records').addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();});
+// The compact year preview shows the same point as the popover, so Escape releases it there too.
+for (const surface of [$('records'), yearPreview]) surface.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
 $('record-list').onclick=e=>{
     const id=e.target.closest('button')?.dataset.record;
     if(!id)return;
@@ -1245,7 +1258,9 @@ function exportSelection(type, scope) {
     downloadRows(type, isPoint ? pointRows() : selectedRows, filters, isPoint ? 'punktbelege' : 'auswahl');
 }
 function downloadRows(type, rows, filters, scopeName) {
-    downloadFile(exportAtlasRows(rows, statusFor, filters, type, {
+    // atlas_map_status describes the coordinate, not what the active view happens to draw,
+    // so the same selection exports the same status from every view.
+    downloadFile(exportAtlasRows(rows, row => row.coordinate ? 'mapped' : 'coordinates', filters, type, {
         recordIds: inlineReading,
         meta: { id: dataset, title: $('dataset').selectedOptions[0]?.text || null },
         source: dataset === 'imported' && importedSource ? { type: 'correspsearch', source: importedSource } : null,
@@ -1287,6 +1302,34 @@ function updateAtlasHistory(push = false) {
         history[push ? 'pushState' : 'replaceState'](version === null ? null : { atlasImport: version }, '', url);
     }
 }
+// The disclosure menus are overlays: one at a time, closed when focus or a click leaves them.
+// Each keeps its own Escape handler; the point export menu gets one here.
+const atlasMenus = ['atlas-more-views', 'atlas-collection-actions', 'export-menu', 'point-export-menu'].map($).filter(Boolean);
+// WebKit moves focus to the surrounding <main> when a menu button is clicked, so focus leaving
+// a menu only closes it for keyboard use; pointer use is handled by the outside-click rule below.
+let pointerPressed = false;
+document.addEventListener('pointerdown', () => { pointerPressed = true; }, true);
+document.addEventListener('pointerup', () => setTimeout(() => { pointerPressed = false; }), true);
+for (const menu of atlasMenus) {
+    menu.addEventListener('toggle', () => {
+        if (menu.open) for (const other of atlasMenus) if (other !== menu) other.open = false;
+    });
+    // A null relatedTarget (native select popup, window switch) keeps the menu open.
+    menu.addEventListener('focusout', event => {
+        if (!pointerPressed && event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
+    });
+}
+$('point-export-menu')?.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !event.currentTarget.open) return;
+    event.preventDefault();
+    // Escape closes the menu only; the surrounding point popover stays open.
+    event.stopPropagation();
+    event.currentTarget.open = false;
+    event.currentTarget.querySelector('summary').focus({ preventScroll: true });
+});
+document.addEventListener('pointerdown', event => {
+    for (const menu of atlasMenus) if (menu.open && !menu.contains(event.target)) menu.open = false;
+});
 $('export-menu').addEventListener('keydown', event => {
     if (event.key !== 'Escape' || !event.currentTarget.open) return;
     event.preventDefault();

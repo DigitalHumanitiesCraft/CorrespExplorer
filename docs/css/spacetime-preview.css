@@ -6,5 +6,12 @@
     padding: var(--space-xs) var(--space-md);
 }
 .spacetime-preview__label { font-weight: 600; }
+.spacetime-preview__label--hint { font-weight: 400; color: var(--color-text-light); }
 .spacetime-preview button { min-height: 44px; }
-.spacetime-preview button:last-child { margin-inline-start: auto; }
+.spacetime-preview button:last-child { margin-inline-start: auto; min-width: 44px; }
+/* On narrow screens the place name takes its own line and the row keeps the height of two lines,
+   so a long name never pushes the figure down under the next tap. */
+@media (max-width: 600px) {
+    .spacetime-preview:not([hidden]) { min-block-size: calc(44px + 1.6em + var(--space-sm) + 2 * var(--space-xs)); align-content: start; }
+    .spacetime-preview__label { flex-basis: 100%; line-height: 1.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}

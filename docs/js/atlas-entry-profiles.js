@@ -1,4 +1,4 @@
-import { formatNumber } from './formatters.js';
+import { formatNumber, plural } from './formatters.js';
 
 const namespace = 'http://www.w3.org/2000/svg';
 
@@ -58,14 +58,14 @@ function yearsFigure(years, focusYear) {
             x, y: top, width: band, height: bottom - top + 5,
             'data-preview-value': year, class: 'examples__hit'
         });
-        hit.append(mark('title', {}, year + ' (' + formatNumber(count) + ' Briefnachweise)'));
+        hit.append(mark('title', {}, year + ' (' + plural(count, 'Briefnachweis', 'Briefnachweise') + ')'));
         result.append(hit);
     }
     const focused = years.find(([year]) => year === focusYear);
-    const selection = focused ? ' Einstieg: ' + focused[0] + ', ' + formatNumber(focused[1]) + ' Briefnachweise.' : '';
+    const selection = focused ? ' Einstieg: ' + focused[0] + ', ' + plural(focused[1], 'Briefnachweis', 'Briefnachweise') + '.' : '';
     return {
         result,
-        summary: 'Briefnachweise je Versandjahr. Höchster Jahreswert: ' + peakYear + ', ' + formatNumber(peak) + ' Nachweise.' + selection
+        summary: 'Briefnachweise je Versandjahr. Höchster Jahreswert: ' + peakYear + ', ' + plural(peak, 'Nachweis', 'Nachweise') + '.' + selection
     };
 }
 

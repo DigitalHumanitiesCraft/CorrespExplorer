@@ -249,11 +249,12 @@ async function init() {
 
         if (!data) {
             // Nothing uploaded and no ?json= path: the start page says why and offers the datasets.
-            // A link of the retired tutorial (demo=true) never named a dataset, so it gets no notice
-            const retiredTutorial = new URLSearchParams(window.location.search).has('demo');
-            window.location.href = retiredTutorial
+            // A link of the retired tutorial (demo=true) never named a dataset, so it gets no notice.
+            // Only a URL that carries view or filter state is a shared link; a bare call gets no notice either.
+            const params = new URLSearchParams(window.location.search);
+            window.location.href = params.has('demo')
                 ? 'explore.html?json=data/hsa-letters.json&view=overview'
-                : 'index.html?notice=dataset-missing';
+                : window.location.search.length > 1 ? 'index.html?notice=dataset-missing' : 'index.html';
             return;
         }
 
