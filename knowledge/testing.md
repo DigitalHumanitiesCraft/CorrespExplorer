@@ -320,6 +320,10 @@ Beim festen Aufgabensatz liefen die Browserproben US-27 und US-44 in verschieden
 
 Der separate Browser-Regressionslauf für den HSA-Vergleich prüft die Editionslinks der beiden Briefwechsel gegen das Original-CMIF, die Richtungen für 1912 und 1913, den Direktlink zum gemeinsamen Jahr und die Rückkehr zum auslösenden Element. Der unabhängige Lauf prüfte zusätzlich die schmale Ansicht und die Touch-Bedienung.
 
+## Jahresprofile und CMIF-Import auf der Startseite
+
+Der Browsertest `start_profiles_and_import` öffnet bei 1280 und 360 Pixeln alle drei markierten Jahre und gleicht die Zahl im Atlas ab. Er prüft Vorschlagssuche, das Laden der Schönbach-CMIF als lokale Datei und per URL sowie die drei direkten Bestandslinks bei Ausfall der Profildatei. Der Dichtecheck misst Such- und Importbereich und Figur in beiden Größen.
+
 ## Bestandsfindung und Atlas-Ansichten, 2026-11-28
 
 Die Browser-Suite prüft die Tastaturauswahl im Startkatalog bis zum vorausgewählten HSA-Verzeichnis, den Aufbau der rollenbezogenen Personenabfrage, den Vergleich des Humboldt–Gauß–Bessel-Bestands und die Rückkehr zur gewählten Paar- und Jahresauswahl über die URL. Für Schönbach folgt sie der belegten Ortsverbindung Zdislavice–Graz bis zum Editionsbeleg. Beim HSA-Prüffall steht die Ansicht für Erwähnungen zur Verfügung. Ein separater Live-Lauf prüfte eine Abfrage mit zwei GND-Kennungen und getrennten Rollen bis zum hinterlegten Editionslink. Der Browser-Regressionslauf verwendet eine aufgezeichnete API-Seite und prüft nach dem Ausfall der Folgeseite die erhaltenen Nachweise und den Hinweis unter Datenlage.

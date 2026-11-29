@@ -1131,7 +1131,9 @@ class Smoke:
             page = context.new_page()
             page.goto(self.base + "start.html")
             page.wait_for_url("**/index.html")
-            page.get_by_role("link", name="Fünf Briefe", exact=False).click()
+            page.get_by_role(
+                "link", name="Fünf Briefe aus dem Nachlass Schönbach", exact=True
+            ).click()
             page.locator(".atlas-event").first.wait_for()
             assert page.locator("#view-time").get_attribute("aria-pressed") == "true"
             assert not page.locator("#view-space").is_visible()
@@ -1290,6 +1292,88 @@ class Smoke:
             }
         finally:
             context.close()
+
+
+    def start_profiles_and_import(self) -> None:
+        """Follow the start page to real year counts and both CMIF import modes."""
+        cases = (
+            ("hsa", "1912", "510"),
+            ("triangle", "1844", "22"),
+            ("schoenbach", "1888", "2"),
+        )
+        fixture = DOCS / "data/schoenbach.xml"
+        for width, height in ((1280, 800), (360, 740)):
+            with self.context() as context:
+                page = context.new_page()
+                page.set_viewport_size({"width": width, "height": height})
+                page.goto(self.base + "index.html")
+                expect(page.locator("[data-start-example]")).to_have_count(3)
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                for dataset, year, count in cases:
+                    example = page.locator(f'[data-start-example="{dataset}"]')
+                    expect(example.locator(".start-example__name")).to_have_attribute(
+                        "href", f"atlas.html?dataset={dataset}"
+                    )
+                    chart = example.locator(".start-example__profile")
+                    expect(chart).to_be_visible()
+                    expect(chart).to_have_attribute(
+                        "aria-label", re.compile(rf"{year}: {count} Briefnachweise öffnen")
+                    )
+                    expect(example.locator("svg .start-example__peak")).to_have_count(1)
+                    if dataset == "hsa":
+                        expect(
+                            example.get_by_text("304 ohne Jahreszuordnung")
+                        ).to_be_visible()
+                    if dataset == "triangle":
+                        expect(
+                            example.get_by_text("10 ohne Jahreszuordnung")
+                        ).to_be_visible()
+                    if width == 360 and dataset == "hsa":
+                        chart.locator(".start-example__peak").click()
+                    elif width == 360:
+                        chart.locator(".start-example__year").click()
+                    else:
+                        chart.press("Enter")
+                    expect(page.locator("#summary-count")).to_have_attribute(
+                        "data-count", count, timeout=20_000
+                    )
+                    query = parse_qs(urlparse(page.url).query)
+                    assert query.get("dataset") == [dataset]
+                    assert query.get("from") == query.get("to") == [year]
+                    page.go_back()
+                    expect(example.locator(".start-example__profile")).to_be_visible()
+
+                catalog = page.get_by_role("combobox", name="Briefbestände suchen")
+                catalog.fill("Hugo Schuchardt")
+                expect(page.get_by_role("option").first).to_be_visible()
+                catalog.press("ArrowDown")
+                catalog.press("Enter")
+                expect(page.locator("#atlas-import-catalog")).to_be_visible()
+
+                page.goto(self.base + "index.html")
+                page.get_by_role("link", name="CMIF-Dateien öffnen", exact=True).click()
+                page.locator("#atlas-import-files-input").set_input_files(fixture)
+                page.get_by_role("button", name="Dateien laden").click()
+                expect(page.locator("#summary-count")).to_have_attribute(
+                    "data-count", "5"
+                )
+
+                page.goto(self.base + "index.html")
+                page.get_by_role("link", name="Über eine URL laden", exact=True).click()
+                page.locator("#atlas-import-address").fill(
+                    self.base + "data/schoenbach.xml"
+                )
+                page.get_by_role("button", name="Adresse laden").click()
+                expect(page.locator("#summary-count")).to_have_attribute(
+                    "data-count", "5"
+                )
+
+        with self.context() as context:
+            page = context.new_page()
+            page.route("**/data/atlas/example-profiles.json", lambda route: route.abort())
+            page.goto(self.base + "index.html")
+            expect(page.locator(".start-example__name:visible")).to_have_count(3)
+            expect(page.locator(".start-example__profile:visible")).to_have_count(0)
 
     def partial_api_imports(self) -> None:
         """Compare both remote imports and exports after page two fails."""
@@ -1638,7 +1722,7 @@ class Smoke:
                 page.set_viewport_size({"width": width, "height": height})
                 page.goto(self.base + "index.html")
                 page.get_by_role(
-                    "link", name="Mit dem Hugo Schuchardt Archiv vergleichen"
+                    "link", name="Schönbach mit Schuchardt vergleichen"
                 ).click()
                 comparison = page.locator("#atlas-contexts")
                 expect(comparison.get_by_role("heading", level=1)).to_have_text(
@@ -2300,6 +2384,7 @@ def _checks(
             smoke.atlas_topic_coverage,
         ),
         ("Atlas catalogue and authority-ID entry points", smoke.atlas_discovery),
+        ("Start page: real year profiles, search and CMIF import", smoke.start_profiles_and_import),
         ("Partial API imports preserve records and provenance in both views", smoke.partial_api_imports),
         ("Atlas history restores public, bundled, and mixed local imports", smoke.atlas_import_history),
         ("Filter links, browser history, and exports agree in both views", smoke.filter_history_and_exports),

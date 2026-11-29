@@ -608,6 +608,8 @@ Prüfaufgabe im HSA. Graz und Wien als Stadt für 1907–1913 wählen. Für 1913
 
 ## Bestandsfindung und zusätzliche Atlas-Ansichten
 
+Als Forschende möchte ich auf der Startseite einen Bestand finden, eigene CMIF laden oder anhand eines Jahresprofils in ein Beispiel einsteigen. Suche, Datei und URL öffnen ihren jeweiligen Atlas-Einstieg. Die drei verlinkten Jahresprofile verwenden dieselbe Zuordnung zum Versandjahr wie der Atlas. Das markierte Jahr öffnet den passenden Jahresfilter. Wenn die Profildatei fehlt, bleiben die Beispielbestände über ihre Namen zugänglich.
+
 - Als Forschende möchte ich auf der Startseite nach einem Briefverzeichnis suchen, um einen Bestand zu öffnen, dessen Namen ich nur ungefähr kenne. Abnahme: Eine Teilzeichenfolge liefert Vorschläge aus Titel und Datenanbieter. Die Auswahl lässt sich mit Pfeiltasten, Enter und Escape bedienen. Ohne Suchbegriff ist das Verzeichnis erreichbar. Bei einer begrenzten Abfrage ist der geladene Umfang am Eintritt in den Atlas nachvollziehbar.
 - Als Forschende möchte ich ein belegtes Briefpaar in einem geladenen Bestand wählen, um Veränderungen in der Schreibrichtung nachzuvollziehen und die Briefe dahinter zu prüfen. Abnahme: Im Beispiel Humboldt–Gauß–Bessel sind die Paare auffindbar. Zwei gewählte Paare verwenden dieselbe Jahresskala. Ein Jahr führt zu den Briefnachweisen des jeweiligen Paars und zum Editionsbeleg.
 - Die Personensuche übersetzt eine oder zwei geprüfte Normdaten-IDs, Rolle und Zeitraum in die dokumentierte Abfrage bei correspSearch. Bestände vergleichen verwendet getrennte Quellen und eine gemeinsame Jahresachse. Erwähnungen zählen die Belege einer dokumentierten Nennung. Ortsverbindungen öffnen Nachweise zu beiden in der Edition erfassten Endpunkten.

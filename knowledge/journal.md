@@ -44,6 +44,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-11-29 Such- und Importstart mit realen Jahresprofilen
+
+Die Startseite bündelt die Such- und Importwege. Die drei gleich aufgebauten Jahresprofile öffnen das markierte Jahr im Atlas. Nachweise ohne eindeutiges Versandjahr bleiben an der Achse sichtbar. [Prüfung](testing.md#jahresprofile-und-cmif-import-auf-der-startseite)
+
 ### 2026-11-29 Kompakter Schönbach-Vergleich im Atlas
 
 Die Bestandszeilen zeigen den Gesamtwert mit aufklappbaren Rollen. Die Jahresnachweise und die Datierung sind mit Listen- und Kalender-Icon erreichbar. Die Datierungswahl bleibt beim Aktualisieren geöffnet. [Darstellung](design.md#bestandsfindung-und-zusätzliche-atlas-ansichten) [Browserprüfung](testing.md#datierungswahl-im-schönbach-vergleich)

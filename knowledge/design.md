@@ -66,7 +66,7 @@ Mit der Zeile sind der getönte Block „Gefiltert nach …“ in der Seitenleis
 
 ### Startseite
 
-Die Startseite zeigt die Bestandssuche, die Zugänge zu eigener CMIF und die Beispielbestände für den Atlas. „Klassischer Explorer und Beispielbrief“ öffnet die bestehende Figur mit Karte, Personen und Zeit sowie den Datei- und URL-Import des klassischen Explorers. Ein Link mit Beispielbrief öffnet die Vorschau bereits an der richtigen Stelle.
+Die Startseite bündelt Bestandssuche, Katalog und Personensuche links sowie Datei- und URL-Import rechts im Arbeitsbereich. Mobil stehen die Zugänge untereinander. Eine gemeinsame Figur zeigt gleichwertige Jahresprofile für die drei Beispielbestände. Jeder Bestandsname öffnet den ganzen Bestand. Der markierte Balken und sein Jahreslink öffnen im Atlas genau dieses Jahr. Die Profile verwenden eigene Achsenskalierungen, und Nachweise ohne eindeutiges Versandjahr stehen an der Achse. „Klassischer Explorer und Beispielbrief“ öffnet die bestehende Figur mit Karte, Personen und Zeit sowie den Datei- und URL-Import des klassischen Explorers. Ein Link mit Beispielbrief öffnet die Vorschau bereits an der richtigen Stelle.
 
 Die Wortmarke im Kopf führt in beiden Arbeitsbereichen zur Startseite. Namen von Beständen und die jeweils verfügbaren Ansichten stehen im Arbeitskopf. Der Fuß verbindet Auswahl, Belegzugang und Export mit dem Projektlink. Auf schmalen Arbeitsflächen führt „Über“ direkt zur Projektseite mit Quellen, Lizenzen und Quellcode.
 

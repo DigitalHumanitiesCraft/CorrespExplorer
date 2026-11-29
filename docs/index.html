@@ -25,8 +25,9 @@
     <link rel="stylesheet" href="css/site-frame.css">
     <script type="module" src="js/site-frame.js"></script>
     <script type="module" src="js/start-catalog.js"></script>
+    <script type="module" src="js/start-profiles.js"></script>
 </head>
-<body class="workbench-site">
+<body class="workbench-site start-page">
     <a class="workbench-skip" href="#main-content">Zum Inhalt</a>
     <header class="workbench-head public-head">
         <div class="workbench-frame">
@@ -37,94 +38,115 @@
         <div class="error-message" id="error-message" role="alert"></div>
         <section aria-labelledby="start-title">
             <h1 id="start-title">Briefbestände erkunden</h1>
-            <p class="workbench-intro">Untersuchen Sie, wer wem wann und von wo schrieb. Nutzen Sie den Katalog oder öffnen Sie eigene CMIF-Dateien.</p>
-            <form class="start-catalogue" id="start-catalogue" action="atlas.html" method="get">
-                <input type="hidden" name="import" value="catalog">
-                <label for="start-catalogue-query">Briefbestände suchen</label>
-                <div class="start-catalogue-field">
-                    <input id="start-catalogue-query" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Titel oder Datenanbieter">
-                    <button type="submit">Suchen</button>
-                    <ul class="start-catalogue-options" id="start-catalogue-options" role="listbox" aria-label="Vorgeschlagene Briefbestände" hidden></ul>
-                </div>
-                <p class="start-catalogue-status" id="start-catalogue-status" role="status"></p>
-            </form>
-            <div class="workbench-entry start-catalogue-actions">
-                <a href="atlas.html?import=catalog">Alle Bestände durchsuchen</a>
-                <a href="atlas.html?import=people">Personen suchen</a>
-                <a href="atlas.html?import=files">CMIF-Dateien öffnen</a>
-                <a href="atlas.html?import=url">Über eine URL laden</a>
-            </div>
-        </section>
-        <section class="workbench-examples" aria-labelledby="examples-title">
-            <h2 id="examples-title">Beispielbestände</h2>
-            <ul>
-                <li>
-                    <a href="atlas.html?dataset=hsa">
-                        <span>
-                            <strong>Hugo Schuchardt Archiv</strong>
-                            <span class="workbench-example-note">Digitales Briefverzeichnis der Universität Graz</span>
-                        </span>
-                        <span class="workbench-example-open" aria-hidden="true">→</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="atlas.html?dataset=triangle">
-                        <span>
-                            <strong>Humboldt, Gauß und Bessel</strong>
-                            <span class="workbench-example-note">Drei Briefwechsel aus gedruckten Editionen</span>
-                        </span>
-                        <span class="workbench-example-open" aria-hidden="true">→</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="atlas.html?dataset=schoenbach">
-                        <span>
-                            <strong>Fünf Briefe aus dem Nachlass Schönbach</strong>
-                            <span class="workbench-example-note">Eine digitale Edition der Österreichischen Akademie der Wissenschaften</span>
-                        </span>
-                        <span class="workbench-example-open" aria-hidden="true">→</span>
-                    </a>
-                    <a class="workbench-example-related" href="atlas.html?dataset=schoenbach-comparison">Mit dem Hugo Schuchardt Archiv vergleichen</a>
-                </li>
-            </ul>
-        </section>
-        <details class="classic-preview" id="classic-preview">
-            <summary>Klassischer Explorer und Beispielbrief</summary>
-            <div class="classic-preview__workarea" id="upload-zone" tabindex="-1">
-                <div class="file-entry">
-                    <input type="file" id="file-input" class="upload-input" accept=".xml,application/xml,text/xml" multiple>
-                    <label for="file-input" class="upload-btn">Eigene CMIF-Datei öffnen</label>
-                    <details id="own-data-panel">
-                        <summary>Über eine URL laden</summary>
-                        <div class="url-input-wrapper">
-                            <input type="url" id="url-input" class="url-input" placeholder="Adresse einer CMIF-Datei" aria-label="Adresse einer CMIF-Datei">
-                            <button type="button" id="url-submit" class="url-submit-btn">Laden</button>
+            <p class="workbench-intro">Wer schrieb wem, wann und von wo?</p>
+            <div class="start-access">
+                <div>
+                    <form class="start-catalogue" id="start-catalogue" action="atlas.html" method="get">
+                        <input type="hidden" name="import" value="catalog">
+                        <label for="start-catalogue-query">Briefbestände suchen</label>
+                        <div class="start-catalogue-field">
+                            <input id="start-catalogue-query" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Titel oder Datenanbieter">
+                            <button type="submit">Suchen</button>
+                            <ul class="start-catalogue-options" id="start-catalogue-options" role="listbox" aria-label="Vorgeschlagene Briefbestände" hidden></ul>
                         </div>
-                    </details>
+                        <p class="start-catalogue-status" id="start-catalogue-status" role="status"></p>
+                    </form>
+                    <div class="start-access__links">
+                        <a href="atlas.html?import=catalog">Alle Bestände</a>
+                        <a href="atlas.html?import=people">Personen suchen</a>
+                    </div>
                 </div>
-                <section class="landing-figure" aria-label="Bestand und Beispielbrief">
-                    <div class="holding-options">
-                        <button type="button" data-choice="hsa" hidden>Archivbeispiel zeigen</button>
-                        <button type="button" data-choice="local" id="local-dataset-choice" class="hidden">Stefan Zweig Digital</button>
-                        <button type="button" data-choice="own" hidden>Geladene Datei zeigen</button>
+                <nav class="start-access__import" aria-label="Eigene CMIF-Daten">
+                    <div class="start-access__links">
+                        <a class="start-access__file" href="atlas.html?import=files">CMIF-Dateien öffnen</a>
+                        <a href="atlas.html?import=url" aria-label="Über eine URL laden">URL laden</a>
                     </div>
-                    <p class="model-status hidden" id="model-status" role="status"></p>
-                    <div class="model" id="model" aria-describedby="model-text"></div>
-                    <p class="visually-hidden" id="model-text" aria-live="polite"></p>
-
-                    <div class="figure-bar">
-                        <button type="button" class="dataset-card figure-open" data-for="hsa" data-json="data/hsa-letters.json" aria-label="Hugo Schuchardt Archiv im Explorer öffnen">Im klassischen Explorer öffnen</button>
-                        <button type="button" class="dataset-card figure-open hidden" data-for="local" id="local-dataset" data-files="data/local/files.json" aria-label="Stefan Zweig Digital im Explorer öffnen">Im klassischen Explorer öffnen</button>
-                        <button type="button" class="figure-open hidden" data-for="own" id="own-open" aria-label="Eigene Daten im Explorer öffnen">Im klassischen Explorer öffnen</button>
-                    </div>
-
-                    <div class="loading-state" id="loading-state" role="status" aria-live="polite">
-                        <div class="loading-spinner"></div>
-                        <p id="loading-text">Verarbeite CMIF-Datei...</p>
-                    </div>
-                </section>
+                </nav>
             </div>
-        </details>
+        </section>
+        <section class="start-examples" aria-labelledby="examples-title">
+            <figure class="start-examples__figure">
+                <figcaption class="start-examples__heading">
+                    <h2 id="examples-title">Beispielbestände</h2>
+                    <p>Nachweise je Jahr, eigene Skalen. Markiertes Jahr öffnen.</p>
+                </figcaption>
+                <ul class="start-examples__list" role="list">
+                    <li class="start-example" data-start-example="hsa">
+                        <a class="start-example__name" href="atlas.html?dataset=hsa">Hugo Schuchardt Archiv</a>
+                        <p class="start-example__question">Wann häufen sich Schuchardts Briefe?</p>
+                        <a class="start-example__profile" href="atlas.html?dataset=hsa" hidden>
+                            <span class="start-example__axis">
+                                <span class="start-example__range"></span>
+                                <span class="start-example__year"></span>
+                            </span>
+                        </a>
+                        <span class="start-example__coverage" id="profile-coverage-hsa" hidden></span>
+                    </li>
+                    <li class="start-example" data-start-example="triangle">
+                        <a class="start-example__name" href="atlas.html?dataset=triangle">Humboldt, Gauß und Bessel</a>
+                        <p class="start-example__question">Wie verteilen sich die drei Briefwechsel über die Zeit?</p>
+                        <a class="start-example__profile" href="atlas.html?dataset=triangle" hidden>
+                            <span class="start-example__axis">
+                                <span class="start-example__range"></span>
+                                <span class="start-example__year"></span>
+                            </span>
+                        </a>
+                        <span class="start-example__coverage" id="profile-coverage-triangle" hidden></span>
+                    </li>
+                    <li class="start-example" data-start-example="schoenbach">
+                        <a class="start-example__name" href="atlas.html?dataset=schoenbach">Fünf Briefe aus dem Nachlass Schönbach</a>
+                        <p class="start-example__question">Aus welchen Jahren stammen die fünf Nachweise?</p>
+                        <a class="start-example__profile" href="atlas.html?dataset=schoenbach" hidden>
+                            <span class="start-example__axis">
+                                <span class="start-example__range"></span>
+                                <span class="start-example__year"></span>
+                            </span>
+                        </a>
+                        <span class="start-example__coverage" id="profile-coverage-schoenbach" hidden></span>
+                    </li>
+                </ul>
+            </figure>
+        </section>
+        <div class="start-related">
+            <a href="atlas.html?dataset=schoenbach-comparison">Schönbach mit Schuchardt vergleichen</a>
+            <details class="classic-preview" id="classic-preview">
+                <summary>Klassischer Explorer und Beispielbrief</summary>
+                <div class="classic-preview__workarea" id="upload-zone" tabindex="-1">
+                    <div class="file-entry">
+                        <input type="file" id="file-input" class="upload-input" accept=".xml,application/xml,text/xml" multiple>
+                        <label for="file-input" class="upload-btn">Eigene CMIF-Datei öffnen</label>
+                        <details id="own-data-panel">
+                            <summary>Über eine URL laden</summary>
+                            <div class="url-input-wrapper">
+                                <input type="url" id="url-input" class="url-input" placeholder="Adresse einer CMIF-Datei" aria-label="Adresse einer CMIF-Datei">
+                                <button type="button" id="url-submit" class="url-submit-btn">Laden</button>
+                            </div>
+                        </details>
+                    </div>
+                    <section class="landing-figure" aria-label="Bestand und Beispielbrief">
+                        <div class="holding-options">
+                            <button type="button" data-choice="hsa" hidden>Archivbeispiel zeigen</button>
+                            <button type="button" data-choice="local" id="local-dataset-choice" class="hidden">Stefan Zweig Digital</button>
+                            <button type="button" data-choice="own" hidden>Geladene Datei zeigen</button>
+                        </div>
+                        <p class="model-status hidden" id="model-status" role="status"></p>
+                        <div class="model" id="model" aria-describedby="model-text"></div>
+                        <p class="visually-hidden" id="model-text" aria-live="polite"></p>
+
+                        <div class="figure-bar">
+                            <button type="button" class="dataset-card figure-open" data-for="hsa" data-json="data/hsa-letters.json" aria-label="Hugo Schuchardt Archiv im Explorer öffnen">Im klassischen Explorer öffnen</button>
+                            <button type="button" class="dataset-card figure-open hidden" data-for="local" id="local-dataset" data-files="data/local/files.json" aria-label="Stefan Zweig Digital im Explorer öffnen">Im klassischen Explorer öffnen</button>
+                            <button type="button" class="figure-open hidden" data-for="own" id="own-open" aria-label="Eigene Daten im Explorer öffnen">Im klassischen Explorer öffnen</button>
+                        </div>
+
+                        <div class="loading-state" id="loading-state" role="status" aria-live="polite">
+                            <div class="loading-spinner"></div>
+                            <p id="loading-text">Verarbeite CMIF-Datei...</p>
+                        </div>
+                    </section>
+                </div>
+            </details>
+        </div>
     </main>
     <footer class="workbench-foot public-foot"><div class="workbench-frame" data-project-links><a href="about.html">Über CorrespExplorer</a></div></footer>
 

@@ -190,52 +190,6 @@
     background: var(--color-text);
 }
 
-.workbench-examples {
-    margin-block-start: clamp(var(--space-3xl), 6vw, 4.5rem);
-}
-
-.workbench-examples ul {
-    max-width: 50rem;
-    margin: var(--space-md) 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.workbench-examples li + li {
-    border-block-start: 1px solid var(--color-border-light);
-}
-
-.workbench-examples a {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-md);
-    padding-block: var(--space-md);
-    text-decoration: none;
-}
-
-.workbench-examples a:hover strong,
-.workbench-examples a:focus-visible strong {
-    text-decoration: underline;
-}
-
-.workbench-examples .workbench-example-related {
-    display: inline-flex;
-    padding-block: 0 var(--space-md);
-    font-size: var(--font-size-sm);
-    text-decoration: underline;
-}
-
-.workbench-example-note {
-    display: block;
-    color: var(--color-text-light);
-    font-size: var(--font-size-sm);
-}
-
-.workbench-example-open {
-    font-size: var(--font-size-lg);
-}
-
 .workbench-about section {
     margin-block-start: var(--space-2xl);
 }
