@@ -92,7 +92,7 @@ function attachSourceReferences(doc, letters) {
     const citations = new Map([...doc.getElementsByTagNameNS(TEI_NS, 'sourceDesc')]
         .flatMap(source => [...source.getElementsByTagNameNS(TEI_NS, 'bibl')])
         .filter(bibl => xmlId(bibl))
-        .map(bibl => [xmlId(bibl), cleanText(bibl.textContent)]));
+        .map(bibl => [xmlId(bibl), citationText(bibl)]));
     for (let index = 0; index < letters.length; index++) {
         const desc = descriptions[index];
         const key = desc.getAttribute('key');
@@ -565,6 +565,14 @@ function extractSignature(record) {
 
 function cleanText(text) {
     return (text || '').replace(/\s+/g, ' ').trim();
+}
+
+// Editions write a <ref> straight after the citation ("November 2022<ref>https://…</ref>"),
+// so plain textContent glues date and URL together. Each ref keeps its text, set off by spaces.
+function citationText(bibl) {
+    const copy = bibl.cloneNode(true);
+    for (const ref of [...copy.getElementsByTagNameNS(TEI_NS, 'ref')]) ref.replaceWith(' ' + ref.textContent + ' ');
+    return cleanText(copy.textContent);
 }
 
 function directChildren(parent, localName) {
@@ -1161,8 +1169,7 @@ function extractMeta(doc, letters) {
         if (biblRefEl) {
             sourceUrl = safeUrl(biblRefEl.getAttribute('target')) || null;
         }
-        // Get text without the ref URL text for cleaner display
-        sourceReference = biblEl.textContent.trim();
+        sourceReference = citationText(biblEl);
     }
 
     // Letter statistics

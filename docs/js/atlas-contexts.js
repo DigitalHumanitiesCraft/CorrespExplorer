@@ -402,7 +402,8 @@ function mountEditionComparison(stage, title, { comparison, groups, changeYear, 
             count.textContent = formatNumber(yearRecords.length);
             mobileYear.textContent = zeroYear.textContent = ' in ' + year;
             const label = plural(yearRecords.length, 'Nachweis', 'Nachweise') + ' für ' + year;
-            selected.setAttribute('aria-label', label + ' öffnen, ' + group.title);
+            // The name starts with the visible text ("4 in 1900") so voice control can address it.
+            selected.setAttribute('aria-label', formatNumber(yearRecords.length) + ' in ' + year + ' öffnen: ' + label + ', ' + group.title);
             selected.title = label + ' öffnen';
             selected.hidden = !yearRecords.length;
             zero.hidden = !axis || yearRecords.length > 0;

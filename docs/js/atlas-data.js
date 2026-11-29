@@ -259,7 +259,7 @@ function exportDateDecision(decision) {
     };
 }
 
-export function exportAtlasRows(rows, status, filters, type, { source = null, imports = [], recordIds = false } = {}) {
+export function exportAtlasRows(rows, status, filters, type, { meta = null, source = null, imports = [], recordIds = false } = {}) {
     const provenance=row=>({
         ...(recordIds && {atlas_record_id:row.id}), atlas_edition:row.bib,atlas_source:row.source,atlas_provider:row.provider,atlas_file:row.file,atlas_licence:row.licence,atlas_letter_number:row.key,
         atlas_coordinate_source:row.coordinate?.source,atlas_map_status:status(row)
@@ -280,7 +280,7 @@ export function exportAtlasRows(rows, status, filters, type, { source = null, im
             ...(row.dateDecision && { dateDecision: row.dateDecision })
         }
     }));
-    const result = JSON.parse(datasetToJson(letters, { indices: buildIndices(letters), source }));
+    const result = JSON.parse(datasetToJson(letters, { meta, indices: buildIndices(letters), source }));
     result.atlasFilters = filters;
     if (imports.length) result.atlasImport = imports;
     return JSON.stringify(result,null,2);

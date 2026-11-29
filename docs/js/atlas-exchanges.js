@@ -314,6 +314,10 @@ export function mountAtlasExchanges(stage, { openRecords, onStateChange, hasWork
                 remove.type = 'button';
                 remove.id = 'atlas-exchange-remove';
                 remove.addEventListener('click', () => {
+                    // The picker still holds the removed pair, and a search used to find that pair can
+                    // hide the remaining one from the options. Clear the search and point the picker back.
+                    search.value = '';
+                    primary.value = selected[0].key;
                     render({ pair: selected[0].key, year: focusedYear });
                     emit();
                     primary.focus({ preventScroll: true });

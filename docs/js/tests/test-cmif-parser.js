@@ -15,6 +15,15 @@ export const CMIFParserTests = {
 
     tests: [
         {
+            name: 'Quellenangabe trennt Zitat und eingebetteten Link durch ein Leerzeichen',
+            async run() {
+                const { meta, letters } = await parseCMIF('data/schoenbach.xml', null, { merge: false, sourceReferences: true });
+                assert(meta.sourceReference.endsWith('November 2022 https://schoenbach.acdh.oeaw.ac.at/'),
+                    'Datum und URL getrennt: ' + meta.sourceReference);
+                assert(letters.every(letter => !/\d{4}https?:/.test(letter.sourceCitation || '')), 'Auch die Briefzitate trennen Jahr und URL');
+            }
+        },
+        {
             name: 'Empfangsorte aus allen Empfangsaktionen, ohne Zuordnung zu Personen',
             async run() {
                 const xml = await (await fetch('data/schoenbach.xml')).text();

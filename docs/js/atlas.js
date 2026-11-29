@@ -1247,6 +1247,7 @@ function exportSelection(type, scope) {
 function downloadRows(type, rows, filters, scopeName) {
     downloadFile(exportAtlasRows(rows, statusFor, filters, type, {
         recordIds: inlineReading,
+        meta: { id: dataset, title: $('dataset').selectedOptions[0]?.text || null },
         source: dataset === 'imported' && importedSource ? { type: 'correspsearch', source: importedSource } : null,
         imports: dataset === 'imported' ? importReports : []
     }),

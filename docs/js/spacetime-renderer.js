@@ -306,7 +306,12 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
     const maxCount=plotted.reduce((max,mark)=>Math.max(max,mark.rows.length),0);
     svg.dataset.maxCount=String(maxCount);
     svg.dataset.plotted=String(plotted.reduce((sum,group)=>sum+group.rows.length,0));
-    const ordering=[...plotted].sort((a,b)=>Number(a.geo===point?.geo&&(camera.top||a.year===point.year))-Number(b.geo===point?.geo&&(camera.top||b.year===point.year)));
+    // DOM order is also the Tab order of the marks: sites by letter count, then years ascending.
+    // The active mark goes last so it is drawn on top.
+    const siteRank=new Map(bySite.map(([geo],index)=>[geo,index]));
+    const ordering=[...plotted].sort((a,b)=>Number(a.geo===point?.geo&&(camera.top||a.year===point.year))-Number(b.geo===point?.geo&&(camera.top||b.year===point.year))
+        ||(siteRank.get(a.geo)??Infinity)-(siteRank.get(b.geo)??Infinity)
+        ||(a.year??-Infinity)-(b.year??-Infinity));
     const showYearCounts = config.comparison && !camera.top && config.years[1] - config.years[0] <= 8;
     const singleSite = !camera.top && !config.comparison && ordering.length > 1
         && ordering.every(record => record.geo === ordering[0].geo && Number.isInteger(record.year));

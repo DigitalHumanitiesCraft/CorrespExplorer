@@ -221,7 +221,13 @@ body:not(.upload-entry) .upload-home {
 .reading-actions #open-evidence { padding: .5rem .8rem; background: var(--color-link); color: white; border: 0; border-radius: .25rem; }
 .reading-actions #coverage { background: transparent; border: 0; color: var(--color-link); }
 .reading-actions #export-menu { position: relative; }
-.reading-actions #export-menu > div { inset: 100% 0 auto auto; z-index: 4; }
+.reading-actions #export-menu > div { inset: 100% 0 auto auto; z-index: 4; min-inline-size: max-content; }
+/* On narrow screens the export icon may wrap to either edge, so the menu spans the action row instead of hanging off the icon. */
+@media (max-width: 620px) {
+    .reading-actions { position: relative; }
+    .reading-actions #export-menu { position: static; }
+    .reading-actions #export-menu > div { inset: 100% 0 auto 0; min-inline-size: 0; }
+}
 .project-site .map-area #atlas-map-controls { position: relative; inset: auto; padding-block: .25rem; }
 @media (max-width: 600px) {
     .project-site .map-area #reading-header { align-items: start; flex-direction: column; }
@@ -243,6 +249,8 @@ body:not(.upload-entry) .upload-home {
 .reading-workspace #atlas-evidence p,.reading-workspace #atlas-evidence a{overflow-wrap:anywhere}
 @media(min-width:1100px){.reading-workspace:has(#atlas-evidence[open]){grid-template-columns:minmax(0,1.3fr) minmax(22rem,1fr);gap:1rem;padding-right:1rem}}
 @media(max-width:600px){.reading-workspace #atlas-evidence[open]{max-height:none}.reading-workspace .evidence-table{max-height:60dvh}.reading-workspace .evidence-table table{min-width:0;table-layout:fixed}.reading-workspace .evidence-table :is(th,td){overflow-wrap:anywhere;padding:.35rem}.reading-workspace .evidence-table th:nth-child(2){width:33%}}
+/* Short viewports, such as desktop windows at 200 % zoom, leave a nested scroll box too small to show a single row: the page scrolls instead. */
+@media(max-height:30rem){.reading-workspace #atlas-evidence[open],.reading-workspace .evidence-table{max-height:none}}
 .study-head{position:relative;z-index:12}
 .study-head .brand{color:var(--color-text);text-decoration:none}
 .study-head .import {
