@@ -60,7 +60,7 @@ async function shot(page, name) {
 }
 
 async function showList(page, name) {
-    await page.locator('#reading-open').click();
+    await page.locator('#open-evidence').click();
     const anchor = page.viewportSize().width <= 950 ? '#atlas-evidence' : '#reading-header';
     await page.locator(anchor).evaluate(node => node.scrollIntoView({ block: 'start' }));
     await shot(page, name);
@@ -68,7 +68,7 @@ async function showList(page, name) {
 
 async function globalRecords(page, count) {
     await page.waitForFunction(n => document.querySelector('#summary-count')?.dataset.count === String(n), count);
-    await page.locator('#reading-open').click();
+    await page.locator('#open-evidence').click();
     const result = await records(page, count);
     await closeRecords(page);
     const menu = page.locator('#export-menu');
@@ -159,7 +159,7 @@ try {
             assert.equal(await dialog.locator('tbody tr').count(), 0);
             for (const format of ['CSV', 'JSON']) assert.ok(await dialog.getByRole('button', { name: format, exact: true }).isDisabled());
             await search.press('Escape');
-            assert.equal(await page.locator(':focus').getAttribute('id'), 'reading-open');
+            assert.equal(await page.locator(':focus').getAttribute('id'), 'open-evidence');
             await comparison(page);
             await upload(page, ['schoenbach.xml']);
             const local = await globalRecords(page, 5);
@@ -171,7 +171,7 @@ try {
             assert.equal(mixed.csv.filter(row => !row.url).length, 1);
             const missing = mixed.json.letters.filter(row => !row.url);
             assert.equal(missing.length, 1);
-            await page.locator('#reading-open').click();
+            await page.locator('#open-evidence').click();
             await dialog.locator('tbody button').nth(mixed.ids.indexOf(missing[0].atlas.atlas_record_id)).click();
             await dialog.getByText('Kein Editionslink angegeben.', { exact: true }).waitFor();
             assert.equal(await dialog.getByRole('link', { name: 'Brief in der Edition öffnen' }).count(), 0);

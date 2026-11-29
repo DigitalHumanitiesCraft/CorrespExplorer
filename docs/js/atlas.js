@@ -426,7 +426,7 @@ function renderTopicProfile() {
     const topicSelected = Boolean($('topic').value);
     $('atlas-topic-key').hidden = !topicSelected || profile.time !== 'years';
     if (!topicSelected) {
-        counts.textContent = base + '.';
+        counts.textContent = inlineReading ? num(annotated) + ' von ' + num(total) + ' mit Themenangabe.' : base + '.';
         return;
     }
     const matching = profile.time === 'records' ? selectedRows.length
@@ -683,7 +683,7 @@ function refresh() {
         renderTopicProfile();
         const rows = timeRows;
         const kind = profile.time;
-        $('atlas-year-heading').hidden = kind !== 'years';
+        $('atlas-year-heading').hidden = kind !== 'years' || inlineReading;
         $('atlas-time-chart').hidden = kind !== 'years';
         $('atlas-month-chart').hidden = kind !== 'months';
         $('atlas-chronology').hidden = kind !== 'chronology' && kind !== 'records';
@@ -726,11 +726,10 @@ function refresh() {
         const header = $('reading-header');
         header.hidden = false;
         const collection = $('dataset').selectedOptions[0]?.text || '';
-        const count = num(selection.length) + (selection.length === 1 ? ' Nachweis' : ' Nachweise');
         text('reading-title', readingTitle());
-        text('reading-summary', collection + ', ' + count);
-        text('reading-open', count + ' ansehen');
-        $('reading-open').disabled = !selection.length;
+        text('reading-summary', collection);
+        text('open-evidence', num(selection.length) + (selection.length === 1 ? ' Brief öffnen' : ' Briefe öffnen'));
+        $('open-evidence').disabled = !selection.length;
     }
     sidebar.showCount(selection.length);
     $('summary-count').dataset.count = selection.length;
@@ -741,6 +740,7 @@ function refresh() {
         const firstName = $('place').selectedOptions[0].text;
         activeFilters.push(comparePlace ? firstName + ' und ' + $('compare-place').selectedOptions[0].text : firstName);
     }
+    const titleFilterCount = activeFilters.length;
     for (const key of roles) {
         if ($(key).value) {
             const label = document.querySelector(`label[for="${key}"]`).textContent;
@@ -751,17 +751,18 @@ function refresh() {
         const labels = config.series.filter(([id]) => series.has(id)).map(([, label]) => label);
         activeFilters.push(labels.length === 1 ? labels[0] : num(labels.length) + ' ' + config.type);
     }
-    $('atlas-active-filters').hidden = !activeFilters.length;
-    text('atlas-active-filters', activeFilters.join(', '));
+    const visibleFilters = inlineReading ? activeFilters.slice(titleFilterCount) : activeFilters;
+    $('atlas-active-filters').hidden = !visibleFilters.length;
+    text('atlas-active-filters', visibleFilters.join(', '));
     $('reset').setAttribute('aria-disabled', String(!activeFilters.length && !activeDay && !activeMonth));
     text('coverage', showingSpace && !usingMap && visible < selection.length
         ? num(visible) + ' auf der Karte | Datenlage' : 'Datenlage');
-    $('summary-count').hidden = showingTime && !$('atlas-topic-profile').hidden
+    $('summary-count').hidden = inlineReading || showingTime && !$('atlas-topic-profile').hidden
         && (profile.time === 'records' || selection.every(row => Number.isInteger(row.year)));
     $('atlas-undated').hidden = !undatedRows.length || profile.time === 'records';
     if (undatedRows.length) {
         const scope = $('topic').value ? ' zum Thema' : '';
-        text('atlas-undated', num(undatedRows.length) + scope + ' ohne Versandjahr');
+        text('atlas-undated', num(undatedRows.length) + scope + ' ohne Versandjahr' + (inlineReading && (from !== config.years[0] || to !== config.years[1]) ? ' (außerhalb der Jahresauswahl)' : ''));
     }
     const mapReading = mapAvailable ? 'Absendeorte öffnen Briefe. Ringe bündeln Nachweise.' : 'Kreisfläche nach Briefzahl';
     const cubeReading = 'Höhe = Versandjahr, Breite = Briefzahl';
@@ -1312,16 +1313,19 @@ function openReading(focus = true, opener = document.activeElement) {
 if (inlineReading) {
     const title = element('h1', {id:'reading-title'});
     const summary = element('p', {id:'reading-summary'});
-    const button = element('button', {id:'reading-open',type:'button'});
-    button.onclick = () => openReading(true, button);
+    const button = $('open-evidence');
     const header = element('section', {id:'reading-header',hidden:true});
     header.append(title, summary, button);
     const area = element('div', {className:'reading-workspace'});
     const graphic = element('div', {className:'reading-graphic'});
-    $('atlas-time').before(header, area);
+    $('atlas-space-heading').before(header);
+    $('atlas-time').before(area);
     graphic.append($('atlas-time'), $('atlas-exchanges'), $('atlas-contexts'));
     $('other-filters').append($('compare-place-filter'));
     area.append(graphic, evidence);
+    const actions = element('div', {className:'reading-actions'});
+    header.append(actions);
+    actions.append(button, $('export-menu'), $('coverage'));
 }
 
 const exchanges = mountAtlasExchanges($('atlas-exchanges'), {
@@ -1348,7 +1352,7 @@ const contexts = mountAtlasContexts($('atlas-contexts'), {
 });
 const people = mountAtlasPeople($('atlas-people'));
 const catalogue = mountAtlasCatalog({ dialog: $('atlas-import'), onLoad: loadSources });
-$('open-evidence').onclick = () => { if (config) inlineReading ? openReading() : records.open(selectedRows); };
+$('open-evidence').onclick = () => { if (config) inlineReading ? openReading(true, $('open-evidence')) : records.open(selectedRows); };
 for (const [button, mode] of [['open-catalog', 'catalog'], ['open-import', 'files']]) {
     $(button).onclick = () => {
         $('atlas-collection-actions').open = false;

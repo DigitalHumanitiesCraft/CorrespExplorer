@@ -317,13 +317,14 @@ function renderPlot(figure, { years, topicYears, series, first, last, period, se
     const selected = svg('rect', { class: 'atlas-time__selection', y: top, height: bottom - top });
     const cursor = svg('rect', { class: 'atlas-time__cursor', x: left, y: top, width: 0, height: bottom - top, hidden: '' });
     const narrowed = period[0] > first || period[1] < last;
-    if (narrowed) {
+    if (narrowed && period[0] !== period[1]) {
         selected.setAttribute('x', x(period[0]));
         selected.setAttribute('width', x(period[1] + 1) - x(period[0]));
     } else selected.setAttribute('hidden', '');
     figure.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
-    const chosen = Number.isInteger(selectedYear) && selectedYear >= first && selectedYear <= last
-        ? svg('line', { class: 'atlas-time__chosen', x1: x(selectedYear), x2: x(selectedYear + 1), y1: bottom, y2: bottom })
+    const markedYear = selectedYear ?? (period[0] === period[1] ? period[0] : null);
+    const chosen = Number.isInteger(markedYear) && markedYear >= first && markedYear <= last
+        ? svg('line', { class: 'atlas-time__chosen', x1: x(markedYear), x2: x(markedYear + 1), y1: bottom, y2: bottom })
         : null;
     figure.replaceChildren(axis, selected, bars, ...(chosen ? [chosen] : []), cursor);
     return { left, right, band, cursor, x };

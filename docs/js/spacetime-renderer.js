@@ -354,6 +354,12 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
             group.setAttribute('aria-expanded','true');
             group.setAttribute('aria-controls',controlsId);
         }
+        if (!camera.top && ordering.length === 1 && !active) {
+            const onLeft = x > viewport.width / 2;
+            group.append(makeSvg('text', {x: x + (onLeft ? -9 : 9), y: y - 12,
+                'text-anchor': onLeft ? 'end' : 'start', class:'map-label active', 'pointer-events':'none'
+            }, site.name + ', ' + year + ' (' + numbers.format(rows.length) + ')'));
+        }
         marks.append(group);
         scenePoints.set(key,group);
         markOrigins.set(key, [x, y]);

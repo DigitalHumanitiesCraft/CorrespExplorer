@@ -532,7 +532,12 @@ function renderConnections(groups, kind, openRecords) {
             const item = element('li', undefined, 'atlas-contexts__row');
             const name = element('span', group.label);
             if (group.uncertain) name.append(element('small', formatNumber(group.uncertain) + ' mit unsicherer Ortsangabe'));
-            item.append(name, summaryButton(group.rows, group.label, openRecords));
+            const button = summaryButton(group.rows, group.label, openRecords);
+            if (kind === 'mentions') {
+                button.textContent = plural(group.rows.length, 'Brief', 'Briefe');
+                button.append(document.createTextNode(' →'));
+            }
+            item.append(name, button);
             return item;
         }));
         more.hidden = matching.length <= limit;
@@ -620,7 +625,7 @@ export function mountAtlasContexts(stage, { openRecords, onYearChange, onDateRea
             }
         }
         const definition = element('p', kind === 'mentions'
-            ? 'Gezählt werden Briefe mit dokumentierter Erwähnung der genannten Person. Eine Person kann im selben Brief auch Absenderin oder Empfängerin sein.'
+            ? 'Jede Zeile zählt die Briefe, in denen die Person erwähnt wird. Sie kann im selben Brief auch selbst schreiben oder angeschrieben werden.'
             : 'Pro Verbindung zählen die Briefe mit belegtem Absende- und Empfangsort. Der Pfeil zeigt die Schreibrichtung zwischen diesen beiden Ortsangaben.', 'atlas-contexts__muted');
         stage.replaceChildren(title, ...(modes.length > 1 ? [controls] : []), definition,
             renderConnections(contextGroups(rows, kind), kind, openRecords));

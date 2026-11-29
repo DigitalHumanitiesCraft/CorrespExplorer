@@ -12,7 +12,7 @@ try {
     for(const width of [360,950,1920]) {
         const page=await browser.newPage({viewport:{width,height:width===360?780:900}});
         await page.goto(base);
-        const logo=page.getByRole('img',{name:'CorrespExplorer'});
+        const logo=page.getByRole('heading',{name:'CorrespExplorer',exact:true}).locator('img');
         await logo.waitFor();
         assert.ok(await logo.evaluate(img=>img.complete && img.naturalWidth>0));
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -22,7 +22,7 @@ try {
         assert.ok(destinations.includes('https://dhcraft.org/imprint/'));
         assert.ok(destinations.includes('https://github.com/DigitalHumanitiesCraft/CorrespExplorer'));
         const headerLinks = await page.locator('.study-head a').evaluateAll(links => links.map(link => link.href));
-        for (const [index, count] of [59,352,5].entries()) {
+        for (const [index, count] of [59,352,5,26].entries()) {
             await page.locator('.examples a').nth(index).click();
             await page.waitForFunction(n => document.querySelector('#summary-count')?.dataset.count === String(n),count);
             assert.deepEqual(await page.getByRole('contentinfo').getByRole('link').evaluateAll(links => links.map(link => link.href)),destinations);

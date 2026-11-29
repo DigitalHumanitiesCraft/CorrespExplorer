@@ -2,19 +2,50 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CorrespExplorer – Raum und Zeit</title><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="css/workbench-home.css">
-<link rel="stylesheet" href="css/site-frame.css"><script type="module" src="js/site-frame.js"></script>
+<link rel="stylesheet" href="css/site-frame.css">
 <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
 <link rel="stylesheet" href="css/atlas.css"><link rel="stylesheet" href="css/filter-sidebar.css"><link rel="stylesheet" href="css/letter-evidence.css">
 <link rel="stylesheet" href="css/atlas-catalog.css">
 <link rel="stylesheet" href="css/atlas-exchanges.css">
 <link rel="stylesheet" href="css/atlas-contexts.css">
 <link rel="stylesheet" href="css/atlas-people.css">
-<link rel="stylesheet" href="css/atlas-timeline.css"><script defer src="vendor/maplibre-gl/maplibre-gl.js"></script><script type="module" src="js/atlas.js"></script></head>
-<body>
-<a class="workbench-skip" href="#main-content">Zum Inhalt</a>
-<header class="workbench-head atlas-head public-head">
+<link rel="stylesheet" href="css/atlas-timeline.css"><script defer src="vendor/maplibre-gl/maplibre-gl.js"></script><script type="module" src="js/atlas.js"></script>
+<link rel="icon" href="assets/dhcraft/dhcraft-mark-watercolor-128.png">
+<link rel="stylesheet" href="css/start-catalogue.css">
+<link rel="stylesheet" href="css/project-workspace.css">
+<script type="module" src="js/start-catalog.js"></script>
+<script type="module" src="js/upload-entry.js"></script>
+</head>
+<body class="project-site upload-entry">
+<a class="workbench-skip" href="#upload-home">Zum Inhalt</a>
+<header class="study-head"><a class="brand" href="atlas.html">CorrespExplorer</a>
+<form class="start-catalogue" id="start-catalogue" action="atlas.html" method="get" role="search">
+<input type="hidden" name="import" value="catalog"><div class="start-catalogue-field">
+<input id="start-catalogue-query" name="q" type="search" autocomplete="off" aria-label="Briefbestände suchen" placeholder="Briefbestände suchen">
+<button type="submit">Suchen</button><ul id="start-catalogue-options" class="start-catalogue-options" role="listbox" aria-label="Bestandstreffer" hidden></ul></div>
+<p id="start-catalogue-status" role="status"></p></form><a class="import" href="atlas.html?import=files">CMIF öffnen</a></header>
+<main class="upload-home" id="upload-home" tabindex="-1">
+  <h1><img src="assets/dhcraft/dhcraft-mark-watercolor-128.png" alt="" width="72" height="72">CorrespExplorer</h1>
+  <p class="intro">Erkunden Sie historische Briefwechsel. Wer schrieb wem, wann und von wo?</p>
+  <section class="drop-area" aria-labelledby="upload-title">
+    <h2 id="upload-title">Eigene CMIF-Dateien öffnen</h2>
+    <p>Ziehen Sie eine oder mehrere CMIF-Dateien (XML) hierher. Ihre Dateien werden im Browser verarbeitet.</p>
+    <button id="choose-files" type="button">Dateien auswählen</button>
+    <a href="atlas.html?import=url">CMIF über eine URL laden</a>
+    <p id="upload-status" role="status"></p>
+  </section>
+  <section class="examples" aria-labelledby="examples-title">
+    <h2 id="examples-title">Beispielbestände erkunden</h2>
+    <ul>
+      <li><a href="atlas.html?dataset=hsa&amp;view=time&amp;place=2778067&amp;from=1913&amp;to=1913"><strong>Hugo Schuchardt Archiv</strong><span>Welche Briefe wurden 1913 aus Graz verschickt?</span></a></li>
+      <li><a href="atlas.html?dataset=triangle&amp;view=exchanges"><strong>Humboldt, Gauß und Bessel</strong><span>In welchen Jahren schrieben die drei einander?</span></a></li>
+      <li><a href="atlas.html?dataset=schoenbach&amp;view=time"><strong>Nachlass Schönbach</strong><span>An wen gingen die fünf Briefe?</span></a></li>
+      <li><a href="atlas.html?dataset=schoenbach-comparison&amp;collectionYear=1900"><strong>Schönbach in zwei Editionen</strong><span>Warum zählt das Schuchardt Archiv für 1900 vier oder fünf Briefe?</span></a></li>
+    </ul>
+  </section>
+</main>
+<header class="workbench-head atlas-head public-head" role="group" aria-label="Atlas">
     <div class="workbench-frame">
-        <a href="index.html" class="workbench-brand public-brand">CorrespExplorer</a>
         <nav class="workbench-nav" id="atlas-views" aria-label="Darstellung" hidden>
             <button type="button" id="view-time" aria-pressed="false">Zeit</button>
             <button type="button" id="view-space" aria-pressed="false" hidden>Karte</button>
@@ -168,7 +199,7 @@
 <section id="atlas-exchanges" class="atlas-analysis" aria-label="Briefwechsel" hidden></section>
 <section id="atlas-contexts" class="atlas-analysis atlas-contexts" aria-labelledby="atlas-contexts-heading" hidden></section>
 <p id="map-empty" class="map-empty" hidden></p>
-<footer class="map-foot public-foot public-foot--workspace" role="contentinfo" aria-label="Auswahl und Projekt">
+<div class="map-foot public-foot public-foot--workspace">
     <div class="map-foot-state">
         <span id="summary-count" role="status"></span>
         <span id="atlas-import-coverage" hidden>Teilbestand</span>
@@ -187,13 +218,23 @@
                 <button id="share" type="button" hidden>Ansichtslink kopieren</button>
             </div>
         </details>
-        <div data-project-links><a href="about.html">Über CorrespExplorer</a></div>
     </div>
-</footer>
-<dialog id="atlas-import"></dialog>
-<dialog id="atlas-people"></dialog>
+</div>
+
 <dialog id="atlas-evidence" aria-labelledby="evidence-heading"></dialog>
 <dialog id="quality"><header><h2>Datenlage der aktiven Filter</h2><button id="dismiss-quality" type="button">Schließen</button></header><p id="quality-overview"></p><p id="quality-import-coverage" hidden></p><ul id="quality-items"></ul><p><a href="data/atlas/SOURCES.html">Quellen und Lizenzen der Karte</a></p><div id="quality-selection" hidden><label for="quality-search">Nachweise durchsuchen</label><input id="quality-search" type="search"><p id="quality-count"></p><ol id="quality-results"></ol><button id="quality-more" hidden>Mehr Nachweise anzeigen</button></div></dialog><p id="message" role="status" class="atlas-notice" hidden></p>
 </section>
 </main>
+<footer class="project-footer">
+  <a class="maker" href="https://dhcraft.org/"><img src="assets/dhcraft/dhcraft-mark-watercolor-128.png" width="32" height="32" alt="">Digital Humanities Craft</a>
+  <nav aria-label="Projekt und Rechtliches">
+    <a href="about.html">Über CorrespExplorer</a>
+    <a href="about.html#quellen">Quellen und Lizenzen</a>
+    <a href="about.html#datenschutz">Datenverarbeitung</a>
+    <a href="https://github.com/DigitalHumanitiesCraft/CorrespExplorer">GitHub</a>
+    <a href="https://dhcraft.org/imprint/">Impressum</a>
+  </nav>
+</footer>
+<dialog id="atlas-import"></dialog>
+<dialog id="atlas-people"></dialog>
 </body></html>

@@ -63,7 +63,7 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
         }
         close.onclick = () => {
             dialog.close();
-            const target = returnTo?.getClientRects().length ? returnTo : document.getElementById('reading-open');
+            const target = returnTo?.getClientRects().length ? returnTo : document.getElementById('open-evidence');
             target?.focus({preventScroll:true});
             if (openingScroll !== undefined) window.scrollTo({top:openingScroll,behavior:'instant'});
         };

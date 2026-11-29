@@ -2,6 +2,11 @@
 <html lang="de" data-theme="light">
 <head>
     <meta charset="UTF-8">
+    <script>
+        // Parameterized links still address the classic importer and explorer.
+        if (!location.search && !location.hash) location.replace("atlas.html");
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=atlas.html"></noscript>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="CorrespExplorer - Interaktive Visualisierung von Korrespondenz-Metadaten im CMIF-Format">
     <title>CorrespExplorer - CMIF Visualisierung</title>

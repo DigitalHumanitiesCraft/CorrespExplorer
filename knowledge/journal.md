@@ -46,6 +46,13 @@ Als Ausgangspunkt der Startseite ist die [lokale Fassung mit Projektlogo und Upl
 
 ## Einträge
 
+### 2026-11-29, statische Webfassung zur lokalen Abnahme
+
+- Anlass: Übernahme von Projektkopf, Fußzeile, Dateiimport und vier Bestandsfragen in die statische Auslieferung.
+- Geändert: DHCraft-Marke am Einstieg, eine Aktion für die Briefe der Auswahl, direkte Beschriftung der einzelnen Raum-Zeit-Marke und Markierung des Einzeljahrs an der Achse.
+- Belege: unabhängige visuelle Prüfungen der Startseite und des Weges zur Quelle, Browserdurchgänge mit Größen zwischen 360 und 1920 Pixeln, Abgleich der CSV- und JSON-IDs beim Editionsvergleich und bei lokalen Dateien. Die statische Fassung liegt zur fachlichen Abnahme vor.
+
+
 ### 2026-11-29, kuratierte Bestandszugänge und Briefliste
 
 - Anlass: lokale Bildschirmprüfung für Graz, eigene CMIF-Dateien und den Editionsvergleich.
