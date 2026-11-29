@@ -406,3 +406,20 @@ body[data-atlas-workspace="space"] .map-empty { z-index: 3; }
 @media (max-width: 860px) {
     .atlas-analysis { padding: var(--space-md); }
 }
+#atlas-mark-year-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    pointer-events: auto;
+}
+#atlas-mark-year {
+    min-height: 2.5rem;
+    padding-inline: var(--space-sm);
+    font: inherit;
+}
+
+.atlas-time__year-choice { display: none; }
+@media (max-width: 600px) {
+    .atlas-time__year-choice:not([hidden]) { display: inline-flex; align-items: center; gap: .5rem; }
+    .atlas-time__year-choice select { min-height: 44px; }
+}

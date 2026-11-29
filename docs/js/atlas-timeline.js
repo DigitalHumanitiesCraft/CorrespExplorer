@@ -162,7 +162,10 @@ function chronologyPlot(events, { dateLabel, direction, openRecord }) {
             const caption = [dateLabel(row), name, row.place].filter(Boolean).join(', ');
             button.setAttribute('aria-label', caption);
             button.title = caption;
-            button.onclick = () => openRecord(row);
+            button.onclick = () => {
+                button.focus({ preventScroll: true });
+                openRecord(row);
+            };
             tracks.append(button);
         }
         tracks.style.setProperty('--event-tracks', lastRight.length);
@@ -196,7 +199,10 @@ export function renderAtlasChronology(stage, rows, { title, timeline, dateLabel,
             place.textContent = row.place;
             button.append(place);
         }
-        button.onclick = () => openRecord(row);
+        button.onclick = () => {
+            button.focus({ preventScroll: true });
+            openRecord(row);
+        };
         item.append(button);
         list.append(item);
     }
@@ -347,7 +353,19 @@ function createChart(stage) {
     current.id = 'atlas-time-current';
     current.className = 'atlas-time__current';
     current.setAttribute('aria-live', 'polite');
-    stage.replaceChildren(figure, current, instruction);
+    const yearLabel = document.createElement('label');
+    yearLabel.className = 'atlas-time__year-choice';
+    const yearCaption = document.createElement('span');
+    yearCaption.id = 'atlas-time-year-caption';
+    yearCaption.textContent = 'Versandjahr auswählen';
+    yearLabel.append(yearCaption);
+    const yearChoice = document.createElement('select');
+    yearChoice.setAttribute('aria-labelledby', yearCaption.id);
+    yearLabel.append(yearChoice);
+    stage.replaceChildren(figure, current, instruction, yearLabel);
+    yearChoice.onchange = () => {
+        if (yearChoice.value) state.selectPeriod(Number(yearChoice.value), Number(yearChoice.value));
+    };
     let state, geometry, drag, active, rangeStart;
 
     function announce(first, last = first) {
@@ -405,6 +423,7 @@ function createChart(stage) {
             figure.setAttribute('hidden', '');
             current.textContent = 'Für diesen Bestand ist kein Zeitraum angegeben.';
             instruction.hidden = true;
+            yearLabel.hidden = true;
             state = null;
             return;
         }
@@ -419,6 +438,12 @@ function createChart(stage) {
             ? selectedYear : document.activeElement === figure && active >= first && active <= last ? active : min;
         figure.toggleAttribute('hidden', !state.years.size);
         instruction.hidden = !state.years.size;
+        yearLabel.hidden = state.years.size < 2;
+        const choices = [...state.years.keys()].sort((a, b) => a - b);
+        const placeholder = new Option('Jahr wählen', '');
+        placeholder.disabled = true;
+        yearChoice.replaceChildren(placeholder, ...choices.map(year => new Option(String(year), String(year))));
+        yearChoice.value = min === max ? String(min) : '';
         repaint();
     }
 

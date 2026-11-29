@@ -123,3 +123,7 @@ Die neue Startseite und Arbeitsfläche werden lokal zur Abnahme vorgelegt. Die a
 ## Prüffälle für die Wahl der Darstellung
 
 Schönbach öffnet zwei Briefwechsel mit fünf datierten Marken auf derselben Skala. Die zwei Briefe aus 1888 stehen deutlich näher beisammen als die Briefe aus verschiedenen Jahren. Die letzte Marke führt zum Editionsbeleg `schoenbach005`. Die correspSearch-Abfrage für Bullinger 1545 öffnet ein Monatsprofil und bietet Karte an. Die Monatswahl bleibt beim Wechsel in die Karte erhalten. Schuchardt öffnet das Jahresprofil und bietet beide Kartenperspektiven. Die vorhandenen Beleglinks für Graz und Königsberg greifen auch bei älteren URLs. Die Tests stehen in `tests/browser/smoke.py`. Der Bullinger-Fall läuft mit `--online`.
+
+## Jahresbelege eines Orts
+
+Wer einen Absendeort und mehrere Jahre wählt, liest in der Schrägansicht die Zeitachse für den gewählten Zeitraum. Erste und letzte belegte Jahresmarke zeigen Jahr und Briefzahl. Unter „Jahresbelege“ lässt sich derselbe Ausschnitt gezielt öffnen, auch wenn benachbarte Marken für einen Finger zu dicht stehen. Die Briefliste der gesamten Auswahl lässt sich am Kopf der Grafik öffnen. Auf breiten Bildschirmen bleibt die Karte daneben sichtbar. Die Zeitansicht bietet auf schmalen Bildschirmen ein eigenes Feld für den Jahresfilter.

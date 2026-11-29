@@ -251,7 +251,7 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
         line(axis, project(...origin), project(...origin, max), '#78796c');
         const top=project(...origin,max);
         if (axisLabel) axis.append(makeSvg('text',{x:top[0]-9,y:top[1]-16,class:'axis','text-anchor':viewport.width<700?'start':'end'},axisLabel));
-        const step = config.comparison ? Math.max(1, Math.ceil(niceStep(max - min, 7))) : dataset === 'hsa' ? 15 : 10;
+        const step = Math.max(1, Math.ceil(niceStep(max - min, 7)));
         const years = new Map([[min, project(...origin, min)], [max, project(...origin, max)]]);
         for (let year = Math.ceil(min / step) * step; year < max; year += step) {
             const position = project(...origin, year);
@@ -308,6 +308,14 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
     svg.dataset.plotted=String(plotted.reduce((sum,group)=>sum+group.rows.length,0));
     const ordering=[...plotted].sort((a,b)=>Number(a.geo===point?.geo&&(camera.top||a.year===point.year))-Number(b.geo===point?.geo&&(camera.top||b.year===point.year)));
     const showYearCounts = config.comparison && !camera.top && config.years[1] - config.years[0] <= 8;
+    const singleSite = !camera.top && !config.comparison && ordering.length > 1
+        && ordering.every(record => record.geo === ordering[0].geo && Number.isInteger(record.year));
+    const boundaryYears = new Set();
+    if (singleSite) {
+        const years = ordering.map(record => record.year);
+        boundaryYears.add(Math.min(...years));
+        boundaryYears.add(Math.max(...years));
+    }
     for(const record of ordering){
         const {geo,year,rows}=record;
         const site=knownPlaces.get(geo);
@@ -359,6 +367,14 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
             group.append(makeSvg('text', {x: x + (onLeft ? -9 : 9), y: y - 12,
                 'text-anchor': onLeft ? 'end' : 'start', class:'map-label active', 'pointer-events':'none'
             }, site.name + ', ' + year + ' (' + numbers.format(rows.length) + ')'));
+        }
+        if (boundaryYears.has(year) && !active) {
+            const onLeft = x > viewport.width / 2;
+            const latest = year === Math.max(...boundaryYears);
+            group.append(makeSvg('text', {
+                x: x + (onLeft ? -1 : 1) * (width / 2 + 6), y: y + (latest ? -6 : 12),
+                'text-anchor': onLeft ? 'end' : 'start', class: 'map-label active', 'pointer-events': 'none'
+            }, year + ': ' + numbers.format(rows.length) + (rows.length === 1 ? ' Brief' : ' Briefe')));
         }
         marks.append(group);
         scenePoints.set(key,group);

@@ -1,6 +1,12 @@
 import { formatDateWithPrecision, formatSingleDate } from './formatters.js';
 import { renderLetterEvidence } from './letter-evidence.js';
 
+export function compareRecordDates(a, b) {
+    const first = a.date || String(a.year ?? '');
+    const second = b.date || String(b.year ?? '');
+    return Number(!first) - Number(!second) || first.localeCompare(second) || a.id.localeCompare(b.id);
+}
+
 export function renderAtlasLetterEvidence(row) {
     return renderLetterEvidence(row.letter, {
         edition: row.edition || row.bib, source: row.source, provider: row.provider,
@@ -31,6 +37,7 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
     for (const title of ['Datum', 'Absender → Empfänger', 'Absendeort', 'Edition']) {
         const cell = node('th', title);
         cell.scope = 'col';
+        if (title === 'Datum') cell.setAttribute('aria-sort', 'ascending');
         columns.append(cell);
     }
     const list = table.createTBody();
@@ -138,7 +145,7 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
                 openingScroll = window.scrollY;
             }
             heading.textContent = title;
-            selection = rows.map(row => ({ row, search: fold([
+            selection = [...rows].sort(compareRecordDates).map(row => ({ row, search: fold([
                 direction(row), dateLabel(row), formatSingleDate(row.letter.date), row.place, row.key, row.bib,
                 ...(row.letter.places_received || []).map(place => place.name)
             ].filter(Boolean).join(' ')) }));

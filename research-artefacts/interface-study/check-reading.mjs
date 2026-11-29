@@ -125,6 +125,27 @@ async function comparison(page) {
     }
 }
 
+async function spatialSelection(page) {
+    await page.goto(new URL('atlas.html?dataset=hsa&view=spacetime&from=1885&to=1913&place=2778067', base).href);
+    const picker = page.locator('#atlas-mark-year');
+    await picker.waitFor();
+    assert.match(await picker.locator('option[value="1913"]').innerText(), /59/);
+    await picker.selectOption('1913');
+    await page.locator('#records').waitFor();
+    assert.match(await page.locator('#point-title').innerText(), /1913/);
+    await page.locator('#close').click();
+    assert.equal(await page.locator(':focus').getAttribute('id'), 'atlas-mark-year');
+    await page.locator('#open-evidence').click();
+    const chart = await page.locator('#stage').boundingBox();
+    const list = await page.locator('#atlas-evidence').boundingBox();
+    if (page.viewportSize().width >= 1100) {
+        assert.ok(list.x >= chart.x + chart.width - 1 && list.y < chart.y + chart.height);
+    } else {
+        assert.ok(list.y >= chart.y + chart.height - 1);
+    }
+    await shot(page, 'raum-zeit-briefliste');
+}
+
 async function upload(page, names) {
     await page.goto(base);
     const files = await Promise.all(names.map(async name => ({
@@ -141,8 +162,15 @@ try {
         page.on('pageerror', error => console.error(error));
         page.on('console', message => { if (message.type() === 'warning') console.warn(message.text()); });
         try {
+            await spatialSelection(page);
             await page.goto(base);
             await page.locator('.examples a').filter({ hasText: /Graz/ }).click();
+            if (width === 360) {
+                const year = page.getByLabel('Versandjahr auswählen', { exact: true });
+                await year.selectOption('1912');
+                await page.waitForFunction(() => new URL(location.href).searchParams.get('from') === '1912');
+                await year.selectOption('1913');
+            }
             const graz = await globalRecords(page, 59);
             assert.ok(graz.json.letters.every(row => row.year === 1913 && String(row.place_sent.geonames_id) === '2778067'));
             await showList(page, 'graz');
