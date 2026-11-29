@@ -26,7 +26,7 @@ Die Wissensbasis von CorrespExplorer richtet sich an Menschen und Coding-Agents,
 
 Die Wissensbasis für den nächsten Promptotype steht als [benannte Variante](variants/next-promptotype/INDEX.md) neben dem Referenzstand.
 
-[CorrespExplorer als Forschungswerkzeug](research-workspace.md) fasst Daten, vier Forschungszugänge, Gestaltungsentscheidungen, Prüfstand und offene Fragen der statischen Webfassung zusammen.
+[CorrespExplorer als Forschungswerkzeug](research-workspace.md) fasst Daten, Forschungszugänge, Gestaltungsentscheidungen, Prüfstand und offene Fragen der statischen Webfassung einschließlich des Ortsvergleichs Graz und Wien zusammen.
 
 ## Dokumente
 

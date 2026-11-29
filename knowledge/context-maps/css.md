@@ -52,6 +52,10 @@ Alle fünf Seiten laden die Schritte 1 bis 5 vollständig über `<link>`. Kein S
 - wissenskorb.css - Analyseseite des Wissenskorbs
 - test.css - Test-Runner
 
+## Atlas mit Personennetz
+
+`project-workspace.css` ordnet Karte und Netz bei aktivem Ortsvergleich an. `atlas-person-network.css` wird von `atlas.html` nach den Regeln für den Arbeitsbereich geladen und gestaltet Grafik und Verbindungsliste.
+
 ## Muster
 
 - Reguläre Elemente (Karten, Buttons, Eingaben, Leisten) haben Rahmen. Schatten trennen Dialoge, Toasts, Dropdowns, Tooltips, Karten-Popups, Kartensteuerung und die mobile Filterleiste von ihrer Unterlage. Die übrigen Stylesheets setzen `box-shadow` nur als `none` oder als eingesetzte Markierungslinie gewählter Einträge (`inset 3px 0 0 var(--color-primary)`).

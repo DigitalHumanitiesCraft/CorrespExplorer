@@ -146,6 +146,10 @@ Die [Bestandssuche und die weiteren Ansichten](variants/next-promptotype/atlas.m
 - Karte für Bestände ohne Koordinaten: entweder ergänzt die Quelle Ortskennungen, oder der Bestand bekommt eine geprüfte Ortstabelle. Herkunft: Operator. Wartet auf den Operator.
 - Erwähnte Orte als zweite Schicht in Karte und Raum-Zeit, am HSA baubar. Herkunft: Bauende, Vorschlag.
 
+Für die Netzwerkkarte mit Ortsverbindungen ist ein CMIF-Bestand mit dokumentierten Empfangsorten als Prüffall zu wählen. Der einzelne Schönbach-Nachweis mit beiden Orten eignet sich als kleinster Datenbeleg. Für die Prüfung dichter Ortsnetze braucht es weitere Nachweise. Bei mehreren Empfangsaktionen muss das Modell beim Import die Zuordnung von Empfänger und Ort innerhalb der jeweiligen Aktion erhalten. Der [Parserstand](data.md#grenzen) und der [lokale Ortsvergleich](research-workspace.md#graz-und-wien-1913) dokumentieren die gegenwärtige Grenze.
+
+Die Bildstudien lassen eine gemeinsame Gestaltung von Orts- und Datierungsvergleich erkennen. Ob die zwei Ortsauswahlen zusätzlich zu den wechselbaren Netzen gleichzeitig auf einer gemeinsamen Skala erscheinen sollen, bleibt offen. Die visuelle Hervorhebung des fünften Briefs in einer neuen Schönbach-Grafik liegt als [Entwurf](design.md#visuelle-studien-zum-vergleich) vor.
+
 ## Zeit
 
 - Ob die Zeitansicht ein geklicktes Jahr wie die Raum-Zeit-Ansicht als gewähltes Jahr neben dem Zeitraum behandelt statt als Zeitraum eines Jahres. Herkunft: Bauende. Wartet auf den Operator.

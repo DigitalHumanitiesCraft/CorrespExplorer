@@ -46,6 +46,10 @@ Als Ausgangspunkt der Startseite ist die [lokale Fassung mit Projektlogo und Upl
 
 ## Einträge
 
+### 2026-11-29, Wissensstand des gekoppelten Ortsvergleichs
+
+Die Projektübersicht berücksichtigt den Raum-Zeit-Umbau in `439d8d2` und den Ortsvergleich in `48cc894`. XML und abgeleitetes JSON bestätigen die fehlenden Empfangsorte in der Grazer und Wiener HSA-Auswahl. Die ältere Aussage über fehlende Empfangsorte wurde auf das HSA eingegrenzt. Der Schönbach-Nachlass liefert ein Gegenbeispiel. Der [Entwurfsbefund](design.md#visuelle-studien-zum-vergleich) und der [Prüfstand](testing.md#karte-und-personennetz) machen Bildstudien und gebaute Funktionen auffindbar.
+
 ### 2026-11-29, Absendeorte und Personennetz für Graz und Wien
 
 Das HSA-Beispiel für 1913 verknüpft die Karte mit dem Personennetz der Wahl. Die Briefbelege werden aus dem gemeinsamen Index der Briefwechsel geöffnet. Im gebündelten CMIF fehlen Empfangsorte, daher beruht die Karte auf den belegten Absendeorten. Der Browserprüffall steht in [Testing](testing.md#karte-und-personennetz).

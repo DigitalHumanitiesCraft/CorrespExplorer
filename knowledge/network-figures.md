@@ -36,7 +36,7 @@ Als Übertragung des Agenten auf das Werkzeug: In einem Netz sollten nur belegte
 | Zwei-Modus-Netze und Projektionen | Person und Brief, Ort oder Thema | Zentralität misst dort etwas anderes. Projektionen zeigen Gleichzeitigkeit, keine Beziehung zwischen Personen (Weingart, 2011; van Vugt, 2017) |
 | Typisierte Aussagen | Sprecher über dritte Person, mit Rolle, Stimme, Prüfstand und Stelle | Eine Visualisierung genau dieser Struktur fand der Agent in keiner gelesenen Quelle |
 | Zeit | Reihenfolge der Kanten | Netzmaße setzen meist statische Netze voraus. Eine Linie je Person über der Zeitachse, das Ego gerade, die Richtung über und unter der Linie (Kuo et al., 2024) |
-| Geographie | Absende- und Empfangsort, erwähnte Orte, Wege | Linien zwischen Orten brauchen einen Empfangsort, den kein geprüfter Bestand enthält |
+| Geographie | Absende- und Empfangsort, erwähnte Orte, Wege | Linien zwischen Orten brauchen belegte Absende- und Empfangsorte. Das HSA enthält keine Empfangsorte. Ein Schönbach-Nachweis enthält beide Angaben |
 
 ## Was daraus für die drei Datenlagen folgt (Vorschlag, Agent, 2026-11-14)
 
@@ -60,6 +60,12 @@ Fünf Grazer Editionen zusammen:
 Zum gebauten Korrespondenzkreis: Er kodiert sachlich richtig, was ein Bestand um eine Person hergibt, Briefzahl und Beginn je Korrespondent, setzt es aber in eine Form, die Netzstruktur verspricht. Im Modus „Gesamt“ sind „Zeitgenossen“ und „Themen-Netzwerk“ Projektionen und keine belegten Beziehungen.
 
 Was die Aussagen des gemeinsamen Briefmodells hinzufügen: eine dreistellige, typisierte und belegte Beziehung, wer spricht, über wen, gegenüber wem und in welcher Rolle. Im Werkzeug könnten sie zuerst als gefilterte Arten von Kanten im Erwähnungsnetz erscheinen. Ein Netz der Dritten über Briefe hinweg setzt voraus, dass die Identität einer Person über Briefe modelliert ist.
+
+## Absendeorte und Personenbeziehungen
+
+Ein Briefnachweis kann zu einer Personenbeziehung und, wenn beide Orte überliefert sind, zu einer Ortsverbindung beitragen. Das Personennetz verwendet die im Brief erfassten Rollen und bleibt mit den Originalzeilen verknüpft. Ein Nachweis mit mehreren identifizierbaren Beteiligten kann zu mehreren Verbindungen beitragen, pro Verbindung zählt er einmal. Die Gesamtzahl der Briefauswahl zählt die Nachweise unabhängig von der Zahl ihrer Verbindungen. Vorhandene Normdaten bestimmen die Identität über Quellen hinweg. Lokale Kennungen und Namen bleiben im Umfang ihrer Quelle.
+
+Graz und Wien 1913 sind ein Beispiel für die Kopplung eines belegten Absendeorts mit den dadurch ausgewählten Briefwechseln. Ein Empfangsort gehört zur Auswertung, wenn die Edition ihn dokumentiert und er für die Karte räumlich aufgelöst ist. Eine Linie auf dieser Grundlage beschreibt das belegte Ortspaar. Der Postweg bleibt eine eigene Quellenfrage. Die [Datendokumentation](data.md#grenzen) beschreibt die Materialgrenze und das bestehende Parsermodell.
 
 ## Was der Operator entscheidet
 

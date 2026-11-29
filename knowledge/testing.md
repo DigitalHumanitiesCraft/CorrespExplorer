@@ -29,7 +29,11 @@ Die Prüfung von CorrespExplorer hat fünf Ebenen: Modultests im Browser an echt
 
 Der Lesetest in `research-artefacts/interface-study/check-reading.mjs` bedient die Kartenmarken und öffnet die jeweils stärkste Verbindung per Tastatur. Die exportierten Brief-IDs stimmen mit den geöffneten Zeilen überein. Er prüft außerdem den Fokusrücksprung und den gewählten Absendeort nach dem Neuladen.
 
-Die Überarbeitung der Raum-Zeit-Ansicht prüft den geschlossenen Startfilter, die Jahresvorschau und den Rücksprung des Fokus. Beim Öffnen der gesamten Briefliste bleibt die Breite der Karte gleich. Eine unabhängige Browserprüfung wählte Graz 1910 am Desktop per Enter und mobil per emuliertem Antippen. In beiden Fällen enthielt der JSON-Export 60 Grazer Briefnachweise aus 1910. Direkt verlinkte Briefdetails bleiben über ihre Editionsquelle prüfbar.
+Für Code-Stand `48cc894` lief dieser Lesepfad in WebKit bei vier Breiten. Ein gesonderter Lauf prüfte die Wiener Kartenmarke, den mobilen Sprunglink, die geöffneten Brief-IDs und den Fokusrücksprung in Chrome und WebKit bei 1280 und 390 Pixeln. Die unabhängige Browserdurchsicht führte zum Sprunglink, weil das Netz am Handy unter dem ersten sichtbaren Ausschnitt lag. Frühere Prüfungen mit Orca, echtem Browserzoom und axe-core bezogen sich auf die damalige Oberfläche. Für den gekoppelten Ortsvergleich stehen sie aus.
+
+### Raum-Zeit, Briefliste und Import
+
+Der Lesetest der Raum-Zeit-Ansicht prüft den geschlossenen Startfilter, die Jahresvorschau und den Rücksprung des Fokus. Beim Öffnen der gesamten Briefliste bleibt die Breite der Karte gleich. Eine unabhängige Browserprüfung wählte Graz 1910 am Desktop per Enter und mobil per emuliertem Antippen. In beiden Fällen enthielt der JSON-Export 60 Grazer Briefnachweise aus 1910. Direkt verlinkte Briefdetails bleiben über ihre Editionsquelle prüfbar.
 
 Der lokale Prüfablauf in `research-artefacts/interface-study/check-reading.mjs` öffnet die Raum-Zeit-Karte für Graz 1885 bis 1913 und wählt die Jahresbelege für 1913. Er prüft die Zahl der Briefe, den Fokus nach dem Schließen und die Lage der Briefliste relativ zur Karte. Der anschließende Durchgang gleicht die IDs in CSV und JSON mit der Auswahl ab, auch nach einer Metadatensuche, beim Wechsel der Datierungsquelle und beim Import eigener CMIF-Dateien.
 

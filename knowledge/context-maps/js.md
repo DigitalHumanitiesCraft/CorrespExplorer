@@ -23,6 +23,10 @@ ES-Module ohne Build-Schritt. Aufbau und Datenfluss beschreibt [architecture.md]
 - explore.js - Explorer `explore.html`: Laden mit sichtbarer Fehlermeldung (`#load-error`), URL-State über `state.fromURLParams()`, die Seitenleiste als schmale Leiste aus Zeichen (`initRail()`), deren Bestand, Zeitraum und Sprachen als Panels daneben öffnen, Filtereingaben mit den Gruppen Sprache, Themen, Datenlage und „Überlieferung“ (`buildFeatureFilter()`), Auswahlzeile am unteren Rand mit entfernbaren Marken, Ansichtswechsel, Export, Escape schließt die mobile Sidebar, Initialisierung der Ansichtsmodule, der Briefleiste und des Korbabschnitts der Sidebar. Ältere Links mit `view=activity` oder `view=chronik` öffnen die Zeitansicht, ein Link des entfernten Tutorials (`demo=true`) ohne Datensatz führt ohne Hinweis zur Startseite. Die Ansichten selbst liegen in `views/`. `VIEW_GROUPS` gliedert die Darstellungen nach Gegenstand, `syncViewVariants()` setzt die Umschaltung in den Kopf der aktiven Ansicht, `updateViewTitle()` schreibt deren Titel aus dem gefilterten Bestand
 - wissenskorb.js - Analyseseite `wissenskorb.html` des Wissenskorbs, lädt bei einem geteilten Link auf einen vorprozessierten Datensatz dessen Datei selbst, verlinkt nach einem `data/*.json`-Datensatz mit `?json=` zurück in den Explorer, exportiert über `lettersToCsv()` und `letterExportRow()` aus `export.js`, Farben über `readTokens()` aus `views/view-support.js`
 
+## Personennetz im Atlas
+
+`atlas.js` wählt über die Kartenmarke die Briefzeilen eines Absendeorts. `atlas-person-network.js` nutzt `atlasExchangePairs()` aus `atlas-exchanges.js` und übergibt die ursprünglichen Belegzeilen an die gemeinsame Briefansicht. Der [Ansichtenindex](views.md#karte-mit-personennetz-im-atlas) nennt den Einstieg.
+
 ## Startgrafik
 
 - corpus-list.js - Gemeinsamer Import lokaler XML-Dateilisten für Upload und Startfigur. Er lädt die benannten Dateien relativ zum Manifest und meldet ungültige Einträge und HTTP-Lesefehler.

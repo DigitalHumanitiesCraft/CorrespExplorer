@@ -294,6 +294,12 @@ In der Briefliste erscheinen übereinstimmende Orts- und Editionsangaben einmal.
 
 Der Vergleich Graz und Wien 1913 zeigt die beiden Absendeorte in der Karte. Wahl eines Orts wechselt das zugehörige Personennetz. Die stärksten Verbindungen sind in der Grafik bedienbar, die vollständige Liste führt auch kleinere Verbindungen. Eine Verbindung öffnet ihre Briefnachweise unter Karte und Netz. Im HSA-Beispiel fehlen Empfangsorte. Die Karte zeigt die bekannten Absendeorte und das Netz die Personenbeziehungen.
 
+## Visuelle Studien zum Vergleich
+
+Die Bildentwürfe für Graz und Wien sowie für Schönbach erprobten eine helle Arbeitsfläche, dunkle Schrift, Blau und Petrol zur Unterscheidung zweier Datenreihen und Rostrot für die ausgewählte Marke oder Hauptaktion. Die dargestellten Wappen und die auf der Karte eingezeichneten Verbindungslinien stammen aus der Bildgenerierung. Sie sind Entwurfsmaterial. Im Atlas gelten das vorhandene Projektlogo und die tatsächlich überlieferten Ortsangaben.
+
+Im Schönbach-Entwurf zeigte der rostrote fünfte Brief unmittelbar, was sich beim Wechsel der Datierungsgrundlage ändert. Die vier gemeinsamen Briefe waren leicht versetzt. Der daraus abgeleitete Entwurfsvorschlag richtet sie exakt aneinander aus und führt von der zusätzlichen Marke zur Datierungsquelle. In der Graz-Wien-Studie konkurrierten Relief, Ortsnamen und Linien mit der eigentlichen Vergleichsfrage. Der gebaute Prototyp folgt deshalb dem belegten Absendeort und verknüpft Karte und Personennetz. Eine gemeinsame Akzentpalette und eine überarbeitete Schönbach-Figur gehören zum Entwurfsstand.
+
 ## Rückmeldungen des Operators
 
 ### 2026-11-29, Platz und Beschriftungen in der Raum-Zeit-Ansicht

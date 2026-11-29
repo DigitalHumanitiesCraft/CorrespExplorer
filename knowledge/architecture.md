@@ -137,6 +137,8 @@ Was ungenutzt bleibt und im [Plan](plan.md#aufräumen) steht:
 
 Der Atlas legt den gewählten Absendeort im vorhandenen Kartenzustand ab. `atlas-person-network.js` erhält die gefilterten Atlas-Zeilen dieses Orts und verwendet den Index der Briefwechsel aus `atlas-exchanges.js`. Die Kante übergibt ihre Originalzeilen an die gemeinsame Briefansicht.
 
+### Jahresmarken, Ausschnitt und Projektion
+
 Der Atlas hält die Auswahl einer Jahresmarke in seinem bestehenden Punktzustand. In der Schrägansicht öffnet der Vorschauknopf die gemeinsame Briefkomponente. Der SVG-/Canvas-Renderer erhält den Ausschnitt der gewählten Orte über die Szenenkonfiguration. Die interaktive Draufsicht erhält ihre eigenen Grenzen.
 
 Die Länderumrisse der Canvas-Zeichnungen liegen als wiederverwendbarer Pfad in Kartenkoordinaten vor. Die Kamera transformiert diesen Pfad und setzt die Konturbreite im Bildschirmmaß. Im Atlas bleiben beim Kamerastopp die SVG-Marken der aktuellen Auswahl im Dokument. Ihre Positionen, Achsen und Beschriftungen werden an die neue Projektion angepasst. Die Sprachanteile werden pro Beleggruppe und Farbreihe gespeichert. Der klassische Explorer bündelt Mausradereignisse pro Bild. Beim Drehen entfallen Ortsbeschriftungen und Trefferberechnung bis zum Abschluss.

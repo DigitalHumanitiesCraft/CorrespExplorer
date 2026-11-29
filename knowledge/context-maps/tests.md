@@ -41,6 +41,10 @@ Browser-Tests ohne externe Abhängigkeiten. Regeln und Abdeckung stehen in [test
 - test-basket.js - `addItemsToBasket()` mit einer Benachrichtigung und Abmelden des Listeners, Setup und Teardown sichern und schreiben einen vorhandenen Korb des Fixture-Datensatzes zurück, URL-Teilen im Format `basket_v=2` mit Namensschlüsseln, die Kommas enthalten, Entfernen veralteter Parameter, ältere Links ohne `basket_v`, Zusammenführen und Datensatzprüfung in `loadBasketFromUrl()`, `csvCell` mit Anführungszeichen und der Formelschutz von `lettersToCsv()` aus `test-hostile.xml`, `addEntityToBasket()` legt Person und Ort ohne Briefe ab
 - docs/test.html - Oberfläche des Runners mit dem einzigen Auslöser eines Laufs
 
+## Integrierter Atlas-Lesetest
+
+`research-artefacts/interface-study/check-reading.mjs` prüft die Briefwege von Karte und Netz, Raum-Zeit und Zeitprofil, Schönbach sowie den Import. `linkedNetwork()` vergleicht die Brief-IDs der geöffneten Kante mit CSV und JSON und prüft Tastatur, Touch und Wiederherstellung der Ortsauswahl. Die dokumentierten Browserläufe stehen in [Testing](../testing.md#karte-und-personennetz).
+
 ## Ausführung
 
 - Im Browser `http://localhost:8000/test.html?test=true` bei `python -m http.server 8000 --directory docs`. Der Parameter betätigt die Schaltfläche „Run“ einmal, ohne ihn startet der Lauf auf Klick
