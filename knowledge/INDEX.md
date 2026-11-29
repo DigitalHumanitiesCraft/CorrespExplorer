@@ -59,7 +59,7 @@ Die Wissensbasis für den nächsten Promptotype steht als [benannte Variante](va
 ## Ablagezonen
 
 - `knowledge/` enthält die Promptotyping Documents.
-- `research-artefacts/` enthält den Paper-Entwurf zur Entstehung des Werkzeugs und den Prompt für ein externes LLM-Review.
+- `research-artefacts/` enthält den Paper-Entwurf zur Entstehung des Werkzeugs, den Prompt für ein externes LLM-Review und unter `review-2026-11-29/` die Befundgruppen der Durchsicht mit 30 Prüfern.
 - `docs/data/` enthält Beispiel- und Testdatensätze und die erzeugte `examples.json`, `preprocessing/` die Python-Skripte, die sie erzeugen.
 - `verification/` enthält Prüfwerkzeuge für Bestände außerhalb des Repositorys (`check-corpus.mjs`, `serve_local_corpus.py`) und den festen Aufgabensatz mit berechneten Antworten (`task_set.py`), `tests/browser/` den Smoke-Test. Daten liegen dort nicht.
 - `docs/vendor/` enthält Bibliotheken, Schriften und die Länderumrisse mit ihren Lizenzen, `docs/assets/dhcraft/` die Bausteine von Kopf und Fuß der Projektseiten mit Herkunft und Lizenz.

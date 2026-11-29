@@ -121,6 +121,32 @@ Die [Bestandssuche und die weiteren Ansichten](variants/next-promptotype/atlas.m
 - Die Story-Vorschläge US-40 bis US-48 und die Streichung von US-17, US-32 und US-33 ([specification.md](specification.md#funktionsumfang)) und die Darstellung „Erwähnungen“ ohne Story. Offen ist nach der Entscheidung zu US-40, ob auch erwähnte Orte und Themen auf der Startseite Briefe zählen sollen.
 - Die älteren Fragen in den Abschnitten unten, je mit dem Vermerk.
 
+## Kritische Durchsicht mit 30 Prüfern, 2026-11-29
+
+Dreißig unabhängige Prüfer bedienten die öffentliche Fassung mit je eigener Rolle, ein weiterer Agent fasste ihre Befunde zu 146 Gruppen zusammen. Zwanzig Gruppen wurden einzeln nachgestellt und im Code verortet, dreizehn davon als Fehler behoben ([testing.md](testing.md#kritische-durchsicht-mit-30-prüfern-2026-11-29)). Die Zahl in Klammern nennt, wie viele Prüfer unabhängig auf denselben Punkt stießen. Herkunft aller Punkte: Durchsicht.
+
+Warten auf den Operator, weil sie Richtung oder Gestaltung betreffen:
+
+- Verlauf und Teilen (7 und 7): Auswahlschritte legen keinen Verlaufseintrag an, Browser-Zurück verlässt das Werkzeug. Geöffneter Brief, Kante, Briefliste, Sprachmodus und einzelne Filter fehlen in URL und Ansichtslink.
+- Benennung der Zähleinheit (4): Briefe, Nachweise, Briefnachweise und Belege stehen nebeneinander für dasselbe.
+- Schönbach-Vergleich: Rot steht zugleich für einen Bestand und für das Vergleichsjahr (5). „gesamt“ zählt nur das Vergleichsfenster 1888 bis 1905 (4). Die Datierungswahl ist ohne Öffnen unsichtbar und die Voreinstellung 1919 lässt den strittigen Brief still aus dem Jahr fallen (3 und 3).
+- Raum–Zeit als Messinstrument: Sprachfarben ohne Legende (3), Jahresachse nicht auf Höhe der Säule (3), Breite als unerklärte Wurzelskala (2), Draufsicht wechselt in eine andere Ansicht ohne Jahr (2), die Grafik fängt Mausrad und Wischgeste ab (2).
+- Briefwechsel: Die Auswahl im Feld und die gezeigte Grafik widersprechen sich bis „Anzeigen“ (3). „Anzeigen“ und „Vergleichen“ wirken nicht wie Knöpfe (5).
+- Einstiege und Seitensystem: edition-cube.html ist englisch (5), vier Gestaltungssysteme auf den öffentlichen Seiten (2), Katalogseite nur über Parameter erreichbar (1), die Startseite erklärt weder Zweck noch CMIF (1).
+- Personennetz: Schuchardt als zwei Knoten, Richtung und Spalten unbeschriftet, Knoten ohne Kennzahl (1 und 1). Hängt an der offenen Form des Netzwerks.
+- Exportschema: `id` nicht eindeutig über Bestände (3), Themen und Datierungswortlaut fehlen im CSV (2 und 2), Dateinamen ohne Bestand und Zeitraum (6).
+
+Offen ohne Entscheidung:
+
+- Klassischer Explorer: Panel klebt am linken Rand oder ragt aus dem Bild (5).
+- Ein importierter Bestand führt nach Neuladen, Zurück oder geteiltem Link ohne Hinweis auf die leere Startseite (4). Ungültige Link-Parameter werden still übergangen (3).
+- Datenlage und Zählungen mischen gefilterte und ungefilterte Grundgesamtheiten (3).
+- Atlas-Import erkennt Parallelüberlieferungen nicht, anders als der Explorer (3). Wien steht unter zwei GeoNames-Kennungen (2).
+- Briefliste am Handy als eigener Scrollkasten in der scrollenden Seite (2), Querformat zeigt Grafik und Hauptaktion nie zugleich (2).
+- Teilweise fehlgeschlagener Import wird unterhalb des sichtbaren Bereichs gemeldet (2). start.html mit Parametern verliert den Bestand (1).
+- Ansichtswähler zeigt in der Karte „Raum–Zeit“ (4). Laut Nachprüfung gewollt, weil Karte und Raum–Zeit für diesen Bestand eine Ansicht bilden, für Leser aber verwirrend.
+- Die übrigen kleineren Gruppen (Texte, Kontrastreste, Touchziele, Nebenseiten, Katalogsuche) führt die [Liste aller Befundgruppen](../research-artefacts/review-2026-11-29/README.md), nicht einzeln übernommen.
+
 ## Daten und Parser
 
 - Die Rückmeldung der Datenbefunde an Stefan Zweig Digital (Normdatennummern anderer Personen, wechselnde Namensformen, Jahr im falschen Jahrhundert, Sprachcodes gegen Sprachnamen). Herkunft: unabhängige Prüfung. Wartet auf den Operator.

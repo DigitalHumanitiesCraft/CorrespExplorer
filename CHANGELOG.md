@@ -6,6 +6,8 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Fix issues confirmed in a review by 30 independent testers: keep a multi-year period on Escape and announce it after Enter, keep the space-time figure in place when a year preview opens, close toolbar menus on outside click or Tab, keep focus on a map mark in the place network, announce selection changes, show a disabled letters button as disabled, export the map status from coordinates alone, use singular counts, avoid overlapping space-time labels and stop warning about a shared link when explore.html is opened without one.
+
 - Show the CorrespExplorer logo in the heading of the Atlas entry. Keep keyboard order of space-time marks chronological, let the letter list grow with the page on short or zoomed screens, and keep the export menu on screen at phone widths. Separate edition citation and link in source references, point the exchange picker back to the remaining pair after a comparison is removed, and name the bundled dataset in JSON exports.
 
 - Let researchers apply either sourced date for the Schönbach conflict record. Save the analysis choice in the link and record both dates, their sources and the applied date in CSV and JSON.

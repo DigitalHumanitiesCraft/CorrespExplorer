@@ -34,6 +34,7 @@ Beim Wiedereinstieg ohne den Operator zu tun:
 3. Die Prüfungen ohne fachliche Entscheidung: manuelle Aufgaben des Aufgabensatzes, ein Screenreader-Lauf (auf dem Prüfrechner fehlt ein Screenreader mit prüfbarer Ausgabe), 200 Prozent Zoom in Firefox und WebKit, ein neuer Lauf von axe-core und die Überschreitungen der Dichtemessung aus [testing.md](testing.md). Die Chrome-Prüfung bei 200 Prozent Zoom vom 2026-11-29 steht in [testing.md](testing.md#bildschirmprüfung-bei-200-prozent-zoom-2026-11-29).
 4. Die Befunde der unabhängigen Leser vom 2026-11-29 ohne Entscheidung: schmale Jahresbalken am Handy, Kontextzeile der Briefliste ohne Jahr, Worttrennung im Schönbach-Beleg, nicht zusammengeführte Paralleldateien ([plan.md](plan.md#barrierefreiheit-und-telefon)).
 5. Urheber und Lizenz des seit 2026-11-29 ausgelieferten Werkzeuglogos in `docs/assets/correspexplorer/PROVENANCE.md` nachtragen. Weitere Befunde wie doppelte Ortskennungen, zusätzliche Sprachlisten und die Bedienung des Wissenskorbs führt [plan.md](plan.md).
+6. Die nicht übernommenen Befunde der Durchsicht mit 30 Prüfern ([plan.md](plan.md#kritische-durchsicht-mit-30-prüfern-2026-11-29)), davon die Gestaltungsfragen beim Operator.
 
 Der [räumliche Arbeitsbereich des Atlas](variants/next-promptotype/atlas.md#ortsvergleich-in-raum-und-zeit) steht zur Bildschirmabnahme. Die [Spezifikation](specification.md#bestandsfindung-und-zusätzliche-atlas-ansichten) beschreibt Autocomplete, Briefwechsel und die datenabhängigen Atlas-Ansichten. Ihre Eignung für unterschiedlich gut erschlossene Bestände bleibt eine fachliche Prüfung. Beim älteren Explorer-Link mit `cs=` blieb der Ladezustand in einem frischen Browser länger als 30 Sekunden stehen. Der direkte API-Aufruf und der Atlas-Import für Bullinger 1545 antworteten. Die Ursache des älteren Ladewegs ist offen.
 
@@ -47,6 +48,14 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 Als Ausgangspunkt der Startseite ist die [lokale Fassung mit Projektlogo und Uploadfläche](variants/next-promptotype/interface-study.md#entscheidung-zur-startseite-am-29-november-2026) festgelegt.
 
 ## Einträge
+
+### 2026-11-29, Kritische Durchsicht mit 30 Prüfern
+
+- Anlass: Auftrag des Operators, die veröffentlichte Fassung von 30 kritischen Subagents prüfen zu lassen und das Feedback kontrolliert einzuarbeiten.
+- Befund: 146 Befundgruppen, darunter Verlauf und Teilen, Benennung der Zähleinheit, die Schönbach-Farben und die Lesbarkeit der Raum–Zeit als Messinstrument als häufigste Gestaltungsfragen. Von zwanzig nachgestellten Fehlerkandidaten bestätigten sich dreizehn.
+- Korrigiert: Zeitgrafik (Escape und Ansage eines Zeitraums), feste Vorschauzeile in Raum–Zeit, Menüs der Werkzeugleiste, Fokus auf Kartenmarken im Ortsnetz, Netzhinweis, Statusregion im Accessibility-Baum, gesperrter Briefknopf, Kartenstatus im Export, Pluralformen, Randbeschriftungen der Säule, Hinweis von explore.html ohne Parameter. Vier Korrekturen waren nach der ersten Fassung widerlegt und wurden an der Ursache nachgezogen.
+- Verworfen: die Meldungen zum Editionslink neben „Metadatenquelle öffnen“ und zum offenen Importdialog. Beide ließen sich nicht als Fehler bestätigen.
+- Belege: [testing.md](testing.md#kritische-durchsicht-mit-30-prüfern-2026-11-29), [Befundliste](../research-artefacts/review-2026-11-29/README.md), offene Punkte in [plan.md](plan.md#kritische-durchsicht-mit-30-prüfern-2026-11-29).
 
 ### 2026-11-29, Bildschirmprüfung bei 200 Prozent Zoom und Veröffentlichung
 

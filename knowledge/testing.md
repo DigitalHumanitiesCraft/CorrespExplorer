@@ -408,3 +408,18 @@ Zwei frische Leser ohne Vorbewertung prüften die gerenderten Atlas-Ansichten be
 Ein dritter frischer Prüfer versuchte danach, die Korrekturen zu widerlegen. Fünf hielten. Die Briefwechselwahl zeigte nach einer Suche im Feld „Korrespondierende suchen“ weiter das entfernte Paar, weil das verbliebene Paar dann nicht unter den Optionen stand. Das Entfernen setzt seither die Suche zurück, nachgeprüft mit und ohne Suche. Die chronologische Tab-Folge der Raum–Zeit-Marken gilt nur ohne aktive Marke, offen in [plan.md](plan.md#barrierefreiheit-und-telefon).
 
 Prüfläufe auf dem korrigierten Stand: Modultests 199 von 199 einschließlich des neuen Parsertests zur Quellenangabe, Offline-Smoke 42 von 42 (ein Zwischenlauf nach der letzten Briefwechselkorrektur meldete bei „Partial API imports“ ein nicht rechtzeitig sichtbares Element, die Wiederholung bestand vollständig), fester Aufgabensatz im Browser 35 bestanden, 22 Handaufgaben unberührt. Der Lesepfad `check-reading.mjs` mit CSV- und JSON-Abgleich bestand in Chrome, Firefox und WebKit bei 360, 950, 1280 und 1920 Pixel.
+
+## Kritische Durchsicht mit 30 Prüfern, 2026-11-29
+
+Dreißig unabhängige Prüfer bedienten die öffentliche Fassung `2efa540` mit Playwright, je mit eigener Rolle: Erstnutzerin, Philologin, Netzwerkforscherin, Datenkurator, Tastatur, Accessibility-Baum, Kontrast, Reflow, Texte, Gestaltung, Fehlerzustände, URL-Zustand, klassischer Explorer, Projektseiten, Firefox, WebKit, Aussagegrenzen und ein skeptischer Fachgutachter. Ein weiterer Agent fasste ihre Befunde ohne eigene Bewertung zu 146 Gruppen zusammen ([Liste](../research-artefacts/review-2026-11-29/README.md)). Kein Prüfer hatte einen Screenreader mit Sprachausgabe oder ein physisches Gerät.
+
+Zwanzig Gruppen mit Fehlerverdacht prüfte je ein eigener Agent nach. Er stellte den Befund lokal nach und verortete die Ursache im Code. Dreizehn bestätigten sich als Fehler, fünf erwiesen sich als Gestaltungs- oder Datenfragen, zwei ließen sich nicht als Problem bestätigen. Die dreizehn Korrekturen prüfte die bauende Session mit eigenen Skripten nach. Danach versuchte ein frischer Prüfer, sie zu widerlegen. Widerlegt waren:
+
+- Escape mit anschließendem Enter verengte einen mehrjährigen Zeitraum auf sein erstes Jahr. Seither führt `resetCursorToSelection()` einen gesetzten Zeitraum als Cursorbereich, auch beim ersten Fokus.
+- `atlas_map_status` hing in Raum–Zeit weiter von der Ansicht ab. Der Export bestimmt den Status seither allein aus der Koordinate. Zeit, Raum–Zeit und Briefwechsel liefern für HSA dieselben Werte, 10.333 `mapped` und 1.243 `coordinates`.
+- Am Handy brach ein langer Ortsname die Vorschauzeile in Raum–Zeit um, und die Grafik sprang doch. Seither hat die Zeile auf schmalen Bildschirmen eine feste Höhe von zwei Zeilen. Vor der ersten Wahl zeigt sie einen Hinweis statt leerer Fläche. Nachgeprüft wurde dies mit den drei längsten Ortsnamen bei 360 px.
+- Escape im Punkt-Exportmenü schloss das ganze Popover. Seither hält `stopPropagation` das Ereignis im Menü.
+
+Zusätzlich fand der eigene Lauf zwei Regressionen der Korrekturen. Ein Klick auf „CSV“ legt in WebKit den Fokus auf `main`, und das neue Schließen beim Fokusverlust schloss das Menü vor dem Download. Seither gilt diese Regel nur für Tastaturbedienung. Außerdem war in `paintPopover()` eine Variable doppelt deklariert, sodass das Modul nicht lud. `node --check` erkennt das nur, wenn die Datei als Modul geprüft wird.
+
+Prüfläufe auf dem Endstand dieser Runde: Modultests 199 von 199, Offline-Smoke 42 von 42, fester Aufgabensatz im Browser 35 bestanden und 22 Handaufgaben unberührt, Lesepfad `check-reading.mjs` in Chrome, Firefox und WebKit bei vier Breiten bestanden.

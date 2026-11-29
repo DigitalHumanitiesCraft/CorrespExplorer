@@ -306,6 +306,8 @@ Filter, Export, Datenlage und Kartenwerkzeuge verwenden im Atlas einheitliche Sy
 
 Der Briefwechsel verwendet die Überschrift des Arbeitskopfs. Suche und Briefwechselwahl bleiben beschriftet. Auf die Jahreswahl folgt die Grafik, danach die Belege je Paar. Ein Kreuz entfernt die Vergleichsreihe, stellt die Briefwechselwahl auf das verbleibende Paar und führt den Fokus dorthin zurück.
 
+Die Menüs der Werkzeugleiste (Weitere Ansichten, Bestandswechsel, Export, Punkt-Export) sind Überlagerungen. Es ist immer nur eines offen. Ein Klick daneben oder Wegtabben schließt es, Escape führt zum Menüknopf zurück. In Raum–Zeit behält die Jahresvorschau ihren Platz über der Grafik. Vor der Wahl nennt sie die Handlung, am Handy hat sie die feste Höhe von zwei Zeilen. Ein gesperrter Briefknopf ist verblasst.
+
 Auf niedrigen Bildschirmen, etwa bei 200 Prozent Zoom, wächst die Briefliste mit der Seite statt in einem eigenen Scrollbereich. Am Handy spannt das Export-Menü die Aktionszeile, damit es an beiden Rändern im Bild bleibt. Die Marken der Raum–Zeit-Ansicht folgen in der Tastaturreihenfolge Ort und Jahr.
 
 ## Visuelle Studien zum Vergleich
