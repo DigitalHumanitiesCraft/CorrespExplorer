@@ -310,6 +310,14 @@ Im Schönbach-Entwurf zeigte der rostrote fünfte Brief unmittelbar, was sich be
 
 Der Atlas-Einstieg hält Bestandssuche, Projektlogo und Dateiimport sichtbar. Gemeinsame Abstände und Flächenfarben verbinden Kopf, Uploadbereich und Footer. Vier Beispiel-Links zeigen unter einem kurzen Titel jeweils eine Vorschau. Jahresreihen setzen Versandjahr und Briefzahl zueinander in Beziehung. Der Grazer Einstieg markiert 1913 in der Grazer Zeitreihe. Kleine Mengen zeigen einen Punkt je Briefnachweis. Im Schönbach-Vergleich stehen die gemeinsamen Punkte an denselben Positionen. Die abweichende Datierungsgrundlage ergänzt den fünften Punkt für 1900. Eine gemeinsame Legende nennt Blau für Briefnachweise und Rostrot für die aktive Auswahl. Die Jahreswahl und die Datierungswahl ändern die Zahl und das Ziel des Atlas-Links. Kontur und Unterstreichung zeichnen die Auswahl zusätzlich aus. Ein Pluszeichen markiert im Schönbach-Vergleich den zusätzlichen Briefnachweis. Jeder Einstieg bleibt auch ohne geladene Profildaten als Link verfügbar.
 
+## Katalog, Personensuche und Belegdialoge
+
+Die Dialoge stellen die Aufgabe voran. Im Katalog bilden Suche, Treffer und Ladeaktion den Hauptweg. Zeitraum, Quelle, Abrufdatum und Abfragegrenze öffnen sich bei Bedarf. Die Zahl der gewählten Bestände steht am Ladebutton. Anbieter und Bestandstitel bleiben im Treffer verbunden. Auswahl und ein gesetzter Zeitraum bleiben auch bei geänderter Suche oder eingeklapptem Zeitraum erhalten.
+
+Die Personensuche gruppiert Name und Rolle. Der Briefdialog führt Trefferzahl und Exportformate in einer Zeile zusammen. Gemeinsame Herkunft steht einmal bei der Liste, unterschiedliche Herkunft am jeweiligen Brief. Die Datumsspalte lässt auf schmalen Bildschirmen Raum für die Korrespondierenden. Die Datenlage nennt einen fehlenden Versandzeitpunkt mit dem Bezug zu Ort oder Thema. Die wiederholte Zeile entfällt, wenn derselbe Bestand oder eine leere Jahresauswahl bereits durch den Link zu undatierten Nachweisen erläutert ist.
+
+Katalog, Personensuche, Datenlage und Briefliste verwenden eine Schließen-Schaltfläche mit sichtbarem Zeichen und zugänglichem Namen. Im klassischen Explorer entfallen die Trennlinie im Dialogkopf und der doppelte Abstand zum Inhalt. Im Schönbach-Vergleich bleibt der Titel der Gegenüberstellung sichtbar. Dekorative Zeilentrenner entfallen, Achsen, Datierungsquelle und Editionsbelege bleiben lesbar.
+
 ## Rückmeldungen des Operators
 
 ### 2026-11-29, Platz und Beschriftungen in der Raum-Zeit-Ansicht

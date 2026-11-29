@@ -23,12 +23,13 @@ function node(tag, text, attributes) {
 
 export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exportRows }) {
     const heading = node('h2', 'Briefnachweise', { id: 'evidence-heading', tabIndex: -1 });
-    const close = node('button', 'Schließen', { type: 'button' });
+    const close = node('button', '×', { type: 'button', ariaLabel: 'Schließen', title: 'Schließen', className: 'evidence-close' });
     close.onclick = () => dialog.close();
     const header = node('header');
     header.append(heading, close);
     header.className = 'evidence-heading';
-    const lookup = node('label', 'Metadaten durchsuchen');
+    const lookup = node('label');
+    lookup.append(node('span', 'Metadaten durchsuchen', { className: 'sr' }));
     const search = node('input', '', { type: 'search', placeholder: 'Person, Ort, Datum oder Briefnummer' });
     lookup.append(search);
     const count = node('p');
@@ -67,7 +68,10 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
     if (inline) {
         toolbar.querySelector('a').remove();
         overview.insertBefore(outputs, tableBox);
-        outputs.append(node('span', '', {className:'evidence-export-label'}));
+        count.className = 'evidence-visible-count';
+        outputs.append(count);
+        outputs.setAttribute('role', 'group');
+        outputs.setAttribute('aria-label', 'Briefauswahl und Export');
         for (const type of ['csv', 'json']) {
             const button = node('button', type.toUpperCase(), { type: 'button' });
             button.onclick = () => exportRows(type, matchingRows, heading.textContent, search.value.trim());
@@ -112,13 +116,10 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
         const term = fold(search.value.trim());
         const matching = selection.filter(row => !term || row.search.includes(term));
         matchingRows = matching.map(item => item.row);
-        if (inline) {
-            const scope = search.value.trim() ? 'aus dem Suchergebnis' : 'aus der Auswahl';
-            outputs.firstElementChild.textContent = num(matchingRows.length) + (matchingRows.length === 1 ? ' Brief ' : ' Briefe ') + scope;
-        }
         for (const button of outputs.querySelectorAll('button')) {
             button.disabled = !matchingRows.length;
-            button.title = num(matchingRows.length) + ' Nachweise als ' + button.textContent;
+            const scope = search.value.trim() ? 'Suchergebnis' : 'Briefauswahl';
+            button.title = scope + ' als ' + button.textContent + ' exportieren (' + num(matchingRows.length) + ')';
         }
         count.textContent = matching.length > limit ? num(limit) + ' von ' + num(matching.length) + ' Briefnachweisen angezeigt' : num(matching.length) + (matching.length === 1 ? ' Briefnachweis' : ' Briefnachweise');
         list.replaceChildren(...matching.slice(0, limit).map(({ row }) => {

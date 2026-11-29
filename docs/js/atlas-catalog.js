@@ -4,6 +4,7 @@ import { openCatalogueIndex, searchCatalogueIndex } from './catalogue-index.js';
 const INVENTORY = 'https://correspsearch.net/en/data.html?view=cmiFiles';
 const API = 'https://correspsearch.net/api/v2.0/tei-json.xql';
 const PAGE_SIZE = 15;
+const INVALID_YEAR_RANGE = 'Zwei Jahre in aufsteigender Reihenfolge eingeben.';
 
 function element(tag, properties = {}, ...children) {
     const node = Object.assign(document.createElement(tag), properties);
@@ -22,7 +23,7 @@ function sourceURL(input) {
 function yearRange(first, last) {
     if (!first && !last) return null;
     if (!first || !last || Number(first) > Number(last)) {
-        throw new Error('Zwei Jahre in aufsteigender Reihenfolge eingeben.');
+        throw new Error(INVALID_YEAR_RANGE);
     }
     return String(Number(first)).padStart(4, '0') + '-01-01-' + String(Number(last)).padStart(4, '0') + '-12-31';
 }
@@ -39,7 +40,8 @@ function queryOf(entry, dates) {
  */
 export function mountAtlasCatalog({ dialog, onLoad }) {
     const title = element('h2', { id: 'atlas-import-title' }, 'Bestand öffnen');
-    const close = element('button', { type: 'button', className: 'atlas-import-close', title: 'Schließen' }, 'Schließen');
+    const close = element('button', { type: 'button', className: 'atlas-import-close', title: 'Schließen' }, '×');
+    close.setAttribute('aria-label', 'Schließen');
     const actions = element('nav', { className: 'atlas-import-modes' });
     actions.setAttribute('aria-label', 'Art des Imports');
     const panes = element('div', { className: 'atlas-import-panes' });
@@ -60,21 +62,26 @@ export function mountAtlasCatalog({ dialog, onLoad }) {
     const more = element('button', { type: 'button', className: 'atlas-import-more', hidden: true }, 'Weitere anzeigen');
     const selectedSummary = element('p', { className: 'atlas-catalog-selected' });
     selectedSummary.setAttribute('aria-live', 'polite');
-    const load = element('button', { type: 'submit', className: 'atlas-import-primary', disabled: true }, 'Auswahl laden');
-    const scope = element('small', { className: 'atlas-catalog-scope', id: 'atlas-catalog-scope' },
+    const load = element('button', { type: 'submit', className: 'atlas-import-primary', disabled: true }, 'Bestände laden');
+    const scope = element('p', { className: 'atlas-catalog-scope', id: 'atlas-catalog-limit' },
         'Bis zu ' + new Intl.NumberFormat('de-AT').format(API_DEFAULTS.correspSearchMaxLetters)
         + ' Nachweise je API-Abfrage. Bei großen Beständen den Zeitraum eingrenzen.');
     from.setAttribute('aria-describedby', scope.id);
     to.setAttribute('aria-describedby', scope.id);
+    const rangeLabel = element('summary', {}, 'Zeitraum eingrenzen');
+    const range = element('details', { className: 'atlas-catalog-range' }, rangeLabel,
+        element('div', { className: 'atlas-catalog-years' },
+            element('label', { htmlFor: from.id }, 'Ab Jahr', from),
+            element('label', { htmlFor: to.id }, 'Bis Jahr', to)));
     const external = element('a', { href: INVENTORY, target: '_blank', rel: 'noopener noreferrer' }, 'Verzeichnis bei correspSearch');
+    const help = element('details', { className: 'atlas-catalog-help' },
+        element('summary', { id: 'atlas-catalog-scope' }, 'Quelle und Abrufgrenze'),
+        scope, element('p', { className: 'atlas-catalog-source' }, external));
     const catalog = element('form', { className: 'atlas-catalog-form', id: 'atlas-import-catalog' },
         element('div', { className: 'atlas-catalog-controls' },
-            element('label', { htmlFor: search.id }, 'Titel oder Datenanbieter', search),
-            element('label', { htmlFor: from.id }, 'Ab Jahr', from),
-            element('label', { htmlFor: to.id }, 'Bis Jahr', to)),
-        scope, summary, list, more,
-        element('div', { className: 'atlas-catalog-submit' }, selectedSummary, load),
-        element('p', { className: 'atlas-catalog-source' }, external));
+            element('label', { htmlFor: search.id }, 'Titel oder Datenanbieter', search), range),
+        summary, list, more,
+        element('div', { className: 'atlas-catalog-submit' }, help, selectedSummary, load));
 
     const files = element('input', { type: 'file', multiple: true, required: true, id: 'atlas-import-files-input',
         accept: '.xml,.cmif,.tei,text/xml,application/xml' });
@@ -103,7 +110,8 @@ export function mountAtlasCatalog({ dialog, onLoad }) {
 
     function updateSelection() {
         const n = selected.size;
-        selectedSummary.textContent = n ? n + (n === 1 ? ' Bestand gewählt' : ' Bestände gewählt') : '';
+        selectedSummary.textContent = n + (n === 1 ? ' Bestand gewählt' : ' Bestände gewählt');
+        load.textContent = n ? n + (n === 1 ? ' Bestand laden' : ' Bestände laden') : 'Bestände laden';
         load.disabled = n === 0 || busy;
     }
 
@@ -198,6 +206,16 @@ export function mountAtlasCatalog({ dialog, onLoad }) {
         mode.button.addEventListener('click', () => setMode(name));
         actions.append(mode.button);
     }
+    for (const field of [from, to]) field.addEventListener('input', () => {
+        if (!from.value && !to.value) rangeLabel.textContent = 'Zeitraum eingrenzen';
+        else if (!from.value || !to.value || Number(from.value) > Number(to.value)) rangeLabel.textContent = 'Zeitraum prüfen';
+        else rangeLabel.textContent = 'Zeitraum ' + (from.value === to.value ? from.value : from.value + '–' + to.value);
+        range.classList.toggle('atlas-catalog-range--active', Boolean(from.value || to.value));
+        if (status.textContent === INVALID_YEAR_RANGE &&
+            ((!from.value && !to.value) || (from.value && to.value && Number(from.value) <= Number(to.value)))) {
+            status.textContent = '';
+        }
+    });
     search.addEventListener('input', () => {
         launchSource = null;
         visibleCount = PAGE_SIZE;
@@ -216,6 +234,7 @@ export function mountAtlasCatalog({ dialog, onLoad }) {
             if (selected.size) submit(catalog, { queries: [...selected.values()].map(entry => queryOf(entry, dates)) });
         } catch (error) {
             status.textContent = error.message;
+            range.open = true;
             (!from.value ? from : to).focus();
         }
     });

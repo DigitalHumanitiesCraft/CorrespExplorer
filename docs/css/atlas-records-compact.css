@@ -15,7 +15,7 @@
 
 #atlas-evidence .evidence-search {
     justify-content: flex-start;
-    margin-top: var(--space-md);
+    margin-top: var(--space-sm);
 }
 
 #atlas-evidence .evidence-search label {
@@ -40,11 +40,36 @@
     display: none;
 }
 
-#atlas-evidence .evidence-export-label {
-    flex: 1 1 14rem;
+#atlas-evidence .evidence-visible-count {
+    flex: 1 1 12rem;
+    margin: 0;
+    font-size: var(--font-size-sm);
+}
+#atlas-evidence .evidence-close {
+    display: grid;
+    place-items: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    font-size: 1.5rem;
+}
+#atlas-evidence .evidence-table td {
+    border-block-end: 0;
+}
+#atlas-evidence .evidence-table tr:focus-within,
+#atlas-evidence .evidence-table tbody tr:hover {
+    background: var(--project-surface, var(--color-bg-light));
+}
+#atlas-evidence :is(.evidence-downloads button, .evidence-table td button) {
+    min-block-size: 44px;
 }
 
 @media (max-width: 480px) {
+    #atlas-evidence table[data-has-place="false"][data-has-edition="false"] th:first-child {
+        width: 27%;
+    }
+    #atlas-evidence table[data-has-place="false"][data-has-edition="false"] th:nth-child(2) {
+        width: 73%;
+    }
     #atlas-evidence .evidence-table :is(th, td) {
         display: table-cell;
     }

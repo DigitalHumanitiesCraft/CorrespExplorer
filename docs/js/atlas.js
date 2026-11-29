@@ -802,9 +802,8 @@ function refresh() {
     if (inlineReading) {
         const header = $('reading-header');
         header.hidden = false;
-        const collection = $('dataset').selectedOptions[0]?.text || '';
         text('reading-title', readingTitle());
-        text('reading-summary', collection);
+        $('reading-title').hidden = showingContexts;
         text('open-evidence', num(selection.length) + (selection.length === 1 ? ' Brief öffnen' : ' Briefe öffnen'));
         $('open-evidence').disabled = !selection.length;
         const comparisonLink = $('graz-vienna-link');
@@ -846,7 +845,10 @@ function refresh() {
     $('atlas-undated').hidden = !undatedRows.length || profile.time === 'records' || !showingTime;
     if (undatedRows.length) {
         const scope = $('topic').value ? ' zum Thema' : '';
-        text('atlas-undated', num(undatedRows.length) + ' ' + (undatedRows.length === 1 ? 'Nachweis' : 'Nachweise') + scope + ' ohne bestimmbares Versandjahr');
+        const origin = [$('place'), $('compare-place')].filter(field => field.value)
+            .map(field => field.selectedOptions[0].text).join(' und ');
+        const location = origin ? ' aus ' + origin : '';
+        text('atlas-undated', num(undatedRows.length) + ' ' + (undatedRows.length === 1 ? 'Nachweis' : 'Nachweise') + location + scope + ' ohne bestimmbares Versandjahr');
     }
     const mapReading = networkVisible ? 'Absendeort wählen, um sein Personennetz zu öffnen.' : mapAvailable ? 'Absendeorte öffnen Briefe. Ringe bündeln Nachweise.' : 'Kreisfläche nach Briefzahl';
     const cubeReading = 'Höhe = Versandjahr, Breite = Briefzahl';
@@ -1196,7 +1198,11 @@ $('coverage').onclick=()=>{
     text('quality-import-coverage', importCoverage);
     $('quality-import-coverage').hidden = !importCoverage;
     text('quality-overview', num(mappable) + ' von ' + num(selection.length) + ' Nachweisen haben einen kartierbaren Absendeort.');
-    $('quality-items').replaceChildren(...Object.entries(reasonLabel).filter(([id]) => id in dataGroups).map(([id,label])=>{
+    const undatedLinkVisible = !$('atlas-undated').hidden;
+    const sameUndatedGroup = !dataGroups.year.length || dataGroups.year.length === undatedRows.length;
+    const reasons = Object.entries(reasonLabel).filter(([id]) => id in dataGroups
+        && !(id === 'year' && undatedLinkVisible && sameUndatedGroup));
+    $('quality-items').replaceChildren(...reasons.map(([id,label])=>{
         const item=element('li',{}), button=element('button',{type:'button'},label+' ('+num(dataGroups[id]?.length||0)+')');
         button.onclick=()=>{
             excluded=id;
@@ -1432,10 +1438,9 @@ function openReading(focus = true, opener = document.activeElement) {
 }
 if (inlineReading) {
     const title = element('h1', {id:'reading-title'});
-    const summary = element('p', {id:'reading-summary'});
     const button = $('open-evidence');
     const header = element('section', {id:'reading-header',hidden:true});
-    header.append(title, summary);
+    header.append(title);
     const area = element('div', {className:'reading-workspace'});
     const graphic = element('div', {className:'reading-graphic'});
     $('atlas-space-heading').before(header);
@@ -1501,9 +1506,11 @@ $('open-people').onclick = () => {
     people.open();
 };
 $('atlas-import').addEventListener('close', () => {
-    if (!document.activeElement || document.activeElement === document.body
-        || $('atlas-collection-actions').contains(document.activeElement)) {
-        $('atlas-collection-actions').querySelector('summary').focus({ preventScroll: true });
+    const focused = document.activeElement;
+    if (!focused || focused === document.body || $('atlas-import').contains(focused)
+        || $('atlas-collection-actions').contains(focused)) {
+        const menu = $('atlas-collection-actions').querySelector('summary');
+        (menu.getClientRects().length ? menu : $('start-catalogue-query')).focus({ preventScroll: true });
     }
 });
 $('cmif').onchange = async event => {

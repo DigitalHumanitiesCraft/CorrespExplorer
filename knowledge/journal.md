@@ -46,6 +46,10 @@ Als Ausgangspunkt der Startseite ist die [lokale Fassung mit Projektlogo und Upl
 
 ## Einträge
 
+### 2026-11-29, Ebenen und Trennlinien in Such- und Belegdialogen
+
+Die markierte Bildschirmaufnahme des Katalogs führte zu einer kompakteren Suche. Zeitraum und Abrufinformationen bleiben zugänglich, der Ladebutton benennt die Auswahl. Ein unabhängiger Lesetest bestätigte den Weg am Desktop und auf dem Handy. Die gleiche Gestaltungsregel gilt in Personensuche, Briefliste, Datenlage und Editionsvergleich. Beim Schließen eines direkt geöffneten Katalogs kehrt der Fokus zur sichtbaren Bestandssuche zurück.
+
 ### 2026-11-29, Auswahl direkt in den Beispielgrafiken
 
 Nach der Rückmeldung zu den Begriffen und Farben entfällt der Untertitel. Eine gemeinsame Legende erklärt die Farbbedeutungen. Die Vorschauen lassen Versandjahr oder Datierungsgrundlage wählen. Briefzahl und Verweis beziehen sich auf denselben Zustand. Der [Lesetest](testing.md#datenvorschauen-am-atlas-einstieg) prüft den Weg von der Auswahl in der Vorschau bis zur entsprechenden Menge im Atlas.

@@ -270,7 +270,25 @@
 </div>
 
 <dialog id="atlas-evidence" aria-labelledby="evidence-heading"></dialog>
-<dialog id="quality"><header><h2>Datenlage der aktiven Filter</h2><button id="dismiss-quality" type="button">Schließen</button></header><p id="quality-overview"></p><p id="quality-topics" hidden></p><button id="atlas-undated" type="button" hidden></button><p id="quality-import-coverage" hidden></p><ul id="quality-items"></ul><p><a href="data/atlas/SOURCES.html">Quellen und Lizenzen der Karte</a></p><div id="quality-selection" hidden><label for="quality-search">Nachweise durchsuchen</label><input id="quality-search" type="search"><p id="quality-count"></p><ol id="quality-results"></ol><button id="quality-more" hidden>Mehr Nachweise anzeigen</button></div></dialog><p id="message" role="status" class="atlas-notice" hidden></p>
+<dialog id="quality" aria-labelledby="quality-title">
+    <header>
+        <h2 id="quality-title">Datenlage</h2>
+        <button id="dismiss-quality" type="button" aria-label="Schließen" title="Schließen">×</button>
+    </header>
+    <p id="quality-overview"></p>
+    <p id="quality-topics" hidden></p>
+    <p id="quality-import-coverage" hidden></p>
+    <ul id="quality-items"></ul>
+    <button id="atlas-undated" type="button" hidden></button>
+    <div id="quality-selection" hidden>
+        <label class="sr" for="quality-search">Nachweise durchsuchen</label>
+        <input id="quality-search" type="search" placeholder="Nachweise durchsuchen">
+        <p id="quality-count" role="status"></p>
+        <ol id="quality-results"></ol>
+        <button id="quality-more" type="button" hidden>Mehr Nachweise anzeigen</button>
+    </div>
+    <footer><a href="data/atlas/SOURCES.html">Kartenquellen und Lizenzen</a></footer>
+</dialog><p id="message" role="status" class="atlas-notice" hidden></p>
 </section>
 </main>
 <footer class="project-footer">

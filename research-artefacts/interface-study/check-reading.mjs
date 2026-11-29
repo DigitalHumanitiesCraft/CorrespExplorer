@@ -125,6 +125,21 @@ async function comparison(page) {
     }
 }
 
+async function catalogueDialog(page) {
+    await page.goto(new URL('atlas.html?import=catalog', base).href);
+    const dialog = page.locator('#atlas-import');
+    await dialog.locator('#atlas-catalog-search').fill('Hu');
+    const first = dialog.getByRole('checkbox').first();
+    await first.check();
+    await dialog.getByRole('button', { name: '1 Bestand laden' }).waitFor();
+    assert.ok(!await dialog.locator('#atlas-catalog-from').isVisible());
+    await shot(page, 'bestandsdialog');
+    await dialog.getByText('Zeitraum eingrenzen', { exact: true }).click();
+    await dialog.locator('#atlas-catalog-from').waitFor();
+    await first.press('Escape');
+    await page.waitForFunction(() => document.activeElement.id === 'start-catalogue-query');
+}
+
 async function entryProfiles(page) {
     await page.goto(new URL('atlas.html', base).href);
     const examples = page.locator('.examples li a');
@@ -229,6 +244,7 @@ try {
         page.on('pageerror', error => console.error(error));
         page.on('console', message => { if (message.type() === 'warning') console.warn(message.text()); });
         try {
+            await catalogueDialog(page);
             await entryProfiles(page);
             await linkedNetwork(page);
             await spatialSelection(page);
@@ -252,10 +268,17 @@ try {
             await page.locator('#coverage').click();
             await page.locator('#quality-topics').getByText('37 von 59 mit Themenangabe.').waitFor();
             await page.locator('#atlas-undated').getByText(/46.*ohne bestimmbares Versandjahr/).waitFor();
+            assert.equal(await page.locator('#quality-items').getByText(/Ohne zugewiesenes Versandjahr/).count(), 0);
+            await shot(page, 'datenlage');
             await page.locator('#dismiss-quality').click();
             const graz = await globalRecords(page, 59);
             assert.ok(graz.json.letters.every(row => row.year === 1913 && String(row.place_sent.geonames_id) === '2778067'));
             await showList(page, 'graz');
+            if (width === 360) {
+                const headers = await page.locator('#atlas-evidence th').all();
+                assert.equal(headers.length, 2);
+                assert.ok((await headers[0].boundingBox()).width < (await headers[1].boundingBox()).width);
+            }
             const dialog = page.locator('#atlas-evidence');
             const firstRow = dialog.locator('tbody [data-record]').first();
             const firstId = await firstRow.getAttribute('data-record');

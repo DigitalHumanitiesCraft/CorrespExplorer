@@ -140,7 +140,7 @@
     gap: var(--space-sm) var(--space-lg);
     align-items: center;
     padding-block: var(--space-xs);
-    border-top: 1px solid var(--color-border-light);
+
 }
 
 .atlas-contexts__row span { overflow-wrap: anywhere; }
@@ -234,7 +234,6 @@
 
 .atlas-contexts__edition {
     padding-block: var(--space-xs) var(--space-sm);
-    border-block-start: 1px solid var(--color-border-light);
 }
 
 .atlas-contexts__edition-head {

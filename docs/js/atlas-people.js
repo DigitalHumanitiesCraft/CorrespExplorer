@@ -53,7 +53,8 @@ function element(tag, properties = {}, ...children) {
 export function mountAtlasPeople(dialog) {
     const name = element('h2', { id: 'atlas-people-title' }, 'Personensuche');
     dialog.setAttribute('aria-labelledby', name.id);
-    const close = element('button', { type: 'button', className: 'atlas-import-close' }, 'Schließen');
+    const close = element('button', { type: 'button', className: 'atlas-import-close', title: 'Schließen' }, '×');
+    close.setAttribute('aria-label', 'Schließen');
     const suggestions = element('datalist', { id: 'atlas-people-suggestions' });
     const status = element('p', { className: 'atlas-people-status' });
     status.setAttribute('role', 'status');
@@ -72,7 +73,7 @@ export function mountAtlasPeople(dialog) {
         role.setAttribute('aria-label', roleLabel);
         return {
             input, role, field: element('div', { className: 'atlas-person-field' },
-                element('label', {}, label, input), element('label', {}, 'Rolle', role))
+                element('label', {}, label, input), role)
         };
     }
 
@@ -81,16 +82,17 @@ export function mountAtlasPeople(dialog) {
     const from = element('input', { type: 'number', min: '1', max: '9999' });
     const to = element('input', { type: 'number', min: '1', max: '9999' });
     const hint = element('p', { id: 'atlas-people-hint' },
-        'Namensvorschläge aus dem Hugo Schuchardt Archiv. Für weitere Personen eine Normdatenadresse oder GND-Nummer eingeben.');
+        'Vorschläge aus dem Hugo Schuchardt Archiv. Alternativ GND-Nummer oder Normdatenadresse eingeben.');
     const cap = new Intl.NumberFormat('de-DE').format(API_DEFAULTS.correspSearchMaxLetters);
-    const source = element('a', { href: 'https://correspsearch.net/de/suche.html', target: '_blank', rel: 'noopener noreferrer' }, 'Weitere Personen bei correspSearch finden');
+    const source = element('a', { href: 'https://correspsearch.net/de/suche.html', target: '_blank', rel: 'noopener noreferrer' }, 'Personen bei correspSearch finden');
     const form = element('form', { className: 'atlas-people-form' },
         hint, first.field, second.field, suggestions,
         element('fieldset', { className: 'atlas-person-years' }, element('legend', {}, 'Zeitraum (optional)'),
             element('label', {}, 'Ab Jahr', from), element('label', {}, 'Bis Jahr', to)),
-        element('p', {}, 'CorrespExplorer lädt bis zu ' + cap + ' Nachweise je Abfrage.'),
         status, element('div', { className: 'atlas-people-actions' },
-            element('button', { type: 'submit', className: 'atlas-import-primary' }, 'Briefnachweise laden'), source));
+            element('button', { type: 'submit', className: 'atlas-import-primary' }, 'Briefnachweise laden'),
+            element('p', { className: 'atlas-people-source' }, source,
+                element('span', {}, 'Bis zu ' + cap + ' Nachweise je Abfrage'))));
     dialog.replaceChildren(element('div', { className: 'atlas-import-shell' },
         element('header', { className: 'atlas-import-head' }, name, close), form));
 
