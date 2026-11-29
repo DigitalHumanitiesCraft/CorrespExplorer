@@ -31,6 +31,7 @@ Die Wissensbasis von CorrespExplorer richtet sich an Menschen und Coding-Agents,
 | Pfad | Funktion | Routing Question | Aktualisierung |
 |---|---|---|---|
 | [journal.md](journal.md) | Provenance | Was ist offen, und wie ist der heutige Stand entstanden? | bei jedem Übergang, `## Open` bei jeder Übergabe |
+| [journal-archive.md](journal-archive.md) | Provenance | Wie lauteten die verdichteten Einträge im Wortlaut? | nur ergänzt, beim Verdichten des Journals |
 | [project.md](project.md) | Charter | Wofür ist das Werkzeug da, wofür nicht, und woran wird es entwickelt? | bei Änderung von Zweck oder Abgrenzung |
 | [specification.md](specification.md) | Specification | Was soll das Werkzeug für Forschende leisten, was davon tut es, wie prüft man es, und warum ist es so gebaut? | bei neuen Stories, Entscheidungen und Änderungen des Funktionsumfangs |
 | [data.md](data.md) | Material | Was liest das Werkzeug, was enthalten die Datensätze und die erzeugten Dateien, wie verhält sich das gemeinsame Briefmodell dazu? | bei neuen Datensätzen, Quellen oder Parser-Änderungen |

@@ -98,7 +98,7 @@ Startseite, Atlas, klassischer Explorer und Projektseite verwenden dieselbe Wort
 
 ## Aufräumen
 
-Der Aufräumplan hält Briefnachweise, Datierungsgenauigkeit, Quellenangaben und veröffentlichte Direktlinks als Prüfgrößen fest. Jeder Umbau erhält einen eigenen Vergleich gegen den bisherigen Stand. Die technische Bereinigung der alten Seitenleiste, der Vergleichssteuerung und der zugehörigen CSS-Regeln steht im [Journal](journal.md#2026-11-29-bereinigung-des-klassischen-explorers).
+Der Aufräumplan hält Briefnachweise, Datierungsgenauigkeit, Quellenangaben und veröffentlichte Direktlinks als Prüfgrößen fest. Jeder Umbau erhält einen eigenen Vergleich gegen den bisherigen Stand. Die technische Bereinigung der alten Seitenleiste, der Vergleichssteuerung und der zugehörigen CSS-Regeln steht im [Journal-Archiv](journal-archive.md#2026-11-29-bereinigung-des-klassischen-explorers).
 
 Die gemeinsame [Briefwechselauswertung](architecture.md#briefwechsel-im-personenvergleich) ist umgesetzt. Ihre Quellenprüfung steht unter [Jahresvergleich der Briefwechsel](testing.md#jahresvergleich-der-briefwechsel).
 
