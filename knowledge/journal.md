@@ -23,11 +23,11 @@ related: [project, specification, plan]
 
 ## Open
 
-Stand vom 2026-11-29 abends. Die Arbeit folgt dem [Ausbauplan bis 0.12.0](plan.md#ausbau-bis-0120), Iteration 0.10.0 ist großenteils gebaut und nicht gepusht. Die öffentliche Fassung unter https://dhcraft.org/CorrespExplorer/ steht auf `4e5e12d`. Der Einstieg für eine neue Session ist [CorrespExplorer als Forschungswerkzeug](research-workspace.md), der Prüfstand steht in [testing.md](testing.md).
+Stand vom 2026-11-29 abends. Die Arbeit folgt dem [Ausbauplan bis 0.12.0](plan.md#ausbau-bis-0120), Der erste Teil von Iteration 0.10.0 ist gebaut und gepusht, die öffentliche Fassung unter https://dhcraft.org/CorrespExplorer/ steht auf `6fe2879`. Die Session wurde am Abend des 2026-11-29 kontrolliert beendet. Der Einstieg für eine neue Session ist [CorrespExplorer als Forschungswerkzeug](research-workspace.md), der Prüfstand steht in [testing.md](testing.md).
 
 Für 0.10.0 ohne Entscheidung des Operators zu tun:
 
-1. Briefzahl je Person im Register: `preprocessing/build_correspsearch_counts.py` lief am 2026-11-29 ab 21:15 im Hintergrund mit einem Cache in der Session-Ablage, rund 100 Personen in zwei bis drei Minuten. Ist der Lauf nicht beendet, erneut starten mit `--cache <Datei>`. Ein abgebrochener Lauf ohne Cache beginnt von vorn. Der Lauf schreibt `docs/data/atlas/correspsearch-persons.json` erst am Ende. Danach prüfen, dass die Suche „Hugo“ Hofmannsthal als Person zeigt, und den Smoke-Test um die vierte Spalte ergänzen. Solange der Lauf andauert, teilt er sich das Rate-Limit von correspSearch mit dem Browser.
+1. Briefzahl je Person im Register: `preprocessing/build_correspsearch_counts.py` hat 500 von 15.141 Personen gezählt und wurde beim Sessionende angehalten. Der Cache liegt in `.claude/counts-cache.json` (von Git ignoriert). Fortsetzen mit `python -X utf8 preprocessing/build_correspsearch_counts.py --cache .claude/counts-cache.json`, im Hintergrund, rund 100 Personen in zwei bis drei Minuten. Das Register `docs/data/atlas/correspsearch-persons.json` wird erst am Ende geschrieben und ist bis dahin unverändert. Danach prüfen, dass die Suche „Hugo“ Hofmannsthal als Person zeigt, und den Smoke-Test um die vierte Spalte ergänzen. Solange der Lauf andauert, teilt er sich das Rate-Limit von correspSearch mit dem Browser.
 2. Die Prüferrunde für Startseite und Bestandssuche, die die Abnahme von 0.10.0 verlangt, steht aus. Danach Changelog-Abschnitt auf 0.10.0 setzen. Tag und Release macht der Operator.
 3. Journal verdichten (Übergabe in der Tiefe): ältere Einträge unverändert nach `journal-archive.md`, im Journal eine Zusammenfassung je Meilenstein.
 4. Prüfungen, die auf dem Prüfrechner fehlten: Screenreader mit prüfbarer Sprachausgabe (weder NVDA noch Orca installiert), 200 Prozent Zoom in Firefox und WebKit, physische Touchgeräte, axe-core, die manuellen Aufgaben des Aufgabensatzes.
@@ -49,6 +49,12 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 - Den Einstieg in das Hugo Schuchardt Archiv nannte sie „fast ein bisschen überfordernd“. Der Explorer öffnet mit allen Personen, Karte, Zeitleiste und Themenraster zugleich.
 
 ## Einträge
+
+### 2026-11-29, Push und Sessionende
+
+- Anlass: Auftrag des Operators „push udn lass usn die session kontolliert beenden“.
+- Geändert: `2bdabd9`, `96e479a` und `6fe2879` gepusht, GitHub Pages hat `6fe2879` gebaut. Der Zähllauf der Briefzahlen ist bei 500 Personen angehalten, sein Cache liegt in `.claude/counts-cache.json`.
+- Belege: Vor dem Push enthielten die ausgelieferten Änderungen unter `docs/` nur geänderte Seiten-, Stil- und Skriptdateien, keine neuen Dateien und kein internes Material. Die Prüfung der Startseite gegen https://dhcraft.org/CorrespExplorer/atlas.html bei 1440 und 360 px zeigte Übersicht, gruppierte Treffer für „Hugo“ mit Schuchardt (11.588 Briefe) und keine Seitenfehler.
 
 ### 2026-11-29, Iteration 0.10.0, erster Teil
 
