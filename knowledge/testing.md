@@ -49,7 +49,7 @@ Der Lesetest öffnet Graz 1913, wählt 1912 und prüft den Wechsel auf 132 Brief
 
 ### Datenvorschauen am Atlas-Einstieg
 
-Der integrierte Lesetest prüft vier Beispiel-Links, die Grazer Jahresmarke, die fünf Nachlassbelege und den einzelnen zusätzlichen Punkt des Editionsvergleichs. Ein gesonderter Browserlauf prüfte in Chrome und WebKit bei Desktop- und Handybreiten die Ausrichtung gemeinsamer Schönbach-Punkte, die Navigation und das Verhalten bei blockierter Profildatei. Eine unabhängige Erstlektüre bestätigte die Zuordnung des Grazer Einstiegs und die Lesbarkeit der beiden Zählungen.
+Der integrierte Lesetest prüft vier Beispiel-Links, die Grazer Jahresmarke, die fünf Nachlassbelege und den einzelnen zusätzlichen Punkt des Editionsvergleichs. Ein gesonderter Browserlauf prüfte in Chrome und WebKit bei Desktop- und Handybreiten die Ausrichtung gemeinsamer Schönbach-Punkte, die Navigation und das Verhalten bei blockierter Profildatei. Eine unabhängige Erstlektüre bestätigte die Zuordnung des Grazer Einstiegs und die Lesbarkeit der beiden Zählungen. Die Prüfung der interaktiven Fassung wählt Graz 1912 und die Schönbach-Lesart „Editionsanmerkung“. Die Ziele im Atlas zeigen die dazugehörigen Auswahlzahlen. Am Desktop wurde der Link per Enter und mobil durch emuliertes Antippen geöffnet. axe-core meldete für die Startseite mit der alternativen Schönbach-Datierung bei 1280 und 390 Pixeln keine automatisiert erkannten Verstöße.
 
 ## Transferprüfung des nächsten Promptotypes
 

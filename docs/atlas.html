@@ -30,10 +30,7 @@
 <button type="submit">Suchen</button><ul id="start-catalogue-options" class="start-catalogue-options" role="listbox" aria-label="Bestandstreffer" hidden></ul></div>
 <p id="start-catalogue-status" role="status"></p></form><a class="import" href="atlas.html?import=files">CMIF öffnen</a></header>
 <main class="upload-home" id="upload-home" tabindex="-1">
-    <div class="upload-home__intro">
-        <h1><img src="assets/dhcraft/dhcraft-mark-watercolor-128.png" alt="" width="72" height="72">CorrespExplorer</h1>
-        <p class="intro">Erkunden Sie historische Briefwechsel. Wer schrieb wem, wann und von wo?</p>
-    </div>
+    <h1 class="upload-home__intro"><img src="assets/dhcraft/dhcraft-mark-watercolor-128.png" alt="" width="72" height="72">CorrespExplorer</h1>
     <section class="drop-area" aria-labelledby="upload-title">
         <div>
             <h2 id="upload-title">Eigene CMIF-Dateien öffnen</h2>
@@ -47,28 +44,40 @@
     </section>
     <section class="examples" aria-labelledby="examples-title">
         <h2 id="examples-title">Beispiele</h2>
-        <p class="examples__scale" hidden>Eigene Skala je Beispiel</p>
+        <div class="examples__guide" hidden>
+            <span><i aria-hidden="true"></i> Briefnachweise</span>
+            <span><i aria-hidden="true"></i> Auswahl</span>
+            <span>Jahr oder Datierung wählen und im Atlas öffnen.</span>
+        </div>
         <ul role="list">
-            <li><a href="atlas.html?dataset=hsa&amp;view=time&amp;place=2778067&amp;from=1913&amp;to=1913">
-                <span class="examples__title">Briefe aus Graz 1913</span>
-                <span class="examples__arrow" aria-hidden="true">→</span>
+            <li>
+                <h3 class="examples__title">Briefe aus Graz</h3>
                 <span class="examples__profile" data-entry-profile="hsa-graz" data-focus-year="1913" hidden></span>
-            </a></li>
-            <li><a href="atlas.html?dataset=triangle&amp;view=exchanges">
-                <span class="examples__title">Humboldt, Gauß und Bessel</span>
-                <span class="examples__arrow" aria-hidden="true">→</span>
+                <div class="examples__actions">
+                    <a href="atlas.html?dataset=hsa&amp;view=time&amp;place=2778067&amp;from=1913&amp;to=1913"><span class="sr">Briefe aus Graz: </span><span data-preview-action>Im Atlas öffnen</span><span aria-hidden="true">→</span></a>
+                </div>
+            </li>
+            <li>
+                <h3 class="examples__title">Humboldt, Gauß und Bessel</h3>
                 <span class="examples__profile" data-entry-profile="triangle" hidden></span>
-            </a></li>
-            <li><a href="atlas.html?dataset=schoenbach&amp;view=time">
-                <span class="examples__title">Nachlass Schönbach</span>
-                <span class="examples__arrow" aria-hidden="true">→</span>
+                <div class="examples__actions">
+                    <a href="atlas.html?dataset=triangle&amp;view=exchanges"><span class="sr">Humboldt, Gauß und Bessel: </span><span data-preview-action>Im Atlas öffnen</span><span aria-hidden="true">→</span></a>
+                </div>
+            </li>
+            <li>
+                <h3 class="examples__title">Nachlass Schönbach</h3>
                 <span class="examples__profile" data-entry-profile="schoenbach" hidden></span>
-            </a></li>
-            <li><a href="atlas.html?dataset=schoenbach-comparison&amp;collectionYear=1900">
-                <span class="examples__title">Schönbach 1900</span>
-                <span class="examples__arrow" aria-hidden="true">→</span>
+                <div class="examples__actions">
+                    <a href="atlas.html?dataset=schoenbach&amp;view=time"><span class="sr">Nachlass Schönbach: </span><span data-preview-action>Im Atlas öffnen</span><span aria-hidden="true">→</span></a>
+                </div>
+            </li>
+            <li>
+                <h3 class="examples__title">Schönbach 1900</h3>
                 <span class="examples__profile" data-entry-profile="schoenbach-comparison" hidden></span>
-            </a></li>
+                <div class="examples__actions">
+                    <a href="atlas.html?dataset=schoenbach-comparison&amp;collectionYear=1900"><span class="sr">Schönbach 1900: </span><span data-preview-action>Im Atlas öffnen</span><span aria-hidden="true">→</span></a>
+                </div>
+            </li>
         </ul>
     </section>
 </main>

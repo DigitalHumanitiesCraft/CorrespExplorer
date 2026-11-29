@@ -46,6 +46,10 @@ Als Ausgangspunkt der Startseite ist die [lokale Fassung mit Projektlogo und Upl
 
 ## Einträge
 
+### 2026-11-29, Auswahl direkt in den Beispielgrafiken
+
+Nach der Rückmeldung zu den Begriffen und Farben entfällt der Untertitel. Eine gemeinsame Legende erklärt die Farbbedeutungen. Die Vorschauen lassen Versandjahr oder Datierungsgrundlage wählen. Briefzahl und Verweis beziehen sich auf denselben Zustand. Der [Lesetest](testing.md#datenvorschauen-am-atlas-einstieg) prüft den Weg von der Auswahl in der Vorschau bis zur entsprechenden Menge im Atlas.
+
 ### 2026-11-29, Datenzeichen als Einstieg in die Beispiele
 
 Die Rückmeldung zum Bildschirmbild benannte zu viel Text und zu viele Ebenen. Die Atlas-Startseite bündelt deshalb Titel, Grafik und Ziel in einem Link je Beispiel. Datenprofile und Schönbach-Zählungen werden aus den Auswertungsfunktionen des Atlas erzeugt. Die [Browserprüfung](testing.md#datenvorschauen-am-atlas-einstieg) bestätigt Startwege und Datenzeichen.

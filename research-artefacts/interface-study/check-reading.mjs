@@ -138,6 +138,21 @@ async function entryProfiles(page) {
     assert.equal(await comparison.locator('circle.examples__comparison-reading').count(), 1);
     assert.match(await comparison.innerText(), /CMIF: 4.*Poststempel: 5/s);
     await shot(page, 'einstieg');
+    const grazYear = page.getByLabel('Versandjahr für Briefe aus Graz');
+    await grazYear.selectOption('1912');
+    assert.match(await examples.first().innerText(), /132 Briefe im Atlas/);
+    assert.equal(new URL(await examples.first().getAttribute('href')).searchParams.get('from'), '1912');
+    if (page.viewportSize().width > 360) {
+        await profiles.first().locator('[data-preview-value="1913"]').click();
+        assert.equal(await grazYear.inputValue(), '1913');
+    }
+    const reading = page.getByLabel('Datierung für Schönbach 1900');
+    assert.match(await examples.last().innerText(), /4 Briefe im Atlas/);
+    await reading.selectOption('editorial-note');
+    assert.match(await examples.last().innerText(), /5 Briefe im Atlas/);
+    await examples.last().click();
+    await page.locator('#atlas-contexts .atlas-contexts__edition').first()
+        .getByRole('button', { name: /5 Nachweise für 1900/ }).waitFor();
 }
 
 async function linkedNetwork(page) {
