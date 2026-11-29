@@ -46,6 +46,11 @@ Als Ausgangspunkt der Startseite ist die [lokale Fassung mit Projektlogo und Upl
 
 ## Einträge
 
+### 2026-11-29, Wissensstand der statischen Webfassung
+
+[CorrespExplorer als Forschungswerkzeug](research-workspace.md) ordnet Datenbasis, Lesepfade und Prüfergebnisse dem Code-Stand `7c7acc8` zu und benennt die offenen fachlichen Fragen.
+
+
 ### 2026-11-29, Einstieg und Tastaturbedienung der Briefliste
 
 - Anlass: Prüfung der statischen Fassung und Aufräumen nach der Übernahme der Studienoberfläche.

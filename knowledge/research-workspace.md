@@ -1,0 +1,59 @@
+---
+title: CorrespExplorer als Forschungswerkzeug
+project:
+  name: CorrespExplorer
+  repository: https://github.com/DigitalHumanitiesCraft/CorrespExplorer
+method:
+  name: Promptotyping
+  url: https://dhcraft.org/Promptotyping/
+status: draft
+language: de
+created: 2026-11-29
+updated: 2026-11-29
+related: [project, specification, data, design, architecture, testing, plan, journal]
+---
+
+# CorrespExplorer als Forschungswerkzeug
+
+CorrespExplorer erschließt historische Korrespondenz über die Metadaten von Briefeditionen. Forschende können untersuchen, wer wem schrieb, welche Orte und Zeiträume belegt sind und welche Personen oder Themen eine Edition erfasst hat. Hinter einer Zahl in der Grafik steht eine Auswahl konkreter Briefnachweise. Diese Auswahl lässt sich öffnen, durchsuchen, bis zur Edition verfolgen und exportieren. Der hier beschriebene Stand ist die lokal geprüfte statische Webfassung im Code-Commit `7c7acc8` vom 29. November 2026. Ihre Veröffentlichung und die fachliche Abnahme stehen aus.
+
+## Daten und Aussagegrenzen
+
+Das Werkzeug liest XML-Dateien im Correspondence Metadata Interchange Format (CMIF). Ein Nachweis beschreibt einen Brief aus Sicht einer Edition. Dieselbe historische Korrespondenz kann in mehreren Editionen unterschiedlich erschlossen sein. Der Explorer führt solche Nachweise bestandsübergreifend nicht automatisch zusammen. Eine Themenangabe setzt voraus, dass die Edition Themen erschlossen hat. Eine fehlende Angabe lässt offen, ob der Brief ein Thema behandelt. Für die Lektüre führt der Editionslink zum Brief, sofern die Metadaten einen solchen Link enthalten.
+
+Eigene Dateien lassen sich einzeln oder gemeinsam auswählen oder in die Uploadfläche ziehen. Der Browser verarbeitet sie lokal. Beim Laden über eine URL oder über den Katalog ruft er den jeweiligen Anbieter auf. Bei einem Mehrdateiimport bleibt der einzelne Nachweis seiner Herkunftsdatei zugeordnet. Im Detail stehen, soweit überliefert, Edition, Briefnummer, Signatur, Datenanbieter, Metadatenquelle und Lizenzlink. Fehlende Editions- und Lizenzlinks werden kenntlich gemacht. Die [Datendokumentation](data.md) und die [Regeln für unsichere Angaben](uncertainty-specification.md) beschreiben die Auswertung.
+
+## Vier Einstiege in die Bestände
+
+| Einstieg | Forschungsfrage und Lesepfad |
+|---|---|
+| Hugo Schuchardt Archiv, Graz 1913 | Welche Briefe wurden 1913 aus Graz verschickt? Der Einstieg setzt Absendeort und Versandjahr. Die Grafik öffnet die zugehörigen Nachweise. |
+| Humboldt, Gauß und Bessel | In welchen Jahren schrieben die drei einander? Das Briefwechselregister erschließt die drei Korrespondenzpaare und ihre Jahresauswahlen. |
+| Nachlass Schönbach | An wen gingen die fünf Briefe? Die Chronologie führt über Datum und Korrespondenzpartner zum Editionsbrief. |
+| Schönbach in zwei Editionen | Warum ergeben sich im Schuchardt Archiv für 1900 vier oder fünf Briefe? Der Vergleich öffnet die Jahresnachweise und macht die zugrunde gelegte Datierung prüfbar. |
+
+In der Grazer Prüfauswahl wurden 59 Briefe gezählt. Zu 37 lagen Themenangaben vor. Die Briefliste zeigte zunächst 45 Zeilen, der Export umfasste bereits alle 59 Treffer. Eine Suche innerhalb der Liste schränkt den Listenexport dagegen auf die gefundenen Briefe ein. Die Angabe zu Briefen ohne Versandjahr bezieht sich auf Nachweise außerhalb der gewählten Jahresauswahl. Diese Unterschiede erklären, weshalb Grafik, Themenfilter, sichtbare Zeilenzahl und Export verschiedene Zahlen ausweisen können. Der [Browserprüfpfad](../research-artefacts/interface-study/check-reading.mjs) vergleicht die Nachweis-IDs in Liste, CSV und JSON.
+
+Beim Schönbach-Vergleich ist Brief 8307 der entscheidende Beleg. Der mitgelieferte CMIF-Nachweis nennt den 25. Februar 1919. Die im Projekt dokumentierte alternative Lesart verweist auf Editionsanmerkung und Poststempel und setzt den 25. Februar 1900 an. Beim Wechsel kommt im Jahreswert 1900 genau dieser Brief zu den vier bisherigen hinzu. Im Vergleichszeitraum 1888 bis 1905 wächst die Auswahl entsprechend von 26 auf 27. Die ursprüngliche Datierung bleibt nachvollziehbar. Die Exportfelder halten die für die Auswertung gewählte Datierung und ihre Quellen fest. Grundlage dieser Beschreibung ist der [im Repository dokumentierte Datierungskonflikt](../docs/data/atlas/schoenbach-evidence.json). Eine neue fachliche Entscheidung zwischen den Lesarten wurde in dieser Entwicklungsrunde nicht getroffen.
+
+## Gestaltung und Bedienung
+
+Als Ausgangspunkt wurde die ältere Oberfläche mit großem Werkzeuglogo und zentraler Uploadfläche gewählt. Die statische Fassung verbindet die DHCraft-Marke mit dem sichtbaren Projekttitel. Das historische Logo bleibt in der lokalen Studie, weil Urheberschaft und Lizenz offen sind. Der Kopf bietet die Bestandssuche und im Arbeitsbereich den Import. Der Fuß erschließt Projektinformation, Datenverarbeitung, Quellen und Lizenzen, GitHub und Impressum. Die [Einstiegsstudie](variants/next-promptotype/interface-study.md) dokumentiert die Entwicklung und die [Provenienznotiz](../source-material/legacy-logo/README.md) die Herkunft der alten Dateien.
+
+Im Atlas folgt die Darstellung der Datenlage. Ein Zeitprofil erschließt Versandjahre, eine Karte die zuordenbaren Absendeorte. Die schräge Raum-Zeit-Ansicht verbindet Ort und Versandjahr. In der Grazer Auswahl bezeichnet „Graz, 1913 (59)“ die einzelne Marke. Die Erwähnungsliste zählt Briefe, in denen eine Person erwähnt wird. Dieselbe Person kann dabei zugleich an der Korrespondenz beteiligt sein. Der klassische Explorer bleibt über seine Direktlinks erreichbar und bietet unter anderem Personenkreis, Themenansichten und Briefkalender.
+
+Neben der Grafik gibt es eine Aktion zum Öffnen der Auswahl. Auf dem Desktop steht die Liste neben der Darstellung, auf dem Handy darunter. Beim bewussten Öffnen auf dem Handy erscheint die erste Zeile im Sichtbereich. Beim Nachladen erreicht die Tastatur den ersten zusätzlichen Brief. Aus einem Briefdetail führt Escape zur zuvor gewählten Zeile zurück, aus der Liste zum Öffner. Die Gestaltungsentscheidungen und früheren Rückmeldungen stehen im [Designdokument](design.md).
+
+## Technischer Stand und Nachnutzung
+
+GitHub Pages liefert die statischen Dateien aus `docs/` aus. Die Projektwissensbasis liegt außerhalb dieses Verzeichnisses. Die [lokale Webfassung](http://127.0.0.1:48631/) dient der Abnahme, die [lokale Studie](http://127.0.0.1:48628/start/) bewahrt den Einstieg mit historischem Logo. Beide Adressen benötigen den jeweiligen lokalen Server. Die Webfassung lädt Ortsdaten beim Öffnen eines Bestands und die Kartenbibliothek bei der ersten interaktiven Draufsicht. Zeitprofil und Briefliste lassen sich ohne diese Bibliothek verwenden.
+
+Für den Code gilt MIT, für die Dokumentation CC BY 4.0. Für die Nachnutzung von Metadaten ist die Angabe der jeweiligen Edition maßgeblich. So nennt der Schönbach-Nachlass CC0 für seine Metadaten, das Schuchardt Archiv CC BY 4.0. Die [Quellennachweise der Beispiele und Kartendaten](../docs/data/atlas/SOURCES.html) führen die einzelnen Bestände und ihre Bedingungen auf.
+
+## Prüfstand und offene Forschungsfragen
+
+Die Modultests und die vollständige Offline-Browsersuite bestanden vor dem genannten Commit. Firefox und WebKit wurden an vier Ansichtsbreiten mit Graz, Schönbach und eigenen Dateien geprüft. Beim Editionsvergleich wurden die exportierten IDs und Quellenfelder kontrolliert. Unabhängige UI-Leser prüften Desktop und Handy. Für Einstieg, Graz, geöffnete Liste und Projektinformation meldete axe-core bei zwei Breiten keine Verstöße. Eine frühere Prüfrunde untersuchte Graz außerdem bei echtem 200-Prozent-Zoom und mit dem Screenreader Orca in Firefox. Diese Ergebnisse gelten für die jeweils geprüften Abläufe. [Prüfdokumentation](testing.md) und [Projektjournal](journal.md) unterscheiden technische Prüfung und fachliche Abnahme.
+
+Für die Abnahme ist besonders aufschlussreich, woran Forschende in der Briefliste einen gesuchten Brief erkennen, ob die Herkunft bei mehreren geladenen Editionen verständlich bleibt und ob die beiden Datierungen bei Schönbach ohne Erläuterung durch Dritte nachvollziehbar sind. Die Eignung für unterschiedlich erschlossene Bestände bleibt eine fachliche Frage.
+
+Für GOSSIP ist CorrespExplorer als Sichtwerkzeug für ein gemeinsames Modell aus Brief, Stelle, Person und Aussage vorgesehen. Der gegenwärtige Stand erschließt Briefdaten. Ein gemeinsames Register für Briefe, Personen und Orte ist zurückgestellt. Lieferform, Darstellung und fachliche Prüfung von Aussagen über Dritte bleiben offen. Diese Entwicklungsperspektive ist in [Projektauftrag](project.md) und [Arbeitsplan](plan.md) verankert.
