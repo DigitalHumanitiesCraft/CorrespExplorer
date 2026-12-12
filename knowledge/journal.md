@@ -49,6 +49,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Objektkennungen im Atlas
+
+Für die Zweig-Korrespondenz stimmen Datei, XML-Kennung, Signatur und [Objektverweise](data.md#teilimporte-und-herkunft) in beiden Exporten mit den TEI-Einträgen überein. Die vollständige Gegenprüfung liegt in GOSSIP unter `reports/data/atlas-handoff-2026-12-12/check_szd_export.py`.
+
 ### 2026-12-12 Gemeinsame Quellenverweise
 
 Der [Rollenvergleich](specification.md#rollenvergleich-im-atlas) zeigt, ob die gemeinsame Kennung auch nach dem Ausschluss geteilter Verweise vorkommt. Der [Vergleich mit Schuchardt](testing.md#rollenvergleich-und-quellenbelege) zeigt einen Rollenwechsel. Der Browserexport hält ihn je Seite fest.

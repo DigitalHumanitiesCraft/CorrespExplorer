@@ -12,6 +12,25 @@ export const OverlapTests = {
     setup() {},
     tests: [
         {
+            name: 'Objektkennung und Konvolut bleiben beim Export getrennt',
+            async run() {
+                const xml = `<TEI xmlns="http://www.tei-c.org/ns/1.0">
+                    <teiHeader><fileDesc><publicationStmt><idno type="PID">o:szd.korrespondenzen.alberts-margot</idno></publicationStmt></fileDesc></teiHeader>
+                    <text><body><listBibl><biblFull xml:id="SZDKOR.alberts-margot.1">
+                    <fileDesc><sourceDesc><msDesc><msIdentifier><idno type="signature">SZ-SAM/AK.1</idno>
+                    <altIdentifier><idno type="PID">o:szd.377</idno></altIdentifier>
+                    </msIdentifier></msDesc></sourceDesc></fileDesc>
+                    <profileDesc><correspDesc type="toZweig"/></profileDesc>
+                    </biblFull></listBibl></body></text></TEI>`;
+                const file = new File([xml], 'szd.korrespondenzen.alberts-margot.xml');
+                const {rows} = await importAtlasSources({files: [file]}, new Map());
+                const output = type => exportAtlasRows(rows, () => '', {}, type);
+                const [letter] = JSON.parse(output('json')).letters;
+                assert(letter.objectPids?.join() === 'o:szd.377' && !letter.url, 'Objektverweis ohne Brief-URL');
+                assert(output('csv').trimEnd().endsWith(',"o:szd.377"'), 'Objektkennung im CSV');
+            }
+        },
+        {
             name: 'Ein gemeinsamer Verweis allein belegt keine weitere Überlieferung',
             run() {
                 // Both snapshots describe Boltzmann no. 258, 25 March 1890.

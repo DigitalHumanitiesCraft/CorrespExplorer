@@ -100,6 +100,15 @@ function attachSourceReferences(doc, letters) {
         const textUrl = safeUrl(noteRefs(directChildren(desc, 'note'))
             .find(ref => ref.getAttribute('type')?.includes('isAvailableAsTEIfile'))?.getAttribute('target'));
         if (textUrl) letters[index].textUrl = textUrl;
+        // A bundle PID in the TEI header says nothing about an individual record.
+        const record = enclosingRecord(desc);
+        if (record?.localName === 'biblFull') {
+            const pids = ['fileDesc', 'sourceDesc', 'msDesc', 'msIdentifier', 'altIdentifier', 'idno']
+                .reduce((nodes, tag) => nodes.flatMap(node => directChildren(node, tag)), [record])
+                .filter(node => node.getAttribute('type') === 'PID')
+                .map(node => cleanText(node.textContent)).filter(Boolean);
+            if (pids.length) letters[index].objectPids = pids;
+        }
         if (key) letters[index].sourceKey = key;
         if (cited && citations.has(cited)) letters[index].sourceCitation = citations.get(cited);
     }

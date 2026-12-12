@@ -305,6 +305,8 @@ Für das Archiv sind `postmarkYears` leer und `recordsDiffer` null, weil es kein
 
 ## Teilimporte und Herkunft
 
+Bei einem TEI-Eintrag in `biblFull` liest der Atlas Objektkennungen unter `fileDesc/sourceDesc/msDesc/msIdentifier/altIdentifier/idno[@type="PID"]`. Die JSON-Ausgabe enthält sie als Liste `objectPids` am Brief. Sobald die Auswahl solche Verweise enthält, ergänzt der CSV-Export am Ende `atlas_object_pids` mit Semikolon und Leerzeichen zwischen mehreren Werten. Die Signatur bleibt ein eigenes Feld. Kennungen aus dem Dateikopf bleiben außen vor. Mehrere Beschreibungen können dasselbe Objekt nennen. Der Atlas erzeugt daraus weder einen Brieflink noch eine Zusammenführung.
+
 Scheitert eine correspSearch-Folgeseite, zeigen beide Arbeitsbereiche die bis dahin gelesenen Nachweise und kennzeichnen den Teilbestand. Liegt die Gesamttrefferzahl vor, nennt der Hinweis den geladenen Anteil. Beim Mehrdateiimport erscheinen übersprungene Dateien mit Namen. Der klassische JSON-Export enthält Datenquellen, Abdeckung und Filter. Im Atlas hält `atlasImport` die Ergebnisse der Quellenimporte fest. Die bestehende `atlas`-Provenienz am einzelnen Brief bleibt erhalten. Der Atlas hält lokale Dateien im Speicher des Tabs. Reproduzierbare Direktlinks sind für Beispielbestände und unterstützte öffentliche API-Abfragen verfügbar.
 
 ## Grenzen
