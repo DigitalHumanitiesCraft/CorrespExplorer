@@ -49,7 +49,22 @@ function node(tag, label, cls) {
     return el;
 }
 
-function reviewPanel(findings, links, labels, openRecords) {
+// Preserve the reviewed roles and mapping. A shared locator may describe a
+// collection, so exclusion is a sensitivity check only.
+export function pointerSensitivity(sets, links) {
+    const left = new Set(links.flatMap(link => link.left));
+    const right = new Set(links.flatMap(link => link.right));
+    function role(entry, omitted) {
+        for (const row of entry.parties) if (!omitted.has(row)) return 'party';
+        for (const row of entry.mentions) if (!omitted.has(row)) return 'mention';
+        return null;
+    }
+    return sets.flat().map(({key, a, b}) => ({
+        key, left: role(a, left), right: role(b, right)
+    })).filter(entry => entry.left && entry.right);
+}
+
+function reviewPanel(findings, links, labels, openRecords, remaining, total) {
     const panel = node('details', null, 'coverage');
     const reasons = [];
     if (findings.length) reasons.push(plural(findings.length, 'Rollenbeleg ausgenommen', 'Rollenbelege ausgenommen'));
@@ -89,6 +104,18 @@ function reviewPanel(findings, links, labels, openRecords) {
         }
         if (links.length) {
             panel.append(node('p', 'Beide Bestände nennen denselben Link oder dieselbe Edition und Briefnummer. Ein Link kann auf eine ganze Sammlung verweisen. Die Nachweise bleiben getrennt.'));
+            if (total) {
+                const parties = remaining.filter(entry => entry.left === 'party' && entry.right === 'party');
+                let result = 'Ohne diese Nachweise bleibt keine gemeinsame Kennung übrig.';
+                if (remaining.length) {
+                    result = 'Ohne diese Nachweise ' + (remaining.length === 1 ? 'bleibt ' : 'bleiben ') +
+                        plural(remaining.length, 'gemeinsame Kennung', 'gemeinsame Kennungen') + ' übrig.';
+                    result += parties.length
+                        ? ' Bei ' + formatNumber(parties.length) + ' davon belegen beide Bestände Versand oder Empfang.'
+                        : ' In mindestens einem Bestand gibt es jeweils nur Erwähnungen.';
+                }
+                panel.append(node('p', result));
+            }
             for (const link of links) {
                 const {url, citation, number} = link.locator;
                 const line = node('p');
@@ -291,6 +318,7 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels, s
         const tools = node('div', null, 'actions');
         const findings = [i,j].flatMap((idx, side) => reviews[idx].findings.map(f => ({...f, side})));
         const pointers = commonPointers(left.records, right.records);
+        const remaining = pointers.length ? pointerSensitivity(sets, pointers) : null;
         const flagged = findings.length || pointers.length;
         const directIndex = group => roleIndex(group.records, null, reviewRoles(group.records, null, state.data?.deaths).blocked);
         const direct = mapping ? roleGroups(directIndex(left), directIndex(right)).flat().length : total;
@@ -322,7 +350,7 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels, s
         } else if (state.data?.deaths.size) {
             tools.append(node('span', 'Sterbejahre aus lokalen Daten berücksichtigt.'));
         }
-        if (flagged) tools.append(reviewPanel(findings, pointers, [labels[i], labels[j]], openRecords));
+        if (flagged) tools.append(reviewPanel(findings, pointers, [labels[i], labels[j]], openRecords, remaining, total));
         const save = node('button', 'Vergleich als JSON', 'export');
         save.onclick = () => {
             const ids = entry => ({
@@ -351,6 +379,7 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels, s
                 dates: [left,right].flatMap((group, side) => group.records.filter(row => row.dateDecision)
                     .map(row => ({side, uid: atlasUid(row), ...row.dateDecision}))),
                 excluded: findings.map(({row, ...finding}) => ({...finding, uid: atlasUid(row), year: row.year})),
+                rolesWithoutCommonPointers: remaining,
                 commonPointers: pointers.map(link => ({
                     locator: link.locator, left: link.left.map(row => atlasUid(row)), right: link.right.map(row => atlasUid(row))
                 })),

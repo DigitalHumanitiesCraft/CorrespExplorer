@@ -49,6 +49,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Gemeinsame Quellenverweise
+
+Der [Rollenvergleich](specification.md#rollenvergleich-im-atlas) zeigt, ob die gemeinsame Kennung auch nach dem Ausschluss geteilter Verweise vorkommt. Der [Vergleich mit Schuchardt](testing.md#rollenvergleich-und-quellenbelege) zeigt einen Rollenwechsel. Der Browserexport hält ihn je Seite fest.
+
 ### 2026-12-12 Gespeicherte Abfragen
 
 Die Meinong-Abfrage erschien seitenweise als mehrere Bestände. Der [Importtest](testing.md#import-filter-und-verlauf) unterscheidet Suchergebnis, Datei und Briefnachweis. Ein gemeinsamer Quellenverweis kann auch nach der Zusammenführung in zwei Auswahlgruppen vorkommen.

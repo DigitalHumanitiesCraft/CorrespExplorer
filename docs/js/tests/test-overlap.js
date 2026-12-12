@@ -5,12 +5,39 @@ import { parseAuthorityRef } from '../utils.js';
 import { savedPage, openSchoenbachComparison, applyAtlasDateReading, importAtlasSources, openAtlasData, openAtlasExample, exportAtlasRows } from '../atlas-data.js';
 import { coverageDetails, uniqueSourceRecords, mountAtlasContexts } from '../atlas-contexts.js';
 import { authorityKey, reviewRoles } from '../atlas-role-review.js';
-import { roleIndex, roleGroups } from '../atlas-overlap.js';
+import { roleIndex, roleGroups, pointerSensitivity } from '../atlas-overlap.js';
 
 export const OverlapTests = {
     name: 'Atlas – Quellenvergleich',
     setup() {},
     tests: [
+        {
+            name: 'Ein gemeinsamer Verweis allein belegt keine weitere Überlieferung',
+            run() {
+                // Both snapshots describe Boltzmann no. 258, 25 March 1890.
+                const a = { senders: [{authority: 'gnd', id: '118513109'}],
+                    recipients: [{authority: 'gnd', id: '118580213'}] };
+                const b = { ...a };
+                const sets = roleGroups(roleIndex([a]), roleIndex([b]));
+                assert(sets[0].length === 2, 'zwei gemeinsame Kennungen');
+                assert(pointerSensitivity(sets, [{left: [a], right: [b]}]).length === 0, 'ohne 258');
+                assert(pointerSensitivity(sets, []).length === 2, 'ursprünglicher Vergleich bleibt erhalten');
+            }
+        },
+        {
+            name: 'Nach Ausschluss der geteilten Briefe bleibt im Archiv die Erwähnung',
+            run() {
+                // Projection after concordance, HSA 12443, 10246 and Meinong key 42.
+                const person = {authority: 'gnd', id: '118580213'};
+                const letter = {senders: [person]};
+                const copy = {senders: [person]};
+                const sets = roleGroups(roleIndex([letter, {senders: [person]}]),
+                    roleIndex([copy, {mentions: [person]}]));
+                const [entry] = pointerSensitivity(sets, [{left: [letter], right: [copy]}]);
+                assert(entry.key === 'gnd:118580213' && entry.left === 'party' && entry.right === 'mention',
+                    'Die Rolle muss nach dem Ausschluss neu bestimmt werden.');
+            }
+        },
         {
             name: 'Gespeicherte Meinong-Seiten teilen die Abfrage und behalten ihre Trefferbereiche',
             run() {

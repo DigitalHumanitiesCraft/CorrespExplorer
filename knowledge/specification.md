@@ -23,6 +23,10 @@ related: [project, data, architecture, design, testing, uncertainty-specificatio
 
 ## Rollenvergleich im Atlas
 
+Wenn beide Auswahlen dieselbe Adresse oder dieselbe Literaturangabe mit derselben Briefnummer enthalten, berechnet der Atlas eine Gegenprobe. Er lässt alle Nachweise mit solchen Verweisen beidseitig weg und bestimmt die Rollen der gemeinsamen Kennungen erneut. Versand und Empfang haben weiterhin Vorrang vor einer Erwähnung. Die Auswahl und die Ausgangszahlen bleiben erhalten. Ein gemeinsamer Verweis kann eine Sammlung bezeichnen. Die Gegenprobe entscheidet daher weder über die Identität zweier Briefe noch über die Unabhängigkeit der übrigen Quellen.
+
+Im Paarbericht enthält `rolesWithoutCommonPointers` je verbleibender Kennung die Rollen links und rechts. `party` bezeichnet Versand oder Empfang, `mention` ausschließlich Erwähnungen. Eine leere Liste bedeutet keine gemeinsame Kennung nach Ausschluss im gewählten Vergleichsmodus. Ohne gemeinsamen Verweis entfällt die Gegenprobe (`null`).
+
 Gespeicherte correspSearch-Seiten mit ausgewiesenem Trefferbereich zählen für dieselbe Abfrage als eine Auswahlgruppe. Die Seitenzahl entfällt nur für den Vergleich der Abfrageadressen. Die Herkunft je Datei bleibt erhalten. Lücken erscheinen als Warnung, widersprüchliche Bereiche verhindern die Aufnahme der betroffenen neuen Seiten. Die Vollständigkeit bezieht sich auf die ausgewiesenen Treffer. Sie sagt nichts über die Zahl verschiedener Briefe aus.
 
 „Gemeinsame Korrespondierende“ verlangt einen Beleg für Versand oder Empfang unter derselben GND- oder VIAF-Kennung in mindestens zwei Quellen. Prüffall für zwei importierte Bestände mit einer Kennung auf beiden Seiten eines Briefs. Die Liste und der direkte Rollenvergleich öffnen dieselben Briefbelege. Der strittige Brief bleibt in der Auswahl auffindbar. Die lokale Konkordanz und die Prüfung am Sterbejahr gelten nur in „Verflechtungen“. Lokal geprüft, fachliche Abnahme offen.
