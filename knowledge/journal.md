@@ -49,6 +49,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Gespeicherte Abfragen
+
+Die Meinong-Abfrage erschien seitenweise als mehrere Bestände. Der [Importtest](testing.md#import-filter-und-verlauf) unterscheidet Suchergebnis, Datei und Briefnachweis. Ein gemeinsamer Quellenverweis kann auch nach der Zusammenführung in zwei Auswahlgruppen vorkommen.
+
 ### 2026-12-12 Gemeinsame Korrespondierende
 
 Die [Gegenprüfung](testing.md#rollenvergleich-und-quellenbelege) zeigte, dass die Bestandsliste einen in „Verflechtungen“ beanstandeten Brief mitzählte. Die direkte Rollenprüfung gilt nun auch in der Bestandsliste. Die Kennung unter dem Namen macht das Kriterium sichtbar. Der experimentelle Abgleich zwischen Normdateien bleibt auf „Verflechtungen“ beschränkt.

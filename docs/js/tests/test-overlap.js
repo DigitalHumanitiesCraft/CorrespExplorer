@@ -2,7 +2,7 @@ import { metadataCoverage } from '../atlas-coverage.js';
 import { assert } from './test-runner.js';
 import { parseCMIF } from '../cmif-parser.js';
 import { parseAuthorityRef } from '../utils.js';
-import { openSchoenbachComparison, applyAtlasDateReading, importAtlasSources, openAtlasData, openAtlasExample, exportAtlasRows } from '../atlas-data.js';
+import { savedPage, openSchoenbachComparison, applyAtlasDateReading, importAtlasSources, openAtlasData, openAtlasExample, exportAtlasRows } from '../atlas-data.js';
 import { coverageDetails, uniqueSourceRecords, mountAtlasContexts } from '../atlas-contexts.js';
 import { authorityKey, reviewRoles } from '../atlas-role-review.js';
 import { roleIndex, roleGroups } from '../atlas-overlap.js';
@@ -11,6 +11,20 @@ export const OverlapTests = {
     name: 'Atlas – Quellenvergleich',
     setup() {},
     tests: [
+        {
+            name: 'Gespeicherte Meinong-Seiten teilen die Abfrage und behalten ihre Trefferbereiche',
+            run() {
+                const cmifUrl = 'https://correspsearch.net/api/v2.0/tei-xml.xql?s=http://d-nb.info/gnd/118580213';
+                const first = savedPage({ cmifUrl, hitRange: [1, 10, 45] }, 10);
+                const end = { cmifUrl: cmifUrl + '&x=5', hitRange: [41, 45, 45] };
+                const last = savedPage(end, 5);
+                assert(first.query === last.query && last.page === 5 && last.first === 41, 'Seitenbezug');
+                assert(!savedPage({ cmifUrl }, 10), 'keine Zusammenführung ohne Bereich');
+                let rejected = false;
+                try { savedPage(end, 4); } catch { rejected = true; }
+                assert(rejected, 'verkürzte Seite zurückweisen');
+            }
+        },
         {
             name: 'Eine beidseitige Kennung erzeugt keine gemeinsame Korrespondenz',
             run() {

@@ -1167,6 +1167,11 @@ function extractMeta(doc, letters) {
         }
     }
 
+    // A saved correspSearch XML page describes a result window, not a new edition.
+    const notes = doc.getElementsByTagNameNS(TEI_NS, 'notesStmt')[0];
+    const hitRange = isCorrespSearchUrl(cmifUrl) && notes && directChildren(notes, 'note')
+        .map(note => note.textContent.trim().match(/^(\d+)-(\d+) of (\d+) hits?$/i)).find(Boolean);
+
     // sourceDesc/bibl - bibliographic reference with optional link
     const sourceDesc = doc.getElementsByTagNameNS(TEI_NS, 'sourceDesc')[0];
     const biblEl = sourceDesc?.getElementsByTagNameNS(TEI_NS, 'bibl')[0];
@@ -1201,6 +1206,7 @@ function extractMeta(doc, letters) {
         publicationDate,
         licence,
         cmifUrl,
+        ...(hitRange && { hitRange: hitRange.slice(1).map(Number) }),
         sourceReference,
         sourceUrl,
         // Letter statistics

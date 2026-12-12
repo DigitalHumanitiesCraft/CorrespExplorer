@@ -1377,7 +1377,7 @@ async function chooseDataset(id, query = null) {
 function activateImportedWorkspace(version, workspace) {
     importVersion = version;
     importedSource = workspace.source;
-    incompleteImports = workspace.warnings;
+    incompleteImports = [...workspace.warnings, ...workspace.pageWarnings];
     importReports = workspace.reports;
     data.imported = workspace.rows;
     datasets.imported = workspace.config;
@@ -1403,7 +1403,7 @@ async function loadSources(payload) {
         }, request.signal);
         if (request.signal.aborted || importTask !== request) return;
         const notices = [...new Set([...outcome.failures.map(failure => failure.title + ': ' + failure.message),
-            ...outcome.partial, ...outcome.incomplete])];
+            ...outcome.partial, ...outcome.incomplete, ...outcome.pageWarnings])];
         if (!outcome.rows.length) throw new Error(notices.join(' ') || 'Keine Briefe geladen.');
         const rows = [...existing, ...outcome.rows];
         const editions = new Map(rows.map(row => [row.series, row.collection]));
@@ -1411,7 +1411,8 @@ async function loadSources(payload) {
             rows,
             source: !existing.length && !payload.files?.length && payload.queries?.length === 1
                 ? publicSource(payload.queries[0].url) : null,
-            warnings: [...(payload.replace ? [] : incompleteImports), ...outcome.incomplete],
+            warnings: [...(payload.replace ? [] : importedWorkspaces.get(importVersion)?.warnings || []), ...outcome.incomplete],
+            pageWarnings: outcome.pageWarnings,
             reports: [...(payload.replace ? [] : importReports), ...(outcome.imports || [])],
             title: editions.size === 1 ? editions.values().next().value : 'Geladene Bestände',
             config: {

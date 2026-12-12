@@ -23,6 +23,8 @@ related: [project, data, architecture, design, testing, uncertainty-specificatio
 
 ## Rollenvergleich im Atlas
 
+Gespeicherte correspSearch-Seiten mit ausgewiesenem Trefferbereich zählen für dieselbe Abfrage als eine Auswahlgruppe. Die Seitenzahl entfällt nur für den Vergleich der Abfrageadressen. Die Herkunft je Datei bleibt erhalten. Lücken erscheinen als Warnung, widersprüchliche Bereiche verhindern die Aufnahme der betroffenen neuen Seiten. Die Vollständigkeit bezieht sich auf die ausgewiesenen Treffer. Sie sagt nichts über die Zahl verschiedener Briefe aus.
+
 „Gemeinsame Korrespondierende“ verlangt einen Beleg für Versand oder Empfang unter derselben GND- oder VIAF-Kennung in mindestens zwei Quellen. Prüffall für zwei importierte Bestände mit einer Kennung auf beiden Seiten eines Briefs. Die Liste und der direkte Rollenvergleich öffnen dieselben Briefbelege. Der strittige Brief bleibt in der Auswahl auffindbar. Die lokale Konkordanz und die Prüfung am Sterbejahr gelten nur in „Verflechtungen“. Lokal geprüft, fachliche Abnahme offen.
 
 Beim Import prüft der Atlas zuerst die Dateiprüfsumme, sofern der Browser sie berechnen kann. Identische Dateien werden übersprungen. Nennen mehrere Eingaben dieselbe Quellenadresse und ist eine davon eine lokale Datei, bleibt eine bereits geladene Fassung erhalten. Bei einer gemeinsamen Neuauswahl übernimmt der Atlas keine der konkurrierenden Fassungen. Die Forschenden wählen eine davon erneut aus. Unabhängige Quellen bleiben als Teilbestand verfügbar. Reine Abfrageausschnitte dürfen weiterhin dieselbe Quelle nennen. Die Prüfung erkennt weder verschiedene Adressen derselben Edition noch die Identität einzelner Briefe über Editionen hinweg.

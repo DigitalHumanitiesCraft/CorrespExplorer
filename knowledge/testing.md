@@ -182,6 +182,8 @@ Der Smoke-Test prüft Wortmarke, Projektlinks und Sprung zum Hauptinhalt an Star
 
 ## Import, Filter und Verlauf
 
+Bei der gespeicherten Meinong-Abfrage die dritte Seite zunächst auslassen. Es muss eine Gruppe erscheinen und die Lücke 21–30 sichtbar sein. Die dritte Seite nachladen. Die Warnung muss verschwinden. Im Vergleich mit der Boltzmann-Datei die getrennten Dateiprüfsummen und den gemeinsamen Quellenverweis im Export prüfen.
+
 ### Datumswortlaut und Importreihenfolge
 
 Am 12. Dezember 2026 die lokalen CMIF-Dateien `jean-paul-001.xml` und `humboldt-001.xml` des Editionsvergleichs in beiden Reihenfolgen importiert. Für 6.079 eindeutige `atlas_uid` stimmten Quelle, Anbieter, Lizenz, Briefnummer, Dateiname, Editionsangabe, Datum, Wortlaut und Datumslisten zwischen CSV und JSON überein. Vor der Korrektur fehlten in CSV 5.699 Wortlaute neben normalisierten Daten. Zur Gegenprüfung die nichtleeren Wortlaute der direkten Datumselemente unter Versandaktionen je Datei mit ihren Häufigkeiten zählen. Bei mehreren Elementen nur die Liste auswerten, sonst den Einzelwortlaut. Damit stimmen alle 5.700 Wortlaute nach Leerraumbereinigung überein. Bei beiden Mehrfachangaben zusätzlich Reihenfolge, Text und Attribute gegen XML geprüft.

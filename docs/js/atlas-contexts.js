@@ -10,10 +10,12 @@ const compareText = new Intl.Collator('de');
 const PAGE_SIZE = 20;
 
 function sourceKey(row) {
-    return row.source || row.importKey || JSON.stringify([row.series, row.collection]);
+    return row.importStatus?.page?.query || row.source || row.importKey || JSON.stringify([row.series, row.collection]);
 }
 
 function recordKey(row) {
+    // Separate result positions can describe the same letter. Keep both descriptions.
+    if (row.importStatus?.page) return row.id;
     if (row.sourcePosition) return JSON.stringify(['occurrence', row.letter.id, row.sourcePosition]);
     if (row.url) return JSON.stringify(['url', row.bib, row.url, row.key]);
     if (row.key) return JSON.stringify(['edition', row.bib, row.key]);
@@ -47,12 +49,12 @@ function mentionedPersonKey(person, row) {
     const label = personLabel(person);
     if (!label || /^(?:\[?unbekannt\]?|unknown|\[?\?\]?)$/i.test(label)) return null;
     // A local register pointer or a spelling can only identify a mention within its own source.
-    return JSON.stringify([sourceKey(row), person.localRef || label]);
+    return JSON.stringify([row.source || sourceKey(row), person.localRef || label]);
 }
 
 function placeIdentity(place, row) {
     if (place.geonames_id) return 'geonames:' + place.geonames_id;
-    return JSON.stringify([sourceKey(row), place.ref || place.name]);
+    return JSON.stringify([row.source || sourceKey(row), place.ref || place.name]);
 }
 
 function endpoints(row) {
@@ -94,7 +96,7 @@ function collectionsOf(rows, references = []) {
             if (!years.has(row.year)) years.set(row.year, []);
             years.get(row.year).push(row);
         }
-        return { title, provider, source, identity: source || sourceKey(records[0]), records, years, undated, dataset: ref?.dataset, matches: ref?.matches };
+        return { title, provider, source: records[0]?.importStatus?.page?.query || source, identity: ref?.source || sourceKey(records[0]), records, years, undated, dataset: ref?.dataset, matches: ref?.matches };
     });
 }
 

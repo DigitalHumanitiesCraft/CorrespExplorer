@@ -156,6 +156,36 @@ export function applyAtlasDateReading(row, readingId) {
     };
 }
 
+export function savedPage(meta, loaded) {
+    if (!meta.hitRange) return null;
+    const url = new URL(meta.cmifUrl);
+    const [first, last, total] = meta.hitRange;
+    const page = Number(url.searchParams.get('x') ?? 1);
+    if (![page, first, last, total].every(Number.isSafeInteger) || page < 1 || first < 1 ||
+        last > total || last - first + 1 !== loaded || url.searchParams.getAll('x').length > 1 ||
+        (page === 1) !== (first === 1)) {
+        throw new Error('Trefferbereich und Inhalt der gespeicherten Seite stimmen nicht überein.');
+    }
+    url.searchParams.delete('x');
+    return { query: url.href, page, first, last, total };
+}
+
+function pageLabel(query, rows) {
+    const params = new URL(query).searchParams;
+    const ref = parseAuthorityRef(params.get('s'));
+    if (!ref || ref.type === 'unknown' || params.size !== 1) return 'correspSearch / ' + (params.toString() || 'Abfrage');
+    const names = new Map();
+    for (const row of rows) {
+        for (const person of [...row.senders, ...row.recipients]) {
+            if (person.authority === ref.type && person.id === ref.id && person.name) {
+                names.set(person.name, (names.get(person.name) || 0) + 1);
+            }
+        }
+    }
+    const label = [...names].sort(([a, x], [b, y]) => y - x || a.localeCompare(b, 'de'))[0]?.[0];
+    return 'correspSearch / ' + (label || ref.type.toUpperCase() + ' ' + ref.id);
+}
+
 export async function importAtlasSources({ files = [], queries = [] }, cache, existing = [], onProgress, signal) {
     const rows = [], failures = [], partial = [], incomplete = [], imports = [];
     const batches = [];
@@ -193,7 +223,9 @@ export async function importAtlasSources({ files = [], queries = [] }, cache, ex
             const loaded = dataset.letters.length;
             const total = dataset.meta.total_hits ??
                 (dataset.meta.incomplete || dataset.meta.truncated ? null : loaded + (dataset.meta.skippedRecords || 0));
-            const details = { ...origin, source, status: notices.length ? 'partial' : 'complete', loaded, total, notices };
+            const page = entry.file && savedPage(dataset.meta, loaded);
+            const details = { ...origin, source, status: notices.length ? 'partial' : 'complete', loaded, total, notices,
+                ...(page && { page }) };
             const collectionTitle = request && isCorrespSearchUrl(request) ? entry.title : '';
             const collected = rowsOf({ ...dataset, meta: { ...dataset.meta, sourceProvider: entry.provider } },
                 source, entry.title, String(start + index), cache, entry.file, collectionTitle);
@@ -211,22 +243,72 @@ export async function importAtlasSources({ files = [], queries = [] }, cache, ex
             imports.push({ ...origin, status: 'failed', loaded: 0, total: null, notices: [error.message] });
         }
     }
+    // Recompute coverage across all loaded pages, including incremental imports.
+    const queriesByUrl = new Map();
+    function addPage(details, row, collected) {
+        const part = details?.page;
+        if (!part) return;
+        if (!queriesByUrl.has(part.query)) {
+            queriesByUrl.set(part.query, { series: row.series, pages: [], label: collected ? null : row.collection, rows: [] });
+        }
+        const group = queriesByUrl.get(part.query);
+        group.pages.push(part);
+        if (collected && !group.label) for (const item of collected) group.rows.push(item);
+    }
+    const seen = new Set();
+    for (const row of existing) {
+        if (row.importStatus?.page && !seen.has(row.importStatus)) {
+            seen.add(row.importStatus);
+            addPage(row.importStatus, row);
+        }
+    }
+    for (const { details, collected } of batches) {
+        if (!repeated.has(details.source)) addPage(details, collected[0], collected);
+    }
+    const pageWarnings = [];
+    for (const [query, group] of queriesByUrl) {
+        const pages = group.pages.sort((a, b) => a.page - b.page);
+        group.label ??= pageLabel(query, group.rows);
+        const total = pages[0].total;
+        group.conflict = pages.some((part, i) => part.total !== total || (i > 0 &&
+            (part.page === pages[i - 1].page || part.first <= pages[i - 1].last)));
+        const loaded = pages.reduce((sum, part) => sum + part.last - part.first + 1, 0);
+        if (!group.conflict && (loaded !== total || pages.at(-1).page !== pages.length)) {
+            const missing = [];
+            for (let i = 0; i <= pages.length; i++) {
+                const from = i ? pages[i - 1].last + 1 : 1;
+                const to = i < pages.length ? pages[i].first - 1 : total;
+                if (from <= to) missing.push(from === to ? String(from) : from + '–' + to);
+            }
+            const gap = missing.length ? ' Fehlende Treffer ' + missing.join(', ') + '.' : ' Seitenfolge unvollständig.';
+            pageWarnings.push(group.label + ': ' + loaded + ' von ' + total + ' Treffern.' + gap);
+        }
+    }
     // Decide after reading the batch so file order never selects the winning version.
     for (const { collected, importKey, details } of batches) {
         const { source, title } = details;
-        if (collected.length && repeated.has(source) && localSources.has(source)) {
-            const message = 'Mehrere Eingaben nennen dieselbe Quellenadresse. Bitte je Quelle nur eine Fassung laden.';
+        const group = queriesByUrl.get(details.page?.query);
+        if (group?.conflict || (collected.length && repeated.has(source) && localSources.has(source))) {
+            const message = group?.conflict ? 'Die Trefferbereiche der Abfrage überschneiden oder widersprechen sich.'
+                : 'Mehrere Eingaben nennen dieselbe Quellenadresse. Bitte je Quelle nur eine Fassung laden.';
             failures.push({ title, message });
             details.status = 'failed';
             details.loaded = 0;
             details.notices.push(message);
             continue;
         }
-        for (const row of collected) rows.push({ ...row, importKey, importStatus: details });
+        for (const row of collected) {
+            if (group) {
+                row.series = group.series;
+                row.collection = group.label;
+                row.id = group.series + ':page-' + details.page.page + ':' + row.id.slice(row.id.indexOf(':') + 1);
+            }
+            rows.push({ ...row, importKey, importStatus: details });
+        }
         incomplete.push(...details.notices.map(notice => title + ': ' + notice));
     }
     if (rows.length) incomplete.push(...failures.map(failure => failure.title + ': ' + failure.message));
-    return { rows, failures, partial, incomplete, imports };
+    return { rows, failures, partial, incomplete, imports, pageWarnings };
 }
 
 export function authorityOptions(rows, role) {
