@@ -49,6 +49,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Datumsangaben in Beleg und Export
+
+Die [Prüfung der Importreihenfolge](testing.md#datumswortlaut-und-importreihenfolge) zeigte, dass der CSV-Export den Wortlaut neben maschinenlesbaren Daten ausließ. Der Vergleich mit XML ergab eine zweite Lücke bei wiederholten Datumselementen. Beide Exporte erhalten jetzt deren Reihenfolge, Text und Attribute. Bei unterschiedlichen maschinenlesbaren Datierungen zeigt der Briefbeleg die Werte und die Auswertung folgt weiterhin dem ersten. Lokal geprüft, fachliche Abnahme offen.
+
 ### 2026-12-12 Konkurrierende Quelldateien und Auswahlgrenzen
 
 Eine zusätzliche Leerzeile in einer Kopie führte zu einem weiteren Beleg ohne Briefnummer. Der [Import](testing.md#import-filter-und-verlauf) hält konkurrierende Fassungen auseinander. Der [Vergleich mit den vollständigen Dateien](testing.md#rollenvergleich-und-quellenbelege) zeigt, dass konstante Schnittmengen Unterschiede im Personenkreis verdecken können. Lokal geprüft, keine Abnahme.

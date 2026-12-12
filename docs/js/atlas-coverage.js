@@ -1,11 +1,11 @@
 import { authorityKey } from './atlas-role-review.js';
-import { isKnownPlace } from './utils.js';
+import { isKnownPlace, sourceDates } from './utils.js';
 
 function dateBucket({letter, dateDecision, dateReadings}) {
     const {date, dateTo, datePrecision, dateCertainty, dateImplausible} = letter;
     // 9999 denotes an unknown year in the Rollett CMIF. Keep the source value for inspection.
     if (date === '9999' || (!date && !letter.dateText)) return 'missing';
-    if (dateImplausible || dateReadings?.length > 1 || dateDecision?.readings?.length > 1 ||
+    if (dateImplausible || sourceDates(letter).length > 1 || dateReadings?.length > 1 || dateDecision?.readings?.length > 1 ||
         ['low','medium'].includes(dateCertainty) || !date) return 'review';
     const valid = value => {
         if (typeof value !== 'string' || !/^\d{4}(-\d{2}){0,2}$/.test(value)) return false;

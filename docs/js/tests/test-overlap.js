@@ -1,5 +1,6 @@
 import { metadataCoverage } from '../atlas-coverage.js';
 import { assert } from './test-runner.js';
+import { parseCMIF } from '../cmif-parser.js';
 import { parseAuthorityRef } from '../utils.js';
 import { openSchoenbachComparison, applyAtlasDateReading, importAtlasSources, openAtlasData, openAtlasExample, exportAtlasRows } from '../atlas-data.js';
 import { coverageDetails, uniqueSourceRecords, mountAtlasContexts } from '../atlas-contexts.js';
@@ -10,6 +11,19 @@ export const OverlapTests = {
     name: 'Atlas – Quellenvergleich',
     setup() {},
     tests: [
+        {
+            name: 'Zwei sichere Versandtage desselben Briefs verlangen Prüfung',
+            async run() {
+                // CMIF H0020421, both dates explicitly have high certainty.
+                const attributes = ['1848-07-25', '1848-07-28'].map(when => ({ when, cert: 'high' }));
+                const letter = { date: attributes[0].when, datePrecision: 'day', dateCertainty: 'high',
+                    dateElements: attributes.map(a => ({ attributes: a })) };
+                assert(metadataCoverage([{ letter }])[0].buckets.review.length === 1, 'abweichende Tage');
+                const { letters } = await parseCMIF('data/test-letter-records.xml');
+                assert(letters[0].dateElements.length === 2 &&
+                    metadataCoverage([{ letter: letters[0] }])[0].buckets.day.length === 1, 'gleiches Datum in zwei Sprachen');
+            }
+        },
         {
             name: 'Lokale Fassungen einer Quelle werden unabhängig von der Reihenfolge getrennt',
             async run() {

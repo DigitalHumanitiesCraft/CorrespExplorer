@@ -180,6 +180,18 @@ Der Smoke-Test prüft Wortmarke, Projektlinks und Sprung zum Hauptinhalt an Star
 
 ## Import, Filter und Verlauf
 
+### Datumswortlaut und Importreihenfolge
+
+Am 12. Dezember 2026 die lokalen CMIF-Dateien `jean-paul-001.xml` und `humboldt-001.xml` des Editionsvergleichs in beiden Reihenfolgen importiert. Für 6.079 eindeutige `atlas_uid` stimmten Quelle, Anbieter, Lizenz, Briefnummer, Dateiname, Editionsangabe, Datum, Wortlaut und Datumslisten zwischen CSV und JSON überein. Vor der Korrektur fehlten in CSV 5.699 Wortlaute neben normalisierten Daten. Zur Gegenprüfung die nichtleeren Wortlaute der direkten Datumselemente unter Versandaktionen je Datei mit ihren Häufigkeiten zählen. Bei mehreren Elementen nur die Liste auswerten, sonst den Einzelwortlaut. Damit stimmen alle 5.700 Wortlaute nach Leerraumbereinigung überein. Bei beiden Mehrfachangaben zusätzlich Reihenfolge, Text und Attribute gegen XML geprüft.
+
+- `I_1-fb` enthält „12. (?) Mai 1781“ bei `when="1781-05-12"` und `cert="medium"`.
+- `H0016727` nennt bei gleichen Grenzen für 1834 im zweiten Wortlaut zusätzlich 1838. Die Bedeutung des Trennzeichens bleibt offen.
+- `H0020421` nennt den 25. und 28. Juli 1848 mit jeweils hoher Sicherheit. Die Suche in der Belegtabelle fand den Eintrag bei 360 und 1280 Pixeln über beide Schreibweisen des zweiten Tages mit und ohne führende Null, das ISO-Datum und die Kennung. Die Anzeige nennt beide Tage. Der [Modultest](../docs/js/tests/test-overlap.js) prüft den Unterschied zu einer sprachlichen Wiederholung. Die Angaben allein entscheiden nicht, wann der Brief tatsächlich abgeschickt wurde.
+
+Die Wiederholung mit den CMIF-Dateien der Druckedition und des Nachlasses vom 11. November 2026 ergab 3.501 eindeutige Kennungen. Die beiden Einträge mit Nummer 651 behielten ihre Zusätze `#row=651` und `#row=657`. Die drei vollständigen Dateien des Dreiecks ergaben 356 Kennungen. Auch in diesen Gruppen blieben die geprüften Felder bei umgekehrter Dateireihenfolge gleich. Eine andere Reihenfolge innerhalb einer Datei ist damit nicht geprüft.
+
+### Dateiauswahl und Verlauf
+
 Am 12. Dezember 2026 ergab die gemeinsame Auswahl von `humboldt-gauss.xml` und einer Kopie mit zusätzlichem Zeilenumbruch vor der Korrektur 55 statt 54 Einträge im Vergleich. Der Eintrag ohne Schlüssel erhielt je Import eine eigene Zeilenkennung. Der [Modultest](../docs/js/tests/test-overlap.js) prüft beide Reihenfolgen, identische Bytes, nachträgliches Hinzufügen und einen unabhängigen Bestand. Im Browser blieb zunächst nur dieser Bestand verfügbar. Nach Auswahl einer Fassung wies der Vergleich je Seite genau eine Dateiprüfsumme aus.
 
 Der Smoke-Test lädt eine gespeicherte correspSearch-Seite und lässt die Folgeseite mit HTTP 503 scheitern. In beiden Arbeitsbereichen müssen die empfangenen Briefnachweise, der Hinweis und die Quellenangaben im JSON-Export zusammenpassen. Ein zweiter Prüffall ermittelt die erwarteten Brief-IDs aus dem mitgelieferten HSA. Er verbindet Jahr, Absendeort, Person und Briefsprache, prüft den Direktlink, wechselt die Ansicht und liest nach Browser-Zurück sowie Browser-Vorwärts die Brief-IDs im CSV- und JSON-Export. Der Atlas stellt beim Navigieren im Verlauf auch die jeweils importierten Quellen wieder her. Ein Neuladen leert den Speicher für lokale Dateien und zeigt beim Öffnen eines solchen Verlaufseintrags den Hinweis zum erneuten Import.

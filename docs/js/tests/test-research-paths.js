@@ -9,6 +9,13 @@ import { datasetToJson, lettersToCsv, letterExportRow, LETTER_EXPORT_COLUMNS, CS
 import { describeFilters, filterSentence } from '../views/view-support.js';
 import { assert } from './test-runner.js';
 
+// JSON in a quoted cell can itself contain a comma between escaped quotes.
+function checkCsvRows(lines) {
+    const cell = '"(?:[^"]|"")*"';
+    const row = new RegExp('^' + cell + '(?:,' + cell + '){' + (LETTER_EXPORT_COLUMNS.length - 1) + '}$');
+    assert(lines.length > 1 && lines.slice(1).every(line => row.test(line)), 'Jede Zeile hat alle Spalten');
+}
+
 const lettersOf = (letters, key) =>
     letters.filter(l => personKey(l.sender) === key || personKey(l.recipient) === key).length;
 
@@ -101,7 +108,7 @@ export const ResearchPathTests = {
                 assert(r03.date_text === 'Pfingsten 1938' && r03.date === null, 'Datum nur als Text');
                 const lines = lettersToCsv(letters).split('\n');
                 assert(lines.length === letters.length + 1, 'Eine Zeile je Brief');
-                assert(lines[1].split('","').length === LETTER_EXPORT_COLUMNS.length, 'Jede Zeile hat alle Spalten');
+                checkCsvRows(lines);
                 const json = JSON.parse(datasetToJson(letters, { exported: '2026-11-14' }));
                 assert(json.letters[0].postmark === '9. APR 1937' && json.letters[1].recipients.length === 2 && json.letters[2].dateText === 'Pfingsten 1938',
                     'JSON enthält Poststempel, alle Empfänger und Datumstext');
@@ -112,8 +119,8 @@ export const ResearchPathTests = {
             name: 'CSV-Export: ergänztes Datum, weitere Absendeorte, alle Anschriften, geteilte Signatur (test-parser-cases.xml)',
             async run() {
                 const header = lettersToCsv([]).slice(CSV_BOM.length).split(',');
-                assert(header.slice(-7).join(',') === 'date_supplied,place_alternatives,addresses_all,shared_signature,places_received,places_received_geonames,topics',
-                    `Neue Spalten am Ende erwartet: ${header.slice(-7).join(',')}`);
+                assert(header.slice(-9).join(',') === 'date_supplied,place_alternatives,addresses_all,shared_signature,places_received,places_received_geonames,topics,date_wording,date_elements',
+                    `Neue Spalten am Ende erwartet: ${header.slice(-9).join(',')}`);
                 const { letters } = await parseCMIF('data/test-parser-cases.xml');
                 const row = id => letterExportRow(letters.find(l => l.id === id));
                 assert(row('TP.P01').place_alternatives === 'Neustadt', `Weiterer Absendeort: ${row('TP.P01').place_alternatives}`);
@@ -121,8 +128,13 @@ export const ResearchPathTests = {
                     `Alle Anschriften: ${row('TP.P02').addresses_all}`);
                 assert(row('TP.M1a').shared_signature === 'TP.M1b', `Geteilte Signatur: ${row('TP.M1a').shared_signature}`);
                 const c = await parseCMIF('data/test-letter-records-c.xml');
+                assert(letterExportRow(c.letters[0]).date_wording === '5. 5. 38', 'Datumswortlaut neben normalisiertem Datum');
+                const dates = JSON.parse(letterExportRow(c.letters[0]).date_elements);
+                assert(dates.length === 2 && dates[0].selected && !dates[1].selected, 'Quellenfolge und Auswahl');
+                assert(dates[0].attributes.when === '1938-05-05' && dates[1].attributes.type === 'supplied' &&
+                    dates[1].attributes['xml:lang'] === 'de' && dates[1].text === 'Mai 1938', 'Attribute und Text beider Datierungen');
                 assert(letterExportRow(c.letters[0]).date_supplied === 'Mai 1938', 'Wortlaut des ergänzten Datums');
-                assert(lettersToCsv(letters).split('\n')[1].split('","').length === LETTER_EXPORT_COLUMNS.length, 'Jede Zeile hat alle Spalten');
+                checkCsvRows(lettersToCsv(letters).split('\n'));
             }
         },
         {

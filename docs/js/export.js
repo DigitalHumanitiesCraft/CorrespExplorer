@@ -6,7 +6,7 @@ import { summarizeCorpus } from './research-paths.js';
 
 // Columns are only appended, so spreadsheets and scripts built on the earlier order keep working.
 // The columns after 'url' carry what a source records about the transmission of a letter.
-export const LETTER_EXPORT_COLUMNS = [
+const BASE_COLUMNS = [
     'id', 'date', 'date_to', 'year', 'date_precision', 'date_certainty',
     'sender_name', 'sender_id', 'sender_authority', 'sender_precision',
     'recipient_name', 'recipient_id', 'recipient_authority', 'recipient_precision',
@@ -18,6 +18,12 @@ export const LETTER_EXPORT_COLUMNS = [
     'date_supplied', 'place_alternatives', 'addresses_all', 'shared_signature', 'places_received', 'places_received_geonames',
     'topics'
 ];
+
+// Keep the existing Atlas columns at their original offsets as well.
+export function letterColumns(extra = []) {
+    return [...BASE_COLUMNS, ...extra, 'date_wording', 'date_elements'];
+}
+export const LETTER_EXPORT_COLUMNS = letterColumns();
 
 // Several recipients in one cell; a semicolon, because names are written "Surname, Forename"
 const RECIPIENT_SEPARATOR = '; ';
@@ -50,6 +56,8 @@ export function letterExportRow(letter) {
         language: letter.language?.code || '',
         url: letter.url || '',
         date_text: letter.dateText || '',
+        date_wording: letter.dateWording || '',
+        date_elements: letter.dateElements ? JSON.stringify(letter.dateElements) : '',
         // Flags say true or false, so an empty cell never stands for "not inferred"
         date_inferred: Boolean(letter.dateInferred),
         // The year is withheld as a slip of the source; date keeps what the source wrote

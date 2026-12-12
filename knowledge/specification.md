@@ -506,6 +506,8 @@ Aufgabe: Wählen Sie Leo Spitzer und den Zeitraum 1910 bis 1920 und öffnen Sie 
 
 #### US-21 Als CSV exportieren
 
+Die letzten beiden Spalten sind `date_wording` für den Wortlaut neben einer maschinenlesbaren Datierung und `date_elements` für die JSON-Liste mehrerer Datumsangaben. Die bisherigen Spalten behalten auch beim Atlas ihre Position. Zur Prüfung einen Brief mit mehreren Versanddaten in der Belegtabelle über den zweiten Tag suchen und beide Angaben mit dem Export vergleichen. Der Zeitfilter richtet sich weiter nach dem ersten maschinenlesbaren Datum. Die Suche arbeitet innerhalb der gefilterten Auswahl.
+
 Als Forschende möchte ich die gefilterten Briefe als CSV exportieren, um sie in anderen Werkzeugen zu analysieren.
 
 - Export der Auswahl, deaktiviert bei null Briefen. Spalten nach `LETTER_EXPORT_COLUMNS` in `export.js`, darunter Präzision, Normdatei, Merkmale der Überlieferung, Datumsgrenze, Registerkennungen, weitere Handlungen, Datei und Entsprechungen. UTF-8-BOM für Excel (Entscheidung E4, in Excel nicht geprüft).

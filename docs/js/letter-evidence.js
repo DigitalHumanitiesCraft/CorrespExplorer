@@ -1,5 +1,5 @@
 import { formatDateWithPrecision, formatSingleDate } from './formatters.js';
-import { escapeHtml, isKnownPlace, safeUrl } from './utils.js';
+import { escapeHtml, isKnownPlace, safeUrl, sourceDates } from './utils.js';
 
 export function letterEvidenceSource(meta = {}, sourceInfo = null, file = '') {
     if (meta.files?.loaded > 1) {
@@ -61,7 +61,10 @@ function renderDateReadings(readings, chosen) {
 }
 
 export function renderLetterEvidence(letter, { edition, source, provider, licence, coordinateSource, dateDecision } = {}) {
-    const dateNote = [datedNote(letter), letter.dateInferred && 'Von der Edition erschlossen.',
+    const dates = sourceDates(letter);
+    const variants = dates.length > 1 ? dates.map(value =>
+        escapeHtml(/^\d{4}-\d{2}-\d{2}$/.test(value) ? formatSingleDate(value) : value)).join(' / ') : '';
+    const dateNote = [variants && 'Mehrere Datierungen. Für die Auswertung gilt die erste Angabe.', datedNote(letter), letter.dateInferred && 'Von der Edition erschlossen.',
         letter.dateCertainty === 'low' && 'Von der Edition als unsicher markiert.'].filter(Boolean).join(' ');
     const date = dateDecision
         ? '<div data-evidence-field="date-readings">' + renderDateReadings(dateDecision.readings, dateDecision.choice) + '</div>'
@@ -85,6 +88,7 @@ export function renderLetterEvidence(letter, { edition, source, provider, licenc
         field('Koordinatenquelle', escapeHtml(coordinateSource), 'coordinates');
     return '<div class="letter-evidence"><dl class="letter-evidence__fields">' +
         field('Versanddatum', date, 'date') +
+        field('Datierungen der Quelle', variants, 'source-dates') +
         field('Ergänztes Datum', escapeHtml(letter.dateSupplied)) +
         field('Datum im Brief', escapeHtml(dateWording)) +
         field('Absendeort', placeValue(letter.place_sent), 'origin') +

@@ -1,4 +1,5 @@
 import { formatDateWithPrecision, formatSingleDate } from './formatters.js';
+import { sourceDates } from './utils.js';
 import { renderLetterEvidence } from './letter-evidence.js';
 
 export function compareRecordDates(a, b) {
@@ -113,7 +114,7 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
     }
 
     function render() {
-        const term = fold(search.value.trim());
+        const term = fold(search.value.trim().replace(/^0?(\d{1,2})\.0?(\d{1,2})\.(\d{4})$/, '$1.$2.$3'));
         const matching = selection.filter(row => !term || row.search.includes(term));
         matchingRows = matching.map(item => item.row);
         for (const button of outputs.querySelectorAll('button')) {
@@ -133,6 +134,7 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
             if (inline && row.letter.sourceKey) principal.append(node('small', 'Nr. ' + row.letter.sourceKey, {className:'reading-letter-number'}));
             const date = node('td');
             date.innerHTML = formatDateWithPrecision(row.letter);
+            if (sourceDates(row.letter).length > 1) date.append(node('small', 'Mehrere Datierungen', {className:'reading-conflict'}));
             if (inline && row.dateDecision) date.append(node('small', (row.dateDecision.choice === 'cmif' ? 'CMIF-Datierung' : 'Datierung der Editionsanmerkung') + ' für Auswahl und Export', {className:'reading-conflict'}));
             tr.append(date, principal);
             if (table.dataset.hasPlace === 'true') tr.append(node('td', row.place || 'Unbekannt'));
@@ -158,6 +160,9 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
             heading.textContent = title;
             selection = [...rows].sort(compareRecordDates).map(row => ({ row, search: fold([
                 direction(row), dateLabel(row), formatSingleDate(row.letter.date), row.place, row.key, row.bib,
+                row.letter.id, row.letter.dateWording, row.letter.dateText,
+                ...sourceDates(row.letter).flatMap(value => /^\d{4}-\d{2}-\d{2}$/.test(value)
+                    ? [value, formatSingleDate(value)] : [value]),
                 ...(row.letter.places_received || []).map(place => place.name)
             ].filter(Boolean).join(' ')) }));
             const uniform = key => {

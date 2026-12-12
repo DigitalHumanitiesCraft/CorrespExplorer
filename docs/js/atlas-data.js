@@ -4,7 +4,7 @@ import { letterEvidenceSource } from './letter-evidence.js';
 import { letterMonth } from './letter-filters.js';
 import { NO_LANGUAGE } from './constants.js';
 import { axisYear, buildIndices, csvCell, datedYearRange, letterRecipients, letterSenders, parseAuthorityRef, personAuthority, personKey, placeKey, safeUrl } from './utils.js';
-import { CSV_BOM, LETTER_EXPORT_COLUMNS, datasetToJson, letterExportRow } from './export.js';
+import { CSV_BOM, letterColumns, datasetToJson, letterExportRow } from './export.js';
 
 const TRIANGLE = [
     ['humboldt-gauss.xml', 'https://correspsearch.net/storage/avhumboldt/Gauss.xml', '118554700', '104234644'],
@@ -314,8 +314,8 @@ export function exportAtlasRows(rows, status, filters, type, { meta = null, sour
         atlas_uid:atlasUid(row, meta)
     });
     if(type==='csv'){
-        const columns = [...LETTER_EXPORT_COLUMNS, ...EXTERNAL_COLUMNS, ...(recordIds ? ['atlas_record_id'] : []),
-            ...(filters.dateReading ? DATE_DECISION_COLUMNS : [])];
+        const columns = letterColumns([...EXTERNAL_COLUMNS, ...(recordIds ? ['atlas_record_id'] : []),
+            ...(filters.dateReading ? DATE_DECISION_COLUMNS : [])]);
         const values=rows.map(row=>{
             const flat = { ...letterExportRow(row.sourceLetter ?? row.letter), ...provenance(row),
                 ...exportDateDecision(row.dateDecision) };

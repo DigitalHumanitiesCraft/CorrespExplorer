@@ -412,6 +412,18 @@ export function parseGeoNamesRef(url) {
     return null;
 }
 
+// Parallel translations of one date count once. Preserve distinct source bounds.
+export function sourceDates(letter) {
+    const values = new Set();
+    for (const { attributes: a } of letter.dateElements || []) {
+        const value = [a.when, a.from && 'von ' + a.from, a.to && 'bis ' + a.to,
+            a.notBefore && 'frühestens ' + a.notBefore, a.notAfter && 'spätestens ' + a.notAfter]
+            .filter(Boolean).join(' ');
+        if (value) values.add(value);
+    }
+    return [...values];
+}
+
 /**
  * Classify a TEI date by its attributes, shared by the CMIF parser and the correspSearch loader.
  * Precision levels: day, month, year, range, unknown. Certainty is the source @cert value, or null when absent.

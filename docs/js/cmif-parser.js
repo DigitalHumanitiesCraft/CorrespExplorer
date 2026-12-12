@@ -495,6 +495,7 @@ function extractLetter(desc, index) {
         ...(dateInfo.inferred && { dateInferred: true }),
         ...(dateInfo.text && { dateText: dateInfo.text }),
         ...(dateInfo.wording && { dateWording: dateInfo.wording }),
+        ...(dateInfo.elements && { dateElements: dateInfo.elements }),
         ...(dateInfo.bound && { dateBound: dateInfo.bound }),
         ...(dateInfo.supplied && { dateSupplied: dateInfo.supplied }),
         sender,
@@ -849,6 +850,13 @@ function extractDate(action) {
         && !isNoDate(cleanText(el.textContent)) && cleanText(el.textContent) !== content);
     return {
         ...info,
+        // A second wording can differ even when the bounds agree. Preserve the order
+        // without assigning a second year or interpreting the edition's notation.
+        elements: dateEls.length > 1 ? dateEls.map(el => ({
+            selected: el === dateEl,
+            text: cleanText(el.textContent),
+            attributes: Object.fromEntries([...el.attributes].map(attr => [attr.name, attr.value]))
+        })) : null,
         // A placeholder for no date shows nothing, so nothing is shown as inferred
         inferred: (info.date || text) ? isInferred(dateEl) : false,
         text: !info.date && text ? text : null,
