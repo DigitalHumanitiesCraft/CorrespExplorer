@@ -49,6 +49,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Testdaten im lokalen Website-Build
+
+- Die [Build-Prüfung](testing.md#website-und-testdaten) mit Jekyll 4.4.1 fand alle regulären Dateien in der Ausgabe. Die Testpfade waren nicht erreichbar. Die vier Rollenlisten des Dreiecks ließen sich bei 360 und 1280 Pixeln öffnen. Die veröffentlichte Website wurde weder geändert noch geprüft.
+
 ### 2026-12-12 Rollen in den beiden Beständen
 
 - Die Spalten der Rollenansicht übernehmen die Kurzbezeichnungen der Paarwahl, sofern sie sich unterscheiden. Beim Öffnen einer Zahl bleibt der vollständige Bestandstitel am Briefbeleg erhalten.

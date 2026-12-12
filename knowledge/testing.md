@@ -314,6 +314,10 @@ Die folgenden älteren Grenzen werden durch den Prüfstand vom 2026-11-16 ergän
 - Der Wissenskorb mit Einträgen, die dunkle Grundkarte und der Exportdialog im neuen Farbschema.
 - Fachliche Richtigkeit von Zusammenführung, Entsprechungen und unplausiblen Jahren. Das entscheiden die Editionen.
 
+## Website und Testdaten
+
+Der lokale Testserver liest das Arbeitsverzeichnis `docs/` direkt. Für eine Website erzeugt Jekyll mit [der Konfiguration](../docs/_config.yml) eine eigene Ausgabe. Die Testseite, ihre Styles, die Tests in `js/tests/` und die Dateien `data/test-*` bleiben außerhalb dieser Ausgabe. Das ungefilterte Verzeichnis enthält die Testdaten weiterhin. Beim Prüfen des Builds müssen die Testpfade HTTP 404 liefern und die Zahlen im Rollenvergleich die zugehörigen Briefe öffnen.
+
 ## Ausführen
 
 ```bash
