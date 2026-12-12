@@ -35,6 +35,10 @@ export const ResearchPathTests = {
                     <persName cert="medium" ref="https://d-nb.info/gnd/119501201"><surname>Brockhaus</surname></persName>
                     </correspAction></correspDesc></profileDesc></teiHeader></TEI>`;
                 const [letter] = (await parseCMIF(xml)).letters;
+                const roles = JSON.parse(letterExportRow(letter).person_roles_json);
+                assert(roles.sent[0].rawRef === 'https://d-nb.info/gnd/118545426' &&
+                    roles.received[0].rawRef === 'https://d-nb.info/gnd/119501201' &&
+                    roles.received[0].cert === 'medium' && !roles.mentioned.length, 'Getrennte Rollen');
                 const grades = JSON.parse(letterExportRow(letter).field_certainties);
                 assert(grades.length === 2 && grades.every(g => g.cert === 'medium') &&
                     grades.some(g => g.field === 'recipient') && grades.some(g => g.field === 'place_sent'), 'Export');
@@ -138,8 +142,8 @@ export const ResearchPathTests = {
             name: 'CSV-Export: ergänztes Datum, weitere Absendeorte, alle Anschriften, geteilte Signatur (test-parser-cases.xml)',
             async run() {
                 const header = lettersToCsv([]).slice(CSV_BOM.length).split(',');
-                assert(header.slice(-12).join(',') === 'date_supplied,place_alternatives,addresses_all,shared_signature,places_received,places_received_geonames,topics,date_wording,date_elements,further_actions_json,received_dates,field_certainties',
-                    `Neue Spalten am Ende erwartet: ${header.slice(-12).join(',')}`);
+                assert(header.slice(-13).join(',') === 'date_supplied,place_alternatives,addresses_all,shared_signature,places_received,places_received_geonames,topics,date_wording,date_elements,further_actions_json,received_dates,field_certainties,person_roles_json',
+                    `Neue Spalten am Ende erwartet: ${header.slice(-13).join(',')}`);
                 const { letters } = await parseCMIF('data/test-parser-cases.xml');
                 const row = id => letterExportRow(letters.find(l => l.id === id));
                 assert(row('TP.P01').place_alternatives === 'Neustadt', `Weiterer Absendeort: ${row('TP.P01').place_alternatives}`);

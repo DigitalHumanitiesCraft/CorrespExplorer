@@ -703,8 +703,12 @@ function personFromElement(el) {
     const authority = parsed && parsed.type !== 'unknown' ? parsed : null;
     // @corresp links a person to the register of the edition, with or without an authority record
     const local = (el.getAttribute('corresp') || '').trim() || (ref && !authority ? ref : '');
-    const localRef = local ? { localRef: local } : {};
     const cert = el.getAttribute('cert');
+    const evidence = {
+        ...(ref && { rawRef: ref }),
+        ...(local && { localRef: local }),
+        ...(cert && { cert })
+    };
     if (el.localName === 'orgName') {
         return {
             name,
@@ -712,7 +716,7 @@ function personFromElement(el) {
             authority: authority?.type || null,
             isOrganization: true,
             precision: authority ? 'identified' : 'named',
-            ...(cert && { cert }), ...localRef
+            ...evidence
         };
     }
     return {
@@ -720,7 +724,7 @@ function personFromElement(el) {
         id: authority?.id || null,
         authority: authority?.type || null,
         precision: getPersonPrecision(name, authority),
-        ...(cert && { cert }), ...localRef
+        ...evidence
     };
 }
 
@@ -982,6 +986,8 @@ function extractMentions(notes) {
             const authority = parseAuthorityRef(target);
             mentions.persons.push({
                 name: label,
+                ...(target?.trim() && { rawRef: target.trim() }),
+                ...(ref.getAttribute('cert') && { cert: ref.getAttribute('cert') }),
                 id: authority?.id || null,
                 authority: authority?.type || null
             });

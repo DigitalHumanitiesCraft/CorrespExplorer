@@ -1,7 +1,7 @@
 // Letter export as CSV and JSON (US-21, US-22). One column set for every page that exports
 // letters, so the header stays the same and an empty selection still yields a header row.
 
-import { csvCell, fieldCertainties, letterRecipients } from './utils.js';
+import { csvCell, fieldCertainties, letterRecipients, letterSenders } from './utils.js';
 import { summarizeCorpus } from './research-paths.js';
 
 // Columns are only appended, so spreadsheets and scripts built on the earlier order keep working.
@@ -21,7 +21,7 @@ const BASE_COLUMNS = [
 
 // Keep the existing Atlas columns at their original offsets as well.
 export function letterColumns(extra = [], afterDates = []) {
-    return [...BASE_COLUMNS, ...extra, 'date_wording', 'date_elements', ...afterDates, 'further_actions_json', 'received_dates', 'field_certainties'];
+    return [...BASE_COLUMNS, ...extra, 'date_wording', 'date_elements', ...afterDates, 'further_actions_json', 'received_dates', 'field_certainties', 'person_roles_json'];
 }
 export const LETTER_EXPORT_COLUMNS = letterColumns();
 
@@ -35,6 +35,11 @@ const RECIPIENT_SEPARATOR = '; ';
  */
 export function letterExportRow(letter) {
     const grades = fieldCertainties(letter);
+    const roles = {
+        sent: letterSenders(letter),
+        received: letterRecipients(letter),
+        mentioned: letter.mentions?.persons || []
+    };
     return {
         id: letter.id,
         date: letter.date,
@@ -77,6 +82,7 @@ export function letterExportRow(letter) {
         sender_local_ref: letter.sender?.localRef || '',
         recipient_local_ref: letter.recipient?.localRef || '',
         // "forwarded: Name; Name" per action besides sending and receiving
+        person_roles_json: Object.values(roles).some(group => group.length) ? JSON.stringify(roles) : '',
         field_certainties: grades.length ? JSON.stringify(grades) : '',
         received_dates: letter.receivedDates?.length ? JSON.stringify(letter.receivedDates) : '',
         further_actions_json: letter.furtherActions?.length ? JSON.stringify(letter.furtherActions) : '',

@@ -227,6 +227,12 @@ Ein Wert gilt nur dann als erschlossen, wenn die Quelle ihn markiert, durch `@ev
 
 Jahre unter 1400 und über 2100 und Zeiträume über mehrere Jahre stehen auf keiner Zeitachse (`datedYearRange()` und `isMultiYearSpan()` in `utils.js`, dieselbe Regel in Raum-Zeit und Themen), weil Erfassungsfehler wie 0 oder 20250 die Achse sonst sprengen. Bis 2026-11-14 schrieb dieses Dokument die Regel `explore.js` zu.
 
+### Rollen im Briefexport
+
+Die CSV-Spalte `person_roles_json` enthält die Listen `sent`, `received` und `mentioned`. Ohne Einträge bleibt die Zelle leer. Die ersten beiden Listen können auch Organisationen mit `isOrganization` enthalten. In JSON stammen diese Listen aus den Versand- und Empfangsfeldern sowie `mentions.persons`. Mehrere Rollen derselben Person bleiben erhalten. Die Reihenfolge gilt innerhalb der jeweiligen Liste.
+
+Der XML-Import bewahrt bei Beteiligten und erwähnten Personen den ursprünglichen Verweis ohne Randabstände als `rawRef` und eine ausdrückliche Bewertung als `cert`. Der Verweis ist ein Quellenwert. Seine Speicherung bestätigt keine Identität. Frühere JSON-Dateien können beide Angaben vermissen. `field_certainties` erfasst im CSV zusätzlich die Sicherheit der Briefpartner und Orte mit nullbasiertem Listenindex. Die Sicherheit einer Erwähnung steht beim jeweiligen Eintrag in `person_roles_json`.
+
 ### Internes Datenmodell
 
 Der Parser erzeugt Briefe als Hauptentitäten und Indizes für Personen, Orte, Sprachen und Themen. Felder und Indexformen beschreibt [architecture.md](architecture.md#datenmodell). Drei Eigenheiten führten bei der Implementierung zu falschen Annahmen und sind deshalb festgehalten.
