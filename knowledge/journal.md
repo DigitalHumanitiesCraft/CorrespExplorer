@@ -49,6 +49,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Ortsauswahl im Wissenskorb
+
+Bei geringer Fensterhöhe überdeckte der Bereich der Ortstabelle die Schaltfläche für den Korb. Ortsliste und Detail nutzen nun die Höhe der gemeinsamen Zeile. Die [Bedienprüfung](testing.md#ort-und-person-im-wissenskorb) umfasst auch die Personenauswahl und den Export.
+
 ### 2026-12-12 Datumswortlaut und Wissenskorb
 
 Bei der Suche nach abweichenden Versanddaten fehlte der Wortlaut in der klassischen Liste. Beim Wechsel in den Korb scheiterte die zusätzliche unkomprimierte Kopie des Uploads. Die [Quellenprüfung](testing.md#suche-nach-abweichenden-tagesdaten) belegt den korrigierten Weg mit der Schnitzler-Datei. Ein Treffer über den Wortlaut ändert die zeitliche Einordnung des Briefes nicht. Die Abnahme durch den Operator bleibt offen.

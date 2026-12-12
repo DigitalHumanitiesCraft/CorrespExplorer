@@ -21,6 +21,14 @@ related: [architecture, data, specification, uncertainty-specification, plan]
 
 # Testing
 
+## Ort und Person im Wissenskorb
+
+Am 12. Dezember 2026 scheiterte US-35 am Stand `7f5d078` bei 1280 × 720 Pixeln. Die Ortstabelle fing den Klick auf „Ort zum Korb“ ab. Bei der Ausrichtung am Zeilenanfang reichte der Inhalt des Detailbereichs über die verfügbare Zeile hinaus. In der Ortsansicht nutzen beide Bereiche jetzt die Zeilenhöhe und scrollen innerhalb ihrer Grenzen.
+
+`tests/browser/smoke.py` prüft US-35 und US-36 zusätzlich zum festen Aufgabensatz. Für 1280 × 720, 1366 × 900 und 390 × 844 Pixel öffnet jede Kombination ein leeres Browserprofil. Nach Auswahl per Klick oder Eingabetaste am fokussierten Knopf prüft der Test die Briefzahl im Korb, die gewählte Orts- oder Personenkennung im JSON und die Zahl der exportierten Briefe. Die Vergleichszahlen stammen aus `verification/task_set.py`. Dieses Skript führt beide Aufgaben weiterhin als manuell.
+
+Die gesonderte Kontrolle der exportierten Briefkennungen nach dem Klick ergab für Graz an allen drei Größen dieselben 2.371 Briefe wie die Suche nach dem Absendeort in `hsa-letters.json`. Für die Person mit Kennung 71397982 stimmten bei 1280 × 720 alle 447 Briefe mit der Auswahl nach Versand- oder Empfangsrolle überein. Verglichen wurden die Häufigkeiten je Kennung. Der Lauf in Chrome prüft weder die vollständige Tab-Reihenfolge noch ein physisches Touchgerät.
+
 ## Suche nach abweichenden Tagesdaten
 
 Am 12. Dezember 2026 prüfte der lokale GOSSIP-Lauf `reports/data/atlas-handoff-2026-12-12/check_receipt.py` die elf Versandkonflikte der Schnitzler-Hauptdatei. Bei L00206 nach „2. 5. 1895“ suchen, im Treffer den Wortlaut mit dem Jahr 1893 vergleichen und den Beleg öffnen. Das Intervall für den Empfang endet im Attribut am 4. Mai und im Wortlaut am 6. Mai. Die unabhängige Bildprüfung fand am Desktop einen Umbruch nach jedem Zeichen. Nach Korrektur der Spaltenwahl blieb die Angabe bei 390 und 1280 Pixeln auf einer Zeile.

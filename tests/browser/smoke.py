@@ -609,6 +609,42 @@ class Smoke:
             expect(panel.locator("#comparison-input-a")).to_have_value("1890-1891")
             expect(panel.locator("#comparison-input-b")).to_have_value("1912-1913")
 
+    def basket_selection(self, view: str, key: str, count: int) -> None:
+        """US-35/36 counts independently computed by verification/task_set.py."""
+        for width, height in ((1280, 720), (1366, 900), (390, 844)):
+            for mode in ("click", "Enter"):
+                ctx = self.context()
+                try:
+                    page = ctx.new_page()
+                    page.set_viewport_size({"width": width, "height": height})
+                    page.goto(f"{self.base}explore.html?view={view}&tour=0&{HSA}")
+                    _loaded(page)
+                    if view == "places":
+                        page.locator(f'.entity-card[data-place-id="{key}"]').click()
+                        button = page.locator("#place-add-basket-btn")
+                    else:
+                        button = page.locator(
+                            f'.btn-person-basket[data-person-id="{key}"]'
+                        )
+                    if mode == "click":
+                        button.click(timeout=5000)
+                    else:
+                        button.focus()
+                        page.keyboard.press("Enter")
+                    page.click('[popovertarget="dashboard-tools"]')
+                    page.click("#basket-nav-link")
+                    expect(page.locator("#stat-letters")).to_have_text(str(count))
+                    with page.expect_download() as job:
+                        page.click("#export-json-btn")
+                    data = json.loads(job.value.path().read_text(encoding="utf-8-sig"))
+                    for group in ("places", "persons"):
+                        ids = [item["id"] for item in data[group]]
+                        assert ids == ([key] if group == view else []), ids
+                    assert not data["basket_letters"]
+                    assert len(data["letters"]) == count
+                finally:
+                    ctx.close()
+
     def basket_takes_person(self) -> None:
         ctx = self.context()
         page = ctx.new_page()
@@ -2553,6 +2589,14 @@ def _checks(
         (
             "classic comparison restores modes and selections",
             smoke.classic_comparison_navigation,
+        ),
+        (
+            "US-35 place basket by pointer and keyboard",
+            lambda: smoke.basket_selection("places", "2778067", 2371),
+        ),
+        (
+            "US-36 person basket by pointer and keyboard",
+            lambda: smoke.basket_selection("persons", "71397982", 447),
         ),
         ("person star puts the person into the basket", smoke.basket_takes_person),
         (

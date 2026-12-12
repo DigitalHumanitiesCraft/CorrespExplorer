@@ -1943,6 +1943,11 @@
     #topics-view .entity-detail-panel {
         max-height: calc(100vh - var(--navbar-height) - 14rem);
         overflow-y: auto;
+    }
+
+    /* Place panels must stretch to the grid row so the table below cannot cover their buttons. */
+    #topics-view .entity-list-panel,
+    #topics-view .entity-detail-panel {
         align-self: start;
     }
 }
