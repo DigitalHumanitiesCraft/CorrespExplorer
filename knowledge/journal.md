@@ -49,6 +49,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Vergleichbarkeit der Kennungen
+
+Ein direkter Vergleich kann leer bleiben, wenn die Bestände verschiedene Normdateien verwenden. Der Atlas zeigt die Anzahl unterschiedlicher GND- und VIAF-Kennungen pro Bestand auf Anfrage. Bei leerem Vergleich unterscheidet er fehlende Kennungen, getrennte Register und ausbleibende direkte Treffer. Die [Tests](../docs/js/tests/test-overlap.js) prüfen alle drei Fälle. Der Atlas löst keine Register über externe Dienste auf.
+
 ### 2026-12-12 Rollen bei gemeinsamen Kennungen
 
 Anlass war die Übernahme des Bestandsvergleichs. In der lokalen Prüfung erhöht die Bereinigung von Leerraum an Normverweisen die Zahl gemeinsamer Kennungen von 76 auf 88. Die Rollen verteilen sich auf 1, 24, 1 und 62. Das nicht numerische Ende eines weiteren GND-Verweises bleibt ungeklärt. In der Druckedition mit doppelt vergebener Nummer 651 bleiben 687 Datensätze getrennt. Belege sind [Modultests](../docs/js/tests/test-overlap.js) und [Prüfprotokoll](testing.md#rollenvergleich-und-quellenbelege). Die Änderungen sind lokal und nicht zur Veröffentlichung abgenommen.

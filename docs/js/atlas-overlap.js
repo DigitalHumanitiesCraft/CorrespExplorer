@@ -196,7 +196,28 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels) {
             };
             roles.append(button);
         });
-        const note = node('small', 'GND und VIAF. Wer schreibt oder empfängt, zählt im jeweiligen Bestand als Briefpartner. Erwähnungen bleiben bei den Belegen sichtbar.');
+        const coverage = [indices[i], indices[j]].map(index => {
+            let gnd = 0;
+            for (const id of index.keys()) if (id.startsWith('gnd:')) gnd++;
+            return { gnd, viaf: index.size - gnd };
+        });
+        const [a, b] = coverage;
+        const note = node('details', null, 'coverage');
+        note.append(node('summary', 'Welche Kennungen zählen?'));
+        coverage.forEach(({gnd, viaf}, k) => {
+            note.append(node('p', [labels[i], labels[j]][k] + '. GND ' + formatNumber(gnd) + ', VIAF ' + formatNumber(viaf)));
+        });
+        note.append(node('p', 'Eine Kennung zählt pro Bestand einmal. Wer schreibt oder empfängt, zählt als Briefpartner. Erwähnungen bleiben bei den Belegen sichtbar. GND und VIAF werden getrennt verglichen.'));
+        if (!total) {
+            const explanation = !indices[i].size || !indices[j].size
+                ? 'Mindestens eine Auswahl enthält keine GND- oder VIAF-Kennung für Personen.'
+                : !(a.gnd && b.gnd || a.viaf && b.viaf)
+                    ? 'Ein Bestand verwendet nur GND, der andere nur VIAF. Für den Vergleich fehlt die Zuordnung zwischen den Registern.'
+                    : 'Keine Kennung stimmt direkt überein. Dieselbe Person kann in beiden Beständen unterschiedlich erfasst sein.';
+            output.replaceChildren(count, node('p', explanation), note);
+            if (notify) onPair([left.identity, right.identity]);
+            return;
+        }
         const band = node('div', null, 'band');
         band.setAttribute('aria-hidden', 'true');
         for (const group of sets) {

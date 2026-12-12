@@ -17,6 +17,9 @@
     min-height: 44px;
 }
 .overlap__summary { margin-top: var(--space-md); }
+.overlap__coverage { overflow-wrap: anywhere; }
+.overlap__coverage summary { cursor: pointer; color: inherit; padding-block: var(--space-sm); }
+.overlap__coverage p { margin-block: var(--space-sm); }
 .overlap__total strong { display: block; font: 400 clamp(3rem, 6vw, 6rem)/1.1 var(--font-headings); }
 .overlap__band { height: .65rem; display: flex; }
 .overlap__band span, .overlap__roles button::before { background: var(--color-data); }

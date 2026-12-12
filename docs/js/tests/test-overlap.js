@@ -2,12 +2,26 @@ import { assert } from './test-runner.js';
 import { parseAuthorityRef } from '../utils.js';
 import { openAtlasData, openAtlasExample, exportAtlasRows } from '../atlas-data.js';
 import { uniqueSourceRecords } from '../atlas-contexts.js';
-import { roleIndex, roleGroups } from '../atlas-overlap.js';
+import { roleIndex, roleGroups, renderOverlap } from '../atlas-overlap.js';
 
 export const OverlapTests = {
     name: 'Atlas – Quellenvergleich',
     setup() {},
     tests: [
+        {
+            name: 'Fehlende Kennungen und unterschiedliche Register getrennt erklären',
+            run() {
+                const group = (series, senders) => ({ identity: String(series), records: [{series, senders}] });
+                const first = group(0, [{ authority: 'gnd', id: '1068921056' }]);
+                const compare = senders => renderOverlap([first, group(1, senders)]).querySelector('.overlap__summary');
+                assert(compare([]).textContent.includes('keine GND-'), 'fehlende Kennungen');
+                const mixed = compare([{ viaf: '18030027' }]);
+                assert(mixed.textContent.includes('zwischen den Registern'), 'abweichende Register');
+                assert(!mixed.querySelector('button'), 'keine inaktiven Rollen');
+                const separate = compare([{ authority: 'gnd', id: '118554700' }]);
+                assert(separate.textContent.includes('direkt'), 'direkter Vergleich');
+            }
+        },
         {
             name: 'Leerzeichen am GND-Ziel und abweichender Endbuchstabe der Jean-Paul-Edition',
             run() {
