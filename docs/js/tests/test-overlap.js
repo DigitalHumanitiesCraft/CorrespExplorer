@@ -5,7 +5,7 @@ import { parseAuthorityRef } from '../utils.js';
 import { savedPage, openSchoenbachComparison, applyAtlasDateReading, importAtlasSources, openAtlasData, openAtlasExample, exportAtlasRows } from '../atlas-data.js';
 import { coverageDetails, uniqueSourceRecords, mountAtlasContexts } from '../atlas-contexts.js';
 import { authorityKey, reviewRoles } from '../atlas-role-review.js';
-import { roleIndex, roleGroups, pointerSensitivity } from '../atlas-overlap.js';
+import { roleIndex, roleGroups, pointerSensitivity, comparisonResult } from '../atlas-overlap.js';
 
 export const OverlapTests = {
     name: 'Atlas – Quellenvergleich',
@@ -55,6 +55,11 @@ export const OverlapTests = {
                 const [entry] = pointerSensitivity(sets, [{left: [letter], right: [copy]}]);
                 assert(entry.key === 'gnd:118580213' && entry.left === 'party' && entry.right === 'mention',
                     'Die Rolle muss nach dem Ausschluss neu bestimmt werden.');
+                const labels = ['Meinong, Alexius', 'Schuchardt-Archiv'];
+                assert(comparisonResult([entry], labels, sets).includes('nur erwähnt in „Schuchardt-Archiv“'), 'rechte Seite');
+                const reversed = pointerSensitivity(roleGroups(roleIndex([copy, {mentions: [person]}]),
+                    roleIndex([letter, {senders: [person]}])), [{left: [copy], right: [letter]}]);
+                assert(comparisonResult(reversed, labels.reverse(), sets).includes('nur erwähnt in „Schuchardt-Archiv“'), 'linke Seite');
             }
         },
         {

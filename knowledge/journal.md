@@ -49,6 +49,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Kurzbelege im Vergleich
+
+Die [Gegenprobe](testing.md#rollenvergleich-und-quellenbelege) benennt bei einer verbleibenden Kennung die unterschiedliche Rolle je Bestand. Kurze Briefnummern ersetzen die GAMS-Adressen des Schuchardt-Archivs in der Beschriftung. Die vollständigen Verweise bleiben im Paarbericht.
+
 ### 2026-12-12 Objektkennungen im Atlas
 
 Für die Zweig-Korrespondenz stimmen Datei, XML-Kennung, Signatur und [Objektverweise](data.md#teilimporte-und-herkunft) in beiden Exporten mit den TEI-Einträgen überein. Die vollständige Gegenprüfung liegt in GOSSIP unter `reports/data/atlas-handoff-2026-12-12/check_szd_export.py`.

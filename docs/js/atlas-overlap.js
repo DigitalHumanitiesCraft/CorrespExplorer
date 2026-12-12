@@ -64,12 +64,30 @@ export function pointerSensitivity(sets, links) {
     })).filter(entry => entry.left && entry.right);
 }
 
-function reviewPanel(findings, links, labels, openRecords, remaining, total) {
+export function comparisonResult(remaining, labels, sets) {
+    if (!remaining.length) return 'Keine gemeinsame Kennung';
+    if (remaining.length > 1) {
+        const both = remaining.filter(r => r.left === 'party' && r.right === 'party');
+        return formatNumber(remaining.length) + ' gemeinsame Kennungen, davon ' + formatNumber(both.length) + ' beidseitig als Briefpartner belegt';
+    }
+    const {key, left, right} = remaining[0];
+    const {a, b} = sets.flat().find(entry => entry.key === key);
+    const name = [a.name, b.name].filter(value => value !== key).sort((x, y) => x.length - y.length)[0] || key;
+    if (left === right) return name + (left === 'party' ? ' in beiden Beständen als Briefpartner belegt' : ' in beiden Beständen nur erwähnt');
+    return name + ' – nur erwähnt in „' + labels[left === 'mention' ? 0 : 1] + '“, Briefpartner im anderen Bestand';
+}
+
+function reviewPanel(findings, links, labels, openRecords, remaining, sets) {
     const panel = node('details', null, 'coverage');
     const reasons = [];
     if (findings.length) reasons.push(plural(findings.length, 'Rollenbeleg ausgenommen', 'Rollenbelege ausgenommen'));
-    if (links.length) reasons.push(plural(links.length, 'gemeinsamer Quellenverweis', 'gemeinsame Quellenverweise'));
-    panel.append(node('summary', reasons.join(', ')));
+    if (links.length) {
+        const count = plural(links.length, 'gemeinsamen Verweis', 'gemeinsame Verweise');
+        reasons.unshift(sets.some(group => group.length)
+            ? 'Gegenprobe ohne ' + count + '. ' + comparisonResult(remaining, labels, sets)
+            : plural(links.length, 'gemeinsamer Verweis', 'gemeinsame Verweise'));
+    }
+    panel.append(node('summary', reasons.join('. ')));
     panel.classList.add('overlap__review');
     const evidence = (records, title) => {
         const button = node('button', title);
@@ -82,7 +100,7 @@ function reviewPanel(findings, links, labels, openRecords, remaining, total) {
     });
     function populate() {
         if (findings.length) {
-            panel.append(node('p', 'Die markierte Rolle zählt in diesem Brief nicht für den Vergleich. Andere Belege und Erwähnungen bleiben erhalten.'));
+            panel.append(node('p', 'Andere Rollen und Erwähnungen zählen weiter.'));
             const rows = new Map();
             for (const finding of findings) {
                 if (!rows.has(finding.row)) rows.set(finding.row, []);
@@ -90,7 +108,8 @@ function reviewPanel(findings, links, labels, openRecords, remaining, total) {
             }
             for (const [row, flags] of rows) {
                 const line = node('p');
-                line.append(evidence([row], labels[flags[0].side] + ' / ' + (row.key || row.letter.id)));
+                const reference = String(row.key || row.letter.id).replace(/^o:hsa\.letter\.(\d+)$/, 'Brief $1');
+                line.append(evidence([row], labels[flags[0].side] + ' / ' + reference));
                 for (const f of flags) {
                     const role = f.role === 'senders' ? 'Versand' : 'Empfang';
                     const key = f.original === f.key ? f.key : f.original + ' → ' + f.key;
@@ -103,25 +122,18 @@ function reviewPanel(findings, links, labels, openRecords, remaining, total) {
             }
         }
         if (links.length) {
-            panel.append(node('p', 'Beide Bestände nennen denselben Link oder dieselbe Edition und Briefnummer. Ein Link kann auf eine ganze Sammlung verweisen. Die Nachweise bleiben getrennt.'));
-            if (total) {
-                const parties = remaining.filter(entry => entry.left === 'party' && entry.right === 'party');
-                let result = 'Ohne diese Nachweise bleibt keine gemeinsame Kennung übrig.';
-                if (remaining.length) {
-                    result = 'Ohne diese Nachweise ' + (remaining.length === 1 ? 'bleibt ' : 'bleiben ') +
-                        plural(remaining.length, 'gemeinsame Kennung', 'gemeinsame Kennungen') + ' übrig.';
-                    result += parties.length
-                        ? ' Bei ' + formatNumber(parties.length) + ' davon belegen beide Bestände Versand oder Empfang.'
-                        : ' In mindestens einem Bestand gibt es jeweils nur Erwähnungen.';
-                }
-                panel.append(node('p', result));
-            }
+            panel.append(node('p', 'Ein Verweis kann eine ganze Sammlung bezeichnen.'));
             for (const link of links) {
                 const {url, citation, number} = link.locator;
                 const line = node('p');
-                line.append(node('small', url || citation + ' / Nr. ' + number));
+                const hsa = url?.match(/^https:\/\/gams\.uni-graz\.at\/o:hsa\.letter\.(\d+)$/);
+                const locator = node('small', hsa ? 'Brief ' + hsa[1] : url || citation + ' / Nr. ' + number);
+                if (url) locator.title = url;
+                line.append(locator);
                 for (const [i, records] of [link.left, link.right].entries()) {
-                    line.append(evidence(records, labels[i] + ' / ' + plural(records.length, 'Nachweis', 'Nachweise')));
+                    const button = evidence(records, labels[i] + (records.length > 1 ? ' (' + formatNumber(records.length) + ')' : ''));
+                    button.setAttribute('aria-label', labels[i] + ', ' + locator.textContent + ', ' + plural(records.length, 'Nachweis', 'Nachweise'));
+                    line.append(button);
                 }
                 panel.append(line);
             }
@@ -279,6 +291,9 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels, s
             (d.source.index === i && d.target.index === j) || (d.source.index === j && d.target.index === i))
             .filter('.overlap__active').raise();
         const sets = roleGroups(indices[i], indices[j]);
+        const titles = [i, j].map(k => short[k] === 'Correspondence Metadata for Hugo Schuchardt Archive'
+            ? 'Schuchardt-Archiv' : short[k].replace(/^correspSearch \/ (?=.)/, ''));
+        const headings = titles[0] !== titles[1] ? titles : [labels[i], labels[j]];
         const total = sets.flat().length;
         selectors.forEach((select, k) => {
             select.value = String(k ? j : i);
@@ -301,7 +316,6 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels, s
                 entries.replaceChildren();
                 if (opening) {
                     const sources = [labels[i], labels[j]];
-                    const headings = short[i] !== short[j] ? [short[i], short[j]] : sources;
                     showEntries(entries, items, sources, headings, openRecords);
                     entries.querySelector('input').focus({ preventScroll: true });
                     entries.scrollIntoView({ block: 'nearest' });
@@ -350,7 +364,7 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels, s
         } else if (state.data?.deaths.size) {
             tools.append(node('span', 'Sterbejahre aus lokalen Daten berücksichtigt.'));
         }
-        if (flagged) tools.append(reviewPanel(findings, pointers, [labels[i], labels[j]], openRecords, remaining, total));
+        if (flagged) tools.append(reviewPanel(findings, pointers, headings, openRecords, remaining, sets));
         const save = node('button', 'Vergleich als JSON', 'export');
         save.onclick = () => {
             const ids = entry => ({
