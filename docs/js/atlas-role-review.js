@@ -5,7 +5,7 @@ export function authorityKey(person) {
     const ref = personAuthority(person);
     const scheme = ref?.authority?.toLowerCase();
     const id = String(ref?.id ?? '').trim();
-    if (person.isOrganization || !['gnd', 'viaf'].includes(scheme) || !id) return null;
+    if (person.isOrganization || person.precision === 'unknown' || !['gnd', 'viaf'].includes(scheme) || !id) return null;
     return scheme + ':' + id;
 }
 

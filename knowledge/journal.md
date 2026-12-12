@@ -49,6 +49,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Gemeinsame Korrespondierende
+
+Die [Gegenprüfung](testing.md#rollenvergleich-und-quellenbelege) zeigte, dass die Bestandsliste einen in „Verflechtungen“ beanstandeten Brief mitzählte. Die direkte Rollenprüfung gilt nun auch in der Bestandsliste. Die Kennung unter dem Namen macht das Kriterium sichtbar. Der experimentelle Abgleich zwischen Normdateien bleibt auf „Verflechtungen“ beschränkt.
+
 ### 2026-12-12 Datumsangaben in Beleg und Export
 
 Die [Prüfung der Importreihenfolge](testing.md#datumswortlaut-und-importreihenfolge) zeigte, dass der CSV-Export den Wortlaut neben maschinenlesbaren Daten ausließ. Der Vergleich mit XML ergab eine zweite Lücke bei wiederholten Datumselementen. Beide Exporte erhalten jetzt deren Reihenfolge, Text und Attribute. Bei unterschiedlichen maschinenlesbaren Datierungen zeigt der Briefbeleg die Werte und die Auswertung folgt weiterhin dem ersten. Lokal geprüft, fachliche Abnahme offen.

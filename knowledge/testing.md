@@ -31,6 +31,8 @@ Im [Dreiecksbeispiel](../docs/atlas.html?dataset=triangle&view=collections) bei 
 
 ## Rollenvergleich und Quellenbelege
 
+Am 12. Dezember 2026 ergab der direkte Vergleich zweier CMIF-Dateien für GND 118757709 zunächst 32 Briefbelege in der Bestandsliste und 31 in „Verflechtungen“. In Brief 618 steht die Kennung bei unterschiedlichen Namen auf beiden Seiten. Nach der Korrektur öffnen beide Ansichten 31 Nachweise. Bei 360 Pixeln per Touch und bei 1280 Pixeln per Tastatur geprüft, einschließlich Fokusrückkehr. Der Paarbericht nennt bei 618 und L.18 jeweils Versand und Empfang als ausgenommene Rollen. Der [Regressionstest](../docs/js/tests/test-overlap.js) beschränkt die Eingabe auf die Beteiligten aus 618 und L.2675. Die konservative Auslassung beider Seiten ist keine historische Identifizierung.
+
 Am 12. Dezember 2026 dieselben drei XML-Dateien vollständig importiert und alle Paarberichte erneut gelesen. Jedes Paar behielt seine eine gemeinsame GND-Kennung. Die Zahl der verschiedenen GND-Kennungen in den Versand- und Empfangsaktionen stieg insgesamt von drei auf fünf. Die beiden weiteren Kennungen kommen jeweils nur in einer Quelle vor („Anlage zu 30“ und „(41a)“). Im selben Bestand stiegen die Belegzahlen der bisher gemeinsamen Kennungen von jeweils 106 auf 108 und 107. Der Eintrag „91“ nennt für den Empfang nur „ale“ ohne Kennung. Der Vergleich der Schnittmengen allein würde diesen Unterschied in der Auswahl verdecken.
 
 Der [Browsertest](../tests/browser/smoke.py) `atlas_pair_export` vergleicht für jedes Paar des Dreiecks die Briefkennungen und Richtungen mit dem allgemeinen JSON-Export. Nach lokalem Import prüft er Dateiprüfsummen und die Rückkehr zum vorigen Paar. Beide Exporte verwenden denselben Parser.

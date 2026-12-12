@@ -286,6 +286,8 @@ Die Befunde hat ein lesender Agent am 2026-11-14 aus den Volltexten zusammengetr
 
 ## Grafik und Briefnachweise im Raum-Zeit-Atlas
 
+„Gemeinsame Korrespondierende“ zeigt die Normkennung unter dem Namen. Das unterscheidet gleichlautende Namen in der Liste. Bei mehr als zwei Beständen steht die Zahl der zugehörigen Bestände daneben. Die Briefzahl öffnet die Nachweise. Der Fokus kehrt nach dem Schließen zu dieser Schaltfläche zurück.
+
 Die Schrägansicht nutzt den Arbeitsbereich über der Briefliste. Ort und Jahre bilden den Titel. Der Bestand ist in der Navigation benannt. Filter, Export, Datenlage und Kamerarückstellung sind über Symbole mit zugänglichen Namen erreichbar. Die räumliche und zeitliche Einordnung bleibt an der Grafik sichtbar. Zeigen und Fokussieren erläutern die Jahresmarke, Aktivieren hält die Auswahl fest. Ein eigener Knopf öffnet ihre Briefnachweise. Die Jahreswahl bedient dieselbe Auswahl.
 
 In der Briefliste erscheinen übereinstimmende Orts- und Editionsangaben einmal. Unterschiedliche oder fehlende Angaben bleiben in den Briefzeilen sichtbar. Suche und Export beziehen sich auf dieselbe gefilterte Menge, die Seitenlänge beeinflusst den Exportumfang nicht.

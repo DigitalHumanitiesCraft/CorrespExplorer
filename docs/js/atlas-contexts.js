@@ -1,8 +1,9 @@
 import { formatNumber, formatSingleDate, plural } from './formatters.js';
 import { foldText, isKnownPlace, personAuthority, safeUrl } from './utils.js';
 
+import { authorityKey } from './atlas-role-review.js';
 import { metadataCoverage } from './atlas-coverage.js';
-import { renderOverlap } from './atlas-overlap.js';
+import { renderOverlap, reviewedRoles } from './atlas-overlap.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const compareText = new Intl.Collator('de');
@@ -33,13 +34,6 @@ export function uniqueSourceRecords(rows) {
     return bySource;
 }
 
-function identityOf(person) {
-    const ref = personAuthority(person);
-    const authority = ref?.authority.toLowerCase();
-    const id = ref && String(ref.id).trim();
-    return authority && authority !== 'unknown' && id ? authority + ':' + id : null;
-}
-
 function personLabel(person) {
     const name = person.name?.trim();
     if (name) return name;
@@ -48,7 +42,7 @@ function personLabel(person) {
 }
 
 function mentionedPersonKey(person, row) {
-    const identity = identityOf(person);
+    const identity = authorityKey(person);
     if (identity) return identity;
     const label = personLabel(person);
     if (!label || /^(?:\[?unbekannt\]?|unknown|\[?\?\]?)$/i.test(label)) return null;
@@ -107,17 +101,10 @@ function collectionsOf(rows, references = []) {
 function sharedCorrespondents(collections) {
     const identities = new Map();
     for (const [index, group] of collections.entries()) {
-        for (const row of group.records) {
-            const people = [...(row.senders ?? []), ...(row.recipients ?? [])];
-            for (const person of people) {
-                const identity = identityOf(person);
-                const name = personLabel(person);
-                if (!identity || !name || person.isOrganization) continue;
-                if (!identities.has(identity)) identities.set(identity, { name, sources: new Map() });
-                const { sources } = identities.get(identity);
-                if (!sources.has(index)) sources.set(index, new Set());
-                sources.get(index).add(row);
-            }
+        const review = reviewedRoles(group.records, {}, ['senders', 'recipients']);
+        for (const [identity, { name, parties }] of review.index) {
+            if (!identities.has(identity)) identities.set(identity, { identity, name, sources: new Map() });
+            identities.get(identity).sources.set(index, parties);
         }
     }
     return [...identities.values()].filter(person => person.sources.size > 1).sort((a, b) =>
@@ -516,7 +503,7 @@ function mountEditionComparison(stage, title, { comparison, groups, changeYear, 
 function renderShared(collections, openRecords) {
     const people = sharedCorrespondents(collections);
     if (!people.length) return element('p',
-        'In dieser Auswahl ist keine Person über dieselbe Normdaten-ID in mehreren Beständen belegt.', 'atlas-contexts__muted');
+        'Keine gemeinsame Kennung für Versand oder Empfang nach der Rollenprüfung.', 'atlas-contexts__muted');
     const section = element('section', undefined, 'atlas-contexts__shared');
     section.append(element('h2', 'Gemeinsame Korrespondierende'));
     const list = element('ul', undefined, 'atlas-contexts__list');
@@ -530,7 +517,9 @@ function renderShared(collections, openRecords) {
             const row = element('li', undefined, 'atlas-contexts__row');
             const records = [...person.sources.values()].flatMap(group => [...group]);
             const name = element('span', person.name);
-            name.append(element('small', plural(person.sources.size, 'Bestand', 'Bestände')));
+            const [scheme, id] = person.identity.split(':');
+            const scope = collections.length > 2 ? ', ' + plural(person.sources.size, 'Bestand', 'Bestände') : '';
+            name.append(element('small', scheme.toUpperCase() + ' ' + id + scope));
             row.append(name, summaryButton(records, person.name, openRecords));
             list.append(row);
         }

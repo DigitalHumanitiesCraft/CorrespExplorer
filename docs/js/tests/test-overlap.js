@@ -12,6 +12,24 @@ export const OverlapTests = {
     setup() {},
     tests: [
         {
+            name: 'Eine beidseitige Kennung erzeugt keine gemeinsame Korrespondenz',
+            run() {
+                // Minimal role projection of key 618 and L.2675 in the 2026-11-11 CMIF snapshots.
+                const person = { authority: 'gnd', id: '118757709', name: 'Eduard Sueß' };
+                const rows = [
+                    { source: 'https://gams.uni-graz.at/context:bom/CMIF', key: '618', letter: { id: '618' },
+                      senders: [person], recipients: [{ ...person, name: 'Ludwig Boltzmann (Tatsächlich vermutlich von Lang)' }] },
+                    { source: 'https://gams.uni-graz.at/context:rollett/CMI', key: 'L.2675', letter: { id: 'L.2675' },
+                      senders: [{ ...person, name: 'Suess, Eduard' }],
+                      recipients: [{ authority: 'gnd', id: '119034557', name: 'Rollett, Alexander' }] }
+                ];
+                const stage = document.createElement('div');
+                mountAtlasContexts(stage, {}).update(rows, { view: 'collections', sourceRows: rows });
+                assert(stage.textContent.includes('Keine gemeinsame Kennung'), 'kein Treffer allein durch 618');
+                assert(reviewRoles(rows).findings.length === 2, 'beide Rollen bleiben prüfbar');
+            }
+        },
+        {
             name: 'Zwei sichere Versandtage desselben Briefs verlangen Prüfung',
             async run() {
                 // CMIF H0020421, both dates explicitly have high certainty.

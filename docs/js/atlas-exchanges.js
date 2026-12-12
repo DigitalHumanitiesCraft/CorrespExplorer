@@ -1,6 +1,7 @@
 import { indexExchanges } from './exchange-analysis.js';
 import { formatNumber } from './formatters.js';
-import { foldText, personAuthority } from './utils.js';
+import { foldText } from './utils.js';
+import { authorityKey, reviewRoles } from './atlas-role-review.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const PAGE_SIZE = 60;
@@ -11,32 +12,42 @@ const normalise = value => foldText(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim
 function participant(person, row) {
     const name = typeof person?.name === 'string' ? person.name.trim() : '';
     if (!name || person.precision === 'unknown' || UNKNOWN_NAME.test(name)) return null;
-    const authority = personAuthority(person);
+    const authority = authorityKey(person);
     if (!authority && person.precision === 'partial') return null;
     const scope = row.source || row.importKey || row.file || row.collection;
     if (!authority && !scope) return null;
     const key = authority
-        ? JSON.stringify(['authority', String(authority.authority).toLowerCase(), String(authority.id)])
+        ? JSON.stringify(['authority', ...authority.split(':')])
         : JSON.stringify(['local', scope, person.localRef || name]);
     const [surname, givenName] = name.split(/,\s+/, 2);
     return { key, name: givenName ? givenName + ' ' + surname : name, sourceLabel: authority ? '' : row.collection || row.file || '' };
 }
 
-function participants(people, row) {
-    return [...new Map((people || []).map(person => participant(person, row))
+function participants(people, row, identify) {
+    return [...new Map((people || []).map(person => identify(person, row))
         .filter(Boolean).map(person => [person.key, person])).values()];
 }
 
+function exchangeIdentity(rows) {
+    const { blocked } = reviewRoles(rows);
+    return (person, row) => {
+        // Direct comparison blocks both occurrences of a key shared by both sides.
+        if (blocked.get(row)?.has('senders/' + authorityKey(person))) return null;
+        return participant(person, row);
+    };
+}
+
 export function hasAtlasExchanges(rows) {
+    const identify = exchangeIdentity(rows);
     return rows.some(row => {
-        const senders = participants(row.senders, row);
-        const recipients = participants(row.recipients, row);
+        const senders = participants(row.senders, row, identify);
+        const recipients = participants(row.recipients, row, identify);
         return senders.some(sender => recipients.some(recipient => sender.key !== recipient.key));
     });
 }
 
 export function atlasExchangePairs(rows) {
-    const pairs = indexExchanges(rows, { identify: participant, letterOf: row => row.letter });
+    const pairs = indexExchanges(rows, { identify: exchangeIdentity(rows), letterOf: row => row.letter });
     const labels = new Map();
     for (const pair of pairs.values()) {
         const years = [...pair.years.keys()].filter(Number.isInteger).sort((a, b) => a - b);

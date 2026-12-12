@@ -6,10 +6,10 @@ import { authorityKey, commonPointers, reviewRoles } from './atlas-role-review.j
 import { foldText, downloadFile } from './utils.js';
 import { formatNumber, plural } from './formatters.js';
 
-export function roleIndex(records, mapping, blocked) {
+export function roleIndex(records, mapping, blocked, roles = ['senders', 'recipients', 'mentions']) {
     const index = new Map();
     for (const row of records) {
-        for (const role of ['senders', 'recipients', 'mentions']) {
+        for (const role of roles) {
             for (const person of row[role] ?? []) {
                 const original = authorityKey(person);
                 if (!original || blocked?.get(row)?.has(role + '/' + original)) continue;
@@ -23,6 +23,12 @@ export function roleIndex(records, mapping, blocked) {
         }
     }
     return index;
+}
+
+export function reviewedRoles(records, state, roles) {
+    const mapping = state.active ? state.data.mapping : null;
+    const review = reviewRoles(records, mapping, state.data?.deaths);
+    return { ...review, index: roleIndex(records, mapping, review.blocked, roles) };
 }
 
 export function roleGroups(left, right) {
@@ -161,9 +167,9 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels, s
         return root;
     }
     const mapping = state.active ? state.data.mapping : null;
-    const reviews = groups.map(g => reviewRoles(g.records, mapping, state.data?.deaths));
+    const reviews = groups.map(g => reviewedRoles(g.records, state));
     const raw = groups.map(g => roleIndex(g.records));
-    const indices = groups.map((g, index) => roleIndex(g.records, mapping, reviews[index].blocked));
+    const indices = reviews.map(review => review.index);
     let selectedPair = pair;
     function refresh() {
         const next = renderOverlap(groups, selectedPair, onPair, openRecords, seriesLabels, state);

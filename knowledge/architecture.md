@@ -23,6 +23,8 @@ related: [data, specification, design, testing]
 
 ## Verflechtungen
 
+`reviewedRoles()` in `atlas-overlap.js` verbindet die Rollenprüfung mit der Indexbildung. Die Bestandsliste nutzt nur Versand und Empfang ohne lokale Konkordanz. Verflechtungen berücksichtigt auch Erwähnungen. `atlas-exchanges.js` verwendet dieselbe Prüfung auf eine gemeinsame Kennung beider Briefseiten. Die Quelleneinträge bleiben unverändert.
+
 `atlas.js` übergibt die aktuelle Auswahl und die Kurzbezeichnungen an `atlas-contexts.js`. Die Ansicht `overlap` nutzt dessen Gruppierung nach Quellen. `atlas-overlap.js` bildet je Kennung getrennte Mengen für Korrespondenz und Erwähnung. Die Paarwahl steuert die Aufteilung und öffnet über `openAnalysisRecords` die vorhandene Belegtabelle. Die Kreisgrafik verwendet die mitgelieferte D3-Bibliothek für drei bis zwölf Bestände. Bei zwei Quellen genügt die Rollenverteilung. Bei größeren Importen bleibt die Paarwahl ohne quadratische Grafik verfügbar.
 
 Bei mitgelieferten Beständen bewahrt `overlapSource` beide Quellen in der URL. Für hochgeladene Dateien werden keine Herkunftsangaben in der URL ergänzt. Ein Neuladen stellt lokale Dateien nicht wieder her.
