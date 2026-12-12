@@ -397,8 +397,8 @@ export function exportAtlasRows(rows, status, filters, type, { meta = null, sour
     });
     if(type==='csv'){
         const columns = letterColumns([...EXTERNAL_COLUMNS, ...(recordIds ? ['atlas_record_id'] : []),
-            ...(filters.dateReading ? DATE_DECISION_COLUMNS : [])]);
-        if (rows.some(row => (row.sourceLetter ?? row.letter).objectPids?.length)) columns.push('atlas_object_pids');
+            ...(filters.dateReading ? DATE_DECISION_COLUMNS : [])],
+            rows.some(row => (row.sourceLetter ?? row.letter).objectPids?.length) ? ['atlas_object_pids'] : []);
         const values=rows.map(row=>{
             const flat = { ...letterExportRow(row.sourceLetter ?? row.letter), ...provenance(row),
                 atlas_object_pids: (row.sourceLetter ?? row.letter).objectPids?.join('; '),

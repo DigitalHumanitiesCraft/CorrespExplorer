@@ -529,23 +529,33 @@ function extractLetter(desc, index) {
 /**
  * Actions of a letter besides sending and receiving, such as type="forwarded". They are kept as
  * the source states them, with their persons and with a place or date only where the action
- * carries its own. Their persons are no correspondents: the person index, the network and the
- * counts know only sender and recipients.
- * @returns {Array<{type: string, persons: Array, place?: string, date?: string}>}
+ * carries its own. Only an independent sending or receiving role makes a correspondent.
+ * @returns {Array<{type: string, persons: Array, place?: string, date?: string, placeElements?: Array, dateElements?: Array}>}
  */
 function extractFurtherActions(desc) {
     return [...desc.getElementsByTagNameNS(TEI_NS, 'correspAction')]
         .filter(action => !['sent', 'received'].includes(action.getAttribute('type')))
         .map(action => {
             const place = extractPlace(action).place?.name;
-            const date = extractDate(action);
+            const places = directChildren(action, 'placeName');
+            const date = extractDate(action, { preserveSingle: true });
             return {
                 type: (action.getAttribute('type') || '').trim() || 'unbenannt',
                 persons: extractPersons(action),
+                ...(places.length && { placeElements: places.map(sourceElement) }),
+                ...(date.elements && { dateElements: date.elements }),
                 ...(place && { place }),
                 ...((date.date || date.text) && { date: date.date || date.text })
             };
         });
+}
+
+// Preserve qualifiers such as evidence="conjecture" beside a normalized value.
+function sourceElement(el) {
+    return {
+        text: cleanText(el.textContent),
+        attributes: Object.fromEntries([...el.attributes].map(attr => [attr.name, attr.value]))
+    };
 }
 
 const XML_NS = 'http://www.w3.org/XML/1998/namespace';
@@ -836,7 +846,7 @@ function extractPlace(action) {
  * the edition to say, so it is neither marked inferred nor coarsened. Only the action's own
  * children count: a date inside an address belongs to the address.
  */
-function extractDate(action) {
+function extractDate(action, { preserveSingle = false } = {}) {
     const dateEls = directChildren(action, 'date');
     const DATE_ATTRS = ['when', 'from', 'to', 'notBefore', 'notAfter'];
     const hasValue = el => DATE_ATTRS.some(a => el.getAttribute(a));
@@ -861,10 +871,9 @@ function extractDate(action) {
         ...info,
         // A second wording can differ even when the bounds agree. Preserve the order
         // without assigning a second year or interpreting the edition's notation.
-        elements: dateEls.length > 1 ? dateEls.map(el => ({
+        elements: preserveSingle || dateEls.length > 1 ? dateEls.map(el => ({
             selected: el === dateEl,
-            text: cleanText(el.textContent),
-            attributes: Object.fromEntries([...el.attributes].map(attr => [attr.name, attr.value]))
+            ...sourceElement(el)
         })) : null,
         // A placeholder for no date shows nothing, so nothing is shown as inferred
         inferred: (info.date || text) ? isInferred(dateEl) : false,

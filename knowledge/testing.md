@@ -21,6 +21,12 @@ related: [architecture, data, specification, uncertainty-specification, plan]
 
 # Testing
 
+## Datierung und Ort weiterer Handlungen
+
+Im lokalen Import die Umleitung in L03266 und L00229 der Schnitzler-Hauptdatei prüfen. Beim ersten Fall muss die Datierung, beim zweiten der Ort den Quellenvermerk `evidence="conjecture"` behalten. Dazu `furtherActions` mit der dekodierten Spalte `further_actions_json` und den direkten XML-Elementen vergleichen. Der private Prüfweg liegt in GOSSIP unter `reports/data/atlas-handoff-2026-12-12/check_actions.py`. Die Tests der bisherigen CSV-Spalten prüfen auch die Position der optionalen Objektkennung.
+
+Am 12. Dezember 2026 ergab der feste Aufgabensatz im Browser 35 bestätigte Antworten und keine abweichende Antwort. 22 Aufgaben erfordern eine manuelle Prüfung. Der Vergleich der Exportfelder ersetzt keine fachliche Bedienprobe.
+
 ## Alte Demo-Links
 
 Die statische Übersicht hat bereits die Klasse `active`, während die Beispieldaten noch laden. Im Test `retired_links` erst die Weiterleitung zum JSON-Datensatz, dann das Ende der Ladeanzeige und die Briefzahl prüfen. Sonst kann der anschließende Seitenwechsel das Einlesen unterbrechen.

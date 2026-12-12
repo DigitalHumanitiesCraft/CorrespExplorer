@@ -20,8 +20,8 @@ const BASE_COLUMNS = [
 ];
 
 // Keep the existing Atlas columns at their original offsets as well.
-export function letterColumns(extra = []) {
-    return [...BASE_COLUMNS, ...extra, 'date_wording', 'date_elements'];
+export function letterColumns(extra = [], afterDates = []) {
+    return [...BASE_COLUMNS, ...extra, 'date_wording', 'date_elements', ...afterDates, 'further_actions_json'];
 }
 export const LETTER_EXPORT_COLUMNS = letterColumns();
 
@@ -76,6 +76,7 @@ export function letterExportRow(letter) {
         sender_local_ref: letter.sender?.localRef || '',
         recipient_local_ref: letter.recipient?.localRef || '',
         // "forwarded: Name; Name" per action besides sending and receiving
+        further_actions_json: letter.furtherActions?.length ? JSON.stringify(letter.furtherActions) : '',
         further_actions: (letter.furtherActions || [])
             .map(a => `${a.type}: ${a.persons.map(p => p.name).join(RECIPIENT_SEPARATOR)}`).join(' | '),
         file: letter.file || '',

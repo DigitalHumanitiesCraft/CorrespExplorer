@@ -119,8 +119,8 @@ export const ResearchPathTests = {
             name: 'CSV-Export: ergänztes Datum, weitere Absendeorte, alle Anschriften, geteilte Signatur (test-parser-cases.xml)',
             async run() {
                 const header = lettersToCsv([]).slice(CSV_BOM.length).split(',');
-                assert(header.slice(-9).join(',') === 'date_supplied,place_alternatives,addresses_all,shared_signature,places_received,places_received_geonames,topics,date_wording,date_elements',
-                    `Neue Spalten am Ende erwartet: ${header.slice(-9).join(',')}`);
+                assert(header.slice(-10).join(',') === 'date_supplied,place_alternatives,addresses_all,shared_signature,places_received,places_received_geonames,topics,date_wording,date_elements,further_actions_json',
+                    `Neue Spalten am Ende erwartet: ${header.slice(-10).join(',')}`);
                 const { letters } = await parseCMIF('data/test-parser-cases.xml');
                 const row = id => letterExportRow(letters.find(l => l.id === id));
                 assert(row('TP.P01').place_alternatives === 'Neustadt', `Weiterer Absendeort: ${row('TP.P01').place_alternatives}`);
@@ -129,6 +129,11 @@ export const ResearchPathTests = {
                 assert(row('TP.M1a').shared_signature === 'TP.M1b', `Geteilte Signatur: ${row('TP.M1a').shared_signature}`);
                 const c = await parseCMIF('data/test-letter-records-c.xml');
                 assert(letterExportRow(c.letters[0]).date_wording === '5. 5. 38', 'Datumswortlaut neben normalisiertem Datum');
+                const { letters: [forwarded] } = await parseCMIF('data/test-graz-cases.xml');
+                const actions = JSON.parse(letterExportRow(forwarded).further_actions_json);
+                assert(actions[0].type === 'forwarded' && !actions[0].dateElements &&
+                    actions[0].persons[0].id === forwarded.furtherActions[0].persons[0].id,
+                    'Weiterleitung mit eigener Kennung ohne geerbtes Versanddatum');
                 const dates = JSON.parse(letterExportRow(c.letters[0]).date_elements);
                 assert(dates.length === 2 && dates[0].selected && !dates[1].selected, 'Quellenfolge und Auswahl');
                 assert(dates[0].attributes.when === '1938-05-05' && dates[1].attributes.type === 'supplied' &&

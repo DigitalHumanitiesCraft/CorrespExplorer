@@ -49,6 +49,12 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Quellenangaben zur Übermittlung
+
+Befund. Eine als Vermutung gekennzeichnete Umleitung verlor im Export den Vorbehalt zum Datum. Die unabhängige Gegenprüfung fand dasselbe Problem beim Ort. Die [Quellenprüfung](testing.md#datierung-und-ort-weiterer-handlungen) bestätigt beide Fälle.
+
+Geändert. Der Parser bewahrt die Datums- und Ortsangaben der Handlung in Quellenreihenfolge. Der CSV-Export ergänzt die strukturierte Fassung neben der bisherigen Kurzform. Die Anzeige im Briefdetail bleibt unverändert. Die fachliche Abnahme steht aus.
+
 ### 2026-12-12 Kurzbelege im Vergleich
 
 Die [Gegenprobe](testing.md#rollenvergleich-und-quellenbelege) benennt bei einer verbleibenden Kennung die unterschiedliche Rolle je Bestand. Kurze Briefnummern ersetzen die GAMS-Adressen des Schuchardt-Archivs in der Beschriftung. Die vollständigen Verweise bleiben im Paarbericht.

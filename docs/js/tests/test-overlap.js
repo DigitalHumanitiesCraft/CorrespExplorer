@@ -27,7 +27,9 @@ export const OverlapTests = {
                 const output = type => exportAtlasRows(rows, () => '', {}, type);
                 const [letter] = JSON.parse(output('json')).letters;
                 assert(letter.objectPids?.join() === 'o:szd.377' && !letter.url, 'Objektverweis ohne Brief-URL');
-                assert(output('csv').trimEnd().endsWith(',"o:szd.377"'), 'Objektkennung im CSV');
+                const [header, record] = output('csv').trimEnd().split('\r\n');
+                assert(header.endsWith(',atlas_object_pids,further_actions_json') &&
+                    record.endsWith(',"o:szd.377",""'), 'Objektkennung und leere Handlung im CSV');
             }
         },
         {
