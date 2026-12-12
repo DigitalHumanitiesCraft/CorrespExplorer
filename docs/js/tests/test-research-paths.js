@@ -25,6 +25,22 @@ export const ResearchPathTests = {
 
     tests: [
         {
+            name: 'SZDKOR.altmann-eva.3: zwei getrennte Empfangsangaben',
+            async run() {
+                const xml = `<TEI xmlns="http://www.tei-c.org/ns/1.0"><teiHeader><profileDesc>
+                    <correspDesc type="toZweig">
+                    <correspAction type="received"><persName ref="http://d-nb.info/gnd/128348674">
+                        <surname>Altmann</surname><forename>Eva</forename></persName></correspAction>
+                    <correspAction type="received"><persName ref="#SZDPER.2287">
+                        <surname>Mayer</surname><forename>Ursula</forename></persName></correspAction>
+                    </correspDesc></profileDesc></teiHeader></TEI>`;
+                const [letter] = (await parseCMIF(xml)).letters;
+                const {received} = JSON.parse(letterExportRow(letter).person_roles_json);
+                assert(received.length === 2 && received[0].receivedAction === 1 &&
+                    received[1].receivedAction === 2 && received[1].rawRef === '#SZDPER.2287', 'Empfangsaktion');
+            }
+        },
+        {
             name: 'HPE 2597: Ort und Empfänger mit mittlerer Sicherheit',
             async run() {
                 const xml = `<TEI xmlns="http://www.tei-c.org/ns/1.0"><teiHeader><profileDesc>

@@ -476,7 +476,14 @@ function extractLetter(desc, index) {
     const sentAction = getCorrespAction(desc, 'sent');
 
     const receivedActions = getCorrespActions(desc, 'received');
-    const recipients = receivedActions.flatMap(extractPersons);
+    // Like receivedDates, count actions from one within this description.
+    const recipients = receivedActions.flatMap((action, index) => {
+        const people = extractPersons(action);
+        if (receivedActions.length > 1) {
+            for (const person of people) person.receivedAction = index + 1;
+        }
+        return people;
+    });
     const receivedDates = receivedActions.flatMap((action, index) =>
         directChildren(action, 'date').map(el => ({ action: index + 1, ...sourceElement(el) })));
     const receivedPlaces = receivedActions.flatMap(action => directChildren(action, 'placeName'))

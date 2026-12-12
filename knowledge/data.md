@@ -231,6 +231,8 @@ Jahre unter 1400 und über 2100 und Zeiträume über mehrere Jahre stehen auf ke
 
 Die CSV-Spalte `person_roles_json` enthält die Listen `sent`, `received` und `mentioned`. Ohne Einträge bleibt die Zelle leer. Die ersten beiden Listen können auch Organisationen mit `isOrganization` enthalten. In JSON stammen diese Listen aus den Versand- und Empfangsfeldern sowie `mentions.persons`. Mehrere Rollen derselben Person bleiben erhalten. Die Reihenfolge gilt innerhalb der jeweiligen Liste.
 
+Enthält eine Briefbeschreibung mehrere Empfangsaktionen, nennt `receivedAction` bei jeder empfangenden Person oder Organisation die Position der Aktion innerhalb dieser Beschreibung, gezählt ab eins. Zwei Einträge mit derselben Position stammen aus demselben XML-Element. Das Feld sagt nichts über die Zahl der tatsächlichen Zustellungen aus. Bei nur einer Empfangsaktion und in älteren Exporten kann es fehlen.
+
 Der XML-Import bewahrt bei Beteiligten und erwähnten Personen den ursprünglichen Verweis ohne Randabstände als `rawRef` und eine ausdrückliche Bewertung als `cert`. Der Verweis ist ein Quellenwert. Seine Speicherung bestätigt keine Identität. Frühere JSON-Dateien können beide Angaben vermissen. `field_certainties` erfasst im CSV zusätzlich die Sicherheit der Briefpartner und Orte mit nullbasiertem Listenindex. Die Sicherheit einer Erwähnung steht beim jeweiligen Eintrag in `person_roles_json`.
 
 ### Internes Datenmodell

@@ -49,6 +49,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Getrennte Empfangsangaben
+
+Der Test an SZDKOR.altmann-eva.3 sichert die getrennten Empfangsaktionen im [Briefexport](data.md#rollen-im-briefexport). Der Abgleich aller zehn Bestände in GOSSIP prüft die Mehrdateienbestände in beiden Dateireihenfolgen. Ohne die Positionsangabe blieben bei Zweig sämtliche Namen erhalten, obwohl die Zuordnung zur Aktion fehlte.
+
 ### 2026-12-12 Rollen beim Export
 
 Die CSV enthielt einzelne Briefpartnerfelder und Themen. Die zusätzliche Spalte person_roles_json macht nun auch mehrere Beteiligte und Erwähnungen getrennt überprüfbar. Der lokale GOSSIP-Test reports/data/atlas-handoff-2026-12-12/check_roles.py prüft die acht Einzeldateien einschließlich der Kurzform cmif:mentionsPerson und einer vertauschten Briefrichtung je Datei. Die richtige historische Zuschreibung bleibt offen.
