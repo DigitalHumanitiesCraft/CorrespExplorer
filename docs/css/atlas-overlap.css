@@ -18,6 +18,9 @@
 }
 .overlap__summary { margin-top: var(--space-md); }
 .overlap__coverage { overflow-wrap: anywhere; }
+.overlap__review { flex-basis: 100%; }
+.overlap__review p + p { padding-block-start: var(--space-sm); border-top: 1px solid var(--color-border-light); }
+.overlap__review button { text-align: start; overflow-wrap: anywhere; }
 .overlap__coverage input { display: block; max-width: 100%; margin-block: var(--space-sm); }
 .overlap__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
 .overlap__coverage summary { cursor: pointer; color: inherit; padding-block: var(--space-sm); }

@@ -1,13 +1,39 @@
 import { assert } from './test-runner.js';
 import { parseAuthorityRef } from '../utils.js';
-import { importAtlasSources, openAtlasData, openAtlasExample, exportAtlasRows } from '../atlas-data.js';
+import { openSchoenbachComparison, applyAtlasDateReading, importAtlasSources, openAtlasData, openAtlasExample, exportAtlasRows } from '../atlas-data.js';
 import { uniqueSourceRecords, mountAtlasContexts } from '../atlas-contexts.js';
+import { reviewRoles } from '../atlas-role-review.js';
 import { roleIndex, roleGroups } from '../atlas-overlap.js';
 
 export const OverlapTests = {
     name: 'Atlas – Quellenvergleich',
     setup() {},
     tests: [
+        {
+            name: 'Brief 8307 behält sein Verzeichnisdatum, die Lesart entscheidet über den Rollenbeleg',
+            async run() {
+                const {cache} = await openAtlasData();
+                const {comparison, rows} = await openSchoenbachComparison(cache);
+                const stage = document.createElement('div');
+                const context = mountAtlasContexts(stage, {});
+                context.update(rows, {view: 'overlap', comparison, sourceRows: rows});
+                assert(!stage.querySelector('input[type=file]'), 'kuratiertes Sterbejahr bleibt an die Zuordnung gebunden');
+                assert(stage.querySelector('.overlap__review'), 'Prüfhinweis vorhanden');
+                stage.querySelector('.overlap__switch').click();
+                assert(stage.querySelector('.overlap__review'), 'Sterbejahr gilt auch im Direktvergleich');
+                const {mapping, deaths} = comparison.concordance;
+                const original = comparison.conflict;
+                const indexed = applyAtlasDateReading(original, 'cmif');
+                const alternative = applyAtlasDateReading(original, 'editorial-note');
+                const result = reviewRoles([indexed], mapping, deaths);
+                assert(result.findings.length === 1 && result.findings[0].death === 1911, 'Versand nach Sterbejahr');
+                const key = 'gnd:116859989';
+                assert(!roleIndex([indexed], mapping, result.blocked).get(key)?.parties.size, 'zweifelhafte Rolle fehlt');
+                const other = reviewRoles([alternative], mapping, deaths);
+                assert(!other.findings.length && roleIndex([alternative], mapping, other.blocked).get(key)?.parties.size === 1, 'Versand im Jahr 1900');
+                assert(original.letter.date === '1919-02-25' && alternative.sourceLetter === original.letter, 'Quelldatum bewahrt');
+            }
+        },
         {
             name: 'Fehlende Kennungen und unterschiedliche Register getrennt erklären',
             async run() {

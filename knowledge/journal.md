@@ -49,6 +49,13 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Datierung und Rollenbelege
+
+- Anlass. Genügt eine übereinstimmende Kennung zur Kontrolle des Vergleichs?
+- Befund. Bei der Postkarte `o:hsa.letter.8307` verändert die Lesart des Jahres die Zahl der Briefe, die als Beleg gelten.
+- Geändert. Der Vergleich zeigt ausgenommene Rollen und erhält beide Datierungen im Beispiel.
+- Belege. Die [Prüfung](testing.md#rollenvergleich-und-quellenbelege) schließt den Wechsel der Lesart ein.
+
 ### 2026-12-12 Belege nebeneinander
 
 Im Vergleich mit zwölf gemeinsamen Kennungen bleiben die beiden Bestände als Spalten über der Trefferliste sichtbar. Für den Vergleich mit fa6fe19 wurde die Liste in Chrome an die obere Fensterkante gesetzt. Bei 760 Pixeln Höhe sind auf 360 Pixeln Breite drei statt zwei vollständige Zeilen sichtbar, bei 1280 Pixeln sieben statt vier. Vollständig heißt, dass beide Zeilenränder im Fenster liegen. Die erste Schaltfläche öffnet den Beleg mit Enter und erhält nach Escape den Fokus zurück. Die Messung betrifft die Darstellung. Bearbeitungszeit und Verständnis wurden nicht erhoben.

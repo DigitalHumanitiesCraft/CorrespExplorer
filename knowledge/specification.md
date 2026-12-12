@@ -23,6 +23,8 @@ related: [project, data, architecture, design, testing, uncertainty-specificatio
 
 ## Rollenvergleich im Atlas
 
+Forschende können ausgenommene Rollenbelege und gemeinsame Quellenverweise am Bestandspaar prüfen. Die Datierung im kuratierten Beispiel lässt sich wechseln. Der Vergleich hält die Quelle der gewählten Lesart fest. Der Ausschluss betrifft nur die jeweilige Rolle im Vergleich.
+
 Ein leerer Direktvergleich soll erkennen lassen, ob die Bestände verschiedene Normdateien nutzen. Unter „VIAF und GND abgleichen“ können Forschende lokale Zuordnungen probeweise anwenden und zum direkten Ergebnis zurückkehren. Die Funktion verändert weder die Briefdaten noch die übrigen Ansichten. Der Link zur Ansicht enthält keine lokale Zuordnung. Für die spätere Prüfung hält „Vergleich als JSON“ die Belege und Prüfsummen fest.
 
 Als Forschende möchte ich wissen, welche Einträge zwei Bestände verbinden und in welcher Rolle sie in den Briefen vorkommen. Eine gemeinsame Kennung genügt weder als Nachweis eines Briefwechsels noch als Beweis persönlicher Bekanntschaft.

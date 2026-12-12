@@ -1,6 +1,8 @@
 {
   "person": "Anton Emanuel Schönbach",
   "authoritySource": "https://d-nb.info/gnd/116859989/about/lds",
+  "deathYear": 1911,
+  "lifeSource": "https://lobid.org/gnd/116859989.json",
   "period": [
     1888,
     1905

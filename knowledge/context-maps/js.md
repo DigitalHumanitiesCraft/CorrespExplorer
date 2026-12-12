@@ -15,6 +15,8 @@ related: [../architecture, ../testing, ../design]
 
 # JavaScript Context Map
 
+- `atlas-role-review.js` prüft Rollen und gemeinsame Quellenverweise für den Bestandsvergleich.
+
 - `atlas-concordance.js` liest lokale VIAF-GND-Konkordanzen und verwirft widersprüchliche Dateistrukturen. `atlas-data.js` liefert die gemeinsamen Belegkennungen für Briefexport und Vergleich.
 - `atlas-overlap.js` bildet in `atlas-contexts.js` den Vergleich nach GND- und VIAF-Kennungen und Rollen.
 

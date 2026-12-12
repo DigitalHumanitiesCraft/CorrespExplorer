@@ -2,19 +2,17 @@
 // both participation and mentions for the same key, even in one record.
 import { concordanceControl } from './atlas-concordance.js';
 import { atlasUid } from './atlas-data.js';
-import { personAuthority, foldText, downloadFile } from './utils.js';
+import { authorityKey, commonPointers, reviewRoles } from './atlas-role-review.js';
+import { foldText, downloadFile } from './utils.js';
 import { formatNumber, plural } from './formatters.js';
 
-export function roleIndex(records, mapping) {
+export function roleIndex(records, mapping, blocked) {
     const index = new Map();
     for (const row of records) {
         for (const role of ['senders', 'recipients', 'mentions']) {
             for (const person of row[role] ?? []) {
-                const ref = personAuthority(person);
-                const scheme = ref?.authority?.toLowerCase();
-                const id = String(ref?.id ?? '').trim();
-                if (person.isOrganization || !['gnd', 'viaf'].includes(scheme) || !id) continue;
-                const original = scheme + ':' + id;
+                const original = authorityKey(person);
+                if (!original || blocked?.get(row)?.has(role + '/' + original)) continue;
                 const key = mapping?.get(original) ?? original;
                 if (!index.has(key)) index.set(key, { name: person.name || key, originals: new Set(), parties: new Set(), mentions: new Set() });
                 const entry = index.get(key);
@@ -42,6 +40,60 @@ function node(tag, label, cls) {
     if (cls) el.className = 'overlap__' + cls;
     if (label != null) el.textContent = label;
     return el;
+}
+
+function reviewPanel(findings, links, labels, openRecords) {
+    const panel = node('details', null, 'coverage');
+    const reasons = [];
+    if (findings.length) reasons.push(plural(findings.length, 'Rollenbeleg ausgenommen', 'Rollenbelege ausgenommen'));
+    if (links.length) reasons.push(plural(links.length, 'gemeinsamer Quellenverweis', 'gemeinsame Quellenverweise'));
+    panel.append(node('summary', reasons.join(', ')));
+    panel.classList.add('overlap__review');
+    const evidence = (records, title) => {
+        const button = node('button', title);
+        button.onclick = () => openRecords(records, title, null, button);
+        return button;
+    };
+    panel.addEventListener('toggle', () => {
+        if (!panel.open || panel.childElementCount > 1) return;
+        populate();
+    });
+    function populate() {
+        if (findings.length) {
+            panel.append(node('p', 'Die markierte Rolle zählt in diesem Brief nicht für den Vergleich. Andere Belege und Erwähnungen bleiben erhalten.'));
+            const rows = new Map();
+            for (const finding of findings) {
+                if (!rows.has(finding.row)) rows.set(finding.row, []);
+                rows.get(finding.row).push(finding);
+            }
+            for (const [row, flags] of rows) {
+                const line = node('p');
+                line.append(evidence([row], labels[flags[0].side] + ' / ' + (row.key || row.letter.id)));
+                for (const f of flags) {
+                    const role = f.role === 'senders' ? 'Versand' : 'Empfang';
+                    const key = f.original === f.key ? f.key : f.original + ' → ' + f.key;
+                    const reason = [];
+                    if (f.same) reason.push('Kennung auf beiden Seiten');
+                    if (f.death) reason.push('Briefjahr ' + row.year + ' nach Sterbejahr ' + f.death);
+                    line.append(node('small', role + ' / ' + key + ' / ' + reason.join(', ')));
+                }
+                panel.append(line);
+            }
+        }
+        if (links.length) {
+            panel.append(node('p', 'Beide Bestände nennen denselben Link oder dieselbe Edition und Briefnummer. Ein Link kann auf eine ganze Sammlung verweisen. Die Nachweise bleiben getrennt.'));
+            for (const link of links) {
+                const {url, citation, number} = link.locator;
+                const line = node('p');
+                line.append(node('small', url || citation + ' / Nr. ' + number));
+                for (const [i, records] of [link.left, link.right].entries()) {
+                    line.append(evidence(records, labels[i] + ' / ' + plural(records.length, 'Nachweis', 'Nachweise')));
+                }
+                panel.append(line);
+            }
+        }
+    }
+    return panel;
 }
 
 function showEntries(host, entries, labels, openRecords) {
@@ -108,8 +160,10 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels, s
         root.append(node('p', 'Für den Vergleich müssen mindestens zwei Bestände in der Auswahl liegen.'));
         return root;
     }
+    const mapping = state.active ? state.data.mapping : null;
+    const reviews = groups.map(g => reviewRoles(g.records, mapping, state.data?.deaths));
     const raw = groups.map(g => roleIndex(g.records));
-    const indices = state.active ? groups.map(g => roleIndex(g.records, state.data.mapping)) : raw;
+    const indices = groups.map((g, index) => roleIndex(g.records, mapping, reviews[index].blocked));
     let selectedPair = pair;
     function refresh() {
         const next = renderOverlap(groups, selectedPair, onPair, openRecords, seriesLabels, state);
@@ -148,8 +202,9 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels, s
     panel.append(picker, output);
     lead.append(chart, panel);
     root.append(lead, entries);
-    const control = concordanceControl(state, refresh);
-    panel.append(control);
+    // The curated example fixes the identity and life record together.
+    // A replacement mapping could silently remove its date check.
+    if (!state.data?.authoritySource) panel.append(concordanceControl(state, refresh));
 
     // Keep pair selection usable even when the library is missing. Avoid
     // building a quadratic matrix for a large import.
@@ -226,16 +281,41 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels, s
         });
         const [a, b] = coverage;
         const tools = node('div', null, 'actions');
-        if (state.data) {
-            const direct = roleGroups(raw[i], raw[j]).flat().length;
+        const findings = [i,j].flatMap((idx, side) => reviews[idx].findings.map(f => ({...f, side})));
+        const pointers = commonPointers(left.records, right.records);
+        const flagged = findings.length || pointers.length;
+        const directIndex = group => roleIndex(group.records, null, reviewRoles(group.records, null, state.data?.deaths).blocked);
+        const direct = mapping ? roleGroups(directIndex(left), directIndex(right)).flat().length : total;
+        const ambiguous = [...(state.data?.ambiguous ?? [])].filter(id => raw[i].has(id) || raw[j].has(id));
+        if (state.data?.mapping.size) {
             const toggle = node('button', state.active ? 'Direkt vergleichen' : 'Zuordnung anwenden', 'switch');
             toggle.onclick = () => {
                 state.active = !state.active;
                 refresh();
             };
-            const ambiguous = [...state.data.ambiguous].filter(id => raw[i].has(id) || raw[j].has(id));
+
             const mode = state.active ? 'Mit Zuordnung. Direkter Vergleich ergibt ' + plural(direct, 'Treffer', 'Treffer') + '.' : 'Direkter Vergleich.';
-            tools.append(node('span', mode + (ambiguous.length ? ' Mehrdeutige VIAF-Kennungen bleiben getrennt (' + ambiguous.length + ').' : '')), toggle);
+            tools.append(node('span', mode), toggle);
+        }
+        if (ambiguous.length) tools.append(node('span', 'Mehrdeutige VIAF-Kennungen bleiben getrennt (' + ambiguous.length + ').'));
+        if (state.data?.authoritySource) {
+            const link = node('a', 'Normdatenbeleg');
+            link.href = state.data.authoritySource;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            tools.append(link);
+        }
+        if (state.data?.lifeSource) {
+            const link = node('a', 'Sterbejahr ' + state.data.deaths.values().next().value);
+            link.href = state.data.lifeSource;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            tools.append(link);
+        } else if (state.data?.deaths.size) {
+            tools.append(node('span', 'Sterbejahre aus lokalen Daten berücksichtigt.'));
+        }
+        if (flagged) tools.append(reviewPanel(findings, pointers, [labels[i], labels[j]], openRecords));
+        if (state.data || flagged) {
             const save = node('button', 'Vergleich als JSON');
             save.onclick = () => {
                 const ids = entry => ({
@@ -246,11 +326,19 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels, s
                     ...ids(entry),
                     original: [...entry.originals].map(key => ({ key, ...ids(source.get(key)) }))
                 });
+                const originals = [i,j].map(idx => roleIndex(groups[idx].records, null, reviews[idx].blocked));
                 const report = {
                     mode: state.active ? 'single-gnd-candidate' : 'direct',
-                    concordanceSha256: state.data.hashes, ambiguous,
+                    concordanceSha256: state.data?.hashes ?? [], ambiguous,
+                    authoritySource: state.data?.authoritySource, lifeSource: state.data?.lifeSource,
+                    dates: [left,right].flatMap((group, side) => group.records.filter(row => row.dateDecision)
+                        .map(row => ({side, uid: atlasUid(row), ...row.dateDecision}))),
+                    excluded: findings.map(({row, ...finding}) => ({...finding, uid: atlasUid(row), year: row.year})),
+                    commonPointers: pointers.map(link => ({
+                        locator: link.locator, left: link.left.map(row => atlasUid(row)), right: link.right.map(row => atlasUid(row))
+                    })),
                     sources: [left.title, right.title], direct,
-                    matches: sets.flat().map(({ key, a, b }) => ({ key, left: evidence(a, raw[i]), right: evidence(b, raw[j]) }))
+                    matches: sets.flat().map(({ key, a, b }) => ({ key, left: evidence(a, originals[0]), right: evidence(b, originals[1]) }))
                 };
                 downloadFile(JSON.stringify(report, null, 2), 'vergleich.json', 'application/json');
             };
@@ -263,14 +351,15 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels, s
         });
         note.append(node('p', 'Eine Kennung zählt pro Bestand einmal. Wer schreibt oder empfängt, zählt als Briefpartner. Erwähnungen bleiben bei den Belegen sichtbar. Die Zahlen je Register beziehen sich auf die Quellen. Beim direkten Vergleich bleiben GND und VIAF getrennt.'));
         if (!total) {
-            const explanation = !indices[i].size || !indices[j].size
+            const explanation = findings.length ? 'Nach der Prüfung bleibt keine gemeinsame Kennung.'
+                : !indices[i].size || !indices[j].size
                 ? 'Mindestens eine Auswahl enthält keine GND- oder VIAF-Kennung für Personen.'
                 : state.active ? 'Auch mit dieser Zuordnung gibt es keine gemeinsame Kennung.'
                 : !(a.gnd && b.gnd || a.viaf && b.viaf)
                     ? 'Ein Bestand verwendet nur GND, der andere nur VIAF. Für den Vergleich fehlt die Zuordnung zwischen den Registern.'
                     : 'Keine Kennung stimmt direkt überein. Dieselbe Person kann in beiden Beständen unterschiedlich erfasst sein.';
             output.replaceChildren(count, node('p', explanation), note);
-            if (state.data) count.after(tools);
+            if (tools.childElementCount) count.after(tools);
             if (notify) onPair([left.identity, right.identity]);
             return;
         }
@@ -282,7 +371,7 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels, s
             band.append(segment);
         }
         output.replaceChildren(count, band, roles, note);
-        if (state.data) count.after(tools);
+        if (tools.childElementCount) count.after(tools);
         if (notify) onPair([left.identity, right.identity]);
     }
     for (const select of selectors) select.onchange = () => draw(+selectors[0].value, +selectors[1].value, true);

@@ -127,7 +127,19 @@ export async function openSchoenbachComparison(cache) {
     const { record, indexedDate, readings } = evidence.dateConflict;
     const conflict = rows.find(row => row.url === record && row.letter.date === indexedDate);
     if (conflict) conflict.dateReadings = readings;
-    return { rows, comparison: { ...evidence, sources, conflict } };
+    // Only the curated comparison explicitly identifies a single person in
+    // both sources. Uploaded collections cannot imply a crosswalk this way.
+    const refs = sources.map(s => parseAuthorityRef(s.identifier));
+    const viaf = refs.find(ref => ref.type === 'viaf');
+    const gnd = refs.find(ref => ref.type === 'gnd');
+    const link = safeUrl(evidence.authoritySource);
+    const concordance = viaf && gnd && link ? {
+        mapping: new Map([['viaf:' + viaf.id, 'gnd:' + gnd.id]]),
+        hashes: [], ambiguous: new Set(), authoritySource: link,
+        lifeSource: safeUrl(evidence.lifeSource),
+        deaths: new Map(refs.map(ref => [ref.type + ':' + ref.id, evidence.deathYear]))
+    } : null;
+    return { rows, comparison: { ...evidence, sources, conflict, concordance } };
 }
 
 export function applyAtlasDateReading(row, readingId) {

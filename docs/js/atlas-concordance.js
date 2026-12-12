@@ -1,10 +1,10 @@
 // The concordance is local to this selection of sources. Never modify letter records.
 export async function readConcordances(files) {
-    const candidates = new Map(), hashes = [];
+    const candidates = new Map(), years = new Map(), hashes = [];
     if (!files.length || files.reduce((n,f) => n + f.size, 0) > 16000000) {
         throw Error('Bitte JSON-Dateien mit zusammen höchstens 16 MB auswählen.');
     }
-    const invalid = () => { throw Error('Erwartet wird JSON mit records, VIAF-Schlüsseln und GND-Kennungen.'); };
+    const invalid = () => { throw Error('Erwartet wird JSON mit records, VIAF-Zuordnungen oder GND-Sterbejahren.'); };
     for (const file of files) {
         const bytes = await file.arrayBuffer();
         let data, text;
@@ -26,6 +26,15 @@ export async function readConcordances(files) {
         if (!data?.records || typeof data.records !== 'object' || Array.isArray(data.records)) invalid();
         let links = 0;
         for (const [id, value] of Object.entries(data.records)) {
+            if (/^gnd:\d+(?:-?[0-9X])?$/.test(id) && value?.death != null) {
+                for (const date of [value.death].flat()) {
+                    if (!years.has(id)) years.set(id, new Set());
+                    const year = typeof date === 'string' && /^([1-9]\d{3})(?:-\d{2}(?:-\d{2})?)?$/.exec(date);
+                    years.get(id).add(year ? Number(year[1]) : null);
+                    if (year) links++;
+                }
+                continue;
+            }
             if (!id.startsWith('viaf:')) continue;
             if (!/^viaf:\d+$/.test(id)) invalid();
             for (const rec of [value].flat()) {
@@ -48,7 +57,11 @@ export async function readConcordances(files) {
         if (options.size === 1) mapping.set(id, [...options][0]);
         else ambiguous.add(id);
     }
-    return { mapping, ambiguous, hashes: hashes.sort() };
+    const deaths = new Map();
+    for (const [id, values] of years) {
+        if (values.size === 1 && !values.has(null)) deaths.set(id, [...values][0]);
+    }
+    return { mapping, ambiguous, deaths, hashes: hashes.sort() };
 }
 
 export function concordanceControl(state, refresh) {
@@ -57,7 +70,7 @@ export function concordanceControl(state, refresh) {
     const title = document.createElement('summary');
     title.textContent = 'VIAF und GND abgleichen';
     const help = document.createElement('p');
-    help.textContent = 'Alle Zuordnungsdateien gemeinsam auswählen. Nur VIAF-Kennungen mit genau einem GND-Ziel werden umgerechnet. Die Dateien bleiben im Browser und gelten bis zum Wechsel der Daten oder zum Neuladen.';
+    help.textContent = 'Alle Zuordnungsdateien gemeinsam auswählen. Nur VIAF-Kennungen mit genau einem GND-Ziel werden umgerechnet. Bei GND-Einträgen mit death wird das Sterbejahr mit dem Versandjahr verglichen. Die Dateien bleiben im Browser und gelten bis zum Wechsel der Daten oder zum Neuladen.';
     const example = document.createElement('code');
     example.textContent = '{"records":{"viaf:261931943":{"gnd":"118611046"}}}';
     const input = document.createElement('input');
@@ -74,7 +87,7 @@ export function concordanceControl(state, refresh) {
             const result = await readConcordances([...input.files]);
             if (!section.isConnected) return;
             state.data = result;
-            state.active = true;
+            state.active = result.mapping.size > 0;
             refresh();
         } catch (error) {
             input.value = '';

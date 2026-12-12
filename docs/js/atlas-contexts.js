@@ -584,14 +584,24 @@ export function mountAtlasContexts(stage, { openRecords, onPair, onYearChange, o
 
     function update(rows, { view = 'collections', capabilities = atlasContextCapabilities(rows),
         comparison, collectionYear, datedConflict, overlapPair, seriesLabels, sourceRows } = {}) {
-        if (concordance.sourceRows !== sourceRows) concordance = { sourceRows };
+        if (concordance.sourceRows !== sourceRows) {
+            concordance = { sourceRows, data: comparison?.concordance, active: Boolean(comparison?.concordance) };
+        }
         currentRows = rows;
         currentOptions = { view, capabilities, comparison, collectionYear, datedConflict, overlapPair, seriesLabels, sourceRows };
         if (view !== 'collections' || !comparison) activeComparison = undefined;
         if (view === 'overlap') {
             const title = element('h1', 'Verflechtungen');
             title.id = 'atlas-contexts-heading';
-            stage.replaceChildren(title, renderOverlap(collectionsOf(rows), overlapPair, onPair, openRecords, seriesLabels, concordance));
+            stage.replaceChildren(title);
+            if (comparison && datedConflict) {
+                const conflict = renderDateConflict(datedConflict, openRecords, onDateReadingChange);
+                const included = rows.includes(datedConflict);
+                conflict.prepend(element('p', 'Brief ' + datedConflict.letter.id + (included
+                    ? ' liegt in der Auswahl.' : ' liegt außerhalb der Auswahl.')));
+                stage.append(conflict);
+            }
+            stage.append(renderOverlap(collectionsOf(rows), overlapPair, onPair, openRecords, seriesLabels, concordance));
             return;
         }
         if (view === 'collections') {
