@@ -49,6 +49,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Export des angezeigten Bestandspaars
+
+Der [Paarvergleich](specification.md#rollenvergleich-im-atlas) lässt sich auch ohne Prüfhinweis exportieren. Der [Quellenabgleich](testing.md#rollenvergleich-und-quellenbelege) erklärt die Differenz zwischen Quelldateien und kuratierter Auswahl. Die lokale Paarwahl bleibt im Tab nachvollziehbar. Unterschiedliche Fassungen derselben Quelle sind weiterhin gesondert zu prüfen.
+
 ### 2026-12-12 Testdaten im lokalen Website-Build
 
 - Die [Build-Prüfung](testing.md#website-und-testdaten) mit Jekyll 4.4.1 fand alle regulären Dateien in der Ausgabe. Die Testpfade waren nicht erreichbar. Die vier Rollenlisten des Dreiecks ließen sich bei 360 und 1280 Pixeln öffnen. Die veröffentlichte Website wurde weder geändert noch geprüft.

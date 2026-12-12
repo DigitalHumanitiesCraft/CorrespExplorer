@@ -31,6 +31,10 @@ Im [Dreiecksbeispiel](../docs/atlas.html?dataset=triangle&view=collections) bei 
 
 ## Rollenvergleich und Quellenbelege
 
+Der [Browsertest](../tests/browser/smoke.py) `atlas_pair_export` vergleicht für jedes Paar des Dreiecks die Briefkennungen und Richtungen mit dem allgemeinen JSON-Export. Nach lokalem Import prüft er Dateiprüfsummen und die Rückkehr zum vorigen Paar. Beide Exporte verwenden denselben Parser.
+
+Eine unabhängige XML-Lesung am 12. Dezember 2026 ergab 356 `correspDesc` in den drei [Quelldateien](../docs/data/atlas/). Für jede Datei die GND-Kennungen in den Aktionen `sent` und `received` mit dem zugehörigen Paar in [TRIANGLE](../docs/js/atlas-data.js) in beiden Richtungen vergleichen. Der Eintrag ohne Schlüssel mit zweimal „Unknown“ und die Schlüssel „Anlage zu 30“, „(41a)“ und „91“ erfüllen die Paarbedingung nicht. Für die übrigen 352 Einträge stimmten die Briefkennungen in allen zwölf Richtungslisten mit den XML-Aktionen überein. Für die Suche nach weiteren Beteiligten ist die vollständige Datei erforderlich.
+
 Bei `atlas.html?dataset=triangle&view=overlap` die erste Gruppe öffnen. Am 12. Dezember 2026 ergaben sich bei 360 und 1280 Pixeln im ersten Bestand 32 versandte und 21 empfangene Briefe, im zweiten 50 und 56. Alle vier Schaltflächen öffneten Belege. Der Modultest vergleicht jede Richtung mit den Personenkennungen der importierten Briefe.
 
 Bei `atlas.html?dataset=schoenbach-comparison&view=overlap&from=1888&to=1919` den Beleg `o:hsa.letter.8307` prüfen. Mit dem Kopfdatum 1919 muss der Vergleich die Absenderrolle wegen des Sterbejahrs 1911 ausnehmen. Mit der Lesart 1900 kommt ein Brief hinzu. Den Link neu laden und im JSON die gewählte Datierung, die Quellen und die ursprüngliche Kennung kontrollieren. Im kuratierten Beispiel darf keine lokale Datei das Sterbejahr verdrängen.

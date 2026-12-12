@@ -31,6 +31,7 @@ from __future__ import annotations
 import argparse
 import csv
 import functools
+import hashlib
 import json
 import re
 import sys
@@ -1689,6 +1690,65 @@ class Smoke:
                     assert json_export["filters"]["languages"] == ["de"]
                     assert json_export["source"]["source"] == "data/hsa-letters.json"
 
+    def atlas_pair_export(self) -> None:
+        """Reconcile pair evidence with the letter export and replay local selections."""
+        context = self.context()
+        try:
+            page = context.new_page()
+            page.goto(self.base + "atlas.html?dataset=triangle&view=overlap")
+            pairs = page.locator("select[aria-label=Bestandspaar]")
+            expect(pairs).to_be_visible()
+
+            def report() -> dict:
+                with page.expect_download() as info:
+                    page.locator(".overlap__export").press("Enter")
+                return json.loads(info.value.path().read_bytes())
+
+            letters = json.loads(_download_export(page, "json", atlas=True))["letters"]
+            sources = {}
+            for letter in letters:
+                provenance = letter["atlas"]
+                sources.setdefault(provenance["atlas_source"], {})[provenance["atlas_uid"]] = letter
+            assert len(sources) == 3
+            seen = set()
+            for index in range(3):
+                pairs.select_option(index=index)
+                result = report()
+                assert result["scope"] == "collection-pair"
+                left, right = result["selection"]
+                seen.add(frozenset([left["identity"], right["identity"]]))
+                assert len(result["matches"]) == 1
+                match = result["matches"][0]
+                assert match["roleGroup"] == "both-parties"
+                for side, group in zip(("left", "right"), (left, right)):
+                    records = sources[group["identity"]]
+                    assert sorted(group["records"]) == sorted(records)
+                    for role in ("sender", "recipient"):
+                        evidence = [uid for uid, row in records.items()
+                                    if "gnd:" + row[role]["id"] == match["key"]]
+                        assert sorted(match[side][role + "s"]) == sorted(evidence)
+            assert len(seen) == 3
+            files = sorted((DOCS / "data" / "atlas").glob("*.xml"))
+            page.locator("#cmif").set_input_files(files)
+            page.wait_for_function("document.querySelector('#dataset').value === 'imported'")
+            page.locator("#view-overlap").click()
+            pairs.select_option("0-2")
+            first = report()
+            assert [group["fileHashes"] for group in first["selection"]] == [
+                ["sha256:" + hashlib.sha256(files[i].read_bytes()).hexdigest()] for i in (0, 2)
+            ]
+            pairs.select_option("1-2")
+            assert report()["selection"] != first["selection"]
+            assert "overlapSource" not in page.url
+            state = page.evaluate("history.state")
+            assert set(state) == {"atlasImport", "atlasPair"}
+            assert isinstance(state["atlasPair"], int)
+            page.go_back()
+            expect(pairs).to_have_value("0-2")
+            assert report() == first
+        finally:
+            context.close()
+
     def atlas_metadata_views(self) -> None:
         """Compare letter pairs and source profiles and open the underlying records."""
         context = self.context()
@@ -2423,6 +2483,7 @@ def _checks(
         ("Partial API imports preserve records and provenance in both views", smoke.partial_api_imports),
         ("Atlas history restores public, bundled, and mixed local imports", smoke.atlas_import_history),
         ("Filter links, browser history, and exports agree in both views", smoke.filter_history_and_exports),
+        ("Atlas pair export and local history", smoke.atlas_pair_export),
         ("Atlas exchange, collection and connection views", smoke.atlas_metadata_views),
         (
             "Schönbach: linked authorities, both editions and the documented date conflict",

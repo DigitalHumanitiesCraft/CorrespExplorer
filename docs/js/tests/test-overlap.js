@@ -57,7 +57,8 @@ export const OverlapTests = {
                 assert(compare('020').textContent.includes('keine GND-'), 'fehlende Kennungen');
                 const mixed = compare('001');
                 assert(mixed.textContent.includes('zwischen den Registern'), 'abweichende Register');
-                assert(!mixed.querySelector('button'), 'keine inaktiven Rollen');
+                assert(!mixed.querySelector('.overlap__roles button'), 'keine inaktiven Rollen');
+                assert(mixed.querySelector('.overlap__export'), 'Leerer Paarvergleich bleibt exportierbar');
                 const separate = compare('013');
                 assert(separate.textContent.includes('direkt'), 'direkter Vergleich');
             }
@@ -132,6 +133,7 @@ export const OverlapTests = {
                 const seriesLabels = new Map([['0', 'Humboldt–Gauß'], ['1', 'Humboldt–Bessel'], ['2', 'Gauß–Bessel']]);
                 view.update(rows, {view: 'overlap', seriesLabels});
                 stage.querySelector('.overlap__roles button').click();
+                assert(stage.querySelector('.overlap__export'), 'Direkter Vergleich ohne Prüfhinweis ist exportierbar');
                 const columns = [...stage.querySelectorAll('.overlap__columns span')].slice(1);
                 assert(columns.map(c => c.textContent).join('/') === 'Humboldt–Gauß/Humboldt–Bessel', 'Bestandstitel je Spalte');
                 const buttons = [...stage.querySelectorAll('.overlap__evidence button')];

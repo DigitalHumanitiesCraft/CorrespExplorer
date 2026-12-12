@@ -1055,7 +1055,7 @@ $('atlas-view-select').onchange = event => {
 $('perspective-oblique').onclick = () => openView('spacetime');
 $('perspective-top').onclick = () => openView('map');
 window.addEventListener('popstate', event => {
-    void restoreLocation(new URLSearchParams(location.search), event.state?.atlasImport).catch(error => report(error.message));
+    void restoreLocation(new URLSearchParams(location.search), event.state?.atlasImport, event.state?.atlasPair).catch(error => report(error.message));
 });
 $('atlas-undated').onclick = () => {
     $('quality').close();
@@ -1300,8 +1300,17 @@ function updateAtlasHistory(push = false) {
     if (!config) return;
     const url = atlasURL();
     const version = dataset === 'imported' ? importVersion : null;
-    if (url.href !== location.href || (history.state?.atlasImport ?? null) !== version) {
-        history[push ? 'pushState' : 'replaceState'](version === null ? null : { atlasImport: version }, '', url);
+    const state = version === null ? null : { atlasImport: version };
+    const workspace = importedWorkspaces.get(version);
+    if (workspace && view === 'overlap' && overlapPair.length === 2) {
+        // Keep local source identifiers in memory, even when two pairs share a URL.
+        const pairs = workspace.pairs ??= [];
+        const index = pairs.findIndex(([a, b]) => a === overlapPair[0] && b === overlapPair[1]);
+        state.atlasPair = index < 0 ? pairs.push([...overlapPair]) - 1 : index;
+    }
+    if (url.href !== location.href || (history.state?.atlasImport ?? null) !== version ||
+        history.state?.atlasPair !== state?.atlasPair) {
+        history[push ? 'pushState' : 'replaceState'](state, '', url);
     }
 }
 initDisclosureMenus(['atlas-collection-actions', 'export-menu', 'point-export-menu'].map($).filter(Boolean));
@@ -1589,11 +1598,14 @@ function publicSource(value) {
         !url.username && !url.password && !url.hash ? url.href : null;
 }
 
-async function restoreLocation(query, version) {
+async function restoreLocation(query, version, pairIndex) {
     report();
     // History holds only an opaque tab-local key. Source rows, file names and results stay in memory.
     const workspace = importedWorkspaces.get(version);
     if (workspace) {
+        query.delete('overlapSource');
+        const pair = Number.isInteger(pairIndex) && workspace.pairs?.[pairIndex];
+        if (pair) pair.forEach(id => query.append('overlapSource', id));
         importTask?.abort();
         if (dataset === 'imported' && importVersion === version) {
             restoreSelection(query);

@@ -317,37 +317,46 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels, s
             tools.append(node('span', 'Sterbejahre aus lokalen Daten berücksichtigt.'));
         }
         if (flagged) tools.append(reviewPanel(findings, pointers, [labels[i], labels[j]], openRecords));
-        if (state.data || flagged) {
-            const save = node('button', 'Vergleich als JSON');
-            save.onclick = () => {
-                const ids = entry => ({
-                    parties: [...entry.parties].map(row => atlasUid(row)),
-                    senders: [...entry.senders].map(row => atlasUid(row)),
-                    recipients: [...entry.recipients].map(row => atlasUid(row)),
-                    mentions: [...entry.mentions].map(row => atlasUid(row))
-                });
-                const evidence = (entry, source) => ({
-                    ...ids(entry),
-                    original: [...entry.originals].map(key => ({ key, ...ids(source.get(key)) }))
-                });
-                const originals = [i,j].map(idx => roleIndex(groups[idx].records, null, reviews[idx].blocked));
-                const report = {
-                    mode: state.active ? 'single-gnd-candidate' : 'direct',
-                    concordanceSha256: state.data?.hashes ?? [], ambiguous,
-                    authoritySource: state.data?.authoritySource, lifeSource: state.data?.lifeSource,
-                    dates: [left,right].flatMap((group, side) => group.records.filter(row => row.dateDecision)
-                        .map(row => ({side, uid: atlasUid(row), ...row.dateDecision}))),
-                    excluded: findings.map(({row, ...finding}) => ({...finding, uid: atlasUid(row), year: row.year})),
-                    commonPointers: pointers.map(link => ({
-                        locator: link.locator, left: link.left.map(row => atlasUid(row)), right: link.right.map(row => atlasUid(row))
-                    })),
-                    sources: [left.title, right.title], direct,
-                    matches: sets.flat().map(({ key, a, b }) => ({ key, left: evidence(a, originals[0]), right: evidence(b, originals[1]) }))
-                };
-                downloadFile(JSON.stringify(report, null, 2), 'vergleich.json', 'application/json');
+        const save = node('button', 'Vergleich als JSON', 'export');
+        save.onclick = () => {
+            const ids = entry => ({
+                parties: [...entry.parties].map(row => atlasUid(row)),
+                senders: [...entry.senders].map(row => atlasUid(row)),
+                recipients: [...entry.recipients].map(row => atlasUid(row)),
+                mentions: [...entry.mentions].map(row => atlasUid(row))
+            });
+            const evidence = (entry, source) => ({
+                ...ids(entry),
+                original: [...entry.originals].map(key => ({ key, ...ids(source.get(key)) }))
+            });
+            const originals = [i,j].map(idx => roleIndex(groups[idx].records, null, reviews[idx].blocked));
+            const report = {
+                scope: 'collection-pair',
+                // Use the effective groups after filtering, including a fallback pair.
+                selection: [left, right].map(group => ({
+                    identity: group.identity,
+                    records: group.records.map(row => atlasUid(row)),
+                    fileHashes: [...new Set(group.records.map(row => row.importKey)
+                        .filter(key => key?.startsWith('sha256:')))].sort()
+                })),
+                mode: state.active ? 'single-gnd-candidate' : 'direct',
+                concordanceSha256: state.data?.hashes ?? [], ambiguous,
+                authoritySource: state.data?.authoritySource, lifeSource: state.data?.lifeSource,
+                dates: [left,right].flatMap((group, side) => group.records.filter(row => row.dateDecision)
+                    .map(row => ({side, uid: atlasUid(row), ...row.dateDecision}))),
+                excluded: findings.map(({row, ...finding}) => ({...finding, uid: atlasUid(row), year: row.year})),
+                commonPointers: pointers.map(link => ({
+                    locator: link.locator, left: link.left.map(row => atlasUid(row)), right: link.right.map(row => atlasUid(row))
+                })),
+                sources: [left.title, right.title], direct,
+                matches: sets.flatMap((entries, index) => entries.map(({ key, a, b }) => ({
+                    key, roleGroup: ['both-parties', 'left-party', 'right-party', 'mentions-only'][index],
+                    left: evidence(a, originals[0]), right: evidence(b, originals[1])
+                })))
             };
-            tools.append(save);
-        }
+            downloadFile(JSON.stringify(report, null, 2), 'vergleich.json', 'application/json');
+        };
+        tools.append(save);
         const note = node('details', null, 'coverage');
         note.append(node('summary', 'Welche Kennungen zählen?'));
         coverage.forEach(({gnd, viaf}, k) => {

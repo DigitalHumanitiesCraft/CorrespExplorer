@@ -23,7 +23,7 @@ related: [specification, testing, journal]
 
 ## Übernahme des Bestandsvergleichs
 
-Arbeitsstand vom 12. Dezember 2026. Die [Rollenansicht](specification.md#rollenvergleich-im-atlas) ist lokal erprobt. Vor dem Abschluss des Editionsvergleichs den Wechsel zwischen lokalen Auswahlen, den Export des aktiven Paars und die Zuordnung von Quellen über mehrere Dateifassungen prüfen. Der bisherige Atlas und die kuratierte Edition wenden unterschiedliche Regeln für abgelehnte Personenverknüpfungen an. Eine Übereinstimmung der Paarzahlen in einer Stichprobe erlaubt keine Gleichsetzung der Verfahren. Die Übernahme von Texten, privaten Aussagen und Leserannotationen ist offen und nicht Teil dieser Ansicht.
+Arbeitsstand vom 12. Dezember 2026. Die [Rollenansicht](specification.md#rollenvergleich-im-atlas) ist lokal erprobt. Vor dem Abschluss des Editionsvergleichs die Zuordnung von Quellen über mehrere Dateifassungen prüfen. Der bisherige Atlas und die kuratierte Edition wenden unterschiedliche Regeln für abgelehnte Personenverknüpfungen an. Eine Übereinstimmung der Paarzahlen in einer Stichprobe erlaubt keine Gleichsetzung der Verfahren. Die Übernahme von Texten, privaten Aussagen und Leserannotationen ist offen und nicht Teil dieser Ansicht.
 
 Der Plan führt, was an CorrespExplorer offen ist: angenommene Vorhaben, die noch nicht gebaut sind, offene Befunde und Fragen, die der Operator entscheidet. Er wird fortgeschrieben und nicht angesammelt, Erledigtes geht ins [Journal](journal.md), Entscheidungen gehen als ADR in die [Specification](specification.md#entscheidungen). Was die nächste Session zuerst tut, steht im Abschnitt `## Open` des Journals. Die Abnahme jedes Schritts misst sich an den Kriterien und festen Aufgaben der Stories.
 
