@@ -49,6 +49,12 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Versand und Empfang
+
+- Anlass. Bei gemeinsamer Kennung kann die Richtung des Briefwechsels wechseln.
+- Geändert. Die Übersicht gruppiert weiterhin nach Beteiligung und Erwähnung. Im Detail öffnet jede Richtung ihre eigene Belegliste.
+- Belege. Im [Dreiecksbeispiel](testing.md#rollenvergleich-und-quellenbelege) wurden die Listen in beiden Bildschirmbreiten geöffnet und geschlossen.
+
 ### 2026-12-12 Datierung und Rollenbelege
 
 - Anlass. Genügt eine übereinstimmende Kennung zur Kontrolle des Vergleichs?

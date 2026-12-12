@@ -23,6 +23,8 @@ related: [architecture, data, specification, uncertainty-specification, plan]
 
 ## Rollenvergleich und Quellenbelege
 
+Bei `atlas.html?dataset=triangle&view=overlap` die erste Gruppe öffnen. Am 12. Dezember 2026 ergaben sich bei 360 und 1280 Pixeln im ersten Bestand 32 versandte und 21 empfangene Briefe, im zweiten 50 und 56. Alle vier Schaltflächen öffneten Belege. Der Modultest vergleicht jede Richtung mit den Personenkennungen der importierten Briefe.
+
 Bei `atlas.html?dataset=schoenbach-comparison&view=overlap&from=1888&to=1919` den Beleg `o:hsa.letter.8307` prüfen. Mit dem Kopfdatum 1919 muss der Vergleich die Absenderrolle wegen des Sterbejahrs 1911 ausnehmen. Mit der Lesart 1900 kommt ein Brief hinzu. Den Link neu laden und im JSON die gewählte Datierung, die Quellen und die ursprüngliche Kennung kontrollieren. Im kuratierten Beispiel darf keine lokale Datei das Sterbejahr verdrängen.
 
 Für den Vergleich mit Konkordanz zwei Bestände mit unterschiedlichen Registern öffnen. Den direkten Befund sichern, die zugehörigen Konkordanzen gemeinsam wählen und das Ergebnis je Kennung mit einer separaten Berechnung vergleichen. Eine ungültige Datei muss die bisherige Auswahl bewahren. Doppelte JSON-Schlüssel sind abzulehnen. Bei mehreren GND-Zielen bleibt die VIAF-Kennung erhalten. Die ursprüngliche Kennung muss in der Suche, am Beleg und im Vergleichsexport auffindbar sein. Nach Entfernen der Zuordnung muss der direkte Befund wieder erscheinen.

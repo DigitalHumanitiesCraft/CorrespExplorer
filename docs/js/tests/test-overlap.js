@@ -2,7 +2,7 @@ import { assert } from './test-runner.js';
 import { parseAuthorityRef } from '../utils.js';
 import { openSchoenbachComparison, applyAtlasDateReading, importAtlasSources, openAtlasData, openAtlasExample, exportAtlasRows } from '../atlas-data.js';
 import { uniqueSourceRecords, mountAtlasContexts } from '../atlas-contexts.js';
-import { reviewRoles } from '../atlas-role-review.js';
+import { authorityKey, reviewRoles } from '../atlas-role-review.js';
 import { roleIndex, roleGroups } from '../atlas-overlap.js';
 
 export const OverlapTests = {
@@ -79,6 +79,13 @@ export const OverlapTests = {
                 assert(!others.flat().length, 'keine weiteren Rollen');
                 const { a, b } = both[0];
                 assert(a.parties.size === 53 && b.parties.size === 106, 'Belege je Quelle');
+                for (const entry of [a, b]) {
+                    for (const role of ['senders', 'recipients']) {
+                        const expected = [...entry.parties].filter(row => row[role].some(person =>
+                            authorityKey(person) === both[0].key));
+                        assert(expected.length === entry[role].size && expected.every(row => entry[role].has(row)), role);
+                    }
+                }
                 const selected = [...a.parties, ...b.parties];
                 const json = JSON.parse(exportAtlasRows(selected,
                     row => row.coordinate ? 'mapped' : 'coordinates', {}, 'json'));

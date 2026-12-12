@@ -14,10 +14,11 @@ export function roleIndex(records, mapping, blocked) {
                 const original = authorityKey(person);
                 if (!original || blocked?.get(row)?.has(role + '/' + original)) continue;
                 const key = mapping?.get(original) ?? original;
-                if (!index.has(key)) index.set(key, { name: person.name || key, originals: new Set(), parties: new Set(), mentions: new Set() });
+                if (!index.has(key)) index.set(key, { name: person.name || key, originals: new Set(), parties: new Set(), senders: new Set(), recipients: new Set(), mentions: new Set() });
                 const entry = index.get(key);
                 entry.originals.add(original);
-                entry[role === 'mentions' ? 'mentions' : 'parties'].add(row);
+                entry[role].add(row);
+                if (role !== 'mentions') entry.parties.add(row);
             }
         }
     }
@@ -118,13 +119,12 @@ function showEntries(host, entries, labels, openRecords) {
                 const cell = node('div', null, 'evidence');
                 cell.setAttribute('role', 'group');
                 cell.setAttribute('aria-label', labels[i]);
-                for (const [label, rows] of [['Korrespondenz', role.parties], ['Erwähnung', role.mentions]]) {
+                for (const [label, rows] of [['Versand', role.senders], ['Empfang', role.recipients], ['Erwähnt', role.mentions]]) {
                     if (!rows.size) continue;
                     const title = role.name + ' / ' + labels[i] + ' / ' + label;
                     const button = node('button', null);
-                    const caption = label === 'Korrespondenz' ? 'Briefpartner' : 'Erwähnt';
-                    button.append(node('span', caption), node('strong', formatNumber(rows.size)));
-                    button.setAttribute('aria-label', caption + ', ' + plural(rows.size, 'Brief', 'Briefe') + ', ' + role.name + ', ' + labels[i]);
+                    button.append(node('span', label), node('strong', formatNumber(rows.size)));
+                    button.setAttribute('aria-label', label + ', ' + plural(rows.size, 'Brief', 'Briefe') + ', ' + role.name + ', ' + labels[i]);
                     button.onclick = () => openRecords([...rows], title, null, button);
                     cell.append(button);
                 }
@@ -320,6 +320,8 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels, s
             save.onclick = () => {
                 const ids = entry => ({
                     parties: [...entry.parties].map(row => atlasUid(row)),
+                    senders: [...entry.senders].map(row => atlasUid(row)),
+                    recipients: [...entry.recipients].map(row => atlasUid(row)),
                     mentions: [...entry.mentions].map(row => atlasUid(row))
                 });
                 const evidence = (entry, source) => ({
