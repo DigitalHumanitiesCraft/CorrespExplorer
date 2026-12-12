@@ -5,10 +5,10 @@ import { httpErrorMessage } from './utils.js';
  * to the list. Shared by the figure and by upload.js, which opens the same edition.
  * @param {string} listPath
  * @param {function(number, number): void} [onProgress]
- * @param {{signal?: AbortSignal, keepPartial?: boolean}} [options]
+ * @param {{signal?: AbortSignal, keepPartial?: boolean, onBytes?: function(ArrayBuffer): Promise<void>}} [options]
  * @returns {Promise<{texts: string[], names: string[], skipped: object[]}>}
  */
-export async function fetchListedFiles(listPath, onProgress = null, { signal, keepPartial = false } = {}) {
+export async function fetchListedFiles(listPath, onProgress = null, { signal, keepPartial = false, onBytes } = {}) {
     const response = await fetch(listPath, { signal });
     if (!response.ok) throw new Error(httpErrorMessage(response.status, response.statusText));
     const list = await response.json();
@@ -29,7 +29,9 @@ export async function fetchListedFiles(listPath, onProgress = null, { signal, ke
         try {
             const fileResponse = await fetch(new URL(encodeURIComponent(name), base), { signal });
             if (!fileResponse.ok) throw new Error(httpErrorMessage(fileResponse.status, fileResponse.statusText));
-            texts.push(await fileResponse.text());
+            const bytes = await fileResponse.arrayBuffer();
+            if (onBytes) await onBytes(bytes);
+            texts.push(new TextDecoder().decode(bytes));
             loadedNames.push(name);
         } catch (error) {
             signal?.throwIfAborted();

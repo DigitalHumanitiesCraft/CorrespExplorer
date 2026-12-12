@@ -376,9 +376,9 @@ Als Forschende möchte ich zwei Personen, Zeiträume oder Orte nebeneinander ver
 
 - Zwei Spalten mit Briefanzahl, Zeitraum, Orten, Themen und Sprachen, Überschneidungen, gemeinsame Briefe im Dialog.
 
-Stand: geändert. „Vergleichen“ ist eine Handlung bei Personen, Orten und Zeit, der Gegenstand bestimmt, was verglichen wird. Der Vergleich hat keinen adressierbaren Zustand.
+Stand: geändert. „Vergleichen“ ist eine Handlung bei Personen, Orten und Zeit, der Gegenstand bestimmt, was verglichen wird. Der Personenvergleich lässt sich mit den Schlüsseln beider Personen aufrufen. Als gemeinsame Briefpartner zählen ausschließlich Personen auf der jeweils anderen Seite von Versand und Empfang. Bloße Erwähnungen und Personen, die lediglich auf derselben Seite stehen, scheiden aus. Ein Namensschlüssel erlaubt noch keine sichere historische Identifizierung.
 
-Aufgabe: Welche Korrespondenten teilen Leo Spitzer und Georges Lacombe? Antwort: Schnittmenge der Personen, die mit VIAF 71397982 und mit VIAF 34446283 je einen Brief teilen.
+Aufgabe: Welche Korrespondenten teilen Leo Spitzer und Georges Lacombe? Antwort: Schnittmenge der Personen, die mit VIAF 71397982 und mit VIAF 34446283 jeweils auf gegenüberliegenden Seiten eines Briefes stehen.
 
 #### US-37 im HSA-Briefwechselvergleich
 

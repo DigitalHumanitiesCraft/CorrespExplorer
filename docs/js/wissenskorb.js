@@ -23,6 +23,7 @@ import { lettersToCsv, letterExportRow } from './export.js';
 import { readTokens } from './views/view-support.js';
 
 // State
+let uploadIdentity = null;
 let dataIndices = {};
 let allLetters = [];
 let currentViz = 'timeline';
@@ -57,10 +58,15 @@ async function init() {
             sharedJsonPath = path;
         }
     }
+    const jsonPath = await loadData(sharedJsonPath);
+    // Never merge URL entries into storage before verifying the file handed over by the explorer.
+    if (dataset?.startsWith('file:') && (!uploadIdentity || dataset !== 'file:' + uploadIdentity)) {
+        showToast('Die ursprüngliche Datei fehlt oder ist nicht überprüfbar. Bitte erneut laden.', 8000);
+        render();
+        return;
+    }
     initBasket(dataset);
     loadBasketFromUrl();
-
-    const jsonPath = await loadData(sharedJsonPath);
     linkBackToExplorer(jsonPath);
 
     // Setup event listeners
@@ -124,6 +130,7 @@ async function loadData(sharedJsonPath = null) {
         if (source?.upload) {
             const data = await readDataset();
             if (data?.loadedAt === source.upload && datasetKey(data.sourceInfo) === sessionStorage.getItem('correspDatasetKey')) {
+                uploadIdentity = data.sourceInfo?.identity || null;
                 allLetters = data.letters || [];
                 dataIndices = data.indices || {};
             }
@@ -1064,6 +1071,7 @@ function exportData(format) {
         mimeType = 'text/csv;charset=utf-8;';
     } else {
         content = JSON.stringify({
+            ...(uploadIdentity ? { upload_identity: uploadIdentity } : {}),
             persons: persons.map(p => ({
                 id: p.id,
                 name: p.name,

@@ -36,11 +36,12 @@ const listeners = [];
 let storageListenerInitialized = false;
 
 /**
- * Identifies the loaded dataset by its source (json path, file name or URL)
+ * Identifies the loaded dataset by its source (JSON path, upload identity or URL)
  * @param {Object} sourceInfo - { type, source } as written by upload.js and explore.js
  * @returns {string}
  */
 export function datasetKey(sourceInfo) {
+    if (sourceInfo?.type === 'file' && sourceInfo.identity) return 'file:' + sourceInfo.identity;
     return sourceInfo?.source ? `${sourceInfo.type || 'data'}:${sourceInfo.source}` : 'unknown';
 }
 
@@ -389,7 +390,7 @@ export function loadBasketFromUrl({ notify = true } = {}) {
     if (!found) return { status: 'none', added: 0, rejected: 0, dataset };
 
     const outcome = { status: 'imported', added: 0, rejected: 0, dataset };
-    if (dataset && dataset !== currentDataset) {
+    if (dataset !== currentDataset && (dataset || currentDataset.startsWith('file:'))) {
         outcome.status = 'other-dataset';
     } else {
         for (const type of BASKET_TYPES) {
@@ -406,8 +407,7 @@ export function loadBasketFromUrl({ notify = true } = {}) {
 
     if (notify) {
         if (outcome.status === 'other-dataset') {
-            const source = dataset.slice(dataset.indexOf(':') + 1);
-            showToast(`Der geteilte Korb gehört zum Datensatz "${source}". Laden Sie diesen Datensatz und öffnen Sie den Link erneut.`, 8000);
+            showToast('Die Quelle des geteilten Korbs stimmt nicht überein oder ist nicht belegt. Öffnen Sie die ursprünglichen Dateien in derselben Reihenfolge.', 8000);
         } else if (outcome.rejected > 0) {
             showToast(`${outcome.added} Einträge aus dem geteilten Korb übernommen, ${outcome.rejected} nicht: Korb voll (höchstens ${MAX_LETTERS} Briefe, ${MAX_PERSONS} Personen, ${MAX_PLACES} Orte)`, 6000);
         } else {

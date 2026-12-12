@@ -179,6 +179,10 @@ Das Suchfeld ist der erste Arbeitsgegenstand der Startseite. Vorschläge zeigen 
 
 Im Briefwechselregister führt die Jahreswahl durch dieselbe Achse für beide Paare. Der Bestandsvergleich verwendet je Quelle eine Zeile. Erwähnungen und Ortsverbindungen sind nach belegten Beziehungen benannt. Ein Ergebnis öffnet seine eigene Belegmenge. Fußzeile und Export verwenden die gemeinsamen Filter. [Atlas-Ansichten und Zählregeln](atlas.md#bestandssuche-und-weitere-ansichten)
 
+### Gemeinsame Briefpartner
+
+Im klassischen Personenvergleich steht ein einzelner gemeinsamer Briefpartner mit seinem Namen neben der Anzahl. Bei mehreren Treffern öffnet die Anzahl die Namensliste. Die Schnittmenge der Briefpartner und die [Briefwechsel nach Jahr](specification.md#us-37-im-hsa-briefwechselvergleich) beantworten unterschiedliche Fragen.
+
 ## Gemeinsame Regeln aller Ansichten
 
 Diese Regeln fassen die Urteile des Operators vom 2026-11-14 zusammen, auf seinen Auftrag, sein Feedback über alle Ansichten zu vereinheitlichen ([Rückmeldungen](#rückmeldungen-des-operators)). Die Zusammenfassung stammt von der koordinierenden und der bauenden Session, er hat sie nicht einzeln bestätigt. Wo eine Regel etwas entfernen würde, das er gesehen und gutgeheißen hat, wird es benannt und ihm vorgelegt.

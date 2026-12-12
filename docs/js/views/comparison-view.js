@@ -169,7 +169,7 @@ function buildComparisonData(mode, itemA, itemB) {
 
     const metricsA = calculateComparisonMetrics(lettersA);
     const metricsB = calculateComparisonMetrics(lettersB);
-    const overlap = findComparisonOverlap(lettersA, lettersB);
+    const overlap = findComparisonOverlap(lettersA, lettersB, mode === 'persons' ? [itemA.id, itemB.id] : []);
 
     return { metricsA, metricsB, overlap, lettersA, lettersB };
 }
@@ -264,7 +264,7 @@ function calculateComparisonMetrics(letters) {
 /**
  * Finds overlap between two sets of letters
  */
-function findComparisonOverlap(lettersA, lettersB) {
+function findComparisonOverlap(lettersA, lettersB, compared) {
     // Common letter IDs
     const idsA = new Set(lettersA.map(l => l.id));
     const idsB = new Set(lettersB.map(l => l.id));
@@ -286,17 +286,19 @@ function findComparisonOverlap(lettersA, lettersB) {
     const commonTopics = [...topicsA].filter(t => topicsB.has(t));
 
     // Common correspondents
-    const personsA = new Set();
-    const personsB = new Set();
-    for (const letter of lettersA) {
-        if (letter.sender?.id) personsA.add(letter.sender.id);
-        letterRecipients(letter).forEach(r => { if (r?.id) personsA.add(r.id); });
+    function parties(letters, focus) {
+        const ids = new Set();
+        for (const letter of letters) {
+            const senders = letterSenders(letter).map(personKey);
+            const recipients = letterRecipients(letter).map(personKey);
+            if (!focus || senders.includes(focus)) recipients.forEach(key => ids.add(key));
+            if (!focus || recipients.includes(focus)) senders.forEach(key => ids.add(key));
+        }
+        return ids;
     }
-    for (const letter of lettersB) {
-        if (letter.sender?.id) personsB.add(letter.sender.id);
-        letterRecipients(letter).forEach(r => { if (r?.id) personsB.add(r.id); });
-    }
-    const commonPersons = [...personsA].filter(p => personsB.has(p));
+    const personsB = parties(lettersB, compared[1]);
+    const commonPersons = [...parties(lettersA, compared[0])]
+        .filter(id => id && !compared.includes(id) && personsB.has(id));
 
     // Time overlap
     const yearsA = lettersA.map(l => l.year).filter(y => y);
@@ -313,7 +315,7 @@ function findComparisonOverlap(lettersA, lettersB) {
     return {
         commonLetters: commonIds.length,
         commonTopics,
-        commonPersons: commonPersons.length,
+        commonPersons,
         timeOverlap
     };
 }
@@ -676,11 +678,16 @@ function renderComparisonOverlap(overlap, lettersA, lettersB) {
         `;
     }
 
-    if (overlap.commonPersons > 0) {
+    if (overlap.commonPersons.length) {
+        const people = state.getIndices().persons;
+        const names = overlap.commonPersons.map(id => escapeHtml(people?.[id]?.name || id));
+        const count = plural(names.length, 'gemeinsamer Korrespondent', 'gemeinsame Korrespondenten');
         html += `
             <div class="overlap-item">
                 <i class="fas fa-users"></i>
-                <span>${plural(overlap.commonPersons, 'gemeinsamer Korrespondent', 'gemeinsame Korrespondenten')}</span>
+                ${names.length === 1
+                    ? `<span>${count} <strong class="common-person">${names[0]}</strong></span>`
+                    : `<details><summary>${count}</summary><ul>${names.map(name => `<li class="common-person">${name}</li>`).join('')}</ul></details>`}
             </div>
         `;
     }

@@ -21,6 +21,16 @@ related: [architecture, data, specification, uncertainty-specification, plan]
 
 # Testing
 
+## Quellenprüfung und Tastatur
+
+Die [Browserprüfung](../tests/browser/smoke.py) filtert die Ortsliste bis zur leeren Auswahl und öffnet anschließend sichtbare Treffer per Tastatur. Tab, Pfeiltasten, Pos1, Ende, Eingabe und Leertaste prüfen, dass der Fokus auf sichtbaren Orten bleibt. Die Ergebnisprüfung im [Aufgabensatz](../verification/task_set.py) liest für US-23 das VIAF-Linkziel und für US-37 den gemeinsamen Briefpartner im Personenvergleich. Sie prüft weder die Erreichbarkeit des externen Dienstes noch die historische Identifizierung.
+
+Der lokale Gegenversuch in GOSSIP unter `reports/data/atlas-handoff-2026-12-12/check_receipt.py` prüft die Quellendatei gegen die hinterlegte Prüfsumme. Eine andere CMIF-Datei mit gleichem Namen und eine Sitzung ohne Quelldaten dürfen keine Briefe aus dem geteilten Korb anzeigen. Dieselben Bytes unter neuem Namen müssen dieselbe Auswahl ergeben. Nur das Herkunftsfeld für den Dateinamen darf abweichen. Bei gleichem Namen muss auch der JSON-Inhalt übereinstimmen. Der Test benötigt die lokal vorgehaltenen Originale.
+
+Die Schönbach-Datei ergab als Einzelupload und über eine lokale Dateiliste dieselbe SHA-256-Prüfsumme. Die Wiederholung derselben Datei in der Liste ergab den erwarteten Schlüssel für zwei Einträge. Ein absichtlich unterbrochener Abruf der zweiten Datei ergab einen Sitzungsschlüssel. Die Prüfung kontrolliert die Herkunft, keine Dublettenentscheidung.
+
+Die Einzelprüfung am 12. Dezember 2026 ergab bei US-01 und US-02 jeweils 11.576 Briefe aus `data/hsa.xml` über Datei und lokale Adresse. Bei 360 × 740 Pixeln ließen sich Graz und nach einer Suche Rabat per emulierter Berührung auswählen. Der Jahresfilter 1900 ergab 295 Briefe. Kamerawahl und Rücksetzen reagierten. Die Wahrnehmbarkeit einzelner Punkte im dichten Raum, reale Touchbedienung und die fachliche Abnahme bleiben offen.
+
 ## Ort und Person im Wissenskorb
 
 Am 12. Dezember 2026 scheiterte US-35 am Stand `7f5d078` bei 1280 × 720 Pixeln. Die Ortstabelle fing den Klick auf „Ort zum Korb“ ab. Bei der Ausrichtung am Zeilenanfang reichte der Inhalt des Detailbereichs über die verfügbare Zeile hinaus. In der Ortsansicht nutzen beide Bereiche jetzt die Zeilenhöhe und scrollen innerhalb ihrer Grenzen.

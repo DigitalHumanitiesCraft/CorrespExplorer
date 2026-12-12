@@ -46,7 +46,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import parse_qs, urlencode, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "docs" / "data" / "hsa-letters.json"
@@ -152,9 +152,15 @@ def ego_partners(letters: list[dict], centre: str) -> Counter[str]:
 
 
 def counterparts(letters: list[dict], key: str) -> set[str]:
-    return {
-        k for letter in letters if key in parties(letter) for k in parties(letter)
-    } - {key}
+    partners = set()
+    for letter in letters:
+        senders = {person_key(s) for s in letter.get("senders") or [letter.get("sender")]}
+        receivers = {person_key(r) for r in recipients(letter)}
+        if key in senders:
+            partners.update(receivers)
+        if key in receivers:
+            partners.update(senders)
+    return partners - {key, None}
 
 
 def peak(counts: Counter[int]) -> tuple[int, int]:
@@ -251,6 +257,29 @@ def _row_containing(host: str, needle: str) -> Callable:
         return " | ".join(rows[0]) if rows else f"keine Zeile mit {needle}"
 
     return read
+
+
+def _authority_link(page) -> str:
+    page.locator(f'.btn-person-info[data-person-id="{SPITZER}"]').press("Enter")
+    href = page.locator('#person-modal-body a[href*="correspsearch"]').get_attribute(
+        "href"
+    )
+    url = urlparse(href)
+    assert url.hostname == "correspsearch.net"
+    authority = parse_qs(url.query)["correspondent"][0]
+    assert authority.startswith("http://viaf.org/viaf/")
+    return "VIAF " + authority.removeprefix("http://viaf.org/viaf/")
+
+
+def _common_people(page) -> str:
+    page.locator("#comparison-results details summary").first.click()
+    return "; ".join(
+        sorted(
+            page.locator(
+                "#comparison-overlap-content .common-person"
+            ).all_text_contents()
+        )
+    )
 
 
 def _place_senders(page) -> str:
@@ -827,7 +856,7 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
             "VIAF " + ", ".join(spitzer_ids),
             "persons",
             {"person": SPITZER},
-            manual="Personen-Dialog, erreichbar nur über einen Klick; der Link führt zu correspSearch.",
+            Probe(_authority_link, (), exact=True),
         )
     )
     add(
@@ -836,7 +865,8 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
             "Welche Korrespondenten teilen Leo Spitzer und Georges Lacombe?",
             "; ".join(shared) or "keine",
             "comparison",
-            manual="Der Vergleich hat keinen adressierbaren Zustand (specification.md, US-37).",
+            {"compareA": SPITZER, "compareB": LACOMBE},
+            Probe(_common_people, (), exact=True),
         )
     )
 
@@ -941,6 +971,7 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
             "Laden Sie docs/data/hsa.xml als eigene Datei. Wie viele Briefe nennt der Explorer oder die Meldung?",
             xml_answer,
             page="index.html",
+            params={"dataset": "hsa"},
             manual="Datei-Upload über die Startseite.",
         )
     )
@@ -950,7 +981,8 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
             "Laden Sie bei lokalem Server die Adresse der Datei hsa.xml. Wie viele Briefe?",
             xml_answer,
             page="index.html",
-            manual="Adressfeld der Startseite; die Aufgabe nennt Port 8000, der Server dieser Prüfung läuft auf 8137.",
+            params={"dataset": "hsa"},
+            manual="Im Adressfeld die lokale URL von data/hsa.xml verwenden.",
         )
     )
     add(

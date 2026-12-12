@@ -542,6 +542,12 @@ function applyPlaceQuery() {
         const name = item.querySelector('.st-place__name')?.textContent || '';
         item.classList.toggle('hidden', Boolean(query) && !foldText(name).includes(query));
     }
+    const current = list.querySelector('.st-place[tabindex="0"]');
+    if (!current || current.closest('li.hidden')) {
+        if (current) current.tabIndex = -1;
+        const first = list.querySelector('li:not(.hidden) .st-place');
+        if (first) first.tabIndex = 0;
+    }
 }
 
 function bind() {
@@ -741,7 +747,7 @@ function bind() {
         deps.pickYear(e.target.value ? Number(e.target.value) : null);
     });
     list?.addEventListener('keydown', (e) => {
-        const buttons = [...list.querySelectorAll('.st-place')];
+        const buttons = [...list.querySelectorAll('li:not(.hidden) .st-place')];
         const index = buttons.indexOf(document.activeElement);
         if (index < 0) return;
         const target = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: buttons.length - 1 }[e.key];

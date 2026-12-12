@@ -49,6 +49,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Quellenidentität und gemeinsame Briefpartner
+
+Ein gleicher Dateiname konnte unterschiedliche Quellen demselben Wissenskorb zuweisen. Die [Quellenprüfung](testing.md#quellenprüfung-und-tastatur) kontrolliert die Wiederherstellung. Der Personenvergleich nennt gemeinsame Briefpartner nach Gegenrolle. Die gefilterte Ortsliste bleibt auch nach einer leeren Suche mit der Tastatur erreichbar. Der Ausgangsstand ist `d5865fc`. Der abschließende lokale Lauf bestand 46 Browserprüfungen einschließlich der Modulprüfung. Der Aufgabensatz ergab 39 bestätigte Antworten und 18 manuell zu beurteilende Aufgaben. Die fachliche Abnahme steht aus.
+
 ### 2026-12-12 Ortsauswahl im Wissenskorb
 
 Bei geringer Fensterhöhe überdeckte der Bereich der Ortstabelle die Schaltfläche für den Korb. Ortsliste und Detail nutzen nun die Höhe der gemeinsamen Zeile. Die [Bedienprüfung](testing.md#ort-und-person-im-wissenskorb) umfasst auch die Personenauswahl und den Export.

@@ -267,12 +267,17 @@ async function loadFileList(listPath, { view = null, feat = null } = {}) {
         return;
     }
     await runSourceImport('Lade Dateiliste...', async signal => {
+        const hashes = [];
         const { texts, names, skipped } = await fetchListedFiles(listPath, (done, total) => {
             if (!signal.aborted) updateLoadingText(`Lade Dateien... ${done} von ${total}`);
-        }, { signal, keepPartial: true });
-        return parseCMIFFiles(texts, null, names, { signal, forImport: true, skippedFiles: skipped });
-    }, (data, signal) => showConfigDialog(data, {
-        type: 'file', source: `${data.meta.title} (${data.meta.files.loaded} Dateien)`, view, feat
+        }, { signal, keepPartial: true, onBytes: async bytes => {
+            if (crypto.subtle) hashes.push(await digestHex(bytes));
+        } });
+        const data = await parseCMIFFiles(texts, null, names, { signal, forImport: true, skippedFiles: skipped });
+        const identity = await fileIdentity(hashes, data.meta.files.skipped.length);
+        return { data, identity };
+    }, ({ data, identity }, signal) => showConfigDialog(data, {
+        type: 'file', identity, source: `${data.meta.title} (${data.meta.files.loaded} Dateien)`, view, feat
     }, signal));
 }
 
@@ -295,15 +300,39 @@ async function runSourceImport(label, load, show) {
     }
 }
 
+// A file name is not a version. Preserve order and multiplicity for multi-file imports.
+async function digestHex(bytes) {
+    const hash = await crypto.subtle.digest('SHA-256', bytes);
+    return [...new Uint8Array(hash)].map(n => n.toString(16).padStart(2, '0')).join('');
+}
+
+async function fileIdentity(hashes, partial) {
+    if (partial || !hashes.length) return 'session:' + crypto.getRandomValues(new Uint32Array(4)).join('-');
+    if (hashes.length === 1) return 'sha256:' + hashes[0];
+    return 'set-sha256:' + await digestHex(new TextEncoder().encode(hashes.join(':')));
+}
+
 async function processFiles(files) {
+    files = Array.from(files);
     const singleFile = files.length === 1;
     await runSourceImport(singleFile ? `Verarbeite ${files[0].name}...` : `Verarbeite ${files.length} Dateien...`,
         signal => singleFile ? importCMIF(files[0], null, { signal }) : parseCMIFFiles(files, (done, total) => {
             if (done % 10 === 0 || done === total) updateLoadingText(`Verarbeite Dateien... ${done} von ${total}`);
         }, null, { signal, forImport: true }),
-        (data, signal) => presentDataset(data, {
-            type: 'file', source: singleFile ? files[0].name : `${data.meta.title} (${data.meta.files.loaded} Dateien)`
-        }, signal));
+        async (data, signal) => {
+            const hashes = [];
+            if (crypto.subtle) {
+                for (const file of files) {
+                    signal.throwIfAborted();
+                    hashes.push(await digestHex(await file.arrayBuffer()));
+                }
+            }
+            const identity = await fileIdentity(hashes, data.meta.files?.skipped?.length);
+            signal.throwIfAborted();
+            return presentDataset(data, {
+                type: 'file', identity, source: singleFile ? files[0].name : `${data.meta.title} (${data.meta.files.loaded} Dateien)`
+            }, signal);
+        });
 }
 
 // One's own data, once read: the figure takes them as a further choice and shows which parts of

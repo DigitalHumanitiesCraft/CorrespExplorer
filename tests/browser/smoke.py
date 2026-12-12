@@ -75,6 +75,8 @@ BULLINGER_CMIF = "https://raw.githubusercontent.com/stazh/bullinger-korpus-tei/r
 
 
 class _QuietHandler(SimpleHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
     def log_message(
         self, format: str, *args: object
     ) -> None:  # signature of the base class
@@ -1046,6 +1048,44 @@ class Smoke:
         fresh.close()
         assert received == letters, f"receiver sees {received}, sender {letters}"
 
+
+    def place_keyboard(self) -> None:
+        with self.context() as ctx:
+            page = ctx.new_page()
+            page.goto(f"{self.base}explore.html?{HSA}&view=spacetime&tour=0")
+            _loaded(page)
+            search = page.locator("#spacetime-search")
+            buttons = page.locator("#spacetime-places li:not(.hidden) .st-place")
+            search.fill("Paris Rabat")
+            expect(buttons).to_have_count(0)
+            search.fill("Par")
+            search.press("Tab")
+            expect(buttons.first).to_be_focused()
+            page.keyboard.press("ArrowDown")
+            expect(buttons.nth(1)).to_be_focused()
+            page.keyboard.press("ArrowUp")
+            expect(buttons.first).to_be_focused()
+            page.keyboard.press("End")
+            expect(buttons.last).to_be_focused()
+            page.keyboard.press("Home")
+            expect(buttons.first).to_be_focused()
+            for query in ("Paris", "Rabat"):
+                search.fill(query)
+                search.press("Tab")
+                expect(buttons.first).to_be_focused()
+                page.keyboard.press("Enter")
+                expect(buttons.first).to_have_attribute("aria-pressed", "true")
+                page.keyboard.press("Tab")
+                year = page.locator("#spacetime-year")
+                expect(year).to_be_focused()
+                year.press("ArrowDown")
+                expect(year).not_to_have_value("")
+                year.press("Home")
+                expect(year).to_have_value("")
+                page.keyboard.press("Shift+Tab")
+                expect(buttons.first).to_be_focused()
+                page.keyboard.press("Space")
+                expect(buttons.first).to_have_attribute("aria-pressed", "false")
 
     def spacetime_evidence(self) -> None:
         context = self.context()
@@ -2557,6 +2597,7 @@ def _checks(
         ),
         ("Atlas map: coverage, camera, offline basemap and evidence", smoke.atlas_map),
         ("Atlas map: SVG fallback with keyboard evidence", smoke.atlas_map_fallback),
+        ("space-time keyboard follows filtered places", smoke.place_keyboard),
         ("classic space-time permalink restores map selection and letter evidence", smoke.spacetime_evidence),
         (
             f"all views without errors, HSA under {args.load_limit} s",
