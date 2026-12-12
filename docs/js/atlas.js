@@ -803,7 +803,7 @@ function refresh() {
     } else if (showingExchanges) exchanges.update(selection, exchangeState);
     else if (showingContexts) contexts.update(selection, {
         view, capabilities: contextCapabilities, comparison: config.comparison, collectionYear, datedConflict, overlapPair,
-        seriesLabels: new Map(config.series)
+        sourceRows: data[dataset], seriesLabels: new Map(config.series)
     });
     const empty = showingSpace && (usingMap ? placesForMap().length === 0 : groups.length === 0);
     $('map-empty').hidden = !empty;

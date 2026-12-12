@@ -580,16 +580,18 @@ export function mountAtlasContexts(stage, { openRecords, onPair, onYearChange, o
     let kind = 'mentions';
     let activeComparison;
     let updateComparison;
+    let concordance = {};
 
     function update(rows, { view = 'collections', capabilities = atlasContextCapabilities(rows),
-        comparison, collectionYear, datedConflict, overlapPair, seriesLabels } = {}) {
+        comparison, collectionYear, datedConflict, overlapPair, seriesLabels, sourceRows } = {}) {
+        if (concordance.sourceRows !== sourceRows) concordance = { sourceRows };
         currentRows = rows;
-        currentOptions = { view, capabilities, comparison, collectionYear, datedConflict, overlapPair, seriesLabels };
+        currentOptions = { view, capabilities, comparison, collectionYear, datedConflict, overlapPair, seriesLabels, sourceRows };
         if (view !== 'collections' || !comparison) activeComparison = undefined;
         if (view === 'overlap') {
             const title = element('h1', 'Verflechtungen');
             title.id = 'atlas-contexts-heading';
-            stage.replaceChildren(title, renderOverlap(collectionsOf(rows), overlapPair, onPair, openRecords, seriesLabels));
+            stage.replaceChildren(title, renderOverlap(collectionsOf(rows), overlapPair, onPair, openRecords, seriesLabels, concordance));
             return;
         }
         if (view === 'collections') {

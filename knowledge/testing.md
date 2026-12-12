@@ -23,6 +23,8 @@ related: [architecture, data, specification, uncertainty-specification, plan]
 
 ## Rollenvergleich und Quellenbelege
 
+Für den Vergleich mit Konkordanz zwei Bestände mit unterschiedlichen Registern öffnen. Den direkten Befund sichern, die zugehörigen Konkordanzen gemeinsam wählen und das Ergebnis je Kennung mit einer separaten Berechnung vergleichen. Eine ungültige Datei muss die bisherige Auswahl bewahren. Doppelte JSON-Schlüssel sind abzulehnen. Bei mehreren GND-Zielen bleibt die VIAF-Kennung erhalten. Die ursprüngliche Kennung muss in der Suche, am Beleg und im Vergleichsexport auffindbar sein. Nach Entfernen der Zuordnung muss der direkte Befund wieder erscheinen.
+
 Am 12. Dezember 2026 mit Chrome bei 1280 und 360 Pixeln geprüft. Die Aufgaben beginnen bei `atlas.html?dataset=triangle&view=overlap` und `view=collections`. Der Modultest `test-overlap.js` lädt die echten Dreiecksdateien. Er prüft die Humboldt-Kennung, 53 und 106 Briefbelege, exportierte IDs und die Zuordnung von Paretz im Ortsindex. Der Vergleich eines Jahres muss dieselbe Auswahl über Tastatur und Jahresbalken zulassen.
 
 Die unabhängigen Lesedurchgänge fanden abgeschnittene Namen und einen Widerspruch zwischen Kartenzuordnung und Ortsindex. Nach Korrektur nutzt die Paarwahl die Kurzbezeichnungen. Der erneute Export der ersten 53 Briefe enthält sechs lokalisierte Orte. Der Export des einzelnen Briefs ohne Einzeljahr nennt den Ausschlussgrund in der Auswahlbezeichnung. Dichteprüfung beider Ansichten im Profil work bei beiden Breiten bestanden. Die Lesedurchgänge von Agents ersetzen keine Untersuchung mit Forschenden.

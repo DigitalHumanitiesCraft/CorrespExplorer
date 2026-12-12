@@ -267,12 +267,16 @@ function exportDateDecision(decision) {
     };
 }
 
+export function atlasUid(row, meta) {
+    return (row.source||row.file||meta?.id||'')+'#'+(row.sourceLetter??row.letter).id
+            + (row.sourcePosition ? '#row=' + row.sourcePosition : '');
+}
+
 export function exportAtlasRows(rows, status, filters, type, { meta = null, source = null, imports = [], recordIds = false } = {}) {
     const provenance=row=>({
         ...(recordIds && {atlas_record_id:row.id}), atlas_edition:row.bib,atlas_source:row.source,atlas_provider:row.provider,atlas_file:row.file,atlas_licence:row.licence,atlas_letter_number:row.key,
         atlas_coordinate_source:row.coordinate?.source,atlas_map_status:status(row),
-        atlas_uid:(row.source||row.file||meta?.id||'')+'#'+(row.sourceLetter??row.letter).id
-            + (row.sourcePosition ? '#row=' + row.sourcePosition : '')
+        atlas_uid:atlasUid(row, meta)
     });
     if(type==='csv'){
         const columns = [...LETTER_EXPORT_COLUMNS, ...EXTERNAL_COLUMNS, ...(recordIds ? ['atlas_record_id'] : []),

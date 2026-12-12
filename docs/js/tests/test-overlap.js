@@ -1,8 +1,8 @@
 import { assert } from './test-runner.js';
 import { parseAuthorityRef } from '../utils.js';
-import { openAtlasData, openAtlasExample, exportAtlasRows } from '../atlas-data.js';
-import { uniqueSourceRecords } from '../atlas-contexts.js';
-import { roleIndex, roleGroups, renderOverlap } from '../atlas-overlap.js';
+import { importAtlasSources, openAtlasData, openAtlasExample, exportAtlasRows } from '../atlas-data.js';
+import { uniqueSourceRecords, mountAtlasContexts } from '../atlas-contexts.js';
+import { roleIndex, roleGroups } from '../atlas-overlap.js';
 
 export const OverlapTests = {
     name: 'Atlas – Quellenvergleich',
@@ -10,15 +10,25 @@ export const OverlapTests = {
     tests: [
         {
             name: 'Fehlende Kennungen und unterschiedliche Register getrennt erklären',
-            run() {
-                const group = (series, senders) => ({ identity: String(series), records: [{series, senders}] });
-                const first = group(0, [{ authority: 'gnd', id: '1068921056' }]);
-                const compare = senders => renderOverlap([first, group(1, senders)]).querySelector('.overlap__summary');
-                assert(compare([]).textContent.includes('keine GND-'), 'fehlende Kennungen');
-                const mixed = compare([{ viaf: '18030027' }]);
+            async run() {
+                const files = await Promise.all(['test-uncertainty.xml', 'atlas/humboldt-gauss.xml'].map(async name => {
+                    const response = await fetch('data/' + name);
+                    return new File([await response.blob()], name.split('/').pop());
+                }));
+                const { rows, failures } = await importAtlasSources({ files }, new Map());
+                assert(!failures.length, 'XML geladen');
+                const stage = document.createElement('div');
+                const context = mountAtlasContexts(stage, {});
+                const compare = key => {
+                    const selection = rows.filter(r => r.file === 'humboldt-gauss.xml' || r.key === key);
+                    context.update(selection, { view: 'overlap' });
+                    return stage.querySelector('.overlap__summary');
+                };
+                assert(compare('020').textContent.includes('keine GND-'), 'fehlende Kennungen');
+                const mixed = compare('001');
                 assert(mixed.textContent.includes('zwischen den Registern'), 'abweichende Register');
                 assert(!mixed.querySelector('button'), 'keine inaktiven Rollen');
-                const separate = compare([{ authority: 'gnd', id: '118554700' }]);
+                const separate = compare('013');
                 assert(separate.textContent.includes('direkt'), 'direkter Vergleich');
             }
         },

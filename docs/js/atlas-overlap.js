@@ -1,9 +1,11 @@
 // Count authority identifiers, not names or ties. One source can attest
 // both participation and mentions for the same key, even in one record.
-import { personAuthority, foldText } from './utils.js';
+import { concordanceControl } from './atlas-concordance.js';
+import { atlasUid } from './atlas-data.js';
+import { personAuthority, foldText, downloadFile } from './utils.js';
 import { formatNumber, plural } from './formatters.js';
 
-export function roleIndex(records) {
+export function roleIndex(records, mapping) {
     const index = new Map();
     for (const row of records) {
         for (const role of ['senders', 'recipients', 'mentions']) {
@@ -12,9 +14,11 @@ export function roleIndex(records) {
                 const scheme = ref?.authority?.toLowerCase();
                 const id = String(ref?.id ?? '').trim();
                 if (person.isOrganization || !['gnd', 'viaf'].includes(scheme) || !id) continue;
-                const key = scheme + ':' + id;
-                if (!index.has(key)) index.set(key, { name: person.name || key, parties: new Set(), mentions: new Set() });
+                const original = scheme + ':' + id;
+                const key = mapping?.get(original) ?? original;
+                if (!index.has(key)) index.set(key, { name: person.name || key, originals: new Set(), parties: new Set(), mentions: new Set() });
                 const entry = index.get(key);
+                entry.originals.add(original);
                 entry[role === 'mentions' ? 'mentions' : 'parties'].add(row);
             }
         }
@@ -59,6 +63,9 @@ function showEntries(host, entries, labels, openRecords) {
             for (const [i, role] of [a, b].entries()) {
                 const cell = node('div');
                 cell.append(node('small', labels[i]));
+                if (role.originals.size > 1 || !role.originals.has(key)) {
+                    cell.append(node('small', [...role.originals].join(', ') + ' → ' + key));
+                }
                 for (const [label, rows] of [['Korrespondenz', role.parties], ['Erwähnung', role.mentions]]) {
                     if (!rows.size) continue;
                     const title = role.name + ' / ' + labels[i] + ' / ' + label;
@@ -79,7 +86,7 @@ function showEntries(host, entries, labels, openRecords) {
     }
     field.oninput = () => {
         const term = foldText(field.value.trim());
-        matches = ordered.filter(p => foldText([p.a.name, p.b.name, p.key].join(' ')).includes(term));
+        matches = ordered.filter(p => foldText([p.a.name, p.b.name, p.key, ...p.a.originals, ...p.b.originals].join(' ')).includes(term));
         cursor = 0;
         list.replaceChildren();
         append();
@@ -89,13 +96,20 @@ function showEntries(host, entries, labels, openRecords) {
     field.oninput();
 }
 
-export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels) {
+export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels, state = {}) {
     const root = node('div', null, 'body');
     if (groups.length < 2) {
         root.append(node('p', 'Für den Vergleich müssen mindestens zwei Bestände in der Auswahl liegen.'));
         return root;
     }
-    const indices = groups.map(g => roleIndex(g.records));
+    const raw = groups.map(g => roleIndex(g.records));
+    const indices = state.active ? groups.map(g => roleIndex(g.records, state.data.mapping)) : raw;
+    let selectedPair = pair;
+    function refresh() {
+        const next = renderOverlap(groups, selectedPair, onPair, openRecords, seriesLabels, state);
+        root.replaceWith(next);
+        next.querySelector('.overlap__switch, .overlap__coverage summary')?.focus();
+    }
     const labels = groups.map((g, i) => g.title || 'Bestand ' + (i + 1));
     const short = groups.map((group, i) => seriesLabels?.get(group.records[0].series) || labels[i]);
     const picker = node('div', null, 'picker');
@@ -128,6 +142,8 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels) {
     panel.append(picker, output);
     lead.append(chart, panel);
     root.append(lead, entries);
+    const control = concordanceControl(state, refresh);
+    panel.append(control);
 
     // Keep pair selection usable even when the library is missing. Avoid
     // building a quadratic matrix for a large import.
@@ -164,6 +180,7 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels) {
         if (i > j && groups.length <= 12) [i, j] = [j, i];
         pairs.value = i + '-' + j;
         const left = groups[i], right = groups[j];
+        selectedPair = [left.identity, right.identity];
         ribbons?.classed('overlap__active', d =>
             (d.source.index === i && d.target.index === j) || (d.source.index === j && d.target.index === i))
             .filter('.overlap__active').raise();
@@ -196,25 +213,58 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels) {
             };
             roles.append(button);
         });
-        const coverage = [indices[i], indices[j]].map(index => {
+        const coverage = [raw[i], raw[j]].map(index => {
             let gnd = 0;
             for (const id of index.keys()) if (id.startsWith('gnd:')) gnd++;
             return { gnd, viaf: index.size - gnd };
         });
         const [a, b] = coverage;
+        const tools = node('div', null, 'actions');
+        if (state.data) {
+            const direct = roleGroups(raw[i], raw[j]).flat().length;
+            const toggle = node('button', state.active ? 'Direkt vergleichen' : 'Zuordnung anwenden', 'switch');
+            toggle.onclick = () => {
+                state.active = !state.active;
+                refresh();
+            };
+            const ambiguous = [...state.data.ambiguous].filter(id => raw[i].has(id) || raw[j].has(id));
+            const mode = state.active ? 'Mit Zuordnung. Direkter Vergleich ergibt ' + plural(direct, 'Treffer', 'Treffer') + '.' : 'Direkter Vergleich.';
+            tools.append(node('span', mode + (ambiguous.length ? ' Mehrdeutige VIAF-Kennungen bleiben getrennt (' + ambiguous.length + ').' : '')), toggle);
+            const save = node('button', 'Vergleich als JSON');
+            save.onclick = () => {
+                const ids = entry => ({
+                    parties: [...entry.parties].map(row => atlasUid(row)),
+                    mentions: [...entry.mentions].map(row => atlasUid(row))
+                });
+                const evidence = (entry, source) => ({
+                    ...ids(entry),
+                    original: [...entry.originals].map(key => ({ key, ...ids(source.get(key)) }))
+                });
+                const report = {
+                    mode: state.active ? 'single-gnd-candidate' : 'direct',
+                    concordanceSha256: state.data.hashes, ambiguous,
+                    sources: [left.title, right.title], direct,
+                    matches: sets.flat().map(({ key, a, b }) => ({ key, left: evidence(a, raw[i]), right: evidence(b, raw[j]) }))
+                };
+                downloadFile(JSON.stringify(report, null, 2), 'vergleich.json', 'application/json');
+            };
+            tools.append(save);
+        }
         const note = node('details', null, 'coverage');
         note.append(node('summary', 'Welche Kennungen zählen?'));
         coverage.forEach(({gnd, viaf}, k) => {
             note.append(node('p', [labels[i], labels[j]][k] + '. GND ' + formatNumber(gnd) + ', VIAF ' + formatNumber(viaf)));
         });
-        note.append(node('p', 'Eine Kennung zählt pro Bestand einmal. Wer schreibt oder empfängt, zählt als Briefpartner. Erwähnungen bleiben bei den Belegen sichtbar. GND und VIAF werden getrennt verglichen.'));
+        note.append(node('p', 'Eine Kennung zählt pro Bestand einmal. Wer schreibt oder empfängt, zählt als Briefpartner. Erwähnungen bleiben bei den Belegen sichtbar. Die Zahlen je Register beziehen sich auf die Quellen. Beim direkten Vergleich bleiben GND und VIAF getrennt.'));
         if (!total) {
             const explanation = !indices[i].size || !indices[j].size
                 ? 'Mindestens eine Auswahl enthält keine GND- oder VIAF-Kennung für Personen.'
+                : state.active ? 'Auch mit dieser Zuordnung gibt es keine gemeinsame Kennung.'
                 : !(a.gnd && b.gnd || a.viaf && b.viaf)
                     ? 'Ein Bestand verwendet nur GND, der andere nur VIAF. Für den Vergleich fehlt die Zuordnung zwischen den Registern.'
                     : 'Keine Kennung stimmt direkt überein. Dieselbe Person kann in beiden Beständen unterschiedlich erfasst sein.';
             output.replaceChildren(count, node('p', explanation), note);
+            if (state.data) count.after(tools);
             if (notify) onPair([left.identity, right.identity]);
             return;
         }
@@ -226,6 +276,7 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels) {
             band.append(segment);
         }
         output.replaceChildren(count, band, roles, note);
+        if (state.data) count.after(tools);
         if (notify) onPair([left.identity, right.identity]);
     }
     for (const select of selectors) select.onchange = () => draw(+selectors[0].value, +selectors[1].value, true);

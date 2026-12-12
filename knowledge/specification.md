@@ -23,6 +23,8 @@ related: [project, data, architecture, design, testing, uncertainty-specificatio
 
 ## Rollenvergleich im Atlas
 
+Ein leerer Direktvergleich soll erkennen lassen, ob die Bestände verschiedene Normdateien nutzen. Unter „VIAF und GND abgleichen“ können Forschende lokale Zuordnungen probeweise anwenden und zum direkten Ergebnis zurückkehren. Die Funktion verändert weder die Briefdaten noch die übrigen Ansichten. Der Link zur Ansicht enthält keine lokale Zuordnung. Für die spätere Prüfung hält „Vergleich als JSON“ die Belege und Prüfsummen fest.
+
 Als Forschende möchte ich wissen, welche Einträge zwei Bestände verbinden und in welcher Rolle sie in den Briefen vorkommen. Eine gemeinsame Kennung genügt weder als Nachweis eines Briefwechsels noch als Beweis persönlicher Bekanntschaft.
 
 Lokal implementiert, fachliche Abnahme offen. Aufgabe zur Prüfung mit dem Bestand Humboldt, Gauß und Bessel. Wähle die beiden Humboldt-Briefwechsel, öffne die gemeinsame Kennung und prüfe auf beiden Seiten den ersten Beleg. Nummer, Datum und Metadatenquelle müssen trotz gleicher Briefnummer unterscheidbar bleiben. Prüfe danach die undatierten Belege im Bestandsvergleich. Der JSON-Export muss die Auswahl benennen. [Prüfprotokoll](testing.md#rollenvergleich-und-quellenbelege).

@@ -49,6 +49,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Lokaler Normdatenabgleich
+
+Im Vergleich zweier Bestände ohne direkten Treffer macht eine lokal geladene Konkordanz zwölf gemeinsame Kennungen sichtbar. Der [Vergleich](data.md#kennungen-im-rollenvergleich) bleibt umkehrbar. Der Export enthält die ursprünglichen Kennungen, die Rollen und die Briefkennungen beider Seiten. Eine unabhängige Prüfung zeigte, dass ein doppelt geschriebener Schlüssel einen Widerspruch verbergen konnte. Der Import weist solche Dateien jetzt zurück.
+
 ### 2026-12-12 Vergleichbarkeit der Kennungen
 
 Ein direkter Vergleich kann leer bleiben, wenn die Bestände verschiedene Normdateien verwenden. Der Atlas zeigt die Anzahl unterschiedlicher GND- und VIAF-Kennungen pro Bestand auf Anfrage. Bei leerem Vergleich unterscheidet er fehlende Kennungen, getrennte Register und ausbleibende direkte Treffer. Die [Tests](../docs/js/tests/test-overlap.js) prüfen alle drei Fälle. Der Atlas löst keine Register über externe Dienste auf.

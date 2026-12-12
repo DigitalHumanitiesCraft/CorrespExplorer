@@ -18,6 +18,8 @@
 }
 .overlap__summary { margin-top: var(--space-md); }
 .overlap__coverage { overflow-wrap: anywhere; }
+.overlap__coverage input { display: block; max-width: 100%; margin-block: var(--space-sm); }
+.overlap__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
 .overlap__coverage summary { cursor: pointer; color: inherit; padding-block: var(--space-sm); }
 .overlap__coverage p { margin-block: var(--space-sm); }
 .overlap__total strong { display: block; font: 400 clamp(3rem, 6vw, 6rem)/1.1 var(--font-headings); }

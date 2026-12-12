@@ -35,9 +35,11 @@ related: [project, architecture, specification, uncertainty-specification]
 
 ## Kennungen im Rollenvergleich
 
+Die lokale Zuordnung liest gemeinsam ausgewählte UTF-8-JSON-Dateien mit einem Objekt `records`. Unter einem Schlüssel wie `viaf:261931943` steht ein Objekt oder eine Liste von Objekten. `gnd` enthält eine Kennung als Zeichenkette oder eine Liste. Nur ein einziges verschiedenes GND-Ziel über alle gewählten Dateien ersetzt beim Vergleich die VIAF-Kennung. Mehrere mögliche Ziele lassen sie unverändert. Mehrere VIAF-Kennungen können auf dieselbe GND-Kennung verweisen. Die Briefmengen werden dann pro Rolle vereinigt. Der Vergleichsexport ordnet jeder ursprünglichen Kennung ihre eigenen Briefbelege zu und enthält die SHA-256-Werte der geladenen Konkordanzen. Die Zuordnung ist eine Hypothese über die Identität.
+
 Der Import entfernt Leerraum am Anfang und Ende eines Normverweises. Ein unerwarteter Buchstabe am Ende einer GND-Nummer bleibt erhalten und verhindert die Verknüpfung. Bei den Quellenverweisen verwendet der Import das Attribut `key`, ersatzweise die lokale XML-Kennung des Korrespondenzeintrags. Die Adresse bleibt ein eigenes Feld.
 
-Für den Rollenvergleich zählen identische GND- oder VIAF-Kennungen im selben System. Schreibweisen, lokale Referenzen und als Organisation erfasste Einträge begründen keine Verbindung. Die Auszeichnung der Quelle kann trotzdem falsch sein. Versand oder Empfang hat in jedem Bestand Vorrang vor bloßer Erwähnung. Die Beleglisten behalten beide Rollen. Eine Kennung kann in mehreren Bestandspaaren vorkommen. Eine Summe über die Paare zählt daher keine individuellen Personen.
+Beim direkten Rollenvergleich zählen identische GND- oder VIAF-Kennungen im selben System. Schreibweisen, lokale Referenzen und als Organisation erfasste Einträge begründen keine Verbindung. Die Auszeichnung der Quelle kann trotzdem falsch sein. Versand oder Empfang hat in jedem Bestand Vorrang vor bloßer Erwähnung. Die Beleglisten behalten beide Rollen. Eine Kennung kann in mehreren Bestandspaaren vorkommen. Eine Summe über die Paare zählt daher keine individuellen Personen.
 
 Bei mehrfach vorkommender Brief-ID innerhalb einer eingelesenen Datei ergänzt `atlas_uid` die Zeilenposition vor der Filterung. Sie gilt nur innerhalb der gegebenen Reihenfolge. Die ursprüngliche Nummer bleibt in `atlas_letter_number`. Der Exportindex berücksichtigt auch die Koordinaten aus dem Atlas-Cache. Die Quellendaten bleiben unverändert.
 
