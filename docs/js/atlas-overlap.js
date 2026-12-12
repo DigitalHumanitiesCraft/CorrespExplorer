@@ -97,13 +97,13 @@ function reviewPanel(findings, links, labels, openRecords) {
     return panel;
 }
 
-function showEntries(host, entries, labels, openRecords) {
+function showEntries(host, entries, labels, headings, openRecords) {
     const field = node('input');
     field.type = 'search';
     field.placeholder = 'Name oder Normkennung';
     field.setAttribute('aria-label', field.placeholder);
     const heading = node('div', null, 'columns');
-    heading.append(node('span', 'Person und Normkennung'), ...labels.map(label => node('span', label)));
+    heading.append(node('span', 'Person und Normkennung'), ...headings.map(label => node('span', label)));
     const list = node('ul', null, 'entries');
     const more = node('button', 'Weitere anzeigen', 'more');
     const ordered = entries.slice().sort((x, y) => x.a.name.localeCompare(y.a.name, 'de'));
@@ -119,7 +119,7 @@ function showEntries(host, entries, labels, openRecords) {
                 const cell = node('div', null, 'evidence');
                 cell.setAttribute('role', 'group');
                 cell.setAttribute('aria-label', labels[i]);
-                for (const [label, rows] of [['Versand', role.senders], ['Empfang', role.recipients], ['Erwähnt', role.mentions]]) {
+                for (const [label, rows] of [['Gesendet', role.senders], ['Empfangen', role.recipients], ['Erwähnt', role.mentions]]) {
                     if (!rows.size) continue;
                     const title = role.name + ' / ' + labels[i] + ' / ' + label;
                     const button = node('button', null);
@@ -149,7 +149,7 @@ function showEntries(host, entries, labels, openRecords) {
         append();
     };
     more.onclick = append;
-    const unit = node('small', 'Die Zahlen geben Briefe je Rolle an. Wer schreibt oder empfängt, kann im selben Brief auch erwähnt sein.');
+    const unit = node('small', 'Jede Zahl öffnet die Briefe dieser Rolle. Ein Brief kann auch eine Erwähnung enthalten.');
     host.replaceChildren(field, unit, heading, list, more);
     field.oninput();
 }
@@ -256,7 +256,7 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels, s
         const count = node('p', null, 'total');
         count.append(node('strong', formatNumber(total)), total === 1 ? 'gemeinsame Normkennung' : 'gemeinsame Normkennungen');
         const roles = node('div', null, 'roles');
-        const names = ['Korrespondenz in beiden', 'Briefpartner nur im ersten Bestand', 'Briefpartner nur im zweiten Bestand', 'In beiden nur erwähnt'];
+        const names = ['Briefpartner in beiden', 'Briefpartner im ersten, nur erwähnt im zweiten', 'Briefpartner im zweiten, nur erwähnt im ersten', 'In beiden nur erwähnt'];
         sets.forEach((items, k) => {
             const button = node('button');
             button.disabled = !items.length;
@@ -267,7 +267,9 @@ export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels, s
                 for (const other of roles.children) other.setAttribute('aria-expanded', String(opening && other === button));
                 entries.replaceChildren();
                 if (opening) {
-                    showEntries(entries, items, [labels[i], labels[j]], openRecords);
+                    const sources = [labels[i], labels[j]];
+                    const headings = short[i] !== short[j] ? [short[i], short[j]] : sources;
+                    showEntries(entries, items, sources, headings, openRecords);
                     entries.querySelector('input').focus({ preventScroll: true });
                     entries.scrollIntoView({ block: 'nearest' });
                 }

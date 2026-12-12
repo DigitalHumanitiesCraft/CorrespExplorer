@@ -126,6 +126,25 @@ export const OverlapTests = {
                         assert(expected.length === entry[role].size && expected.every(row => entry[role].has(row)), role);
                     }
                 }
+                const stage = document.createElement('div');
+                let opened;
+                const view = mountAtlasContexts(stage, {openRecords: records => { opened = records; }});
+                const seriesLabels = new Map([['0', 'Humboldt–Gauß'], ['1', 'Humboldt–Bessel'], ['2', 'Gauß–Bessel']]);
+                view.update(rows, {view: 'overlap', seriesLabels});
+                stage.querySelector('.overlap__roles button').click();
+                const columns = [...stage.querySelectorAll('.overlap__columns span')].slice(1);
+                assert(columns.map(c => c.textContent).join('/') === 'Humboldt–Gauß/Humboldt–Bessel', 'Bestandstitel je Spalte');
+                const buttons = [...stage.querySelectorAll('.overlap__evidence button')];
+                const sets = [a.senders, a.recipients, b.senders, b.recipients];
+                assert(buttons.length === sets.length, 'Vier Rollenbelege');
+                buttons.forEach((button, index) => {
+                    const role = index % 2 ? 'Empfangen' : 'Gesendet';
+                    assert(button.querySelector('span').textContent === role, role);
+                    opened = null;
+                    button.click();
+                    const expected = sets[index];
+                    assert(opened?.length === expected.size && [...expected].every(row => opened.includes(row)), role);
+                });
                 const selected = [...a.parties, ...b.parties];
                 const json = JSON.parse(exportAtlasRows(selected,
                     row => row.coordinate ? 'mapped' : 'coordinates', {}, 'json'));

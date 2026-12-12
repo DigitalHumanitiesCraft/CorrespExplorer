@@ -49,6 +49,11 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Rollen in den beiden Beständen
+
+- Die Spalten der Rollenansicht übernehmen die Kurzbezeichnungen der Paarwahl, sofern sie sich unterscheiden. Beim Öffnen einer Zahl bleibt der vollständige Bestandstitel am Briefbeleg erhalten.
+- In Chrome bei 360 und 1400 Pixeln öffneten sich im [Dreiecksbeispiel](testing.md#rollenvergleich-und-quellenbelege) für die gemeinsame Kennung die Listen der gesendeten und empfangenen Briefe. Die JSON-Exporte enthielten im ersten Bestand 32 und 21, im zweiten 50 und 56 unterschiedliche Nachweise. Jede Kennung stand in der jeweils gewählten Rolle. Die Prüfung betrifft das Beispiel. Die fachliche Abnahme bleibt offen.
+
 ### 2026-12-12 Erschließung der Auswahl
 
 - Anlass. Welche Briefe fehlen bei der Auswertung eines Merkmals?

@@ -75,6 +75,8 @@
 .overlap__person { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-sm); }
 .overlap__evidence { display: flex; flex-wrap: wrap; align-content: start; column-gap: var(--space-md); }
 .overlap__evidence small { flex-basis: 100%; }
+.overlap__evidence strong { font-variant-numeric: tabular-nums; text-decoration: underline; text-underline-offset: .2em; }
+.overlap__roles button span { overflow-wrap: anywhere; }
 .overlap__entries .overlap__evidence button {
     display: flex;
     align-items: center;
