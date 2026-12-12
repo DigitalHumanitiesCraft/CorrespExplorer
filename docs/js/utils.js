@@ -373,6 +373,8 @@ export function buildAuthorityLink(authorityUri) {
  * @returns {Object|null} - { type, id } or null
  */
 export function parseAuthorityRef(url) {
+    // Some editions pad the value inside the XML attribute with whitespace.
+    url = url?.trim();
     if (!url) return null;
 
     // VIAF

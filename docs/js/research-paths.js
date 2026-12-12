@@ -49,7 +49,7 @@ export function summarizeCorpus(letters, indices = {}) {
         if (placeId) {
             const entry = bump(places, placeId, { key: placeId, name: letter.place_sent.name || placeId, located: false });
             const indexed = indices.places?.[placeId];
-            if ((letter.place_sent.lat && letter.place_sent.lon) || (indexed?.lat && indexed?.lon)) {
+            if ([letter.place_sent, indexed].some(p => Number.isFinite(p?.lat) && Number.isFinite(p?.lon))) {
                 entry.located = true;
             }
         }

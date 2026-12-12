@@ -38,6 +38,12 @@ function rowsOf(dataset, source, fallback, grouping, cache, file = '', displayTi
     const title = dataset.meta?.title;
     const collection = displayTitle || (title && title !== 'Untitled' ? title : fallback);
     const { edition, licence, provider } = letterEvidenceSource(dataset.meta);
+    // A printed number can identify different letters within one source.
+    // Qualify collisions before filtering so a subset keeps the same IDs.
+    const counts = new Map();
+    for (const letter of dataset.letters) {
+        counts.set(letter.id, (counts.get(letter.id) || 0) + 1);
+    }
     return dataset.letters.map((letter,index)=>{
         const sendingPlace=letter.place_sent;
         const geo=String(sendingPlace?.geonames_id||'');
@@ -50,6 +56,7 @@ function rowsOf(dataset, source, fallback, grouping, cache, file = '', displayTi
         const senders=letterSenders(letter), recipients=letterRecipients(letter);
         return {
             id:grouping===null?letter.id:grouping+':'+(briefNumber(letter)||letter.id)+'#'+index,
+            ...(counts.get(letter.id) > 1 && { sourcePosition: index + 1 }),
             series:grouping??letter.language?.code??NO_LANGUAGE,
             year:axisYear(letter),
             date:letter.datePrecision==='range'&&letter.dateTo?letter.date+'–'+letter.dateTo:letter.date,
@@ -265,6 +272,7 @@ export function exportAtlasRows(rows, status, filters, type, { meta = null, sour
         ...(recordIds && {atlas_record_id:row.id}), atlas_edition:row.bib,atlas_source:row.source,atlas_provider:row.provider,atlas_file:row.file,atlas_licence:row.licence,atlas_letter_number:row.key,
         atlas_coordinate_source:row.coordinate?.source,atlas_map_status:status(row),
         atlas_uid:(row.source||row.file||meta?.id||'')+'#'+(row.sourceLetter??row.letter).id
+            + (row.sourcePosition ? '#row=' + row.sourcePosition : '')
     });
     if(type==='csv'){
         const columns = [...LETTER_EXPORT_COLUMNS, ...EXTERNAL_COLUMNS, ...(recordIds ? ['atlas_record_id'] : []),
@@ -282,7 +290,17 @@ export function exportAtlasRows(rows, status, filters, type, { meta = null, sour
             ...(row.dateDecision && { dateDecision: row.dateDecision })
         }
     }));
-    const result = JSON.parse(datasetToJson(letters, { meta, indices: buildIndices(letters), source }));
+    const indices = buildIndices(letters);
+    // Atlas also resolves places from its coordinate cache. Keep that evidence
+    // in the derived index without rewriting the source letter.
+    for (const row of rows) {
+        const key = placeKey(row.letter.place_sent);
+        if (row.coordinate && key && Object.hasOwn(indices.places, key)) {
+            indices.places[key].lat = row.coordinate.lat;
+            indices.places[key].lon = row.coordinate.lon;
+        }
+    }
+    const result = JSON.parse(datasetToJson(letters, { meta, indices, source }));
     result.atlasFilters = filters;
     if (imports.length) result.atlasImport = imports;
     return JSON.stringify(result,null,2);

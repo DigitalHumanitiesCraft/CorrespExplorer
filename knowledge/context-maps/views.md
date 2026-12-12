@@ -9,11 +9,13 @@ method:
 status: draft
 language: de
 created: 2026-11-16
-updated: 2026-11-29
+updated: 2026-12-12
 related: [../architecture, ../testing, ../design]
 ---
 
 # Views Context Map
+
+- `atlas.html?dataset=triangle&view=overlap` führt über das Bestandspaar und die Rolle zur gemeinsamen Belegtabelle.
 
 Ansichtsmodule des Explorers. `explore.js` ruft beim Start `init*View(deps)` mit den Abhängigkeiten auf, die Render-Funktion der aktuellen Ansicht bei jedem Wechsel in die Ansicht und nach jeder Filteränderung (`renderView()`). Die Module importieren `explore.js` nicht, damit keine zirkulären Importe entstehen. Gefilterte und alle Briefe lesen sie über die injizierten Funktionen oder über `state` aus `docs/js/state-manager.js`. Eigener Zustand ist Darstellungszustand wie Auswahl, Layout, Zoom und die Brief-IDs des offenen Details. Eine Wahl in einer Ansicht setzt dieselben Filter wie die Seitenleiste, die Briefe der Auswahl öffnet die Briefleiste (`letters-drawer.js`).
 

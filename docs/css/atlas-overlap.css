@@ -1,0 +1,65 @@
+.overlap__body, .overlap__lead, .overlap__picker, .overlap__summary, .overlap__entries li {
+    display: grid;
+    gap: var(--space-md);
+    min-width: 0;
+}
+.overlap__lead { align-items: center; gap: var(--space-xl); }
+.overlap__lead > * { min-width: 0; }
+.overlap__picker select, .overlap__detail input {
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-sm);
+    border: 0;
+    border-bottom: 1px solid var(--color-border-control);
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    min-height: 44px;
+}
+.overlap__summary { margin-top: var(--space-md); }
+.overlap__total strong { display: block; font: 400 clamp(3rem, 6vw, 6rem)/1.1 var(--font-headings); }
+.overlap__band { height: .65rem; display: flex; }
+.overlap__band span, .overlap__roles button::before { background: var(--color-data); }
+.overlap__band span:nth-child(2), .overlap__roles button:nth-child(2)::before { opacity: .7; }
+.overlap__band span:nth-child(3), .overlap__roles button:nth-child(3)::before { opacity: .48; }
+.overlap__band span:nth-child(4), .overlap__roles button:nth-child(4)::before { opacity: .25; }
+.overlap__body button {
+    border: none;
+    background: transparent;
+    color: var(--color-link);
+    min-height: 44px;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+.overlap__body button:enabled:hover, .overlap__body button[aria-expanded=true] { background: var(--color-bg-light); }
+.overlap__body button:disabled { color: var(--color-text-light); cursor: default; }
+.overlap__roles button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    border-bottom: 1px solid var(--color-border-light);
+}
+.overlap__roles button::before { content: ''; width: .65rem; height: .65rem; flex: none; }
+.overlap__roles button strong { margin-inline-start: auto; }
+.overlap__roles button:enabled::after { content: '↓'; }
+.overlap__roles button[aria-expanded=true]::after { content: '↑'; }
+.overlap__entries { list-style: none; padding: 0; }
+.overlap__entries li { padding-block: var(--space-md); border-bottom: 1px solid var(--color-border-light); overflow-wrap: anywhere; }
+.overlap__entries button { display: block; }
+.overlap__wheel svg { display: block; width: min(100%, 36vh); margin: auto; fill: var(--color-data); }
+.overlap__wheel text { text-anchor: middle; font: 700 16px var(--font-headings); fill: var(--color-text); }
+.overlap__picker > :only-child { grid-column: 1 / -1; }
+.overlap__picker span { overflow-wrap: anywhere; font-weight: 700; }
+.overlap__roles button:disabled strong { font-weight: inherit; }
+.overlap__key { color: var(--color-text-light); }
+.overlap__wheel svg > g:first-child path { fill-opacity: .26; cursor: pointer; stroke: var(--color-bg); }
+.overlap__wheel svg > g:first-child path:is(:hover,.overlap__active) { fill-opacity: .95; fill: var(--color-primary); }
+.overlap__key { font-size: var(--font-size-sm); padding-left: var(--space-lg); overflow-wrap: anywhere; }
+@media (min-width: 760px) {
+    .overlap__wheel svg { width: min(100%, 48vh); }
+    .overlap__lead:has(svg) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .overlap__entries li { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .overlap__picker { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}

@@ -1,6 +1,8 @@
 import { formatNumber, formatSingleDate, plural } from './formatters.js';
 import { foldText, isKnownPlace, personAuthority, safeUrl } from './utils.js';
 
+import { renderOverlap } from './atlas-overlap.js';
+
 const SVG = 'http://www.w3.org/2000/svg';
 const compareText = new Intl.Collator('de');
 const PAGE_SIZE = 20;
@@ -10,6 +12,7 @@ function sourceKey(row) {
 }
 
 function recordKey(row) {
+    if (row.sourcePosition) return JSON.stringify(['occurrence', row.letter.id, row.sourcePosition]);
     if (row.url) return JSON.stringify(['url', row.bib, row.url, row.key]);
     if (row.key) return JSON.stringify(['edition', row.bib, row.key]);
     const id = row.letter?.id;
@@ -96,7 +99,7 @@ function collectionsOf(rows, references = []) {
             if (!years.has(row.year)) years.set(row.year, []);
             years.get(row.year).push(row);
         }
-        return { title, provider, source, records, years, undated, dataset: ref?.dataset, matches: ref?.matches };
+        return { title, provider, source, identity: source || sourceKey(records[0]), records, years, undated, dataset: ref?.dataset, matches: ref?.matches };
     });
 }
 
@@ -245,11 +248,23 @@ function renderProfiles(collections, validYears, selectedYear, openRecords, chan
         } else {
             heading.append(element('span', group.title || 'Bestand'));
         }
+        heading.append(evidenceButton(group.records, plural(group.records.length, 'Brief', 'Briefe'),
+            group.title || 'Bestand', openRecords));
         if (group.provider) heading.append(element('small', group.provider));
         source.append(heading);
         if (axis) {
             const marks = element('div', undefined, 'atlas-contexts__marks');
-            marks.append(profile(group, axis, selectedYear));
+            const bars = profile(group, axis, selectedYear);
+            for (const rect of bars.querySelectorAll('rect')) {
+                const year = axis.first + Number(rect.getAttribute('x'));
+                const count = group.years.get(year).length;
+                const hint = svgNode('title', {});
+                hint.textContent = year + ' / ' + plural(count, 'Brief', 'Briefe');
+                rect.append(hint);
+                rect.style.cursor = 'pointer';
+                rect.addEventListener('click', () => changeYear(year));
+            }
+            marks.append(bars);
             source.append(marks);
         }
         const evidence = element('div', undefined, 'atlas-contexts__evidence');
@@ -258,8 +273,8 @@ function renderProfiles(collections, validYears, selectedYear, openRecords, chan
             evidence.append(summaryButton(group.years.get(selectedYear) ?? [], title + ', ' + selectedYear, openRecords));
         }
         if (group.undated.length) {
-            const undatedLabel = plural(group.undated.length, 'Brief', 'Briefe') + ' ohne Jahr öffnen';
-            evidence.append(evidenceButton(group.undated, undatedLabel, title, openRecords));
+            const undatedLabel = plural(group.undated.length, 'Brief', 'Briefe') + ' ohne Einzeljahr öffnen';
+            evidence.append(evidenceButton(group.undated, undatedLabel, title + ' / ohne Einzeljahr', openRecords));
         }
         source.append(evidence);
         list.append(source);
@@ -426,8 +441,8 @@ function mountEditionComparison(stage, title, { comparison, groups, changeYear, 
             undated.replaceChildren();
             undated.hidden = !group.undated.length;
             if (group.undated.length) {
-                const label = plural(group.undated.length, 'Brief', 'Briefe') + ' ohne Jahr öffnen';
-                undated.append(evidenceButton(group.undated, label, group.title, openRecords));
+                const label = plural(group.undated.length, 'Brief', 'Briefe') + ' ohne Einzeljahr öffnen';
+                undated.append(evidenceButton(group.undated, label, group.title + ' / ohne Einzeljahr', openRecords));
             }
             if (datedConflict && datedConflict.series === group.dataset) {
                 conflict = datedConflict;
@@ -559,7 +574,7 @@ function renderConnections(groups, kind, openRecords) {
     return body;
 }
 
-export function mountAtlasContexts(stage, { openRecords, onYearChange, onDateReadingChange, syncEdition }) {
+export function mountAtlasContexts(stage, { openRecords, onPair, onYearChange, onDateReadingChange, syncEdition }) {
     let currentRows;
     let currentOptions;
     let kind = 'mentions';
@@ -567,10 +582,16 @@ export function mountAtlasContexts(stage, { openRecords, onYearChange, onDateRea
     let updateComparison;
 
     function update(rows, { view = 'collections', capabilities = atlasContextCapabilities(rows),
-        comparison, collectionYear, datedConflict } = {}) {
+        comparison, collectionYear, datedConflict, overlapPair, seriesLabels } = {}) {
         currentRows = rows;
-        currentOptions = { view, capabilities, comparison, collectionYear, datedConflict };
+        currentOptions = { view, capabilities, comparison, collectionYear, datedConflict, overlapPair, seriesLabels };
         if (view !== 'collections' || !comparison) activeComparison = undefined;
+        if (view === 'overlap') {
+            const title = element('h1', 'Verflechtungen');
+            title.id = 'atlas-contexts-heading';
+            stage.replaceChildren(title, renderOverlap(collectionsOf(rows), overlapPair, onPair, openRecords, seriesLabels));
+            return;
+        }
         if (view === 'collections') {
             const groups = collectionsOf(rows, comparison?.sources);
             const title = element('h1', comparison ? comparison.person + ' in zwei Editionen' : 'Bestände vergleichen');

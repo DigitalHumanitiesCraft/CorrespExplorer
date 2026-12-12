@@ -103,6 +103,7 @@
 }
 
 .atlas-contexts__source-name { overflow-wrap: anywhere; }
+.atlas-contexts__source-name > button { display: block; }
 
 .atlas-contexts__source-name a { font-weight: 700; }
 

@@ -9,11 +9,13 @@ method:
 status: draft
 language: de
 created: 2026-11-16
-updated: 2026-11-29
+updated: 2026-12-12
 related: [../architecture, ../testing, ../design]
 ---
 
 # JavaScript Context Map
+
+- `atlas-overlap.js` bildet in `atlas-contexts.js` den Vergleich nach GND- und VIAF-Kennungen und Rollen.
 
 ES-Module ohne Build-Schritt. Aufbau und Datenfluss beschreibt [architecture.md](https://github.com/DigitalHumanitiesCraft/CorrespExplorer/blob/main/knowledge/architecture.md), die Ansichtsmodule [views.md](views.md), die Tests [tests.md](tests.md).
 

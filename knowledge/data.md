@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-11-29
+updated: 2026-12-12
 authors: [Christopher Pollin]
 template:
   name: Vorlage Datengrundlage
@@ -32,6 +32,14 @@ related: [project, architecture, specification, uncertainty-specification]
 ---
 
 # Daten
+
+## Kennungen im Rollenvergleich
+
+Der Import entfernt Leerraum am Anfang und Ende eines Normverweises. Ein unerwarteter Buchstabe am Ende einer GND-Nummer bleibt erhalten und verhindert die Verknüpfung. Bei den Quellenverweisen verwendet der Import das Attribut `key`, ersatzweise die lokale XML-Kennung des Korrespondenzeintrags. Die Adresse bleibt ein eigenes Feld.
+
+Für den Rollenvergleich zählen identische GND- oder VIAF-Kennungen im selben System. Schreibweisen, lokale Referenzen und als Organisation erfasste Einträge begründen keine Verbindung. Die Auszeichnung der Quelle kann trotzdem falsch sein. Versand oder Empfang hat in jedem Bestand Vorrang vor bloßer Erwähnung. Die Beleglisten behalten beide Rollen. Eine Kennung kann in mehreren Bestandspaaren vorkommen. Eine Summe über die Paare zählt daher keine individuellen Personen.
+
+Bei mehrfach vorkommender Brief-ID innerhalb einer eingelesenen Datei ergänzt `atlas_uid` die Zeilenposition vor der Filterung. Sie gilt nur innerhalb der gegebenen Reihenfolge. Die ursprüngliche Nummer bleibt in `atlas_letter_number`. Der Exportindex berücksichtigt auch die Koordinaten aus dem Atlas-Cache. Die Quellendaten bleiben unverändert.
 
 CorrespExplorer liest Briefmetadaten im Correspondence Metadata Interchange Format (CMIF) und in TEI-Briefsätzen mit `correspDesc`, als Datei, als Dateiliste oder über eine Adresse. Dieses Dokument beschreibt, was das Werkzeug liest und was es dabei verwirft, was die Datensätze enthalten, mit denen es entwickelt wird, und wie sich das gemeinsame Brief- und Aussagemodell des Projekts GOSSIP dazu verhält. Was die Ansichten aus den Daten machen, steht in [specification.md](specification.md), die Behandlung unsicherer Angaben in [uncertainty-specification.md](uncertainty-specification.md).
 

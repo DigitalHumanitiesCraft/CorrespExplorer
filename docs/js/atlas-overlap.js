@@ -1,0 +1,215 @@
+// Count authority identifiers, not names or ties. One source can attest
+// both participation and mentions for the same key, even in one record.
+import { personAuthority, foldText } from './utils.js';
+import { formatNumber, plural } from './formatters.js';
+
+export function roleIndex(records) {
+    const index = new Map();
+    for (const row of records) {
+        for (const role of ['senders', 'recipients', 'mentions']) {
+            for (const person of row[role] ?? []) {
+                const ref = personAuthority(person);
+                const scheme = ref?.authority?.toLowerCase();
+                const id = String(ref?.id ?? '').trim();
+                if (person.isOrganization || !['gnd', 'viaf'].includes(scheme) || !id) continue;
+                const key = scheme + ':' + id;
+                if (!index.has(key)) index.set(key, { name: person.name || key, parties: new Set(), mentions: new Set() });
+                const entry = index.get(key);
+                entry[role === 'mentions' ? 'mentions' : 'parties'].add(row);
+            }
+        }
+    }
+    return index;
+}
+
+export function roleGroups(left, right) {
+    const groups = [[], [], [], []];
+    for (const [key, a] of left) {
+        const b = right.get(key);
+        if (!b) continue;
+        const group = (a.parties.size ? 0 : 2) + (b.parties.size ? 0 : 1);
+        groups[group].push({ key, a, b });
+    }
+    return groups;
+}
+
+function node(tag, label, cls) {
+    const el = document.createElement(tag);
+    if (cls) el.className = 'overlap__' + cls;
+    if (label != null) el.textContent = label;
+    return el;
+}
+
+function showEntries(host, entries, labels, openRecords) {
+    const field = node('input');
+    field.type = 'search';
+    field.placeholder = 'Name oder Normkennung';
+    field.setAttribute('aria-label', field.placeholder);
+    const list = node('ul', null, 'entries');
+    const more = node('button', 'Weitere anzeigen', 'more');
+    const ordered = entries.slice().sort((x, y) => x.a.name.localeCompare(y.a.name, 'de'));
+    let matches, cursor;
+    function append() {
+        const start = cursor;
+        for (const { key, a, b } of matches.slice(cursor, cursor + 20)) {
+            const item = node('li');
+            const name = node('div', a.name === b.name ? a.name : a.name + ' / ' + b.name);
+            name.append(node('small', key));
+            item.append(name);
+            for (const [i, role] of [a, b].entries()) {
+                const cell = node('div');
+                cell.append(node('small', labels[i]));
+                for (const [label, rows] of [['Korrespondenz', role.parties], ['Erwähnung', role.mentions]]) {
+                    if (!rows.size) continue;
+                    const title = role.name + ' / ' + labels[i] + ' / ' + label;
+                    const button = node('button', label + ' (' + formatNumber(rows.size) + ') →');
+                    button.setAttribute('aria-label', title + ', ' + plural(rows.size, 'Brief', 'Briefe'));
+                    button.onclick = () => openRecords([...rows], title, null, button);
+                    cell.append(button);
+                }
+                item.append(cell);
+            }
+            list.append(item);
+            cursor++;
+        }
+        const moveFocus = document.activeElement === more;
+        more.hidden = cursor >= matches.length;
+        if (moveFocus) list.children[start]?.querySelector('button')?.focus();
+        if (!matches.length) list.append(node('li', 'Keine Treffer für diese Suche.'));
+    }
+    field.oninput = () => {
+        const term = foldText(field.value.trim());
+        matches = ordered.filter(p => foldText([p.a.name, p.b.name, p.key].join(' ')).includes(term));
+        cursor = 0;
+        list.replaceChildren();
+        append();
+    };
+    more.onclick = append;
+    host.replaceChildren(field, list, more);
+    field.oninput();
+}
+
+export function renderOverlap(groups, pair, onPair, openRecords, seriesLabels) {
+    const root = node('div', null, 'body');
+    if (groups.length < 2) {
+        root.append(node('p', 'Für den Vergleich müssen mindestens zwei Bestände in der Auswahl liegen.'));
+        return root;
+    }
+    const indices = groups.map(g => roleIndex(g.records));
+    const labels = groups.map((g, i) => g.title || 'Bestand ' + (i + 1));
+    const short = groups.map((group, i) => seriesLabels?.get(group.records[0].series) || labels[i]);
+    const picker = node('div', null, 'picker');
+    const pairs = node('select');
+    pairs.setAttribute('aria-label', 'Bestandspaar');
+    // Keep a single list for a small comparison. Avoid a quadratic list for large imports.
+    if (groups.length <= 12) {
+        for (let i = 0; i < groups.length; i++) {
+            for (let j = i + 1; j < groups.length; j++) {
+                pairs.add(new Option((i + 1) + '. ' + short[i] + ' × ' + (j + 1) + '. ' + short[j], i + '-' + j));
+            }
+        }
+        if (groups.length === 2) picker.append(node('span', labels[0]), node('span', labels[1]));
+        else picker.append(pairs);
+        pairs.onchange = () => draw(...pairs.value.split('-').map(Number), true);
+    }
+    const selectors = groups.length <= 12 ? [] : ['Erster Bestand', 'Zweiter Bestand'].map(label => {
+        const select = node('select');
+        select.setAttribute('aria-label', label);
+        short.forEach((value, i) => select.add(new Option((i + 1) + '. ' + value, String(i))));
+        picker.append(select);
+        return select;
+    });
+    const output = node('div', null, 'summary');
+    output.setAttribute('aria-live', 'polite');
+    const entries = node('div', null, 'detail');
+    const chart = node('div', null, 'wheel');
+    const lead = node('div', null, 'lead');
+    const panel = node('div');
+    panel.append(picker, output);
+    lead.append(chart, panel);
+    root.append(lead, entries);
+
+    // Keep pair selection usable even when the library is missing. Avoid
+    // building a quadratic matrix for a large import.
+    let ribbons;
+    const d3 = window.d3;
+    if (d3 && groups.length > 2 && groups.length <= 12) {
+        const matrix = indices.map((a, i) => indices.map((b, j) => {
+            if (i === j) return 0;
+            let n = 0;
+            for (const id of a.keys()) if (b.has(id)) n++;
+            return n;
+        }));
+        if (matrix.some(row => row.some(Boolean))) {
+            const links = d3.chord().padAngle(.065).sortSubgroups(d3.descending)(matrix);
+            const svg = d3.select(chart).append('svg').attr('viewBox', '-220 -220 440 440').attr('aria-hidden', true);
+            ribbons = svg.append('g').selectAll('path').data(links).join('path')
+                .attr('d', d3.ribbon().radius(163))
+                .on('click', (_, d) => draw(d.source.index, d.target.index, true));
+            ribbons.append('title').text(d => labels[d.source.index] + ' × ' + labels[d.target.index] + ' / ' + d.source.value);
+            const arcs = svg.append('g').selectAll('g').data(links.groups).join('g');
+            arcs.append('path').attr('d', d3.arc().innerRadius(169).outerRadius(180))
+                .append('title').text(d => labels[d.index]);
+            const middle = d => (d.startAngle + d.endAngle) / 2;
+            arcs.append('text').attr('x', d => Math.sin(middle(d)) * 199)
+                .attr('y', d => -Math.cos(middle(d)) * 199).attr('dy', '.35em').text(d => d.index + 1);
+            const key = node('ol', null, 'key');
+            for (const label of short) key.append(node('li', label));
+            chart.append(key);
+        }
+    }
+    chart.hidden = !ribbons;
+
+    function draw(i, j, notify) {
+        if (i > j && groups.length <= 12) [i, j] = [j, i];
+        pairs.value = i + '-' + j;
+        const left = groups[i], right = groups[j];
+        ribbons?.classed('overlap__active', d =>
+            (d.source.index === i && d.target.index === j) || (d.source.index === j && d.target.index === i))
+            .filter('.overlap__active').raise();
+        const sets = roleGroups(indices[i], indices[j]);
+        const total = sets.flat().length;
+        selectors.forEach((select, k) => {
+            select.value = String(k ? j : i);
+            for (const option of select.options) option.disabled = Number(option.value) === (k ? i : j);
+            select.title = labels[k ? j : i];
+        });
+        entries.replaceChildren();
+        const count = node('p', null, 'total');
+        count.append(node('strong', formatNumber(total)), total === 1 ? 'gemeinsame Normkennung' : 'gemeinsame Normkennungen');
+        const roles = node('div', null, 'roles');
+        const names = ['Korrespondenz in beiden', 'Briefpartner nur im ersten Bestand', 'Briefpartner nur im zweiten Bestand', 'In beiden nur erwähnt'];
+        sets.forEach((items, k) => {
+            const button = node('button');
+            button.disabled = !items.length;
+            button.append(node('span', names[k]), node('strong', formatNumber(items.length)));
+            button.setAttribute('aria-expanded', 'false');
+            button.onclick = () => {
+                const opening = button.getAttribute('aria-expanded') === 'false';
+                for (const other of roles.children) other.setAttribute('aria-expanded', String(opening && other === button));
+                entries.replaceChildren();
+                if (opening) {
+                    showEntries(entries, items, [labels[i], labels[j]], openRecords);
+                    entries.querySelector('input').focus({ preventScroll: true });
+                    entries.scrollIntoView({ block: 'nearest' });
+                }
+            };
+            roles.append(button);
+        });
+        const note = node('small', 'GND und VIAF. Wer schreibt oder empfängt, zählt im jeweiligen Bestand als Briefpartner. Erwähnungen bleiben bei den Belegen sichtbar.');
+        const band = node('div', null, 'band');
+        band.setAttribute('aria-hidden', 'true');
+        for (const group of sets) {
+            const segment = node('span');
+            segment.style.width = (total ? 100 * group.length / total : 0) + '%';
+            band.append(segment);
+        }
+        output.replaceChildren(count, band, roles, note);
+        if (notify) onPair([left.identity, right.identity]);
+    }
+    for (const select of selectors) select.onchange = () => draw(+selectors[0].value, +selectors[1].value, true);
+    const selected = pair?.map(id => groups.findIndex(g => g.identity === id));
+    if (selected?.length === 2 && selected.every(i => i >= 0) && selected[0] !== selected[1]) draw(...selected, false);
+    else draw(0, 1, false);
+    return root;
+}

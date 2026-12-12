@@ -9,11 +9,13 @@ method:
 status: draft
 language: de
 created: 2026-11-16
-updated: 2026-11-29
+updated: 2026-12-12
 related: [../architecture, ../testing, ../design]
 ---
 
 # CSS Context Map
+
+- `atlas-overlap.css` ordnet die Paarwahl, den Kreis und die Rollen mit ihren Belegen an.
 
 Border-basiertes Design mit Design-Tokens. Werte und Begründungen stehen in [design.md](https://github.com/DigitalHumanitiesCraft/CorrespExplorer/blob/main/knowledge/design.md), `tokens.css` ist für Farben, Abstände und Schrift maßgeblich.
 

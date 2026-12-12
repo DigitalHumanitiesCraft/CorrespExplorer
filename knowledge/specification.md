@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-11-29
+updated: 2026-12-12
 authors: [Christopher Pollin]
 template:
   name: Vorlage Specification
@@ -20,6 +20,12 @@ related: [project, data, architecture, design, testing, uncertainty-specificatio
 ---
 
 # Specification
+
+## Rollenvergleich im Atlas
+
+Als Forschende möchte ich wissen, welche Einträge zwei Bestände verbinden und in welcher Rolle sie in den Briefen vorkommen. Eine gemeinsame Kennung genügt weder als Nachweis eines Briefwechsels noch als Beweis persönlicher Bekanntschaft.
+
+Lokal implementiert, fachliche Abnahme offen. Aufgabe zur Prüfung mit dem Bestand Humboldt, Gauß und Bessel. Wähle die beiden Humboldt-Briefwechsel, öffne die gemeinsame Kennung und prüfe auf beiden Seiten den ersten Beleg. Nummer, Datum und Metadatenquelle müssen trotz gleicher Briefnummer unterscheidbar bleiben. Prüfe danach die undatierten Belege im Bestandsvergleich. Der JSON-Export muss die Auswahl benennen. [Prüfprotokoll](testing.md#rollenvergleich-und-quellenbelege).
 
 Die Specification hält fest, was CorrespExplorer für Forschende leisten soll und warum es so gebaut ist. Die Anforderungen ändern sich selten, die Stories nennen ihren Stand im Werkzeug, die Entscheidungen wachsen monoton und werden bei Revision durch einen neuen Eintrag abgelöst. Die Behandlung unsicherer Daten spezialisiert [uncertainty-specification.md](uncertainty-specification.md), was offen ist, führt [plan.md](plan.md).
 

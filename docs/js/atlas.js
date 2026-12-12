@@ -24,7 +24,7 @@ const mapColor = getComputedStyle(svg).getPropertyValue('--color-data').trim();
 const params = new URLSearchParams(location.search);
 const viewButtons = {
     time: 'view-time', map: 'view-space', spacetime: 'view-spacetime',
-    exchanges: 'view-exchanges', collections: 'view-collections', connections: 'view-connections'
+    exchanges: 'view-exchanges', collections: 'view-collections', overlap: 'view-overlap', connections: 'view-connections'
 };
 const isSpatial = mode => mode === 'map' || mode === 'spacetime';
 const collectionColors = ['#25668c','#9b4635','#247561','#705aa2','#92630e'];
@@ -84,7 +84,7 @@ let spatialView = 'spacetime';
 let perspectiveCameras = {};
 let cameraTouched = false;
 let view = 'time', profile, currentFilterView, hasExchanges, contextCapabilities;
-let exchangeState = {}, collectionYear = null;
+let exchangeState = {}, collectionYear = null, overlapPair = [];
 let dateReading, datedConflict;
 let activeDay = '', activeMonth = '', timeRows = [], baseTimeRows = [], profileBase = [], undatedRows = [], importTask, loadingExample = 0;
 let selectedRows=[], dataGroups={}, excluded=null, qualityLimit=40;
@@ -147,7 +147,7 @@ function requestedView(query) {
 
 function availableView(mode) {
     if (mode === 'exchanges') return hasExchanges ? mode : 'time';
-    if (mode === 'collections') return contextCapabilities.collections ? mode : 'time';
+    if (mode === 'collections' || mode === 'overlap') return contextCapabilities.collections ? mode : 'time';
     if (mode === 'connections') return contextCapabilities.mentions || contextCapabilities.places ? mode : 'time';
     if (mode === 'spacetime') return profile.spacetime ? mode : profile.map ? 'map' : 'time';
     if (mode === 'map') return profile.map ? mode : 'time';
@@ -255,16 +255,15 @@ function loadDataset(id, query = null) {
     $('view-space').hidden = !profile.map || profile.spacetime;
     $('view-spacetime').hidden = !profile.spacetime;
     $('view-exchanges').hidden = !hasExchanges;
-    $('view-collections').hidden = !contextCapabilities.collections;
+    $('view-overlap').hidden = $('view-collections').hidden = !contextCapabilities.collections;
     $('view-connections').hidden = !contextCapabilities.mentions && !contextCapabilities.places;
-    $('atlas-more-views').hidden = $('view-collections').hidden && $('view-connections').hidden;
     text('view-time', profile.time === 'records' ? 'Briefe' : 'Zeit');
     text('view-connections', contextCapabilities.mentions && contextCapabilities.places
         ? 'Zusammenhänge' : contextCapabilities.mentions ? 'Erwähnungen' : 'Ortsverbindungen');
     for (const option of $('atlas-view-select').options) {
         option.hidden = $(viewButtons[option.value]).hidden;
         option.disabled = option.hidden;
-        option.textContent = option.value === 'collections' ? 'Bestände' : $(viewButtons[option.value]).textContent;
+        option.textContent = option.value === 'overlap' ? 'Rollen' : $(viewButtons[option.value]).textContent;
     }
     $('year-filter').hidden = config.years[0] === config.years[1] || profile.time === 'records';
     restoreSelection(query);
@@ -278,6 +277,7 @@ function restoreSelection(query) {
     view = target;
     usePlaceNetwork = query?.get('network') === 'places';
     exchangeState = exchangeFrom(query);
+    overlapPair = query?.getAll('overlapSource') || [];
     const requestedYear = query?.get('collectionYear') || '';
     collectionYear = /^\d{4}$/.test(requestedYear) ? Number(requestedYear) : null;
     dateReading = query?.get('dateReading');
@@ -695,7 +695,7 @@ function refresh() {
     if (!showingSpace) yearPreview.hidden = true;
     const showingTime = view === 'time';
     const showingExchanges = view === 'exchanges';
-    const showingContexts = view === 'collections' || view === 'connections';
+    const showingContexts = ['collections', 'connections', 'overlap'].includes(view);
     document.body.dataset.atlasWorkspace = showingSpace ? 'space' : 'time';
     const topicHost = $(showingTime ? 'atlas-time-topic' : 'other-filters');
     if ($('topic-filter').parentElement !== topicHost) topicHost.append($('topic-filter'));
@@ -802,7 +802,8 @@ function refresh() {
         paintPopover();
     } else if (showingExchanges) exchanges.update(selection, exchangeState);
     else if (showingContexts) contexts.update(selection, {
-        view, capabilities: contextCapabilities, comparison: config.comparison, collectionYear, datedConflict
+        view, capabilities: contextCapabilities, comparison: config.comparison, collectionYear, datedConflict, overlapPair,
+        seriesLabels: new Map(config.series)
     });
     const empty = showingSpace && (usingMap ? placesForMap().length === 0 : groups.length === 0);
     $('map-empty').hidden = !empty;
@@ -1044,14 +1045,9 @@ $('view-time').onclick = () => openView('time');
 $('view-space').onclick = () => openView('map');
 $('view-spacetime').onclick = () => openView(spatialView);
 $('view-exchanges').onclick = () => openView('exchanges');
-const moreViews = $('atlas-more-views');
-for (const mode of ['collections', 'connections']) {
-    $(viewButtons[mode]).onclick = () => {
-        moreViews.open = false;
-        openView(mode);
-        moreViews.querySelector('summary').focus({ preventScroll: true });
-    };
-}
+$('view-collections').onclick = () => openView('collections');
+$('view-overlap').onclick = () => openView('overlap');
+$('view-connections').onclick = () => openView('connections');
 $('atlas-view-select').onchange = event => {
     const mode = event.target.value;
     openView(mode === 'spacetime' ? spatialView : mode);
@@ -1153,7 +1149,7 @@ function closeCollectionMenu() {
     menu.open = false;
     menu.querySelector('summary').focus({ preventScroll: true });
 }
-const sidebar = mountFilterSidebar($('toggle'), () => inlineReading && (['time', 'spacetime', 'exchanges'].includes(view) || showingPlaceNetwork()));
+const sidebar = mountFilterSidebar($('toggle'), () => inlineReading && (['time', 'spacetime', 'exchanges', 'collections', 'overlap'].includes(view) || showingPlaceNetwork()));
 function fitViewport() {
     const stage = $('stage');
     const width = stage.clientWidth, height = stage.clientHeight;
@@ -1282,6 +1278,9 @@ function atlasURL() {
     if (usePlaceNetwork) url.searchParams.set('network', 'places');
     if (state.series.length !== config.series.length) url.searchParams.set('series', state.series.join(','));
     if (view === 'exchanges') updateExchangeQuery(url.searchParams);
+    if (view === 'overlap' && dataset !== 'imported') {
+        for (const id of overlapPair) url.searchParams.append('overlapSource', id);
+    }
     if (view === 'collections' && collectionYear) url.searchParams.set('collectionYear', collectionYear);
     if (dateReading && dateReading !== 'cmif') url.searchParams.set('dateReading', dateReading);
     if (point) {
@@ -1299,7 +1298,7 @@ function updateAtlasHistory(push = false) {
         history[push ? 'pushState' : 'replaceState'](version === null ? null : { atlasImport: version }, '', url);
     }
 }
-initDisclosureMenus(['atlas-more-views', 'atlas-collection-actions', 'export-menu', 'point-export-menu'].map($).filter(Boolean));
+initDisclosureMenus(['atlas-collection-actions', 'export-menu', 'point-export-menu'].map($).filter(Boolean));
 $('share').onclick=async()=>{
     const url = atlasURL();
     try{
@@ -1517,6 +1516,10 @@ const contexts = mountAtlasContexts($('atlas-contexts'), {
     openRecords: openAnalysisRecords,
     syncEdition: (edition, rows, title) => {
         if (inlineReading && evidence.open && panelScope === 'subset' && panelEdition === edition) records.open(rows, null, title, false);
+    },
+    onPair: pair => {
+        overlapPair = pair;
+        updateAtlasHistory(true);
     },
     onYearChange: year => {
         collectionYear = year;

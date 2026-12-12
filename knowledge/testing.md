@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-12-03
-updated: 2026-11-29
+updated: 2026-12-12
 authors: [Christopher Pollin]
 template:
   name: Vorlage Testing
@@ -20,6 +20,14 @@ related: [architecture, data, specification, uncertainty-specification, plan]
 ---
 
 # Testing
+
+## Rollenvergleich und Quellenbelege
+
+Am 12. Dezember 2026 mit Chrome bei 1280 und 360 Pixeln geprüft. Die Aufgaben beginnen bei `atlas.html?dataset=triangle&view=overlap` und `view=collections`. Der Modultest `test-overlap.js` lädt die echten Dreiecksdateien. Er prüft die Humboldt-Kennung, 53 und 106 Briefbelege, exportierte IDs und die Zuordnung von Paretz im Ortsindex. Der Vergleich eines Jahres muss dieselbe Auswahl über Tastatur und Jahresbalken zulassen.
+
+Die unabhängigen Lesedurchgänge fanden abgeschnittene Namen und einen Widerspruch zwischen Kartenzuordnung und Ortsindex. Nach Korrektur nutzt die Paarwahl die Kurzbezeichnungen. Der erneute Export der ersten 53 Briefe enthält sechs lokalisierte Orte. Der Export des einzelnen Briefs ohne Einzeljahr nennt den Ausschlussgrund in der Auswahlbezeichnung. Dichteprüfung beider Ansichten im Profil work bei beiden Breiten bestanden. Die Lesedurchgänge von Agents ersetzen keine Untersuchung mit Forschenden.
+
+Für die Erprobung mit Forschenden dieselben Aufgaben in wechselnder Reihenfolge in Ausgangsstand und neuer Fassung prüfen. Äquivalente Bestände abwechseln, damit ein bereits bekannter Beleg die Zeitmessung nicht verzerrt. Vorab festlegen, was als korrekter Fund, Hilfe, Abbruch oder falsche Beziehung zählt. Abbrüche im Nenner behalten. Korrekte Lösungen ohne Hilfe je Aufgabe und Gerät, Bearbeitungszeit und Fehlinterpretationen getrennt ausweisen. Die vorgeschlagenen 90 Prozent sind ein Planungswert. Teilnehmerzahl und Unsicherheit pro Aufgabe vor einer Abnahme begründen. Jede Verwechslung von Erwähnung und Korrespondenz am Beleg verlangt eine erneute Prüfung.
 
 Die Prüfung von CorrespExplorer hat fünf Ebenen: Modultests im Browser an echten Datendateien, einen Browser-Smoke-Test des Wegs durch die Seiten, eine Korpusprüfung des Parsers an Beständen außerhalb des Repositorys, Messungen der Oberfläche und Aufgabenprüfungen durch Agenten, die den Browser bedienen. Seit 2026-11-14 kommt ein fester Aufgabensatz hinzu, dessen Antworten `verification/task_set.py` aus den Daten berechnet und der in jeder Runde erneut läuft. Grüne Tests schließen Fehler der Oberfläche nicht aus, das zeigten alle Durchsichten seit Oktober 2026. Eine CI gibt es nicht.
 

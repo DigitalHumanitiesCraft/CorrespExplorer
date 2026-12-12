@@ -9,7 +9,7 @@ method:
 status: active
 language: de
 created: 2025-11-26
-updated: 2026-11-29
+updated: 2026-12-12
 authors: [Christopher Pollin]
 template:
   name: Vorlage Journal
@@ -23,7 +23,7 @@ related: [project, specification, plan]
 
 ## Open
 
-Stand vom 2026-11-29 abends. Die Arbeit folgt dem [Ausbauplan bis 0.12.0](plan.md#ausbau-bis-0120), Der erste Teil von Iteration 0.10.0 ist gebaut und gepusht, die öffentliche Fassung unter https://dhcraft.org/CorrespExplorer/ steht auf `6fe2879`. Die Session wurde am Abend des 2026-11-29 kontrolliert beendet. Der Einstieg für eine neue Session ist [CorrespExplorer als Forschungswerkzeug](research-workspace.md), der Prüfstand steht in [testing.md](testing.md).
+Am 12. Dezember 2026 kam die lokale Rollenansicht hinzu. Ihre offenen Aufgaben stehen im [Übernahmeplan](plan.md#übernahme-des-bestandsvergleichs). Der folgende Stand vom 29. November beschreibt die frühere öffentliche Fassung. Die Arbeit folgt dem [Ausbauplan bis 0.12.0](plan.md#ausbau-bis-0120), Der erste Teil von Iteration 0.10.0 ist gebaut und gepusht, die öffentliche Fassung unter https://dhcraft.org/CorrespExplorer/ steht auf `6fe2879`. Die Session wurde am Abend des 2026-11-29 kontrolliert beendet. Der Einstieg für eine neue Session ist [CorrespExplorer als Forschungswerkzeug](research-workspace.md), der Prüfstand steht in [testing.md](testing.md).
 
 Für 0.10.0 ohne Entscheidung des Operators zu tun:
 
@@ -48,6 +48,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 - Den Einstieg in das Hugo Schuchardt Archiv nannte sie „fast ein bisschen überfordernd“. Der Explorer öffnet mit allen Personen, Karte, Zeitleiste und Themenraster zugleich.
 
 ## Einträge
+
+### 2026-12-12 Rollen bei gemeinsamen Kennungen
+
+Anlass war die Übernahme des Bestandsvergleichs. In der lokalen Prüfung erhöht die Bereinigung von Leerraum an Normverweisen die Zahl gemeinsamer Kennungen von 76 auf 88. Die Rollen verteilen sich auf 1, 24, 1 und 62. Das nicht numerische Ende eines weiteren GND-Verweises bleibt ungeklärt. In der Druckedition mit doppelt vergebener Nummer 651 bleiben 687 Datensätze getrennt. Belege sind [Modultests](../docs/js/tests/test-overlap.js) und [Prüfprotokoll](testing.md#rollenvergleich-und-quellenbelege). Die Änderungen sind lokal und nicht zur Veröffentlichung abgenommen.
 
 ### 2026-11-29, Journal verdichtet
 

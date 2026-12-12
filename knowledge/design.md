@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-11-29
+updated: 2026-12-12
 authors: [Christopher Pollin]
 template:
   name: Vorlage Design
@@ -337,6 +337,14 @@ Die Personensuche gruppiert Name und Rolle. Der Briefdialog führt Trefferzahl u
 Katalog, Personensuche, Datenlage und Briefliste verwenden eine Schließen-Schaltfläche mit sichtbarem Zeichen und zugänglichem Namen. Im klassischen Explorer entfallen die Trennlinie im Dialogkopf und der doppelte Abstand zum Inhalt. Im Schönbach-Vergleich bleibt der Titel der Gegenüberstellung sichtbar. Dekorative Zeilentrenner entfallen, Achsen, Datierungsquelle und Editionsbelege bleiben lesbar.
 
 ## Rückmeldungen des Operators
+
+### 2026-12-12, Orientierung im Bestandsvergleich
+
+> Es muss irgendwie nicht so verschachtelt sein.
+
+> Die Anzahl der Briefe und die Anzahl der Bestände, das hängt irgendwie in der Luft
+
+Im lokalen Atlas entfällt das Untermenü „Weitere Ansichten“. Die Briefzahl steht beim Bestand. Die Wahl des Paars und die Zahl gemeinsamer Kennungen gehören zur selben Abbildung. Der markierte Bogen öffnet dasselbe Paar wie die Tastaturauswahl. Wer die Rollen aufklappt, erreicht die Belege beider Quellen. Die Gestaltung wurde im Browser geprüft. Die Abnahme dieser Integration steht aus.
 
 ### 2026-11-29 abends, Startseite, Übersicht und Ladezustand
 

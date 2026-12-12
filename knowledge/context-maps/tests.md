@@ -9,11 +9,13 @@ method:
 status: draft
 language: de
 created: 2026-11-16
-updated: 2026-11-29
+updated: 2026-12-12
 related: [../architecture, ../testing, ../design]
 ---
 
 # Test Context Map
+
+- `test-overlap.js` prüft Normverweise, Rollenvergleich, Belegmengen und den Ortsindex im Export.
 
 Browser-Tests ohne externe Abhängigkeiten. Regeln und Abdeckung stehen in [testing.md](https://github.com/DigitalHumanitiesCraft/CorrespExplorer/blob/main/knowledge/testing.md). Die in `run-all-tests.js` registrierten Suites sind die Quelle der Wahrheit, Anzahl und Ergebnis zeigt `test.html` beim Lauf.
 

@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="css/spacetime-preview.css">
 <link rel="stylesheet" href="css/atlas-exchanges.css">
 <link rel="stylesheet" href="css/atlas-contexts.css">
+<link rel="stylesheet" href="css/atlas-overlap.css">
+<script defer src="vendor/d3/d3.v7.min.js"></script>
 <link rel="stylesheet" href="css/atlas-people.css">
 <link rel="stylesheet" href="css/atlas-timeline.css"><script type="module" src="js/atlas.js"></script>
 <link rel="icon" href="assets/dhcraft/dhcraft-mark-watercolor-128.png">
@@ -58,13 +60,9 @@
             <button type="button" id="view-space" aria-pressed="false" hidden>Karte</button>
             <button type="button" id="view-spacetime" aria-pressed="false" hidden>Raum–Zeit</button>
             <button type="button" id="view-exchanges" aria-pressed="false" hidden>Briefwechsel</button>
-            <details class="atlas-view-menu" id="atlas-more-views" hidden>
-                <summary>Weitere Ansichten</summary>
-                <div>
-                    <button type="button" id="view-collections" aria-pressed="false" hidden>Bestände vergleichen</button>
-                    <button type="button" id="view-connections" aria-pressed="false" hidden>Erwähnungen und Ortsverbindungen</button>
-                </div>
-            </details>
+            <button type="button" id="view-collections" aria-pressed="false" hidden>Bestände</button>
+            <button type="button" id="view-overlap" aria-pressed="false" hidden>Verflechtungen</button>
+            <button type="button" id="view-connections" aria-pressed="false" hidden>Zusammenhänge</button>
             <div class="atlas-view-picker">
                 <label class="sr" for="atlas-view-select">Ansicht</label>
                 <select id="atlas-view-select">
@@ -73,6 +71,7 @@
                     <option value="spacetime">Raum–Zeit</option>
                     <option value="exchanges">Briefwechsel</option>
                     <option value="collections">Bestände vergleichen</option>
+                    <option value="overlap">Verflechtungen</option>
                     <option value="connections">Zusammenhänge</option>
                 </select>
             </div>

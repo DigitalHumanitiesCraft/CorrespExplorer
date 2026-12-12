@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-11-29
+updated: 2026-12-12
 authors: [Christopher Pollin]
 template:
   name: Vorlage Architecture
@@ -20,6 +20,12 @@ related: [data, specification, design, testing]
 ---
 
 # Architecture
+
+## Verflechtungen
+
+`atlas.js` übergibt die aktuelle Auswahl und die Kurzbezeichnungen an `atlas-contexts.js`. Die Ansicht `overlap` nutzt dessen Gruppierung nach Quellen. `atlas-overlap.js` bildet je Kennung getrennte Mengen für Korrespondenz und Erwähnung. Die Paarwahl steuert die Aufteilung und öffnet über `openAnalysisRecords` die vorhandene Belegtabelle. Die Kreisgrafik verwendet die mitgelieferte D3-Bibliothek für drei bis zwölf Bestände. Bei zwei Quellen genügt die Rollenverteilung. Bei größeren Importen bleibt die Paarwahl ohne quadratische Grafik verfügbar.
+
+Bei mitgelieferten Beständen bewahrt `overlapSource` beide Quellen in der URL. Für hochgeladene Dateien werden keine Herkunftsangaben in der URL ergänzt. Ein Neuladen stellt lokale Dateien nicht wieder her.
 
 CorrespExplorer ist eine statische Browser-Anwendung ohne Backend und ohne Build-Schritt. GitHub Pages liefert den Ordner `docs/` aus, alle Verarbeitung läuft im Browser in ES-Modulen, die Wissensbasis liegt außerhalb in `knowledge/`. Dieses Dokument beschreibt Seiten, Module, Stylesheets, ungenutzten Code, Datenfluss und die Stellen, an denen eine neue Ansicht ansetzt, am Stand `65ea4b8` nach dem Durchgang über alle Ansichten, der auf Refactoring und Distillation vom 2026-11-15 folgte. Die Modulliste mit Exporten führt `knowledge/context-maps/js.md`, die Ansichtsmodule `knowledge/context-maps/views.md`.
 

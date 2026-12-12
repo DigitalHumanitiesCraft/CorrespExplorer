@@ -95,7 +95,7 @@ function attachSourceReferences(doc, letters) {
         .map(bibl => [xmlId(bibl), citationText(bibl)]));
     for (let index = 0; index < letters.length; index++) {
         const desc = descriptions[index];
-        const key = desc.getAttribute('key');
+        const key = desc.getAttribute('key') || xmlId(desc);
         const cited = desc.getAttribute('source')?.replace(/^#/, '');
         const textUrl = safeUrl(noteRefs(directChildren(desc, 'note'))
             .find(ref => ref.getAttribute('type')?.includes('isAvailableAsTEIfile'))?.getAttribute('target'));
