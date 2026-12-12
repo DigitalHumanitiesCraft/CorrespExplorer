@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2026-10-28
-updated: 2026-11-29
+updated: 2026-12-12
 authors: [Christopher Pollin]
 template:
   name: Vorlage Projekt-Wissensdokument
@@ -32,7 +32,9 @@ CorrespExplorer ist ein Werkzeug im Browser, das Briefmetadaten als wenige groß
 
 ## Worum es geht
 
-Briefeditionen erschließen ihre Bestände über Metadaten zu Absendern, Empfängern, Orten, Daten und Themen, und Projekte wie GOSSIP fragen darüber hinaus, was die Briefe über dritte Personen sagen. CorrespExplorer soll beides lesbar machen. Seine Oberfläche besteht aus vier großen Ansichten über einer Auswahl, Netzwerk als Korrespondenzkreis einer Person, Karte, Raum-Zeit und Themen, dazu den Briefen der Auswahl unter jeder Ansicht. Die Startseite ist eine Figur aus den kleinen Darstellungen des Explorers in der Ordnung des Datenmodells, zusammengesetzt aus dem, was der gewählte Bestand enthält. Das Werkzeug macht die Datenlage sichtbar, also fehlende Koordinaten, unscharfe Datierungen, Personen ohne Normdaten und erschlossene Angaben. Was es für Forschende leisten soll, steht in [specification.md](specification.md).
+Im Atlas wählen Forschende einen Bestand, grenzen die Auswahl ein und öffnen die Nachweise hinter einer Beobachtung. Der klassische Explorer bleibt im lokalen Stand für bestehende Arbeitswege erreichbar. Die [Bedienprüfung](testing.md#quellenprüfung-und-tastatur) dokumentiert erprobte Wege und die noch ausstehende fachliche Beurteilung.
+
+Ein gemeinsamer Normdatenschlüssel in zwei Beständen macht einen Vergleich möglich. Ob die betreffende Person Briefe schrieb, empfing oder nur erwähnt wird, ergibt sich aus den [erfassten Rollen](data.md#kennungen-im-rollenvergleich). Welche Aussage im Brief über sie steht, erfordert die betreffende Textstelle.
 
 ## Verhältnis zu GOSSIP und correspSearch
 
@@ -105,7 +107,7 @@ Vorschlag für die Leitfrage: Welche Personen sind in zwei Editionen im selben Z
 
 Ein gemeinsames Zeitfenster und dieselbe Zählregel machen Werte nachvollziehbar. Je Edition muss erkennbar werden, wie viele Einträge überhaupt eine auswertbare Datierung oder Personenkennung besitzen. Wie ein möglicher Namensabgleich angezeigt wird und wie zwei Nachweise desselben historischen Briefs gezählt werden, sind im Entwurf zu begründen. Die Anbindung an das Briefmodell von GOSSIP bleibt ein Projektkontext. Keine der bisherigen Prüfungen belegt die fachliche Eignung der Vergleichsvariante für Dritte.
 
-Die Gewichtung zwischen einer allgemeinen Erkundung einzelner Bestände und dem Editionsvergleich als primärer Forschungsaufgabe entscheidet der Operator. Empfohlen ist ein unabhängiger erster Konzeptentwurf auf Basis dieser Wissensbasis. Die historische Oberfläche kann danach auf Wiederverwendung geprüft werden.
+Die [Entscheidung vom 29. November](plan.md#ausbau-bis-0120) gibt der Erkundung eines einzelnen Bestands Vorrang. Der Editionsvergleich erweitert diesen Arbeitsweg. Die fachliche Abnahme der lokalen Vergleichsansicht bleibt offen.
 
 Die [CMIF-Dokumentation](https://correspsearch.net/en/documentation.html) unterscheidet Verzeichnis, bibliografische Quelle und Briefnachweis. Die Variante soll darum auch innerhalb einer CMIF-Datei den Editionsverweis des Briefeintrags auflösen.
 

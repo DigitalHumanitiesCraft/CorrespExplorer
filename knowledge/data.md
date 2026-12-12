@@ -73,11 +73,11 @@ CMIF ist ein TEI-basiertes Format der TEI Correspondence SIG für den Austausch 
 | Datei | Inhalt | Rolle |
 |---|---|---|
 | `docs/data/demo-showcase.xml` | Synthetisches Gelehrtennetzwerk 1880–1920 mit allen Erwähnungstypen des CMIF-v2-Entwurfs (Themen, Personen, Orte, Organisationen, Werke) und Sprachangaben | Testdatei. Sie war der Datensatz des Tutorials, das die Startseite seit `d38b4c8` nicht mehr anbietet und das Refactoring vom 2026-11-15 mit der Tour ganz entfernt hat. Keine Seite lädt sie mehr, sie dient der Suite Demo und der Smoke-Prüfung des Datei-Uploads |
-| `docs/data/hsa.xml` | CMIF-Export des Hugo Schuchardt Archivs, byte-gleich mit `data/hsa/CMIF.xml` (geprüft mit `cmp` am 2026-10-29) | Ausgelieferte Kopie der CMIF-Datei. Keine Seite und kein Test lädt sie. `verification/task_set.py` zählt in ihr die Antwort der Aufgaben zu US-01 und US-02, `resolve_geonames_wikidata.py` überspringt sie beim Namen. Die Vorprozessierung liest `data/hsa/CMIF.xml` |
+| `docs/data/hsa.xml` | CMIF-Export des Hugo Schuchardt Archivs, byte-gleich mit `data/hsa/CMIF.xml` (geprüft mit `cmp` am 2026-10-29) | Ausgelieferte Kopie der CMIF-Datei für die [Importprüfung](testing.md#quellenprüfung-und-tastatur). `verification/task_set.py` zählt in ihr die Antwort der Aufgaben zu US-01 und US-02, `resolve_geonames_wikidata.py` überspringt sie beim Namen. Die Vorprozessierung liest `data/hsa/CMIF.xml` |
 | `docs/data/hsa-letters.json` | Vorprozessierter HSA-Datensatz mit Indizes, teiHeader-Metadaten und Änderungsvermerk `meta.modifications` | Referenzdatensatz der Entwicklung und der festen Aufgaben ([specification.md](specification.md)) |
 | `docs/data/examples.json` | Zusammenfassung des HSA für die Startfigur, erzeugt aus `hsa-letters.json` ([Erzeugte Daten](#erzeugte-daten)) | Startseite für das Archiv |
 | `docs/data/geonames_coordinates.json` | Koordinaten zu GeoNames-IDs aus Wikidata, für Genf aus GeoNames ([Herkunft](#herkunft-von-docsdatageonames_coordinatesjson)) | Ergänzung von Orten ohne Koordinaten beim Laden |
-| `docs/data/schoenbach.xml` | Lokale Kopie der Schönbach-Briefe | Kleiner Realdatensatz, auf den keine Seite und kein Test verweist ([plan.md](plan.md#aufräumen)) |
+| `docs/data/schoenbach.xml` | Lokale Kopie der Schönbach-Briefe | Kleiner Realdatensatz für Datei- und URL-Import in der [Browserprüfung](../tests/browser/smoke.py) |
 | `docs/data/test-uncertainty.xml` | Synthetische Unsicherheitsfälle | Testdatei, Fallliste in [uncertainty-specification.md](uncertainty-specification.md#test-cases) |
 | `docs/data/test-hostile.xml` | Feindliche Eingaben (Markup, Skript-URLs, Tabellenformeln) | Testdatei der Suites Security und Basket |
 | `docs/data/test-correspsearch.json`, `docs/data/test-correspsearch-empty.json` | Antworten der correspSearch-API v2.0 vom 2026-11-05 auf `d=1890-01-01&x=1` und `d=1066-01-01&x=1`, unverändert gespeichert | Testdateien der Suite correspSearch |
@@ -206,17 +206,18 @@ Der `teiHeader` beschreibt das Briefverzeichnis selbst (`titleStmt` mit Titel un
 | mehrere Dateien | `file` je Brief, `parallels` für Briefe verschiedener Dateien mit gleichem identifiziertem Absender, gleichen identifizierten Empfängern und gleichem Tag | `markParallels()` |
 | unplausible Jahre | `dateImplausible`, das Jahr wird leer, das Datum bleibt | `flagImplausibleYears()` |
 
-Was der Parser nicht liest:
+Grenzen von Import und Anzeige
 
-- `cert` an Person und Ort, nur am Datum.
-- Ort und Datum des Empfangs. Keiner der geprüften Bestände enthält sie.
+Der Parser liest `cert` an Personen und Orten sowie Angaben zu Empfangsdatum und Empfangsort. Die Empfangsorte bleiben auf Briefebene. Bei mehreren Empfangshandlungen lässt sich aus dieser Liste allein kein Ort einer einzelnen Person zuweisen. Auch eine Empfangsdatierung dokumentiert zunächst die Angabe der Edition.
+
+Offen bleiben folgende Einschränkungen.
 - `@subtype` an `note/ref`, also auch nicht die Familie einer Aussage im CMIF von GOSSIP ([Gemeinsames Brief- und Aussagemodell](#gemeinsames-brief--und-aussagemodell)).
 - Ob eine Erwähnung im Brieftext oder im Kommentar der Edition steht. CMIF drückt das nicht aus.
 - Eine ausdrückliche Gleichsetzung zweier Einträge als ein Brief, weil kein Austauschprofil sie festlegt.
 - Ein Datum, das nur im Titel eines Eintrags oder an anderer Stelle der Briefdatei steht. Ein Datum nur als Text wird nicht normalisiert.
 - `@when-iso` und andere Datumsattribute außerhalb von `@when`, `@from`, `@to`, `@notBefore` und `@notAfter`.
 - Eckige Klammern um einen Teil des Datums oder Namens, etwa „2. 1. [19]20“. Nur Klammern um den ganzen Wert gelten als Markierung.
-- Werte von `@cert` außer `low` zeigt die Anzeige nicht an, sie stehen nur in `dateCertainty`.
+- Die [Datumsprüfung im Atlas](../docs/js/atlas-coverage.js) berücksichtigt bei `dateCertainty` sowohl `low` als auch `medium`. Die Markierung bezeichnet Prüfbedarf. Sie erklärt die Ursache der Unsicherheit nicht.
 - Von mehreren Sprachen in `textLang` nur die erste.
 - `correspDesc/@type`.
 - Notizen zu weiteren Beteiligten und ungetypte Notizen in der Versandhandlung.
@@ -269,7 +270,7 @@ GOSSIP gibt die Aussagen in zwei Formen aus, als JSON und als CMIF-Datei. Im CMI
 
 Was das Werkzeug davon heute liest, nach dem Code und nicht an einer Ausgabe von GOSSIP geprüft:
 
-- Brief: vollständig, soweit `correspDesc` ihn beschreibt.
+- Brief: die [unterstützten Felder](#was-der-parser-liest) der Beschreibung. Ein gemeinsamer Schlüssel kann auf dieselbe Person hinweisen. Für eine Korrespondenz braucht es einen Beleg für Versand oder Empfang. Eine Erwähnung allein belegt weder diese Rolle noch eine bestimmte Aussage über die Person.
 - Person: als Beteiligte und als Erwähnte, mit Normdatum oder Registerkennung.
 - Stelle: nichts. Das Werkzeug kennt keine Textstelle.
 - Aussage: Das CMIF von GOSSIP liest es als erwähnte Personen. Der Name kommt aus dem Text des `ref`, `@target` geht durch `parseAuthorityRef()`. Eine Stellenkennung ist kein Normdatum und wird deshalb als Kennung vom Typ `unknown` gehalten. Daraus folgt nach dem Code, dass jede Stelle als eigene erwähnte Person zählt, dieselbe Person an zwei Stellen also als zwei. `@subtype`, also die Familie, verwirft der Parser. Stimme und Stand enthält das CMIF nicht, das JSON liest das Werkzeug nicht.

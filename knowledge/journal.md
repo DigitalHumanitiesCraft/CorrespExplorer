@@ -49,6 +49,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Dokumentationsabgleich
+
+Die [Parserbeschreibung](data.md#was-der-parser-liest) unterscheidet den erhaltenen Empfangsort von der offenen Zuordnung zur einzelnen Handlung. Die Beschreibungen der Testquellen folgen den tatsächlichen Importprüfungen. Der [Projekteinstieg](project.md#worum-es-geht) hält den Vorrang der Einzelbestandserkundung fest.
+
 ### 2026-12-12 Quellenidentität und gemeinsame Briefpartner
 
 Ein gleicher Dateiname konnte unterschiedliche Quellen demselben Wissenskorb zuweisen. Die [Quellenprüfung](testing.md#quellenprüfung-und-tastatur) kontrolliert die Wiederherstellung. Der Personenvergleich nennt gemeinsame Briefpartner nach Gegenrolle. Die gefilterte Ortsliste bleibt auch nach einer leeren Suche mit der Tastatur erreichbar. Der Ausgangsstand ist `d5865fc`. Der abschließende lokale Lauf bestand 46 Browserprüfungen einschließlich der Modulprüfung. Der Aufgabensatz ergab 39 bestätigte Antworten und 18 manuell zu beurteilende Aufgaben. Die fachliche Abnahme steht aus.

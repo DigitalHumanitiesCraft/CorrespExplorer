@@ -195,7 +195,7 @@ Offen ohne Entscheidung:
 - Datierungen nur als Text und Daten im Titel eines Eintrags stehen nicht auf der Zeitachse, ein Jahr daraus zu lesen wäre eine Deutung. Herkunft: Durchsicht. Wartet auf den Operator.
 - Für Briefsätze fehlt ein Link vom Brief in die Edition, die PID ergibt nur mit Wissen über das Repositorium eine URL. Herkunft: Durchsicht.
 - Personen ohne Kennung fallen über den Namen zusammen, Platzhalter wie „Unbekannt“ zählen als eine Person. Registerkennungen aus Fragmenten können über Editionen hinweg zusammenfallen. Herkunft: Bauende.
-- `cert` an Person und Ort, Empfangsdatum, Notizen zu weiteren Beteiligten liest der Parser nicht ([data.md](data.md#was-der-parser-liest)). Herkunft: Bauende.
+- Der [XML-Import](data.md#was-der-parser-liest) erhält inzwischen Sicherheitsangaben zu Personen und Orten sowie Empfangsdaten. Offen bleiben ungetypte Notizen zu weiteren Beteiligten und die Zuordnung mehrerer Empfangsorte zur jeweiligen Handlung.
 - Wien steht im HSA unter zwei GeoNames-IDs und erscheint als zwei Orte. Ob die Quelle das so meint, ist ungeprüft. Herkunft: unabhängige Prüfung.
 - Vorschläge aus der Datensatzanalyse vom November 2025, Stand ungeprüft: französische und deutsche Datumsnotationen, Leerzustände für kleine Datensätze, asymmetrische Beziehungen im Netzwerk. Herkunft: Bauende.
 
