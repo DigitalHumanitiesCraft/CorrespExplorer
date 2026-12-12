@@ -49,6 +49,8 @@ function showEntries(host, entries, labels, openRecords) {
     field.type = 'search';
     field.placeholder = 'Name oder Normkennung';
     field.setAttribute('aria-label', field.placeholder);
+    const heading = node('div', null, 'columns');
+    heading.append(node('span', 'Person und Normkennung'), ...labels.map(label => node('span', label)));
     const list = node('ul', null, 'entries');
     const more = node('button', 'Weitere anzeigen', 'more');
     const ordered = entries.slice().sort((x, y) => x.a.name.localeCompare(y.a.name, 'de'));
@@ -57,22 +59,25 @@ function showEntries(host, entries, labels, openRecords) {
         const start = cursor;
         for (const { key, a, b } of matches.slice(cursor, cursor + 20)) {
             const item = node('li');
-            const name = node('div', a.name === b.name ? a.name : a.name + ' / ' + b.name);
-            name.append(node('small', key));
+            const name = node('div', null, 'person');
+            name.append(node('strong', a.name === b.name ? a.name : a.name + ' / ' + b.name), node('small', key));
             item.append(name);
             for (const [i, role] of [a, b].entries()) {
-                const cell = node('div');
-                cell.append(node('small', labels[i]));
-                if (role.originals.size > 1 || !role.originals.has(key)) {
-                    cell.append(node('small', [...role.originals].join(', ') + ' → ' + key));
-                }
+                const cell = node('div', null, 'evidence');
+                cell.setAttribute('role', 'group');
+                cell.setAttribute('aria-label', labels[i]);
                 for (const [label, rows] of [['Korrespondenz', role.parties], ['Erwähnung', role.mentions]]) {
                     if (!rows.size) continue;
                     const title = role.name + ' / ' + labels[i] + ' / ' + label;
-                    const button = node('button', label + ' (' + formatNumber(rows.size) + ') →');
-                    button.setAttribute('aria-label', title + ', ' + plural(rows.size, 'Brief', 'Briefe'));
+                    const button = node('button', null);
+                    const caption = label === 'Korrespondenz' ? 'Briefpartner' : 'Erwähnt';
+                    button.append(node('span', caption), node('strong', formatNumber(rows.size)));
+                    button.setAttribute('aria-label', caption + ', ' + plural(rows.size, 'Brief', 'Briefe') + ', ' + role.name + ', ' + labels[i]);
                     button.onclick = () => openRecords([...rows], title, null, button);
                     cell.append(button);
+                }
+                if (role.originals.size > 1 || !role.originals.has(key)) {
+                    cell.append(node('small', [...role.originals].join(', ') + ' → ' + key));
                 }
                 item.append(cell);
             }
@@ -92,7 +97,8 @@ function showEntries(host, entries, labels, openRecords) {
         append();
     };
     more.onclick = append;
-    host.replaceChildren(field, list, more);
+    const unit = node('small', 'Die Zahlen geben Briefe je Rolle an. Wer schreibt oder empfängt, kann im selben Brief auch erwähnt sein.');
+    host.replaceChildren(field, unit, heading, list, more);
     field.oninput();
 }
 

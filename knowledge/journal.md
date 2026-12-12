@@ -49,6 +49,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Belege nebeneinander
+
+Im Vergleich mit zwölf gemeinsamen Kennungen bleiben die beiden Bestände als Spalten über der Trefferliste sichtbar. Für den Vergleich mit fa6fe19 wurde die Liste in Chrome an die obere Fensterkante gesetzt. Bei 760 Pixeln Höhe sind auf 360 Pixeln Breite drei statt zwei vollständige Zeilen sichtbar, bei 1280 Pixeln sieben statt vier. Vollständig heißt, dass beide Zeilenränder im Fenster liegen. Die erste Schaltfläche öffnet den Beleg mit Enter und erhält nach Escape den Fokus zurück. Die Messung betrifft die Darstellung. Bearbeitungszeit und Verständnis wurden nicht erhoben.
+
 ### 2026-12-12 Lokaler Normdatenabgleich
 
 Im Vergleich zweier Bestände ohne direkten Treffer macht eine lokal geladene Konkordanz zwölf gemeinsame Kennungen sichtbar. Der [Vergleich](data.md#kennungen-im-rollenvergleich) bleibt umkehrbar. Der Export enthält die ursprünglichen Kennungen, die Rollen und die Briefkennungen beider Seiten. Eine unabhängige Prüfung zeigte, dass ein doppelt geschriebener Schlüssel einen Widerspruch verbergen konnte. Der Import weist solche Dateien jetzt zurück.
