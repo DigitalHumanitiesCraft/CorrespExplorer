@@ -121,6 +121,7 @@ function recordSummary(letter) {
         recipients: letterRecipients(letter).map(r => r.name),
         place: letter.place_sent?.name || null,
         ...(letter.places_received && { places_received: letter.places_received }),
+        ...(letter.receivedDates && { receivedDates: letter.receivedDates }),
         date: letter.date || letter.dateText || null
     };
 }
@@ -177,6 +178,8 @@ function mergePart(group) {
     const letter = { ...lead, records: group.map(recordSummary) };
     const received = new Map(group.flatMap(l => l.places_received || []).map(p => [JSON.stringify(p), p]));
     if (received.size) letter.places_received = [...received.values()];
+    const receipts = group.flatMap(l => (l.receivedDates || []).map(d => ({ ...d, record: l.id })));
+    if (receipts.length) letter.receivedDates = receipts;
     for (const other of group) {
         if (other === lead) continue;
         for (const field of FILLED_FIELDS) {
@@ -283,6 +286,7 @@ export async function importCMIF(source, onProgress = null, { merge = true, sign
     signal?.throwIfAborted();
     const letters = data.letters.filter(letter => letter.url || letter.sourceKey || letter.signature ||
         letter.date || letter.dateText || letter.place_sent?.name || letter.places_received?.length ||
+        letter.receivedDates?.length || letter.furtherActions?.length ||
         letter.sender?.name || letter.recipient?.name);
     if (!letters.length) throw new Error('Die Quelle enthält keine nutzbaren Briefe.');
     if (source instanceof File) letters.forEach(letter => { letter.file = source.name; });
@@ -473,6 +477,8 @@ function extractLetter(desc, index) {
 
     const receivedActions = getCorrespActions(desc, 'received');
     const recipients = receivedActions.flatMap(extractPersons);
+    const receivedDates = receivedActions.flatMap((action, index) =>
+        directChildren(action, 'date').map(el => ({ action: index + 1, ...sourceElement(el) })));
     const receivedPlaces = receivedActions.flatMap(action => directChildren(action, 'placeName'))
         .filter(el => !isPostmark(el))
         .map(el => ({ ...readPlaceName(el), ...(el.getAttribute('ref') && { ref: el.getAttribute('ref') }),
@@ -513,6 +519,7 @@ function extractLetter(desc, index) {
         ...(recipients.length > 1 && { recipients }),
         place_sent: placeSent,
         ...(receivedPlaces.length && { places_received: receivedPlaces }),
+        ...(receivedDates.length && { receivedDates }),
         ...(alternatives?.length && { placeAlternatives: alternatives }),
         ...(placeText && { placeText }),
         ...(postmark && { postmark }),
@@ -779,6 +786,7 @@ function readPlaceName(el) {
         name,
         geonames_id: geonames?.id || null,
         precision: getPlacePrecision(name, geonames?.id),
+        ...(el.getAttribute('evidence') && { evidence: el.getAttribute('evidence') }),
         ...(isInferred(el) && { inferred: true })
     };
 }

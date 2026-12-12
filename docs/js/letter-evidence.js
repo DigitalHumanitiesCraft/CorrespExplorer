@@ -37,6 +37,7 @@ function placeValue(place) {
     if (!isKnownPlace(place)) return 'Unbekannt';
     const label = escapeHtml(place.name || place.ref) || 'Unbekannt';
     const href = place.geonames_id ? 'https://www.geonames.org/' + encodeURIComponent(place.geonames_id) : '';
+    if (place.evidence === 'conjecture') return (href ? externalLink(href, label) : label) + ' (vermutet)';
     const name = place.inferred ? '[' + label + ']' : label;
     const hint = [place.inferred && 'Von der Edition erschlossen.', place.cert === 'low' && 'Von der Edition als unsicher markiert.']
         .filter(Boolean).join(' ');
@@ -60,7 +61,59 @@ function renderDateReadings(readings, chosen) {
     ).join('');
 }
 
-export function renderLetterEvidence(letter, { edition, source, provider, licence, coordinateSource, dateDecision } = {}) {
+const actionLabels = new Map([
+    ['redirected', 'Umleitung'], ['forwarded', 'Weiterleitung'], ['transmitted', 'Übermittlung'],
+    ['delivered', 'Zustellung'], ['in_transit', 'Unterwegs'], ['arrived', 'Ankunft']
+]);
+
+function qualified(value, attributes) {
+    if (!value) return '';
+    const hint = attributes?.evidence === 'conjecture' ? ' (vermutet)' :
+        attributes?.cert === 'low' ? ' (unsicher)' : '';
+    return escapeHtml(value) + hint;
+}
+
+// Compare only unambiguous German day-month-year wordings, without choosing a reading.
+function conflictingDay(value, text) {
+    const parts = /^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})$/.exec(text?.trim());
+    if (!parts || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    return value !== [parts[3], parts[2].padStart(2, '0'), parts[1].padStart(2, '0')].join('-');
+}
+
+function actionDate(element) {
+    const a = element.attributes;
+    const day = value => /^\d{4}-\d{2}-\d{2}$/.test(value) ? formatSingleDate(value) : value;
+    const start = a.from || a.notBefore;
+    const end = a.to || a.notAfter;
+    const interval = start && end ? day(start) + ' – ' + day(end) :
+        start ? 'ab ' + day(start) : end ? 'bis ' + day(end) : '';
+    // A question mark in the edition's wording may be the only indication of uncertainty.
+    const wording = element.text || '';
+    const value = day(a.when) || interval;
+    const label = qualified(value || wording, a);
+    if (!value || !wording) return label;
+    const differs = wording.replace(/\s/g, '') !== value.replace(/\s/g, '');
+    if ((interval && differs) || conflictingDay(a.when, wording)) {
+        const bare = wording.replace(/[\s\[\]?]/g, '');
+        if (a.evidence === 'conjecture' && bare === value.replace(/\s/g, '')) return label;
+        return label + note('Wortlaut ' + escapeHtml(wording));
+    }
+    return wording.includes('?') && !a.evidence ? escapeHtml(wording) : label;
+}
+
+function transmission(action, personLink) {
+    const label = actionLabels.get(action.type) || 'Handlung (' + escapeHtml(action.type) + ')';
+    const persons = action.persons.map(personLink).join('; ');
+    const places = action.placeElements?.map(p => qualified(p.text, p.attributes)).filter(Boolean).join('; ');
+    const dates = action.dateElements?.map(actionDate).filter(Boolean).join(' / ');
+    const parts = [persons, places || escapeHtml(action.place || ''), dates || escapeHtml(action.date || '')];
+    const missing = action.type === 'redirected' && !persons && !parts[2]
+        ? note('Person und Datum nicht angegeben') : '';
+    return field(label, (parts.filter(Boolean).join(', ') || 'ohne Angabe') + missing, 'transmission');
+}
+
+export function renderLetterEvidence(letter, { edition, source, provider, licence, coordinateSource, dateDecision } = {},
+    personLink = person => escapeHtml(person.name)) {
     const dates = sourceDates(letter);
     const variants = dates.length > 1 ? dates.map(value =>
         escapeHtml(/^\d{4}-\d{2}-\d{2}$/.test(value) ? formatSingleDate(value) : value)).join(' / ') : '';
@@ -78,24 +131,29 @@ export function renderLetterEvidence(letter, { edition, source, provider, licenc
         externalLink(licence, 'Lizenz der Metadaten', 'licence')
     ].filter(Boolean);
     const dateWording = letter.dateWording && letter.dateWording !== letter.dateText &&
-        (letter.dateImplausible || letter.datePrecision !== 'day') ? letter.dateWording : '';
+        (letter.dateImplausible || letter.datePrecision !== 'day' || conflictingDay(letter.date, letter.dateWording))
+        ? letter.dateWording : '';
     const missingLicence = letter.file && !safeUrl(licence) ? field('Metadatenlizenz', 'Kein Lizenzlink angegeben.') : '';
-    const origins = missingLicence + field('Edition', escapeHtml(letter.sourceCitation || edition), 'edition') +
+    const origins = field('Edition', escapeHtml(letter.sourceCitation || edition), 'edition') +
         field('Datenanbieter', escapeHtml(provider), 'provider') +
-        field('Briefnummer', escapeHtml(letter.sourceKey), 'number') +
-        field('Signatur', escapeHtml(letter.signature), 'signature') +
-        field('Herkunftsdatei', escapeHtml(letter.file), 'file') +
-        field('Koordinatenquelle', escapeHtml(coordinateSource), 'coordinates');
+        field('Herkunftsdatei', escapeHtml(letter.file), 'file');
+    const references = (origins ? '<dl class="letter-evidence__fields">' + origins + '</dl>' : '') +
+        (links.length ? '<div class="letter-evidence__links">' + links.join('') + '</div>' : '');
     return '<div class="letter-evidence"><dl class="letter-evidence__fields">' +
         field('Versanddatum', date, 'date') +
         field('Datierungen der Quelle', variants, 'source-dates') +
         field('Ergänztes Datum', escapeHtml(letter.dateSupplied)) +
-        field('Datum im Brief', escapeHtml(dateWording)) +
+        field('Datumswortlaut', escapeHtml(dateWording)) +
         field('Absendeort', placeValue(letter.place_sent), 'origin') +
         field('Ortsangabe im Brief', escapeHtml(letter.placeText), 'origin-wording') +
+        (letter.furtherActions || []).map(action => transmission(action, personLink)).join('') +
         field(places.length === 1 ? 'Empfangsort' : 'Empfangsorte', places.map(placeValue).join(', '), 'destination') +
+        field('Empfangsdatum', (letter.receivedDates || []).map(d =>
+            (d.record ? escapeHtml(d.record) + ' — ' : '') + actionDate(d)).filter(Boolean).join('<br>'), 'received-date') +
+        field('Briefnummer', escapeHtml(letter.sourceKey), 'number') +
+        field('Signatur', escapeHtml(letter.signature), 'signature') +
+        field('Koordinatenquelle', escapeHtml(coordinateSource), 'coordinates') + missingLicence +
         '</dl><div class="letter-evidence__links">' + editionLink + '</div>' +
-        (origins ? '<dl class="letter-evidence__fields">' + origins + '</dl>' : '') +
-        (links.length ? '<div class="letter-evidence__links">' + links.join('') + '</div>' : '') +
+        (references ? '<details><summary>Quellen und Lizenz</summary>' + references + '</details>' : '') +
         '</div>';
 }

@@ -49,6 +49,12 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Briefbelege und große Importe
+
+Befund. Die Schnitzler-Hauptdatei überschritt nach dem Einlesen das Kontingent im Tab. Zwei unabhängige Lesungen der ersten Ansichten fanden fehlende Empfangsdaten. Die zweite Prüfung fand widersprüchliche Tagesangaben.
+
+Geändert. Die [Quellenprüfung](testing.md#empfangsdatum-und-übermittlung) verbindet den komprimierten Import mit dem Empfangsdatum im Briefbeleg und im Export. Die ausführliche Quellenangabe öffnet sich auf Wunsch. Der lokale Browsertest prüfte die Auswahl nach erneutem Laden. Eine dauerhafte Ablage ist damit nicht verbunden.
+
 ### 2026-12-12 Quellenangaben zur Übermittlung
 
 Befund. Eine als Vermutung gekennzeichnete Umleitung verlor im Export den Vorbehalt zum Datum. Die unabhängige Gegenprüfung fand dasselbe Problem beim Ort. Die [Quellenprüfung](testing.md#datierung-und-ort-weiterer-handlungen) bestätigt beide Fälle.

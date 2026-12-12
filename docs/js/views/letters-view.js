@@ -604,7 +604,6 @@ function bindProfile(host) {
 
 const forwardedTo = letter => (letter.furtherActions || []).filter(a => a.type === 'forwarded').flatMap(a => a.persons);
 
-// Whether a letter shows a value in the editorial brackets, which the legend explains
 const hasBrackets = letter => Boolean(letter.dateInferred || letter.place_sent?.inferred
     || letter.placeAlternatives?.some(p => p.inferred));
 
@@ -737,7 +736,7 @@ export function showLetterDetail(record) {
 
     html += '<div class="letter-detail-section">';
     html += '<h4>Grunddaten</h4>';
-    html += renderLetterEvidence(letter, deps.getLetterEvidenceContext(letter));
+    html += renderLetterEvidence(letter, deps.getLetterEvidenceContext(letter), buildPersonLink);
     html += detailRow('Absender', buildPersonLink(letter.sender));
     // The source names several senders, such as a person and a publishing house
     if (letter.senders) html += detailRow('Absender laut Quelle', letter.senders.map(p => escapeHtml(p.name)).join('; '));
@@ -747,12 +746,6 @@ export function showLetterDetail(record) {
         html += detailRow(alternativesLabel(letter), letter.placeAlternatives
             .map(p => (p.inferred ? formatPlaceName(p.name, 'exact', true) : buildPlaceLink(p))).join('; '));
     }
-    // Actions besides sending and receiving, as the source states them
-    for (const action of letter.furtherActions || []) {
-        const label = action.type === 'forwarded' ? 'Weitergeleitet an' : `Weitere Handlung (${escapeHtml(action.type)})`;
-        const parts = [action.persons.map(buildPersonLink).join('; '), escapeHtml(action.place || ''), escapeHtml(action.date || '')];
-        html += detailRow(label, parts.filter(Boolean).join(', ') || 'ohne Angabe');
-    }
     if (letter.postmark) html += detailRow('Poststempel', escapeHtml(letter.postmark));
     // Each address on its own line where the letter carries several
     if (letter.addresses) {
@@ -761,8 +754,8 @@ export function showLetterDetail(record) {
         html += detailRow('Anschrift', escapeHtml(letter.address));
     }
     if (letter.language?.label) html += detailRow('Sprache', escapeHtml(letter.language.label));
-    if (hasBrackets(letter)) {
-        html += '<p class="list-legend">Eckige Klammern: von der Edition erschlossen, nicht dem Brief entnommen.</p>';
+    if (letter.placeAlternatives?.some(p => p.inferred)) {
+        html += '<p class="list-legend">Die Edition hat die weiteren Orte in eckigen Klammern erschlossen.</p>';
     }
     if (letter.recordsDiffer) {
         html += '<p class="list-legend">Die Angaben oben folgen dem ersten Eintrag der Quelle mit Datum, fehlende Angaben sind aus den übrigen Einträgen ergänzt. Alle Einträge stehen darunter.</p>';

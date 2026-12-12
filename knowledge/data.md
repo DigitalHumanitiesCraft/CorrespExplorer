@@ -187,6 +187,7 @@ Der `teiHeader` beschreibt das Briefverzeichnis selbst (`titleStmt` mit Titel un
 | ID des Briefs | `correspDesc/@ref`, sonst `@key`, sonst `xml:id` des `correspDesc` oder des umgebenden Briefsatzes, zuletzt die Position | `extractLetter()` |
 | `correspAction type="sent"` | alle Personen und Körperschaften als `senders`, der erste als `sender`. Wer zugleich Empfänger ist, steht hinter den übrigen Absendern zurück | `extractSenders()` |
 | `correspAction type="received"` | alle Empfänger aller empfangenden Handlungen als `recipients`, der erste als `recipient` | `extractLetter()` |
+| Empfangsdatierung | `receivedDates` bewahrt direkte Datumselemente mit Wortlaut, Attributen und Position der Empfangshandlung ab eins. Bei zusammengeführten Beschreibungen verweist `record` auf die jeweilige Beschreibung. Die Zeitachse verwendet weiterhin das Versanddatum. | `extractLetter()` |
 | weitere `correspAction` (etwa `forwarded`) | `furtherActions` mit Typ und Personen. `dateElements` und `placeElements` bewahren Wortlaut mit vereinheitlichten Leerzeichen und Attribute der eigenen direkten Datums- und Ortselemente. Nur ein gesonderter Versand- oder Empfangsbeleg macht die Person zum Briefpartner | `extractFurtherActions()` |
 | `persName/@ref` | Normdatum, wenn VIAF, GND (auch ohne `gnd/` im Pfad), Library of Congress oder BnF mit Nummer erkannt wird. Eine andere URL gilt als Verweis ohne Normdatum, auch Wikidata und eine VIAF-Adresse ohne Nummer wie `https://viaf.org/viaf/` | `parseAuthorityRef()`, `personFromElement()` |
 | `persName/@corresp`, `@ref` ohne Normdatum | `localRef`, Schlüssel der Person, Präzision `named` | `personFromElement()`, `personKey()` |
@@ -344,7 +345,7 @@ GeoNames liefert keine Koordinaten im CMIF. Sie kommen aus `docs/data/geonames_c
 `cmif-parser.js` parst hochgeladene oder per URL geladene Dateien mit `DOMParser`. Alle Elemente werden über den TEI-Namespace `http://www.tei-c.org/ns/1.0` abgefragt. URLs der correspSearch-API v2.0 lädt `correspsearch-api.js` seitenweise bis zu einer Obergrenze.
 
 - GitHub-Raw-URLs erlauben CORS. Bei einem CORS-Fehler lässt sich die Datei herunterladen und als Datei laden.
-- Dateien über etwa 5 MB können das sessionStorage-Limit überschreiten. Die Fehlermeldung nennt dann die Zahl der Briefe und verweist auf das vorprozessierte HSA (`upload.js`).
+- Das sessionStorage-Limit gilt für die aufbereiteten Daten. Bei Platzmangel versucht der Browser eine komprimierte Ablage im selben Tab. Die Fehlermeldung nennt dann die Zahl der Briefe und verweist auf das vorprozessierte HSA (`upload.js`).
 - Orte ohne Koordinaten erscheinen in der Ortsliste, aber nicht auf Karte und Raum-Zeit.
 
 ### Mehrere Dateien als ein Bestand
@@ -355,7 +356,7 @@ Für Bestände, die nicht ins Repository gehören, bindet `python verification/s
 
 ### Vorprozessierung
 
-Das HSA wird in Python vorprozessiert (`preprocessing/build_hsa_data.py`, Eingabe `data/hsa/CMIF.xml`, Ausgabe `docs/data/hsa-letters.json`), weil seine Größe das Laden im Browser über sessionStorage ausschließt. `build_hsa_data.py` und `analyze_hsa_cmif.py` brauchen `lxml` (`preprocessing/requirements.txt`), `resolve_geonames_wikidata.py` und `build_examples.py` nur die Standardbibliothek. Die Vorprozessierung kennt die Regeln für Briefsätze nicht, das HSA braucht sie nicht.
+Das HSA wird in Python vorprozessiert (`preprocessing/build_hsa_data.py`, Eingabe `data/hsa/CMIF.xml`, Ausgabe `docs/data/hsa-letters.json`), damit das Laden unabhängig vom Speicherlimit des Tabs bleibt. `build_hsa_data.py` und `analyze_hsa_cmif.py` brauchen `lxml` (`preprocessing/requirements.txt`), `resolve_geonames_wikidata.py` und `build_examples.py` nur die Standardbibliothek. Die Vorprozessierung kennt die Regeln für Briefsätze nicht, das HSA braucht sie nicht.
 
 ## Rechte und Lizenzen
 

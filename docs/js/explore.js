@@ -2,6 +2,7 @@
 // inputs and the URL state, switches between the views and wires the view modules.
 
 import { NO_LANGUAGE, VIEWS, LETTER_FEATURES, LANGUAGE_COLORS, isRestLanguage, computeLanguageColors, registerLanguageLabels, languageLabel } from './constants.js';
+import { readDataset, saveDataset } from './session-dataset.js';
 import { initBasket, datasetKey, loadBasketFromUrl } from './basket.js';
 import { debounce, escapeHtml, isAllowedJsonPath, sameFilterParams, datedYearRange, enableModalKeyboard, openModal, closeModal, showToast, downloadFile, personKey, letterRecipients } from './utils.js';
 import { datasetQuality, summarizeCorpus } from './research-paths.js';
@@ -411,7 +412,13 @@ async function init() {
             getDataIndices: () => dataIndices,
             applyPlaceFilter,
             switchView,
-            onDataUpdated: handlePlacesDataUpdated
+            onDataUpdated: coordinates => {
+                handlePlacesDataUpdated(coordinates);
+                // Only a dataset restored from this tab has an upload timestamp.
+                if (data.loadedAt && datasetSource?.type !== 'preprocessed') {
+                    saveDataset(data).catch(error => console.warn('Coordinates not saved in this tab', error));
+                }
+            }
         });
         initNetworkViewModule({
             onVariantChange: updateUrlState,
@@ -533,14 +540,11 @@ async function loadData() {
         return data;
     }
 
-    const storedData = sessionStorage.getItem('cmif-data');
-    let stored = null;
-    if (storedData) {
-        try {
-            stored = JSON.parse(storedData);
-        } catch {
-            throw new Error('Der hochgeladene Datensatz in diesem Tab ist nicht lesbar. Bitte laden Sie ihn auf der Startseite erneut.');
-        }
+    let stored;
+    try {
+        stored = await readDataset();
+    } catch {
+        throw new Error('Der hochgeladene Datensatz in diesem Tab ist nicht lesbar. Bitte laden Sie ihn auf der Startseite erneut.');
     }
 
     // A shared correspSearch link names its query and loads it again, also over another dataset

@@ -196,7 +196,7 @@ Die Briefe der HSA-Datei haben bei Personen und Orten kein Feld `precision`. Par
 
 ## Grenzen
 
-- Ein Upload in sessionStorage scheitert am Kontingent des Browsers, große Datensätze werden vorprozessiert.
+- Der Upload versucht zuerst JSON im Tab. Bei überschrittenem Speicherlimit versucht `session-dataset.js` komprimiertes JSON (gzip, Base64). Bleibt das Kontingent zu klein oder fehlt die Browserunterstützung, endet der Import mit einer Meldung. Die Quelldatei bleibt für einen späteren Import erforderlich.
 - Ein geteilter Link enthält bei einem Upload nur Ansicht und Filter.
 - correspSearch-Abfragen laden höchstens `API_DEFAULTS.correspSearchMaxLetters` Briefe.
 - Geprüft wird in Chrome über Playwright, andere Browser sind nicht systematisch getestet.

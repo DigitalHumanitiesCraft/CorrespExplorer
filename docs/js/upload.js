@@ -3,6 +3,7 @@ import { fetchListedFiles } from './corpus-list.js';
 // Parses CMIF-XML and stores data for visualization
 
 import { addTableCoordinates, datasetImportNotices, importCMIF, parseCMIFFiles } from './cmif-parser.js';
+import { saveDataset } from './session-dataset.js';
 import { isCorrespSearchUrl } from './correspsearch-api.js';
 import { summarizeCorpus } from './research-paths.js';
 import { enrichPersonsBatch } from './wikidata-enrichment.js';
@@ -435,7 +436,9 @@ function hideConfigModal() {
 // Skip enrichment and go directly to visualization
 function handleConfigSkip() {
     if (!pendingData) return;
-    finalizeAndRedirect(pendingData, pendingSourceInfo);
+    enrichmentController?.abort();
+    enrichmentController = new AbortController();
+    finalizeAndRedirect(pendingData, pendingSourceInfo, enrichmentController.signal);
 }
 
 // Start enrichment process
@@ -445,6 +448,7 @@ async function handleConfigStart() {
     // Local copies: hideConfigModal clears the pending state while the requests below await
     const data = pendingData;
     const sourceInfo = pendingSourceInfo;
+    enrichmentController?.abort();
     const controller = new AbortController();
     enrichmentController = controller;
     const { signal } = controller;
@@ -453,7 +457,7 @@ async function handleConfigStart() {
     const shouldEnrichPersons = document.getElementById('enrich-persons')?.checked;
 
     if (!shouldEnrichCoords && !shouldEnrichPersons) {
-        finalizeAndRedirect(data, sourceInfo);
+        await finalizeAndRedirect(data, sourceInfo, signal);
         return;
     }
 
@@ -536,11 +540,11 @@ async function handleConfigStart() {
         }
     }
 
-    finalizeAndRedirect(data, sourceInfo);
+    await finalizeAndRedirect(data, sourceInfo, signal);
 }
 
 // Store data and redirect to visualization
-function finalizeAndRedirect(data, sourceInfo) {
+async function finalizeAndRedirect(data, sourceInfo, signal) {
     const storedData = {
         ...data,
         sourceInfo,
@@ -548,8 +552,10 @@ function finalizeAndRedirect(data, sourceInfo) {
     };
 
     try {
-        sessionStorage.setItem('cmif-data', JSON.stringify(storedData));
+        await saveDataset(storedData, signal);
+        if (signal.aborted) return;
     } catch (e) {
+        if (signal.aborted) return;
         console.error('Could not store dataset in sessionStorage:', e);
         showError(`Datensatz zu groß für Browser-Speicher (${data.letters?.length || 0} Briefe). Bitte verwenden Sie einen kleineren Datensatz oder das vorprozessierte HSA.`);
         hideConfigModal();

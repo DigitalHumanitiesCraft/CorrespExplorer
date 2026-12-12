@@ -514,7 +514,7 @@ Aufgabe: Wählen Sie Leo Spitzer und den Zeitraum 1910 bis 1920 und öffnen Sie 
 
 #### US-21 Als CSV exportieren
 
-`further_actions_json` steht am Ende und enthält die strukturierten weiteren Handlungen einschließlich der Datums- und Ortsbelege, sofern vorhanden. `further_actions` bleibt die Kurzform mit Typ und Namen. Beim Versand enthält `date_wording` den Wortlaut neben einer maschinenlesbaren Datierung und `date_elements` die JSON-Liste mehrerer Datumsangaben. Die bisherigen Spalten behalten auch beim Atlas ihre Position. Zur Prüfung einen Brief mit mehreren Versanddaten in der Belegtabelle über den zweiten Tag suchen und beide Angaben mit dem Export vergleichen. Der Zeitfilter richtet sich weiter nach dem ersten maschinenlesbaren Datum. Die Suche arbeitet innerhalb der gefilterten Auswahl.
+`received_dates` enthält am Ende die Liste der Datierungen des Empfangs als JSON. `further_actions_json` steht davor und enthält die strukturierten weiteren Handlungen einschließlich der Datums- und Ortsbelege, sofern vorhanden. `further_actions` bleibt die Kurzform mit Typ und Namen. Beim Versand enthält `date_wording` den Wortlaut neben einer maschinenlesbaren Datierung und `date_elements` die JSON-Liste mehrerer Datumsangaben. Die bisherigen Spalten behalten auch beim Atlas ihre Position. Zur Prüfung einen Brief mit mehreren Versanddaten in der Belegtabelle über den zweiten Tag suchen und beide Angaben mit dem Export vergleichen. Der Zeitfilter richtet sich weiter nach dem ersten maschinenlesbaren Datum. Die Suche arbeitet innerhalb der gefilterten Auswahl.
 
 Als Forschende möchte ich die gefilterten Briefe als CSV exportieren, um sie in anderen Werkzeugen zu analysieren.
 

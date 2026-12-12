@@ -10,7 +10,7 @@ status: draft
 language: de
 version: 0.1
 created: 2025-12-03
-updated: 2026-11-29
+updated: 2026-12-12
 authors: [Christopher Pollin]
 template:
   name: Vorlage Index
@@ -25,6 +25,8 @@ related: [project, data, specification, architecture, design, testing, plan, jou
 Die Wissensbasis von CorrespExplorer richtet sich an Menschen und Coding-Agents, die am Werkzeug arbeiten. Sie liegt unter `knowledge/` im Repository-Root, außerhalb des ausgelieferten Ordners `docs/`, und wird nicht als Teil der Website ausgeliefert ([ADR-008](specification.md#adr-008-wissensbasis-nicht-auf-der-website)). Die Arbeitsregeln für Agenten stehen in `CLAUDE.md` im Repository-Root, code-nahe Übersichten in `knowledge/context-maps/js.md`, `knowledge/context-maps/views.md`, `knowledge/context-maps/tests.md` und `knowledge/context-maps/css.md`. Die gemeinsame Schemaversion der Dokumente steht im Feld `version` dieses Index.
 
 [CorrespExplorer als Forschungswerkzeug](research-workspace.md) fasst Daten, Forschungszugänge, Gestaltungsentscheidungen, Prüfstand und offene Fragen der statischen Webfassung einschließlich des Ortsvergleichs Graz und Wien zusammen.
+
+Den [Import im selben Tab](architecture.md#architecture) und die [Prüfung der Empfangsdaten](testing.md#empfangsdatum-und-übermittlung) verbindet die Frage, welche Belege sich nach einem erneuten Laden erhalten haben.
 
 ## Dokumente
 

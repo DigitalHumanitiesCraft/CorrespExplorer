@@ -515,17 +515,6 @@ async function handleResolveCoordinates() {
 
         applyCoordinatesToData(currentData, coordinates);
 
-        // Keep an uploaded dataset in sessionStorage current; a ?json= dataset is not stored there,
-        // and a quota error must not turn the successful resolution into a failure
-        const stored = sessionStorage.getItem('cmif-data');
-        if (stored) {
-            try {
-                sessionStorage.setItem('cmif-data', JSON.stringify({ ...JSON.parse(stored), letters: allLetters, indices: dataIndices }));
-            } catch (storageError) {
-                console.warn('Resolved coordinates not stored in sessionStorage', storageError);
-            }
-        }
-
         // Rebuild places index
         buildPlacesIndex();
         renderPlacesList();

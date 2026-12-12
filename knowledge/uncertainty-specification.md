@@ -9,7 +9,7 @@ method:
 status: draft
 language: en
 created: 2025-11-27
-updated: 2026-11-29
+updated: 2026-12-12
 authors: [Christopher Pollin]
 related: [specification, data, design, architecture]
 ---
@@ -174,7 +174,7 @@ A value counts as inferred only where the source marks it, by `@evidence`, by a 
 | One shelfmark, differing dates | records of one shelfmark with different dates: one letter per date, records without a date stay single (since 2026-11-15) | `sharedSignature` with id and date of the other letters | "Gleiche Signatur wie Brief vom …" in the letter row and the basket (`sharedLetterLabel()` in `formatters.js`, a date only in words in quotation marks); the dialog lists the other letters under "Unter derselben Signatur", each opening in place (since `65ea4b8`); exported as `shared_signature` |
 | One date bound and no date | `date` with only `@notBefore` or only `@notAfter` (`classifyDate()`) | `dateBound`, `date` holds the bound, `year` null | "nicht nach 1848" or "nicht vor 1848", off the time axis, filter "Nur Datumsgrenze" |
 | Placeholder for no date | text of the `date` element such as "ohne Datum", "o. D.", "n. d.", "s.d.", also in square brackets as "[o. D.]" or "[Date Unknown]" (`isNoDate()`) | no `dateText`, no `dateInferred` | the letter counts as undated, not as dated in words |
-| Action besides sending and receiving | `correspAction` with another `@type`, such as `forwarded` | `furtherActions` with type, persons and a place or date only where the action carries its own | row "Weitergeleitet an" in the dialog, filter "Weitergeleitet"; the persons are no correspondents and enter neither index nor network |
+| Action besides sending and receiving | `correspAction` with another `@type`, such as `forwarded` | `furtherActions` with type, persons and a place or date only where the action carries its own | the evidence panel names the action and qualifies conjectural dates and places. A transmission role alone does not count as correspondence |
 | Id in the register of the edition | `persName/@corresp`, or a `@ref` that is no authority record | `localRef` | key of the person where no authority record exists, so name variants of one register entry stay one person |
 | Same identified sender, recipients and day in two files | letters of different files after merging by shelfmark (`markParallels()`) | `parallels` with id and file of the others, `file` on every letter of a dataset from several files | section "Möglicherweise derselbe Brief in einer anderen Datei", filter "Auch in anderer Datei"; nothing is merged, both count |
 

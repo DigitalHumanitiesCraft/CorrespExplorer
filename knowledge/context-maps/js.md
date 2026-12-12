@@ -15,6 +15,8 @@ related: [../architecture, ../testing, ../design]
 
 # JavaScript Context Map
 
+- `session-dataset.js` speichert und liest den Upload im Tab für `upload.js` und `explore.js`. Die Ortsansicht meldet ergänzte Koordinaten an den Explorer zurück.
+
 - `atlas-coverage.js` bildet die Teilmengen für die [Erschließung der Auswahl](../data.md#erschließung-der-auswahl). `atlas-contexts.js` zeigt sie im Bestandsprofil und im Dialog „Datenlage“.
 
 - `atlas-role-review.js` prüft Rollen und gemeinsame Quellenverweise für den Bestandsvergleich.
