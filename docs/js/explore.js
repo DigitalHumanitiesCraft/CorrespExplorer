@@ -486,13 +486,14 @@ async function init() {
     }
 }
 
-// wissenskorb.html needs the dataset. A ?json= dataset is reloaded there from its path, so only
-// uploads are copied into sessionStorage (stringifying a large file costs time and quota).
+// Reuse the original upload or the bundled path. Only unsaved queries need a separate copy.
 function handOverDatasetToBasketPage(data) {
     const jsonPath = data.sourceInfo?.type === 'preprocessed' ? data.sourceInfo.source : null;
-    if (isAllowedJsonPath(jsonPath)) {
-        sessionStorage.removeItem('correspData');
-        sessionStorage.setItem('correspDataSource', JSON.stringify({ json: jsonPath }));
+    sessionStorage.removeItem('correspData');
+    sessionStorage.removeItem('correspDataSource');
+    if (isAllowedJsonPath(jsonPath) || data.loadedAt) {
+        const source = isAllowedJsonPath(jsonPath) ? { json: jsonPath } : { upload: data.loadedAt };
+        sessionStorage.setItem('correspDataSource', JSON.stringify(source));
         return;
     }
     try {
@@ -501,9 +502,7 @@ function handOverDatasetToBasketPage(data) {
             indices: state.getIndices(),
             meta: state.getMeta()
         }));
-        sessionStorage.removeItem('correspDataSource');
     } catch (e) {
-        sessionStorage.removeItem('correspData');
         console.warn('Could not store data in sessionStorage for the Wissenskorb page', e);
     }
 }

@@ -21,6 +21,10 @@ related: [data, specification, design, testing]
 
 # Architecture
 
+## Datensatz im Wissenskorb
+
+Bei lokalen Uploads verweist `correspDataSource.upload` auf die Ladezeit der bereits im Tab gespeicherten Quelle. Der Wissenskorb liest sie über `readDataset()` und vergleicht Ladezeit und Datensatzschlüssel. So bleibt die komprimierte Fassung nutzbar, wenn eine zweite Kopie den Speicher überschreiten würde. Für vorverarbeitete Daten gilt weiterhin der geprüfte relative JSON-Pfad. Ungespeicherte Abfragen verwenden eine separate Kopie. Ein geteilter Korblink enthält keine hochgeladene Datei. Der Datensatzschlüssel allein prüft keine Inhaltsgleichheit.
+
 ## Verflechtungen
 
 `reviewedRoles()` in `atlas-overlap.js` verbindet die Rollenprüfung mit der Indexbildung. Die Bestandsliste nutzt nur Versand und Empfang ohne lokale Konkordanz. Verflechtungen berücksichtigt auch Erwähnungen. `atlas-exchanges.js` verwendet dieselbe Prüfung auf eine gemeinsame Kennung beider Briefseiten. Die Quelleneinträge bleiben unverändert.

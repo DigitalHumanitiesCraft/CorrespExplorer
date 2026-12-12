@@ -103,6 +103,12 @@ export function formatPlaceName(name, precision, inferred = false) {
 // German month names for date formatting
 const MONTH_NAMES = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 
+// Text lookup can match the source wording without changing the date used for filtering.
+export function dateSearchTerms(letter) {
+    return [letter.dateText, letter.dateWording, letter.date, formatSingleDate(letter.date),
+        letter.dateTo, formatSingleDate(letter.dateTo)];
+}
+
 /**
  * Format a single date string to readable format
  * @param {string} dateStr - Date string (YYYY, YYYY-MM, or YYYY-MM-DD)

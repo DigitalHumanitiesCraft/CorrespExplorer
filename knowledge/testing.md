@@ -21,6 +21,14 @@ related: [architecture, data, specification, uncertainty-specification, plan]
 
 # Testing
 
+## Suche nach abweichenden Tagesdaten
+
+Am 12. Dezember 2026 prüfte der lokale GOSSIP-Lauf `reports/data/atlas-handoff-2026-12-12/check_receipt.py` die elf Versandkonflikte der Schnitzler-Hauptdatei. Bei L00206 nach „2. 5. 1895“ suchen, im Treffer den Wortlaut mit dem Jahr 1893 vergleichen und den Beleg öffnen. Das Intervall für den Empfang endet im Attribut am 4. Mai und im Wortlaut am 6. Mai. Die unabhängige Bildprüfung fand am Desktop einen Umbruch nach jedem Zeichen. Nach Korrektur der Spaltenwahl blieb die Angabe bei 390 und 1280 Pixeln auf einer Zeile.
+
+Alle elf Briefe einzeln in den Korb aufnehmen und im Detail durchsuchen. CSV und JSON enthalten die gesamte Auswahl. Für den geprüften Rückweg dieselbe Datei in einem leeren Profil öffnen und den generierten Korblink laden. Der Test vergleicht Rollen, Versand, Empfang und Verweise mit dem lokalen XML und liest den JSON-Export erneut. Er prüft weder die Zwischenablage noch den Bezug einer anderen Dateifassung. Die fachliche Abnahme steht aus.
+
+Der erste abgeschottete Browserlauf bestand 37 von 43 Prüfungen. Nach Beschränkung der Netzwerksperre auf externe Abrufe und größerer Warteschlange des lokalen Servers blieb nur der blockierte Kartenstil reproduzierbar. Die anderen fünf Ausfälle sind keiner einzelnen Ursache zugeordnet. Im Offline-Modus blockiert der Test OpenFreeMap gezielt und verlangt den Hinweis auf die fehlende Grundkarte und eine sichtbare Kartenfläche. Nur der erwartete Blockierfehler des konkreten Stils ist dabei zulässig. Der Online-Modus wurde nicht geprüft. Der abschließende Lauf bestand alle 43 Offline-Prüfungen und alle 213 Modultests. Im separaten Aufgabensatz überschritt US-34 beim Laden einmal die Zeitgrenze. Die vollständige Wiederholung bestand alle 37 automatisierten Aufgaben. Für die übrigen 20 steht eine manuelle Bewertung aus.
+
 ## Empfangsdatum und Übermittlung
 
 Der private GOSSIP-Test `reports/data/atlas-handoff-2026-12-12/check_receipt.py` öffnet die Schnitzler-Hauptdatei im klassischen Explorer und lädt den Tab neu. Über die Briefnummer L03266 die Datumsgrenzen des Empfangs mit dem Wortlaut vergleichen. Bei L00229 die Vermutung zum Ort der Umleitung prüfen, bei L04323 den Empfang über den Jahreswechsel. Die Quellenangaben mit der Tastatur öffnen. Die URL wird lokal geprüft. Eine Prüfung der externen Erreichbarkeit findet dabei nicht statt.

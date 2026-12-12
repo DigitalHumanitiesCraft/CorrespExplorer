@@ -462,6 +462,10 @@
     margin-top: 4px;
 }
 
+.details-place .date-wording {
+    white-space: nowrap;
+}
+
 .details-place i {
     margin-right: 4px;
 }

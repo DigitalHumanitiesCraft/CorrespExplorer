@@ -1,4 +1,4 @@
-import { formatDateWithPrecision, formatSingleDate } from './formatters.js';
+import { dateSearchTerms, formatDateWithPrecision, formatSingleDate } from './formatters.js';
 import { sourceDates } from './utils.js';
 import { renderLetterEvidence } from './letter-evidence.js';
 
@@ -159,8 +159,8 @@ export function mountAtlasRecords(dialog, { dateLabel, direction, fold, num, exp
             }
             heading.textContent = title;
             selection = [...rows].sort(compareRecordDates).map(row => ({ row, search: fold([
-                direction(row), dateLabel(row), formatSingleDate(row.letter.date), row.place, row.key, row.bib,
-                row.letter.id, row.letter.dateWording, row.letter.dateText,
+                direction(row), dateLabel(row), ...dateSearchTerms(row.letter), row.place, row.key, row.bib,
+                row.letter.id,
                 ...sourceDates(row.letter).flatMap(value => /^\d{4}-\d{2}-\d{2}$/.test(value)
                     ? [value, formatSingleDate(value)] : [value]),
                 ...(row.letter.places_received || []).map(place => place.name)

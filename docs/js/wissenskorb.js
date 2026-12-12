@@ -10,12 +10,15 @@ import {
     onBasketChange,
     generateBasketUrl,
     loadBasketFromUrl,
-    getSharedBasketDataset
+    getSharedBasketDataset,
+    datasetKey
 } from './basket.js';
 
+import { conflictingDay } from './letter-evidence.js';
+import { readDataset } from './session-dataset.js';
 import { BASKET_LIMITS } from './constants.js';
 import { debounce, escapeHtml, safeUrl, downloadFile, showToast, personKey, placeKey, isAllowedJsonPath, ignoreMissingStyleImages, settleWithoutMotion, letterRecipients } from './utils.js';
-import { formatDateWithPrecision, formatSingleDate, formatPlaceName, sharedLetterLabel, plural } from './formatters.js';
+import { dateSearchTerms, formatDateWithPrecision, formatSingleDate, formatPlaceName, sharedLetterLabel, plural } from './formatters.js';
 import { lettersToCsv, letterExportRow } from './export.js';
 import { readTokens } from './views/view-support.js';
 
@@ -118,6 +121,14 @@ async function loadData(sharedJsonPath = null) {
         const source = sharedJsonPath
             ? { json: sharedJsonPath }
             : JSON.parse(sessionStorage.getItem('correspDataSource') || 'null');
+        if (source?.upload) {
+            const data = await readDataset();
+            if (data?.loadedAt === source.upload && datasetKey(data.sourceInfo) === sessionStorage.getItem('correspDatasetKey')) {
+                allLetters = data.letters || [];
+                dataIndices = data.indices || {};
+            }
+            return null;
+        }
         if (!storedData && isAllowedJsonPath(source?.json)) {
             jsonPath = source.json;
             const response = await fetch(source.json);
@@ -233,7 +244,7 @@ function render() {
     if (elements.lettersListCount) elements.lettersListCount.textContent = `${counts.letters} / ${BASKET_LIMITS.maxLetters}`;
     if (elements.placesListCount) elements.placesListCount.textContent = `${counts.places} / ${BASKET_LIMITS.maxPlaces}`;
 
-    if (elements.totalCount) elements.totalCount.textContent = counts.total;
+    if (elements.totalCount) elements.totalCount.textContent = plural(counts.total, 'Eintrag', 'Einträge');
 
     // The hidden class is the only visibility switch (display:none !important in base.css)
     elements.emptyState.classList.toggle('hidden', counts.total > 0);
@@ -954,7 +965,7 @@ function renderDetails(analysis = currentAnalysis()) {
         // The shown date form (12.5.1938) and the ISO form both match
         letters = letters.filter(l =>
             [l.sender?.name, recipientNames(l), l.place_sent?.name, l.signature, l.postmark, l.address,
-                l.dateText, l.date, l.date && formatSingleDate(l.date)]
+                ...dateSearchTerms(l)]
                 .some(value => (value || '').toLowerCase().includes(searchTerm))
         );
     }
@@ -989,6 +1000,8 @@ function renderDetails(analysis = currentAnalysis()) {
                     ${escapeHtml(recipientNames(letter))}
                 </div>
                 ${letter.place_sent?.name ? `<div class="details-place"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> ${placeHtml(letter)}</div>` : ''}
+                ${conflictingDay(letter.date, letter.dateWording)
+                    ? `<div class="details-place">Datumswortlaut <span class="date-wording">${escapeHtml(letter.dateWording)}</span></div>` : ''}
                 ${transmissionHtml(letter, 'details-place')}
             </div>
             ${safeUrl(letter.url) ? `<a href="${escapeHtml(safeUrl(letter.url))}" target="_blank" rel="noopener noreferrer" class="details-link" title="Zum Brief" aria-label="Brief in der Edition öffnen (neues Fenster)"><i class="fas fa-external-link-alt" aria-hidden="true"></i></a>` : ''}

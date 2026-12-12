@@ -49,6 +49,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Datumswortlaut und Wissenskorb
+
+Bei der Suche nach abweichenden Versanddaten fehlte der Wortlaut in der klassischen Liste. Beim Wechsel in den Korb scheiterte die zusätzliche unkomprimierte Kopie des Uploads. Die [Quellenprüfung](testing.md#suche-nach-abweichenden-tagesdaten) belegt den korrigierten Weg mit der Schnitzler-Datei. Ein Treffer über den Wortlaut ändert die zeitliche Einordnung des Briefes nicht. Die Abnahme durch den Operator bleibt offen.
+
 ### 2026-12-12 Getrennte Empfangsangaben
 
 Der Test an SZDKOR.altmann-eva.3 sichert die getrennten Empfangsaktionen im [Briefexport](data.md#rollen-im-briefexport). Der Abgleich aller zehn Bestände in GOSSIP prüft die Mehrdateienbestände in beiden Dateireihenfolgen. Ohne die Positionsangabe blieben bei Zweig sämtliche Namen erhalten, obwohl die Zuordnung zur Aktion fehlte.

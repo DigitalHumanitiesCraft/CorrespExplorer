@@ -5,8 +5,8 @@
 
 import { isInBasket } from '../basket.js';
 import { debounce, escapeHtml, openModal, closeModal, personKey, letterSenders, letterRecipients, foldText, isKnownPlace } from '../utils.js';
-import { renderLetterEvidence } from '../letter-evidence.js';
-import { formatDateWithPrecision, formatPersonName, formatPlaceName, getDatePrecisionClass, sharedLetterLabel } from '../formatters.js';
+import { conflictingDay, renderLetterEvidence } from '../letter-evidence.js';
+import { dateSearchTerms, formatDateWithPrecision, formatPersonName, formatPlaceName, getDatePrecisionClass, sharedLetterLabel } from '../formatters.js';
 import { LANGUAGE_COLORS, LETTER_FEATURES, NO_LANGUAGE, isRestLanguage, languageLabel } from '../constants.js';
 import { state } from '../state-manager.js';
 import { elements } from '../dom-cache.js';
@@ -280,7 +280,7 @@ function haystackOf(letter) {
         text = foldText([
             letter.sender?.name, ...letterRecipients(letter).map(r => r.name), letter.place_sent?.name,
             ...(letter.placeAlternatives || []).map(p => p.name),
-            ...(letter.addresses || [letter.address]), letter.postmark, letter.signature, letter.dateText, letter.dateSupplied,
+            ...(letter.addresses || [letter.address]), letter.postmark, letter.signature, ...dateSearchTerms(letter), letter.dateSupplied,
             letter.language?.label || (letter.language?.code ? languageLabel(letter.language.code) : ''),
             letter.id, letter.url
         ].filter(Boolean).join('\n'));
@@ -610,6 +610,7 @@ const hasBrackets = letter => Boolean(letter.dateInferred || letter.place_sent?.
 // Whether a row has anything in its last column; a list without any drops that column
 function hasNotes(letter, centreKey) {
     return Boolean(letter.postmark || letter.address || letter.signature || letter.records?.length > 1
+        || conflictingDay(letter.date, letter.dateWording)
         || letter.dateSupplied || letter.placeAlternatives?.length || letter.sharedSignature?.length
         || forwardedTo(letter).length || letterDirection(letter, centreKey)?.also.length);
 }
@@ -679,6 +680,7 @@ function letterRowHtml(letter, { centre = null, compactDate = false } = {}) {
         <span class="letter-meta lv-notes">${[
             direction?.also.length ? labelled('Auch an', namesHtml(direction.also)) : '',
             forwarded.length ? labelled('Weitergeleitet an', namesHtml(forwarded)) : '',
+            conflictingDay(letter.date, letter.dateWording) ? labelled('Datumswortlaut', escapeHtml(letter.dateWording)) : '',
             labelled('Ergänztes Datum', escapeHtml(letter.dateSupplied || '')),
             labelled(alternativesLabel(letter), alternativesHtml(letter)),
             labelled('Poststempel', escapeHtml(letter.postmark || '')),

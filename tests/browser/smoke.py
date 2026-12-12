@@ -15,7 +15,7 @@ Usage, from the repository root:
     uv run tests/browser/smoke.py --online --axe path/to/axe.min.js
 
 --online adds the checks against the live correspSearch API; without it the script sends no
-request outside the local server except the OpenFreeMap basemap tiles of the map view. --axe runs
+request outside the local server and checks the map fallback without OpenFreeMap. --axe runs
 axe-core over the pages when a copy of axe.min.js is given; axe-core is not vendored, because the
 pages do not need it.
 
@@ -83,6 +83,8 @@ class _QuietHandler(SimpleHTTPRequestHandler):
 
 def _serve() -> tuple[ThreadingHTTPServer, str]:
     handler = functools.partial(_QuietHandler, directory=str(DOCS))
+    # Let Chrome request parallel modules without exhausting the default socket backlog.
+    ThreadingHTTPServer.request_queue_size = 128
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server, f"http://127.0.0.1:{server.server_address[1]}/"
@@ -164,11 +166,18 @@ class Smoke:
         self.browser = browser
         self.base = base
         self.load_limit = load_limit
+        self.online = False
 
     def context(self) -> BrowserContext:
-        return self.browser.new_context(
+        context = self.browser.new_context(
             viewport={"width": 1366, "height": 900}, accept_downloads=True
         )
+        if not self.online:
+            context.route(
+                "https://tiles.openfreemap.org/**",
+                lambda route: route.abort("blockedbyclient"),
+            )
+        return context
 
     def release_ui_regressions(self) -> None:
         """Keep filters reachable and preserve the same language colours across pages."""
@@ -233,9 +242,21 @@ class Smoke:
         page = ctx.new_page()
         errors: list[str] = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.on(
-            "console", lambda m: errors.append(m.text) if m.type == "error" else None
-        )
+
+        def console(message):
+            if message.type != "error":
+                return
+            # Only the deliberately blocked style may fail. Require the fallback below.
+            if (
+                not self.online
+                and message.location.get("url")
+                == "https://tiles.openfreemap.org/styles/positron"
+                and "ERR_BLOCKED_BY_CLIENT" in message.text
+            ):
+                return
+            errors.append(f"{message.location.get('url')} {message.text}")
+
+        page.on("console", console)
         start = time.monotonic()
         page.goto(f"{self.base}explore.html?view=overview&{HSA}")
         _loaded(page)
@@ -246,6 +267,11 @@ class Smoke:
         for view in VIEWS:
             page.goto(f"{self.base}explore.html?view={view}&{HSA}")
             _loaded(page)
+            if view == "map" and not self.online:
+                expect(page.locator(".toast-message")).to_contain_text(
+                    "Grundkarte nicht erreichbar"
+                )
+                expect(page.locator("#map canvas.maplibregl-canvas")).to_be_visible()
             page.wait_for_timeout(500)
         ctx.close()
         assert not errors, f"{len(errors)} errors, first: {errors[0]}"
@@ -2628,6 +2654,7 @@ def main() -> int:
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel=args.channel, headless=True)
         smoke = Smoke(browser, base, args.load_limit)
+        smoke.online = args.online
         checks = _checks(smoke, args)
         for name, check in checks:
             # Each check runs on its own, a failure is recorded and the next one still runs

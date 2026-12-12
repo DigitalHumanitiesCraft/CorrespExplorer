@@ -308,6 +308,7 @@ Aufgabe: Wer steht nach Briefanzahl an zweiter Stelle? Antwort: Briefe je `perso
 Als Forschende möchte ich alle Briefe durchsuchen und sortieren, um bestimmte Korrespondenzen zu finden.
 
 - Suche, Sortierung nach Datum und Absender, Zahl der Treffer über der Liste.
+- US-12 und US-35, lokal geprüft. Datumswortlaut, ISO-Wert und Anzeigeform führen zum Brief innerhalb der aktuellen Auswahl. Der Zeitfilter bleibt an die maschinenlesbare Datierung gebunden. [Prüfung mit abweichenden Tagesdaten](testing.md#suche-nach-abweichenden-tagesdaten).
 
 Stand: bedient. Reiter „Briefe“. Sortiert wird nach Datum (neueste oder älteste zuerst), Person und Ort, nach Person bei einer zentralen Person nach der Gegenseite. Zeilen nennen die Gegenseite der zentralen Person mit „von“ und „an“, Gruppen nach Jahr oder Anfangsbuchstabe, ein Jahresprofil über der Liste springt zu den Gruppen ([design.md](design.md#briefe)). Gebaut in `c6185bc`, vom Operator nicht gesehen.
 

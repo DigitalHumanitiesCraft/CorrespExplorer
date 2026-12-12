@@ -73,7 +73,7 @@ function qualified(value, attributes) {
 }
 
 // Compare only unambiguous German day-month-year wordings, without choosing a reading.
-function conflictingDay(value, text) {
+export function conflictingDay(value, text) {
     const parts = /^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})$/.exec(text?.trim());
     if (!parts || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
     return value !== [parts[3], parts[2].padStart(2, '0'), parts[1].padStart(2, '0')].join('-');
