@@ -319,7 +319,15 @@ class Smoke:
             "console", lambda m: errors.append(m.text) if m.type == "error" else None
         )
         page.goto(self.base + "explore.html?view=network&demo=true&tour=0")
+        # The static overview is active even before the redirected HSA download starts.
+        page.wait_for_url("**/explore.html?*json=*")
+        _loaded(page)
         page.locator("#overview-view.active").wait_for()
+        count = len(
+            json.loads((DOCS / "data" / "hsa-letters.json").read_bytes())["letters"]
+        )
+        shown = page.inner_text("#letters-drawer-count").split(" ")[0].replace(".", "")
+        assert shown == str(count), f"tutorial loaded {shown} of {count} letters"
         notice = page.locator("#error-message").is_visible()
         page.goto(self.base + "index.html?demo=true")
         page.wait_for_selector("#model .stmt")

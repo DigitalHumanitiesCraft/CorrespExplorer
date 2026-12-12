@@ -1,3 +1,16 @@
+.atlas-coverage { grid-column: 1 / -1; font-size: var(--font-size-sm); }
+.atlas-coverage summary { color: var(--accent, var(--color-data)); cursor: pointer; padding-block: var(--space-sm); }
+.atlas-coverage > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md); padding-block: var(--space-xs); border-bottom: 1px solid var(--color-border-light); }
+.atlas-coverage strong { flex: 0 0 14rem; }
+.atlas-coverage button { display: flex; align-items: center; gap: var(--space-sm); background: transparent; color: var(--color-data); border: 0; min-height: 2.5rem; padding: 0; font: inherit; text-align: start; }
+.atlas-coverage button:enabled:hover span { text-decoration: underline; }
+.atlas-coverage button:disabled { color: var(--color-text-light); }
+.atlas-coverage b { font-variant-numeric: tabular-nums; }
+#quality .atlas-coverage strong { flex-basis: 100%; }
+@media (max-width: 700px) {
+    .atlas-coverage strong, .atlas-coverage button { flex-basis: 100%; justify-content: space-between; }
+}
+
 .atlas-contexts {
     display: grid;
     align-content: start;

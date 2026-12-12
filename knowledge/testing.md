@@ -21,6 +21,14 @@ related: [architecture, data, specification, uncertainty-specification, plan]
 
 # Testing
 
+## Alte Demo-Links
+
+Die statische Übersicht hat bereits die Klasse `active`, während die Beispieldaten noch laden. Im Test `retired_links` erst die Weiterleitung zum JSON-Datensatz, dann das Ende der Ladeanzeige und die Briefzahl prüfen. Sonst kann der anschließende Seitenwechsel das Einlesen unterbrechen.
+
+## Erschließung prüfen
+
+Im [Dreiecksbeispiel](../docs/atlas.html?dataset=triangle&view=collections) bei jedem Bestand „Erschließung prüfen“ öffnen. Jede aktive Zahl muss ihre eigene Belegliste öffnen. Nach Escape kehrt der Fokus zur Zahl zurück. Im Dialog „Datenlage“ gilt die gesamte Auswahl. Bei 360 und 1280 Pixeln beide Wege prüfen. Der Test in `test-overlap.js` vergleicht je Quelle alle Teilmengen mit den geöffneten Briefen und prüft, dass leere Gruppen keine Liste öffnen.
+
 ## Rollenvergleich und Quellenbelege
 
 Bei `atlas.html?dataset=triangle&view=overlap` die erste Gruppe öffnen. Am 12. Dezember 2026 ergaben sich bei 360 und 1280 Pixeln im ersten Bestand 32 versandte und 21 empfangene Briefe, im zweiten 50 und 56. Alle vier Schaltflächen öffneten Belege. Der Modultest vergleicht jede Richtung mit den Personenkennungen der importierten Briefe.

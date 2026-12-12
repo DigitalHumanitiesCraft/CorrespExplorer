@@ -33,6 +33,15 @@ related: [project, architecture, specification, uncertainty-specification]
 
 # Daten
 
+## Erschließung der Auswahl
+
+„Erschließung prüfen“ zählt jeden Brief einmal je Merkmal. Im Dialog „Datenlage“ gilt die aktuelle Filterauswahl. Im Bestandsprofil gelten die nach Quelle und Nachweis getrennten Einträge dieses Profils. Ein eingeschränkter Zeitraum kann undatierte Briefe aus der Auswahl nehmen. Der Jahresvergleich im Profil markiert ein Jahr, ohne die Grundgesamtheit zu ändern.
+
+- Eine Tagesangabe verlangt einen gültigen einzelnen Kalendertag. Geringe oder mittlere Sicherheit, widersprüchliche Lesarten, Wortlaut ohne maschinenlesbares Datum und fehlerhafte Datumswerte führen zur Prüfung. Monat, Jahr und Zeitgrenzen sind eigene Quellenangaben. Das Jahr 9999 wird zusammen mit fehlenden Angaben ausgewiesen und bleibt im Beleg erhalten.
+- Die Prüfung der Briefpartner vergleicht direkt angegebene GND- und VIAF-Kennungen. Dieselbe Kennung auf beiden Seiten hat Vorrang vor fehlenden Angaben zu anderen Beteiligten. Die Prüfung umfasst keine externe Identitätskontrolle und keinen Abgleich mit Lebensdaten.
+- Ein bekannter Absendeort kann ohne Koordinaten vorliegen. Eine Ortsangabe und die Darstellbarkeit auf der Karte sind verschiedene Fragen.
+- Eine verzeichnete Personenerwähnung stammt aus den geladenen Metadaten. Ob der Text weitere Personen nennt, bleibt offen. Private Annotationen werden nicht eingelesen.
+
 ## Kennungen im Rollenvergleich
 
 Im JSON des Vergleichs enthalten `senders`, `recipients` und `mentions` getrennte Listen der Briefkennungen, auch für jede ursprüngliche Normkennung. `parties` bleibt die Vereinigung von Versand und Empfang. Eine Erwähnung im selben Brief bleibt unabhängig davon erhalten. Die Zahlen über alle Rollen zu addieren kann einen Brief mehrfach zählen.

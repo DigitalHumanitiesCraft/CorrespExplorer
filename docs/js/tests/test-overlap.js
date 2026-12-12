@@ -1,7 +1,8 @@
+import { metadataCoverage } from '../atlas-coverage.js';
 import { assert } from './test-runner.js';
 import { parseAuthorityRef } from '../utils.js';
 import { openSchoenbachComparison, applyAtlasDateReading, importAtlasSources, openAtlasData, openAtlasExample, exportAtlasRows } from '../atlas-data.js';
-import { uniqueSourceRecords, mountAtlasContexts } from '../atlas-contexts.js';
+import { coverageDetails, uniqueSourceRecords, mountAtlasContexts } from '../atlas-contexts.js';
 import { authorityKey, reviewRoles } from '../atlas-role-review.js';
 import { roleIndex, roleGroups } from '../atlas-overlap.js';
 
@@ -25,6 +26,9 @@ export const OverlapTests = {
                 const original = comparison.conflict;
                 const indexed = applyAtlasDateReading(original, 'cmif');
                 const alternative = applyAtlasDateReading(original, 'editorial-note');
+                for (const row of [indexed,alternative]) {
+                    assert(metadataCoverage([row])[0].buckets.review[0] === row, 'Datierungskonflikt bleibt sichtbar');
+                }
                 const result = reviewRoles([indexed], mapping, deaths);
                 assert(result.findings.length === 1 && result.findings[0].death === 1911, 'Versand nach Sterbejahr');
                 const key = 'gnd:116859989';
@@ -68,10 +72,46 @@ export const OverlapTests = {
             }
         },
         {
+            name: 'Erschließung öffnet genau die Briefe jeder Teilmenge',
+            async run() {
+                const {cache} = await openAtlasData();
+                const rows = await openAtlasExample('triangle', cache);
+                for (const source of uniqueSourceRecords(rows).values()) {
+                    const records = [...source.values()];
+                    let opened;
+                    const details = coverageDetails(records, 'Bestand', subset => { opened = subset; });
+                    details.open = true;
+                    details.dispatchEvent(new Event('toggle'));
+                    const buttons = [...details.querySelectorAll('button')];
+                    for (const {label, buckets} of metadataCoverage(records)) {
+                        const seen = new Set();
+                        for (const expected of Object.values(buckets)) {
+                            const button = buttons.shift();
+                            assert(button.disabled === !expected.length, label);
+                            opened = undefined;
+                            button.click();
+                            if (!expected.length) {
+                                assert(!opened, 'Leere Gruppe geschlossen');
+                                continue;
+                            }
+                            assert(opened?.length === expected.length && opened.every((r,i) => r === expected[i]), label);
+                            for (const row of opened) seen.add(row);
+                        }
+                        assert(seen.size === records.length, label);
+                    }
+                    assert(!buttons.length, 'Keine weiteren Zahlen');
+                }
+            }
+        },
+        {
             name: 'Drei Briefwechsel, eine gemeinsame Kennung je Paar und getrennte Briefnummern',
             async run() {
                 const { cache } = await openAtlasData();
                 const rows = await openAtlasExample('triangle', cache);
+                for (const {label, buckets} of metadataCoverage(rows)) {
+                    const all = Object.values(buckets).flat();
+                    assert(all.length === rows.length && new Set(all).size === rows.length, label);
+                }
                 const groups = [...uniqueSourceRecords(rows).values()].map(g => roleIndex([...g.values()]));
                 assert(groups.length === 3, 'Quellen getrennt');
                 const [both, ...others] = roleGroups(groups[0], groups[1]);

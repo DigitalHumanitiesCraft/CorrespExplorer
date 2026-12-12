@@ -49,6 +49,12 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Erschließung der Auswahl
+
+- Anlass. Welche Briefe fehlen bei der Auswertung eines Merkmals?
+- Entschieden. Die Zahlen öffnen ihre Belege im vorhandenen Lesebereich. Die Ansicht bleibt auf die geladenen Angaben beschränkt.
+- Belege. [Klicktest und Bildschirmgrößen](testing.md#erschließung-prüfen), [Zählregeln](data.md#erschließung-der-auswahl).
+
 ### 2026-12-12 Versand und Empfang
 
 - Anlass. Bei gemeinsamer Kennung kann die Richtung des Briefwechsels wechseln.

@@ -12,7 +12,7 @@ import { mountAtlasMap } from './atlas-map.js';
 import { mountPersonNetwork } from './atlas-person-network.js';
 import { mountAtlasTopicPicker } from './atlas-topic-picker.js';
 import { hasAtlasExchanges, mountAtlasExchanges } from './atlas-exchanges.js';
-import { atlasContextCapabilities, mountAtlasContexts } from './atlas-contexts.js';
+import { atlasContextCapabilities, coverageDetails, mountAtlasContexts } from './atlas-contexts.js';
 import { mountAtlasPeople } from './atlas-people.js';
 import { NO_LANGUAGE, computeLanguageColors, languageLabel, registerLanguageLabels } from './constants.js';
 
@@ -1228,6 +1228,12 @@ $('coverage').onclick=()=>{
         const annotated = profileBase.filter(row => row.topics.some(keyFor)).length;
         text('quality-topics', num(annotated) + ' von ' + num(profileBase.length) + ' mit Themenangabe.');
     }
+    const breakdown = coverageDetails(selection, 'Aktuelle Auswahl', (rows, title) => {
+        $('quality').close();
+        openAnalysisRecords(rows, title, null, $('coverage'));
+    });
+    breakdown.hidden = !selection.length;
+    $('quality-breakdown').replaceChildren(breakdown);
     $('quality').showModal();
 };
 $('dismiss-quality').onclick=()=>$('quality').close();
