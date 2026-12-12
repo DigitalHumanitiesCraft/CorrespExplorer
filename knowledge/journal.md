@@ -49,6 +49,12 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Briefdialog im festen Aufgabensatz
+
+- Befund. In Brief 654 sind alle drei Kategorien gleich groß. Die unabhängige Gegenlesung erkannte, dass ein reiner Zahlenvergleich eine Vertauschung übersehen würde.
+- Geändert. [US-13 und US-14](testing.md#feste-aufgaben) prüfen den geöffneten Dialog und den Editionsverweis.
+- Belege. `verification/task_set.py` im lokalen Chrome ergab 37 bestätigte Antworten und 20 Aufgaben ohne automatische Prüfung. Danach beide Briefaufgaben mit zusätzlichem Abgleich der Bezeichnungen erfolgreich wiederholt. Eine Vertauschung der erwarteten Personen und Orte allein im Arbeitsspeicher führte wie erwartet zur Abweichung. Originalabgleich mit `docs/data/hsa.xml`, Zeilen 32 bis 53. Die menschliche Bedienprüfung bleibt offen.
+
 ### 2026-12-12 Briefbelege und große Importe
 
 Befund. Die Schnitzler-Hauptdatei überschritt nach dem Einlesen das Kontingent im Tab. Zwei unabhängige Lesungen der ersten Ansichten fanden fehlende Empfangsdaten. Die zweite Prüfung fand widersprüchliche Tagesangaben.

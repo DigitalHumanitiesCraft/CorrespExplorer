@@ -175,6 +175,7 @@ class Probe:
 
     read: Callable[..., str]
     tokens: tuple[str, ...]
+    exact: bool = False
 
 
 @dataclass
@@ -317,6 +318,39 @@ def _oldest_letter(page) -> str:
     page.wait_for_timeout(500)
     card = page.locator("#letters-list .letter-card").first
     return f"{card.get_attribute('data-id')} {card.inner_text()}".replace("\n", " ")
+
+
+def _reference_letter(page):
+    page.fill("#letter-search", "o:hsa.letter.654")
+    page.locator('.letter-card[data-id="o:hsa.letter.654"] .letter-toggle').click()
+    modal = page.locator("#letter-modal")
+    modal.locator('[data-letter-id="o:hsa.letter.654"]').wait_for()
+    return modal
+
+
+def _mention_counts(page, mentions: dict) -> str:
+    modal = _reference_letter(page)
+    counts = []
+    for label, key, attribute in (
+        ("Personen", "persons", "name"),
+        ("Orte", "places", "name"),
+        ("Themen", "subjects", "label"),
+    ):
+        heading = page.get_by_role("heading", name=f"Erwähnte {label}", exact=True)
+        section = modal.locator(".letter-detail-section").filter(has=heading)
+        tags = section.locator(".letter-detail-tag:visible").all_inner_texts()
+        if sorted(tags) != sorted(item[attribute] for item in mentions[key]):
+            return f"Abweichende Einträge unter {label}: {tags}"
+        counts.append(f"{len(tags)} {label}")
+    return ", ".join(counts)
+
+
+def _edition_url(page) -> str:
+    link = _reference_letter(page).get_by_role(
+        "link", name="Brief in der Edition öffnen", exact=True
+    )
+    link.wait_for()
+    return link.get_attribute("href") or ""
 
 
 def _busiest_day(page) -> str:
@@ -736,7 +770,9 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
                 )
             ),
             "letters",
-            manual="Dialog eines Briefs, erreichbar nur über Suche und Klick; kein adressierbarer Zustand.",
+            probe=Probe(
+                lambda page: _mention_counts(page, l654["mentions"]), (), exact=True
+            ),
         )
     )
     add(
@@ -745,7 +781,7 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
             "Wohin führt der Link von o:hsa.letter.654?",
             l654["url"],
             "letters",
-            manual="Dialog eines Briefs, erreichbar nur über Suche und Klick.",
+            probe=Probe(_edition_url, (), exact=True),
         )
     )
     add(
@@ -1151,8 +1187,14 @@ def run_browser(
             try:
                 page.goto(task.url(base))
                 _wait_loaded(page, task)
-                seen = _normalise(task.probe.read(page))
-                found = all(_normalise(token) in seen for token in task.probe.tokens)
+                seen = task.probe.read(page)
+                if task.probe.exact:
+                    found = seen == task.answer
+                else:
+                    seen = _normalise(seen)
+                    found = all(
+                        _normalise(token) in seen for token in task.probe.tokens
+                    )
                 results[task.id] = ("yes" if found else "no", seen)
             except Exception as error:  # noqa: BLE001 - report each failed probe and run the rest
                 message = (
