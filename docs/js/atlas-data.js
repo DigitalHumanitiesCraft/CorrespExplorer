@@ -158,6 +158,11 @@ export function applyAtlasDateReading(row, readingId) {
 
 export async function importAtlasSources({ files = [], queries = [] }, cache, existing = [], onProgress, signal) {
     const rows = [], failures = [], partial = [], incomplete = [], imports = [];
+    const batches = [];
+    // Multiple query slices may share a source. A local file has no such slice contract.
+    const existingSources = new Set(existing.map(row => row.source).filter(Boolean));
+    const localSources = new Set(existing.filter(row => row.file && row.source).map(row => row.source));
+    const repeated = new Set();
     const importedKeys = new Set(existing.map(row => row.importKey).filter(Boolean));
     const start = existing.length ? Math.max(...new Set(existing.map(row => Number(row.series)))) + 1 : 0;
     const sources = [...files.map(file => ({ input: file, title: file.name, file: file.name })),
@@ -192,15 +197,33 @@ export async function importAtlasSources({ files = [], queries = [] }, cache, ex
             const collectionTitle = request && isCorrespSearchUrl(request) ? entry.title : '';
             const collected = rowsOf({ ...dataset, meta: { ...dataset.meta, sourceProvider: entry.provider } },
                 source, entry.title, String(start + index), cache, entry.file, collectionTitle);
-            for (const row of collected) rows.push({ ...row, importKey, importStatus: details });
+            if (source && collected.length) {
+                if (existingSources.has(source)) repeated.add(source);
+                existingSources.add(source);
+                if (entry.file) localSources.add(source);
+            }
+            batches.push({ collected, importKey, details });
             imports.push(details);
-            incomplete.push(...notices.map(notice => entry.title + ': ' + notice));
             if (importKey) importedKeys.add(importKey);
         } catch (error) {
             signal?.throwIfAborted();
             failures.push({ title: entry.title, message: error.message });
             imports.push({ ...origin, status: 'failed', loaded: 0, total: null, notices: [error.message] });
         }
+    }
+    // Decide after reading the batch so file order never selects the winning version.
+    for (const { collected, importKey, details } of batches) {
+        const { source, title } = details;
+        if (collected.length && repeated.has(source) && localSources.has(source)) {
+            const message = 'Mehrere Eingaben nennen dieselbe Quellenadresse. Bitte je Quelle nur eine Fassung laden.';
+            failures.push({ title, message });
+            details.status = 'failed';
+            details.loaded = 0;
+            details.notices.push(message);
+            continue;
+        }
+        for (const row of collected) rows.push({ ...row, importKey, importStatus: details });
+        incomplete.push(...details.notices.map(notice => title + ': ' + notice));
     }
     if (rows.length) incomplete.push(...failures.map(failure => failure.title + ': ' + failure.message));
     return { rows, failures, partial, incomplete, imports };

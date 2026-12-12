@@ -23,6 +23,8 @@ related: [project, data, architecture, design, testing, uncertainty-specificatio
 
 ## Rollenvergleich im Atlas
 
+Beim Import prüft der Atlas zuerst die Dateiprüfsumme, sofern der Browser sie berechnen kann. Identische Dateien werden übersprungen. Nennen mehrere Eingaben dieselbe Quellenadresse und ist eine davon eine lokale Datei, bleibt eine bereits geladene Fassung erhalten. Bei einer gemeinsamen Neuauswahl übernimmt der Atlas keine der konkurrierenden Fassungen. Die Forschenden wählen eine davon erneut aus. Unabhängige Quellen bleiben als Teilbestand verfügbar. Reine Abfrageausschnitte dürfen weiterhin dieselbe Quelle nennen. Die Prüfung erkennt weder verschiedene Adressen derselben Edition noch die Identität einzelner Briefe über Editionen hinweg.
+
 „Vergleich als JSON“ umfasst die beiden angezeigten Bestände nach der Filterung. Der Export enthält auch bei leerer Schnittmenge die Briefkennungen beider Seiten. Für jede gemeinsame Kennung hält er die Rollengruppe und die Belege je Seite fest. „Auswahl als JSON“ exportiert dagegen die Briefe aller gefilterten Bestände. Bei Dateiimporten beziehen sich die Prüfsummen im Vergleich auf Dateien mit berücksichtigten Datensätzen. Die Paarwahl lässt sich im selben Tab über den Browserverlauf wiederherstellen. Der Verlauf verweist dafür mit einem Index auf die im Arbeitsspeicher gehaltenen Quellen.
 
 Forschende können ausgenommene Rollenbelege und gemeinsame Quellenverweise am Bestandspaar prüfen. Die Datierung im kuratierten Beispiel lässt sich wechseln. Der Vergleich hält die Quelle der gewählten Lesart fest. Der Ausschluss betrifft nur die jeweilige Rolle im Vergleich.

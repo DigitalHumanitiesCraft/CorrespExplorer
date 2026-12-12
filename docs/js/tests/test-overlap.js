@@ -11,6 +11,29 @@ export const OverlapTests = {
     setup() {},
     tests: [
         {
+            name: 'Lokale Fassungen einer Quelle werden unabhängig von der Reihenfolge getrennt',
+            async run() {
+                const load = files => importAtlasSources({ files }, new Map());
+                const xml = await (await fetch('data/atlas/humboldt-gauss.xml')).blob();
+                const original = new File([xml], 'humboldt-gauss.xml');
+                const variant = new File([xml, '\n'], original.name);
+                const other = new File([await (await fetch('data/atlas/humboldt-bessel.xml')).blob()], 'humboldt-bessel.xml');
+                const baseline = await load([original]);
+                assert(baseline.rows.length === 54, 'Ausgangsbestand mit Eintrag ohne Schlüssel');
+                for (const files of [[original, variant], [variant, original]]) {
+                    const result = await load([...files, other]);
+                    assert(result.failures.length === 2, 'keine automatische Wahl');
+                    assert(result.imports.slice(0, 2).every(r => r.loaded === 0 && r.status === 'failed'), 'Importbericht');
+                    assert(result.rows.length === 109 && result.rows.every(r => r.file === other.name), 'unabhängiger Bestand');
+                    assert(result.incomplete.length, 'Teilergebnis ausgewiesen');
+                }
+                const add = await importAtlasSources({ files: [variant] }, new Map(), baseline.rows);
+                assert(!add.rows.length && add.failures.length === 1 && baseline.rows.length === 54, 'geladene Fassung bleibt');
+                const duplicate = await load([original, original]);
+                assert(duplicate.rows.length === 54 && duplicate.imports[1].status === 'skipped', 'identische Datei nur einmal');
+            }
+        },
+        {
             name: 'Brief 8307 behält sein Verzeichnisdatum, die Lesart entscheidet über den Rollenbeleg',
             async run() {
                 const {cache} = await openAtlasData();

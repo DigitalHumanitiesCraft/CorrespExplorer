@@ -49,6 +49,10 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Konkurrierende Quelldateien und Auswahlgrenzen
+
+Eine zusätzliche Leerzeile in einer Kopie führte zu einem weiteren Beleg ohne Briefnummer. Der [Import](testing.md#import-filter-und-verlauf) hält konkurrierende Fassungen auseinander. Der [Vergleich mit den vollständigen Dateien](testing.md#rollenvergleich-und-quellenbelege) zeigt, dass konstante Schnittmengen Unterschiede im Personenkreis verdecken können. Lokal geprüft, keine Abnahme.
+
 ### 2026-12-12 Export des angezeigten Bestandspaars
 
 Der [Paarvergleich](specification.md#rollenvergleich-im-atlas) lässt sich auch ohne Prüfhinweis exportieren. Der [Quellenabgleich](testing.md#rollenvergleich-und-quellenbelege) erklärt die Differenz zwischen Quelldateien und kuratierter Auswahl. Die lokale Paarwahl bleibt im Tab nachvollziehbar. Unterschiedliche Fassungen derselben Quelle sind weiterhin gesondert zu prüfen.
