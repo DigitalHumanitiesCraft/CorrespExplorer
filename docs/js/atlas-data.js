@@ -64,7 +64,7 @@ function rowsOf(dataset, source, fallback, grouping, cache, file = '', displayTi
             from:senders.length?senders.map(name).join(', '):'Unbekannt',to:recipients.length?recipients.map(name).join(', '):'Unbekannt',
             senders,recipients,
             mentions:letter.mentions?.persons||[], topics:letter.mentions?.subjects||[],
-            geo:geo || coordinateKey, place:sendingPlace?.name, placeUncertain:Boolean(sendingPlace?.inferred||sendingPlace?.cert==='low'),
+            geo:geo || coordinateKey, place:sendingPlace?.name, placeUncertain:Boolean(sendingPlace?.inferred||['low','medium'].includes(sendingPlace?.cert)),
             url:safeUrl(letter.url)||null, source, bib:letter.sourceCitation||dataset.meta?.sourceReference||collection,
             key:briefNumber(letter),coordinate,collection,licence:safeUrl(licence),provider:provider||'',file,edition,
             letter:file ? {...letter,file} : letter,

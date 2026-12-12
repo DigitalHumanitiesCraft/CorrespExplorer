@@ -63,7 +63,7 @@ function endpoints(row) {
     return (row.letter?.places_received ?? []).filter(place => place.type !== 'original' && isKnownPlace(place)).map(to => ({
         key: JSON.stringify([placeIdentity(from, row), placeIdentity(to, row)]),
         label: (from.name || 'GeoNames ' + from.geonames_id) + ' → ' + (to.name || 'GeoNames ' + to.geonames_id),
-        uncertain: row.placeUncertain || from.inferred || to.inferred || from.cert === 'low' || to.cert === 'low'
+        uncertain: row.placeUncertain || from.inferred || to.inferred || [from, to].some(p => ['low', 'medium'].includes(p.cert))
     }));
 }
 

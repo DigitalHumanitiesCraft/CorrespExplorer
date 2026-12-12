@@ -49,6 +49,11 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-12 Sicherheit in Briefdetails und Export
+
+- HPE 2597 unterscheidet den unmarkierten Absender von zwei Angaben mit mittlerer Sicherheit. Die Anzeige nennt Rolle und Grad. Ein fehlender Grad bleibt offen. Der CSV-Anhang field_certainties hält Feld, nullbasierten Index, Namen und Grad fest.
+- Alle 461 betroffenen TEI-Dateien des lokalen HPE-Stands vom 14. November 2026 durch parseCMIF, JSON-Ausgabe, Rücklesen und Briefdetails geprüft. Die 441 Orts- und 26 Empfängerangaben stimmten je Brief nach Feld und Grad. Der mitgelieferte CMIF-Stand enthält diese Angaben nicht. Der Regressionstest in docs/js/tests/test-research-paths.js verwendet einen gekürzten Ausschnitt aus 2597.
+
 ### 2026-12-12 Briefdialog im festen Aufgabensatz
 
 - Befund. In Brief 654 sind alle drei Kategorien gleich groß. Die unabhängige Gegenlesung erkannte, dass ein reiner Zahlenvergleich eine Vertauschung übersehen würde.

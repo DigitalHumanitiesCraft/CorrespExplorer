@@ -1,6 +1,7 @@
 // Test suite: corpus summary, basket selection of a view, letter export and person index
 // Real fixtures through parseCMIF and the preprocessed HSA file, real production functions
 
+import { renderLetterEvidence } from '../letter-evidence.js';
 import { parseCMIF } from '../cmif-parser.js';
 import { personKey, placeKey, personAuthority, isKnownPlace } from '../utils.js';
 import { summarizeCorpus } from '../research-paths.js';
@@ -23,6 +24,24 @@ export const ResearchPathTests = {
     name: 'Research Paths and Export',
 
     tests: [
+        {
+            name: 'HPE 2597: Ort und Empfänger mit mittlerer Sicherheit',
+            async run() {
+                const xml = `<TEI xmlns="http://www.tei-c.org/ns/1.0"><teiHeader><profileDesc>
+                    <correspDesc><correspAction type="sent">
+                    <persName ref="https://d-nb.info/gnd/118545426"><surname>Hammer-Purgstall</surname></persName>
+                    <placeName cert="medium" key="#GID.1" ref="https://sws.geonames.org/2761369">Wien</placeName>
+                    <date when="1821-04-10"/></correspAction><correspAction type="received">
+                    <persName cert="medium" ref="https://d-nb.info/gnd/119501201"><surname>Brockhaus</surname></persName>
+                    </correspAction></correspDesc></profileDesc></teiHeader></TEI>`;
+                const [letter] = (await parseCMIF(xml)).letters;
+                const grades = JSON.parse(letterExportRow(letter).field_certainties);
+                assert(grades.length === 2 && grades.every(g => g.cert === 'medium') &&
+                    grades.some(g => g.field === 'recipient') && grades.some(g => g.field === 'place_sent'), 'Export');
+                const html = renderLetterEvidence(letter);
+                assert(html.includes('Absendeort Wien (mittel)') && html.includes('Empfänger Brockhaus (mittel)'), 'Anzeige');
+            }
+        },
         {
             name: 'summarizeCorpus: zählt Briefe je personKey (Parser)',
             async run() {
@@ -119,8 +138,8 @@ export const ResearchPathTests = {
             name: 'CSV-Export: ergänztes Datum, weitere Absendeorte, alle Anschriften, geteilte Signatur (test-parser-cases.xml)',
             async run() {
                 const header = lettersToCsv([]).slice(CSV_BOM.length).split(',');
-                assert(header.slice(-11).join(',') === 'date_supplied,place_alternatives,addresses_all,shared_signature,places_received,places_received_geonames,topics,date_wording,date_elements,further_actions_json,received_dates',
-                    `Neue Spalten am Ende erwartet: ${header.slice(-11).join(',')}`);
+                assert(header.slice(-12).join(',') === 'date_supplied,place_alternatives,addresses_all,shared_signature,places_received,places_received_geonames,topics,date_wording,date_elements,further_actions_json,received_dates,field_certainties',
+                    `Neue Spalten am Ende erwartet: ${header.slice(-12).join(',')}`);
                 const { letters } = await parseCMIF('data/test-parser-cases.xml');
                 const row = id => letterExportRow(letters.find(l => l.id === id));
                 assert(row('TP.P01').place_alternatives === 'Neustadt', `Weiterer Absendeort: ${row('TP.P01').place_alternatives}`);

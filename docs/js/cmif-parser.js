@@ -704,6 +704,7 @@ function personFromElement(el) {
     // @corresp links a person to the register of the edition, with or without an authority record
     const local = (el.getAttribute('corresp') || '').trim() || (ref && !authority ? ref : '');
     const localRef = local ? { localRef: local } : {};
+    const cert = el.getAttribute('cert');
     if (el.localName === 'orgName') {
         return {
             name,
@@ -711,7 +712,7 @@ function personFromElement(el) {
             authority: authority?.type || null,
             isOrganization: true,
             precision: authority ? 'identified' : 'named',
-            ...localRef
+            ...(cert && { cert }), ...localRef
         };
     }
     return {
@@ -719,7 +720,7 @@ function personFromElement(el) {
         id: authority?.id || null,
         authority: authority?.type || null,
         precision: getPersonPrecision(name, authority),
-        ...localRef
+        ...(cert && { cert }), ...localRef
     };
 }
 
@@ -787,6 +788,7 @@ function readPlaceName(el) {
         geonames_id: geonames?.id || null,
         precision: getPlacePrecision(name, geonames?.id),
         ...(el.getAttribute('evidence') && { evidence: el.getAttribute('evidence') }),
+        ...(el.getAttribute('cert') && { cert: el.getAttribute('cert') }),
         ...(isInferred(el) && { inferred: true })
     };
 }
@@ -832,6 +834,7 @@ function extractPlace(action) {
         alternatives.push({
             name: other,
             geonames_id: parseGeoNamesRef(el.getAttribute('ref'))?.id || null,
+            ...(el.getAttribute('cert') && { cert: el.getAttribute('cert') }),
             ...(isInferred(el) && { inferred: true })
         });
     }

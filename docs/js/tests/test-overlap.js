@@ -28,8 +28,8 @@ export const OverlapTests = {
                 const [letter] = JSON.parse(output('json')).letters;
                 assert(letter.objectPids?.join() === 'o:szd.377' && !letter.url, 'Objektverweis ohne Brief-URL');
                 const [header, record] = output('csv').trimEnd().split('\r\n');
-                assert(header.endsWith(',atlas_object_pids,further_actions_json,received_dates') &&
-                    record.endsWith(',"o:szd.377","",""'), 'Objektkennung und leere Handlung im CSV');
+                assert(header.endsWith(',atlas_object_pids,further_actions_json,received_dates,field_certainties') &&
+                    record.endsWith(',"o:szd.377","","",""'), 'Objektkennung und leere Handlung im CSV');
             }
         },
         {

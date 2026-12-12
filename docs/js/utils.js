@@ -504,6 +504,16 @@ export function letterRecipients(letter) {
     return letter?.recipients || (letter?.recipient ? [letter.recipient] : []);
 }
 
+export function fieldCertainties(letter) {
+    const groups = {
+        sender: letterSenders(letter), recipient: letterRecipients(letter),
+        place_sent: [letter.place_sent], placeAlternatives: letter.placeAlternatives || [],
+        places_received: letter.places_received || []
+    };
+    return Object.entries(groups).flatMap(([field, entries]) => entries.flatMap((entry, index) =>
+        entry?.cert ? [{ field, index, name: entry.name, cert: entry.cert }] : []));
+}
+
 /**
  * Key of a place in the place index and basket: GeoNames id, else name
  * @param {{geonames_id?: string, name?: string}|null} place

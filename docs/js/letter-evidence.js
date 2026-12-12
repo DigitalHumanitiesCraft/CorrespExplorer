@@ -1,5 +1,5 @@
 import { formatDateWithPrecision, formatSingleDate } from './formatters.js';
-import { escapeHtml, isKnownPlace, safeUrl, sourceDates } from './utils.js';
+import { escapeHtml, fieldCertainties, isKnownPlace, safeUrl, sourceDates } from './utils.js';
 
 export function letterEvidenceSource(meta = {}, sourceInfo = null, file = '') {
     if (meta.files?.loaded > 1) {
@@ -39,8 +39,7 @@ function placeValue(place) {
     const href = place.geonames_id ? 'https://www.geonames.org/' + encodeURIComponent(place.geonames_id) : '';
     if (place.evidence === 'conjecture') return (href ? externalLink(href, label) : label) + ' (vermutet)';
     const name = place.inferred ? '[' + label + ']' : label;
-    const hint = [place.inferred && 'Von der Edition erschlossen.', place.cert === 'low' && 'Von der Edition als unsicher markiert.']
-        .filter(Boolean).join(' ');
+    const hint = place.inferred ? 'Von der Edition erschlossen.' : '';
     return (href ? externalLink(href, name) : name) + note(hint);
 }
 
@@ -140,6 +139,12 @@ export function renderLetterEvidence(letter, { edition, source, provider, licenc
     const references = (origins ? '<dl class="letter-evidence__fields">' + origins + '</dl>' : '') +
         (links.length ? '<div class="letter-evidence__links">' + links.join('') + '</div>' : '');
     return '<div class="letter-evidence"><dl class="letter-evidence__fields">' +
+        field('Sicherheit laut Edition', fieldCertainties(letter).map(({ field, name, cert }) => {
+            const role = { sender: 'Absender', recipient: 'Empfänger', place_sent: 'Absendeort',
+                places_received: 'Empfangsort', placeAlternatives: 'Alternativer Absendeort' }[field];
+            const grade = new Map([['medium', 'mittel'], ['low', 'gering'], ['high', 'hoch']]).get(cert) || cert;
+            return role + ' ' + escapeHtml(name) + ' (' + escapeHtml(grade) + ')';
+        }).join('<br>'), 'certainty') +
         field('Versanddatum', date, 'date') +
         field('Datierungen der Quelle', variants, 'source-dates') +
         field('Ergänztes Datum', escapeHtml(letter.dateSupplied)) +
