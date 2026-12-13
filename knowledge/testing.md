@@ -23,13 +23,13 @@ related: [architecture, data, specification, uncertainty-specification, plan]
 
 ## Direktlinks zu Raum, Themen und Erwähnungen
 
-Am 13. Dezember 2026 öffneten die drei HSA-Direktlinks in Chrome bei 390 und 1280 Pixeln Breite im veröffentlichten Stand `e39ae64` und in der lokalen Überarbeitung. Die Zählregeln stehen in [Daten](data.md#drei-zugänge-zum-schuchardt-bestand).
+Am 13. Dezember 2026 öffneten die drei HSA-Direktlinks in Chrome bei 390 und 1280 Pixeln Breite zuerst in `e39ae64`, dann in `9401a9e` lokal und nach der Veröffentlichung auch online. Die Zählregeln stehen in [Daten](data.md#drei-zugänge-zum-schuchardt-bestand).
 
 - [Raum und Zeit](https://dhcraft.org/CorrespExplorer/explore.html?json=data/hsa-letters.json&view=spacetime) zeigte 10.137 der 11.576 Briefe an 630 Orten. 304 hatten kein Jahr, weitere 1.135 keine verwendbaren Koordinaten.
 - [Themenmatrix](https://dhcraft.org/CorrespExplorer/explore.html?json=data/hsa-letters.json&view=topics) zeigte 1.622 Schlagwörter. 6.635 Briefe hatten mindestens eines, davon 2.051 genau eines.
 - [Netzwerk mit Erwähnungen](https://dhcraft.org/CorrespExplorer/explore.html?json=data/hsa-letters.json&view=network&variant=mentions) zeigte 1.030 Briefpartner und zusätzlich 1.456 Personen im Außenring. Die Anzeige 2.486 zählt die Schlüssel aus beiden Gruppen zusammen. Bei 179 der 1.030 Briefpartner fehlt die ID im HSA-JSON.
 
-Die Gegenprobe im gesonderten Themennetz ließ alle tatsächlich vorhandenen Paare zu und hob das Knotenlimit auf. Bei 483 von 1.609 verbundenen Schlagwörtern lag die Knotenzahl im Stand `e39ae64` unter der Zeilensumme der Matrix. Nach der lokalen Korrektur stimmten alle überein. Beide Läufe ergaben 34.652 verschiedene Paare. Der [Regressionstest](../docs/js/tests/test-network.js) prüft zusätzlich die unabhängig ausgezählten 698 Briefe mit „Baskisch“ und 109 mit „Baskisch“ und „Spanisch“. Die frühere Zahl 579 erfasste nur Briefe mit mehreren Schlagwörtern. Bei 119 Briefen stand „Baskisch“ allein. Im HSA fehlten Fälle mit mehrfach vergebenem identischem Schlagwort in einem Brief sowie mit ID ohne URI. Diese beiden Fälle konnten dort nicht geprüft werden.
+Die Gegenprobe im gesonderten Themennetz ließ alle tatsächlich vorhandenen Paare zu und hob das Knotenlimit auf. Bei 483 von 1.609 verbundenen Schlagwörtern lag die Knotenzahl im Stand `e39ae64` unter der Zeilensumme der Matrix. In `9401a9e` stimmten alle Knotenzahlen mit den Zeilensummen überein. Beide Läufe ergaben 34.652 verschiedene Paare. Nach der Veröffentlichung bestätigte die Forschungskoordination im unabhängigen Abgleich mit dem HSA-XML die Briefzahlen für alle 1.609 verbundenen Schlagwörter und alle 34.652 Paare ohne Anzeigegrenzen. Der [Regressionstest](../docs/js/tests/test-network.js) prüft zusätzlich die unabhängig ausgezählten 698 Briefe mit „Baskisch“ und 109 mit „Baskisch“ und „Spanisch“. Die frühere Zahl 579 erfasste nur Briefe mit mehreren Schlagwörtern. Bei 119 Briefen stand „Baskisch“ allein. Im HSA fehlten Fälle mit mehrfach vergebenem identischem Schlagwort in einem Brief sowie mit ID ohne URI. Diese beiden Fälle konnten dort nicht geprüft werden.
 
 ## Ansichten und Rückwege
 
