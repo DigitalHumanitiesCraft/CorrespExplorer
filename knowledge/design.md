@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-12-12
+updated: 2026-12-13
 authors: [Christopher Pollin]
 template:
   name: Vorlage Design
@@ -347,6 +347,14 @@ Die Personensuche gruppiert Name und Rolle. Der Briefdialog führt Trefferzahl u
 Katalog, Personensuche, Datenlage und Briefliste verwenden eine Schließen-Schaltfläche mit sichtbarem Zeichen und zugänglichem Namen. Im klassischen Explorer entfallen die Trennlinie im Dialogkopf und der doppelte Abstand zum Inhalt. Im Schönbach-Vergleich bleibt der Titel der Gegenüberstellung sichtbar. Dekorative Zeilentrenner entfallen, Achsen, Datierungsquelle und Editionsbelege bleiben lesbar.
 
 ## Rückmeldungen des Operators
+
+### 2026-12-13, Zugang zu den Ansichten
+
+> mach ein komplettes rework vom corresp explorer! udn schau das wirklich eien exzellente version onlien ist. udn es soll aber auch dei ganzen views die ich entwickelt habe beinahleten !
+
+Offen. Die öffentliche Startadresse führt zur Bestandssuche im Atlas. Im selben HSA-Bestand öffnet die klassische Übersicht gemeinsam filterbare Figuren. Der [Entwurf für den Einstieg](plan.md#zugang-zu-den-ansichten) hält die vorhandenen und früheren Darstellungen getrennt fest.
+
+Für das Ortsdetail gilt Regel 8. Beim Öffnen und bei der Rückkehr sollen Name, Briefzahl und Aktionen sichtbar und mit der Tastatur erreichbar sein. Das Öffnen eines Orts setzt noch keinen Filter.
 
 ### 2026-12-12, Orientierung im Bestandsvergleich
 

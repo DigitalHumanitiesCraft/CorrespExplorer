@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-12-03
-updated: 2026-12-12
+updated: 2026-12-13
 authors: [Christopher Pollin]
 template:
   name: Vorlage Testing
@@ -20,6 +20,12 @@ related: [architecture, data, specification, uncertainty-specification, plan]
 ---
 
 # Testing
+
+## Direktlink zum Ortsdetail
+
+Am 13. Dezember 2026 verglichen zwei unabhängige Lesungen die Grazer Ortsansicht mit dem Weg über die Briefe im Hugo Schuchardt Archiv. Bei schmaler Anzeige verdeckte der Kopf nach der Rückkehr den Ort. Beim Zurückgehen aus dem offenen Briefdialog blieb dieser über dem Ortsdetail liegen.
+
+`python tests/browser/explorer_rework.py <Ausgabeordner>` prüft die lokale Fassung in Chrome bei 320, 360, 390 und 1366 Pixeln. Das Skript berechnet die erwarteten Briefzahlen aus der HSA-Datei. Der Link `explore.html?json=data/hsa-letters.json&view=places&placeDetail=2778067&year=1913` öffnete für Graz 59 von 2.371 Briefen. Die Gegenlesung verglich die 59 Kennungen mit dem CMIF. Bei 360 Pixeln führte der Test über „Ohne genauen Tag“ zu `o:hsa.letter.2835` und mit der Zurück-Taste zum Ort. Die Prüfung umfasst die Lage von Ortsname, Zahl und Filterknopf zwischen Kopf und Auswahlzeile sowie die Erreichbarkeit ihrer Mittelpunkte. Eine Probe auf einem physischen Telefon und die Abnahme des neuen Einstiegs stehen aus.
 
 ## Quellenprüfung und Tastatur
 

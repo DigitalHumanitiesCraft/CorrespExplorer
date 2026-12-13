@@ -9,7 +9,7 @@ method:
 status: active
 language: de
 created: 2025-11-26
-updated: 2026-12-12
+updated: 2026-12-13
 authors: [Christopher Pollin]
 template:
   name: Vorlage Journal
@@ -22,6 +22,8 @@ related: [project, specification, plan]
 # Journal: CorrespExplorer
 
 ## Open
+
+Am 13. Dezember 2026 liegt der [Plan für den gemeinsamen Einstieg](plan.md#zugang-zu-den-ansichten) zur Entscheidung vor. Die folgenden älteren Aufgaben bleiben bestehen. Die öffentliche Startadresse leitete beim Browserabruf auf `atlas.html` weiter. Startdatei, Atlas, Explorer-HTML und Explorer-Stylesheet entsprachen dem Stand von `origin/main` bei `75a2593`. Der lokale Stand enthält zusätzliche Änderungen.
 
 Am 12. Dezember 2026 kam die lokale Rollenansicht hinzu. Ihre offenen Aufgaben stehen im [Übernahmeplan](plan.md#übernahme-des-bestandsvergleichs). Der folgende Stand vom 29. November beschreibt die frühere öffentliche Fassung. Die Arbeit folgt dem [Ausbauplan bis 0.12.0](plan.md#ausbau-bis-0120), Der erste Teil von Iteration 0.10.0 ist gebaut und gepusht, die öffentliche Fassung unter https://dhcraft.org/CorrespExplorer/ steht auf `6fe2879`. Die Session wurde am Abend des 2026-11-29 kontrolliert beendet. Der Einstieg für eine neue Session ist [CorrespExplorer als Forschungswerkzeug](research-workspace.md), der Prüfstand steht in [testing.md](testing.md).
 
@@ -48,6 +50,12 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 - Den Einstieg in das Hugo Schuchardt Archiv nannte sie „fast ein bisschen überfordernd“. Der Explorer öffnet mit allen Personen, Karte, Zeitleiste und Themenraster zugleich.
 
 ## Einträge
+
+### 2026-12-13 Ortsdetail und Rückweg
+
+Anlass war der Unterschied zwischen der öffentlichen Startansicht und einem lokal geöffneten Grazer Ortsdetail. Auf der Basis `86c681d` haben wir beim klassischen Explorer die direkte Ortsauswahl vom Absendeortfilter getrennt. Die sichtbaren Aktionen stehen beim Namen, ein offener Briefdialog schließt bei der Rückkehr. Den ursprünglichen Ansatz mit alleiniger Fokusprüfung haben wir nach zwei Gegenlesungen verworfen. Die [Browserprüfung](testing.md#direktlink-zum-ortsdetail) kontrolliert auch die sichtbaren Grenzen.
+
+Vor und nach der Korrektur bestanden alle 46 Offline-Browserprüfungen einschließlich des Modultests. Der feste Aufgabensatz ergab jeweils 39 automatisch bestätigte Antworten und 18 manuelle Aufgaben. Die neue Gestaltung ist damit nicht abgenommen. Keine Änderung der veröffentlichten Fassung.
 
 ### 2026-12-12 Dokumentationsabgleich
 

@@ -541,8 +541,19 @@
                                 </div>
                                 <div class="hidden" id="place-detail-content">
                                     <div class="entity-detail-header">
-                                        <h3 id="place-detail-title">Ort</h3>
+                                        <h3 id="place-detail-title" tabindex="-1">Ort</h3>
                                         <span class="entity-detail-count" id="place-detail-count">0 Briefe</span>
+                                    </div>
+                                    <div class="entity-detail-actions">
+                                        <button class="btn btn-primary" id="place-filter-btn">
+                                            <i class="fas fa-filter" aria-hidden="true"></i> Briefe filtern
+                                        </button>
+                                        <button class="btn btn-basket" id="place-add-basket-btn">
+                                            <i class="fas fa-star" aria-hidden="true"></i> Ort zum Korb
+                                        </button>
+                                        <a id="place-geonames-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                                            <i class="fas fa-external-link-alt" aria-hidden="true"></i> GeoNames
+                                        </a>
                                     </div>
                                     <div class="entity-detail-section">
                                         <h4>Häufigste Absender</h4>
@@ -555,17 +566,6 @@
                                     <div class="entity-detail-section">
                                         <h4>Sprachen</h4>
                                         <div id="place-languages" class="entity-tags"></div>
-                                    </div>
-                                    <div class="entity-detail-actions">
-                                        <button class="btn btn-primary" id="place-filter-btn">
-                                            <i class="fas fa-filter" aria-hidden="true"></i> Briefe filtern
-                                        </button>
-                                        <button class="btn btn-basket" id="place-add-basket-btn">
-                                            <i class="fas fa-star" aria-hidden="true"></i> Ort zum Korb
-                                        </button>
-                                        <a id="place-geonames-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-                                            <i class="fas fa-external-link-alt" aria-hidden="true"></i> GeoNames
-                                        </a>
                                     </div>
                                 </div>
                             </div>

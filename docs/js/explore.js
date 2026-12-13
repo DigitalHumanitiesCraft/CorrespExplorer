@@ -27,7 +27,7 @@ import { initComparisonView, getComparisonCentre, setComparisonMode, setComparis
 import { initNetworkView as initNetworkViewModule, renderNetwork as renderNetworkView, networkVariant, setNetworkVariant } from './views/network-view.js';
 import { initMentionsView, renderMentionsFlow as renderMentionsFlowView } from './views/mentions-view.js';
 import { initTopicsView, renderTopicsList as renderTopicsListView, topicCounts, topicVariant, setTopicVariant } from './views/topics-view.js';
-import { initPlacesView, renderPlacesList as renderPlacesListView } from './views/places-view.js';
+import { initPlacesView, renderPlacesList as renderPlacesListView, placeDetail, restorePlaceDetail, focusPlaceDetail } from './views/places-view.js';
 
 // The state manager owns all filters. These references are the data shown by the views.
 let allLetters = [];
@@ -410,8 +410,17 @@ async function init() {
             getFilteredLetters: () => filteredLetters,
             getAllLetters: () => allLetters,
             getDataIndices: () => dataIndices,
-            applyPlaceFilter,
-            switchView,
+            onDetailChange: updateUrlState,
+            openPlaceLetters: (place, inferred = false) => {
+                // Commit the new filters with the destination so Back keeps the place list intact.
+                clearLetterSearch();
+                const updates = { place };
+                if (inferred) updates.features = [...new Set([...(state.filters.features || []), 'placeInferred'])];
+                state.updateFilters(updates);
+                renderFilters({ render: false, writeUrl: false });
+                switchView('letters');
+                focusViewHeading('letters');
+            },
             onDataUpdated: coordinates => {
                 handlePlacesDataUpdated(coordinates);
                 // Only a dataset restored from this tab has an upload timestamp.
@@ -478,6 +487,7 @@ async function init() {
         if (state.ui.drawerOpen) setDrawerOpen(true);
 
         hideLoading();
+        if (currentView === 'places' && !state.ui.drawerOpen) focusPlaceDetail();
         historyReady = true;
         window.addEventListener('popstate', handleHistoryNavigation);
     } catch (error) {
@@ -743,7 +753,7 @@ function applyFilters(updates) {
     renderFilters();
 }
 
-function renderFilters({ render = true } = {}) {
+function renderFilters({ render = true, writeUrl = true } = {}) {
     syncFilterInputs();
     filteredLetters = state.getFilteredLetters();
     filterSidebar.showCount(filteredLetters.length);
@@ -757,7 +767,7 @@ function renderFilters({ render = true } = {}) {
     updateFilterCounts();
     updateFeatureCounts();
     updateQualityCounts();
-    updateUrlState();
+    if (writeUrl) updateUrlState();
     renderSelectionSentence();
     announceResultCount();
     updateSelectionLine();
@@ -1140,6 +1150,7 @@ function restoreViewVariant(params) {
         const mode = restoreComparison(params);
         comparisonGroup = mode === 'periods' ? 'time' : mode;
     }
+    restorePlaceDetail(params);
     if (view === 'network') setNetworkVariant(params.get('variant'));
     if (view === 'topics') setTopicVariant(params.get('variant'));
     if (view === 'letters') restoreCalendarDay(params.get('day'), params.get('dayDirection'));
@@ -1156,6 +1167,7 @@ function updateUrlState(variantNavigation = false) {
         if (value) newParams.set(key, value);
     }
     const view = newParams.get('view');
+    if (view === 'places' && placeDetail()) newParams.set('placeDetail', placeDetail());
     if (view === 'comparison') writeComparisonParams(newParams);
     if (view === 'network' && networkVariant() !== 'correspondence') newParams.set('variant', networkVariant());
     if (view === 'topics' && topicVariant === 'treemap') newParams.set('variant', topicVariant);
@@ -1187,6 +1199,8 @@ function handleHistoryNavigation() {
     const drawer = params.get('drawer') === '1';
     restoringFromHistory = true;
     try {
+        const letterDialog = document.querySelector('#letter-modal:not(.hidden)');
+        if (letterDialog) closeModal(letterDialog);
         if (!sameFilterParams(params, state.toURLParams())) {
             state.fromURLParams(params);
             renderFilters({ render: false });
@@ -1194,6 +1208,14 @@ function handleHistoryNavigation() {
         restoreViewVariant(params);
         switchView(VIEWS.includes(view) ? view : 'overview');
         setDrawerOpen(drawer && currentView !== 'letters');
+        // Browser scroll restoration follows popstate. Reposition the restored detail after it.
+        if (currentView === 'places' && !drawer) {
+            requestAnimationFrame(() => {
+                if (currentView !== 'places' || state.ui.drawerOpen) return;
+                if (placeDetail()) focusPlaceDetail();
+                else focusViewHeading('places');
+            });
+        }
     } finally {
         restoringFromHistory = false;
     }

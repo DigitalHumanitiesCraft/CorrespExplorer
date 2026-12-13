@@ -9,7 +9,7 @@ method:
 status: active
 language: de
 created: 2026-10-28
-updated: 2026-12-12
+updated: 2026-12-13
 authors: [Christopher Pollin]
 template:
   name: Vorlage Plan
@@ -20,6 +20,17 @@ related: [specification, testing, journal]
 ---
 
 # Plan
+
+## Zugang zu den Ansichten
+
+Entwurf vom 13. Dezember 2026, zur Gestaltungsentscheidung. Die neuen Ansichten müssen mit den vertrauten Darstellungen an denselben Briefen vergleichbar bleiben. Die Ablösung einzelner Seiten im bisherigen Ausbauplan setzt voraus, dass ihre Funktionen und Direktlinks erhalten sind.
+
+- Einstieg über Bestandssuche, CMIF-Import oder einen namentlich bezeichneten realen Bestand. Die Übersicht eines Bestands verbindet Zeit, Personen, Orte und Themen mit einer Auswahl und einem Weg zur Briefliste.
+- Über den Gegenstand wechseln die Darstellungen. Bei Personen gehören Liste, Korrespondenzkreis, Erwähnungen und Briefwechsel zusammen, bei Orten Liste, Karte, Ortsnetz und Raum-Zeit-Ansicht. Themenliste und Treemap bleiben erreichbar. Vergleiche nach Personen, Orten und Zeiträumen sowie Verflechtungen und Zusammenhänge mehrerer Bestände bleiben getrennt prüfbar.
+- Die frühere Kalender-Heatmap und die Chronik als Karten, Kompaktliste und zweispaltiger Verlauf sind in der Git-Fassung vor `c6185bc` nachweisbar. Die heutigen Weiterleitungen auf die Zeitansicht ersetzen diese Darstellungen nicht. Briefe ohne genauen Tag bleiben separat verfügbar.
+- Die eigenständigen Wege über `briefwechsel.html`, `edition-cube.html` und `wissenskorb.html` samt Belegen und Exporten weiter prüfen. Bei lokalen Importen dürfen keine Dateiinhalte über eine geteilte Adresse an andere Personen gelangen.
+
+Erste Probe am Hugo Schuchardt Archiv. Über die Übersicht die Grazer Briefe des Jahres 1913 öffnen, eine ungenaue Datierung am Einzelbrief prüfen und mit unveränderter Jahresauswahl zurückkehren. Die abweichenden Grenzen von Atlas und Explorer sind beim Wechsel der Quelle und bei unvollständigen Daten zu prüfen.
 
 ## Übernahme des Bestandsvergleichs
 

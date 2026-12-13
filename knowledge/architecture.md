@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-12-12
+updated: 2026-12-13
 authors: [Christopher Pollin]
 template:
   name: Vorlage Architecture
@@ -166,6 +166,8 @@ Die Länderumrisse der Canvas-Zeichnungen liegen als wiederverwendbarer Pfad in 
 `preprocessing/build_atlas_example_profiles.cjs` berechnet die Jahresprofile aus den gebündelten Beständen. Der Grazer Ausschnitt nutzt den Ortsindex des Atlas. Der Schönbach-Vergleich verwendet die Datierungsentscheidung und dieselbe Belegidentität wie der Auswertungsbereich. Die vollständigen Bestandsprofile bleiben in der bereits verwendeten Datei erhalten. Die Katalogseite `index.html` liest die Profile über `start-profiles.js`. Der Atlas-Einstieg nutzt sie seit dem 29. November 2026 nicht mehr.
 
 ## Datenfluss
+
+Im klassischen Explorer speichert `placeDetail` den Schlüssel des geöffneten Orts. `place` ist der davon unabhängige Filter für den Absendeort. Nur in der Ortsliste wird das Detail in die Adresse geschrieben. Beim Wiederherstellen prüft die Liste, ob der Ort in der aktuellen Auswahl vorkommt. Der Sprung zu den Briefen übernimmt den Ort als Filter und wechselt die Ansicht in einem einzigen Verlaufsschritt.
 
 Atlas und klassischer Explorer verwenden `importCMIF()` als Grenze für eine Datei oder eine URL und `datasetImportNotices()` für Abdeckung und übersprungene Eingaben. Im klassischen Explorer können mehrere Dateien einer Edition gemeinsam ausgewertet werden. Der Atlas hält die Herkunft der einzeln geladenen Quellen fest. Scheitert eine API-Folgeseite, werden die geladenen Nachweise mit einem Hinweis auf den Teilbestand übernommen. Ein Abbruch beendet den Import.
 

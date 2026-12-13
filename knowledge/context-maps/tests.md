@@ -9,11 +9,13 @@ method:
 status: draft
 language: de
 created: 2026-11-16
-updated: 2026-12-12
+updated: 2026-12-13
 related: [../architecture, ../testing, ../design]
 ---
 
 # Test Context Map
+
+Für Ortsdetail und Rückweg prüft `tests/browser/explorer_rework.py` Klick, Tastatur, Touch-Emulation und Browser-Verlauf an Briefen aus dem Hugo Schuchardt Archiv. Die Fälle und Grenzen stehen im [Prüfprotokoll](../testing.md#direktlink-zum-ortsdetail).
 
 - `test-overlap.js` prüft Normverweise, Rollenvergleich, Belegmengen und den Ortsindex im Export.
 

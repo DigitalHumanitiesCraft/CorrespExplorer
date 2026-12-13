@@ -19,8 +19,23 @@ let placesSortOrder = 'count-desc';
 let getFilteredLetters = null;
 let getAllLetters = null;
 let getDataIndices = null;
-let applyPlaceFilter = null;
-let switchView = null;
+let openPlaceLetters = null;
+let onDetailChange = null;
+
+export function placeDetail() {
+    return selectedPlaceId;
+}
+
+export function restorePlaceDetail(params) {
+    selectedPlaceId = params.get('placeDetail') || null;
+}
+
+export function focusPlaceDetail() {
+    if (!selectedPlaceId) return;
+    const title = elements.getById('place-detail-title');
+    title.focus({ preventScroll: true });
+    title.scrollIntoView({ block: 'start' });
+}
 
 // Callbacks for data updates
 let onDataUpdated = null;
@@ -32,8 +47,8 @@ export function initPlacesView(deps) {
     getFilteredLetters = deps.getFilteredLetters;
     getAllLetters = deps.getAllLetters;
     getDataIndices = deps.getDataIndices;
-    applyPlaceFilter = deps.applyPlaceFilter;
-    switchView = deps.switchView;
+    openPlaceLetters = deps.openPlaceLetters;
+    onDetailChange = deps.onDetailChange;
     onDataUpdated = deps.onDataUpdated;
 
     buildPlacesIndex();
@@ -59,10 +74,7 @@ export function initPlacesView(deps) {
     const filterBtn = elements.getById('place-filter-btn');
     if (filterBtn) {
         filterBtn.addEventListener('click', () => {
-            if (selectedPlaceId && applyPlaceFilter) {
-                applyPlaceFilter(selectedPlaceId);
-                if (switchView) switchView('letters');
-            }
+            if (selectedPlaceId) openPlaceLetters(selectedPlaceId);
         });
     }
 
@@ -180,19 +192,11 @@ export function countLettersByPlace(letters) {
 }
 
 /**
- * Show the letters of a place whose sending place the edition inferred. The places view has no
- * handle on the sidebar filter state, so it sets the existing checkbox of the feature filter and
- * lets its own change handler apply it; the checkbox exists only when the dataset has such letters.
+ * Open inferred places through the same navigation step as the other place letters.
  */
 function showInferredLetters(placeId) {
     const checkbox = document.querySelector('input[name="feature"][value="placeInferred"]');
-    if (!checkbox || !applyPlaceFilter) return;
-    if (!checkbox.checked) {
-        checkbox.checked = true;
-        checkbox.dispatchEvent(new Event('change'));
-    }
-    applyPlaceFilter(placeId);
-    if (switchView) switchView('letters');
+    if (checkbox) openPlaceLetters(placeId, true);
 }
 
 /**
@@ -288,12 +292,12 @@ export function renderPlacesList() {
     });
 
     // The open detail follows the filter like the list, otherwise its numbers would contradict the list
-    if (selectedPlaceId) {
-        if (counts[selectedPlaceId]) {
-            renderPlaceDetail(selectedPlaceId);
-        } else {
-            clearPlaceDetail();
-        }
+    if (selectedPlaceId && Object.hasOwn(counts, selectedPlaceId)) {
+        renderPlaceDetail(selectedPlaceId);
+    } else {
+        const invalid = Boolean(selectedPlaceId);
+        clearPlaceDetail();
+        if (invalid) onDetailChange();
     }
 }
 
@@ -321,7 +325,8 @@ function renderPlacesNote(coverage, placeCount, withoutPlace) {
  * Select a place and show its details
  */
 function selectPlace(placeId) {
-    if (!placesIndex[placeId]) return;
+    if (!Object.hasOwn(placesIndex, placeId)) return;
+    const changed = selectedPlaceId !== placeId;
     selectedPlaceId = placeId;
 
     document.querySelectorAll('.entity-card[data-place-id]').forEach(card => {
@@ -331,6 +336,8 @@ function selectPlace(placeId) {
     });
 
     renderPlaceDetail(placeId);
+    if (changed) onDetailChange(true);
+    focusPlaceDetail();
 }
 
 /**

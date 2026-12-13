@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-12-12
+updated: 2026-12-13
 authors: [Christopher Pollin]
 template:
   name: Vorlage Specification
@@ -183,6 +183,8 @@ Als Forschende möchte ich auf einen Ort klicken, um zu sehen, wie viele Briefe 
 - Anzahl der Briefe und die fünf häufigsten Absender.
 
 Stand: bedient. Popup der Karte und Detail der Ortsliste.
+
+Prüfaufgabe zum Teilen nach US-20. Das Detail Graz für 1913 öffnen, die Adresse in einem neuen Tab laden und die Briefe dieses Orts aufrufen. Zurück muss das Ortsdetail mit der Jahresauswahl wiederherstellen. Der Ortsfilter darf erst beim Aufruf der Briefe hinzukommen.
 
 Aufgabe: Wie viele Briefe schrieb Schuchardt aus Graz? Antwort: Briefe mit `place_sent.geonames_id` 2778067 und Absender Schuchardt.
 

@@ -1952,6 +1952,24 @@
     }
 }
 
+/* Keep all three place actions reachable when a shared link opens the narrow detail. */
+#places-view .entity-detail-actions {
+    flex-wrap: wrap;
+    margin: 0 0 var(--space-lg);
+    padding: 0;
+    border: 0;
+}
+
+#places-view .entity-detail-header {
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    overflow-wrap: anywhere;
+}
+
+#place-detail-title {
+    scroll-margin-block-start: calc(var(--navbar-height) + var(--space-lg));
+}
+
 /* What holds for the whole place list, said once instead of marked on every row */
 .places-note {
     margin: 0 0 var(--space-md);
