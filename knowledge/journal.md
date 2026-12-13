@@ -23,7 +23,7 @@ related: [project, specification, plan]
 
 ## Open
 
-Der Operator hat den [gemeinsamen Einstieg](plan.md#zugang-zu-den-ansichten) und den Erhalt der früheren Ansichten am 13. Dezember 2026 bestätigt. Die fachliche Abnahme der Umsetzung am Bildschirm bleibt offen. Die folgenden älteren Aufgaben bleiben bestehen. Die öffentliche Startadresse leitete beim Browserabruf auf `atlas.html` weiter. Startdatei, Atlas, Explorer-HTML und Explorer-Stylesheet entsprachen dem Stand von `origin/main` bei `75a2593`. Der lokale Stand enthält zusätzliche Änderungen.
+Der Operator hat den [gemeinsamen Einstieg](plan.md#zugang-zu-den-ansichten) und den Erhalt der früheren Ansichten am 13. Dezember 2026 bestätigt. Die fachliche Abnahme der Umsetzung am Bildschirm bleibt offen. Die folgenden älteren Aufgaben bleiben bestehen. Die öffentliche Startadresse führt über `atlas.html` zur Bestandssuche und den Ansichten. Der am 13. Dezember geprüfte öffentliche Stand `e39ae64` löste `75a2593` ab. Die lokale Korrektur des Themennetzes ist unveröffentlicht.
 
 Am 12. Dezember 2026 kam die lokale Rollenansicht hinzu. Ihre offenen Aufgaben stehen im [Übernahmeplan](plan.md#übernahme-des-bestandsvergleichs). Der folgende Stand vom 29. November beschreibt die frühere öffentliche Fassung. Die Arbeit folgt dem [Ausbauplan bis 0.12.0](plan.md#ausbau-bis-0120), Der erste Teil von Iteration 0.10.0 ist gebaut und gepusht, die öffentliche Fassung unter https://dhcraft.org/CorrespExplorer/ steht auf `6fe2879`. Die Session wurde am Abend des 2026-11-29 kontrolliert beendet. Der Einstieg für eine neue Session ist [CorrespExplorer als Forschungswerkzeug](research-workspace.md), der Prüfstand steht in [testing.md](testing.md).
 
@@ -50,6 +50,11 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 - Den Einstieg in das Hugo Schuchardt Archiv nannte sie „fast ein bisschen überfordernd“. Der Explorer öffnet mit allen Personen, Karte, Zeitleiste und Themenraster zugleich.
 
 ## Einträge
+
+### 2026-12-13 Zählung im Themennetz
+
+- Der [Vergleich der drei Einstiege](testing.md#direktlinks-zu-raum-themen-und-erwähnungen) trennt die Nachweise für Absendeort, Schlagwort und Personenerwähnung. Der öffentliche Vergleichsstand war `e39ae64`.
+- Die lokale Änderung zählt Schlagwörter einmal je Brief. Vorher schloss das Themennetz Briefe mit nur einem Schlagwort schon vor der Knotenzählung aus. Die [fachlichen Grenzen](data.md#drei-zugänge-zum-schuchardt-bestand) gelten unabhängig von der Darstellung. Die Folien und die veröffentlichte Fassung blieben unverändert.
 
 ### 2026-12-13 Gemeinsame Übersicht und frühere Darstellungen
 

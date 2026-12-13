@@ -12,7 +12,7 @@
 // nodes rebuilt on every scroll; the names are HTML options above it, so they keep focus, keyboard
 // and accessible names, and the pointer is matched to rows and years by geometry.
 
-import { escapeHtml, foldText, debounce, axisYear, personKey, placeKey, letterRecipients, isUnknownPlaceName } from '../utils.js';
+import { escapeHtml, foldText, debounce, axisYear, personKey, placeKey, letterRecipients, isUnknownPlaceName, subjectKey, subjectsByKey } from '../utils.js';
 import { state } from '../state-manager.js';
 import { renderDataTable } from './view-support.js';
 import { formatNumber as fmt, plural } from '../formatters.js';
@@ -56,15 +56,6 @@ const span = (a, b) => (a === b ? String(a) : `${a}–${b}`);
 const ofLetters = (part, whole) => (part === whole ? plural(whole, 'Brief', 'Briefe') : `${fmt(part)} von ${plural(whole, 'Brief', 'Briefen')}`);
 
 /**
- * Key of a subject, the same expression the state manager filters with
- * @param {{uri?: string, id?: string, label?: string}} subject
- * @returns {string}
- */
-function subjectKey(subject) {
-    return subject.uri || subject.id || subject.label;
-}
-
-/**
  * Letters per subject and year. A subject counts once per letter, also when the letter names it
  * twice. Letters without a year count in the total and in `undated`, not on the time axis.
  * @param {Array} letters
@@ -75,14 +66,9 @@ export function subjectProfiles(letters) {
     let yearMin = Infinity;
     let yearMax = -Infinity;
     for (const letter of letters) {
-        const subjects = letter.mentions?.subjects;
-        if (!subjects?.length) continue;
+        if (!letter.mentions?.subjects?.length) continue;
         const year = axisYear(letter);
-        const seen = new Set();
-        for (const subject of subjects) {
-            const key = subjectKey(subject);
-            if (!key || seen.has(key)) continue;
-            seen.add(key);
+        for (const [key, subject] of subjectsByKey(letter)) {
             let entry = byKey.get(key);
             if (!entry) {
                 entry = { key, label: subject.label || key, kind: LANGUAGE_CATEGORIES.has(subject.category) ? 'language' : 'topic', total: 0, undated: 0, years: new Map() };

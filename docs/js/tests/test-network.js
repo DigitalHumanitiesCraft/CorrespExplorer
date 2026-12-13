@@ -5,7 +5,8 @@
 // do not overlap
 
 import { parseCMIF } from '../cmif-parser.js';
-import { buildEgoNetwork, chordHitWidth, chordPaintOrder, egoGeometry, egoLayout, mostConnectedPerson, placeEgoLabels } from '../views/network-view.js';
+import { subjectProfiles } from '../views/topics-view.js';
+import { buildTopicsNetwork, buildEgoNetwork, chordHitWidth, chordPaintOrder, egoGeometry, egoLayout, mostConnectedPerson, placeEgoLabels } from '../views/network-view.js';
 import { personKey, letterRecipients } from '../utils.js';
 import { assert } from './test-runner.js';
 
@@ -31,6 +32,21 @@ export const NetworkTests = {
     name: 'Ego-Netzwerk',
 
     tests: [
+        {
+            name: 'HSA: Themenknoten zählen auch einzeln vergebene Schlagwörter, Kanten zählen gemeinsame Briefe',
+            async run() {
+                const letters = await hsa();
+                const totals = new Map(subjectProfiles(letters).subjects.map(s => [s.key, s.total]));
+                const { nodes, links } = buildTopicsNetwork(letters, 1, Infinity);
+                assert(nodes.every(n => totals.get(n.id) === n.total), 'Themenmatrix und Netz zählen verschieden');
+                const basque = 'http://lexvo.org/id/iso639-3/eus';
+                const spanish = 'http://lexvo.org/id/iso639-3/spa';
+                const pair = links.find(e => [e.source, e.target].includes(basque) && [e.source, e.target].includes(spanish));
+                assert(nodes.find(n => n.id === basque)?.total === 698, 'Baskisch einschließlich der Briefe mit nur einem Thema');
+                assert(pair?.count === 109, 'Briefe mit beiden Schlagwörtern');
+                assert(links.every(e => e.source !== e.target), 'Kein Thema darf sein eigener Nachbar sein');
+            }
+        },
         {
             name: 'HSA: Zentrum ist der Nachlassgeber, die Ebenen zählen wie die unabhängige Zählung',
             async run() {

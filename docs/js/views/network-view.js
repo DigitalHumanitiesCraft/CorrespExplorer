@@ -3,7 +3,7 @@
 // persons their letters mention, every node labelled. "Gesamt" is the earlier force-directed graph
 // of who wrote to whom, of contemporaries or of topics, kept because it serves other questions.
 
-import { debounce, foldText, motionMs, personKey, letterSenders, letterRecipients, escapeHtml } from '../utils.js';
+import { debounce, foldText, motionMs, personKey, letterSenders, letterRecipients, escapeHtml, subjectsByKey } from '../utils.js';
 import { NETWORK_DEFAULTS } from '../constants.js';
 import { elements } from '../dom-cache.js';
 import { formatNumber, plural } from '../formatters.js';
@@ -437,13 +437,10 @@ export function buildTopicsNetwork(letters, minCooccurrence, maxNodes) {
     const cooccurrence = new Map();
 
     letters.forEach(letter => {
-        const subjects = letter.mentions?.subjects || [];
-        if (subjects.length < 2) return;
-
-        // Track topic info
-        subjects.forEach(s => {
-            const sid = s.uri || s.id || s.label;
-            if (!sid) return;
+        if (!letter.mentions?.subjects?.length) return;
+        const subjects = subjectsByKey(letter);
+        // A single subject contributes to the node total even without a co-occurrence.
+        for (const [sid, s] of subjects) {
             if (!topicInfo.has(sid)) {
                 topicInfo.set(sid, {
                     id: sid,
@@ -452,22 +449,20 @@ export function buildTopicsNetwork(letters, minCooccurrence, maxNodes) {
                 });
             }
             topicInfo.get(sid).letterCount++;
-        });
+        }
 
-        // Track co-occurrences
-        for (let i = 0; i < subjects.length; i++) {
-            for (let j = i + 1; j < subjects.length; j++) {
-                const s1 = subjects[i].uri || subjects[i].id || subjects[i].label;
-                const s2 = subjects[j].uri || subjects[j].id || subjects[j].label;
-                if (!s1 || !s2) continue;
-
-                const edgeKey = [s1, s2].sort().join('|');
+        const keys = [...subjects.keys()];
+        for (let i = 0; i < keys.length; i++) {
+            for (let j = i + 1; j < keys.length; j++) {
+                const s1 = keys[i];
+                const s2 = keys[j];
+                const edgeKey = JSON.stringify([s1, s2].sort());
                 if (!cooccurrence.has(edgeKey)) {
                     cooccurrence.set(edgeKey, {
                         source: s1,
                         target: s2,
-                        sourceName: subjects[i].label || s1,
-                        targetName: subjects[j].label || s2,
+                        sourceName: topicInfo.get(s1).label,
+                        targetName: topicInfo.get(s2).label,
                         count: 0
                     });
                 }

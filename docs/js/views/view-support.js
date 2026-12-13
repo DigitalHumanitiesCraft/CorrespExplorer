@@ -2,7 +2,7 @@
 // the combobox of the search fields, the star button of the basket and the links and rows of the
 // detail dialogs. Kept here so the views do not each carry their own copy.
 
-import { escapeHtml, letterRecipients, personAuthority, personKey, placeKey, showToast } from '../utils.js';
+import { escapeHtml, letterRecipients, personAuthority, personKey, placeKey, showToast, subjectKey } from '../utils.js';
 import { BASKET_LIMITS, LETTER_FEATURES, languageLabel } from '../constants.js';
 import { isInBasket, addToBasket, removeFromBasket } from '../basket.js';
 import { state } from '../state-manager.js';
@@ -27,7 +27,7 @@ function placeName(key, letters) {
 
 function subjectLabel(key, letters) {
     for (const letter of letters) {
-        const subject = letter.mentions?.subjects?.find(s => (s.uri || s.id || s.label) === key);
+        const subject = letter.mentions?.subjects?.find(s => subjectKey(s) === key);
         if (subject?.label) return subject.label;
     }
     return key;

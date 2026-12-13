@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-12-12
+updated: 2026-12-13
 authors: [Christopher Pollin]
 template:
   name: Vorlage Datengrundlage
@@ -32,6 +32,16 @@ related: [project, architecture, specification, uncertainty-specification]
 ---
 
 # Daten
+
+## Drei Zugänge zum Schuchardt-Bestand
+
+Die drei Ansichten verwenden dieselben [HSA-Briefmetadaten](../docs/data/hsa-letters.json). Bei einer Auswahl zeigt die jeweilige Figur zum Vergleich auch Einträge außerhalb des gerade gewählten Merkmals. Die Briefliste folgt allen Filtern.
+
+- [Raum und Zeit](../docs/js/views/spacetime-view.js) gruppiert nach Absendeort und zuweisbarem Jahr. Zuerst scheiden Briefe ohne eindeutiges Jahr aus, dann die übrigen ohne verwendbare Koordinaten. Ein Punkt belegt weder eine Reiseroute noch den Aufenthaltsort des Empfängers. Die Figur behält die Nachbarorte und Jahre neben der Einzelwahl im Blick.
+- [Themenmatrix](../docs/js/views/topics-view.js) zählt pro Brief jedes erschlossene Schlagwort einmal. Eine Zeile umfasst auch Briefe ohne Jahr, ihre Jahreszellen nur zeitlich zuweisbare Briefe. Mehrere Schlagwörter können denselben Brief erschließen. „Baskisch“ als Schlagwort lässt die Sprache des Briefs und den konkreten Gesprächsinhalt offen. Die Matrix behält die anderen Themen neben dem gewählten Thema sichtbar.
+- [Korrespondenzkreis mit Erwähnungen](../docs/js/views/network-view.js) zählt die Vereinigungsmenge aus Briefpartnern und in den Briefen der Bezugsperson erwähnten Personen, jeweils ohne die Bezugsperson. Ein Schlüssel mit beiden Rollen zählt einmal. Fehlt eine Kennung, verwendet der Explorer eine lokale Referenz oder den Namen. Gleichnamige Menschen können so zusammenfallen und Namensvarianten derselben Person getrennt erscheinen. Der Außenring zeigt Personen ohne eigene Korrespondenz mit dem Zentrum in diesem Ausschnitt. Eine verzeichnete Erwähnung belegt weder persönlichen Kontakt noch, wer über wen welche Aussage machte. Dafür müssen Wortlaut, Sprecherrolle und Kontext am Brief geprüft werden.
+
+Im klassischen Explorer bestimmt `subjectKey` den Schlüssel eines Schlagworts in der Reihenfolge URI, Kennung, Bezeichnung. Das Themennetz zählt für die Größe eines dargestellten Knotens auch die Briefe mit diesem einen Schlagwort. Eine Kante zählt die Briefe, in denen beide Schlagwörter vorkommen. Mindesthäufigkeit und Knotengrenze schränken die Darstellung ein. Eine gemeinsame Verschlagwortung allein belegt keinen historischen Zusammenhang zwischen den Gegenständen.
 
 ## Erschließung der Auswahl
 

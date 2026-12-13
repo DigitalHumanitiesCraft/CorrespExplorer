@@ -523,6 +523,20 @@ export function placeKey(place) {
     return place?.geonames_id || place?.name || null;
 }
 
+// The classic explorer uses the same key for a matrix row, a network node and its filter.
+export function subjectKey(subject) {
+    return subject.uri || subject.id || subject.label;
+}
+
+export function subjectsByKey(letter) {
+    const subjects = new Map();
+    for (const subject of letter.mentions?.subjects || []) {
+        const key = subjectKey(subject);
+        if (key && !subjects.has(key)) subjects.set(key, subject);
+    }
+    return subjects;
+}
+
 // Names a source writes for an unknown place, such as the HSA placeholder "Unbekannt"
 const UNKNOWN_PLACE_PATTERNS = [
     /^Unbekannt$/i,
@@ -617,8 +631,7 @@ export function buildIndices(letters) {
             languages[code].letter_count++;
         }
 
-        for (const subject of letter.mentions?.subjects || []) {
-            const key = subject.uri || subject.label;
+        for (const [key, subject] of subjectsByKey(letter)) {
             subjects[key] ??= { label: subject.label, uri: subject.uri, category: subject.category, letter_count: 0 };
             subjects[key].letter_count++;
         }

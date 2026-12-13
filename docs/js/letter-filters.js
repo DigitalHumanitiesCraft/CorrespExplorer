@@ -1,5 +1,5 @@
 import { LETTER_FEATURES, NO_LANGUAGE } from './constants.js';
-import { axisYear, isOffYearAxis, letterRecipients, letterSenders, personKey, placeKey } from './utils.js';
+import { axisYear, isOffYearAxis, letterRecipients, letterSenders, personKey, placeKey, subjectKey as topicKey } from './utils.js';
 
 export const normalizePlaceKey = key => key?.replace(/^name:/, '') || null;
 const contains = (people, key) => people?.some(person => personKey(person) === key);
@@ -16,8 +16,6 @@ export function letterMonth(letter) {
     const month = letter.date?.slice(0, 7) || '';
     return /^\d{4}-(0[1-9]|1[0-2])$/.test(month) && Number(month.slice(0, 4)) === axisYear(letter) ? month : '';
 }
-
-const topicKey = topic => topic.uri || topic.id || topic.label;
 
 export function matchesLetterFilters(letter, filters) {
     const { temporal, year, day, month, languages, person, partner, sender, recipient,
