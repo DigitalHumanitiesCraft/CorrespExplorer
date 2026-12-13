@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="css/filter-sidebar.css">
     <link rel="stylesheet" href="css/rail.css">
     <link rel="stylesheet" href="css/time.css">
+    <link rel="stylesheet" href="css/calendar-history.css">
     <link rel="stylesheet" href="css/exchange-year-chart.css">
     <link rel="stylesheet" href="css/site-frame.css">
     <script type="module" src="js/site-frame.js"></script>
@@ -76,6 +77,8 @@
             <label for="file-input" class="dashboard-import">CMIF öffnen</label>
             <button type="button" class="nav-link" popovertarget="dashboard-tools" aria-label="Weitere Werkzeuge">Mehr</button>
             <div id="dashboard-tools" popover>
+            <a class="nav-link" href="index.html">Bestand wechseln</a>
+            <a class="nav-link" href="atlas.html?dataset=triangle&amp;view=overlap">Bestände vergleichen</a>
             <a href="explore.html?json=data/hsa-letters.json&amp;view=comparison&amp;compareA=34446283&amp;compareB=18030027&amp;compareYear=1913" class="nav-link">HSA-Briefwechsel vergleichen</a>
             <a href="index.html?dataset=hsa#classic-preview" class="nav-link">Beispielbrief und URL-Import</a>
             <a href="wissenskorb.html" class="nav-link basket-nav-link" title="Wissenskorb" id="basket-nav-link">
@@ -197,6 +200,8 @@
                             <button type="button" class="view-btn" data-view="timeline" aria-controls="timeline-view" aria-pressed="false" aria-label="Jahre, Briefe pro Jahr" data-tooltip="Timeline" data-tooltip-desc="Zeitliche Verteilung der Korrespondenz">
                                 <i class="fas fa-chart-line" aria-hidden="true"></i> <span class="view-btn-text">Jahre</span>
                             </button>
+                            <button type="button" class="view-btn" data-view="activity" aria-controls="calendar-history" aria-pressed="false">Kalender</button>
+                            <button type="button" class="view-btn" data-view="chronik" aria-controls="calendar-history" aria-pressed="false">Chronik</button>
                             <button type="button" class="view-btn" data-view="topics" aria-controls="topics-view" aria-pressed="false" aria-label="Themen" data-tooltip="Themen" data-tooltip-desc="Verschlagwortete Inhalte filtern">
                                 <i class="fas fa-tags" aria-hidden="true"></i> <span class="view-btn-text">Themen</span>
                             </button>
@@ -238,7 +243,7 @@
                                     <button type="button" class="dash-open" data-open="timeline" aria-describedby="dash-open-timeline"><span class="dash-name">Zeit</span></button>
                                     <!-- Selecting is said once for the whole dashboard; fresh readers saw the period
                                          handles but not that persons, places, topics and languages can be clicked -->
-                                    <p class="dash-hint">Ein Klick auf Person, Ort, Thema oder Sprache und Ziehen über Jahre wählen aus und filtern alle Ansichten</p>
+                                    <p class="dash-hint">Jahre ziehen oder einen Eintrag wählen, um alle Ansichten zu filtern.</p>
                                 </div>
                                 <span class="visually-hidden" id="dash-open-timeline">öffnet die Zeitleiste</span>
                                 <div class="dash-years-box" id="dash-years-box">
@@ -400,9 +405,11 @@
                 <!-- Time: the letters per year above, the chosen period in its finest legible
                      resolution below (timeline-view.js); the former views Jahre, Tage and Chronik -->
                 <div id="timeline-view" class="tab-content">
+                    <div id="calendar-history" class="hidden"></div>
                     <div class="tv">
                         <div class="view-header">
                             <h2 class="view-header__title">Zeit</h2>
+                            <label class="tv-year-choice"><select id="tv-year" aria-label="Jahr auswählen"></select></label>
                             <p class="view-header__description">Oben die Briefe je Jahr, nach Sprache gestapelt. Ziehen oder Pfeiltasten wählen einen Zeitraum. Darunter der Zeitraum, bei wenigen Briefen jeder Brief einzeln auf der Zeitachse, die Briefe der zentralen Person über, die an sie unter der Achse.</p>
                         </div>
                         <div class="tv-profile">
@@ -431,7 +438,7 @@
                         <div class="tv-detail">
                             <div class="tv-detail__head">
                                 <span id="tv-unit" class="tv-unit"></span>
-                                <button type="button" id="chronik-enrich-btn" class="tv-quiet" title="Fragt Wikidata nach den Lebensdaten der Personen mit Normdaten, erst nach Ihrer Bestätigung">Lebensdaten der Personen aus Wikidata laden</button>
+                                <button type="button" id="chronik-enrich-btn" class="tv-quiet" title="Fragt Wikidata nach den Lebensdaten der Personen mit Normdaten, erst nach Ihrer Bestätigung">Lebensdaten laden</button>
                                 <span id="chronik-enrich-status" class="tv-quiet-status hidden">Lebensdaten aus Wikidata geladen</span>
                             </div>
                             <div id="tv-figure" class="tv-figure">
@@ -581,12 +588,12 @@
                         <div class="view-header">
                             <h2 class="view-header__title">Netzwerk-Analyse</h2>
                             <p class="view-header__description" id="network-info-text">Korrespondenten die in denselben Jahren aktiv sind</p>
-                            <button type="button" id="network-options-toggle" aria-expanded="false" aria-controls="network-options">Ansicht und Sprache <span aria-hidden="true">▾</span></button>
+                            <button type="button" id="network-options-toggle" aria-expanded="false" aria-controls="network-options">Sprachen <span aria-hidden="true">▾</span></button>
+                        </div>
+                        <div class="net-bar">
+                            <div class="net-seg" id="network-levels" role="radiogroup" aria-label="Was das Netzwerk zeigt"></div>
                         </div>
                         <div id="network-options" hidden>
-                            <div class="net-bar">
-                                <div class="net-seg" id="network-levels" role="radiogroup" aria-label="Was das Netzwerk zeigt"></div>
-                            </div>
                             <div class="view-key" id="network-key"></div>
                         </div>
                         <div class="ego-corner" id="network-corner"></div>
@@ -629,7 +636,11 @@
                         </div>
                         <div class="network-coverage" id="network-coverage"></div>
                         <div id="network-graph" class="network-graph"></div>
-                        <ul class="ego-list" id="network-ego-list" aria-label="Personen im Bild"></ul>
+                        <div class="ego-directory">
+                            <input type="search" id="network-search" aria-label="Person im Netzwerk suchen" placeholder="Person suchen" autocomplete="off">
+                            <span id="network-search-status" role="status"></span>
+                            <ul class="ego-list" id="network-ego-list" aria-label="Personen im Bild"></ul>
+                        </div>
                         <div id="network-table"></div>
                         <div class="network-legend" id="network-legend">
                             <div class="legend-item">

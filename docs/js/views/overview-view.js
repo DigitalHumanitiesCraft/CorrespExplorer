@@ -544,7 +544,16 @@ function renderYears(filter) {
     box.setAttribute('aria-label', `Briefe pro Jahr von ${model.first} bis ${model.last}, ${number(dated)} datierte von ${number(all)} Briefen, höchstens ${number(model.peak)} in einem Jahr. Pfeiltasten wählen ein Jahr, mit Umschalt einen Zeitraum, Eingabe setzt ihn, Escape hebt ihn auf.`);
     const axis = document.getElementById('dash-axis');
     if (axis) {
-        axis.replaceChildren(element('span', '', String(model.first)), element('span', '', String(model.last)));
+        const step = [1, 2, 5, 10, 20, 50, 100, 200].find(n => n * band >= 60) || 500;
+        const labels = [];
+        for (let year = Math.ceil(model.first / step) * step; year < model.last; year += step) {
+            const x = (year - model.first + .5) * band;
+            if (Math.min(x, width - x) < 52) continue;
+            const label = element('span', 'dash-year-tick', String(year));
+            label.style.left = (100 * x / width) + '%';
+            labels.push(label);
+        }
+        axis.replaceChildren(element('span', '', String(model.first)), ...labels, element('span', '', String(model.last)));
     }
 }
 

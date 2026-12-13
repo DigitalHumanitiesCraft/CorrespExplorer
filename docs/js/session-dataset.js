@@ -3,10 +3,11 @@ const KEY = 'cmif-data';
 const PREFIX = 'gzip:';
 
 export async function saveDataset(data, signal) {
+    const key = data.sourceInfo?.atlasSelection ? 'atlas-selection' : KEY;
     const json = JSON.stringify(data);
     signal?.throwIfAborted();
     try {
-        sessionStorage.setItem(KEY, json);
+        sessionStorage.setItem(key, json);
         return;
     } catch (error) {
         if (error.name !== 'QuotaExceededError' || !globalThis.CompressionStream ||
@@ -21,11 +22,11 @@ export async function saveDataset(data, signal) {
         binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
     }
     signal?.throwIfAborted();
-    sessionStorage.setItem(KEY, PREFIX + btoa(binary));
+    sessionStorage.setItem(key, PREFIX + btoa(binary));
 }
 
-export async function readDataset() {
-    const value = sessionStorage.getItem(KEY);
+export async function readDataset(atlasSelection = false) {
+    const value = sessionStorage.getItem(atlasSelection ? 'atlas-selection' : KEY);
     if (!value) return null;
     if (!value.startsWith(PREFIX)) return JSON.parse(value);
     const bytes = Uint8Array.from(atob(value.slice(PREFIX.length)), c => c.charCodeAt(0));

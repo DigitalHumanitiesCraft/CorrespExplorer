@@ -50,7 +50,7 @@ Die Kopfzeile des Explorers nennt den Bestand und die Gegenstände Start, Briefe
 | Zeit | Zeit, Vergleichen |
 | Themen | Themen mit Raster und Anteile |
 
-Der Schalter zwischen den Darstellungen steht im Kopf der Ansicht neben dem Titel. „Vergleichen“ ist eine Handlung des Gegenstands und vergleicht, was er listet, bei Zeit zwei Zeiträume. Die älteren Adressen bleiben gültig, `view=activity` und `view=chronik` öffnen die Zeitansicht, `view=questions` die Startansicht.
+Der Schalter zwischen den Darstellungen steht im Kopf der Ansicht neben dem Titel. „Vergleichen“ ist eine Handlung des Gegenstands und vergleicht, was er listet, bei Zeit zwei Zeiträume. Die älteren Adressen bleiben gültig, `view=activity` öffnet den Kalender, `view=chronik` die Chronik, `view=questions` die Startansicht.
 
 ### Filterseitenleiste
 
@@ -148,7 +148,7 @@ Die Ortsliste zählt in jeder Zeile Briefe, Absender und Jahre aus derselben Aus
 
 „Datierung auf den Tag genau“ filtert nach der Auflösung des Datums. Ein als unsicher gekennzeichneter Tag bleibt in der Auswahl. Der Balken für Briefe außerhalb der Jahresachse ersetzt ein gewähltes Jahr und erhält die übrigen Filter.
 
-Zeit ist eine Ansicht ohne Untermenü, von der ganzen Spanne bis zum einzelnen Brief (`timeline-view.js`). Sie ersetzt die früheren Darstellungen Jahre, Tage und Chronik.
+Zeit bietet Jahre, Kalender und Chronik als benachbarte Schalter. In der Jahresansicht zeigt die obere Grafik die Verteilung je Jahr. Die untere nennt die Einheit der Schreibrichtung. Für ein Quartal fehlen unter Umständen hinreichend genaue Angaben. Die Jahresauswahl bleibt beim Wechsel erhalten.
 
 Auf schmalen Fenstern steht zwischen Jahresprofil und Detailfigur ein Aufklapper „Sprachen und Datierung“. Er enthält dieselbe Sprachwahl und Datierungslegende wie die offene Desktopansicht. Das Jahresprofil bleibt direkt bedienbar, eine senkrechte Geste darüber scrollt die Ansicht. Ein einzelner aktiver Filter lässt sich an seiner Marke entfernen. Bei mehreren Filtern bleibt zusätzlich „Filter aufheben“ erreichbar.
 
@@ -156,7 +156,9 @@ Auf schmalen Fenstern steht zwischen Jahresprofil und Detailfigur ein Aufklapper
 - Rechts davon ein Balken für die Briefe ohne Jahr, der sie auswählt, und der Balken „Spanne“ für Zeiträume über mehrere Jahre, der nicht filtert (Entscheidung E5). Eine Schraffur zeigt den Anteil unscharf oder erschlossen datierter Briefe eines Jahrs.
 - Darunter der gewählte Zeitraum in der feinsten Auflösung, die für seine Länge lesbar bleibt: in Monaten, Quartalen, Halbjahren oder Jahren gezählt, wenn er viele Briefe enthält, als einzelne Briefe auf einer echten Zeitachse, wenn er wenige enthält, sodass eine Lücke zwischen zwei Briefen ein Abstand ist. Ein Zeitraum von einem Jahr zeigt immer die einzelnen Briefe. Mit einer zentralen Person stehen ihre Briefe über der Achse und die Briefe an sie darunter, der Wechsel liest sich als Dialog.
 
-Aus der Chronik geblieben sind die Stelle eines Briefs im Briefwechsel zweier Personen („493. von 521 Briefen zwischen beiden“) und, nach einer Anreicherung, die erst ein Knopf „Lebensdaten der Personen aus Wikidata laden“ auslöst, Lebensdaten und Alter. Entfallen sind die drei Layouts der Chronik mit ihrem Schalter, Porträts und Lebensbalken, aus der Tagesansicht die Kalender-Heatmap, die Wochentagszeilen und der Satz zum briefreichsten Tag. Diese Auswahl trafen die Bau-Agenten, der Operator hat sie nicht bestätigt. Gebaut in `c6185bc` und dem folgenden Commit, vom Operator nicht gesehen.
+Seit dem 13. Dezember 2026 sind Kalender, Wochentage, Spitzentag, Karten, Kompaktliste und zweispaltige Chronik wieder erreichbar. Lebensdaten erscheinen bei belegten Angaben. Eine geschätzte Lebensdauer für fehlende Sterbejahre wird nicht eingesetzt.
+
+Historischer Stand vom November 2026. Aus der Chronik geblieben sind die Stelle eines Briefs im Briefwechsel zweier Personen („493. von 521 Briefen zwischen beiden“) und, nach einer Anreicherung, die erst ein Knopf „Lebensdaten der Personen aus Wikidata laden“ auslöst, Lebensdaten und Alter. Entfallen sind die drei Layouts der Chronik mit ihrem Schalter, Porträts und Lebensbalken, aus der Tagesansicht die Kalender-Heatmap, die Wochentagszeilen und der Satz zum briefreichsten Tag. Diese Auswahl trafen die Bau-Agenten, der Operator hat sie nicht bestätigt. Gebaut in `c6185bc` und dem folgenden Commit, vom Operator nicht gesehen.
 
 Seit `7e04269` hat die Ansicht keinen eigenen Knopf „Briefe zeigen“ mehr, die Briefe öffnet die Zahl der Auswahlzeile. Die beiden Tabellen heißen „Briefe je Jahr als Tabelle“ und „Die Briefe des Zeitraums als Tabelle“. Mit Umschalt und Pfeiltasten erweitert die Tastatur den Zeitraum ohne den Regler.
 
@@ -273,7 +275,7 @@ Berechnet nach der WCAG-Formel am 2026-10-29, 2026-11-05 und 2026-11-14. Die ver
 
 ### Fokus, Tastatur, Struktur
 
-- Alle interaktiven Elemente haben einen sichtbaren Fokus, global ein 3px-Umriss in `--color-primary`. Ziele sind mindestens 24 x 24px. Die Ausnahme E6 galt den Zellen der Kalender-Heatmap, die mit der Darstellung Tage aus der Oberfläche entfallen ist.
+- Alle interaktiven Elemente haben einen sichtbaren Fokus, global ein 3px-Umriss in `--color-primary`. Ziele sind mindestens 24 x 24px. Die Ausnahme E6 galt den Zellen der Kalender-Heatmap, die in der jetzigen Fassung auch über die Pfeiltasten erreichbar sind.
 - Jede Figur hat einen Tastaturweg zu denselben Daten: die Ortsliste für Karte und Raum-Zeit, die Liste unter dem Korrespondenzkreis, die Namen als Knöpfe in Themen, die Sprachlegende als Knöpfe für den Sprachfilter, Pfeiltasten in Kreis, Karte und Zeitdiagramm der Startansicht und im Profil der Zeit, dort mit Umschalt auch für einen Zeitraum, die Tabelle hinter einem ruhigen Schalter unter Zeit, Netzwerk, Erwähnungsfluss, Themen und Ortsliste (`renderDataTable()`, Regel 4).
 - Dialoge, Filterseitenleiste und Briefauszug schließen mit Escape und geben den Fokus zurück. Dialoge haben `role="dialog"`, `aria-modal` und `aria-labelledby` und halten den Fokus.
 - `explore.html` hat ein `h1` vor der Seitenleiste, die Ansichtstitel sind `h2`. Erklärende Zeilen unter den Titeln sind unsichtbar und bleiben für Screenreader im Dokument.

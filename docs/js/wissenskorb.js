@@ -128,9 +128,10 @@ async function loadData(sharedJsonPath = null) {
             ? { json: sharedJsonPath }
             : JSON.parse(sessionStorage.getItem('correspDataSource') || 'null');
         if (source?.upload) {
-            const data = await readDataset();
+            const data = await readDataset(source.atlasSelection);
             if (data?.loadedAt === source.upload && datasetKey(data.sourceInfo) === sessionStorage.getItem('correspDatasetKey')) {
                 uploadIdentity = data.sourceInfo?.identity || null;
+                if (source.atlasSelection || uploadIdentity) document.getElementById('share-btn').classList.add('hidden');
                 allLetters = data.letters || [];
                 dataIndices = data.indices || {};
             }

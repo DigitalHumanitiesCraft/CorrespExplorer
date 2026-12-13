@@ -319,9 +319,7 @@ class Smoke:
             assert [failure["name"] for failure in files["skipped"]] == ["broken.xml"]
 
     def retired_links(self) -> None:
-        # Links of the retired tutorial, days and chronicle views still open without an error:
-        # demo and tour are ignored, view=activity and view=chronik open the time view, and a
-        # tutorial link without a dataset reaches the start page without the missing-dataset notice
+        # Legacy tutorial parameters leave the restored calendar and chronicle intact.
         ctx = self.context()
         page = ctx.new_page()
         errors: list[str] = []
@@ -334,6 +332,9 @@ class Smoke:
             page.goto(f"{self.base}explore.html?view={old}&{HSA}&demo=true&tour=0")
             _loaded(page)
             page.wait_for_timeout(500)
+            selector = ".ch-calendar" if old == "activity" else ".ch-records"
+            expect(page.locator("#calendar-history " + selector)).to_be_visible()
+            assert parse_qs(urlparse(page.url).query)["view"] == [old]
             views[old] = page.get_attribute(".tab-content.active", "id")
         # The start page asks for the file list of a local edition, which the published site
         # lacks (a 404 by design), so from here on only script errors count
@@ -1843,8 +1844,12 @@ class Smoke:
             assert report()["selection"] != first["selection"]
             assert "overlapSource" not in page.url
             state = page.evaluate("history.state")
-            assert set(state) == {"atlasImport", "atlasPair"}
+            assert set(state) == {"atlasImport", "atlasPair", "localRoute"}
             assert isinstance(state["atlasPair"], int)
+            assert isinstance(state["localRoute"], int)
+            assert parse_qs(urlparse(page.url).query) == {
+                "dataset": ["imported"], "view": ["overlap"]
+            }
             page.go_back()
             expect(pairs).to_have_value("0-2")
             assert report() == first
@@ -2608,7 +2613,7 @@ def _checks(
             smoke.fixture_network,
         ),
         (
-            "retired links (demo, tour, view=activity, view=chronik) open without error",
+            "legacy links retain the calendar and chronicle",
             smoke.retired_links,
         ),
         (

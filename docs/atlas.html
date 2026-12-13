@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/atlas-topic-picker.css">
 <link rel="stylesheet" href="css/atlas-records-compact.css">
 <script type="module" src="js/start-catalog.js"></script>
+<script type="module" src="js/start-profiles.js"></script>
 <script type="module" src="js/upload-entry.js"></script>
 <script type="module" src="js/collection-search.js"></script>
 </head>
@@ -33,7 +34,7 @@
 <button type="submit">Suchen</button><ul id="start-catalogue-options" class="start-catalogue-options" role="listbox" aria-label="Bestandstreffer" hidden></ul></div>
 <p id="start-catalogue-status" role="status"></p></form><a class="import" href="atlas.html?import=files">CMIF öffnen</a></header>
 <main class="upload-home" id="upload-home" tabindex="-1">
-    <h1 class="upload-home__intro"><img src="assets/correspexplorer/correspexplorer-logo-144.png" alt="" width="72" height="72">CorrespExplorer</h1>
+    <h1 class="upload-home__intro">Briefbestände erkunden</h1>
     <form class="collection-search" id="collection-search" role="search" aria-label="Briefbestände suchen">
         <div class="collection-search__field">
             <input id="collection-search-query" type="search" autocomplete="off" aria-label="Briefbestände suchen" placeholder="Person oder Bestand suchen">
@@ -41,11 +42,62 @@
             <div id="collection-search-intro" class="collection-search__intro" role="group" aria-label="Was sich suchen lässt" hidden></div>
         </div>
         <p id="collection-search-status" class="collection-search__status" role="status"></p>
-        <p class="collection-search__source" id="collection-search-source">Durchsucht <a href="https://correspsearch.net/">correspSearch</a>, das Verzeichnis edierter Briefe der Berlin-Brandenburgischen Akademie der Wissenschaften.</p>
+        <p class="collection-search__source" id="collection-search-source">Suche in <a href="https://correspsearch.net/">correspSearch</a></p>
     </form>
     <section id="collection-search-detail" class="collection-search__detail" aria-labelledby="collection-search-name" hidden></section>
+    <section class="research-entry" aria-labelledby="sample-archive">
+        <figure class="start-timeline">
+            <div class="start-timeline__axis" hidden>
+                <span>Briefe je Versandjahr</span>
+                <div class="start-timeline__ticks" aria-hidden="true"></div>
+            </div>
+            <div class="start-example" data-start-example="hsa">
+                <div class="start-example__heading">
+                    <h2 id="sample-archive"><a class="start-example__name" href="explore.html?json=data/hsa-letters.json&amp;view=overview">Hugo Schuchardt Archiv</a></h2>
+                    <span class="start-example__coverage" hidden></span>
+                    <a class="year-peak" hidden></a>
+                    <select class="start-example__picker" hidden><option value="">Jahr öffnen</option></select>
+                </div>
+                <div class="start-example__track" role="group" hidden></div>
+            </div>
+        </figure>
+        <nav class="research-index" aria-label="Schuchardt erkunden">
+            <div><h3>Personen</h3>
+                <a href="explore.html?json=data/hsa-letters.json&amp;view=persons">Register</a>
+                <a href="explore.html?json=data/hsa-letters.json&amp;view=network">Netzwerk</a>
+                <a href="explore.html?json=data/hsa-letters.json&amp;view=mentions-flow">Erwähnungen</a>
+                <a href="briefwechsel.html">Briefwechsel</a>
+            </div>
+            <div><h3>Orte</h3>
+                <a href="explore.html?json=data/hsa-letters.json&amp;view=map">Karte</a>
+                <a href="explore.html?json=data/hsa-letters.json&amp;view=places">Ortsregister</a>
+                <a href="atlas.html?dataset=hsa&amp;view=map&amp;place=2778067&amp;comparePlace=2761369&amp;network=places&amp;from=1913&amp;to=1913">Ortsnetz Graz und Wien</a>
+                <a href="explore.html?json=data/hsa-letters.json&amp;view=spacetime">Raum und Zeit</a>
+            </div>
+            <div><h3>Zeit</h3>
+                <a href="explore.html?view=timeline&amp;json=data%2Fhsa-letters.json">Zeitstrahl</a>
+                <a href="explore.html?json=data/hsa-letters.json&amp;view=activity">Kalender</a>
+                <a href="explore.html?json=data/hsa-letters.json&amp;view=chronik">Chronik</a>
+                <a href="explore.html?json=data/hsa-letters.json&amp;view=places&amp;placeDetail=2778067&amp;year=1913">Graz 1913</a>
+            </div>
+            <div><h3>Briefe</h3>
+                <a href="explore.html?json=data/hsa-letters.json&amp;view=letters">Briefliste</a>
+                <a href="explore.html?json=data/hsa-letters.json&amp;view=topics">Themen</a>
+                <a href="explore.html?json=data/hsa-letters.json&amp;view=topics&amp;variant=treemap">Themenanteile</a>
+                <a href="explore.html?json=data/hsa-letters.json&amp;view=comparison">Vergleichen</a>
+            </div>
+        </nav>
+        <nav class="research-related" aria-label="Weitere Bestände und Werkzeuge">
+            <a href="index.html#main-content">Bestände nach Versandjahr</a>
+            <a href="atlas.html?dataset=triangle&amp;view=overlap">Verflechtungen</a>
+            <a href="atlas.html?dataset=schoenbach&amp;view=connections">Ortsverbindungen</a>
+            <a href="atlas.html?dataset=schoenbach-comparison&amp;view=collections">Editionsvergleich</a>
+            <a href="edition-cube.html">Schönbach im Raum-Zeit-Würfel</a>
+            <a href="wissenskorb.html">Wissenskorb</a>
+        </nav>
+    </section>
     <section class="drop-area" aria-labelledby="upload-title">
-        <p id="upload-title">Eigene Briefverzeichnisse im CMIF-Format öffnen, dem Austauschformat für Briefmetadaten, in dem auch correspSearch sammelt. Die Dateien verlassen Ihren Rechner nicht<span class="drop-area__drag-hint">, Sie können sie auch hierher ziehen</span>.</p>
+        <p id="upload-title">Eigene CMIF-Dateien bleiben im Browser<span class="drop-area__drag-hint">. Dateien hierher ziehen</span>.</p>
         <div class="drop-area__actions">
             <button id="choose-files" type="button">Dateien auswählen</button>
             <a href="atlas.html?import=url">CMIF-Datei aus dem Netz laden</a>
@@ -56,6 +108,7 @@
 <header class="workbench-head atlas-head public-head" role="presentation">
     <section class="workbench-frame" aria-label="Atlas bedienen">
         <nav class="workbench-nav" id="atlas-views" aria-label="Darstellung" hidden>
+            <button type="button" id="atlas-overview" title="Aktuelle Auswahl in der verknüpften Übersicht erkunden">Übersicht</button>
             <button type="button" id="view-time" aria-pressed="false">Zeit</button>
             <button type="button" id="view-space" aria-pressed="false" hidden>Karte</button>
             <button type="button" id="view-spacetime" aria-pressed="false" hidden>Raum–Zeit</button>
@@ -66,6 +119,7 @@
             <div class="atlas-view-picker">
                 <label class="sr" for="atlas-view-select">Ansicht</label>
                 <select id="atlas-view-select">
+                    <option value="overview">Übersicht der Auswahl</option>
                     <option value="time">Zeit</option>
                     <option value="map">Karte</option>
                     <option value="spacetime">Raum–Zeit</option>

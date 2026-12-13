@@ -60,8 +60,7 @@ const VIEW_GROUPS = {
     letters: ['letters'],
     persons: ['persons', 'network'],
     places: ['map', 'spacetime', 'places'],
-    // One view from the whole period to the single letters; view=activity and view=chronik open it
-    time: ['timeline'],
+    time: ['timeline', 'activity', 'chronik'],
     topics: ['topics']
 };
 // The comparison is an action on persons, places or periods and stays with the subject it was
@@ -124,8 +123,6 @@ function detectAvailableViews() {
             available: mentionedPersonsIndex.size > 0,
             reason: mentionedPersonsIndex.size > 0 ? null : 'Keine Mentions-Daten im Datensatz'
         },
-        // Not views of their own any more: older links with view=chronik or view=activity open
-        // the time view (switchView), and these entries let such a link pass the check in init()
         chronik: {
             available: hasLetters,
             reason: hasLetters ? null : 'Keine Briefe vorhanden'
@@ -180,7 +177,7 @@ function syncWorkspaceHeader() {
     actions.querySelectorAll('.view-btn').forEach(btn => {
         const visible = !btn.disabled && (btn.dataset.view === 'mentions-flow'
             ? group === 'persons'
-            : group in COMPARISON_MODE && group !== 'persons');
+            : group in COMPARISON_MODE);
         btn.classList.toggle('hidden', !visible);
         hasActions ||= visible;
     });
@@ -190,7 +187,9 @@ function syncWorkspaceHeader() {
     actions.classList.toggle('hidden', !hasActions);
     document.getElementById('workspace-view-controls').classList.toggle('hidden', !showVariants && !hasActions);
     document.querySelectorAll('.view-group-btn').forEach(btn => {
-        btn.setAttribute('aria-pressed', String(btn.dataset.group === group));
+        const active = btn.dataset.group === group;
+        if (btn.tagName === 'A') btn.setAttribute('aria-current', active ? 'page' : 'false');
+        else btn.setAttribute('aria-pressed', String(active));
     });
 }
 
@@ -217,7 +216,7 @@ function updateViewTitle() {
         title.textContent = countOf(selectedCorpus().places.size, corpusSummary.places.size, 'Orte', 'Orten');
     } else if (group === 'time') {
         // Count and period of the selection stand once, in the line at the lower edge (rule 1)
-        title.textContent = 'Briefe im Lauf der Zeit';
+        title.textContent = 'Briefe je Jahr';
     } else if (group === 'topics') {
         // The topics figure keeps the subjects beside a chosen one, so it counts them itself
         const topics = topicCounts();
@@ -329,7 +328,8 @@ async function init() {
                 subject: state.filters.subject,
                 features: state.filters.features || [],
                 languages: state.filters.languages,
-                years: state.filters.temporal && !state.filters.temporal.undated
+                years: state.filters.year != null ? [state.filters.year, state.filters.year]
+                    : state.filters.temporal && !state.filters.temporal.undated
                     ? [state.filters.temporal.min, state.filters.temporal.max] : null,
                 active: hasActiveFilter()
             }),
@@ -338,8 +338,8 @@ async function init() {
             toggleSubject: key => (state.filters.subject === key ? clearSubjectFilter() : applySubjectFilter(key)),
             toggleLanguage,
             toggleFeature,
-            setYearRange,
-            releaseYears: () => releaseMark('time'),
+            setYearRange: setPeriod,
+            releaseYears: () => setPeriod(null),
             isViewAvailable: view => Boolean(availableViews[view]?.available),
             openLanguageList: anchor => openLanguageFilters(anchor)
         });
@@ -384,7 +384,10 @@ async function init() {
             onCalendarDayChange: updateUrlState,
             getFilteredLetters: () => filteredLetters,
             getAllLetters: () => allLetters,
-            getLetterEvidenceContext: letter => letterEvidenceSource(state.getMeta(), datasetSource, letter.file),
+            getLetterEvidenceContext: letter => letter.atlas ? {
+                edition: letter.atlas.atlas_edition, source: letter.atlas.atlas_source,
+                provider: letter.atlas.atlas_provider, licence: letter.atlas.atlas_licence
+            } : letterEvidenceSource(state.getMeta(), datasetSource, letter.file),
             hasActiveFilter,
             showLettersOfPerson,
             renderLanguageKey: renderViewLanguageKey
@@ -430,6 +433,13 @@ async function init() {
             }
         });
         initNetworkViewModule({
+            variantHref: variant => {
+                if (datasetSource?.type !== 'preprocessed') return null;
+                const params = paramsForView('network', new URLSearchParams(location.search));
+                if (variant === 'correspondence') params.delete('variant');
+                else params.set('variant', variant);
+                return '?' + params;
+            },
             onVariantChange: updateUrlState,
             getFilteredLetters: () => state.getFilteredLetters(),
             getAllLetters: () => allLetters,
@@ -502,7 +512,7 @@ function handOverDatasetToBasketPage(data) {
     sessionStorage.removeItem('correspData');
     sessionStorage.removeItem('correspDataSource');
     if (isAllowedJsonPath(jsonPath) || data.loadedAt) {
-        const source = isAllowedJsonPath(jsonPath) ? { json: jsonPath } : { upload: data.loadedAt };
+        const source = isAllowedJsonPath(jsonPath) ? { json: jsonPath } : { upload: data.loadedAt, atlasSelection: Boolean(data.sourceInfo?.atlasSelection) };
         sessionStorage.setItem('correspDataSource', JSON.stringify(source));
         return;
     }
@@ -549,6 +559,13 @@ async function loadData() {
         return data;
     }
 
+    if (params.has('selection')) {
+        const snapshot = await readDataset(true);
+        if (!snapshot?.sourceInfo?.atlasSelection || snapshot.sourceInfo.identity !== params.get('selection')) {
+            throw new Error('Diese Auswahl ist nur im ursprünglichen Tab verfügbar. Öffnen Sie sie erneut im Atlas.');
+        }
+        return snapshot;
+    }
     let stored;
     try {
         stored = await readDataset();
@@ -571,6 +588,7 @@ async function loadData() {
 // Update UI with data info
 function updateUI(data) {
     const titleEl = elements.datasetTitle;
+    if (titleEl && data.sourceInfo?.source === 'data/hsa-letters.json') titleEl.textContent = 'Hugo Schuchardt Archiv';
     if (titleEl && data.meta?.title) {
         titleEl.textContent = data.meta.title;
         // The navbar truncates a long title; the tooltip keeps it readable in full
@@ -582,7 +600,9 @@ function updateUI(data) {
 
     const importNotice = document.getElementById('import-notice');
     if (importNotice) {
-        importNotice.textContent = datasetImportNotices(data).join(' ');
+        const notices = datasetImportNotices(data);
+        if (data.sourceInfo?.atlasSelection) notices.unshift('Lokale Auswahl aus dem Atlas. Nur in diesem Tab verfügbar.');
+        importNotice.textContent = notices.join(' ');
         importNotice.classList.toggle('hidden', !importNotice.textContent);
     }
 
@@ -842,11 +862,6 @@ function toggleFeature(key) {
     setFeature(key, !state.filters.features?.includes(key));
 }
 
-function setYearRange(min, max) {
-    const whole = min === dateRange.min && max === dateRange.max;
-    applyFilters({ temporal: whole ? null : { min, max } });
-}
-
 /** A period chosen in the time view replaces a year picked in another figure. */
 function setPeriod(min, max = min) {
     const whole = min == null || (min <= dateRange.min && max >= dateRange.max);
@@ -1052,8 +1067,16 @@ function handlePlacesDataUpdated() {
 
 // Read view and filters from the URL through the state manager, the one parser of the URL
 // state, and copy them into the explorer's filter inputs (slider, checkboxes, badges)
+function routeParams() {
+    const saved = history.state?.localView;
+    if (datasetSource?.type === 'file' && saved?.identity && saved.identity === datasetSource.identity) {
+        return new URLSearchParams(saved.query);
+    }
+    return new URLSearchParams(location.search);
+}
+
 function initUrlState() {
-    const urlParams = new URLSearchParams(window.location.search);
+    const urlParams = routeParams();
     state.fromURLParams(urlParams);
     restoreViewVariant(urlParams);
 
@@ -1144,7 +1167,11 @@ const FEATURE_ICONS = {
     forwarded: 'fa-share'
 };
 
+const historyKeys = { activity: ['calendarYear', 'calendarDay'], chronik: ['layout'] };
+let historyParams = new URLSearchParams();
+
 function restoreViewVariant(params) {
+    historyParams = new URLSearchParams(params);
     const view = params.get('view');
     if (view === 'comparison') {
         const mode = restoreComparison(params);
@@ -1156,18 +1183,21 @@ function restoreViewVariant(params) {
     if (view === 'letters') restoreCalendarDay(params.get('day'), params.get('dayDirection'));
 }
 
-function updateUrlState(variantNavigation = false) {
-    if (restoringFromHistory) return;
-    const urlParams = new URLSearchParams(window.location.search);
+function paramsForView(view, urlParams) {
     const newParams = state.toURLParams();
+    newParams.set('view', view);
+    if (view === 'letters') newParams.delete('drawer');
 
     // Keep the parameters that select the dataset, so a reload or shared link still loads it
-    for (const key of ['dataset', 'json']) {
+    for (const key of ['dataset', 'json', 'selection']) {
         const value = urlParams.get(key);
         if (value) newParams.set(key, value);
     }
-    const view = newParams.get('view');
     if (view === 'places' && placeDetail()) newParams.set('placeDetail', placeDetail());
+    for (const key of historyKeys[view] || []) {
+        const value = historyParams.get(key);
+        if (value) newParams.set(key, value);
+    }
     if (view === 'comparison') writeComparisonParams(newParams);
     if (view === 'network' && networkVariant() !== 'correspondence') newParams.set('variant', networkVariant());
     if (view === 'topics' && topicVariant === 'treemap') newParams.set('variant', topicVariant);
@@ -1177,24 +1207,48 @@ function updateUrlState(variantNavigation = false) {
     }
     const sharedQuery = correspSearchShareUrl(datasetSource);
     if (sharedQuery) newParams.set('cs', sharedQuery);
+    return newParams;
+}
 
-    const newUrl = newParams.toString()
-        ? `${window.location.pathname}?${newParams.toString()}`
-        : window.location.pathname;
+function viewForGroup(group) {
+    const views = VIEW_GROUPS[group].filter(view => availableViews[view]?.available);
+    const last = lastViewOfGroup[group];
+    return views.includes(last) ? last : views[0];
+}
+
+function updateUrlState(variantNavigation = false) {
+    const urlParams = routeParams();
+    for (const link of document.querySelectorAll('a.view-group-btn')) {
+        const view = viewForGroup(link.dataset.group);
+        if (view) link.href = '?' + paramsForView(view, urlParams);
+    }
+    if (restoringFromHistory) return;
+    const newParams = paramsForView(state.ui.currentView, urlParams);
+
+    // A name, place or subject from a local file must not reach a server via its URL.
+    const local = datasetSource?.type === 'file';
+    const entry = local ? { localView: { identity: datasetSource.identity, query: newParams.toString() } } : {};
+    const visible = local ? new URLSearchParams([...newParams].filter(([key]) =>
+        ['view', 'variant', 'layout', 'selection'].includes(key))) : newParams;
+    const newUrl = window.location.pathname + '?' + visible;
 
     // A view change is a navigation step with its own history entry, so Back returns to the
     // previous view (decision E1). Filter changes replace the entry: a slider drag would flood it.
     const viewChanged = urlParams.get('view') !== newParams.get('view');
-    if (historyReady && (viewChanged || variantNavigation)) {
-        window.history.pushState({}, '', newUrl);
+    const networkStep = newParams.get('view') === 'network' && (
+        ['person', 'partner'].some(key => urlParams.get(key) !== newParams.get(key)) ||
+        (newParams.has('drawer') && !urlParams.has('drawer'))
+    );
+    if (historyReady && (viewChanged || variantNavigation || networkStep)) {
+        window.history.pushState(entry, '', newUrl);
     } else {
-        window.history.replaceState({}, '', newUrl);
+        window.history.replaceState(entry, '', newUrl);
     }
 }
 
 // Reuse the loaded dataset for history entries in this workspace, including partial imports.
 function handleHistoryNavigation() {
-    const params = new URLSearchParams(window.location.search);
+    const params = routeParams();
     const view = params.get('view');
     const drawer = params.get('drawer') === '1';
     restoringFromHistory = true;
@@ -1209,6 +1263,17 @@ function handleHistoryNavigation() {
         switchView(VIEWS.includes(view) ? view : 'overview');
         setDrawerOpen(drawer && currentView !== 'letters');
         // Browser scroll restoration follows popstate. Reposition the restored detail after it.
+        if (currentView === 'network' && !drawer) {
+            requestAnimationFrame(() => {
+                if (currentView !== 'network' || state.ui.drawerOpen) return;
+                const origin = document.querySelector('#network-ego-list .ego-row--centre [data-action="letters"]');
+                const target = origin?.getClientRects().length ? origin : document.getElementById('network-search');
+                if (target?.getClientRects().length) {
+                    target.focus({ preventScroll: true });
+                    target.scrollIntoView({ block: 'center' });
+                } else focusViewHeading('network');
+            });
+        }
         if (currentView === 'places' && !drawer) {
             requestAnimationFrame(() => {
                 if (currentView !== 'places' || state.ui.drawerOpen) return;
@@ -1224,11 +1289,21 @@ function handleHistoryNavigation() {
 // View switching
 
 function initViewSwitcher() {
-    document.querySelectorAll('.view-group-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const views = VIEW_GROUPS[btn.dataset.group].filter(view => availableViews[view]?.available);
-            const last = lastViewOfGroup[btn.dataset.group];
-            if (views.length) switchView(views.includes(last) ? last : views[0]);
+    // A public source can be reopened in a separate tab. Local imports stay in this tab.
+    document.querySelectorAll('.view-group-btn').forEach(button => {
+        let control = button;
+        if (datasetSource?.type === 'preprocessed') {
+            control = document.createElement('a');
+            control.className = button.className;
+            control.dataset.group = button.dataset.group;
+            control.textContent = button.textContent;
+            button.replaceWith(control);
+        }
+        control.addEventListener('click', event => {
+            if (control.href && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
+            event.preventDefault();
+            const view = viewForGroup(control.dataset.group);
+            if (view) switchView(view);
         });
     });
     document.querySelectorAll('.view-btn').forEach(btn => {
@@ -1267,7 +1342,9 @@ function renderView(view) {
         case 'overview': renderOverview(); break;
         case 'persons': renderPersonsList(); break;
         case 'letters': renderLettersList(); break;
-        case 'timeline': renderTimelineView({ entry: timeEntry }); timeEntry = null; break;
+        case 'timeline': renderTimelineView(); break;
+        case 'activity':
+        case 'chronik': renderHistoricalTime(view); break;
         case 'topics': renderTopicsListView(); break;
         case 'places': renderPlacesListView(); break;
         case 'network': renderNetworkView(); break;
@@ -1278,21 +1355,39 @@ function renderView(view) {
     }
 }
 
-// The representation an older link of the time view asked for, read once by its next render
-let timeEntry = null;
+async function renderHistoricalTime(mode) {
+    const host = document.getElementById('calendar-history');
+    try {
+        const { renderHistory } = await import('./views/calendar-history.js');
+        if (currentView !== mode) return;
+        renderHistory({
+            host, mode, letters: filteredLetters, allLetters, indices: dataIndices,
+            showLetterDetail, params: historyParams, publicSource: datasetSource?.type === 'preprocessed',
+            onChange(patch) {
+                if (currentView !== mode) return;
+                for (const key of historyKeys[mode]) {
+                    if (!Object.hasOwn(patch, key)) continue;
+                    if (patch[key]) historyParams.set(key, patch[key]);
+                    else historyParams.delete(key);
+                }
+                updateUrlState(true);
+            }
+        });
+    } catch (error) {
+        console.error(error);
+        host.textContent = 'Die Zeitdarstellung konnte nicht geladen werden. Die Briefliste bleibt zugänglich.';
+    }
+}
 
 function switchView(view) {
     // The former questions view is part of the overview
     if (view === 'questions') view = 'overview';
-    // Days and chronicle are states of the time view: whole period in bins, or the single letters
-    if (view === 'activity' || view === 'chronik') {
-        timeEntry = view;
-        view = 'timeline';
-    }
+    const historicalTime = Object.hasOwn(historyKeys, view);
+    document.querySelector('#timeline-view .tv').classList.toggle('hidden', historicalTime);
+    document.getElementById('calendar-history').classList.toggle('hidden', !historicalTime);
 
     currentView = view;
     state.ui.currentView = view;
-    updateUrlState();
 
     document.querySelectorAll('.view-btn').forEach(btn => {
         const isActive = btn.dataset.view === view;
@@ -1301,10 +1396,11 @@ function switchView(view) {
     });
 
     document.querySelectorAll('.tab-content').forEach(content => {
-        content.classList.toggle('active', content.id === `${view}-view`);
+        content.classList.toggle('active', content.id === `${historicalTime ? 'timeline' : view}-view`);
     });
     const group = groupOf(view);
     if (VIEW_GROUPS[group]?.includes(view)) lastViewOfGroup[group] = view;
+    updateUrlState();
     syncWorkspaceHeader();
 
     renderView(view);

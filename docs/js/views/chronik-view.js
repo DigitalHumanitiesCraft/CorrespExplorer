@@ -1,10 +1,6 @@
-// What the former chronicle added to a list of letters, kept for the time view (timeline-view.js):
-// the place of a letter in the exchange between two persons ("493. von 521 Briefen zwischen
-// beiden", US-31) and, after an enrichment the reader starts, life dates and ages (US-29, US-30).
-// The three layouts of the chronicle are retired; the time view draws the letters on a true time
-// axis instead, with the letters from and to the central person on two sides.
+// The time axis and all chronicle layouts share the same correspondence index and life dates.
 
-import { escapeHtml, openModal, closeModal, personKey, letterRecipients } from '../utils.js';
+import { escapeHtml, openModal, closeModal, personKey, letterRecipients, letterSenders } from '../utils.js';
 import { enrichPerson, formatLifeDates } from '../wikidata-enrichment.js';
 import { state } from '../state-manager.js';
 
@@ -146,9 +142,8 @@ export function contextText(context) {
 function personEnrichment(person) {
     if (!person || !enriched) return null;
     const authorityId = person.viaf || person.gnd || person.id;
-    if (authorityId && enrichmentData.has(authorityId)) return enrichmentData.get(authorityId);
-    if (person.name && enrichmentData.has(person.name)) return enrichmentData.get(person.name);
-    return null;
+    const authority = person.authority || (person.viaf ? 'viaf' : (person.gnd ? 'gnd' : null));
+    return authority && authorityId ? enrichmentData.get(authority + ':' + authorityId) : null;
 }
 
 // Wikidata first, then a date the source itself records
@@ -179,20 +174,22 @@ export function personAge(person, letter) {
  * @returns {string}
  */
 export function lifeDatesOf(person) {
-    const data = personEnrichment(person);
-    return data ? formatLifeDates(data) || '' : '';
+    const dates = personEnrichment(person);
+    const birthDate = dates?.birthDate || person?.birthDate;
+    const deathDate = dates?.deathDate || person?.deathDate;
+    return formatLifeDates({ birthDate, deathDate }) || '';
 }
 
 // Persons with an authority record, the only ones Wikidata can be asked about (US-29)
 function enrichablePersons() {
     const persons = new Map();
     for (const letter of getFilteredLetters()) {
-        [letter.sender, ...letterRecipients(letter)].forEach(person => {
+        [...letterSenders(letter), ...letterRecipients(letter)].forEach(person => {
             if (!person) return;
             const authority = person.authority || (person.viaf ? 'viaf' : (person.gnd ? 'gnd' : null));
             const authorityId = person.viaf || person.gnd || person.id;
-            if (authority && authorityId && !persons.has(authorityId)) {
-                persons.set(authorityId, { name: person.name, authority, authorityId });
+            if (authority && authorityId) {
+                persons.set(authority + ':' + authorityId, { name: person.name, authority, authorityId });
             }
         });
     }
@@ -201,7 +198,7 @@ function enrichablePersons() {
 
 const show = (id, visible) => document.getElementById(id)?.classList.toggle('hidden', !visible);
 
-function openEnrichmentModal() {
+export function openEnrichmentModal() {
     const modal = document.getElementById('enrichment-modal');
     if (!modal) return;
     document.getElementById('enrichment-person-count').textContent = enrichablePersons().length;
@@ -239,8 +236,8 @@ async function runEnrichment() {
             const data = await enrichPerson(person.authority, person.authorityId);
             const entry = document.createElement('div');
             if (data) {
-                enrichmentData.set(person.authorityId, data);
-                if (person.name) enrichmentData.set(person.name, data);
+                // A shared name cannot transfer an enriched life date to a different person.
+                enrichmentData.set(person.authority + ':' + person.authorityId, data);
                 found++;
                 if (data.birthDate) stats.birth++;
                 if (data.deathDate) stats.death++;
@@ -278,4 +275,5 @@ async function runEnrichment() {
     show('enrichment-cancel-btn', false);
     show('enrichment-close-btn', true);
     onEnriched?.();
+    document.getElementById('calendar-history')?.dispatchEvent(new Event('lifedates'));
 }

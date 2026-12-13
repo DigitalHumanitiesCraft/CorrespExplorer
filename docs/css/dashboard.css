@@ -135,6 +135,8 @@
 
 /* The label opens the view in full, as on the start page: the name, then what the part shows */
 .dash-open {
+    flex-shrink: 0;
+    white-space: nowrap;
     align-self: flex-start;
     max-width: 100%;
     margin: 0 0 var(--space-xs);
@@ -250,7 +252,12 @@
     stroke-width: 1.5;
 }
 
+.dash-year-tick {
+    position: absolute;
+    transform: translateX(-50%);
+}
 .dash-axis {
+    position: relative;
     display: flex;
     justify-content: space-between;
     gap: var(--space-md);

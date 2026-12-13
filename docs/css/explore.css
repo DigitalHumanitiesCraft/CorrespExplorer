@@ -2064,3 +2064,48 @@
     border-inline-start: 2px solid var(--color-primary);
     color: var(--color-text);
 }
+
+.navbar .nav-brand { line-height: var(--line-height-tight); }
+.navbar .public-brand { display: block; }
+a.view-group-btn {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    text-decoration: none;
+}
+@media (max-width: 767px) {
+    .navbar .public-dataset-name { display: none; }
+    .navbar .view-group-btn { letter-spacing: normal; }
+    .navbar .view-group-btn[data-group="letters"] { display: none; }
+}
+.dash-open > span::after {
+    content: ' ↗';
+    color: var(--color-link);
+}
+
+/* One compact switch per research question, with text labels on touch screens. */
+@media (max-width: 767px) {
+    .view-groups {
+        justify-content: space-between;
+        gap: 0;
+    }
+    .navbar .view-group-btn {
+        padding-inline: var(--space-xs);
+        font-size: clamp(.78rem, 3.6vw, var(--font-size-sm));
+    }
+    .workspace-view-controls {
+        padding-inline: var(--space-xs);
+        gap: 0;
+        justify-content: space-between;
+    }
+    .workspace-view-controls .view-btn {
+        min-width: 0;
+        padding-inline: clamp(3px, 1.25vw, var(--space-sm));
+        font-size: clamp(.76rem, 3.55vw, var(--font-size-sm));
+    }
+    .workspace-view-controls .view-btn i { display: none; }
+    .workspace-view-controls .view-btn-text { display: inline; }
+}
+@media (min-width: 360px) {
+    .navbar .view-group-btn[data-group="letters"] { display: inline-flex; align-items: center; }
+}

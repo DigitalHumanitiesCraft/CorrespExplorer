@@ -13,6 +13,11 @@ function share(year, first, last) {
 
 function atlasYearUrl(base, year) {
     const address = new URL(base);
+    if (address.pathname.endsWith('/explore.html')) {
+        address.searchParams.set('view', 'timeline');
+        address.searchParams.set('year', year);
+        return address.href;
+    }
     address.searchParams.set('view', 'time');
     address.searchParams.set('from', year);
     address.searchParams.set('to', year);
@@ -46,6 +51,16 @@ function renderRow(row, profile, first, last) {
     }
 
     const peak = profile.years.reduce((best, entry) => entry[1] > best[1] ? entry : best)[0];
+    const maximum = Math.max(...profile.years.map(([, count]) => count));
+    const peakLink = row.querySelector('.year-peak');
+    if (peakLink) {
+        const total = profile.years.reduce((sum, [, count]) => sum + count, profile.undated || 0);
+        notices.textContent = plural(total, 'Brief', 'Briefe') + ', ' + formatNumber(profile.undated) + ' ohne Jahr';
+        notices.hidden = false;
+        peakLink.textContent = 'Spitzenjahr ' + peak + ' mit ' + plural(maximum, 'Brief', 'Briefen');
+        peakLink.href = atlasYearUrl(collection.href, peak);
+        peakLink.hidden = false;
+    }
     const marks = profile.years.map(([year, count]) => {
         const url = atlasYearUrl(collection.href, year);
         const countLabel = plural(count, 'Brief', 'Briefe') + ' für ' + year;
@@ -54,6 +69,7 @@ function renderRow(row, profile, first, last) {
         mark.tabIndex = year === peak ? 0 : -1;
         mark.dataset.year = year;
         mark.dataset.count = count;
+        mark.style.setProperty('--year-share', (100 * count / maximum) + '%');
         mark.dataset.label = countLabel;
         if (year - first < 24) mark.dataset.edge = 'start';
         if (last - year < 24) mark.dataset.edge = 'end';

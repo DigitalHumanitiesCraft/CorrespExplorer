@@ -231,7 +231,8 @@ button {
     border-bottom-color: var(--color-border-light);
 }
 
-.view-group-btn[aria-pressed="true"] {
+.view-group-btn[aria-pressed="true"],
+.view-group-btn[aria-current="page"] {
     border-bottom-color: var(--color-primary);
     font-weight: 700;
 }

@@ -1,10 +1,186 @@
 /* Ego network of the network view (network-view.js): the correspondence circle. The rules of
    the mode "Gesamt" stay in explore.css. Loaded after explore.css, so equal specificity wins here. */
 
-/* The figure takes the area under the header, the person list follows below it */
+/* The circle and its searchable directory share a row on larger screens. */
 #network-view.active {
     overflow-y: auto;
     min-height: 0;
+    container: network / inline-size;
+}
+
+.network-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    padding: var(--space-sm) var(--space-md);
+    column-gap: var(--space-sm);
+}
+
+.network-container > * {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+}
+
+.network-container > .net-bar {
+    grid-area: 1 / 1;
+}
+
+.network-container > .view-header {
+    grid-area: 1 / 2;
+}
+
+.network-container:not(.network-container--ego) .ego-directory {
+    display: none;
+}
+
+.network-container--ego .network-graph {
+    border: 0;
+    border-radius: 0;
+}
+
+.ego-directory {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    max-height: min(60dvh, 30rem);
+    padding-block: var(--space-xs);
+}
+
+#network-search {
+    min-height: 40px;
+    inline-size: 100%;
+    padding: var(--space-xs) var(--space-md);
+    font: inherit;
+    font-size: var(--font-size-md);
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+}
+
+#network-search-status:empty {
+    display: none;
+}
+
+@container network (min-width: 800px) {
+    .network-container--ego {
+        grid-template-columns: minmax(0, 1fr) clamp(18rem, 32%, 25rem);
+        column-gap: var(--space-lg);
+    }
+
+    .network-container--ego .network-graph {
+        grid-column: 1;
+    }
+
+    .ego-directory {
+        grid-column: 2;
+        max-height: min(var(--ego-fit-height, 70dvh), 24.5rem);
+    }
+}
+
+@container network (max-width: 540px) {
+    .network-container {
+        padding: var(--space-xs) var(--space-sm);
+        column-gap: var(--space-xs);
+    }
+
+    #network-levels {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 0;
+        width: 100%;
+    }
+
+    #network-levels .net-seg__btn {
+        flex: 1;
+        min-width: 0;
+        white-space: normal;
+        text-align: center;
+        justify-content: center;
+        flex-direction: column;
+        line-height: 1.25;
+    }
+
+    #network-view .net-seg__btn,
+    #network-view #network-options-toggle {
+        padding-inline: var(--space-xs);
+        font-size: var(--font-size-xs);
+        min-height: 40px;
+    }
+
+    #network-view #network-options-toggle,
+    #network-levels .net-seg__btn,
+    #network-levels {
+        color: var(--color-text-light);
+    }
+
+    #network-levels .net-seg__btn[aria-checked="true"] {
+        box-shadow: inset 0 -2px var(--color-primary);
+    }
+
+    #network-view .ego-row__name--centre {
+        font-weight: normal;
+    }
+
+    #network-view .network-controls {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: var(--space-xs);
+    }
+
+    #network-view .network-control-group {
+        flex-wrap: wrap;
+        min-width: 0;
+        gap: var(--space-xs);
+    }
+
+    .network-control-group select {
+        width: 100%;
+        min-height: 36px;
+    }
+
+    .network-control-group label {
+        white-space: normal;
+    }
+
+    #network-reset-zoom {
+        grid-column: 1 / -1;
+    }
+
+    .network-container:not(.network-container--ego) #network-graph {
+        min-height: min(45dvh, 23rem);
+    }
+}
+
+.network-container--ego .ego-list {
+    overflow: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    scrollbar-gutter: stable;
+}
+
+.ego-row:hover,
+.ego-row:focus-within {
+    background: var(--color-bg-light);
+}
+
+.ego-svg.ego--search :is(.ego-node, .ego-out):not(.is-match) {
+    opacity: 0.18;
+}
+
+.ego-svg :is(.is-match, .is-located) .ego-mark,
+.ego-svg .ego-out:is(.is-match, .is-located) {
+    stroke: var(--color-primary);
+    stroke-width: 4px;
+    opacity: 1;
+}
+
+.ego-svg .ego-node.is-located .ego-mark,
+.ego-svg .ego-out.is-located {
+    stroke: var(--color-text);
+    stroke-width: 6px;
 }
 
 .network-container--ego {
@@ -14,8 +190,7 @@
 .network-container--ego .network-graph {
     position: relative;
     flex: none;
-    /* --network-head: distance of the figure from the top of the view, measured by network-view.js,
-       so the figure ends at the fold and the person list begins below it */
+    /* Fallback until the first measurement of the actual drawer and visible controls. */
     height: var(--ego-fit-height, max(15rem, calc(100dvh - var(--navbar-height) - var(--network-head, 8rem))));
     min-height: 0;
 }
@@ -35,6 +210,8 @@
 }
 
 .net-seg__btn {
+    text-decoration: none;
+    scroll-margin-block: var(--navbar-height);
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
@@ -51,12 +228,6 @@
     cursor: pointer;
     transition-property: var(--transition-properties);
     transition-duration: 0.15s;
-}
-
-.net-seg__btn strong {
-    font-variant-numeric: tabular-nums;
-    font-weight: 600;
-    color: var(--color-text);
 }
 
 .net-seg__btn:hover {
@@ -222,15 +393,41 @@
 }
 
 .ego-zoom-bar button {
-    min-width: 32px;
+    min-width: 36px;
+    min-height: 36px;
+    font-size: var(--font-size-sm);
     justify-content: center;
 }
 
-.ego-axis-key {
-    flex: 1 1 16rem;
+.ego-centre-key {
+    overflow-wrap: anywhere;
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
 }
 
-.ego-svg.ego--detail .ego-labels .ego-label:not(.ego-label--centre),
+.ego-axis-key {
+    flex: 1 1 14rem;
+}
+
+@container network (max-width: 550px) {
+    .ego-axis-key {
+        order: 1;
+        flex-basis: 100%;
+    }
+
+    .ego-centre-key {
+        flex: 1;
+        min-width: 0;
+        font-weight: normal;
+    }
+
+    .ego-zoom-bar {
+        padding-inline: var(--space-xs);
+        gap: var(--space-xs);
+    }
+}
+
+.ego-svg.ego--detail .ego-labels .ego-label,
 .ego-svg.ego--detail .ego-labels .ego-leader {
     display: none;
 }
@@ -273,10 +470,12 @@
 
 .ego-ring-label,
 .ego-year {
-    fill: var(--color-text-light);
+    color: var(--color-text-light);
+    fill: currentColor;
     font-size: var(--font-size-xs);
+    pointer-events: none;
     stroke: var(--color-bg);
-    stroke-width: 3px;
+    stroke-width: 4px;
     stroke-linejoin: round;
     paint-order: stroke;
 }
@@ -341,9 +540,9 @@
 
 .ego-label {
     fill: var(--color-text);
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-sm);
     stroke: var(--color-bg);
-    stroke-width: 3px;
+    stroke-width: 4px;
     stroke-linejoin: round;
     paint-order: stroke;
     pointer-events: none;
@@ -353,10 +552,6 @@
     stroke: var(--color-text-light);
     stroke-width: 0.75px;
     pointer-events: none;
-}
-
-.ego-label--centre {
-    font-weight: 600;
 }
 
 /* The nodes also carry the class "node" of the whole network; its hover and focus rules in
@@ -424,7 +619,7 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-    max-width: 20rem;
+    max-width: min(20rem, 94%);
     padding: var(--space-xs) var(--space-sm);
     background: var(--color-bg);
     border: 2px solid var(--color-border);
@@ -436,20 +631,6 @@
 
 .ego-tip span:last-child {
     color: var(--color-text-light);
-}
-
-/* Person list: rows with a hairline, in as many columns as the width carries */
-.ego-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-    column-gap: var(--space-xl);
-    margin: var(--space-md) 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.ego-list:empty {
-    display: none;
 }
 
 .ego-row {
@@ -470,7 +651,7 @@
 .ego-row__name {
     flex: 1 1 auto;
     min-width: 0;
-    min-height: 24px;
+    min-height: 44px;
     padding: 0;
     border: none;
     background: none;
@@ -490,20 +671,29 @@ button.ego-row__name:hover {
 }
 
 .ego-row__name--centre {
+    display: flex;
+    align-items: center;
     font-weight: 600;
 }
 
 .ego-row__count {
     flex-shrink: 0;
-    min-height: 24px;
+    min-height: 44px;
     padding: 0 var(--space-xs);
     border: none;
     background: none;
     font: inherit;
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-sm);
     font-variant-numeric: tabular-nums;
-    color: var(--color-text-light);
+    color: var(--color-link);
     cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.ego-row__count i {
+    margin-inline-start: var(--space-xs);
+    font-size: var(--font-size-xs);
 }
 
 .ego-row__count:hover {

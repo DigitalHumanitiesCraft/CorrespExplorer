@@ -4,3 +4,4 @@ exclude:
   - css/test.css
   - js/tests
   - data/test-*
+  - data/demo-showcase.xml

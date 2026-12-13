@@ -5,6 +5,7 @@
 """Check the HSA place route and browser history without external requests."""
 
 import json
+from collections import Counter
 from pathlib import Path
 from sys import argv
 from urllib.parse import parse_qs, urlparse
@@ -115,6 +116,92 @@ def check(page: Page, base: str, output: Path, width: int) -> None:
     print(width, "Graz 1913", count, "letters, history and invalid key passed")
 
 
+def open_overview(page: Page) -> None:
+    """Use the visible view switch, including the compact Atlas picker."""
+    if page.locator("#atlas-overview").is_visible():
+        page.locator("#atlas-overview").press("Enter")
+    else:
+        page.locator("#atlas-view-select").select_option("overview")
+    page.wait_for_url("**/explore.html?*")
+    _loaded(page)
+    expect(page.locator("#overview-view")).to_be_visible()
+
+
+def workspace(page: Page, base: str, output: Path, width: int) -> None:
+    """Check public records, local provenance and isolation between tabs."""
+    page.set_default_timeout(8000)
+    page.goto(base + "index.html")
+    raw = json.loads((DOCS / "data/hsa-letters.json").read_bytes())["letters"]
+    years = Counter(r["year"] for r in raw if r.get("year"))
+    head = page.locator(".research-entry")
+    expect(head.locator("[data-year]")).to_have_count(len(years))
+    marks = head.locator("[data-year]").evaluate_all(
+        "list => list.map(el => [+el.dataset.year,+el.dataset.count, parseFloat(getComputedStyle(el,'::before').height)])"
+    )
+    assert all(years[year] == count for year, count, _ in marks)
+    assert max(marks, key=lambda mark: mark[2])[0] == years.most_common(1)[0][0]
+    assert len({height for _, _, height in marks}) > 5
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.screenshot(path=output / f"home-{width}.png")
+    page.goto(base + "atlas.html?dataset=hsa&view=time&from=1913&to=1913")
+    expect(page.locator("#summary-count")).to_have_attribute(
+        "data-count", str(years[1913])
+    )
+    open_overview(page)
+    expect(page.locator("#letters-drawer-count")).to_contain_text(f"{years[1913]} von")
+    assert parse_qs(urlparse(page.url).query)["yearMin"] == ["1913"]
+    page.locator('[data-open="network"]').click()
+    page.locator("#network-search").fill("Lacombe")
+    person = page.locator(".ego-row__name").filter(has_text="Lacombe, Georges").first
+    person.click()
+    target = page.locator(".ego-row--centre .ego-row__count")
+    count = sum(
+        item.get("year") == 1913
+        and any(
+            (item.get(role) or {}).get("name") == "Lacombe, Georges"
+            for role in ("sender", "recipient")
+        )
+        for item in raw
+    )
+    assert count > 0
+    expect(target).to_contain_text(str(count))
+    for group in ("time", "overview", "persons"):
+        nav = page.locator(f'.view-group-btn[data-group="{group}"]')
+        assert "person=" in nav.get_attribute("href")
+        nav.press("Enter")
+        expect(page.locator("#letters-drawer-count")).to_contain_text(f"{count} von")
+    page.reload()
+    _loaded(page)
+    expect(target).to_contain_text(str(count))
+    page.goto(base + "atlas.html")
+    page.locator("#cmif").set_input_files(DOCS / "data/schoenbach.xml")
+    expect(page.locator("#summary-count")).to_have_attribute("data-count", "5")
+    open_overview(page)
+    local = page.url
+    assert "selection=" in local and "schoenbach" not in local
+    expect(page.locator("#letters-drawer-count")).to_contain_text("5 Briefe")
+    page.locator('[data-group="persons"]').click()
+    page.locator('.view-btn[data-view="network"]').click()
+    page.locator(".ego-row__name").first.click()
+    assert set(parse_qs(urlparse(page.url).query)) <= {"view", "variant", "selection"}
+    page.reload()
+    _loaded(page)
+    expect(page.locator("#network-view")).to_be_visible()
+    browser = page.context.browser
+    assert browser is not None
+    other = browser.new_page()
+    other.route("https://**", lambda route: route.abort())
+    other.goto(local)
+    expect(other.locator("#load-error")).to_be_visible()
+    other.close()
+    print(
+        width,
+        "public year and person",
+        count,
+        "local import, isolated selection passed",
+    )
+
+
 def main() -> None:
     """Keep local screenshots outside the web root."""
     output = Path(argv[1])
@@ -133,6 +220,8 @@ def main() -> None:
                 page.route("https://**", lambda route: route.abort())
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 check(page, base, output, width)
+                if width in (360, 1366):
+                    workspace(page, base, output, width)
                 page.close()
             browser.close()
             assert not errors, errors

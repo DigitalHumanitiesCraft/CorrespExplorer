@@ -1,0 +1,219 @@
+/* Chronicle and day heatmap inside the existing time workspace. */
+#calendar-history {
+    padding: var(--space-md) var(--space-lg) var(--space-xl);
+    min-inline-size: 0;
+    container-type: inline-size;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+}
+
+.ch-toolbar, .ch-controls, .ch-legend, .ch-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-md);
+}
+
+.ch-toolbar {
+    margin-block-end: var(--space-sm);
+}
+
+.ch-toolbar h2, .ch-toolbar h3 {
+    font: 700 var(--font-size-lg)/var(--line-height-tight) var(--font-headings);
+    margin: 0;
+}
+
+.ch-controls {
+    gap: 0;
+}
+
+#calendar-history .ch-controls a {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+#calendar-history :is(button, select, a) {
+    font: inherit;
+    min-block-size: 40px;
+    color: var(--color-link);
+    background: none;
+    padding: var(--space-xs) var(--space-sm);
+    border: 0;
+    cursor: pointer;
+}
+
+#calendar-history button[aria-pressed="true"], #calendar-history select, #calendar-history a[aria-current] {
+    border-block-end: 2px solid var(--color-primary);
+    color: var(--color-text);
+}
+
+#calendar-history :is(button,a):hover {
+    background: var(--color-bg-light);
+}
+
+#calendar-history button:disabled {
+    color: var(--color-text-light);
+    cursor: default;
+}
+
+#calendar-history [data-step] {
+    min-inline-size: 40px;
+    font-size: inherit;
+}
+
+@container (max-width: 35.99rem) {
+    #calendar-history [data-step] {
+        display: none;
+    }
+}
+
+#calendar-history :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+}
+
+#calendar-history :is(.ch-entry, h3, [data-date]) {
+    scroll-margin-block: calc(var(--navbar-height) + var(--space-md));
+}
+
+.ch-year {
+    font: 700 var(--font-size-md)/var(--line-height-tight) var(--font-headings);
+    margin-block: var(--space-lg) var(--space-xs);
+}
+
+.ch-grids {
+    display: grid;
+    gap: var(--space-md);
+}
+
+.ch-grids svg {
+    display: block;
+    inline-size: 100%;
+    overflow: visible;
+    font: var(--font-size-sm) var(--font-base);
+    fill: currentColor;
+}
+
+.ch-level-0 { --ch-fill: var(--color-bg-light); }
+.ch-level-excluded { --ch-fill: var(--color-border-light); }
+.ch-level-1 { --ch-fill: color-mix(in srgb, var(--color-data) 35%, var(--color-bg)); }
+.ch-level-2 { --ch-fill: color-mix(in srgb, var(--color-data) 55%, var(--color-bg)); }
+.ch-level-3 { --ch-fill: color-mix(in srgb, var(--color-data) 78%, var(--color-bg)); }
+.ch-level-4 { --ch-fill: var(--color-data); }
+
+.ch-grids rect {
+    fill: var(--ch-fill);
+}
+
+.ch-grids [data-date] {
+    cursor: pointer;
+}
+
+.ch-grids [data-date]:is(:focus, :hover, [aria-pressed="true"]) {
+    stroke: var(--color-primary);
+    stroke-width: 3px;
+}
+
+.ch-legend {
+    margin-block: var(--space-md);
+}
+
+.ch-scale i, .ch-legend i {
+    display: inline-block;
+    inline-size: 1em;
+    block-size: 1em;
+    background: var(--ch-fill);
+    margin-inline: var(--space-xs);
+    vertical-align: text-bottom;
+}
+
+.ch-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--space-xs);
+    margin-block: var(--space-sm);
+}
+
+#calendar-history .ch-weekdays button {
+    display: grid;
+    padding: var(--space-xs) 0;
+    gap: var(--space-xs);
+}
+
+.ch-line {
+    display: block;
+    inline-size: calc(100% * var(--ch-fraction));
+    block-size: var(--space-xs);
+    background-color: var(--color-data);
+}
+
+.ch-info p {
+    margin-block: var(--space-xs);
+    color: var(--color-text-light);
+}
+
+.ch-results {
+    margin-block: var(--space-md);
+}
+
+#calendar-history .ch-entry {
+    display: grid;
+    inline-size: 100%;
+    text-align: start;
+    color: var(--color-text);
+    border-block-start: 1px solid var(--color-border-light);
+    padding: var(--space-md) var(--space-xs);
+    gap: var(--space-xs) var(--space-md);
+    overflow-wrap: anywhere;
+}
+
+.ch-date {
+    color: var(--color-link);
+}
+
+.ch-context, .ch-entry small {
+    color: var(--color-text-light);
+}
+
+.ch-list[data-layout="cards"] .ch-parties {
+    font: 700 var(--font-size-md) var(--font-headings);
+}
+
+#calendar-history [data-layout="compact"] .ch-entry {
+    padding-block: var(--space-xs);
+}
+
+.ch-list[data-layout="timeline"] .ch-entry {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ch-list[data-layout="timeline"] :is(.ch-date, .ch-context) {
+    grid-column: 1 / -1;
+    text-align: center;
+}
+
+.ch-list[data-layout="timeline"] .ch-from {
+    text-align: end;
+    border-inline-end: 2px solid var(--color-data);
+    padding-inline-end: var(--space-md);
+}
+
+@container (min-width: 36rem) {
+    .ch-grids {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ch-list:not([data-layout="timeline"]) .ch-entry {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+        align-items: baseline;
+    }
+    .ch-list[data-layout="cards"] .ch-context {
+        grid-column: 2 / -1;
+    }
+}
+
+@container (min-width: 80rem) {
+    .ch-grids {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}

@@ -62,6 +62,11 @@ export function initTimelineView(dependencies) {
     });
     bindDetail();
     bindChartKey();
+    document.getElementById('tv-year')?.addEventListener('change', event => {
+        const year = event.target.value;
+        if (year === '') deps.setPeriod(null);
+        else if (year !== 'range') deps.setPeriod(Number(year));
+    });
 }
 
 function bindChartKey() {
@@ -385,15 +390,38 @@ function renderProfile() {
     container.style.setProperty('--tv-pale', `var(${PALE_TOKEN})`);
     container.style.setProperty('--tv-outside', String(OUTSIDE_OPACITY));
 
-    // About one year label per 48px of width
+    renderUndatedBin(undatedLetters, undatedByLang, order, maxCount, offAxis, undatedChosen);
+    renderSpanBin(spanLetters, maxCount);
+    // A native picker gives each year a full touch target even on a long, narrow profile.
+    const picker = document.getElementById('tv-year');
+    if (picker) {
+        const multiple = period && period.start !== period.end;
+        const range = multiple ? `${period.start}–${period.end}` : undatedChosen ? 'Ohne Jahr' : '';
+        const options = [new Option('Alle Jahre', '')];
+        if (range) options.push(new Option(range, 'range', false, true));
+        for (const year of years) {
+            const n = yearData[year].total;
+            const label = `${year} (${fmt(n)})`;
+            const option = new Option(label, String(year), false, !multiple && year === period?.start);
+            option.disabled = !n;
+            options.push(option);
+        }
+        picker.replaceChildren(...options);
+        if (range) options[1].disabled = true;
+        picker.disabled = !years.length;
+    }
+
+    // Keep the labels clear of one another and of the off-axis counts.
     const yearSpan = Math.max(0, maxYear - minYear + 1);
     const width = container.clientWidth || 600;
-    const labelEvery = niceYearStep(Math.max(1, Math.ceil(yearSpan / Math.max(2, Math.floor(width / 100)))));
+    const labelEvery = yearStep(yearSpan, width);
+    container.style.columnGap = yearSpan * 2 > width ? '0' : '';
+    const peak = years.reduce((best, y) => yearData[y].total > (yearData[best]?.total || 0) ? y : best, null);
 
     const bars = [];
     for (let y = minYear; y <= maxYear; y++) {
         const data = yearData[y];
-        const height = data.total ? Math.max(3, (data.total / maxCount) * 100) : 0;
+        const height = (data.total / maxCount) * 100;
         let bottom = 0;
         const segments = order.map(key => {
             const count = data.languages[key] || 0;
@@ -408,10 +436,14 @@ function renderProfile() {
         const chosen = period && y >= period.start && y <= period.end;
         const wholeCount = whole.get(y) || 0;
         const label = `${y}: ${countOf(data.total, wholeCount, wholeCount === 1 ? 'Brief' : 'Briefe', 'Briefen')}${data.uncertain ? `, ${uncertainPhrase(data.imprecise, data.inferred)}` : ''}`;
-        const showLabel = (y % labelEvery === 0) || (yearSpan <= 3);
-        const pale = wholeCount > data.total ? `<span class="tv-whole" style="height: ${Math.max(3, (wholeCount / maxCount) * 100)}%"></span>` : '';
+        const x = width * (y - minYear + 0.5) / yearSpan;
+        const showLabel = yearSpan <= 3 || (y % labelEvery === 0 && x > 12 && x < width - 12);
+        const peakLabel = y === peak && !period && !undatedChosen && data.total === maxCount && yearSpan > 3
+            ? `<span aria-hidden="true" class="tv-peak" style="left: ${Math.max(32, Math.min(width - 32, x)) - x}px">${y} (${fmt(data.total)})</span>`
+            : '';
+        const pale = wholeCount > data.total ? `<span class="tv-whole" style="height: ${(wholeCount / maxCount) * 100}%"></span>` : '';
         bars.push(`<span class="tv-bar${chosen ? ' is-chosen' : ''}" role="button" tabindex="-1" data-year="${y}" aria-label="${escapeHtml(label)}" aria-pressed="${Boolean(chosen)}">`
-            + pale
+            + pale + peakLabel
             + `<span class="tv-stack" style="height: ${height}%">${segments}${hatch}</span>`
             + (showLabel ? `<span class="tv-bar__label" aria-hidden="true">${y}</span>` : '')
             + '</span>');
@@ -420,9 +452,6 @@ function renderProfile() {
     container.classList.toggle('is-narrowed', Boolean(period) || undatedChosen);
     container.setAttribute('aria-label', 'Briefe je Jahr. Pfeiltasten wechseln das Jahr, Enter wählt es als Zeitraum, Umschalt mit Pfeiltasten erweitert den Zeitraum, Escape hebt ihn auf, Umschalt und Enter legt die Briefe des Jahrs in den Korb');
     renderGridlines(document.getElementById('tv-grid'), maxCount);
-
-    renderUndatedBin(undatedLetters, undatedByLang, order, maxCount, offAxis, undatedChosen);
-    renderSpanBin(spanLetters, maxCount);
     renderLegend(hasLanguages, totals);
     bindProfile(container, letters);
 
@@ -442,7 +471,7 @@ function renderProfile() {
     if (spanLetters.length) rows.push(row('Spanne über mehrere Jahre', spanLetters.length, spanLetters.length, spanLetters.filter(l => l.dateInferred).length, ''));
     // Two tables stand under the view; each link says which figure it gives in numbers
     renderDataTable(document.getElementById('timeline-table'), {
-        caption: 'Briefe je Jahr, ohne den gewählten Zeitraum',
+        caption: 'Briefe je Jahr vor zeitlicher Eingrenzung',
         label: 'Briefe je Jahr als Tabelle',
         columns: ['Jahr', 'Briefe', 'davon unscharf datiert', ...(withInferred ? ['davon erschlossen'] : []), ...(hasLanguages ? ['Sprachen'] : [])],
         rows
@@ -450,26 +479,26 @@ function renderProfile() {
 }
 
 // Label steps of 1, 2, 5, 10, 20, 25, 50 years, so labels fall on round years
-function niceYearStep(raw) {
+function yearStep(years, width) {
+    const raw = Math.max(1, Math.ceil(years / Math.max(4, Math.floor(width / 112))));
     return [1, 2, 5, 10, 20, 25, 50, 100].find(step => step >= raw) || raw;
 }
 
 function renderGridlines(host, maxCount) {
     if (!host) return;
-    if (maxCount <= 1) {
-        host.innerHTML = '';
-        return;
-    }
-    const raw = maxCount / 3;
-    const magnitude = Math.pow(10, Math.floor(Math.log10(raw)));
-    const normalized = raw / magnitude;
-    const step = Math.max(1, (normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10) * magnitude);
+    const step = gridStep(maxCount / 4);
     const lines = [];
-    for (let value = step; value < maxCount; value += step) {
+    for (let value = step; value <= maxCount; value += step) {
         const pct = (value / maxCount) * 100;
         lines.push(`<span class="tv-grid__line" style="bottom: ${pct}%"></span><span class="tv-grid__label" style="bottom: ${pct}%">${fmt(value)}</span>`);
     }
     host.innerHTML = lines.join('');
+}
+
+function gridStep(raw) {
+    const magnitude = Math.pow(10, Math.floor(Math.log10(raw)));
+    const normalized = raw / magnitude;
+    return Math.max(1, (normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10) * magnitude);
 }
 
 function renderUndatedBin(undated, byLang, order, maxCount, offAxis, chosen) {
@@ -607,7 +636,10 @@ function bindProfile(container, letters) {
         }
         commitYears(from, to);
     };
-    container.onpointerup = () => finish(true);
+    container.onpointerup = () => {
+        hideTip();
+        finish(true);
+    };
     container.onpointercancel = () => finish(false);
     container.onpointerleave = () => { if (!drag) hideTip(); };
 
@@ -651,6 +683,10 @@ function bindProfile(container, letters) {
         next.tabIndex = 0;
         next.focus();
         showTipFor(next, next.getAttribute('aria-label'));
+    };
+    container.onfocusin = event => {
+        const bar = event.target.closest('.tv-bar');
+        if (bar) showTipFor(bar, bar.getAttribute('aria-label'));
     };
     container.onfocusout = () => hideTip();
 
@@ -769,7 +805,7 @@ function binLabel(bin, binMonths, startYear) {
 }
 
 const UNIT = { 1: 'je Monat', 3: 'je Quartal', 6: 'je Halbjahr', 12: 'je Jahr' };
-const NO_BIN = { 1: 'Keinem Monat', 3: 'Keinem Quartal', 6: 'Keinem Halbjahr', 12: 'Keinem Jahr' };
+const NO_BIN = { 1: 'keinem Monat', 3: 'keinem Quartal', 6: 'keinem Halbjahr', 12: 'keinem Jahr' };
 const PRECISION_PHRASE = { month: 'nur auf den Monat', year: 'nur auf das Jahr', range: 'auf einen Zeitraum', day: 'auf einen Tag' };
 
 function sideNames(centre) {
@@ -792,7 +828,7 @@ function renderDetail() {
     const figure = document.getElementById('tv-figure');
     const canvas = document.getElementById('tv-canvas');
     const caption = document.getElementById('tv-unit');
-    if (!figure || !canvas || !document.getElementById('timeline-view')?.classList.contains('active')) return;
+    if (!figure?.clientWidth || !canvas || !document.getElementById('timeline-view')?.classList.contains('active')) return;
 
     const letters = deps.getFilteredLetters();
     const hasLanguages = letters.some(l => l.language?.code);
@@ -807,6 +843,7 @@ function renderDetail() {
     // The letters of the selection open from the count in the line at the lower edge (rule 1)
     const empty = document.getElementById('tv-empty');
     if (!entries.length) {
+        lastWidth = figure.clientWidth;
         scene = null;
         canvas.classList.add('hidden');
         document.getElementById('tv-axis').innerHTML = '';
@@ -824,10 +861,14 @@ function renderDetail() {
     canvas.classList.remove('hidden');
 
     const period = chosenPeriod();
-    const startYear = period ? period.start : monthOfDay(entries[0].iv.start).y;
-    const endYear = period ? period.end : Math.max(...entries.map(e => monthOfDay(e.iv.end - 1).y));
+    // Without a zoom, align the two time axes even when a language has no early letters.
+    const profile = document.getElementById('timeline-chart');
+    const startYear = period ? period.start : Number(profile.firstElementChild.dataset.year);
+    const endYear = period ? period.end : Number(profile.lastElementChild.dataset.year);
+    figure.style.marginInlineEnd = period || entries.length <= LETTER_LIMIT ? ''
+        : `${profile.closest('.tv-profile').clientWidth - profile.clientWidth}px`;
     const axis = { start: dayNumber(startYear, 1, 1), end: dayNumber(endYear + 1, 1, 1), startYear, endYear };
-    const width = Math.max(240, figure.clientWidth);
+    const width = Math.max(1, figure.clientWidth);
     lastWidth = figure.clientWidth;
     const months = (endYear - startYear + 1) * 12;
     const resolution = timeResolution(entries.length, months, width);
@@ -840,18 +881,39 @@ function renderDetail() {
     scene.names = names;
     scene.sides = sides;
     scene.ticks = axisTicks(scene, axis);
+    if (scene.level === 'bins') {
+        // Both directions use the same height per letter, even when their maxima differ.
+        const step = gridStep((width < 400 ? 40 : 24) / scene.perLetter);
+        scene.guides = [];
+        for (const side of sides) {
+            const lane = scene.lanes[side];
+            const first = lane.height < step * scene.perLetter ? Math.ceil(step / 2) : step;
+            for (let n = first; n * scene.perLetter <= lane.height; n += step) {
+                scene.guides.push({ n, y: lane.axis + (lane.up ? -1 : 1) * n * scene.perLetter });
+            }
+        }
+    }
     drawScene(canvas, scene);
     renderAxis(scene);
     renderMarks(scene);
-    if (caption) caption.textContent = scene.level === 'letters' ? 'Einzelne Briefe' : `Briefe ${UNIT[scene.binMonths]}`;
+    if (caption) caption.textContent = scene.level === 'letters' ? 'Einzelne Briefe'
+        : `${names ? 'Schreibrichtung' : 'Briefe'} ${UNIT[scene.binMonths]}`;
 
     // What the bins cannot place, so no letter of the selection goes unmentioned
     const note = document.getElementById('tv-detail-note');
     const unplaced = Object.entries(scene.unplaced || {}).filter(([, n]) => n > 0);
     if (unplaced.length) {
-        const parts = unplaced.map(([key, n]) => `${fmt(n)} ${PRECISION_PHRASE[key] || 'unscharf'} datiert`);
-        note.textContent = `${NO_BIN[scene.binMonths]} zuzuordnen: ${parts.join(', ')}.`;
+        const parts = unplaced.map(([key, n]) => `${fmt(n)} ${n === 1 ? 'Brief' : 'Briefe'} ${PRECISION_PHRASE[key] || 'unscharf'} datiert`);
+        note.textContent = `${parts.join(', ')}, ${NO_BIN[scene.binMonths]} zuzuordnen.`;
         note.classList.remove('hidden');
+    } else if (scene.level === 'letters') {
+        const labels = [['month', 'nur Monat'], ['year', 'nur Jahr'], ['range', 'Zeitraum']];
+        const parts = labels.flatMap(([key, text]) => {
+            const count = entries.filter(entry => entry.letter.datePrecision === key).length;
+            return count ? [`${fmt(count)} ${text}`] : [];
+        });
+        note.textContent = parts.length ? `Offene Kreise bei ungenauer Datierung (${parts.join(', ')})` : '';
+        note.classList.toggle('hidden', !parts.length);
     } else {
         note.classList.add('hidden');
     }
@@ -870,7 +932,7 @@ function renderDetail() {
  * above the axis, the letters to it below, the letters between others in a lane of their own
  */
 function layoutLetters(entries, axis, width, sides) {
-    const size = width < 520 ? 6 : 7;
+    const size = entries.length < 100 ? (width < 520 ? 9 : 11) : (width < 520 ? 6 : 8);
     const col = size + 1;
     const pad = Math.ceil(size / 2) + 2;
     const plotW = width - 2 * pad;
@@ -918,8 +980,8 @@ function layoutLetters(entries, axis, width, sides) {
  * lane of letters between others grow downwards. Tick labels stand in a band under the first axis.
  */
 function buildLanes(sides, heightOf) {
-    const LABEL = 18;
-    const TICKS = 20;
+    const LABEL = 25;
+    const TICKS = 24;
     const GAP = 10;
     const lanes = {};
     let y = LABEL;
@@ -943,17 +1005,17 @@ function buildLanes(sides, heightOf) {
 }
 
 function layoutBins(entries, axis, width, sides, binMonths) {
-    const pad = 4;
-    const plotW = width - 2 * pad;
+    const pad = 0;
+    const plotW = width;
     const sideOf = side => (sides.includes(side) ? side : sides[0]);
     const { bins, unplaced } = binLetters(entries.map(e => ({ ...e, side: sideOf(e.side) })), { startYear: axis.startYear, endYear: axis.endYear, binMonths });
     const binW = plotW / bins.length;
     const max = Object.fromEntries(sides.map(side => [side, Math.max(1, ...bins.map(b => b.sides[side]))]));
     // One scale for all sides, so a bar of the same height is the same number of letters
-    const budget = width < 520 ? 150 : 200;
+    const budget = Math.min(380, Math.max(128, window.innerHeight * (width < 520 ? 0.21 : 0.235)));
     const total = sides.reduce((sum, side) => sum + max[side], 0);
     const perLetter = budget / total;
-    const lanes = buildLanes(sides, side => Math.max(24, max[side] * perLetter));
+    const lanes = buildLanes(sides, side => Math.max(28, max[side] * perLetter + 6));
     const marks = bins.filter(b => b.total > 0).map(bin => ({
         bin, key: `b:${bin.index}`,
         x0: pad + bin.index * binW, x1: pad + (bin.index + 1) * binW,
@@ -974,14 +1036,40 @@ function drawScene(canvas, s) {
     // Colours from the tokens, read at drawing time so a theme change follows
     const t = readTokens({ text: '--color-text', light: '--color-text-light', border: '--color-border-light', data: '--color-data', accent: '--color-primary', bg: '--color-bg' });
 
+    // Paint each date at the same coordinate as its guide. Measured glyph widths
+    // keep the first and last dates inside the canvas, including on narrow screens.
+    const type = readTokens({ size: '--font-size-xs', family: '--font-base' });
+    ctx.font = `${type.size} ${type.family}`;
+    ctx.fillStyle = t.light;
+    ctx.textBaseline = 'middle';
+    let previousEnd = -Infinity;
+    for (const tick of s.ticks) {
+        const width = ctx.measureText(tick.label).width;
+        const x = Math.max(0, Math.min(tick.x - width / 2, s.width - width));
+        if (x < previousEnd + 8) continue;
+        ctx.fillText(tick.label, x, s.lanes.ticks + 12);
+        previousEnd = x + width;
+    }
+
     // Axis lines and year rules
     ctx.strokeStyle = t.border;
     ctx.lineWidth = 1;
-    for (const tick of s.ticks || []) {
-        ctx.beginPath();
-        ctx.moveTo(Math.round(tick.x) + 0.5, 4);
-        ctx.lineTo(Math.round(tick.x) + 0.5, s.height - 4);
-        ctx.stroke();
+    for (const side of s.sides) {
+        const lane = s.lanes[side];
+        for (const tick of s.ticks || []) {
+            ctx.beginPath();
+            ctx.moveTo(Math.round(tick.x) + 0.5, lane.top);
+            ctx.lineTo(Math.round(tick.x) + 0.5, lane.top + lane.height);
+            ctx.stroke();
+        }
+    }
+    if (s.level === 'bins') {
+        for (const { y } of s.guides) {
+            ctx.beginPath();
+            ctx.moveTo(s.pad, Math.round(y) + 0.5);
+            ctx.lineTo(s.width - s.pad, Math.round(y) + 0.5);
+            ctx.stroke();
+        }
     }
     ctx.strokeStyle = t.text;
     for (const side of s.sides) {
@@ -1077,34 +1165,34 @@ function axisTicks(s, axis) {
                 ticks.push({ x, label: m === 1 ? String(y) : MONTHS_SHORT[m - 1], major: m === 1 });
             }
         }
-        const every = Math.max(1, [1, 2, 3, 6].find(step => (s.width / (years * 12)) * step >= 100) || 12);
+        const every = [1, 2, 3, 6].find(step => (s.width / (years * 12)) * step >= 48) || 12;
         return ticks.filter((tick, i) => i % every === 0);
     }
-    const step = niceYearStep(Math.max(1, Math.ceil(years / Math.max(2, Math.floor(s.width / 96)))));
+    const step = yearStep(years, s.width);
     for (let y = Math.ceil(axis.startYear / step) * step; y <= axis.endYear; y += step) {
-        ticks.push({ x: s.x(dayNumber(y, 1, 1)), label: String(y), major: true });
+        const x = s.level === 'bins' ? (y - axis.startYear + 0.5) * s.width / years : s.x(dayNumber(y, 1, 1));
+        ticks.push({ x, label: String(y), major: true });
     }
     if (!ticks.length || ticks[0].label !== String(axis.startYear)) {
         if (!ticks.length || ticks[0].x - s.x(axis.start) > 40) ticks.unshift({ x: s.x(axis.start), label: String(axis.startYear), major: true });
     }
-    return ticks;
+    return ticks.filter(tick => tick.x < s.width - 16);
 }
 
 function renderAxis(s) {
     const host = document.getElementById('tv-axis');
-    // A label at the left edge starts there instead of standing half outside the figure
-    const ticks = s.ticks.map(t => `<span class="tv-tick${t.x < 20 ? ' tv-tick--start' : ''}" style="left: ${t.x}px; top: ${s.lanes.ticks + 3}px">${escapeHtml(t.label)}</span>`);
-    const labels = [];
+    const labels = (s.guides || []).map(({ n, y }) =>
+        `<span class="tv-guide" style="top: ${y}px">${fmt(n)}</span>`);
     if (s.names) {
-        const first = s.sides[0];
-        labels.push(`<span class="tv-side" style="top: 0">${escapeHtml(s.names[first])}</span>`);
-        for (const side of ['in', 'other']) {
-            if (s.lanes[side]) labels.push(`<span class="tv-side" style="top: ${s.lanes[side].label}px">${escapeHtml(s.names[side])}</span>`);
+        for (const side of s.sides) {
+            const count = s.marks.reduce((total, m) => total + (m.bin ? m.bin.sides[side] : Number(m.side === side)), 0);
+            const top = s.lanes[side].up ? 0 : s.lanes[side].label;
+            labels.push(`<span class="tv-side" style="top: ${top}px">${fmt(count)} ${escapeHtml(s.names[side])}</span>`);
         }
     }
     const overflow = (s.overflow || []).map(o => `<span class="tv-more" style="left: ${o.cx}px; top: ${o.cy - 7}px">+${fmt(o.extra)}</span>`);
     host.style.height = `${s.height}px`;
-    host.innerHTML = ticks.join('') + labels.join('') + overflow.join('');
+    host.innerHTML = labels.join('') + overflow.join('');
 }
 
 function markLabel(m, s) {
@@ -1229,6 +1317,11 @@ function bindDetail() {
         const proxy = e.target.closest('.tv-mark');
         if (!proxy || !scene) return;
         const m = scene.marks[Number(proxy.dataset.i)];
+        // On touch layouts the sticky header and drawer cover part of the scrollable view.
+        const point = proxy.getBoundingClientRect();
+        const top = document.querySelector('.public-head')?.getBoundingClientRect().bottom || 0;
+        const bottom = document.getElementById('letters-drawer')?.getBoundingClientRect().top || window.innerHeight;
+        if (point.top < top + 10 || point.bottom > bottom - 10) proxy.scrollIntoView({ block: 'center' });
         setHover(m.key);
         showTipFor(proxy, markLabel(m, scene));
     });
@@ -1239,8 +1332,12 @@ function bindDetail() {
 
     // The figure follows the width of the main area, the sidebar or the drawer may change it
     resizeObserver = new ResizeObserver(() => {
-        if (Math.abs(figure.clientWidth - lastWidth) > 4 && document.getElementById('timeline-view')?.classList.contains('active')) {
-            requestAnimationFrame(() => renderDetail());
+        if (figure.clientWidth && Math.abs(figure.clientWidth - lastWidth) > 4 && document.getElementById('timeline-view')?.classList.contains('active')) {
+            requestAnimationFrame(() => {
+                if (!figure.clientWidth || figure.clientWidth === lastWidth) return;
+                renderProfile();
+                renderDetail();
+            });
         }
     });
     resizeObserver.observe(figure);
@@ -1271,7 +1368,7 @@ function renderDetailTable(s, names) {
     const sides = names ? s.sides : [];
     renderDataTable(host, {
         caption: `Briefe ${UNIT[s.binMonths]}`,
-        label: `Briefe ${UNIT[s.binMonths]} als Tabelle`,
+        label: `${names ? 'Schreibrichtung' : 'Zeitraum'} ${UNIT[s.binMonths]} als Tabelle`,
         columns: ['Zeitraum', 'Briefe', ...sides.map(side => names[side])],
         rows: s.bins.filter(b => b.total).map(b => [binLabel(b, s.binMonths, s.axisYears.startYear), b.total, ...sides.map(side => b.sides[side])])
     });

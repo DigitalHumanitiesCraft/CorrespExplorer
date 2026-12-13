@@ -1,6 +1,7 @@
+import { saveDataset } from './session-dataset.js';
 import { mountFilterSidebar, readFilterYears } from './filter-sidebar.js';
 import { initDisclosureMenus } from './atlas-menus.js';
-import { openAtlasData, openAtlasExample, openSchoenbachComparison, applyAtlasDateReading, importAtlasSources, authorityOptions, fitImportedData, exportAtlasRows, atlasViewProfile, atlasMonth, describeAtlasSource } from './atlas-data.js';
+import { atlasSelection, openAtlasData, openAtlasExample, openSchoenbachComparison, applyAtlasDateReading, importAtlasSources, authorityOptions, fitImportedData, exportAtlasRows, atlasViewProfile, atlasMonth, describeAtlasSource } from './atlas-data.js';
 import { countryRings, drawAtlasMotion, drawSpacetimeScene, groundProjection, groupSpaceTimeRows, prepareAtlasMotion } from './spacetime-renderer.js';
 import { downloadFile, placeKey, safeUrl } from './utils.js';
 import { formatDateWithPrecision, formatSingleDate } from './formatters.js';
@@ -261,6 +262,7 @@ function loadDataset(id, query = null) {
     text('view-connections', contextCapabilities.mentions && contextCapabilities.places
         ? 'Zusammenhänge' : contextCapabilities.mentions ? 'Erwähnungen' : 'Ortsverbindungen');
     for (const option of $('atlas-view-select').options) {
+        if (option.value === 'overview') continue;
         option.hidden = $(viewButtons[option.value]).hidden;
         option.disabled = option.hidden;
         option.textContent = option.value === 'overlap' ? 'Rollen' : $(viewButtons[option.value]).textContent;
@@ -805,6 +807,8 @@ function refresh() {
         view, capabilities: contextCapabilities, comparison: config.comparison, collectionYear, datedConflict, overlapPair,
         sourceRows: data[dataset], seriesLabels: new Map(config.series)
     });
+    $('atlas-overview').disabled = !selection.length;
+    $('atlas-view-select').querySelector('[value="overview"]').disabled = !selection.length;
     const empty = showingSpace && (usingMap ? placesForMap().length === 0 : groups.length === 0);
     $('map-empty').hidden = !empty;
     if (empty) text('map-empty', !selectedRows.length ? 'Keine Briefe für diese Auswahl.' :
@@ -1048,14 +1052,20 @@ $('view-exchanges').onclick = () => openView('exchanges');
 $('view-collections').onclick = () => openView('collections');
 $('view-overlap').onclick = () => openView('overlap');
 $('view-connections').onclick = () => openView('connections');
+$('atlas-overview').onclick = exploreSelection;
 $('atlas-view-select').onchange = event => {
     const mode = event.target.value;
+    if (mode === 'overview') {
+        event.target.value = view === 'map' && profile.spacetime ? 'spacetime' : view;
+        exploreSelection();
+        return;
+    }
     openView(mode === 'spacetime' ? spatialView : mode);
 };
 $('perspective-oblique').onclick = () => openView('spacetime');
 $('perspective-top').onclick = () => openView('map');
 window.addEventListener('popstate', event => {
-    void restoreLocation(new URLSearchParams(location.search), event.state?.atlasImport, event.state?.atlasPair).catch(error => report(error.message));
+    void restoreLocation(new URLSearchParams(location.search), event.state?.atlasImport, event.state?.atlasPair, event.state?.localRoute).catch(error => report(error.message));
 });
 $('atlas-undated').onclick = () => {
     $('quality').close();
@@ -1243,6 +1253,53 @@ function snapshot() {
     return {dataset,view,from,to,place,comparePlace,day:activeDay,month:activeMonth,series:[...series],
         ...letterFilters,point,camera:camera.top?'top':'oblique', ...(dateReading && {dateReading})};
 }
+// Only carry filters across as URL parameters if they select the very same source records.
+function sharedOverview() {
+    if (dataset !== 'hsa') return null;
+    const temporal = from !== config.years[0] || to !== config.years[1] ? { min: from, max: to } : null;
+    const languages = series.size === config.series.length ? null : [...series];
+    const filters = { temporal, languages, place, subject: letterFilters.topic };
+    let position = 0;
+    for (const row of data.hsa) {
+        if (matchesLetterFilters(row.letter, filters) && selectedRows[position++] !== row) return null;
+    }
+    if (position !== selectedRows.length) return null;
+    const params = new URLSearchParams({ view: 'overview', json: 'data/hsa-letters.json' });
+    if (temporal) {
+        params.set('yearMin', from);
+        params.set('yearMax', to);
+    }
+    if (languages) params.set('langs', languages.join(','));
+    if (place) params.set('place', place);
+    if (filters.subject) params.set('subject', filters.subject);
+    return 'explore.html?' + params;
+}
+
+async function exploreSelection() {
+    if (!selectedRows.length || $('atlas-overview').disabled) return;
+    const shared = sharedOverview();
+    if (shared) {
+        location.assign(shared);
+        return;
+    }
+    // A snapshot has its own slot. Never replace the original CMIF upload or
+    // resolve an expired selection to another source with similar identifiers.
+    const rows = selectedRows;
+    const title = $('atlas-collection-label').textContent;
+    $('atlas-overview').disabled = true;
+    try {
+        const selection = await atlasSelection(rows, snapshot(), title);
+        if (selectedRows !== rows) return;
+        await saveDataset(selection);
+        if (selectedRows === rows) location.assign('explore.html?view=overview&selection=' + selection.sourceInfo.identity);
+    } catch (error) {
+        report('Die Auswahl konnte in diesem Tab nicht gespeichert werden. Bitte die Auswahl verkleinern.');
+        console.warn(error);
+    } finally {
+        $('atlas-overview').disabled = !selectedRows.length;
+    }
+}
+
 function exportSelection(type, scope) {
     const isPoint = scope === 'point';
     if (isPoint && !point) return;
@@ -1302,6 +1359,14 @@ function updateAtlasHistory(push = false) {
     const version = dataset === 'imported' ? importVersion : null;
     const state = version === null ? null : { atlasImport: version };
     const workspace = importedWorkspaces.get(version);
+    if (workspace && !importedSource) {
+        // A local name, filename or record id must not become part of a URL.
+        const query = url.search;
+        const routes = workspace.routes ??= [];
+        const index = routes.indexOf(query);
+        state.localRoute = index < 0 ? routes.push(query) - 1 : index;
+        url.search = new URLSearchParams({ dataset: 'imported', view });
+    }
     if (workspace && view === 'overlap' && overlapPair.length === 2) {
         // Keep local source identifiers in memory, even when two pairs share a URL.
         const pairs = workspace.pairs ??= [];
@@ -1309,7 +1374,7 @@ function updateAtlasHistory(push = false) {
         state.atlasPair = index < 0 ? pairs.push([...overlapPair]) - 1 : index;
     }
     if (url.href !== location.href || (history.state?.atlasImport ?? null) !== version ||
-        history.state?.atlasPair !== state?.atlasPair) {
+        history.state?.atlasPair !== state?.atlasPair || history.state?.localRoute !== state?.localRoute) {
         history[push ? 'pushState' : 'replaceState'](state, '', url);
     }
 }
@@ -1599,11 +1664,14 @@ function publicSource(value) {
         !url.username && !url.password && !url.hash ? url.href : null;
 }
 
-async function restoreLocation(query, version, pairIndex) {
+async function restoreLocation(query, version, pairIndex, localRoute) {
     report();
     // History holds only an opaque tab-local key. Source rows, file names and results stay in memory.
     const workspace = importedWorkspaces.get(version);
     if (workspace) {
+        if (Number.isInteger(localRoute) && workspace.routes?.[localRoute]) {
+            query = new URLSearchParams(workspace.routes[localRoute]);
+        }
         query.delete('overlapSource');
         const pair = Number.isInteger(pairIndex) && workspace.pairs?.[pairIndex];
         if (pair) pair.forEach(id => query.append('overlapSource', id));

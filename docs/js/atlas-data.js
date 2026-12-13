@@ -389,12 +389,46 @@ export function atlasUid(row, meta) {
             + (row.sourcePosition ? '#row=' + row.sourcePosition : '');
 }
 
-export function exportAtlasRows(rows, status, filters, type, { meta = null, source = null, imports = [], recordIds = false } = {}) {
-    const provenance=row=>({
+// Preserve the original record and the applied reading when an Atlas selection
+// becomes a local working corpus. Distinct sources can reuse a letter id.
+export async function atlasSelection(rows, filters, title) {
+    const meta = { title: 'Auswahl aus ' + title, id: filters.dataset };
+    const provenance = atlasProvenance(meta, row => row.coordinate ? 'mapped' : 'coordinates', true);
+    const ids = new Set();
+    const letters = rows.map(row => {
+        const letter = row.sourceLetter ?? row.letter;
+        const id = row.id;
+        if (ids.has(id) || !id) throw new Error('Ambiguous Atlas record');
+        ids.add(id);
+        return {
+            ...row.letter, id,
+            atlas: { ...provenance(row), originalId: letter.id, originalDate: letter.date,
+                ...(row.dateDecision && { dateDecision: row.dateDecision }),
+                ...(row.importStatus && { import: row.importStatus }) },
+            ...(row.coordinate && row.letter.place_sent && { place_sent: {
+                ...row.letter.place_sent, lat: row.coordinate.lat, lon: row.coordinate.lon,
+                coordinateSource: row.coordinate.source
+            } })
+        };
+    });
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(letters)));
+    const identity = [...new Uint8Array(digest)].map(n => n.toString(16).padStart(2, '0')).join('');
+    return {
+        letters, indices: buildIndices(letters), meta: { ...meta, atlasFilters: filters },
+        loadedAt: new Date().toISOString(), sourceInfo: { type: 'file', identity, atlasSelection: true }
+    };
+}
+
+function atlasProvenance(meta, status, recordIds) {
+    return row => ({
         ...(recordIds && {atlas_record_id:row.id}), atlas_edition:row.bib,atlas_source:row.source,atlas_provider:row.provider,atlas_file:row.file,atlas_licence:row.licence,atlas_letter_number:row.key,
         atlas_coordinate_source:row.coordinate?.source,atlas_map_status:status(row),
         atlas_uid:atlasUid(row, meta)
     });
+}
+
+export function exportAtlasRows(rows, status, filters, type, { meta = null, source = null, imports = [], recordIds = false } = {}) {
+    const provenance = atlasProvenance(meta, status, recordIds);
     if(type==='csv'){
         const columns = letterColumns([...EXTERNAL_COLUMNS, ...(recordIds ? ['atlas_record_id'] : []),
             ...(filters.dateReading ? DATE_DECISION_COLUMNS : [])],

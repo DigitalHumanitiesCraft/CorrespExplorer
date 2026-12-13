@@ -3,7 +3,7 @@
 // persons their letters mention, every node labelled. "Gesamt" is the earlier force-directed graph
 // of who wrote to whom, of contemporaries or of topics, kept because it serves other questions.
 
-import { debounce, motionMs, personKey, letterSenders, letterRecipients, escapeHtml } from '../utils.js';
+import { debounce, foldText, motionMs, personKey, letterSenders, letterRecipients, escapeHtml } from '../utils.js';
 import { NETWORK_DEFAULTS } from '../constants.js';
 import { elements } from '../dom-cache.js';
 import { formatNumber, plural } from '../formatters.js';
@@ -53,6 +53,7 @@ let showLettersBetween = null;
 let revealLetters = null;
 let renderLanguageKey = null;
 let onVariantChange = null;
+let variantHref = null;
 // Centre kept while a tie between two other persons is selected: the person filter then names
 // one of the two, and the circle would otherwise turn to that person
 let pinnedCentre = null;
@@ -70,6 +71,7 @@ export function initNetworkView(deps) {
     revealLetters = deps.revealLetters;
     renderLanguageKey = deps.renderLanguageKey;
     onVariantChange = deps.onVariantChange;
+    variantHref = deps.variantHref;
 
     setupNetworkEventHandlers();
     setupEgoControls();
@@ -1052,12 +1054,10 @@ function updateEgoNote(ego, othersLinks) {
         return;
     }
 
-    const share = `${ego.name} ist an ${formatNumber(ego.count)} von ${formatNumber(ego.total)} Briefen beteiligt.`;
-    text.textContent = networkHideEgo
-        ? `${share} Die Person ist ausgeblendet, das Netz zeigt die Verbindungen zwischen den anderen Personen.`
-        : othersLinks > 0
-            ? `${share} Ohne diese Person zeigt das Netz ${formatNumber(othersLinks)} ${othersLinks === 1 ? 'Verbindung' : 'Verbindungen'} zwischen anderen Personen.`
-            : `${share} Zwischen anderen Personen gibt es bei dieser Schwelle keine Verbindung.`;
+    const share = ego.count === ego.total ? 'an allen Briefen'
+        : `an ${formatNumber(ego.count)} von ${formatNumber(ego.total)} Briefen`;
+    const remaining = othersLinks === 1 ? 'bleibt eine Verbindung' : `bleiben ${formatNumber(othersLinks)} Verbindungen`;
+    text.textContent = `${ego.name} ist ${share} beteiligt. Ohne diese Person ${remaining} bei dieser Schwelle.`;
     if (egoGroup.parentElement !== note) note.append(egoGroup);
     note.classList.remove('hidden');
 }
@@ -1135,19 +1135,19 @@ function resetNetworkZoom() {
 // when the exchange began (first dated letter, clockwise from the top). Position carries the
 // data, so no line runs from the centre; lines join only correspondents who wrote to each other.
 
-const EGO_MARGIN = 8;
+const EGO_MARGIN = 4;
 // Room outside the rim for the year ticks and their labels
 const EGO_TICK_ROOM = 34;
 // From the rim to the ring of mentioned persons, and that ring's rows
-const EGO_BAND_GAP = { wide: 40, narrow: 28 };
+const EGO_BAND_GAP = { wide: 28, narrow: 21 };
 const EGO_BAND_STEP = 5;
-const EGO_BAND_ROWS = { wide: 7, narrow: 4 };
+const EGO_BAND_ROWS = { wide: 4, narrow: 2 };
 // Radians of the rim between the last and the first year; holds the reference ring labels and
 // the correspondents without any dated letter
 const EGO_GAP = 0.24;
 // Names placed at most, strongest first, where they fit without overlap
-const EGO_LABELS = { wide: 14, narrow: 6 };
-const EGO_OUTER_LABELS = { wide: 8, narrow: 2 };
+const EGO_LABELS = { wide: 3, narrow: 2 };
+const EGO_OUTER_LABELS = { wide: 4, narrow: 1 };
 const EGO_NARROW = 600;
 
 
@@ -1546,7 +1546,55 @@ function egoCentreId(letters) {
     return pinnedCentre || state.filters.person || mostConnectedPerson(letters)?.id || null;
 }
 
+// Directory search is local to the figure. Selecting a name changes the centre;
+// the count opens the exchange and is the only action that narrows it to a pair.
+function filterDirectory() {
+    const input = elements.getById('network-search');
+    const list = elements.getById('network-ego-list');
+    const terms = foldText(input.value).trim().split(/\s+/).filter(Boolean);
+    let matches = 0;
+    const ids = new Set();
+    for (const row of list.children) {
+        const person = egoDrawn?.people.get(row.dataset.id);
+        const match = person && (egoLevel === 'mentions' || person.ring !== 'outer') &&
+            terms.every(term => foldText(person.name).includes(term));
+        row.classList.toggle('hidden', !match);
+        if (match) {
+            matches++;
+            if (terms.length) ids.add(person.id);
+        }
+    }
+    const status = elements.getById('network-search-status');
+    status.textContent = terms.length ? (matches ? `${formatNumber(matches)} Treffer` : 'Kein Treffer im Kreis') : '';
+    egoDrawn?.svg.classed('ego--search', Boolean(ids.size))
+        .selectAll('.ego-node, .ego-out').classed('is-match', person => ids.has(person.id));
+    list.scrollTop = 0;
+}
+
 function setupEgoControls() {
+    const search = elements.getById('network-search');
+    const list = elements.getById('network-ego-list');
+    search.addEventListener('input', () => {
+        filterDirectory();
+        if (search.value && elements.getById('network-view').clientWidth < 800) {
+            search.scrollIntoView({ block: 'center' });
+        }
+    });
+    search.addEventListener('keydown', event => {
+        if (event.key === 'ArrowDown' || event.key === 'Enter') {
+            event.preventDefault();
+            list.querySelector('.ego-row:not(.hidden) button')?.focus();
+        }
+    });
+    for (const type of ['pointerover', 'focusin', 'pointerout', 'focusout']) {
+        list.addEventListener(type, event => {
+            const row = event.target.closest('.ego-row');
+            if (!row || row.contains(event.relatedTarget)) return;
+            const on = type === 'pointerover' || type === 'focusin';
+            egoDrawn?.svg.selectAll('.ego-node, .ego-out')
+                .filter(p => p.id === row.dataset.id).classed('is-located', on);
+        });
+    }
     const toggle = elements.getById('network-options-toggle');
     const options = elements.getById('network-options');
     toggle.addEventListener('click', () => {
@@ -1605,6 +1653,7 @@ function setupEgoControls() {
         if (button.dataset.action === 'letters') {
             showPersonLetters(person);
         } else {
+            search.value = '';
             activateEgoPerson(person, 'list');
         }
     });
@@ -1626,9 +1675,16 @@ function bindSegmented(box, onSelect) {
     };
     box.addEventListener('click', event => {
         const button = event.target.closest('[role="radio"]');
-        if (button && button.getAttribute('aria-checked') !== 'true') select(button, false);
+        if (!button || (button.href && (event.metaKey || event.shiftKey || event.ctrlKey || event.altKey))) return;
+        event.preventDefault();
+        if (button.getAttribute('aria-checked') !== 'true') select(button, true);
     });
     box.addEventListener('keydown', event => {
+        if (event.key === ' ' && event.target.matches('a[role="radio"]')) {
+            event.preventDefault();
+            event.target.click();
+            return;
+        }
         const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
         if (!step) return;
         const radios = [...box.querySelectorAll('[role="radio"]')];
@@ -1684,32 +1740,43 @@ function renderLevelSwitch(model, hasMentions) {
     const counts = model?.counts || { correspondence: 0, mentions: 0, hollow: 0 };
     const segments = [{
         value: 'correspondence',
-        html: `Korrespondenz <strong>${formatNumber(counts.correspondence)}</strong>`,
+        html: `Briefpartner ${formatNumber(counts.correspondence)}`,
         label: `Korrespondenz: ${plural(counts.correspondence, 'Person', 'Personen')} im Briefwechsel`
     }];
     if (hasMentions) {
         segments.push({
             value: 'mentions',
-            html: `Mit Erwähnten <strong>${formatNumber(counts.mentions)}</strong>`,
+            html: `Mit Erwähnten ${formatNumber(counts.mentions)}`,
             label: `Mit Erwähnten: ${plural(counts.mentions, 'Person', 'Personen')} im Briefwechsel oder in den Briefen genannt` +
                 (counts.hollow ? `, davon ${formatNumber(counts.hollow)} ohne eigenen Brief` : '')
         });
     }
     // The whole network of the dataset, the default before the ego network, stays one step away
-    segments.push({ value: 'whole', html: 'Gesamt', label: 'Gesamt: das Netzwerk des ganzen Datensatzes' });
+    segments.push({ value: 'whole', html: 'Gesamtnetz', label: 'Gesamt: das Netzwerk des ganzen Datensatzes' });
     // Rebuilding the buttons would drop the focus of a keyboard user who just moved the switch
     const hadFocus = box.contains(document.activeElement);
     box.innerHTML = segments.map(s => {
         const on = s.value === networkVariant();
-        return `<button type="button" class="net-seg__btn" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" data-value="${s.value}" aria-label="${escapeHtml(s.label)}" title="${escapeHtml(s.label)}">${s.html}</button>`;
+        // A public view can be opened in its own tab. Private imports stay in this document.
+        const href = variantHref?.(s.value);
+        const tag = href ? 'a' : 'button';
+        const destination = href ? `href="${escapeHtml(href)}"` : 'type="button"';
+        return `<${tag} ${destination} class="net-seg__btn" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" data-value="${s.value}" aria-label="${escapeHtml(s.label)}" title="${escapeHtml(s.label)}">${s.html}</${tag}>`;
     }).join('');
-    if (hadFocus) box.querySelector('[aria-checked="true"]')?.focus();
+    if (hadFocus) {
+        const selected = box.querySelector('[aria-checked="true"]');
+        selected?.focus({ preventScroll: true });
+        selected?.scrollIntoView({ block: 'nearest' });
+    }
 }
 
 function renderEgoNetwork() {
     const container = elements.getById('network-graph');
     if (!container) return;
     const focusedPerson = container.querySelector('.ego-node:focus')?.dataset.id;
+    const directory = elements.getById('network-ego-list');
+    const focusedAction = directory.querySelector('button:focus');
+    const focusedRow = focusedAction?.closest('[data-id]')?.dataset.id;
     const letters = egoScopeLetters();
     const hasMentions = letters.some(l => l.mentions?.persons?.length > 0);
     if (!hasMentions && egoLevel === 'mentions') {
@@ -1749,6 +1816,7 @@ function renderEgoNetwork() {
             : 'Unter den gewählten Filtern gibt es keinen Briefwechsel zwischen zwei Personen.'}</div></div>`;
         const list = elements.getById('network-ego-list');
         if (list) list.innerHTML = '';
+        filterDirectory();
         renderDataTable(elements.getById('network-table'), { caption: '', columns: [], rows: [] });
         renderNetworkKey();
         return;
@@ -1756,10 +1824,11 @@ function renderEgoNetwork() {
 
     const bar = document.createElement('div');
     bar.className = 'ego-zoom-bar';
-    bar.innerHTML = `<span class="ego-axis-key">Nach innen: mehr Briefe. Im Uhrzeigersinn: Jahr des ersten datierten Briefs.<span data-ring-key> Außenring: nur im Briefwechsel erwähnte Personen.</span></span>
+    bar.innerHTML = `<strong class="ego-centre-key"><span class="ego-sign ego-sign--centre" aria-hidden="true"></span> ${escapeHtml(model.centre.name)}</strong>
+        <span class="ego-axis-key">Erster datierter Brief im Uhrzeigersinn. Am Rand 1 Brief, innen mehr.<span data-ring-key> Außenring nur Erwähnte.</span></span>
         <div role="group" aria-label="Bildausschnitt">
-            <button type="button" class="ego-corner__btn" data-zoom="in" aria-label="Vergrößern">+</button>
-            <button type="button" class="ego-corner__btn" data-zoom="out" aria-label="Verkleinern">−</button>
+            <button type="button" class="ego-corner__btn" data-zoom="in" aria-label="Vergrößern" title="Vergrößern"><i class="fas fa-plus" aria-hidden="true"></i></button>
+            <button type="button" class="ego-corner__btn" data-zoom="out" aria-label="Verkleinern" title="Verkleinern"><i class="fas fa-minus" aria-hidden="true"></i></button>
             <button type="button" class="ego-corner__btn" data-zoom="fit">Einpassen</button>
         </div>`;
     bar.querySelector('[data-ring-key]').hidden = egoLevel !== 'mentions' || !model.outer.length;
@@ -1769,10 +1838,8 @@ function renderEgoNetwork() {
     const g = egoGeometry(width, height, { hasOuter: model.outer.length > 0 });
     const { pos, scales } = egoLayout(model, g);
     const people = new Map([model.centre, ...model.inner, ...model.outer].map(p => [p.id, p]));
-    const fontPx = parseFloat(readTokens({ size: '--font-size-xs' }).size) || 12;
+    const fontPx = parseFloat(readTokens({ size: '--font-size-sm' }).size) || 14;
     const measure = labelMeasure(container, fontPx);
-    const boldMeasure = labelMeasure(container, fontPx, 600);
-
     const svg = d3.select(container).append('svg')
         .attr('class', 'ego-svg')
         .attr('width', '100%')
@@ -1781,17 +1848,16 @@ function renderEgoNetwork() {
         .attr('viewBox', [0, 0, width, height])
         .attr('role', 'group');
 
-    // Reference rings and the rim with the years; the centre name, the ring names and the year
-    // labels are reserved before any person gets a name
+    // Reserve the reference labels before placing names on the chart.
     const scene = svg.append('g').attr('class', 'ego-scene');
     const reserved = [];
     const textBox = (x, y, w, anchor) => {
         const x0 = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
         return { x0, x1: x0 + w, y0: y - fontPx * 0.6, y1: y + fontPx * 0.6 };
     };
-    const centreText = labelText(model.centre.name);
-    const centreY = g.cy + pos.get(model.centre.id).r + fontPx;
-    reserved.push(textBox(g.cx, centreY, boldMeasure(centreText), 'middle'));
+    const marks = [...pos.values()].filter(point => point.ring !== 'outer');
+    const clearOfMarks = box => marks.every(m => m.x + m.r + 1 < box.x0 || m.x - m.r - 1 > box.x1 ||
+        m.y + m.r + 1 < box.y0 || m.y - m.r - 1 > box.y1);
 
     const frame = scene.append('g').attr('class', 'ego-frame').attr('aria-hidden', 'true');
     // Ring and year names move above the marks at the end, so their halo keeps them legible
@@ -1801,17 +1867,22 @@ function renderEgoNetwork() {
         const d = scales.distance(n);
         frame.append('circle').attr('class', n === 1 ? 'ego-rim' : 'ego-ring')
             .attr('cx', g.cx).attr('cy', g.cy).attr('r', d);
-        const text = n === 1 ? '1 Brief' : `${formatNumber(n)} Briefe`;
-        const y = g.cy - d;
-        // Right of the top, where the first years begin; the gap left of it names the undated
-        frameText.append('text').attr('class', 'ego-ring-label').attr('x', g.cx + 4).attr('y', y)
-            .attr('dy', '0.35em').attr('text-anchor', 'start').text(text);
-        reserved.push(textBox(g.cx + 4, y, measure(text), 'start'));
+        if (n === 1) return; // The key above the plot labels the densely occupied rim.
+        const text = formatNumber(n);
+        for (const sign of [-1, 1]) {
+            const y = g.cy + sign * (d - 11);
+            const box = textBox(g.cx, y, measure(text), 'middle');
+            if (!clearOfMarks(box)) continue;
+            frameText.append('text').attr('class', 'ego-ring-label').attr('x', g.cx).attr('y', y)
+                .attr('dy', '0.35em').attr('text-anchor', 'middle').text(text);
+            reserved.push(box);
+            break;
+        }
     });
     // The gap of the rim between the last and the first year, dashed
     const gapArc = d3.arc()({ innerRadius: g.R, outerRadius: g.R, startAngle: scales.sweep, endAngle: 2 * Math.PI });
     frame.append('path').attr('class', 'ego-gap').attr('d', gapArc).attr('transform', `translate(${g.cx},${g.cy})`);
-    const tickCount = g.narrow ? 4 : 9;
+    const tickCount = 4;
     let years = d3.ticks(scales.t0, scales.t1, tickCount).filter(y => Number.isInteger(y) && y >= scales.t0 && y <= scales.t1);
     // A short span holds no whole year between its ends; then its first year stands alone
     if (years.length === 0 && model.inner.some(p => p.first !== null)) years = [Math.floor(scales.t0)];
@@ -1820,8 +1891,10 @@ function renderEgoNetwork() {
         const p1 = polar(g, g.R, a);
         const p2 = polar(g, g.R + 5, a);
         frame.append('line').attr('class', 'ego-tick').attr('x1', p1.x).attr('y1', p1.y).attr('x2', p2.x).attr('y2', p2.y);
-        const at = polar(g, g.R + 14, a);
-        const anchor = Math.sin(a) > 0.3 ? 'start' : Math.sin(a) < -0.3 ? 'end' : 'middle';
+        const at = polar(g, g.R + 13, a);
+        const half = measure(String(year)) / 2 + 1;
+        const anchor = 'middle';
+        at.x = Math.min(g.width - half, Math.max(at.x + Math.sin(a) * 9, half));
         frameText.append('text').attr('class', 'ego-year').attr('x', at.x).attr('y', at.y).attr('dy', '0.35em')
             .attr('text-anchor', anchor).text(year);
         reserved.push(textBox(at.x, at.y, measure(String(year)), anchor));
@@ -1888,8 +1961,15 @@ function renderEgoNetwork() {
 
     // Names: the strongest correspondents, then (second level) the most mentioned persons
     const limits = { inner: EGO_LABELS[g.size], outer: EGO_OUTER_LABELS[g.size] };
-    const innerPos = new Map([...pos].filter(([, p]) => p.ring !== 'outer'));
-    const innerLabels = placeEgoLabels(model.inner, innerPos, g, measure, {
+    const innerPos = new Map([...pos].filter(([, p]) => p.ring !== 'outer')
+        .map(([id, point]) => [id, { ...point, r: Math.max(3, point.r) }]));
+    // At overview scale a label placed among the innermost dots can read as the
+    // centre's name. Let zoom and the linked directory resolve that dense cluster.
+    const distinct = model.inner.filter(person => {
+        const point = innerPos.get(person.id);
+        return Math.hypot(point.x - g.cx, point.y - g.cy) > Math.max(50, g.R * 0.3);
+    });
+    const innerLabels = placeEgoLabels(distinct, innerPos, g, measure, {
         limit: limits.inner, reserved, fontPx, inside: g.hasOuter ? g.bandR0 - 4 : Infinity
     });
     const outerLabels = placeEgoLabels(model.outer, pos, g, measure, {
@@ -1897,7 +1977,6 @@ function renderEgoNetwork() {
         outside: g.bandR0 + g.bandRows * g.bandStep + 2
     });
     const labelData = [
-        { id: model.centre.id, text: centreText, anchor: 'middle', x: g.cx, y: centreY, ring: 'centre' },
         ...[...innerLabels].map(([id, l]) => ({ id, ...l, ring: 'inner' })),
         ...[...outerLabels].map(([id, l]) => ({ id, ...l, ring: 'outer' }))
     ];
@@ -2121,7 +2200,11 @@ function renderEgoNetwork() {
         const drawer = document.querySelector('.letters-drawer__line')?.getBoundingClientRect();
         const bottom = Math.min(window.innerHeight, view.getBoundingClientRect().bottom + window.scrollY,
             drawer?.height ? drawer.top : Infinity);
-        container.style.setProperty('--ego-fit-height', Math.max(240, Math.floor(bottom - top)) + 'px');
+        const stacked = view.clientWidth < 800;
+        // In the stacked layout leave exactly one search field above the fixed drawer.
+        const searchHeight = elements.getById('network-search').offsetHeight;
+        const fit = stacked ? bottom - top - searchHeight - 8 : bottom - top;
+        view.style.setProperty('--ego-fit-height', Math.max(240, Math.floor(fit)) + 'px');
     };
     const initialWidth = container.clientWidth;
     const initialHeight = container.clientHeight;
@@ -2132,7 +2215,7 @@ function renderEgoNetwork() {
                 container.clientHeight - bar.offsetHeight !== height)) renderNetwork();
     });
     egoResizeObserver.observe(container);
-    for (const part of view.querySelectorAll('.view-header, #network-options, #network-corner')) {
+    for (const part of view.querySelectorAll('.view-header, .net-bar, #network-options, #network-corner')) {
         egoResizeObserver.observe(part);
     }
     egoResizeObserver.observe(bar);
@@ -2143,8 +2226,13 @@ function renderEgoNetwork() {
     egoFocusAfterRender = null;
     if (focusTarget === 'figure') {
         container.querySelector('.ego-node--centre')?.focus();
-    } else if (focusTarget === 'list') {
-        elements.getById('network-ego-list')?.querySelector('.ego-row--centre button')?.focus();
+    } else if (focusTarget === 'list' || focusedRow) {
+        const target = focusTarget === 'list' ? directory.querySelector('.ego-row--centre button')
+            : directory.querySelector(`[data-id="${CSS.escape(focusedRow)}"] [data-action="${focusedAction.dataset.action}"]`);
+        if (target && !target.closest('.hidden')) {
+            target.focus({ preventScroll: true });
+            target.scrollIntoView({ block: 'center' });
+        }
     } else if (focusedPerson) {
         node.filter(person => person.id === focusedPerson).node()?.focus();
     }
@@ -2252,9 +2340,7 @@ function applyEgoLevel() {
         (mentions && model.outer.length ? ` und ${plural(model.outer.length, 'nur erwähnten Person', 'nur erwähnten Personen')} am Rand` : '') +
         `. ${EGO_DESCRIPTION} Plus und Minus zoomen, 0 passt die Figur ein. Pfeiltasten verschieben den Bildausschnitt. Auf einer Person wechseln sie die Person, Enter rückt sie ins Zentrum.`);
 
-    elements.getById('network-ego-list')?.querySelectorAll('.ego-row--outer').forEach(row => {
-        row.classList.toggle('hidden', !mentions);
-    });
+    filterDirectory();
     syncSwitch();
     renderNetworkKey();
 
@@ -2297,7 +2383,7 @@ function renderEgoList(model) {
             countLabel = `${plural(p.mentions, 'Brief', 'Briefe')} zeigen, die ${p.name} erwähnen`;
         }
         return `<li class="ego-row ego-row--${p.ring}" data-id="${escapeHtml(p.id)}">${sign}${nameEl}` +
-            `<button type="button" class="ego-row__count" data-action="letters" aria-label="${escapeHtml(countLabel)}">${escapeHtml(count)}</button></li>`;
+            `<button type="button" class="ego-row__count" data-action="letters" aria-label="${escapeHtml(countLabel)}">${escapeHtml(count)} <i class="fas fa-chevron-right" aria-hidden="true"></i></button></li>`;
     }).join('');
 }
 

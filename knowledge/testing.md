@@ -21,6 +21,18 @@ related: [architecture, data, specification, uncertainty-specification, plan]
 
 # Testing
 
+## Ansichten und Rückwege
+
+Am 13. Dezember 2026 prüften separate Chrome-Läufe die folgenden Fälle. Die kleinen Fenster verwenden Touch-Emulation. Die unabhängigen Lesungen verglichen HSA-Angaben mit den Briefdaten und die Editionslinks mit den hinterlegten URLs.
+
+- [Einstieg und Übergabe](../tests/browser/explorer_rework.py) prüft die Jahreszahlen, Graz, die Personenauswahl über Ansichten hinweg und den lokalen Schönbach-Import in einem zweiten, leeren Tab.
+- [Netzwerk](../tests/browser/network_rework.py) prüft Suchtreffer, Zentrum, Briefzugang, Tastaturfokus, Zoom und Zurück. Die Briefzahl öffnet die Nachweise. Ein Namensklick setzt den Mittelpunkt.
+- [Zeit](../tests/browser/timeline_rework.py) prüft Jahreswahl und Schreibrichtungen. Für 1913 sind 333 Briefe verzeichnet. Bei der Quartalsdarstellung des Gesamtbestands bleiben 166 nur jahresgenaue Briefe ohne Quartal. Hinzu kommen 304 ohne Datum. Ein einzelner Punkt ist mobil schwer zu treffen. Tabelle und Briefliste bleiben als Alternativen.
+- [Kalender und Chronik](../tests/browser/calendar_history.py) prüft den 4. Februar 1912 mit 23 Briefen, ungenaue Datierungen, Layoutwechsel und Quellen. Im Test wurde der Wikidata-Dialog bis zur Bestätigung geöffnet. Es erfolgte keine Live-Anreicherung.
+- [Briefwechsel](../tests/browser/briefwechsel.py) vergleicht die Nachweise beider Korrespondenzen mit dem XML. Die Auswahl von Brief und Quellenangaben hat je ein eigenes Bedienelement.
+
+Die Skripte laufen mit `uv run tests/browser/<Dateiname>`. Bei `calendar_history.py` und `explorer_rework.py` ist ein lokaler Ausgabeordner als Argument erforderlich. `briefwechsel.py` erwartet die Basisadresse eines Servers über `docs/`. Der feste Aufgabensatz erreichte 39 maschinell bestätigte Antworten und 18 manuelle Aufgaben. Separate Browserproben ersetzen keine menschliche Abnahme.
+
 ## Direktlink zum Ortsdetail
 
 Am 13. Dezember 2026 verglichen zwei unabhängige Lesungen die Grazer Ortsansicht mit dem Weg über die Briefe im Hugo Schuchardt Archiv. Bei schmaler Anzeige verdeckte der Kopf nach der Rückkehr den Ort. Beim Zurückgehen aus dem offenen Briefdialog blieb dieser über dem Ortsdetail liegen.

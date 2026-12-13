@@ -417,7 +417,9 @@ Als Forschende möchte ich alle Briefe auf einem Zeitstrahl sehen, um den Verlau
 
 - Älteste zuerst, undatierte am Ende, Gruppierung nach Jahren, Nachladen in Blöcken.
 
-Stand: geändert. Die Chronik ist in die Zeitansicht aufgegangen, deren untere Figur zeigt einen Zeitraum mit wenigen Briefen als einzelne Briefe auf einer echten Zeitachse. Älteste zuerst, undatierte am Ende und Gruppen nach Jahren bietet die Briefliste in der Ordnung „Datum (älteste)“. Was aus der Chronik entfällt, haben die Bau-Agenten entschieden, der Operator hat es nicht bestätigt ([plan.md](plan.md#warten-auf-den-operator)). Die Antwort der Aufgabe ist in der Zeitansicht ablesbar: Mit dem Zeitraum 1859 nennt die Tabelle der unteren Figur den Brief vom 12.1.1859 von Felix von Brusselle an Schuchardt (am 2026-11-15 von der kuratierenden Session im Browser abgelesen).
+Stand am 13. Dezember 2026. Die Chronik gruppiert die Auswahl nach Jahren, bietet am Einzelbrief den Beleg und führt Briefe ohne eindeutiges Jahr gesondert.
+
+Historischer Stand vom November. Die Chronik ist in die Zeitansicht aufgegangen, deren untere Figur zeigt einen Zeitraum mit wenigen Briefen als einzelne Briefe auf einer echten Zeitachse. Älteste zuerst, undatierte am Ende und Gruppen nach Jahren bietet die Briefliste in der Ordnung „Datum (älteste)“. Was aus der Chronik entfällt, haben die Bau-Agenten entschieden, der Operator hat es nicht bestätigt ([plan.md](plan.md#warten-auf-den-operator)). Die Antwort der Aufgabe ist in der Zeitansicht ablesbar: Mit dem Zeitraum 1859 nennt die Tabelle der unteren Figur den Brief vom 12.1.1859 von Felix von Brusselle an Schuchardt (am 2026-11-15 von der kuratierenden Session im Browser abgelesen).
 
 Aufgabe: Welcher Brief steht zuerst, von wem, an welchem Tag? Antwort: der Brief mit dem kleinsten `date`.
 
@@ -427,7 +429,7 @@ Als Forschende möchte ich biografische Informationen zu den Korrespondenten seh
 
 - Anreicherung über Wikidata auf ausdrückliche Aktion, nur für Personen mit Normdaten ([ADR-006](#adr-006-externe-dienste-nur-auf-ausdrückliche-aktion)).
 
-Stand: bedient. Zeitansicht (Knopf „Lebensdaten der Personen aus Wikidata laden“), Personen-Dialog, Dialog nach dem Laden eigener Daten.
+Stand: bedient. Zeitansicht und Chronik mit Bestätigungsdialog, Personen-Dialog, Dialog nach dem Laden eigener Daten.
 
 Aufgabe: keine aus `hsa-letters.json` berechenbare, die Antwort kommt von Wikidata. Prüfbar ist, dass ohne Klick keine Anfrage an Wikidata geht.
 
@@ -435,7 +437,7 @@ Aufgabe: keine aus `hsa-letters.json` berechenbare, die Antwort kommt von Wikida
 
 Als Forschende möchte ich das Alter der Korrespondenten zum Zeitpunkt des Briefs sehen, um ihre Lebensphasen einzuordnen.
 
-Stand: bedient, nur nach Anreicherung, in den Angaben eines Briefs der Zeitansicht.
+Die Chronik zeigt bei belegtem Geburtsjahr und zuweisbarem Briefjahr ein ungefähres Alter. Bei widersprüchlicher Lebensspanne bleibt das Alter offen.
 
 Aufgabe: keine aus `hsa-letters.json` berechenbare, das HSA enthält keine Lebensdaten.
 
@@ -453,9 +455,7 @@ Aufgabe: Wann beginnt der Briefwechsel zwischen Schuchardt und Spitzer, und wie 
 
 Als Forschende möchte ich zwischen Chronik-Layouts wechseln, um je nach Frage die passende Darstellung zu wählen.
 
-Stand: nicht mehr bedient. Die drei Layouts der Chronik sind mit ihr in die Zeitansicht aufgegangen und entfallen (`c6185bc`, Entscheidung der Bau-Agenten, vom Operator nicht bestätigt). Kandidat zur Streichung.
-
-Aufgabe: entfällt mit der Story.
+Die mit `c6185bc` entfallenen Darstellungen sind seit dem 13. Dezember wieder verfügbar. In Karten, Kompaktliste und zweispaltigem Verlauf muss der früheste datierbare Brief dieselbe Quelle öffnen. Der Layoutwechsel erhält die Filter.
 
 #### US-34 Korrespondenzaktivität visualisieren
 
@@ -465,7 +465,9 @@ Als Forschende möchte ich die Korrespondenz als Kalender sehen, um Aktivitätsp
 
 Aktueller Stand im Briefregister: Der Briefkalender ordnet nur gültige Tagesdatierungen einem Kalendertag zu. Die Beschriftung zählt für die gefilterte Auswahl alle Briefe des Jahres und die Teilmenge mit genauem Tag. Briefe mit belegtem Jahr ohne genauen Tag bleiben in der Jahresauswahl einzeln zugänglich. Die frühere Zeitansicht ist unten historisch beschrieben. Umsetzung: `docs/js/views/letters-calendar.js`. Material und Abnahmeaufgaben: [HSA-Kalender](testing.md#prüffälle-am-material).
 
-Stand: geändert. Die Kalender-Heatmap ist mit der Darstellung „Tage“ entfallen, `activity-view.js` hat das Refactoring vom 2026-11-15 gelöscht. Die untere Figur der Zeitansicht zählt einen langen Zeitraum in Monaten und zeigt einen kurzen, auch jedes einzelne Jahr, Brief für Brief auf der Zeitachse. Den Satz zum briefreichsten Tag gibt es nicht mehr. Die Aufgabe ist nur mittelbar ablesbar: Mit dem Zeitraum 1912 listet die Tabelle der unteren Figur 23 Briefe vom 4.2.1912, die berechnete Zahl, aber kein Element nennt den briefreichsten Tag, und die Tabelle zeigt nur die ersten 500 der 510 Briefe des Jahrs (am 2026-11-15 von der kuratierenden Session im Browser abgelesen).
+Seit dem 13. Dezember 2026 erlaubt der Kalender unter Zeit die Prüfung des Spitzentags, der zugehörigen Briefe und der Wochentage. Die getrennten Gruppen ohne genauen Tag oder eindeutiges Jahr verhindern erfundene Tagesdaten.
+
+Historischer Stand. Die Kalender-Heatmap ist mit der Darstellung „Tage“ entfallen, `activity-view.js` hat das Refactoring vom 2026-11-15 gelöscht. Die untere Figur der Zeitansicht zählt einen langen Zeitraum in Monaten und zeigt einen kurzen, auch jedes einzelne Jahr, Brief für Brief auf der Zeitachse. Den Satz zum briefreichsten Tag gibt es nicht mehr. Die Aufgabe ist nur mittelbar ablesbar: Mit dem Zeitraum 1912 listet die Tabelle der unteren Figur 23 Briefe vom 4.2.1912, die berechnete Zahl, aber kein Element nennt den briefreichsten Tag, und die Tabelle zeigt nur die ersten 500 der 510 Briefe des Jahrs (am 2026-11-15 von der kuratierenden Session im Browser abgelesen).
 
 Aufgabe: Welcher Tag hat die meisten tagesgenau datierten Briefe, wie viele? Antwort: Briefe mit `datePrecision` „day“ je `date`, Maximum.
 

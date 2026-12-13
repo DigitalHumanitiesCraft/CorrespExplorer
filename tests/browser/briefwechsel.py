@@ -71,6 +71,7 @@ def expect_hsa_evidence(detail: Locator, original: str) -> None:
     }
     date = detail.locator('[data-evidence-field="date"]')
     expect(date).to_have_text(expected_dates[original])
+    detail.locator(".letter-evidence details > summary").press("Enter")
     expect(detail.locator('[data-evidence-field="edition"]')).to_contain_text(
         "Hugo Schuchardt Archiv"
     )
@@ -119,7 +120,7 @@ def check_year_selection(
             assert str(year) in heading and ("Lacombe", "Urquijo")[index] in heading
             if year == 1913 and index == 1:
                 detail = records.locator("summary").and_(
-                    page.locator('[data-letter="o:hsa.letter.654"] summary')
+                    page.locator('[data-letter="o:hsa.letter.654"] > details > summary')
                 )
                 detail.press("Enter")
                 expect_hsa_evidence(
@@ -142,7 +143,7 @@ def check_year_selection(
         if original.endswith(".646"):
             page.locator(".plot .undated").nth(1).press("Enter")
         detail = page.locator(f'[data-letter="{original}"]')
-        detail.locator("summary").press("Enter")
+        detail.locator(":scope > details > summary").press("Enter")
         expect_hsa_evidence(detail, original)
 
 
@@ -298,6 +299,7 @@ def check_import_provenance(page: Page, base: str) -> None:
         )
         expect(detail).to_be_visible()
         date = detail.locator('[data-evidence-field="date"]')
+        detail.locator(".letter-evidence details > summary").press("Enter")
         source = detail.get_by_role("link", name="Metadatenquelle öffnen")
         licence = detail.get_by_role("link", name="Lizenz der Metadaten")
         if record == "74":
@@ -354,7 +356,7 @@ def check(base: str) -> None:
             "button", name="Julio de Urquijo Ybarra, 1913:", exact=False
         ).click()
         detail = page.locator('[data-letter="o:hsa.letter.654"]')
-        detail.locator("summary").click()
+        detail.locator(":scope > details > summary").click()
         expect_hsa_evidence(detail, "o:hsa.letter.654")
         assert "o:hsa.letter.654" not in {url.rsplit("/", 1)[-1] for url in rows[0]}
         page.locator("#filter-title").click()
