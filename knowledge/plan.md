@@ -85,6 +85,15 @@ Zurückgestellt: Aussagen über Dritte aus GOSSIP (Lieferform offen), Register a
 
 Der Operator hat am 2026-11-14 entschieden, dass CorrespExplorer das Sichtwerkzeug für das gemeinsame Briefmodell des Projekts GOSSIP wird, mit wenigen großen Ansichten über einer gemeinsamen Auswahl ([design.md](design.md#rückmeldungen-des-operators)). Seine Urteile vom Abend sind als [gemeinsame Regeln aller Ansichten](design.md#gemeinsame-regeln-aller-ansichten) zusammengefasst. Gebaut sind Startseite, Startansicht, Briefliste, Zeit als eine Ansicht, Themen als Raster und Anteile, die geteilten Teile der Auswahl und seit `7e04269` der Durchgang über alle Ansichten nach diesen Regeln. Die Promptotyping-Folge, die er am 2026-11-14 für alle Projekte verlangt hat, ist mit der Übergabe in `ce4dcf4` gelaufen. Am 2026-11-15 hat er über die koordinierende Session verlangt, alle Projekte auf eine fertige, stabile Version zu bringen. Für CorrespExplorer ist das `v0.9.0` ([Veröffentlichung](#veröffentlichung)).
 
+### Offene Übernahmen aus der Meta-Edition
+
+Der Operator hat am 2026-12-17 die eigenständige Korrespondenz-Meta-Edition beendet. CorrespExplorer ist seither der einzige Ort für den Vergleich mehrerer Briefeditionen. Gebaut und geprüft sind der Rollenvergleich über gemeinsame Normdaten und der Abgleich von VIAF und GND ([Übernahme des Bestandsvergleichs](#übernahme-des-bestandsvergleichs)). Für 0.12.0 bleiben zwei Übernahmen offen.
+
+- Datenlage eines Bestands: Je Angabe (Datum, Ort, Person, Sprache) zeigt eine Übersicht, wie viele Nachweise sie enthalten, wie viele eine Kennung haben, wie viele nur einen Namen nennen und wo sie fehlt. Jede Zahl nennt ihre Grundmenge und führt zu genau diesen Nachweisen. Das schließt an den Punkt „Datenlage als Filter“ an.
+- Datierungen im Zeitvergleich: Briefe über mehrere Jahre, unplausible und undatierte Nachweise bleiben neben der Zeitachse erreichbar. Beim Schuchardt-Brief 8307 stehen das angegebene Jahr 1919 und der Poststempel 1900 getrennt.
+
+Brieftexte, Faksimiles, Anmerkungen am Text und der TEI-Export je Brief gehören nicht dazu, CorrespExplorer führt zur jeweiligen Edition.
+
 ## Durchgang nach den gemeinsamen Regeln
 
 Beauftragt vom Operator („Können wir das jetzt auch noch mal vereinheitlichen mit dem anderen Feedback, das wir haben?“), gebaut in `7e04269` und `65ea4b8` ([Journal](journal.md)), von ihm nicht gesehen. Drei Fragen daraus liegen bei ihm ([Journal](journal.md#open)). Offen geblieben, Regelnummern in Klammern, Herkunft: Bauende, koordinierende Session:
