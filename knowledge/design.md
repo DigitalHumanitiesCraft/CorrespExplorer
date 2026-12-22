@@ -391,6 +391,18 @@ Katalog, Personensuche, Datenlage und Briefliste verwenden eine Schließen-Schal
 
 Die Sätze des Operators stehen hier wörtlich und vollständig, in der Folge, in der er sie gab, damit sie jeden Umbau überleben. Die Sätze vom 2026-11-14 stammen aus diktierten Eingaben, „Fuse“ ist als „Views“ zu lesen, „Staat“ als „Start“, Namen in eckigen Klammern sind ergänzt. Jeder Satz hat eine Zeile dazu, was daraus folgte und ob es am Bildschirm steht. „Am Bildschirm“ heißt bei den Einträgen vom November im Code am Stand `65ea4b8` vorhanden. Abgenommen hat der Operator nichts davon, seine Zustimmungen sind als solche genannt.
 
+### 2026-12-22, Startseite
+
+Zu einer Bildschirmaufnahme der Startseite `atlas.html`, von Research Mission Control weitergegeben:
+
+> das fidne ich kein gutes ui oder ?
+
+Zum Vorgehen, ebenfalls weitergegeben und an alle laufenden Projekte gerichtet:
+
+> du kansnt alle ai oepratoren beauftragen das sie mti subagents alle ui frotnen analysiern kritisch udn kosntruktiv. udn dann brauch ich einen gesamt beruicht üpber alel ui udn design! dann könen wir es kontroliert überall verbessern
+
+Folge: Die Einladung zum Durchklicken ist zurückgezogen. Die [Analyse der drei Oberflächen](../research-artefacts/ui-analysis-2026-12-22/README.md) nennt die Mängel, einen Vorschlag für den Einstieg über die Person und den Verbleib der 22 Links. Umgebaut wird erst nach dem Gesamtbericht und seiner Entscheidung. Eine zuvor gebaute Variante liegt dort als Patch und ist nicht übernommen.
+
 ### 2026-12-22, Einstieg der Forschenden
 
 Eine andere Session fragte ihn: „Was wollen Forschende dort zuerst tun, eine Person finden oder einen ganzen Briefbestand überblicken? Davon hängt ab, wie wir ihn weiterbauen.“ Seine Antwort, von ihr weitergegeben und in ihrem Verlauf nachgelesen:

@@ -1,0 +1,343 @@
+diff --git a/docs/atlas.html b/docs/atlas.html
+index ee2cd58..0bf5120 100644
+--- a/docs/atlas.html
++++ b/docs/atlas.html
+@@ -37,7 +37,7 @@
+     <h1 class="upload-home__intro">Briefbestände erkunden</h1>
+     <form class="collection-search" id="collection-search" role="search" aria-label="Briefbestände suchen">
+         <div class="collection-search__field">
+-            <input id="collection-search-query" type="search" autocomplete="off" aria-label="Briefbestände suchen" placeholder="Suchen, etwa Leo Spitzer">
++            <input id="collection-search-query" type="search" autocomplete="off" aria-label="Person, Thema oder Briefbestand suchen" placeholder="Person oder Thema, etwa Baskisch">
+             <ul id="collection-search-options" class="collection-search__options" role="listbox" aria-label="Treffer" hidden></ul>
+             <div id="collection-search-intro" class="collection-search__intro" role="group" aria-label="Was sich suchen lässt" hidden></div>
+         </div>
+@@ -57,47 +57,50 @@
+                     <p class="start-example__about">Briefe von und an den Sprachwissenschaftler Hugo Schuchardt (1842–1927) in Graz</p>
+                     <span class="start-example__coverage" hidden></span>
+                     <a class="year-peak" hidden></a>
++                    <a class="start-example__overview" href="explore.html?json=data/hsa-letters.json&amp;view=overview">Überblick über das Archiv</a>
+                     <select class="start-example__picker" hidden><option value="">Jahr wählen</option></select>
+                 </div>
+                 <div class="start-example__track" role="group" hidden></div>
+             </div>
+         </figure>
+-        <nav class="research-index" aria-label="Schuchardt erkunden">
+-            <p class="research-index__scope">Ansichten dieses Archivs</p>
++        <nav class="research-index" aria-label="Ansichten des Hugo Schuchardt Archivs">
++            <p class="research-index__scope">Oder direkt zu einer Ansicht dieses Archivs</p>
+             <div><h3>Personen</h3>
+-                <a href="explore.html?json=data/hsa-letters.json&amp;view=persons">Register</a>
++                <a href="explore.html?json=data/hsa-letters.json&amp;view=persons">Personenliste</a>
+                 <a href="explore.html?json=data/hsa-letters.json&amp;view=network">Netzwerk</a>
+                 <a href="explore.html?json=data/hsa-letters.json&amp;view=mentions-flow">Erwähnungen</a>
+-                <a href="briefwechsel.html">Briefwechsel</a>
+             </div>
+             <div><h3>Orte</h3>
+                 <a href="explore.html?json=data/hsa-letters.json&amp;view=map">Karte</a>
+-                <a href="explore.html?json=data/hsa-letters.json&amp;view=places">Ortsregister</a>
+-                <a href="atlas.html?dataset=hsa&amp;view=map&amp;place=2778067&amp;comparePlace=2761369&amp;network=places&amp;from=1913&amp;to=1913">Ortsnetz Graz und Wien</a>
+                 <a href="explore.html?json=data/hsa-letters.json&amp;view=spacetime">Raum und Zeit</a>
++                <a href="explore.html?json=data/hsa-letters.json&amp;view=places">Ortsliste</a>
+             </div>
+             <div><h3>Zeit</h3>
+-                <a href="explore.html?view=timeline&amp;json=data%2Fhsa-letters.json">Zeitstrahl</a>
++                <a href="explore.html?json=data/hsa-letters.json&amp;view=timeline">Jahre</a>
+                 <a href="explore.html?json=data/hsa-letters.json&amp;view=activity">Kalender</a>
+                 <a href="explore.html?json=data/hsa-letters.json&amp;view=chronik">Chronik</a>
+-                <a href="explore.html?json=data/hsa-letters.json&amp;view=places&amp;placeDetail=2778067&amp;year=1913">Graz 1913</a>
+             </div>
+-            <div><h3>Briefe</h3>
++            <div><h3>Themen und Briefe</h3>
++                <a href="explore.html?json=data/hsa-letters.json&amp;view=topics">Themen im Zeitverlauf</a>
++                <a href="explore.html?json=data/hsa-letters.json&amp;view=topics&amp;variant=treemap">Themen nach Größe</a>
+                 <a href="explore.html?json=data/hsa-letters.json&amp;view=letters">Briefliste</a>
+-                <a href="explore.html?json=data/hsa-letters.json&amp;view=topics">Themen</a>
+-                <a href="explore.html?json=data/hsa-letters.json&amp;view=topics&amp;variant=treemap">Themenanteile</a>
+-                <a href="explore.html?json=data/hsa-letters.json&amp;view=comparison">Vergleichen</a>
+             </div>
+         </nav>
+-        <nav class="research-related" aria-label="Weitere Bestände und Werkzeuge">
+-            <span class="research-related__name">Weiteres</span>
+-            <a href="index.html#main-content">Bestände nach Versandjahr</a>
+-            <a href="atlas.html?dataset=triangle&amp;view=overlap">Verflechtungen</a>
+-            <a href="atlas.html?dataset=schoenbach&amp;view=connections">Ortsverbindungen</a>
+-            <a href="atlas.html?dataset=schoenbach-comparison&amp;view=collections">Editionsvergleich</a>
+-            <a href="edition-cube.html">Schönbach im Raum-Zeit-Würfel</a>
+-            <a href="wissenskorb.html">Wissenskorb</a>
+-        </nav>
++        <details class="research-related">
++            <summary>Beispiele und weitere Briefbestände</summary>
++            <nav aria-label="Beispiele und weitere Briefbestände">
++                <a href="explore.html?json=data/hsa-letters.json&amp;view=comparison">Personen vergleichen</a>
++                <a href="briefwechsel.html">Schuchardt mit Lacombe und Urquijo</a>
++                <a href="explore.html?json=data/hsa-letters.json&amp;view=places&amp;placeDetail=2778067&amp;year=1913">Graz im Jahr 1913</a>
++                <a href="atlas.html?dataset=hsa&amp;view=map&amp;place=2778067&amp;comparePlace=2761369&amp;network=places&amp;from=1913&amp;to=1913">Graz und Wien 1913 im Vergleich</a>
++                <a href="index.html#main-content">Alle Beispielbestände nach Versandjahr</a>
++                <a href="atlas.html?dataset=triangle&amp;view=overlap">Verflechtungen dreier Bestände</a>
++                <a href="atlas.html?dataset=schoenbach&amp;view=connections">Schönbach, Ortsverbindungen</a>
++                <a href="atlas.html?dataset=schoenbach-comparison&amp;view=collections">Schönbach, zwei Editionen im Vergleich</a>
++                <a href="edition-cube.html">Schönbach im Raum-Zeit-Würfel</a>
++                <a href="wissenskorb.html">Gemerkte Personen, Orte und Briefe</a>
++            </nav>
++        </details>
+     </section>
+     <section class="drop-area" aria-labelledby="upload-title">
+         <p id="upload-title">Eigene Briefverzeichnisse im Format CMIF öffnen, sie bleiben auf diesem Gerät<span class="drop-area__drag-hint">. Dateien hierher ziehen</span>.</p>
+diff --git a/docs/css/project-workspace.css b/docs/css/project-workspace.css
+index 0422adc..d6ba89e 100644
+--- a/docs/css/project-workspace.css
++++ b/docs/css/project-workspace.css
+@@ -464,6 +464,20 @@ body.project-site[data-atlas-workspace="space"] :is(#atlas-basemap, #reset-camer
+     font-size: var(--font-size-sm);
+ }
+ .research-entry .start-example__name { font-size: var(--font-size-lg); }
++/* The second way in beside the search: the whole archive at once */
++.research-entry .start-example__overview {
++    grid-column: 1 / -1;
++    justify-self: start;
++    display: inline-flex;
++    align-items: center;
++    min-block-size: 44px;
++    margin-block-start: var(--space-xs);
++    padding-inline: var(--space-md);
++    border: 1px solid var(--color-primary);
++    border-radius: var(--radius-sm);
++    text-decoration: none;
++}
++.research-entry .start-example__overview:is(:hover, :focus-visible) { background: var(--color-bg-light); }
+ .research-entry .start-example__track { min-block-size: clamp(4rem, 11vh, 7rem); }
+ .research-entry .start-example__year::before {
+     inset-block: auto 0;
+@@ -494,17 +508,25 @@ body.project-site[data-atlas-workspace="space"] :is(#atlas-basemap, #reset-camer
+     line-height: 1.3;
+ }
+ .research-index__scope { grid-column: 1 / -1; margin: 0; font-size: var(--font-size-sm); color: var(--color-text-light); }
+-.research-related__name { align-self: center; color: var(--color-text-light); }
+ .research-index a:is(:hover, :focus-visible), .research-related a:is(:hover, :focus-visible) {
+     text-decoration: underline;
+ }
+ .research-related {
+     padding-block-start: var(--space-sm);
+     border-block-start: 1px solid var(--color-border-light);
++    font-size: var(--font-size-sm);
++}
++.research-related summary {
++    display: list-item;
++    inline-size: fit-content;
++    padding-block: var(--space-sm);
++    color: var(--color-link);
++    cursor: pointer;
++}
++.research-related nav {
+     display: flex;
+     flex-wrap: wrap;
+     column-gap: var(--space-lg);
+-    font-size: var(--font-size-sm);
+ }
+ @media (min-width: 46rem) {
+     .research-index { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+diff --git a/docs/js/collection-search.js b/docs/js/collection-search.js
+index 4b29bef..5f7c437 100644
+--- a/docs/js/collection-search.js
++++ b/docs/js/collection-search.js
+@@ -4,9 +4,10 @@
+ // sources, counts each candidate with the API and opens the composed query in the Atlas
+ // (atlas.html?source=..., the existing import path with its fetch limit).
+ //
+-// Before all of that it looks among the persons of the bundled Hugo Schuchardt Archiv
+-// (data/atlas/archive-persons.json, preprocessing/build_archive_persons.mjs), with those who are only
+-// mentioned there. Such a hit needs no request and opens the profile of the person in the explorer.
++// Before all of that it looks among the persons and subjects of the bundled Hugo Schuchardt Archiv
++// (data/atlas/archive-persons.json and archive-topics.json, preprocessing/build_archive_index.mjs),
++// with those who are only mentioned there. Such a hit needs no request and opens the profile of the
++// person or the course of the subject in the explorer.
+ //
+ // Further sources: the bundled CMIF directory of correspSearch (catalogue-index.js), the GND persons with
+ // letters in correspSearch (data/atlas/correspsearch-persons.json, built from the correspSearch
+@@ -26,7 +27,9 @@ const API = 'https://correspsearch.net/api/v2.0/tei-json.xql';
+ const MAX_PERSONS = 6;
+ const MAX_FILES = 3;
+ const MAX_ARCHIVE = 5;
++const MAX_TOPICS = 4;
+ const ARCHIVE_VIEW = 'explore.html?json=data/hsa-letters.json&view=persons&person=';
++const TOPIC_VIEW = 'explore.html?json=data/hsa-letters.json&view=topics&subject=';
+ const PARALLEL = 2;
+ 
+ 
+@@ -42,6 +45,7 @@ const counts = new Map();
+ let people;
+ let persons;
+ let archive;
++let topics;
+ let request;
+ let options = [];
+ let chosen = null;
+@@ -112,6 +116,14 @@ async function loadArchive() {
+     return archive;
+ }
+ 
++async function loadTopics() {
++    topics ??= fetch(new URL('../data/atlas/archive-topics.json', import.meta.url)).then(r => r.ok ? r.json() : [])
++        .then(rows => rows.map(([name, key, letters]) => ({
++            kind: 'topic', name, fold: foldText(name), href: TOPIC_VIEW + encodeURIComponent(key), total: letters, detail: ''
++        }))).catch(() => []);
++    return topics;
++}
++
+ async function loadPersons() {
+     persons ??= fetch(new URL('../data/atlas/correspsearch-persons.json', import.meta.url))
+         .then(r => r.ok ? r.json() : { persons: [] })
+@@ -161,7 +173,7 @@ function setBusy(busy) {
+ // Persons and collections are two groups of the listbox, each with a visible label, because a
+ // first reader could not tell them apart in one list. Options keep one running index for the
+ // keyboard, since `options` lists persons before collections.
+-const GROUPS = [['archive', 'Hugo Schuchardt Archiv'], ['person', 'Personen in correspSearch, über viele Editionen'], ['file', 'Bestände in correspSearch']];
++const GROUPS = [['archive', 'Personen im Hugo Schuchardt Archiv'], ['topic', 'Themen im Hugo Schuchardt Archiv'], ['person', 'Personen in correspSearch, über viele Editionen'], ['file', 'Bestände in correspSearch']];
+ 
+ function renderOption(item, index) {
+     const option = element('li', { id: 'collection-search-option-' + index, className: 'collection-search__option' },
+@@ -215,8 +227,11 @@ async function search() {
+         const tokens = folded.split(/\s+/).filter(Boolean);
+         const matches = row => tokens.every(token => row.fold.includes(token));
+         const inArchive = (await loadArchive()).filter(matches).sort((a, b) => b.total - a.total);
+-        heldTotal = inArchive.length;
+-        held = inArchive.slice(0, MAX_ARCHIVE);
++        // The subject named exactly as typed comes first, „Baskisch“ before „Baskische Studien“
++        const exact = row => Number(row.fold === folded.trim());
++        const inTopics = (await loadTopics()).filter(matches).sort((a, b) => exact(b) - exact(a) || b.total - a.total);
++        heldTotal = inArchive.length + inTopics.length;
++        held = [...inArchive.slice(0, MAX_ARCHIVE), ...inTopics.slice(0, MAX_TOPICS)];
+         if (signal.aborted) return;
+         if (held.length) {
+             options = held;
+@@ -463,7 +478,7 @@ function renderDetail(loading) {
+ }
+ 
+ // The overview names what the search covers, with its real sizes and a few starting points.
+-const EXAMPLES = [['Archiv', 'Saussure'], ['Archiv', 'Spitzer'], ['Archiv', 'Urquijo'], ['Personen', 'Goethe'], ['Personen', 'Humboldt'], ['Personen', 'Schuchardt'],
++const EXAMPLES = [['Archiv', 'Saussure'], ['Archiv', 'Spitzer'], ['Archiv', 'Baskisch'], ['Personen', 'Goethe'], ['Personen', 'Humboldt'], ['Personen', 'Schuchardt'],
+     ['Bestände', 'Schnitzler'], ['Bestände', 'Weber'], ['Bestände', 'Bullinger']];
+ let introBuilt = false;
+ async function buildIntro() {
+@@ -485,7 +500,7 @@ async function buildIntro() {
+             element('strong', {}, title), element('span', {}, text), element('span', { className: 'collection-search__examples' }, ...chips));
+     };
+     intro.replaceChildren(
+-        group('Hugo Schuchardt Archiv', formatNumber((await loadArchive()).length) + ' Personen, die schreiben, Briefe erhalten oder darin genannt sind.', 'Archiv'),
++        group('Hugo Schuchardt Archiv', formatNumber((await loadArchive()).length) + ' Personen, die schreiben, Briefe erhalten oder darin genannt sind, und ' + formatNumber((await loadTopics()).length) + ' Themen.', 'Archiv'),
+         group('Personen', formatNumber(gnd.length) + ' Korrespondierende mit Briefen in correspSearch, nach Namen.', 'Personen'),
+         group('Bestände', formatNumber(catalogue.entries.length) + ' registrierte Briefverzeichnisse, nach Titel oder Anbieter.', 'Bestände'));
+ }
+diff --git a/docs/js/tests/test-mentions.js b/docs/js/tests/test-mentions.js
+index aea3dc1..f906d7d 100644
+--- a/docs/js/tests/test-mentions.js
++++ b/docs/js/tests/test-mentions.js
+@@ -175,6 +175,18 @@ export const MentionsTests = {
+                     assert(row[2] === around.out.length + around.in.length && row[3] === around.named.length, `${row}`);
+                 }
+             }
++        },
++        {
++            name: 'Startsuche: das Themenverzeichnis des Archivs entspricht dem Bestand',
++            async run() {
++                const all = await hsaLetters();
++                const rows = await (await fetch('data/atlas/archive-topics.json')).json();
++                for (const label of ['Baskisch', 'Ungarisch', 'Publikationsversand']) {
++                    const [, key, count] = rows.find(([name]) => name === label);
++                    const letters = all.filter(letter => (letter.mentions?.subjects || []).some(s => (s.uri || s.id || s.label) === key));
++                    assert(letters.length === count && count > 0, `${label} ${count}`);
++                }
++            }
+         }
+     ]
+ };
+diff --git a/preprocessing/build_archive_persons.mjs b/preprocessing/build_archive_index.mjs
+similarity index 52%
+rename from preprocessing/build_archive_persons.mjs
+rename to preprocessing/build_archive_index.mjs
+index a1eee76..f0ca353 100644
+--- a/preprocessing/build_archive_persons.mjs
++++ b/preprocessing/build_archive_index.mjs
+@@ -1,13 +1,15 @@
+-// Persons of the Hugo Schuchardt Archiv for the search on the start page: name, key, letters from or
+-// to the person, letters of others that mention the person. The holding itself is far too large to
+-// load there, and correspSearch knows neither the mentions nor persons without authority record.
++// Persons and subjects of the Hugo Schuchardt Archiv for the search on the start page. A person is
++// name, key, letters from or to the person, letters of others that mention the person; a subject is
++// label, key, letters. The holding itself is far too large to load there, and correspSearch knows
++// neither mentions and subjects nor persons without authority record.
+ import { readFileSync, writeFileSync } from 'node:fs';
+-import { letterRecipients, letterSenders, mentionKeyIn, personKey } from '../docs/js/utils.js';
++import { letterRecipients, letterSenders, mentionKeyIn, personKey, subjectsByKey } from '../docs/js/utils.js';
+ 
+ const source = new URL('../docs/data/hsa-letters.json', import.meta.url);
+-const output = new URL('../docs/data/atlas/archive-persons.json', import.meta.url);
++const output = name => new URL('../docs/data/atlas/archive-' + name + '.json', import.meta.url);
+ const { letters } = JSON.parse(readFileSync(source));
+ const persons = new Map();
++const subjects = new Map();
+ const keyOf = mentionKeyIn(letters);
+ const entry = person => {
+     const key = keyOf(person);
+@@ -16,6 +18,11 @@ const entry = person => {
+     return persons.get(key);
+ };
+ for (const letter of letters) {
++    for (const [key, { label }] of subjectsByKey(letter)) {
++        if (!label) continue;
++        if (!subjects.has(key)) subjects.set(key, { label, letters: 0 });
++        subjects.get(key).letters++;
++    }
+     const own = new Map([...letterSenders(letter), ...letterRecipients(letter)].map(person => [personKey(person), person]));
+     for (const person of own.values()) {
+         const found = entry(person);
+@@ -29,5 +36,8 @@ for (const letter of letters) {
+ }
+ const rows = [...persons].map(([key, { name, letters: own, mentions }]) => [name, key, own, mentions])
+     .sort(([a], [b]) => a.localeCompare(b, 'de'));
+-writeFileSync(output, JSON.stringify(rows) + '\n');
+-console.log(rows.length + ' persons');
++const topics = [...subjects].map(([key, { label, letters: count }]) => [label, key, count])
++    .sort(([a], [b]) => a.localeCompare(b, 'de'));
++writeFileSync(output('persons'), JSON.stringify(rows) + '\n');
++writeFileSync(output('topics'), JSON.stringify(topics) + '\n');
++console.log(rows.length + ' persons, ' + topics.length + ' subjects');
+diff --git a/tests/browser/explorer_rework.py b/tests/browser/explorer_rework.py
+index b1066fb..4f462ec 100644
+--- a/tests/browser/explorer_rework.py
++++ b/tests/browser/explorer_rework.py
+@@ -260,6 +260,26 @@ def comparison_from_profile(page: Page, base: str) -> None:
+     )
+ 
+ 
++def subject_from_start(page: Page, base: str) -> None:
++    """The start page finds a subject by name and offers the overview as the second way in."""
++    page.route("**/correspsearch.net/**", lambda route: route.abort())
++    page.goto(f"{base}atlas.html")
++    page.fill("#collection-search-query", "Baskisch")
++    hit = page.locator(".collection-search__option").first
++    expect(hit).to_contain_text("Baskisch")
++    expect(hit).to_contain_text("698 Briefe")
++    hit.click()
++    _loaded(page)
++    chosen = page.locator('#topics-rows .tp-row[aria-selected="true"]')
++    expect(chosen).to_contain_text("Baskisch")
++    expect(chosen).to_be_in_viewport()
++    page.goto(f"{base}atlas.html")
++    page.get_by_role("link", name="Überblick über das Archiv").click()
++    _loaded(page)
++    expect(page.locator("#dash-persons-note")).to_be_visible()
++    page.unroute("**/correspsearch.net/**")
++
++
+ def topic_shares(page: Page, base: str) -> None:
+     """The exact subject comes first, and letters without any topic stay out of the share."""
+     page.goto(f"{base}explore.html?{HSA}&view=topics&tour=0")
+@@ -375,6 +395,7 @@ def main() -> None:
+                 if width == 1366:
+                     truthful_selection(page, base)
+                     topic_shares(page, base)
++                    subject_from_start(page, base)
+                     comparison_from_profile(page, base)
+                 page.close()
+             browser.close()

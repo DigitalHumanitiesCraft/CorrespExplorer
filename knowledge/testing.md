@@ -402,7 +402,10 @@ Ergebnisse vom 2026-12-22. Die Runden haben verschiedene Aufgaben und lassen sic
 | 3 | nach der zweiten, zwölf Versuche an den unbekannten Aufgaben c, vier an 3b und 5a | 16 | 16 | 18 | 7,5 |
 | 4 | nach der Codeprüfung, nur die drei mühsamsten Aufgaben 3b, 5a und 5c | 6 | 6 | 12 | 11 |
 | 5 | Endstand, ein Prüfer, 3b und 5a | 2 | 2 | 3 | siehe Rohdaten |
+| 6 | nicht übernommene [Variante der Startseite](../research-artefacts/ui-analysis-2026-12-22/README.md#gebaute-variante), 2a, 3b, 4b, 5a, 5c und 6a | 6 | 6 | 7 | 13,5 |
 
+- Der Benchmark misst, ob eine Aufgabe lösbar ist. Ob jemand die Seite gern benutzt und auf Anhieb versteht, misst er nicht: Die Startseite, die der Operator am selben Tag für kein gutes UI hielt, hatte alle Runden bestanden.
+- In Runde 6 zeigte der Vergleich, aus einem Profil geöffnet, zweimal null Briefe, weil der Personenfilter weiter galt. Behoben und mit `comparison_from_profile` geprüft.
 - Der teilweise gelöste Versuch der ersten Runde ging auf einen Fehler zurück: „Erwähnungen“ ließ Personen ohne Normdatensatz aus.
 - Runde 4 fand, dass die Themenansicht Briefe ohne Themenangabe in den Anteil einrechnete. Bei Urquijo standen 142 von 521, mit Themenangabe sind es 312.
 - Aufgabe 3b, der Vergleich dreier Briefwechsel über vier Jahre, brauchte in den Runden 1 bis 4 zwischen 13 und 21 Schritte. Am Endstand wählte der Prüfer den Zeitraum und las die Summen ab.

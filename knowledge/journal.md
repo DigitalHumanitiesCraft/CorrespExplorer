@@ -27,18 +27,28 @@ Was als Nächstes gebaut wird, was angenommen und nicht gebaut ist und welche Be
 
 Beim Operator, in dieser Reihenfolge:
 
-1. Er klickt den Stand durch, den der [Benchmark](testing.md#benchmark-mit-forschungsaufgaben) belegt.
+1. Er entscheidet nach dem Gesamtbericht über alle Oberflächen, wie die Startseite umgebaut wird ([Vorschlag](../research-artefacts/ui-analysis-2026-12-22/README.md#vorschlag-für-den-einstieg)). Vorher wird nicht umgebaut und nicht zum Durchklicken eingeladen.
 2. Welche Oberfläche ist die Grundlage der Neuordnung, der Atlas nach [ADR-012](specification.md#adr-012-der-atlas-ist-die-einzige-arbeitsfläche) oder die Übersicht des klassischen Explorers?
 3. Veröffentlichung der lokalen Commits.
 4. Die übrigen Fragen unter [Warten auf den Operator](plan.md#warten-auf-den-operator). Sie blockieren keinen dieser Schritte.
 
 Ohne Entscheidung möglich:
 
-- Die Startseite auf den [Einstieg über die Person](research-situations.md#einstieg) ausrichten. Womit Forschende beginnen, hat der Operator den Sessions überlassen.
+- Die [irreführenden Aussagen der Oberflächen](plan.md#falsche-oder-irreführende-aussagen-der-oberflächen), soweit sie keine gutgeheißene Form ändern.
 - Briefzahl je Person im Register der Bestandssuche ([plan.md](plan.md#abschluss-von-0100)). Der Lauf dauert mehrere Stunden und teilt sich das Rate-Limit von correspSearch mit dem Browser.
 - Die [ausstehenden Prüfungen](plan.md#ausstehende-prüfungen), soweit der Rechner sie zulässt.
 
 ## Einträge
+
+### 2026-12-22 Drei Oberflächen kritisch gelesen, Vergleich berichtigt
+
+- Anlass: Der Operator hielt die Startseite für kein gutes UI und beauftragte eine Analyse aller Oberflächen ([Wortlaut](design.md#2026-12-22-startseite)).
+- Befund: Der Weg von einer Person zum Brief funktioniert in beiden Oberflächen, auch schmal und mit der Tastatur. Die Startseite überfordert mit gleichrangigen Links. Mehrere Anzeigen legen falsche Schlüsse nahe, am schwersten die Säule der Erwähnungen Leo Spitzers von 1874, die aus dem Kommentar der heutigen Edition stammt.
+- Korrigiert: Der Vergleich übernimmt aus einem Profil die Person und hebt den Filter auf, statt für die anderen null Briefe zu zeigen. Themen zählt er nach ihrem Schlüssel, ein Thema mit zwei Schreibweisen galt vorher als zwei. Bei Urquijo und der Revue internationale des études basques sind es 141 statt 125 Briefe.
+- Verworfen: Die schon gebaute Startseite mit zwölf statt 22 Links wird nicht übernommen. Sie kam vor seinem Urteil zustande, und ein Leser ohne Vorwissen beanstandete auch die zwölf.
+- Entschieden: Kein Umbau vor dem Gesamtbericht.
+- Belege: [Analyse mit Aufnahmen und Patch](../research-artefacts/ui-analysis-2026-12-22/README.md), Runde 6 unter `verification/benchmark/runs/`, der Browsertest `comparison_from_profile`, TEI der Briefe 4458, 6353 und 340. Alle Modul- und Browsertests bestanden.
+- Offen: [Irreführende Aussagen](plan.md#falsche-oder-irreführende-aussagen-der-oberflächen). Beide Prüfer waren Sprachmodelle. Lokal, nicht veröffentlicht.
 
 ### 2026-12-22 Mit Forschungsaufgaben gemessen und nachgebessert
 
