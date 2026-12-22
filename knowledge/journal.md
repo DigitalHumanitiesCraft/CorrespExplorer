@@ -51,11 +51,12 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
-### 2026-12-22 Startseite zählt überall Briefe
+### 2026-12-22 Erwähnungen zählen im Alternativtext Briefe
 
 - Entschieden: „Erwähnte Orte“ und „Themen“ zählen wie „Erwähnte Personen“ die Briefe, Begründung und Herkunft in [design.md](design.md#2026-12-22-zählgröße-bei-erwähnten-orten-und-themen).
 - Geändert: `docs/js/start-figures.js`, specification.md, design.md.
-- Offen: Die Fassung ist lokal und nicht veröffentlicht.
+- Geprüft: Ein unabhängiges Gegenlesen bestätigte die Zahlen am Bestand. Es fand, dass die sichtbare Figur keine Erwähnungen zeigt und kein Weg von der Zahl zu den Briefen führt.
+- Offen: Ob die Erwähnungen sichtbar werden sollen. Die Fassung ist lokal und nicht veröffentlicht.
 
 ### 2026-12-13 Zählung im Themennetz
 

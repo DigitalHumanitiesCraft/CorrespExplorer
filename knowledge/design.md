@@ -649,7 +649,7 @@ Folge: Die Startseite nennt bei „Erwähnte Personen“ die Zahl der Briefe, di
 
 ### 2026-12-22, Zählgröße bei erwähnten Orten und Themen
 
-Die Startseite nennt bei „Erwähnte Orte“ und „Themen“ die Zahl der Briefe mit mindestens einem solchen Eintrag, damit alle drei Erwähnungen dasselbe zählen. Der Operator hatte am 2026-12-22 allgemein freigegeben, aus einer vorgelegten Fragenliste umzusetzen, was sicher mit Ja zu beantworten ist. Die Session wählte diesen Punkt aus, einzeln bestätigt hat er ihn nicht. Gebaut, vom Operator nicht gesehen.
+Der Alternativtext der Bestandsvorschau (`#model-text`) nennt bei „Erwähnte Orte“ und „Themen“ die Zahl der Briefe mit mindestens einem solchen Eintrag, damit alle drei Erwähnungen dasselbe zählen. Der Operator hatte am 2026-12-22 allgemein freigegeben, aus einer vorgelegten Fragenliste umzusetzen, was sicher mit Ja zu beantworten ist. Die Session wählte diesen Punkt aus, einzeln bestätigt hat er ihn nicht. Die sichtbare Figur zeigt nur Orte, Personen und Zeit, die Erwähnungen erscheinen dort seit der Umstellung auf diese drei Reiter nicht, auch „Erwähnte Personen“ nicht. Ob sie sichtbar werden sollen, ist offen.
 
 ### 2026-11-28, Zusammenspiel der Explorer-Übersicht
 
