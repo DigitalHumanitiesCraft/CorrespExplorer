@@ -4,7 +4,7 @@
 // groups and rows (renderLetterGroups).
 
 import { isInBasket } from '../basket.js';
-import { debounce, escapeHtml, openModal, closeModal, personKey, letterSenders, letterRecipients, foldText, isKnownPlace, findCorrespondent } from '../utils.js';
+import { debounce, escapeHtml, openModal, closeModal, personKey, letterSenders, letterRecipients, foldText, searchableText, isKnownPlace, findCorrespondent } from '../utils.js';
 import { conflictingDay, renderLetterEvidence } from '../letter-evidence.js';
 import { dateSearchTerms, formatDateWithPrecision, formatPersonName, formatPlaceName, getDatePrecisionClass, sharedLetterLabel } from '../formatters.js';
 import { LANGUAGE_COLORS, LETTER_FEATURES, NO_LANGUAGE, isRestLanguage, languageLabel } from '../constants.js';
@@ -273,7 +273,7 @@ const haystacks = new WeakMap();
 function haystackOf(letter) {
     let text = haystacks.get(letter);
     if (text === undefined) {
-        text = foldText([
+        text = searchableText([
             letter.sender?.name, ...letterRecipients(letter).map(r => r.name), letter.place_sent?.name,
             ...(letter.placeAlternatives || []).map(p => p.name),
             ...(letter.addresses || [letter.address]), letter.postmark, letter.signature, ...dateSearchTerms(letter), letter.dateSupplied,

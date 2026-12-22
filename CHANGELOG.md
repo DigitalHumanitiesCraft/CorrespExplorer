@@ -6,6 +6,8 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Find names in every usual spelling: a search for "D'Ovidio" finds a name stored with another apostrophe, "Meyer-Luebke" and "Meyer-Lubke" both find "Meyer-Lübke". This holds for the searches inside a loaded collection. The collection search on the entry page is unchanged.
+
 - Open a person from the persons list as a profile on one time axis: letters from and to the person, letters of others that mention the person, and all letters of the collection for comparison. Every mark opens its letters, Back returns to the list, and collections without mentions or with one correspondent work too.
 - Read language codes given as BCP 47 web addresses, so the Gauss and Bessel letters are listed as German instead of under a web address.
 

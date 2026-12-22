@@ -8,7 +8,7 @@
 // rotation slow; axis and place names stay SVG text above it, and the pointer is matched to
 // columns by geometry.
 
-import { escapeHtml, foldText, axisYear, placeKey, prefersReducedMotion } from '../utils.js';
+import { escapeHtml, foldText, searchableText, axisYear, placeKey, prefersReducedMotion } from '../utils.js';
 import { state } from '../state-manager.js';
 import { readTokens } from './view-support.js';
 import { formatNumber as fmt, plural } from '../formatters.js';
@@ -540,7 +540,7 @@ function applyPlaceQuery() {
     const query = foldText(placeQuery.trim());
     for (const item of list.children) {
         const name = item.querySelector('.st-place__name')?.textContent || '';
-        item.classList.toggle('hidden', Boolean(query) && !foldText(name).includes(query));
+        item.classList.toggle('hidden', Boolean(query) && !searchableText(name).includes(query));
     }
     const current = list.querySelector('.st-place[tabindex="0"]');
     if (!current || current.closest('li.hidden')) {

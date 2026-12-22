@@ -478,12 +478,26 @@ export function classifyDate({ when, from, to, notBefore, notAfter, cert } = {})
  * @returns {string|null}
  */
 /**
- * Search form of a text: lower case, without diacritics, ß as ss. "Muller" finds "Müller".
+ * Search form of a text: lower case, without diacritics, ß as ss, one apostrophe for all.
+ * "Muller" finds "Müller", "D'Ovidio" finds "D´Ovidio".
  * @param {string} text
  * @returns {string}
  */
 export function foldText(text) {
-    return (text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+    return (text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss')
+        .replace(/[´`‘’ʼ′]/g, "'");
+}
+
+/**
+ * Text to search in with a term from foldText(). Umlauts are kept in both spellings,
+ * so "Meyer-Luebke" and "Meyer-Lubke" both find "Meyer-Lübke".
+ * @param {string} text
+ * @returns {string}
+ */
+export function searchableText(text) {
+    const folded = foldText(text);
+    const spelled = foldText((text || '').normalize('NFC').replace(/[äöü]/gi, c => `${c}e`));
+    return spelled === folded ? folded : `${folded}\n${spelled}`;
 }
 
 export function personKey(person) {

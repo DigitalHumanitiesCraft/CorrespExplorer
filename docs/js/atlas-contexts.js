@@ -1,5 +1,5 @@
 import { formatNumber, formatSingleDate, plural } from './formatters.js';
-import { foldText, isKnownPlace, personAuthority, safeUrl } from './utils.js';
+import { foldText, searchableText, isKnownPlace, personAuthority, safeUrl } from './utils.js';
 
 import { authorityKey } from './atlas-role-review.js';
 import { metadataCoverage } from './atlas-coverage.js';
@@ -562,7 +562,7 @@ function renderConnections(groups, kind, openRecords) {
     function render() {
         const tokens = foldText(search.value).split(/[\s,→]+/).filter(Boolean);
         const matching = tokens.length ? groups.filter(group => {
-            const name = foldText(group.label);
+            const name = searchableText(group.label);
             return tokens.every(token => name.includes(token));
         }) : groups;
         list.replaceChildren(...matching.slice(0, limit).map(group => {

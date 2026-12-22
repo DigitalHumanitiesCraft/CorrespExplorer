@@ -12,7 +12,7 @@
 // nodes rebuilt on every scroll; the names are HTML options above it, so they keep focus, keyboard
 // and accessible names, and the pointer is matched to rows and years by geometry.
 
-import { escapeHtml, foldText, debounce, axisYear, personKey, placeKey, letterRecipients, isUnknownPlaceName, subjectKey, subjectsByKey } from '../utils.js';
+import { escapeHtml, foldText, searchableText, debounce, axisYear, personKey, placeKey, letterRecipients, isUnknownPlaceName, subjectKey, subjectsByKey } from '../utils.js';
 import { state } from '../state-manager.js';
 import { renderDataTable } from './view-support.js';
 import { formatNumber as fmt, plural } from '../formatters.js';
@@ -153,7 +153,7 @@ export function orderSubjects(subjects, by, block, { languagesApart = false } = 
 export function matchSubjects(subjects, search) {
     const needle = foldText(search.trim());
     if (!needle) return subjects;
-    return subjects.filter(s => foldText(s.label).includes(needle));
+    return subjects.filter(s => searchableText(s.label).includes(needle));
 }
 
 /**

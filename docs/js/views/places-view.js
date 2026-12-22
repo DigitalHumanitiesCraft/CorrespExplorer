@@ -1,7 +1,7 @@
 // Places View
 // Place browsing, filtering and coordinate resolution
 
-import { escapeHtml, debounce, showToast, placeKey, personKey, foldText, isKnownPlace } from '../utils.js';
+import { escapeHtml, debounce, showToast, placeKey, personKey, foldText, searchableText, isKnownPlace } from '../utils.js';
 import { addEntityToBasket } from '../basket.js';
 import { getPlacePrecisionClass } from '../formatters.js';
 import { elements } from '../dom-cache.js';
@@ -231,7 +231,7 @@ export function renderPlacesList() {
     // Apply search filter
     if (placesSearchTerm) {
         places = places.filter(place =>
-            foldText(place.name).includes(placesSearchTerm)
+            searchableText(place.name).includes(placesSearchTerm)
         );
     }
 

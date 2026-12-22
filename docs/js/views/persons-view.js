@@ -3,7 +3,7 @@
 
 import { addEntityToBasket, isInBasket } from '../basket.js';
 import { enrichPerson, formatLifeDates, formatPlaces, buildExternalLinks } from '../wikidata-enrichment.js';
-import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, personAuthority, letterSenders, letterRecipients, foldText, findCorrespondent } from '../utils.js';
+import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, personAuthority, letterSenders, letterRecipients, foldText, searchableText, findCorrespondent } from '../utils.js';
 import { getPersonPrecisionClass } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { authorityUrl, buildCorrespSearchUrl, detailRow, toggleBasketButton } from './view-support.js';
@@ -164,7 +164,7 @@ export function renderPersonsList() {
     persons = persons.filter(kinds[personsKind].test);
 
     if (personsSearchTerm) {
-        persons = persons.filter(p => foldText(p.name).includes(personsSearchTerm));
+        persons = persons.filter(p => searchableText(p.name).includes(personsSearchTerm));
     }
 
     persons.sort((a, b) => {

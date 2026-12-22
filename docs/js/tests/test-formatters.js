@@ -14,6 +14,7 @@ import {
     getPlacePrecisionClass,
     sharedLetterLabel
 } from '../formatters.js';
+import { foldText, searchableText } from '../utils.js';
 
 export const FormattersTests = {
     name: 'Formatters',
@@ -23,6 +24,20 @@ export const FormattersTests = {
     },
 
     tests: [
+        {
+            name: 'searchableText: Namen des HSA in jeder üblichen Schreibung',
+            async run() {
+                const { letters } = await (await fetch('data/hsa-letters.json')).json();
+                const names = [...new Set(letters.flatMap(l => [l.sender?.name, l.recipient?.name]).filter(Boolean))];
+                const found = term => names.filter(name => searchableText(name).includes(foldText(term)));
+                for (const [term, name] of [
+                    ["D'Ovidio", 'D´Ovidio, Francesco'], ['D’Ovidio', 'D´Ovidio, Francesco'],
+                    ['Meyer-Luebke', 'Meyer-Lübke, Wilhelm'], ['Meyer-Lubke', 'Meyer-Lübke, Wilhelm'],
+                    ['Meyer-Lübke', 'Meyer-Lübke, Wilhelm'], ['Breal', 'Bréal, Michel']
+                ]) assert(found(term).includes(name), `${term} findet ${name} nicht: ${found(term).join('; ')}`);
+                assert(!found('Saussure').length, 'Wer keinen Brief schrieb oder bekam, steht nicht unter den Korrespondenten');
+            }
+        },
         {
             name: 'sharedLetterLabel: Brief derselben Signatur mit Tag, ohne Datum und mit Datum nur in Worten',
             async run() {

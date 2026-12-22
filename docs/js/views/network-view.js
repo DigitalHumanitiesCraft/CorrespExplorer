@@ -3,7 +3,7 @@
 // persons their letters mention, every node labelled. "Gesamt" is the earlier force-directed graph
 // of who wrote to whom, of contemporaries or of topics, kept because it serves other questions.
 
-import { debounce, foldText, motionMs, personKey, letterSenders, letterRecipients, escapeHtml, subjectsByKey } from '../utils.js';
+import { debounce, foldText, searchableText, motionMs, personKey, letterSenders, letterRecipients, escapeHtml, subjectsByKey } from '../utils.js';
 import { NETWORK_DEFAULTS } from '../constants.js';
 import { elements } from '../dom-cache.js';
 import { formatNumber, plural } from '../formatters.js';
@@ -1552,7 +1552,7 @@ function filterDirectory() {
     for (const row of list.children) {
         const person = egoDrawn?.people.get(row.dataset.id);
         const match = person && (egoLevel === 'mentions' || person.ring !== 'outer') &&
-            terms.every(term => foldText(person.name).includes(term));
+            terms.every(term => searchableText(person.name).includes(term));
         row.classList.toggle('hidden', !match);
         if (match) {
             matches++;

@@ -1,7 +1,7 @@
 // Mentions Flow View
 // Sankey diagram showing person mention relationships
 
-import { escapeHtml, motionMs, personKey } from '../utils.js';
+import { escapeHtml, foldText, motionMs, personKey, searchableText } from '../utils.js';
 import { openLetterEvidence } from './letters-drawer.js';
 import { elements } from '../dom-cache.js';
 import { bindCombobox, readTokens, renderDataTable } from './view-support.js';
@@ -84,7 +84,7 @@ function initMentionsPersonAutocomplete() {
     };
 
     input.addEventListener('input', () => {
-        const query = input.value.toLowerCase().trim();
+        const query = foldText(input.value.trim());
         if (query.length < 1) {
             showAllAlphabetically();
             return;
@@ -93,14 +93,14 @@ function initMentionsPersonAutocomplete() {
         // Every word of the query must occur in the name
         const queryWords = query.split(/\s+/);
         const filtered = getPersonsWithMentions().filter(p => {
-            const nameLower = p.name.toLowerCase();
-            return queryWords.every(word => nameLower.includes(word));
+            const name = searchableText(p.name);
+            return queryWords.every(word => name.includes(word));
         });
 
         // Names starting with the query first, then by mention count
         filtered.sort((a, b) => {
-            const aStartsWith = a.name.toLowerCase().startsWith(query);
-            const bStartsWith = b.name.toLowerCase().startsWith(query);
+            const aStartsWith = foldText(a.name).startsWith(query);
+            const bStartsWith = foldText(b.name).startsWith(query);
             if (aStartsWith && !bStartsWith) return -1;
             if (!aStartsWith && bStartsWith) return 1;
             return b.mentionCount - a.mentionCount;

@@ -3,7 +3,7 @@
 import { concordanceControl } from './atlas-concordance.js';
 import { atlasUid } from './atlas-data.js';
 import { authorityKey, commonPointers, reviewRoles } from './atlas-role-review.js';
-import { foldText, downloadFile } from './utils.js';
+import { foldText, searchableText, downloadFile } from './utils.js';
 import { formatNumber, plural } from './formatters.js';
 
 export function roleIndex(records, mapping, blocked, roles = ['senders', 'recipients', 'mentions']) {
@@ -188,7 +188,7 @@ function showEntries(host, entries, labels, headings, openRecords) {
     }
     field.oninput = () => {
         const term = foldText(field.value.trim());
-        matches = ordered.filter(p => foldText([p.a.name, p.b.name, p.key, ...p.a.originals, ...p.b.originals].join(' ')).includes(term));
+        matches = ordered.filter(p => searchableText([p.a.name, p.b.name, p.key, ...p.a.originals, ...p.b.originals].join(' ')).includes(term));
         cursor = 0;
         list.replaceChildren();
         append();

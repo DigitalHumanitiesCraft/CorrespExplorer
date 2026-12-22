@@ -1,4 +1,4 @@
-import { foldText } from './utils.js';
+import { foldText, searchableText } from './utils.js';
 
 /**
  * Adds a search field that narrows a native topic select without replacing it.
@@ -36,7 +36,7 @@ export function mountAtlasTopicPicker(select) {
                 continue;
             }
             topics += 1;
-            const found = !term || foldText(`${option.textContent} ${option.value}`).includes(term);
+            const found = !term || searchableText(`${option.textContent} ${option.value}`).includes(term);
             if (found) matches += 1;
             option.hidden = !found && option.value !== select.value;
         }
@@ -51,7 +51,7 @@ export function mountAtlasTopicPicker(select) {
         const term = foldText(search.value.trim());
         if (!term) return;
         const matches = [...select.options].filter(option => option.value
-            && foldText(`${option.textContent} ${option.value}`).includes(term));
+            && searchableText(`${option.textContent} ${option.value}`).includes(term));
         if (matches.length !== 1) return;
         select.value = matches[0].value;
         select.dispatchEvent(new Event('change', {bubbles:true}));
