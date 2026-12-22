@@ -144,33 +144,40 @@
     cursor: pointer;
 }
 
-/* The language key that is the language filter: one row of marks over the width of a figure, each
-   as wide as its share of the selection and at least as wide as its name; the band of a mark is
-   its share, the name stands below it. A pressed mark carries the selection colour under its name,
-   marks outside a language filter fade. */
+/* The language key that is the language filter: a bar over the width of a figure with the true
+   shares of the selection, below it the names with their colour. A pressed name carries the
+   selection colour, names and shares outside a language filter fade. */
 .language-key {
     display: flex;
     flex-wrap: wrap;
     align-items: stretch;
-    gap: var(--space-xs) 2px;
+    gap: var(--space-xs) var(--space-md);
     width: 100%;
+}
+
+.language-key__shares {
+    display: flex;
+    flex: 0 0 100%;
+    height: 8px;
+}
+
+.language-key__shares .is-outside {
+    opacity: 0.3;
 }
 
 .language-key__name {
     flex: none;
     align-self: flex-end;
-    padding: 0 var(--space-sm) 2px 0;
+    padding: 0 0 4px;
     font-size: var(--font-size-xs);
     color: var(--color-text-light);
 }
 
 .language-key__mark {
     display: flex;
-    flex-basis: auto;
-    flex-direction: column;
-    flex-shrink: 0;
-    gap: 3px;
-    min-width: 0;
+    flex: none;
+    align-items: center;
+    gap: var(--space-xs);
     min-height: 24px;
     padding: 0;
     border: none;
@@ -184,13 +191,14 @@
 
 .language-key__mark::before {
     content: "";
-    display: block;
-    height: 8px;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
     background: var(--language);
 }
 
 .language-key__label {
-    padding: 0 var(--space-xs) 2px 0;
+    padding: 2px 0 0;
     white-space: nowrap;
     border-bottom: 2px solid transparent;
 }

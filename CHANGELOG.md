@@ -6,6 +6,12 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Draw the language bar in true proportion. German used to take a third of it although two thirds of the letters are German. Languages without a letter in the selection leave the key.
+- Say in the row of mentions that footnotes of the edition may count, because a column can stand before the person was born.
+- Keep the figure of a person above the opened letter list and outline the chosen year. Years with few letters used to vanish behind the list.
+- Take a name typed into the header of a holding on to the person search instead of an empty catalogue, and open the first hit with Enter on the start page.
+- Say in the exchanges of the Atlas when the picker names another exchange than the figure shows.
+
 - Open the comparison from a person profile with that person and the strongest other correspondent. The person filter used to stay on and showed zero letters for everyone else.
 - Count a subject once in the comparison when the source spells it in two ways.
 

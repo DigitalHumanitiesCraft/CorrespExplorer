@@ -854,10 +854,9 @@ let languageTotals = null;
  * language filtered out keeps its share and can be chosen again. Without language data the host
  * stays empty, because the bars are then drawn in the data colour alone.
  * @param {HTMLElement|null} host
- * @param {{others?: Array<{label: string, color: string}>, presentOnly?: boolean}} [options] - others:
- *   colours that are no language; presentOnly: leave out languages without a letter beside the filter
+ * @param {{others?: Array<{label: string, color: string}>}} [options] - others: colours that are no language
  */
-function renderViewLanguageKey(host, { others = [], presentOnly = false } = {}) {
+function renderViewLanguageKey(host, { others = [] } = {}) {
     if (!host) return;
     if (!languageTotals) {
         languageTotals = new Map();
@@ -878,7 +877,7 @@ function renderViewLanguageKey(host, { others = [], presentOnly = false } = {}) 
     });
     renderLanguageKey(host, {
         counts,
-        totals: presentOnly ? new Map([...languageTotals].filter(([key]) => counts.has(key) || state.filters.languages?.includes(key))) : languageTotals,
+        totals: languageTotals,
         chosen: state.filters.languages,
         onToggle: toggleLanguage,
         onRest: button => openLanguageFilters(button),

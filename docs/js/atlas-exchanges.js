@@ -248,6 +248,11 @@ export function mountAtlasExchanges(stage, { openRecords, onStateChange, hasWork
         show.disabled = !key || key === selected[0]?.key;
         compare.disabled = !key || selected.some(pair => pair.key === key);
         compare.hidden = pairs.length < 2;
+        // The picker names a candidate while the figure keeps the exchange shown; say which is which
+        const pending = !show.disabled && !compare.disabled;
+        result.toggleAttribute('data-pending', pending);
+        searchStatus.textContent = !key && search.value.trim() ? 'Keine passenden Briefwechsel.'
+            : pending ? 'Gezeigt ist noch ' + selected.map(pair => pair.label).join(' und ') + '. „Anzeigen“ wechselt.' : '';
     }
 
     function renderOptions() {
@@ -262,7 +267,6 @@ export function mountAtlasExchanges(stage, { openRecords, onStateChange, hasWork
         primary.value = candidate || options[0]?.key || '';
         updateActions();
         more.hidden = matching.length <= limit;
-        searchStatus.textContent = tokens.length && !matching.length ? 'Keine passenden Briefwechsel.' : '';
     }
 
     function openedTitle(item, year) {
@@ -391,6 +395,11 @@ export function mountAtlasExchanges(stage, { openRecords, onStateChange, hasWork
     search.addEventListener('input', () => {
         limit = PAGE_SIZE;
         renderOptions();
+    });
+    search.addEventListener('keydown', event => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        if (!show.disabled) show.click();
     });
     more.addEventListener('click', () => {
         limit += PAGE_SIZE;

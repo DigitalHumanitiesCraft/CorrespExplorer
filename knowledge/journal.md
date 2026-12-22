@@ -40,6 +40,14 @@ Ohne Entscheidung möglich:
 
 ## Einträge
 
+### 2026-12-22 Irreführende Aussagen behoben, neuer Einstieg zum Vergleich
+
+- Anlass: Die Analyse vom selben Tag nannte Zahlen und Aussagen, die in die Irre führen. Die koordinierende Session gab die Behebung im Namen des Operators frei, den Einstieg nur neben der jetzigen Startseite.
+- Befund: Deutsch belegte im Sprachbalken 35 statt 68 Prozent der Breite, weil jede Marke mindestens so breit war wie ihr Name.
+- Geändert: Sprachbalken maßstäblich, Hinweis auf Fußnoten in der Zeile der Erwähnungen, Säulen über der geöffneten Briefliste sichtbar, Kopfsuche des Atlas führt zu Personen, Eingabetaste öffnet den ersten Treffer, Briefwechselwahl widerspricht der Grafik nicht mehr. Neu ist `research-artefacts/entry-person-first/`.
+- Beobachtet: Ein Leser ohne Vorwissen beantwortete im neuen Einstieg drei Fragen in höchstens fünf Schritten. Er verstand nicht, dass ein Datum zum Brieftext führt, dass ein leeres Jahr eine Auskunft ist und wann die Liste fremde Briefe zeigt. Alle drei Stellen sind geändert.
+- Beleg: `honest_figures` und `names_reach_persons` in `explorer_rework.py`, alle Suites einzeln nacheinander bestanden. Die Briefzahlen des Einstiegs je Jahr stimmen für die sechs häufigsten Personen und Meringer mit einer eigenen Zählung aus den Rohdaten überein.
+
 ### 2026-12-22 Drei Oberflächen kritisch gelesen, Vergleich berichtigt
 
 - Anlass: Der Operator hielt die Startseite für kein gutes UI und beauftragte eine Analyse aller Oberflächen ([Wortlaut](design.md#2026-12-22-startseite)).

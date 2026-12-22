@@ -48,6 +48,11 @@
     gap: var(--space-xs) var(--space-md);
 }
 
+/* The picker names another exchange than the figure shows */
+.atlas-exchanges__result[data-pending] :is(.atlas-exchanges__plot, .atlas-exchanges__evidence) {
+    opacity: 0.4;
+}
+
 .atlas-exchanges__result {
     display: grid;
     gap: var(--space-md);

@@ -99,7 +99,7 @@ export function renderPersonsList() {
     });
     // Each person in the colour of the most frequent language of their letters, as in the circle,
     // explained by the shared key above the list (rules 2 and 5)
-    deps.renderLanguageKey?.(document.getElementById('persons-key'), { presentOnly: Boolean(state.filters.person) });
+    deps.renderLanguageKey?.(document.getElementById('persons-key'));
     const languageOf = dominantLanguages(filtered, letter => [letter.sender, ...letterRecipients(letter)].map(personKey));
 
     const holding = deps.getAllLetters();

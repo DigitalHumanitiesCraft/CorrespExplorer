@@ -54,7 +54,7 @@ function renderSuggestions() {
         option.addEventListener('click', () => openResult(entry));
         return option;
     }));
-    status.textContent = matches.length === 0 ? 'Keine Bestände gefunden.'
+    status.textContent = matches.length === 0 ? 'Kein Bestand mit diesem Namen. Die Eingabetaste sucht nach Personen.'
         : matches.length > options.length ? options.length + ' von ' + matches.length + ' Vorschlägen.'
             : matches.length + (matches.length === 1 ? ' Vorschlag.' : ' Vorschläge.');
     list.hidden = options.length === 0;
@@ -114,6 +114,14 @@ input.addEventListener('keydown', event => {
 });
 
 form.addEventListener('submit', event => {
+    // The directory knows holdings only; a name typed here is mostly a person, so it goes on to the
+    // search of the start page instead of ending in an empty catalogue
+    const query = input.value.trim();
+    if (index && query.length >= 3 && !searchCatalogueIndex(index, query).length) {
+        event.preventDefault();
+        location.assign(form.action.split('?')[0] + '?suche=' + encodeURIComponent(query));
+        return;
+    }
     if (list.hidden || box.active < 0 || document.activeElement !== input) return;
     event.preventDefault();
     openResult(options[box.active]);

@@ -302,8 +302,14 @@ function draw() {
     const [from, to] = partner ? [`${name} an ${partner}`, `${partner} an ${name}`] : [name, null];
     // Each label with the shorter forms a narrow figure falls back to
     const text = {
-        named: around.named.length && person.onlyMentioned ? [`${plural(around.named.length, 'Brief nennt', 'Briefe nennen')} ${name}${byCentre}`, `${plural(around.named.length, 'Brief nennt', 'Briefe nennen')} ${name}`, plural(around.named.length, 'Brief nennt die Person', 'Briefe nennen die Person')]
-            : around.named.length ? [`${plural(around.named.length, 'anderer Brief nennt', 'andere Briefe nennen')} ${name}${byCentre}`, `${plural(around.named.length, 'anderer Brief nennt', 'andere Briefe nennen')} ${name}`, plural(around.named.length, 'anderer Brief nennt die Person', 'andere Briefe nennen die Person')]
+        // The source does not tell a name in the letter from one in a footnote of its editors, so a
+        // column can stand before the person was born; the row says so and not only the note below
+        named: around.named.length ? (() => {
+            const other = person.onlyMentioned ? '' : around.named.length === 1 ? 'anderer ' : 'andere ';
+            const what = plural(around.named.length, `${other}Brief nennt`, `${other}Briefe nennen`);
+            const notesCount = 'Fußnoten der Edition können mitzählen';
+            return [`${what} ${name}${byCentre}. ${notesCount}`, `${what} ${name}. ${notesCount}`, `${what} ${name}, evtl. in Fußnoten`, `${what} die Person, evtl. in Fußnoten`];
+        })()
             : [`Kein anderer Brief ${scope} nennt ${name}`, `Kein anderer Brief nennt ${name}`, 'Kein anderer Brief nennt die Person'],
         out: around.out.length ? [`${plural(around.out.length, 'Brief', 'Briefe')} von ${from}`, `${plural(around.out.length, 'Brief', 'Briefe')} von der Person`]
             : person.onlyMentioned ? [`Keine Briefe von oder an ${name} in diesem Bestand`, `Keine Briefe von oder an ${name}`, 'Keine Briefe von oder an die Person']
@@ -544,7 +550,14 @@ function drawFigure(host, { bands, grid, text, hasMentions, name, compared, unit
     // A redraw for a new width returns the focus to the same mark
     if (focused) svg.querySelector(`[data-mark="${focused}"]`)?.focus({ preventScroll: true });
 
-    const open = mark => openLetterEvidence(markTitle(mark.key, mark.index), bands[mark.key].lists[mark.index]);
+    const open = mark => {
+        svg.querySelector('.pp-mark.is-chosen')?.classList.remove('is-chosen');
+        mark.element.classList.add('is-chosen');
+        openLetterEvidence(markTitle(mark.key, mark.index), bands[mark.key].lists[mark.index]);
+        // The opened list takes the lower part of the page; without this the low columns and the
+        // years stood behind it and years with letters looked empty
+        figure.scrollIntoView({ block: mark.key === 'named' ? 'start' : 'end' });
+    };
     const show = mark => {
         svg.querySelector('.pp-mark.is-over')?.classList.remove('is-over');
         mark?.element.classList.add('is-over');

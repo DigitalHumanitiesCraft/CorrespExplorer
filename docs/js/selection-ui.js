@@ -124,17 +124,28 @@ export function renderLanguageKey(host, { counts, totals, chosen, onToggle, onRe
     name.className = 'language-key__name';
     name.textContent = 'Sprache';
     name.setAttribute('aria-hidden', 'true');
-    row.append(name);
+    // The bar is the share alone, in true proportion; the names below it are the filter. A name is
+    // wider than a small share, so one element for both would show shares that do not exist.
+    const bar = document.createElement('span');
+    bar.className = 'language-key__shares';
+    bar.setAttribute('aria-hidden', 'true');
+    row.append(bar, name);
     languageOrder(totals).forEach(key => {
         const n = counts.get(key) || 0;
+        // A language without a letter in the selection stays only while it is the filter
+        if (!n && !chosen?.includes(key)) return;
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'language-key__mark';
         if (chosen && !pressed(key)) button.classList.add('is-outside');
         button.dataset.key = key;
-        // The share of the selection widens the mark beyond the width of its name
-        button.style.flexGrow = String(n / total);
         button.style.setProperty('--language', languageColor(key));
+        const share = document.createElement('span');
+        share.dataset.key = key;
+        share.style.width = `${100 * n / total}%`;
+        share.style.background = languageColor(key);
+        share.classList.toggle('is-outside', button.classList.contains('is-outside'));
+        bar.append(share);
         const text = `${languageName(key)}: ${countOf(n, totals.get(key) || 0, n === 1 && (totals.get(key) || 0) === 1 ? 'Brief' : 'Briefe', 'Briefen')}`;
         if (key === 'other') {
             button.setAttribute('aria-haspopup', 'true');

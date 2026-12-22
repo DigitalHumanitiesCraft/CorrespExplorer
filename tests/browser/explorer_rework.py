@@ -260,6 +260,54 @@ def comparison_from_profile(page: Page, base: str) -> None:
     )
 
 
+def honest_figures(page: Page, base: str) -> None:
+    """Shares are true, a mention may be a footnote, and an open list hides no year."""
+    page.goto(f"{base}explore.html?json=data/hsa-letters.json&view=overview")
+    shares = page.locator(".language-key__shares:visible").first
+    shares.wait_for(timeout=30_000)
+    widths = shares.evaluate(
+        "bar => Object.fromEntries([...bar.children].map(part => [part.dataset.key,"
+        " part.getBoundingClientRect().width / bar.getBoundingClientRect().width]))"
+    )
+    # 7,896 of 11,576 letters are German; the bar once gave them a third of its width
+    assert abs(widths["de"] - 7896 / 11576) < 0.01, widths
+    page.goto(
+        f"{base}explore.html?json=data/hsa-letters.json&view=persons&person=71397982"
+    )
+    expect(page.locator(".pp-label").first).to_contain_text("Fußnoten der Edition")
+    page.locator('.pp-mark[aria-label^="1917: 67"]').focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("#letters-drawer-evidence-title")).to_contain_text("1917")
+    expect(page.locator(".pp-mark.is-chosen")).to_have_count(1)
+    edge = page.locator("#letters-drawer").bounding_box()["y"]
+    # The lowest column of the exchange, 1927, stays above the list
+    low = page.locator('.pp-mark[data-mark^="out-"]').last.bounding_box()
+    assert low["y"] + low["height"] <= edge, (low, edge)
+    print("shares, footnotes and years are honest", flush=True)
+
+
+def names_reach_persons(page: Page, base: str) -> None:
+    """A name typed anywhere leads to the person, and a picker never contradicts its figure."""
+    page.goto(f"{base}atlas.html")
+    page.fill("#collection-search-query", "Leo Spitzer")
+    page.keyboard.press("Enter")
+    page.wait_for_url("**/explore.html*person=71397982*", timeout=30_000)
+    page.goto(f"{base}atlas.html?dataset=hsa&view=exchanges")
+    page.get_by_label("Korrespondierende suchen").fill("Spitzer")
+    expect(page.locator(".atlas-exchanges__result")).to_have_attribute(
+        "data-pending", ""
+    )
+    page.keyboard.press("Enter")
+    expect(page.locator(".atlas-exchanges__evidence h2")).to_contain_text("Leo Spitzer")
+    header = page.locator("#start-catalogue-query")
+    header.fill("Leo Spitzer")
+    expect(page.locator("#start-catalogue-status")).to_contain_text("Personen")
+    header.press("Enter")
+    page.wait_for_url("**/atlas.html?suche=*", timeout=30_000)
+    expect(page.get_by_role("option", name="447 Briefe").first).to_be_visible()
+    print("names reach persons", flush=True)
+
+
 def topic_shares(page: Page, base: str) -> None:
     """The exact subject comes first, and letters without any topic stay out of the share."""
     page.goto(f"{base}explore.html?{HSA}&view=topics&tour=0")
@@ -376,6 +424,8 @@ def main() -> None:
                     truthful_selection(page, base)
                     topic_shares(page, base)
                     comparison_from_profile(page, base)
+                    honest_figures(page, base)
+                    names_reach_persons(page, base)
                 page.close()
             browser.close()
             assert not errors, errors

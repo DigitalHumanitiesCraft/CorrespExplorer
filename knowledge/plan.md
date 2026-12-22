@@ -32,7 +32,7 @@ CorrespExplorer soll ein Werkzeug werden, „das man wirklich verwenden kann“ 
 ## Nächste Schritte
 
 1. Der Operator entscheidet nach dem Gesamtbericht über alle Oberflächen des Hauses, wie es mit der Startseite weitergeht. Er hält sie für kein gutes UI ([Wortlaut](design.md#2026-12-22-startseite)). Bis dahin wird sie nicht umgebaut und er nicht zum Durchklicken eingeladen.
-2. Danach wird der [Vorschlag für den Einstieg](../research-artefacts/ui-analysis-2026-12-22/README.md#vorschlag-für-den-einstieg) umgesetzt, soweit er ihn annimmt: Suche nach einer Person, ihre Ansicht mit ihren Briefen als Figur, von dort Orte, Zeit und Themen.
+2. Zum Vergleich steht der [neue Einstieg](../research-artefacts/entry-person-first/README.md) neben der jetzigen Startseite. Er wird übernommen oder gelöscht, bevor etwas veröffentlicht wird. Danach wird der [Vorschlag für den Einstieg](../research-artefacts/ui-analysis-2026-12-22/README.md#vorschlag-für-den-einstieg) umgesetzt, soweit er ihn annimmt: Suche nach einer Person, ihre Ansicht mit ihren Briefen als Figur, von dort Orte, Zeit und Themen.
 3. Danach wird die Navigation neu geordnet, sobald er die Grundlage bestimmt hat. Gebaut wird zuerst ein Weg durch eine Situation, von der Suche bis zum Brief in der Edition, neben dem bestehenden Stand. Maßstab dabei ist auch die Textmenge: Über der Figur des Personenprofils stehen heute vier Zeilen Bedienung und Titel, der Briefdialog reiht viele gleich starke Blöcke ([design.md](design.md#2026-12-22-textmenge)).
 4. Zwei bis drei Forschende erproben den Weg an eigenen Fragen, ihre Urteile stehen wörtlich im Journal. Zu beobachten ist dabei, woran sie in der Briefliste einen gesuchten Brief erkennen, ob die Herkunft bei mehreren geladenen Editionen verständlich bleibt und ob die beiden Datierungen bei Schönbach ohne Erläuterung nachvollziehbar sind. Die Abnahme verlangt, dass mindestens eine Person eine eigene Frage beantwortet und den Weg zu den Briefen nachvollzieht.
 
@@ -177,20 +177,17 @@ Ein Befund ohne Datum stammt aus den Prüfungen vom 14. bis 29. November 2026 un
 
 ### Falsche oder irreführende Aussagen der Oberflächen
 
-Aus der [Analyse vom 22. Dezember 2026](../research-artefacts/ui-analysis-2026-12-22/README.md), nicht behoben:
+Aus der [Analyse vom 22. Dezember 2026](../research-artefacts/ui-analysis-2026-12-22/README.md). Behoben sind die Breiten im Sprachbalken, die verdeckten Säulen, die Kopfsuche, die Eingabetaste der Startseite und der Widerspruch zwischen Auswahl und Grafik im Briefwechsel. Offen sind:
 
-- „N andere Briefe nennen X“ zählt Fußnoten der heutigen Edition mit. In den Briefen 4458, 6353 und 340 steht Spitzer nur im Kommentar, die erste Säule liegt vor seiner Geburt. Die CMIF-Datei unterscheidet beides nicht, das TEI der Edition schon. Bis dahin gehört der Hinweis an die Säulen.
-- Das Sprachband gibt jeder Sprache mindestens die Breite ihres Namens und zeigt deshalb falsche Anteile. Der Operator hat die Sprachlegende als Anteilsbalken gutgeheißen, die Lösung wird ihm vorgelegt.
-- Die Briefliste unter der Personengrafik verdeckt niedrige Säulen, Jahre mit Briefen sehen dann leer aus.
-- Die Kopfsuche des Atlas sucht nur Bestände und meldet zu einer Person „Keine Bestände gefunden“.
-- Im Briefwechsel des Atlas zeigt die Auswahl nach dem Tippen schon die neue Person, die Grafik bis „Anzeigen“ noch die alte.
+- „N andere Briefe nennen X“ zählt Fußnoten der heutigen Edition mit. Die Zeile sagt das jetzt selbst, trennen lässt sich beides nur mit dem TEI der Edition, die CMIF-Datei unterscheidet es nicht. Der Abruf aller Briefe braucht das Ja des Operators.
 - Eine Person aus correspSearch lädt im Atlas bei vielen Briefen über eine Minute, der Fortschritt steht am unteren Rand.
+- Keine Ansicht sagt, wer Personen und Themen zugeordnet und wer sie geprüft hat.
 
 ### Lesbarkeit der Übersicht und der Personenansicht
 
 Ein Leser ohne Vorwissen verstand am 22. Dezember 2026 beide Ansichten, stockte aber an diesen Stellen. Sie gehören zur Neuordnung.
 
-- Die Breiten der Sprachlegende wirken wie Anteile, ohne dass das irgendwo steht, und Themen heißen wie Sprachen.
+- Themen heißen wie Sprachen.
 - Der Winkel im Kreis der Übersicht und die Größe seiner Punkte sind nicht erklärt, der Abstand seit dem 22. Dezember 2026 schon.
 - „Filter aufheben“ steht auf dem Telefon doppelt.
 - Wer die Person im Mittelpunkt war, sagt nur die Startseite, nicht die Übersicht. Der Pfeil neben den Überschriften, „CMIF öffnen“ und die Größe der Kartenpunkte bleiben unerklärt (zweiter Leser, 2026-12-22).

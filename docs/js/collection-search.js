@@ -48,6 +48,7 @@ let chosen = null;
 let role = '';
 let decade = null;
 let profile = null;
+let openFirst = false;
 
 const element = (tag, props = {}, ...children) => {
     const node = Object.assign(document.createElement(tag), props);
@@ -175,6 +176,11 @@ function renderOption(item, index) {
 }
 
 function renderList() {
+    if (openFirst && options.length) {
+        openFirst = false;
+        choose(options[0]);
+        return;
+    }
     list.replaceChildren(...GROUPS.flatMap(([kind, label]) => {
         const members = options.map((item, index) => [item, index]).filter(([item]) => item.kind === kind);
         if (!members.length) return [];
@@ -507,6 +513,7 @@ input.setAttribute('aria-controls', list.id);
 input.setAttribute('aria-expanded', 'false');
 let timer;
 input.addEventListener('input', () => {
+    openFirst = false;
     clearTimeout(timer);
     options = [];
     closeList();
@@ -525,7 +532,9 @@ input.addEventListener('keydown', event => {
     }
     if (event.key === 'Enter') {
         event.preventDefault();
-        if (!list.hidden && box.active >= 0) choose(options[box.active]);
+        // Without a chosen hit Enter opens the first one; before the list stands it waits for it
+        if (!list.hidden && options.length) choose(options[Math.max(0, box.active)]);
+        else openFirst = input.value.trim().length >= 3;
         return;
     }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
@@ -535,3 +544,11 @@ input.addEventListener('keydown', event => {
     box.move(event.key, options.length);
 });
 root.addEventListener('submit', event => event.preventDefault());
+
+// The search field in the header of a holding hands over what is no name of a holding
+const handedOver = new URLSearchParams(location.search).get('suche');
+if (handedOver) {
+    input.value = handedOver;
+    input.focus();
+    search();
+}

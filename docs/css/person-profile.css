@@ -117,6 +117,12 @@
     outline: none;
 }
 
+/* The column whose letters the open list shows */
+.pp-mark.is-chosen .pp-hit {
+    stroke: var(--color-primary);
+    stroke-width: 2px;
+}
+
 .pp-notes {
     margin-top: var(--space-sm);
 }
