@@ -305,6 +305,20 @@ Stand: bedient. Personen, Darstellung „Liste“. Der Entwurf der vier Ansichte
 
 Aufgabe: Wer steht nach Briefanzahl an zweiter Stelle? Antwort: Briefe je `personKey` über Absender und Empfänger, Rang 2.
 
+#### US-49 Eine Person auf der Zeitachse
+
+Auftrag des Operators, 2026-12-22 ([design.md](design.md#2026-12-22-personenansicht-und-explorer-als-gattung)).
+
+Als Forschende möchte ich zu einer Person auf einer Zeitachse sehen, wann sie schrieb, wann ihr geschrieben wurde und wann andere sie nannten, um Lücken, Wechsel und Erwähnungen außerhalb des eigenen Briefwechsels zu finden.
+
+- Fehlende Richtungen, Briefe ohne genaues Datum und die Grenze der Nennungen stehen als Satz an der Figur, ohne Deutung.
+- Jede Marke öffnet genau ihre Briefe. Wer die Person nennt, steht mit Zahl unter der Figur.
+- Die Ansicht funktioniert mit reinem CMIF ohne Erwähnungen und Normdaten.
+
+Stand: gebaut, nicht abgenommen. Personen, Darstellung „Liste“, Klick auf einen Namen ([design.md](design.md#eine-person-auf-der-zeitachse)).
+
+Aufgabe: Wie viele Briefe anderer nennen Rudolf Meringer im Jahr 1911? Antwort: Briefe des Jahres mit VIAF 17549012 in `mentions.persons`, an denen er nicht als Absender oder Empfänger beteiligt ist.
+
 #### US-12 Briefe durchsuchen
 
 Als Forschende möchte ich alle Briefe durchsuchen und sortieren, um bestimmte Korrespondenzen zu finden.

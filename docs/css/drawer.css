@@ -172,8 +172,8 @@
 
 .selection-sentence__lead {
     font-size: var(--font-size-xs);
-    font-weight: 600;
-    color: var(--color-primary-dark);
+    font-weight: 400;
+    color: var(--color-text-light);
 }
 
 /* The cross stands close to its word and the comma follows the cross directly; the target keeps

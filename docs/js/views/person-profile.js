@@ -1,0 +1,433 @@
+// Person profile: one person of the holding on one time axis. Above, the letters of other
+// correspondences that mention the person; below it the letters from that person over the axis and
+// the letters to that person under it, and at the foot all letters of the selection for comparison,
+// because a year with more mentions may simply be a year with more letters. A side without letters is
+// named as absent from the holding; the view never says why. Plain CMIF has no mentions and shows the
+// exchange alone. Every mark opens its letters in the drawer (US-05, US-47).
+
+import { NO_LANGUAGE } from '../constants.js';
+import { escapeHtml, letterSenders, letterRecipients, personKey, findCorrespondent } from '../utils.js';
+import { state } from '../state-manager.js';
+import { formatNumber as fmt } from '../formatters.js';
+import { languageCategory, languageColor, languageOrder } from '../selection-ui.js';
+import { renderDataTable } from './view-support.js';
+import { axisInterval, binLetters, letterSide } from './timeline-view.js';
+import { openLetterEvidence } from './letters-drawer.js';
+
+const DAY_MS = 86400000;
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+// Longest period in years that is still drawn by month and by quarter
+const MONTH_SPAN = 3;
+const QUARTER_SPAN = 8;
+// A letter is a box of its own down to this height; a denser holding gets bars on the same scale
+const MIN_BOX = 3;
+const MAX_BOX = 9;
+const LABEL_LINE = 22;
+const COMPARE_HEIGHT = 30;
+// A tap beside a narrow mark still reaches it within this distance
+const REACH = 22;
+const MOST_WRITERS = 5;
+// Share of the own letters a finer grid may leave out because their dates are too imprecise for it
+const LEFT_OUT = 0.1;
+
+const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
+
+/** Surname of a name in the form "Surname, Given name"; any other form stays whole */
+export const shortName = name => String(name || '').split(',')[0].trim();
+
+/**
+ * The letters of a selection as seen from one person
+ * @param {Array} letters - the selection without its person filter
+ * @param {{key: string, name: string, hasId: boolean}} person
+ * @returns {{out: Array, in: Array, named: Array}} letters from, to and about the person
+ */
+export function lettersAround(letters, person) {
+    const result = { out: [], in: [], named: [] };
+    // A correspondent without authority record is keyed by name, while a mention of the same person
+    // may carry an id of the edition; within one holding the identical name joins them
+    const isPerson = p => personKey(p) === person.key || (!person.hasId && p.name === person.name);
+    for (const letter of letters) {
+        const side = letterSide(letter, person.key);
+        if (side === 'out' || side === 'in') result[side].push(letter);
+        else if (letter.mentions?.persons?.some(isPerson)) result.named.push(letter);
+    }
+    return result;
+}
+
+/**
+ * Years that hold every dated letter, and the finest bins their number and the precision of the own
+ * letters allow: a letter dated to a year has no place among months
+ * @param {Array} letters - all letters of the profile
+ * @param {Array} [own] - the letters of the exchange, by default all
+ * @returns {{startYear: number, endYear: number, binMonths: number}|null}
+ */
+export function profileGrid(letters, own = letters) {
+    let from = Infinity;
+    let to = -Infinity;
+    for (const letter of letters) {
+        const iv = axisInterval(letter);
+        if (!iv) continue;
+        from = Math.min(from, new Date(iv.start * DAY_MS).getUTCFullYear());
+        to = Math.max(to, new Date((iv.end - 1) * DAY_MS).getUTCFullYear());
+    }
+    if (from > to) return null;
+    const span = to - from + 1;
+    const measured = own.some(axisInterval) ? own : letters;
+    const grids = [[1, MONTH_SPAN], [3, QUARTER_SPAN], [12, Infinity]]
+        .filter(([, longest]) => span <= longest)
+        .map(([binMonths]) => ({ startYear: from, endYear: to, binMonths }));
+    return grids.find(grid => {
+        const dated = measured.map(axisInterval).filter(Boolean);
+        return dated.filter(iv => binIndex(grid, iv) < 0).length <= dated.length * LEFT_OUT;
+    }) || grids[grids.length - 1];
+}
+
+/**
+ * Mentions dated before the first dated letter of the person's own exchange
+ * @param {Array} named - mentions of the selection
+ * @param {Array} own - every letter of the exchange, whatever the filters, so "first" stays true
+ * @returns {Array}
+ */
+export function namedBefore(named, own) {
+    const starts = own.map(axisInterval).filter(Boolean).map(iv => iv.start);
+    if (!starts.length) return [];
+    const first = Math.min(...starts);
+    return named.filter(letter => {
+        const iv = axisInterval(letter);
+        return iv && iv.end <= first;
+    });
+}
+
+/** Letters per writer, the most frequent first */
+export function byWriter(letters) {
+    const writers = new Map();
+    for (const letter of letters) {
+        for (const sender of letterSenders(letter)) {
+            const key = personKey(sender);
+            if (!key) continue;
+            if (!writers.has(key)) writers.set(key, { key, name: sender.name || key, letters: [] });
+            writers.get(key).letters.push(letter);
+        }
+    }
+    return [...writers.values()].sort((a, b) => b.letters.length - a.letters.length || a.name.localeCompare(b.name, 'de'));
+}
+
+const binStart = (grid, index) => Date.UTC(grid.startYear, index * grid.binMonths, 1) / DAY_MS;
+
+// The bin that holds the whole interval of a letter, or -1
+function binIndex(grid, iv) {
+    const start = new Date(iv.start * DAY_MS);
+    const index = Math.floor(((start.getUTCFullYear() - grid.startYear) * 12 + start.getUTCMonth()) / grid.binMonths);
+    const count = (grid.endYear - grid.startYear + 1) * 12 / grid.binMonths;
+    return index >= 0 && index < count && iv.end <= binStart(grid, index + 1) ? index : -1;
+}
+
+function binName(grid, index) {
+    const month = index * grid.binMonths;
+    const year = grid.startYear + Math.floor(month / 12);
+    if (grid.binMonths === 12) return String(year);
+    const first = MONTHS_SHORT[month % 12];
+    return grid.binMonths === 1 ? `${first} ${year}` : `${first}–${MONTHS_SHORT[month % 12 + 2]} ${year}`;
+}
+
+// Letters of a band with the bin each one falls into, by the rule of binLetters
+function band(letters, grid) {
+    const entries = letters.map(letter => ({
+        letter, iv: axisInterval(letter), side: 'all', lang: languageCategory(letter.language?.code || NO_LANGUAGE)
+    })).filter(entry => entry.iv);
+    const { bins } = binLetters(entries, grid);
+    const lists = bins.map(() => []);
+    const placed = new Set();
+    for (const { letter, iv } of entries) {
+        const index = binIndex(grid, iv);
+        if (index < 0) continue;
+        lists[index].push(letter);
+        placed.add(letter);
+    }
+    return { bins, lists, unplaced: letters.filter(letter => !placed.has(letter)), max: Math.max(0, ...bins.map(b => b.total)) };
+}
+
+let observer = null;
+let current = null;
+
+/**
+ * Draw the profile of the person the selection is filtered to
+ * @param {HTMLElement} host
+ * @param {{key: string, name: string, hasId: boolean}} person
+ */
+export function renderPersonProfile(host, person) {
+    // The list below searches and sorts without a change of the profile, which keeps its open table
+    const signature = JSON.stringify([person, state.filters]);
+    if (current?.signature === signature && current.letters === state.getAllLetters()) return;
+    current = { host, person, signature, letters: state.getAllLetters() };
+    draw();
+    if (!observer) {
+        let width = 0;
+        observer = new ResizeObserver(([entry]) => {
+            const next = Math.round(entry.contentRect.width);
+            if (next && next !== width && current && !current.host.hidden) {
+                width = next;
+                current.redraw?.();
+            }
+        });
+        observer.observe(host);
+    }
+}
+
+export function clearPersonProfile(host) {
+    current = null;
+    host.replaceChildren();
+}
+
+function draw() {
+    const { host, person } = current;
+    const selection = state.filterLetters({ ...state.filters, person: null, partner: null });
+    const around = lettersAround(selection, person);
+    const all = state.getAllLetters();
+    const partner = state.filters.partner && shortName(findCorrespondent(state.filters.partner, all)?.name || state.filters.partner);
+    if (partner) {
+        const between = new Set(state.filterLetters(state.filters));
+        around.out = around.out.filter(letter => between.has(letter));
+        around.in = around.in.filter(letter => between.has(letter));
+    }
+    // The central person takes part in every letter, so no other letter could mention that person
+    const hasMentions = selection.some(letter => letterSide(letter, person.key) === 'other')
+        && all.some(letter => letter.mentions?.persons?.length);
+    const scope = selection.length === all.length ? 'in diesem Bestand' : 'in dieser Auswahl';
+    const name = shortName(person.name);
+    const own = [...around.out, ...around.in];
+    const grid = profileGrid([...own, ...around.named], own);
+    // The comparison has a scale of its own, so its label names the highest column
+    const unitName = grid && { 1: 'Monat', 3: 'Quartal', 12: 'Jahr' }[grid.binMonths];
+    const bands = grid && {
+        named: band(around.named, grid), out: band(around.out, grid), in: band(around.in, grid), all: band(selection, grid)
+    };
+    const dated = grid?.binMonths === 12 ? 'Datierte Briefe' : 'Genau datierte Briefe';
+    const compared = bands && `${dated} ${selection.length === all.length ? 'des Bestands' : 'der Auswahl'}, höchste Säule ${fmt(bands.all.max)}`;
+    const [from, to] = partner ? [`${name} an ${partner}`, `${partner} an ${name}`] : [name, null];
+    // Each label with the shorter forms a narrow figure falls back to
+    const text = {
+        named: around.named.length ? [`${plural(around.named.length, 'anderer Brief nennt', 'andere Briefe nennen')} ${name}`, plural(around.named.length, 'anderer Brief nennt die Person', 'andere Briefe nennen die Person')]
+            : [`Kein anderer Brief ${scope} nennt ${name}`, `Kein anderer Brief nennt ${name}`, 'Kein anderer Brief nennt die Person'],
+        out: around.out.length ? [`${plural(around.out.length, 'Brief', 'Briefe')} von ${from}`, `${plural(around.out.length, 'Brief', 'Briefe')} von der Person`]
+            : [`Keine Briefe von ${from} ${scope}`, `Keine Briefe von ${from}`, 'Keine Briefe von der Person'],
+        in: around.in.length ? [`${plural(around.in.length, 'Brief', 'Briefe')} ${to ? `von ${to}` : `an ${name}`}`, `${plural(around.in.length, 'Brief', 'Briefe')} an die Person`]
+            : [`Keine Briefe ${to ? `von ${to}` : `an ${name}`} ${scope}`, `Keine Briefe ${to ? `von ${to}` : `an ${name}`}`, 'Keine Briefe an die Person']
+    };
+
+    host.innerHTML = `
+        <p class="pp-readout" aria-hidden="true"></p>
+        <div class="pp-figure"></div>
+        <div class="pp-notes"></div>
+        <div id="person-profile-table"></div>`;
+    const notes = host.querySelector('.pp-notes');
+    current.redraw = grid ? () => drawFigure(host, { bands, grid, text, hasMentions, name, compared, unitName }) : null;
+    if (grid) current.redraw();
+    else host.querySelector('.pp-readout').textContent = own.length + around.named.length
+        ? `Die Briefe von, an und über ${name} ${scope} haben kein genaues Datum.`
+        : `Kein Brief ${scope} ist von oder an ${name} oder nennt ${name}.`;
+
+    const evidenceButton = (label, title, letters) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'pp-link';
+        button.textContent = label;
+        button.addEventListener('click', () => openLetterEvidence(title, letters));
+        return button;
+    };
+    const line = (label, buttons) => {
+        const p = document.createElement('p');
+        p.className = 'pp-note';
+        p.append(`${label} `, ...buttons.flatMap((b, i) => (i ? [', ', b] : [b])));
+        notes.append(p);
+    };
+    if (around.named.length) {
+        // The edition does not say where a name stands, so an early mention may be a later comment
+        const source = document.createElement('p');
+        source.className = 'pp-note pp-note--quiet';
+        source.textContent = 'Eine Nennung kann im Brief stehen oder nur im Kommentar der Edition.';
+        notes.append(source);
+        const writers = byWriter(around.named);
+        line(`${name} wird ${writers.length > MOST_WRITERS ? 'am häufigsten ' : ''}genannt von`, writers.slice(0, MOST_WRITERS).map(w =>
+            evidenceButton(`${w.name} (${fmt(w.letters.length)})`, `${w.name} nennt ${name}`, w.letters)));
+        const before = namedBefore(around.named, all.filter(letter => ['out', 'in'].includes(letterSide(letter, person.key))));
+        if (before.length) line('Vor dem ersten datierten Brief im eigenen Briefwechsel', [
+            evidenceButton(plural(before.length, 'Nennung', 'Nennungen'), `Nennt ${name} vor dem ersten eigenen Brief`, before)]);
+    }
+    const unplaced = bands
+        ? [...bands.named.unplaced, ...bands.out.unplaced, ...bands.in.unplaced]
+        : [...around.named, ...around.out, ...around.in];
+    if (unplaced.length) line('Nicht auf der Zeitachse', [
+        evidenceButton(plural(unplaced.length, 'Brief ohne genaues Datum', 'Briefe ohne genaues Datum'), 'Ohne genaues Datum', unplaced)]);
+
+    renderDataTable(host.querySelector('#person-profile-table'), {
+        caption: `${person.name} nach Zeit`,
+        columns: ['Zeit', ...(hasMentions ? ['Andere Briefe nennen'] : []), 'Von', 'An', `${dated} ${selection.length === all.length ? 'des Bestands' : 'der Auswahl'}`],
+        rawColumns: ['Zeit'],
+        rows: grid ? bands.all.bins.map((b, i) => [binName(grid, i), ...(hasMentions ? [bands.named.bins[i].total] : []),
+            bands.out.bins[i].total, bands.in.bins[i].total, b.total]) : []
+    });
+}
+
+function drawFigure(host, { bands, grid, text, hasMentions, name, compared, unitName }) {
+    const figure = host.querySelector('.pp-figure');
+    const readout = host.querySelector('.pp-readout');
+    const width = Math.max(280, figure.clientWidth || 600);
+    const count = bands.all.bins.length;
+    const step = width / count;
+    const columnWidth = Math.min(34, Math.max(1.5, step * 0.82));
+    const totalMax = bands.named.max + bands.out.max + bands.in.max;
+    const available = width < 600 ? 210 : 275;
+    const unit = Math.min(MAX_BOX, available / Math.max(1, totalMax));
+    const boxes = unit >= MIN_BOX && columnWidth >= 4;
+    const idle = `Eine Säule ist ein ${unitName}, ${boxes ? 'ein Kästchen ein Brief' : 'ihre Höhe die Zahl der Briefe'}. Ein Klick auf eine Säule öffnet ihre Briefe.`;
+    readout.textContent = idle;
+
+    // One order of the languages on the page (rule 11), from the whole selection
+    const totals = {};
+    bands.all.bins.forEach(b => Object.entries(b.langs.all).forEach(([k, n]) => { totals[k] = (totals[k] || 0) + n; }));
+    const order = languageOrder(totals);
+    const onlyUnknown = order.length === 1 && order[0] === NO_LANGUAGE;
+
+    // On a phone the foot of the figure lies below the fold, so the years stand at its head there
+    const yearsOnTop = width < 600;
+    let y = yearsOnTop ? 18 : 0;
+    const rows = [];
+    if (hasMentions) {
+        rows.push({ key: 'named', labelY: y + 15, base: y + LABEL_LINE + bands.named.max * unit, dir: -1 });
+        y = rows[0].base + 14;
+    }
+    const axis = y + LABEL_LINE + bands.out.max * unit;
+    rows.push({ key: 'out', labelY: y + 15, base: axis, dir: -1 });
+    rows.push({ key: 'in', labelY: axis + bands.in.max * unit + 17, base: axis, dir: 1 });
+    y = axis + bands.in.max * unit + LABEL_LINE + 12;
+    const compareLabel = y + 12;
+    const compareBase = y + 18 + COMPARE_HEIGHT;
+    const height = compareBase + (yearsOnTop ? 2 : 20);
+
+    const x = i => i * step + (step - columnWidth) / 2;
+    const rect = (px, py, w, h, attributes) => `<rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0.8, h).toFixed(1)}" ${attributes}/>`;
+    const column = (row, bin, index) => {
+        let n = 0;
+        let marks = '';
+        const parts = row.key === 'named' ? [[null, bin.total]] : order.map(key => [key, bin.langs.all[key] || 0]);
+        for (const [key, amount] of parts) {
+            if (!amount) continue;
+            const paint = key === null ? 'class="pp-named"' : onlyUnknown ? 'class="pp-plain"' : `style="fill: ${languageColor(key)}"`;
+            const top = (from, size) => (row.dir < 0 ? row.base - (from + size) * unit : row.base + from * unit);
+            if (boxes) {
+                for (let i = 0; i < amount; i++) marks += rect(x(index), top(n + i, 1) + 0.5, columnWidth, unit - 1, paint);
+            } else {
+                marks += rect(x(index), top(n, amount), columnWidth, amount * unit, paint);
+            }
+            n += amount;
+        }
+        return marks;
+    };
+    const markTitle = (key, index) => {
+        const n = bands[key].lists[index].length;
+        const what = key === 'named' ? `${plural(n, 'Brief nennt', 'Briefe nennen')} ${name}` : `${plural(n, 'Brief', 'Briefe')} ${key === 'out' ? 'von' : 'an'} ${name}`;
+        return `${binName(grid, index)}: ${what}`;
+    };
+
+    const years = grid.endYear - grid.startYear + 1;
+    const perYear = 12 / grid.binMonths;
+    const every = [1, 2, 5, 10, 20, 50, 100].find(n => n * perYear * step >= 48) || 100;
+    let ticks = '';
+    for (let i = 0; i < years; i++) {
+        const year = grid.startYear + i;
+        if (years > 1 && year % every) continue;
+        const tx = i * perYear * step + (perYear === 1 ? step / 2 : 0);
+        const anchor = tx < 16 ? 'start' : tx > width - 16 ? 'end' : 'middle';
+        ticks += `<line class="pp-tick" x1="${tx}" x2="${tx}" y1="${yearsOnTop ? 18 : 0}" y2="${compareBase}"/><text class="pp-year" x="${tx}" y="${yearsOnTop ? 12 : height - 4}" text-anchor="${anchor}">${year}</text>`;
+    }
+    const whole = Math.max(1, bands.all.max);
+    const compare = bands.all.bins.map((b, i) => (b.total
+        ? rect(x(i), compareBase - COMPARE_HEIGHT * b.total / whole, columnWidth, COMPARE_HEIGHT * b.total / whole, 'class="pp-all"') : '')).join('');
+    const marks = [];
+    const drawn = rows.map(row => {
+        const label = `<text class="pp-label${bands[row.key].max ? '' : ' pp-label--absent'}" x="0" y="${row.labelY}">${escapeHtml(text[row.key][0])}</text>`;
+        const line = row.dir < 0 ? `<line class="pp-axis" x1="0" x2="${width}" y1="${row.base}" y2="${row.base}"/>` : '';
+        return line + label + bands[row.key].bins.map((bin, i) => {
+            if (!bin.total) return '';
+            const size = bin.total * unit;
+            marks.push({ row, key: row.key, index: i, x: i * step + step / 2 });
+            return `<g class="pp-mark" data-mark="${row.key}-${i}" role="button" tabindex="-1" aria-label="${escapeHtml(markTitle(row.key, i))}, Briefe öffnen">
+                ${rect(i * step, row.dir < 0 ? row.base - size : row.base, step, size, 'class="pp-hit"')}${column(row, bin, i)}</g>`;
+        }).join('');
+    }).join('');
+
+    const focused = document.activeElement?.closest?.('.pp-mark')?.dataset.mark;
+    figure.innerHTML = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="group" aria-label="Briefe von, an und über ${escapeHtml(name)} auf einer Zeitachse">
+        ${ticks}${drawn}<text class="pp-compare-label" x="0" y="${compareLabel}">${compared}</text>${compare}</svg>`;
+    const svg = figure.firstElementChild;
+    svg.querySelectorAll('.pp-label').forEach((label, i) => {
+        for (const shorter of text[rows[i].key].slice(1)) {
+            if (label.getComputedTextLength() <= width) break;
+            label.textContent = shorter;
+        }
+    });
+    svg.querySelectorAll('.pp-mark').forEach((element, i) => { marks[i].element = element; });
+    if (!marks.length) return;
+    marks[0].element.setAttribute('tabindex', '0');
+
+    // A redraw for a new width returns the focus to the same mark
+    if (focused) svg.querySelector(`[data-mark="${focused}"]`)?.focus({ preventScroll: true });
+
+    const open = mark => openLetterEvidence(markTitle(mark.key, mark.index), bands[mark.key].lists[mark.index]);
+    const show = mark => {
+        svg.querySelector('.pp-mark.is-over')?.classList.remove('is-over');
+        mark?.element.classList.add('is-over');
+        readout.textContent = mark ? markTitle(mark.key, mark.index) : idle;
+    };
+    // The nearest mark of the band under the pointer, so narrow years stay easy to hit
+    const at = event => {
+        const box = svg.getBoundingClientRect();
+        const px = event.clientX - box.left;
+        const py = event.clientY - box.top;
+        const key = hasMentions && py < rows[0].base + 4 ? 'named' : py <= axis ? 'out' : 'in';
+        if (py > compareLabel - 12) return null;
+        const near = marks.filter(m => m.key === key).sort((a, b) => Math.abs(a.x - px) - Math.abs(b.x - px))[0];
+        return near && Math.abs(near.x - px) <= Math.max(REACH, step / 2) ? near : null;
+    };
+    svg.addEventListener('pointermove', event => {
+        const mark = at(event);
+        svg.classList.toggle('is-over-mark', Boolean(mark));
+        show(mark);
+    });
+    svg.addEventListener('pointerleave', () => show(null));
+    svg.addEventListener('click', event => {
+        const mark = at(event);
+        if (!mark) return;
+        focusMark(mark);
+        open(mark);
+    });
+    function focusMark(mark) {
+        marks.forEach(m => m.element.setAttribute('tabindex', m === mark ? '0' : '-1'));
+        mark.element.focus({ preventScroll: true });
+    }
+    svg.addEventListener('focusin', event => show(marks.find(m => m.element === event.target)));
+    svg.addEventListener('focusout', () => show(null));
+    svg.addEventListener('keydown', event => {
+        const mark = marks.find(m => m.element === event.target);
+        if (!mark) return;
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            open(mark);
+            return;
+        }
+        const side = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+        const vertical = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+        let next = null;
+        if (side) {
+            const same = marks.filter(m => m.key === mark.key);
+            next = same[same.indexOf(mark) + side];
+        } else if (vertical) {
+            const keys = rows.map(r => r.key).filter(key => marks.some(m => m.key === key));
+            const key = keys[keys.indexOf(mark.key) + vertical];
+            next = key && marks.filter(m => m.key === key).sort((a, b) => Math.abs(a.x - mark.x) - Math.abs(b.x - mark.x))[0];
+        } else return;
+        event.preventDefault();
+        if (next) focusMark(next);
+    });
+}

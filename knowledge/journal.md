@@ -51,6 +51,16 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-22 Eine Person auf der Zeitachse
+
+- Auslöser: Der Operator will ein Werkzeug, mit dem man wirklich arbeitet, und hat das Bild zu Rudolf Meringer als Richtung gutgeheißen, Wortlaut in [design.md](design.md#2026-12-22-personenansicht-und-explorer-als-gattung).
+- Entschieden: Das Profil entsteht in der vorhandenen Personenansicht und nutzt Zeitlogik, Sprachfarben, Filter, Briefleiste und Korb des Werkzeugs. Eine eigene Seite wurde verworfen, weil Suche, Filter und Export dort fehlen würden. Nennungen im Brieftext und im Kommentar bleiben ungetrennt, weil die Daten sie nicht unterscheiden und eine Trennung den Abruf aller Briefseiten der Edition verlangt.
+- Geändert: `docs/js/views/person-profile.js`, `docs/css/person-profile.css`, `persons-view.js`, `explore.js`, `explore.html`, gemeinsame Funktion `findCorrespondent()` in `utils.js`. Zurück führt aus dem Profil zur Liste statt aus dem Werkzeug.
+- Behoben, vorher vorhanden: Sprachangaben als BCP-47-Adresse erschienen bei Gauß und Bessel als Webadresse. Kopfzeile und Auswahlzeile hatten mehrere fast gleiche Schriftstile.
+- Geprüft: Ein Leser ohne Vorwissen verstand die Figur, vermisste aber Zahlen an den Reihen und den Maßstab des Vergleichs. Ein unabhängiger Prüfer des Codes fand zwölf Fehler, vor allem unter weiteren Filtern, bei Partnerfilter, ungenauen Daten und Tastatur. Beides ist eingearbeitet, jeder Fall wurde am HSA oder durch Test nachgespielt, ausgenommen eine Person, die nur als zweite Absenderin vorkommt, und der Vergleich mit einer verdeckten Marke, die nur am Code behoben sind.
+- Belege: Suite `Personenprofil` mit unabhängig in Python gezählten Werten, Smoke-Prüfung „a person opens as profile with mentions, both sides and Back“. Proben mit Gauß und Bessel, Humboldt und Bessel, Schönbach, der Demodatei und `test-uncertainty.xml`.
+- Offen: Abnahme am Bildschirm durch den Operator. Die Dichtemessung liegt bei den Textstilen über der Grenze (13 statt 12 breit, 13 statt 10 schmal), der größere Teil stammt aus dem gemeinsamen Kopf. Die Fassung ist lokal und nicht veröffentlicht.
+
 ### 2026-12-22 Erwähnungen zählen im Alternativtext Briefe
 
 - Entschieden: „Erwähnte Orte“ und „Themen“ zählen wie „Erwähnte Personen“ die Briefe, Begründung und Herkunft in [design.md](design.md#2026-12-22-zählgröße-bei-erwähnten-orten-und-themen).

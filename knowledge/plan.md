@@ -170,6 +170,8 @@ Die [Bestandssuche und die weiteren Ansichten](atlas.md#bestandssuche-und-weiter
 
 ## Warten auf den Operator
 
+- Explorer als eigene Gattung neben den Craftern, mit gemeinsamem Kern und weiteren Explorern, etwa für TEI (Idee des Operators, 2026-12-22, [Wortlaut](design.md#2026-12-22-personenansicht-und-explorer-als-gattung)). Vorschlag der Session: erst mit einem zweiten Explorer und dessen echten Daten herauslösen.
+
 - Die Abnahme aller Ansichten am Bildschirm, die er seit ihrem Umbau nicht gesehen hat.
 - Die verbleibenden Fragen aus dem Durchgang über die Ansichten, im Wortlaut im [Journal](journal.md#open).
 - Herkunft und Rechteinhaber des Logos des Werkzeugs ([data.md](data.md#rechte-und-lizenzen)). Seit 2026-11-29 zeigt der Atlas-Einstieg das Logo auf seine Anweisung, Urheber und Lizenz sind in `docs/assets/correspexplorer/PROVENANCE.md` nachzutragen.

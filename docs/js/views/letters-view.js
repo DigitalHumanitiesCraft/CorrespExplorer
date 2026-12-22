@@ -4,7 +4,7 @@
 // groups and rows (renderLetterGroups).
 
 import { isInBasket } from '../basket.js';
-import { debounce, escapeHtml, openModal, closeModal, personKey, letterSenders, letterRecipients, foldText, isKnownPlace } from '../utils.js';
+import { debounce, escapeHtml, openModal, closeModal, personKey, letterSenders, letterRecipients, foldText, isKnownPlace, findCorrespondent } from '../utils.js';
 import { conflictingDay, renderLetterEvidence } from '../letter-evidence.js';
 import { dateSearchTerms, formatDateWithPrecision, formatPersonName, formatPlaceName, getDatePrecisionClass, sharedLetterLabel } from '../formatters.js';
 import { LANGUAGE_COLORS, LETTER_FEATURES, NO_LANGUAGE, isRestLanguage, languageLabel } from '../constants.js';
@@ -123,11 +123,7 @@ export function rowCentre() {
     const all = state.getAllLetters();
     const chosen = state.filters?.person;
     if (chosen) {
-        for (const letter of all) {
-            const person = [letter.sender, ...letterRecipients(letter)].find(p => personKey(p) === chosen);
-            if (person) return { key: chosen, name: person.name || chosen };
-        }
-        return { key: chosen, name: chosen };
+        return { key: chosen, name: findCorrespondent(chosen, all)?.name || chosen };
     }
     if (egoCache.letters !== all) {
         egoCache.letters = all;

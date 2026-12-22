@@ -132,6 +132,18 @@ Entschieden von der bauenden Session, vom Operator nicht bestätigt: Nicht alle 
 
 Die Liste der Korrespondenten führt Zeilen mit einem Farbfeld der häufigsten Sprache, Name, Zahl, Stern und Knopf zu den Details, „Körperschaft“ und „ohne Normdatensatz“ als Wort, die Sprachlegende darüber. Der Personen-Dialog zeigt zuerst, was der Datensatz sagt, Wikidata nur auf Klick. Die Darstellung „Erwähnungen“ ist ein Sankey-Fluss von Absendern über die gewählte Person zu den Erwähnten. Ihr Suchfeld steht in einer Zeile über der Figur, Flüsse und Seitenknoten stehen in der Farbe der häufigsten Sprache ihrer Briefe, die gewählte Person in der Auswahlfarbe.
 
+#### Eine Person auf der Zeitachse
+
+Ein Klick auf einen Namen der Liste öffnet die Person als Profil in derselben Ansicht (`person-profile.js`). Die Ansicht beantwortet eine Frage: Wann schrieb diese Person, wann wurde ihr geschrieben, und wann sprachen andere über sie?
+
+- Drei Reihen teilen eine Zeitachse, oben andere Briefe, die die Person nennen, darunter die Briefe von ihr über der Achse und die Briefe an sie unter der Achse. Am Fuß steht blass der ganze Bestand, weil mehr Nennungen in einem Jahr auch nur mehr Briefe in diesem Jahr bedeuten können.
+- Die Richtung steht in der Lage, die Farbe bleibt die Sprache, Nennungen stehen in Tinte. Alle Reihen haben denselben Maßstab, ein Kästchen ist ein Brief, solange die Fläche das erlaubt, sonst zeigt die Höhe die Zahl.
+- Eine Seite ohne Briefe wird als Satz genannt („Keine Briefe an Meringer in diesem Bestand“). Die Ansicht nennt keinen Grund, weil der Bestand ihn nicht kennt.
+- Bestände ohne Erwähnungen zeigen nur den Briefwechsel (Regel 9). Eine Person, die an jedem Brief beteiligt ist, hat keine Reihe der Nennungen, darunter steht die Liste ihrer Korrespondenten.
+- Eine Nennung kann im Brief stehen oder nur im Kommentar der Edition, die Daten unterscheiden das nicht. Leo Spitzer, geboren 1887, ist bei einem Brief von 1874 genannt.
+- Jede Marke öffnet ihre Briefe in der Briefleiste, mit Zeiger, Eingabetaste und Pfeiltasten. Zurück führt zur Liste.
+- Die Legende führt hier nur Sprachen, in denen die Person Briefe hat, wie die Sprachliste der Seitenleiste.
+
 ### Orte: Karte und Raum-Zeit
 
 Die Karte zeigt die Absendeorte auf der hellen Grundkarte von OpenFreeMap, umgefärbt in die Papiertöne. Karte, Stil und Kacheln der Grundkarte entstehen erst, wenn die Kartenansicht zum ersten Mal erscheint (`resizeMap()`, ADR-006, seit `7e04269`), keine andere Ansicht fragt sie an. Kreisgröße und Zahl folgen den Briefen, auch in Clustern. Ein Ort hat die Farbe seiner häufigsten Sprache, ein Cluster die Farbe der Sprache mit den meisten Briefen seiner Orte (`placeCategoryCounts()`), im einheitlichen Modus beide die Datenfarbe. Die Farben erklärt die Sprachlegende über der Karte, eine eigene Sprachliste hat die Karte nicht mehr, nur einen Satz zu Kreisgröße und Zusammenfassung. Der Titel zählt in der Form von Regel 7 („x von y Orten auf der Karte“). Ist die Grundkarte nicht erreichbar, stehen die Orte auf einfarbiger Fläche. Die Marker sind nicht einzeln fokussierbar, der Tastaturweg ist die Ortsliste.
@@ -349,6 +361,24 @@ Die Personensuche gruppiert Name und Rolle. Der Briefdialog führt Trefferzahl u
 Katalog, Personensuche, Datenlage und Briefliste verwenden eine Schließen-Schaltfläche mit sichtbarem Zeichen und zugänglichem Namen. Im klassischen Explorer entfallen die Trennlinie im Dialogkopf und der doppelte Abstand zum Inhalt. Im Schönbach-Vergleich bleibt der Titel der Gegenüberstellung sichtbar. Dekorative Zeilentrenner entfallen, Achsen, Datierungsquelle und Editionsbelege bleiben lesbar.
 
 ## Rückmeldungen des Operators
+
+### 2026-12-22, Personenansicht und Explorer als Gattung
+
+Auftrag, unabhängig vom vorhandenen Stand eine Oberfläche für Korrespondenzdaten zu denken:
+
+> was wäör eine xzellentes  udn ivvoatives dunw sisenscahftlicehs wertvolles UI um auf CMKIF oder andern komplexeren korrespondenz daten aufegsetzt zu werden! und was will man wie dann anaylsieren!
+
+Antwort auf das Bild zu Rudolf Meringer, mit dem die Personenansicht vorgeschlagen wurde:
+
+> ja! das sit interessant! aber sit es perfekt? also will man damit arbeiten. und sit es generisch so für viele dante? also es ist vom stil her gut1 UND VON DER GRUND DESIGN1 WIR BRACUEHN ABER AUCH MEHR PRAGAMTISMUS UDN HABEN SCIEHR MEHRER FEATURES IM ui ZU INTERGIREN
+
+Gebaut als [Profil einer Person](#eine-person-auf-der-zeitachse) in der vorhandenen Personenansicht, mit Suche, Filtern, Briefleiste, Korb, Export und geteiltem Link des Werkzeugs. Lokal, vom Operator am Bildschirm nicht gesehen.
+
+Zur Einordnung des Werkzeugs, noch keine Entscheidung:
+
+> CorrespExporer kann auch in ein explorer repo generalisiert werdne oder? weil crafter erzeugt daten und explorer analysier explroativ daten. also man könnte auch einen tei explorer machen oder ?
+
+Vorschlag der Session: Der gemeinsame Kern wird herausgelöst, wenn ein zweiter Explorer mit echten Daten ansteht. Steht als offener Punkt in [plan.md](plan.md#warten-auf-den-operator).
 
 ### 2026-12-13, Zugang zu den Ansichten
 

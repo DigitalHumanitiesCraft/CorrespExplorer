@@ -1,0 +1,174 @@
+/* Person profile: one person on a time axis (person-profile.js). Direction is position, colour is
+   the language as in every figure, mentions stand in ink. */
+
+.person-profile {
+    padding: var(--space-sm) var(--space-lg) var(--space-md);
+}
+
+.person-profile[hidden] {
+    display: none;
+}
+
+.person-profile__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-lg);
+    align-items: center;
+}
+
+.pp-action {
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-link);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+}
+
+.pp-action.btn-person-basket {
+    min-width: 32px;
+}
+
+.pp-action:hover,
+.pp-link:hover {
+    text-decoration: underline;
+}
+
+.pp-action:focus-visible,
+.pp-link:focus-visible {
+    outline: var(--border-focus);
+    outline-offset: 2px;
+}
+
+.pp-readout {
+    min-height: 1.6em;
+    margin: var(--space-xs) 0;
+    color: var(--color-text-light);
+    font-size: var(--font-size-sm);
+}
+
+.pp-figure svg {
+    display: block;
+    max-width: 100%;
+}
+
+.pp-figure svg.is-over-mark {
+    cursor: pointer;
+}
+
+.pp-label {
+    fill: var(--color-text);
+    font-size: 14px;
+    font-weight: 700;
+    paint-order: stroke;
+    stroke: var(--color-bg);
+    stroke-width: 4px;
+}
+
+.pp-label--absent {
+    fill: var(--color-text-light);
+    font-weight: 400;
+}
+
+.pp-compare-label {
+    fill: var(--color-text-light);
+    font-size: 14px;
+}
+
+.pp-year {
+    fill: var(--color-text-light);
+    font-size: 12px;
+}
+
+.pp-axis {
+    stroke: var(--color-border-control);
+}
+
+.pp-tick {
+    stroke: var(--color-border-light);
+}
+
+.pp-named {
+    fill: var(--color-text);
+}
+
+.pp-plain {
+    fill: var(--color-data);
+}
+
+.pp-all {
+    fill: var(--color-border-light);
+}
+
+.pp-hit {
+    fill: transparent;
+}
+
+.pp-mark.is-over .pp-hit,
+.pp-mark:focus-visible .pp-hit {
+    fill: var(--color-primary-light);
+    stroke: var(--color-primary);
+    stroke-width: 2px;
+}
+
+.pp-mark:focus {
+    outline: none;
+}
+
+.pp-notes {
+    margin-top: var(--space-sm);
+}
+
+.pp-note {
+    margin: 0 0 var(--space-xs);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-base);
+}
+
+.pp-note--quiet {
+    color: var(--color-text-light);
+}
+
+.pp-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-link);
+    font: inherit;
+    cursor: pointer;
+}
+
+/* With a profile the view scrolls as one page: name, language key, figure, then the correspondents
+   with their search, which here looks among them alone */
+#persons-view.has-profile > .view-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-xl);
+    align-items: center;
+    justify-content: space-between;
+}
+
+#persons-view.has-profile > .entity-list {
+    flex: none;
+    height: auto;
+    overflow: visible;
+}
+
+#persons-view.has-few-correspondents > .list-header,
+#persons-view.has-few-correspondents > .entity-list {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    #persons-view.has-profile {
+        overflow-y: auto;
+        /* A scrollbar that comes and goes would change the width and redraw the figure */
+        scrollbar-gutter: stable;
+    }
+
+    #persons-view.has-profile > * {
+        flex-shrink: 0;
+    }
+}

@@ -663,6 +663,38 @@ class Smoke:
             f"basket after star: {basket}"
         )
 
+    def person_profile(self) -> None:
+        """A name opens the person on the time axis; marks, keyboard and Back lead on from there."""
+        for width, height in ((1280, 800), (360, 740)):
+            with self.context() as context:
+                page = context.new_page()
+                errors: list[str] = []
+                page.on("pageerror", lambda error, seen=errors: seen.append(str(error)))
+                page.set_viewport_size({"width": width, "height": height})
+                page.goto(f"{self.base}explore.html?view=persons&{HSA}")
+                page.fill("#person-search", "Meringer")
+                expect(page.locator(".person-card")).to_have_count(1)
+                page.click(".person-filter-btn")
+                title = page.locator("#persons-view .view-header__title")
+                expect(title).to_have_text("Meringer, Rudolf")
+                expect(page.locator(".pp-label--absent")).to_contain_text("Keine Briefe an Meringer")
+                mark = page.locator('.pp-mark[aria-label^="1911: 20 Briefe nennen"]')
+                mark.focus()
+                page.keyboard.press("Enter")
+                expect(page.locator("#letters-drawer-count")).to_have_text("20 Briefe")
+                page.keyboard.press("Escape")
+                expect(mark).to_be_focused()
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.go_back()
+                expect(title).to_have_text("1.031 Personen")
+                # Letters of others still mention the person in a year without own letters
+                page.goto(
+                    f"{self.base}explore.html?view=persons&{HSA}"
+                    "&person=17549012&yearMin=1911&yearMax=1911"
+                )
+                expect(page.locator(".pp-label").first).to_contain_text("20 andere Briefe nennen")
+                assert not errors, errors
+
     def span_bin_and_map_hint(self) -> None:
         ctx = self.context()
         page = ctx.new_page()
@@ -2645,6 +2677,7 @@ def _checks(
             lambda: smoke.basket_selection("persons", "71397982", 447),
         ),
         ("person star puts the person into the basket", smoke.basket_takes_person),
+        ("a person opens as profile with mentions, both sides and Back", smoke.person_profile),
         (
             "span bin on the timeline, map hint opens the place list",
             smoke.span_bin_and_map_hint,

@@ -3,18 +3,23 @@
 
 import { addEntityToBasket, isInBasket } from '../basket.js';
 import { enrichPerson, formatLifeDates, formatPlaces, buildExternalLinks } from '../wikidata-enrichment.js';
-import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, personAuthority, letterSenders, letterRecipients, foldText } from '../utils.js';
+import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, personAuthority, letterSenders, letterRecipients, foldText, findCorrespondent } from '../utils.js';
 import { getPersonPrecisionClass } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { authorityUrl, buildCorrespSearchUrl, detailRow, toggleBasketButton } from './view-support.js';
 import { dominantLanguages, languageColor, languageName } from '../selection-ui.js';
 import { NO_LANGUAGE } from '../constants.js';
+import { state } from '../state-manager.js';
+import { renderPersonProfile, clearPersonProfile } from './person-profile.js';
 
 let deps = {};
 let personsSortOrder = 'letters-desc';
 let personsSearchTerm = '';
 let personsKind = 'all';
 let markedPersons = [];
+let profiledPerson = null;
+// Search and kind of the whole list, kept while a profile narrows the list to its correspondents
+let wholeList = { term: '', kind: 'all' };
 let comparisonHolding;
 
 /**
@@ -23,6 +28,8 @@ let comparisonHolding;
  * @param {Function} dependencies.getAllLetters
  * @param {Function} dependencies.getDataIndices
  * @param {Function} dependencies.showLettersOfPerson - sets the person filter and opens the letter list
+ * @param {Function} dependencies.openPerson - sets the person filter, which opens the profile here
+ * @param {Function} dependencies.clearPerson - releases the person filter, back to the whole list
  * @param {Function} dependencies.renderLanguageKey - draws the shared language key into a host
  */
 export function initPersonsView(dependencies) {
@@ -88,7 +95,7 @@ export function renderPersonsList() {
     });
     // Each person in the colour of the most frequent language of their letters, as in the circle,
     // explained by the shared key above the list (rules 2 and 5)
-    deps.renderLanguageKey?.(document.getElementById('persons-key'));
+    deps.renderLanguageKey?.(document.getElementById('persons-key'), { presentOnly: Boolean(state.filters.person) });
     const languageOf = dominantLanguages(filtered, letter => [letter.sender, ...letterRecipients(letter)].map(personKey));
 
     const holding = deps.getAllLetters();
@@ -96,9 +103,46 @@ export function renderPersonsList() {
         markedPersons = [];
         comparisonHolding = holding;
     }
+    let persons = Object.values(personsMap);
+
+    // A chosen person opens as profile; the list below it then names that person's correspondents
+    // A person stays open when the other filters leave no letter of the own exchange, because letters
+    // of others may still mention that person
+    const chosenKey = state.filters.person;
+    const known = chosenKey && (personsMap[chosenKey] || findCorrespondent(chosenKey, holding));
+    const chosen = known ? { key: chosenKey, name: known.name || `Ohne Namen (${chosenKey})`, id: known.id } : null;
+    const profile = document.getElementById('person-profile');
+    const view = document.getElementById('persons-view');
+    view?.classList.toggle('has-profile', Boolean(chosen));
+    if (profile) {
+        profile.hidden = !chosen;
+        if (profiledPerson !== (chosen?.key || null)) {
+            // The list below a profile is another list than the whole one: neither the search term nor
+            // a comparison mark set in one may go on working unseen in the other
+            const term = elements.personSearch?.value || '';
+            if (!profiledPerson) wholeList = { term, kind: personsKind };
+            const next = chosen ? { term: '', kind: 'all' } : wholeList;
+            if (elements.personSearch) elements.personSearch.value = next.term;
+            personsSearchTerm = foldText(next.term);
+            personsKind = next.kind;
+            markedPersons = [];
+            profiledPerson = chosen?.key || null;
+        }
+        if (chosen) {
+            renderPersonHead(chosen);
+            renderPersonProfile(document.getElementById('person-profile-figure'), {
+                key: chosen.key, name: chosen.name, hasId: Boolean(chosen.id)
+            });
+            persons = persons.filter(p => p.key !== chosen.key);
+        } else {
+            clearPersonProfile(document.getElementById('person-profile-figure'));
+            document.getElementById('person-profile-actions')?.replaceChildren();
+        }
+    }
     markedPersons = markedPersons.filter(key => personsMap[key]);
     const centre = deps.getComparisonCentre();
-    let persons = Object.values(personsMap);
+    // One correspondent is already named by the letters; a list of one adds nothing
+    view?.classList.toggle('has-few-correspondents', Boolean(chosen) && persons.length < 2);
 
     // The kind filter offers only kinds the list holds, each with its count
     const kinds = {
@@ -178,7 +222,7 @@ export function renderPersonsList() {
         return `
             <div class="person-card ${precisionClass}" data-id="${escapeHtml(person.key)}" data-name="${name}">
                 <div class="person-info">
-                    <div class="person-name" title="${name}">${swatch}<button type="button" class="person-filter-btn" data-id="${escapeHtml(person.key)}" title="Briefe von ${name} anzeigen">${name}</button>${wikidataIndicator}</div>
+                    <div class="person-name" title="${name}">${swatch}<button type="button" class="person-filter-btn" data-id="${escapeHtml(person.key)}" title="${name} öffnen">${name}</button>${wikidataIndicator}</div>
                     <div class="person-stats">
                         <span><i class="fas fa-paper-plane" aria-hidden="true"></i> ${person.sent.toLocaleString('de-DE')} gesendet</span>
                         <span><i class="fas fa-inbox" aria-hidden="true"></i> ${person.received.toLocaleString('de-DE')} empfangen</span>
@@ -230,7 +274,7 @@ export function renderPersonsList() {
     syncComparison();
 
     const filterTo = (personId) => {
-        if (personId) deps.showLettersOfPerson(personId);
+        if (personId) deps.openPerson(personId);
     };
 
     // The name button is the keyboard control; a click on the card surface does the same
@@ -257,6 +301,27 @@ export function renderPersonsList() {
             if (btn.dataset.personId) toggleBasketButton(btn, 'persons', btn.dataset.personId);
         });
     });
+}
+
+// Actions of the chosen person; the name stands in the title of the view
+function renderPersonHead(person) {
+    const head = document.getElementById('person-profile-actions');
+    if (!head) return;
+    const inBasket = isInBasket('persons', person.key);
+    head.innerHTML = `
+        <button type="button" class="pp-action" data-action="all"><i class="fas fa-arrow-left" aria-hidden="true"></i> Alle Personen</button>
+        <button type="button" class="pp-action" data-action="info"><i class="fas fa-info-circle" aria-hidden="true"></i> Angaben zur Person</button>
+        <button type="button" class="pp-action btn-person-basket ${inBasket ? 'in-basket' : ''}" data-action="basket" aria-pressed="${inBasket}" aria-label="${escapeHtml(person.name)} im Wissenskorb" title="${inBasket ? 'Aus Korb entfernen' : 'Zum Korb hinzufügen'}"><i class="fas fa-star" aria-hidden="true"></i></button>`;
+    head.onclick = (event) => {
+        const button = event.target.closest('[data-action]');
+        if (!button) return;
+        if (button.dataset.action === 'all') {
+            wholeList = { term: '', kind: 'all' };
+            deps.clearPerson();
+        }
+        if (button.dataset.action === 'info') showPersonDetail(person.key);
+        if (button.dataset.action === 'basket') toggleBasketButton(button, 'persons', person.key);
+    };
 }
 
 /**

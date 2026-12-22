@@ -21,7 +21,7 @@ import { initMapView, updateMapPlaces, resizeMap, aggregateLettersByPlace } from
 import { initSpacetimeView, renderSpacetime, spacetimeCounts } from './views/spacetime-view.js';
 import { initPersonsView, renderPersonsList } from './views/persons-view.js';
 import { letterEvidenceSource } from './letter-evidence.js';
-import { initLettersView, renderLettersList, showLetterDetail, clearLetterSearch, restoreCalendarDay, calendarDay, calendarDayDirection } from './views/letters-view.js';
+import { initLettersView, renderLettersList, showLetterDetail, clearLetterSearch, restoreCalendarDay, calendarDay, calendarDayDirection, rowCentre } from './views/letters-view.js';
 import { initTimelineView, renderTimeline as renderTimelineView } from './views/timeline-view.js';
 import { initComparisonView, getComparisonCentre, setComparisonMode, setComparisonPersons, restoreComparison, writeComparisonParams, renderComparison as renderComparisonView } from './views/comparison-view.js';
 import { initNetworkView as initNetworkViewModule, renderNetwork as renderNetworkView, networkVariant, setNetworkVariant } from './views/network-view.js';
@@ -197,6 +197,11 @@ function syncWorkspaceHeader() {
 function updateViewTitle() {
     const title = document.querySelector(`#${currentView}-view .view-header__title`);
     if (!title || !corpusSummary || currentView === 'comparison') return;
+    // With a person chosen the list button leads to that person's profile and says so
+    const listButton = document.querySelector('.view-btn[data-view="persons"]');
+    const listText = listButton?.querySelector('.view-btn-text');
+    if (listText) listText.textContent = state.filters.person ? 'Profil' : 'Liste';
+    listButton?.setAttribute('aria-label', state.filters.person ? 'Profil der gewählten Person' : 'Liste der Korrespondenten');
     const group = groupOf(currentView);
     const selectedCorpus = () => hasActiveFilter() ? summarizeCorpus(filteredLetters, dataIndices) : corpusSummary;
     if (currentView === 'map') {
@@ -210,6 +215,9 @@ function updateViewTitle() {
     } else if (currentView === 'network' || currentView === 'mentions-flow') {
         // Not visible: both name what they show in their own line under the header
         title.textContent = currentView === 'network' ? 'Netzwerk der Personen' : 'Erwähnungen';
+    } else if (currentView === 'persons' && state.filters.person) {
+        // The profile of a chosen person carries the name; its letters are counted at the lower edge
+        title.textContent = rowCentre()?.name || state.filters.person;
     } else if (group === 'persons') {
         title.textContent = countOf(selectedCorpus().persons.size, corpusSummary.persons.size, 'Personen');
     } else if (group === 'places') {
@@ -378,6 +386,14 @@ async function init() {
             getAllLetters: () => allLetters,
             getDataIndices: () => dataIndices,
             showLettersOfPerson,
+            openPerson: key => {
+                applyPersonFilter(key);
+                focusViewHeading('persons');
+            },
+            clearPerson: () => {
+                clearPersonFilter();
+                focusViewHeading('persons');
+            },
             renderLanguageKey: renderViewLanguageKey
         });
         initLettersView({
@@ -808,9 +824,10 @@ let languageTotals = null;
  * language filtered out keeps its share and can be chosen again. Without language data the host
  * stays empty, because the bars are then drawn in the data colour alone.
  * @param {HTMLElement|null} host
- * @param {{others?: Array<{label: string, color: string}>}} [options] - colours that are no language
+ * @param {{others?: Array<{label: string, color: string}>, presentOnly?: boolean}} [options] - others:
+ *   colours that are no language; presentOnly: leave out languages without a letter beside the filter
  */
-function renderViewLanguageKey(host, { others = [] } = {}) {
+function renderViewLanguageKey(host, { others = [], presentOnly = false } = {}) {
     if (!host) return;
     if (!languageTotals) {
         languageTotals = new Map();
@@ -831,7 +848,7 @@ function renderViewLanguageKey(host, { others = [] } = {}) {
     });
     renderLanguageKey(host, {
         counts,
-        totals: languageTotals,
+        totals: presentOnly ? new Map([...languageTotals].filter(([key]) => counts.has(key) || state.filters.languages?.includes(key))) : languageTotals,
         chosen: state.filters.languages,
         onToggle: toggleLanguage,
         onRest: button => openLanguageFilters(button),
@@ -1239,7 +1256,9 @@ function updateUrlState(variantNavigation = false) {
         ['person', 'partner'].some(key => urlParams.get(key) !== newParams.get(key)) ||
         (newParams.has('drawer') && !urlParams.has('drawer'))
     );
-    if (historyReady && (viewChanged || variantNavigation || networkStep)) {
+    // A person opened or left in the person view is a step as well, so Back returns to the list
+    const personStep = newParams.get('view') === 'persons' && urlParams.get('person') !== newParams.get('person');
+    if (historyReady && (viewChanged || variantNavigation || networkStep || personStep)) {
         window.history.pushState(entry, '', newUrl);
     } else {
         window.history.replaceState(entry, '', newUrl);
@@ -1274,6 +1293,7 @@ function handleHistoryNavigation() {
                 } else focusViewHeading('network');
             });
         }
+        if (currentView === 'persons' && !drawer) focusViewHeading('persons');
         if (currentView === 'places' && !drawer) {
             requestAnimationFrame(() => {
                 if (currentView !== 'places' || state.ui.drawerOpen) return;
@@ -1478,7 +1498,8 @@ document.addEventListener('keydown', (e) => {
     const el = e.target;
     if ((e.key === 'Enter' || e.key === ' ') && el.getAttribute?.('role') === 'button' && el.tagName !== 'BUTTON') {
         e.preventDefault();
-        el.click();
+        // SVG elements have no click(); a figure handles the keys of its marks itself
+        el.click?.();
     }
 });
 

@@ -1037,6 +1037,10 @@ function extractLanguageCode(target) {
     const lexvoMatch = target.match(/lexvo\.org\/id\/iso639-3\/([a-z]{3})/);
     if (lexvoMatch) return lexvoMatch[1];
 
+    // BCP 47 named as a web address, as in the Gauss and Bessel edition; region and script are dropped
+    const bcpMatch = target.match(/\/bcp47\/([a-z]{2,3})(?:-|$)/i);
+    if (bcpMatch) return bcpMatch[1].toLowerCase();
+
     // HSA Language URL
     const hsaMatch = target.match(/hsa\.languages#L\.(\d+)/);
     if (hsaMatch) return `hsa-lang-${hsaMatch[1]}`;

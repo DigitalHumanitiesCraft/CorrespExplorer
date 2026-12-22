@@ -2,7 +2,7 @@
 // the combobox of the search fields, the star button of the basket and the links and rows of the
 // detail dialogs. Kept here so the views do not each carry their own copy.
 
-import { escapeHtml, letterRecipients, personAuthority, personKey, placeKey, showToast, subjectKey } from '../utils.js';
+import { escapeHtml, personAuthority, placeKey, showToast, subjectKey, findCorrespondent } from '../utils.js';
 import { BASKET_LIMITS, LETTER_FEATURES, languageLabel } from '../constants.js';
 import { isInBasket, addToBasket, removeFromBasket } from '../basket.js';
 import { state } from '../state-manager.js';
@@ -14,11 +14,7 @@ function joinGerman(parts) {
 
 // Display names of the keys a filter holds, resolved from the letters; the key itself is the fallback
 function personName(key, letters) {
-    for (const letter of letters) {
-        const person = [letter.sender, ...letterRecipients(letter)].find(p => personKey(p) === key);
-        if (person?.name) return person.name;
-    }
-    return key;
+    return findCorrespondent(key, letters)?.name || key;
 }
 
 function placeName(key, letters) {

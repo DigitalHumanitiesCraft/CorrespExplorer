@@ -504,6 +504,22 @@ export function letterRecipients(letter) {
     return letter?.recipients || (letter?.recipient ? [letter.recipient] : []);
 }
 
+/**
+ * A correspondent by key, as the letters name that person, also as second sender or recipient
+ * @param {string} key - personKey of the person
+ * @param {Array} letters
+ * @returns {Object|null}
+ */
+export function findCorrespondent(key, letters) {
+    let unnamed = null;
+    for (const letter of letters) {
+        const person = [...letterSenders(letter), ...letterRecipients(letter)].find(p => personKey(p) === key);
+        if (person?.name) return person;
+        unnamed ??= person || null;
+    }
+    return unnamed;
+}
+
 export function fieldCertainties(letter) {
     const groups = {
         sender: letterSenders(letter), recipient: letterRecipients(letter),

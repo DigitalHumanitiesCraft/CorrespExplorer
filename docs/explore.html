@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="css/filter-sidebar.css">
     <link rel="stylesheet" href="css/rail.css">
     <link rel="stylesheet" href="css/time.css">
+    <link rel="stylesheet" href="css/person-profile.css">
     <link rel="stylesheet" href="css/calendar-history.css">
     <link rel="stylesheet" href="css/exchange-year-chart.css">
     <link rel="stylesheet" href="css/site-frame.css">
@@ -351,8 +352,15 @@
                 <div id="persons-view" class="tab-content">
                     <div class="view-header view-header--inset">
                         <h2 class="view-header__title">Korrespondenten</h2>
-                        <p class="view-header__description">Absender und Empfänger der Briefe, ein Klick auf einen Namen filtert nach dieser Person</p>
+                        <p class="view-header__description">Absender und Empfänger der Briefe, ein Klick auf einen Namen öffnet diese Person auf der Zeitachse</p>
+                        <div id="person-profile-actions" class="person-profile__actions"></div>
                     </div>
+                    <!-- The shared language key: explains the colour of each person and filters by language -->
+                    <div class="view-key" id="persons-key"></div>
+                    <!-- The chosen person on one time axis (person-profile.js) -->
+                    <section id="person-profile" class="person-profile" aria-label="Gewählte Person" hidden>
+                        <div id="person-profile-figure"></div>
+                    </section>
                     <div class="list-header">
                         <input type="search" id="person-search" class="list-search" placeholder="Korrespondent suchen..." aria-label="Korrespondent suchen">
                         <div class="list-sort">
@@ -369,8 +377,6 @@
                             </select>
                         </div>
                     </div>
-                    <!-- The shared language key: explains the colour of each person and filters by language -->
-                    <div class="view-key" id="persons-key"></div>
                     <div id="persons-list" class="entity-list"></div>
                 </div>
 
