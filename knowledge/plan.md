@@ -43,7 +43,8 @@ Diese Entscheidungen bestimmen die Richtung:
 - Ersetzt der [neue Einstieg](../research-artefacts/entry-person-first/README.md#jetzige-und-neue-startseite-im-vergleich) die Startseite, allein oder mit seinem Suchfeld über der verknüpften Übersicht, wie die Session empfiehlt? Damit entfielen [sechs Links](../research-artefacts/ui-analysis-2026-12-22/README.md#vorschlag-für-den-einstieg) als Einstieg, ihre Adressen blieben.
 - Ist die [Übersicht ohne Filterspalte](design.md#2026-12-22-übersicht-mit-gelben-markierungen) so gemeint, wie er sie markiert hat, und gilt dasselbe für die [übrigen Ansichten](#erklärende-sätze-in-den-übrigen-ansichten)?
 - Welche Oberfläche ist die Grundlage der Neuordnung? [ADR-012](specification.md#adr-012-der-atlas-ist-die-einzige-arbeitsfläche) nennt den Atlas und lässt den klassischen Explorer entfallen. Gebaut wurde seither im klassischen Explorer, und der Vorschlag vom 22. Dezember nimmt dessen Übersicht zur Grundlage ([design.md](design.md#2026-12-22-ordnung-der-ganzen-anwendung)).
-- Werden die lokalen Commits veröffentlicht?
+- Geht der Zweig `work/2026-12-22` nach `main` und damit auf die öffentliche Seite?
+- Darf [research-workspace.md](research-workspace.md) gelöscht werden? Die Session empfiehlt Ja, der [Verlustabgleich](journal.md#2026-12-22-verlustabgleich-für-research-workspacemd) ist gemacht.
 - Wird der Explorer eine eigene Gattung neben den Craftern, den Werkzeugen des Hauses, die Daten erzeugen, mit einem gemeinsamen Kern für mehrere Explorer ([Wortlaut](design.md#2026-12-22-personenansicht-und-explorer-als-gattung))? Die Session schlägt vor, den Kern erst mit einem zweiten Explorer und dessen echten Daten herauszulösen.
 
 Diese Fragen betreffen Gestaltung und Daten und blockieren keinen der nächsten Schritte:
