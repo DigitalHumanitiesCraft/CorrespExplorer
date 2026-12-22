@@ -107,6 +107,8 @@ Der Operator hat den Ausbau bis 0.12.0 am 29. November 2026 angenommen („ja, a
 
 ## Offene Befunde
 
+Der neue Einstieg stürzte am 22. Dezember 2026 in der schmalen Ansicht dreimal mit „Page crashed“ ab, während der Rechner voll ausgelastet war. In 42 weiteren Ladevorgängen kam es nicht mehr vor, die Ursache ist nicht belegt. Nächster Schritt vor einer Übernahme ist derselbe Ladetest auf einem unbelasteten Rechner mit Aufzeichnung des Speichers.
+
 Ein Befund ohne Datum stammt aus den Prüfungen vom 14. bis 29. November 2026 und ist seither nicht nachgestellt.
 
 ### Startfigur

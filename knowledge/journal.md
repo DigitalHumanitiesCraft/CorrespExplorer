@@ -29,8 +29,14 @@ Beim Operator, in dieser Reihenfolge:
 
 1. Er vergleicht den [neuen Einstieg](../research-artefacts/entry-person-first/README.md) mit der jetzigen Startseite und die Übersicht ohne Filterspalte mit der alten ([seine Markierungen](design.md#2026-12-22-übersicht-mit-gelben-markierungen)). Vorher wird die Startseite nicht ersetzt.
 2. Welche Oberfläche ist die Grundlage der Neuordnung, der Atlas nach [ADR-012](specification.md#adr-012-der-atlas-ist-die-einzige-arbeitsfläche) oder die Übersicht des klassischen Explorers?
-3. Veröffentlichung der lokalen Commits.
+3. Veröffentlichung. Der Stand vom 22. Dezember 2026 liegt auf dem Zweig `work/2026-12-22`, weil ein Push auf `main` die umgebaute Übersicht vor seinem Urteil öffentlich machen würde. Nach seinem Ja geht der Zweig als Fast-Forward nach `main`.
 4. Die übrigen Fragen unter [Warten auf den Operator](plan.md#warten-auf-den-operator). Sie blockieren keinen dieser Schritte.
+
+Auf einem anderen Rechner weiterarbeiten:
+
+- `git fetch`, dann `git switch work/2026-12-22`. Ein Bauschritt und weitere Daten sind nicht nötig.
+- Jetzige und neue Startseite sowie die umgebaute Übersicht zeigt `python research-artefacts/entry-person-first/serve.py`. Die Adressen stehen in dessen [README](../research-artefacts/entry-person-first/README.md), die Übersicht liegt dort unter `/explore.html?json=data/hsa-letters.json`. Die frühere Übersicht zeigt die öffentliche Seite.
+- Nur auf dem Desktop liegt der Zwischenspeicher der Briefzählung je Person unter `.claude/counts-cache.json`. Ohne ihn beginnt der Lauf von vorn.
 
 Ohne Entscheidung möglich:
 

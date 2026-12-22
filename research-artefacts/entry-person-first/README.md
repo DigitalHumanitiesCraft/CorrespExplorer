@@ -7,6 +7,8 @@ Starten mit `python research-artefacts/entry-person-first/serve.py`:
 - neu: `http://127.0.0.1:18496/vorschlag/`
 - jetzt: `http://127.0.0.1:18496/atlas.html`
 
+Als Bild: neu [breit](start-neu-breit.png) und [schmal](start-neu-schmal.png), jetzt [breit](start-alt-breit.png) und [schmal](start-alt-schmal.png).
+
 ## Plan
 
 - Frage der Startseite: Wen suche ich in diesen Briefen? Frage der Personenseite: Wann, von wo und worüber schrieb diese Person?
