@@ -647,6 +647,10 @@ Auf die Frage der Research Coordination „Soll die Startseite die Zahl der erw�
 
 Folge: Die Startseite nennt bei „Erwähnte Personen“ die Zahl der Briefe, die mindestens eine Person erwähnen, wie US-40 es verlangt. Gebaut, vom Operator nicht gesehen.
 
+### 2026-12-22, Zählgröße bei erwähnten Orten und Themen
+
+Die Startseite nennt bei „Erwähnte Orte“ und „Themen“ die Zahl der Briefe mit mindestens einem solchen Eintrag, damit alle drei Erwähnungen dasselbe zählen. Der Operator hatte am 2026-12-22 allgemein freigegeben, aus einer vorgelegten Fragenliste umzusetzen, was sicher mit Ja zu beantworten ist. Die Session wählte diesen Punkt aus, einzeln bestätigt hat er ihn nicht. Gebaut, vom Operator nicht gesehen.
+
 ### 2026-11-28, Zusammenspiel der Explorer-Übersicht
 
 > Das ist schon auch interessant, dass wir das jetzt vielleicht nicht einbauen sollten, aber nicht vergessen, wie hier diese Visualisierung zusammenspielt. Das war schon cool auch.

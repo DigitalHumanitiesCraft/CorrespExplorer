@@ -9,7 +9,7 @@ method:
 status: active
 language: de
 created: 2025-11-26
-updated: 2026-12-13
+updated: 2026-12-22
 authors: [Christopher Pollin]
 template:
   name: Vorlage Journal
@@ -50,6 +50,12 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 - Den Einstieg in das Hugo Schuchardt Archiv nannte sie „fast ein bisschen überfordernd“. Der Explorer öffnet mit allen Personen, Karte, Zeitleiste und Themenraster zugleich.
 
 ## Einträge
+
+### 2026-12-22 Startseite zählt überall Briefe
+
+- Entschieden: „Erwähnte Orte“ und „Themen“ zählen wie „Erwähnte Personen“ die Briefe, Begründung und Herkunft in [design.md](design.md#2026-12-22-zählgröße-bei-erwähnten-orten-und-themen).
+- Geändert: `docs/js/start-figures.js`, specification.md, design.md.
+- Offen: Die Fassung ist lokal und nicht veröffentlicht.
 
 ### 2026-12-13 Zählung im Themennetz
 
