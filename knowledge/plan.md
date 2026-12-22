@@ -31,16 +31,15 @@ CorrespExplorer soll ein Werkzeug werden, „das man wirklich verwenden kann“ 
 
 ## Nächste Schritte
 
-1. Der Operator sieht die Personenansicht, die Personensuche mit den nur Erwähnten, die Schritte zum vorigen und nächsten Brief und den Satz zur Überlieferung am Bildschirm.
-2. Er entscheidet, welche Forschungssituationen stimmen und welche die wichtigsten sind. Davon hängt die Reihenfolge der Stories US-51 bis US-55 ab.
-3. Danach werden Navigation und Startseite neu geordnet. Gebaut wird zuerst ein Weg durch eine Situation, von der Suche bis zum Brief in der Edition, neben dem bestehenden Stand. Maßstab dabei ist auch die Textmenge: Über der Figur des Personenprofils stehen heute vier Zeilen Bedienung und Titel, der Briefdialog reiht viele gleich starke Blöcke ([design.md](design.md#2026-12-22-textmenge)).
+1. Der Operator klickt den Stand vom 22. Dezember 2026 durch, beginnend mit der Suche nach einer Person auf der Startseite.
+2. Die Startseite wird auf den [Einstieg über die Person](research-situations.md#einstieg) ausgerichtet: Das Suchfeld findet zusätzlich Themen, der Überblick über den Bestand wird der eine deutliche zweite Weg, die vielen gleichrangigen Links treten zurück. Die Frage hat der Operator den Sessions überlassen.
+3. Danach wird die Navigation neu geordnet, sobald er die Grundlage bestimmt hat. Gebaut wird zuerst ein Weg durch eine Situation, von der Suche bis zum Brief in der Edition, neben dem bestehenden Stand. Maßstab dabei ist auch die Textmenge: Über der Figur des Personenprofils stehen heute vier Zeilen Bedienung und Titel, der Briefdialog reiht viele gleich starke Blöcke ([design.md](design.md#2026-12-22-textmenge)).
 4. Zwei bis drei Forschende erproben den Weg an eigenen Fragen, ihre Urteile stehen wörtlich im Journal. Zu beobachten ist dabei, woran sie in der Briefliste einen gesuchten Brief erkennen, ob die Herkunft bei mehreren geladenen Editionen verständlich bleibt und ob die beiden Datierungen bei Schönbach ohne Erläuterung nachvollziehbar sind. Die Abnahme verlangt, dass mindestens eine Person eine eigene Frage beantwortet und den Weg zu den Briefen nachvollzieht.
 
 ## Warten auf den Operator
 
 Diese Entscheidungen bestimmen die Richtung:
 
-- Stimmen die sechs Forschungssituationen, und sind „Alles zu einer Person finden“ und „Einen Brief im Zusammenhang deuten“ die wichtigsten?
 - Welche Oberfläche ist die Grundlage der Neuordnung? [ADR-012](specification.md#adr-012-der-atlas-ist-die-einzige-arbeitsfläche) nennt den Atlas und lässt den klassischen Explorer entfallen. Gebaut wurde seither im klassischen Explorer, und der Vorschlag vom 22. Dezember nimmt dessen Übersicht zur Grundlage ([design.md](design.md#2026-12-22-ordnung-der-ganzen-anwendung)).
 - Werden die lokalen Commits veröffentlicht?
 - Wird der Explorer eine eigene Gattung neben den Craftern, den Werkzeugen des Hauses, die Daten erzeugen, mit einem gemeinsamen Kern für mehrere Explorer ([Wortlaut](design.md#2026-12-22-personenansicht-und-explorer-als-gattung))? Die Session schlägt vor, den Kern erst mit einem zweiten Explorer und dessen echten Daten herauszulösen.
@@ -148,6 +147,11 @@ Ein Befund ohne Datum stammt aus den Prüfungen vom 14. bis 29. November 2026 un
 
 ### Auswahl und Briefe
 
+- Ist ein Zeitraum gewählt, sagt der Vergleich nicht, dass Briefe ohne eindeutiges Jahr fehlen. Dieselbe Person hat deshalb in der Suche 447 und im Vergleich 438 Briefe (Benchmark).
+- Im Jahresvergleich steht die Jahreszahl nur unter der untersten der schräg versetzten Reihen, und die Kästchen unter der Figur nennen ihr Jahr nicht (Benchmark, fünf Prüfer nacheinander).
+- Der Vergleich dreier Personen zeigt Themen, Orte und Sprachen nur für die ersten beiden.
+- In den Themen steht nirgends, dass die Farbleiste die Sprache der Briefe meint und die Zeile den Gegenstand. „Anteile“ zeigt nach einer Suche eine einzige Fläche ohne Hinweis, dass man sie anklicken kann.
+- Zwei Briefe mit derselben Kennung in einer Datei: Der Sprung aus dem Briefdialog in die Liste kann beim ersten statt beim gemeinten landen (Codeprüfung, nicht nachgestellt).
 - Bei einer nur erwähnten Person ersetzt der Klick auf eine Zahl im Themenstreifen oder in der Übersicht die gewählte Person und öffnet mehr Briefe, als sie nennen.
 - Die Briefsuche findet keine Jahre. Ein Direktlink auf eine Darstellung, die der Bestand nicht füllt, landet ohne Satz in einer anderen.
 - Für Tagesgenauigkeit, Normdaten und Körperschaften stehen je mehrere Wörter in der Oberfläche. „Koordinaten nachladen“ benennt die Technik.
@@ -156,7 +160,7 @@ Ein Befund ohne Datum stammt aus den Prüfungen vom 14. bis 29. November 2026 un
 
 ### Listen und Vergleich
 
-- Die Dichtemessung meldet für die Listen mehr Elemente, als das Arbeitsprofil erlaubt. Der größere Teil stammt aus dem gemeinsamen Kopf.
+- Die [Dichtemessung](testing.md#dichte-der-ansichten-am-2026-12-22) meldet für Briefliste und Personenliste mehr Elemente, als das Arbeitsprofil erlaubt, und auf dem Telefon für alle Ansichten außer der Übersicht.
 - Für dieselbe Einheit stehen Brief, Nachweis, Briefnachweis und Beleg nebeneinander, so im Editionsvergleich des Atlas und auf der Projektseite. Angenommen war „Briefe“ als eine Zähleinheit.
 - „Anzeigen“ und „Vergleichen“ im Briefwechsel des Atlas wirken nicht wie Knöpfe, und bis „Anzeigen“ widersprechen sich Feld und Grafik. Die Liste undatierter Briefe öffnet unter dem Titel der Jahresauswahl, die Meldung eines Teilimports steht unter der Arbeitsfläche statt am Bestandsnamen (Durchsicht).
 - Der Reiter „Karte“ der Korbseite steht auch bei Beständen ohne Koordinaten.
@@ -175,8 +179,10 @@ Ein Befund ohne Datum stammt aus den Prüfungen vom 14. bis 29. November 2026 un
 Ein Leser ohne Vorwissen verstand am 22. Dezember 2026 beide Ansichten, stockte aber an diesen Stellen. Sie gehören zur Neuordnung.
 
 - Die Breiten der Sprachlegende wirken wie Anteile, ohne dass das irgendwo steht, und Themen heißen wie Sprachen.
-- Dem Kreis und der kleinen Karte in der Übersicht fehlt eine Erklärung von Lage und Größe.
-- Im Kopf des Telefons fehlt der Name des Bestands, und „Filter aufheben“ steht dort doppelt.
+- Der Winkel im Kreis der Übersicht und die Größe seiner Punkte sind nicht erklärt, der Abstand seit dem 22. Dezember 2026 schon.
+- „Filter aufheben“ steht auf dem Telefon doppelt.
+- Wer die Person im Mittelpunkt war, sagt nur die Startseite, nicht die Übersicht. Der Pfeil neben den Überschriften, „CMIF öffnen“ und die Größe der Kartenpunkte bleiben unerklärt (zweiter Leser, 2026-12-22).
+- Die Startseite bietet viele gleichrangige Links mit ähnlichen Namen (Netzwerk, Verflechtungen, Ortsnetz, Ortsverbindungen), und kein Hinweis sagt, womit man beginnt. Zwei Leser nannten das unabhängig voneinander als größte Hürde.
 - „Datenlage“ und „Bestand und Datenlage“ erklären sich nicht.
 
 ## Ausstehende Prüfungen

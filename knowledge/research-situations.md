@@ -16,7 +16,7 @@ related: [project, specification, design, data, plan, journal]
 
 # Forschungssituationen
 
-Dieses Dokument beschreibt sechs Situationen, in denen Forschende mit Briefen arbeiten, und hält fest, wie weit man in jeder mit CorrespExplorer kommt. Es ist die Grundlage für die Ordnung von Navigation und Startseite, die bis zur Entscheidung des Operators ruht ([design.md](design.md#2026-12-22-ordnung-der-ganzen-anwendung)). Alle Situationen sind Vorschläge der Session vom 2026-12-22. Weder der Operator noch Forschende haben sie bestätigt.
+Dieses Dokument beschreibt sechs Situationen, in denen Forschende mit Briefen arbeiten, und hält fest, wie weit man in jeder mit CorrespExplorer kommt. Es ist die Grundlage für die Neuordnung von Navigation und Startseite ([design.md](design.md#2026-12-22-ordnung-der-ganzen-anwendung)). Alle Situationen sind Vorschläge der Session vom 2026-12-22. Weder der Operator noch Forschende haben sie bestätigt.
 
 Eine Situation besteht aus Frage, Material, Arbeitsschritten, Entscheidung, Beleg und dem, was danach geschieht. Die Quellen beschreiben veröffentlichte Forschung und einen Usability-Test. Wie jemand diese Oberfläche bedient, zeigt keine von ihnen, deshalb folgt auf die Auswahl der Situationen ein Test mit Forschenden.
 
@@ -25,6 +25,16 @@ Eine Situation besteht aus Frage, Material, Arbeitsschritten, Entscheidung, Bele
 Die vier gelesenen Studien zu Schuchardts Briefen gehen von einer Person, einem Fach oder einem Gegenstand aus und wechseln dann zwischen Briefen, Druckschriften und anderen Archiven. Der Beleg ist in ihnen der Text des Briefs. Im Usability-Test der Letters of 1916 sahen die meisten Testpersonen Menschen als den zentralen Gegenstand (Wusteman, 2017). Studien, die nur mit Briefmetadaten arbeiten, suchen Auffälliges und prüfen es an biographischem Wissen oder an anderen Daten (Ryan et al., 2020; Pikkanen et al., 2025).
 
 Daraus leitet die Session drei Folgerungen für das Werkzeug ab. Der Weg beginnt meist bei etwas Bestimmtem, am häufigsten bei einer Person. Er endet bei Briefen, die jemand in der Edition liest. Und an jeder Zahl hängt die Frage, ob sie das Geschehen oder die Überlieferung zeigt.
+
+## Einstieg
+
+Der Operator hat die Frage, womit Forschende beginnen, am 2026-12-22 den Sessions überlassen ([Wortlaut](design.md#2026-12-22-einstieg-der-forschenden)). Ihre Antwort ist eine Ableitung aus den hier gelesenen Quellen: Der Einstieg ist die Suche nach etwas Bestimmtem, meist einer Person.
+
+- Die vier gelesenen Studien zu Schuchardt gehen von einer Person, einem Fach oder einem Gegenstand aus. Im Usability-Test der Letters of 1916 sahen die meisten Testpersonen Menschen als zentralen Gegenstand.
+- Mit einem Überblick beginnen Studien, die nur mit Metadaten arbeiten. Das ist ein eigener Weg und bleibt auf der Startseite sichtbar.
+- Der Weg führt von der Person zu ihren Briefen und zum einzelnen Brief mit seinen Nachbarn und endet in der Edition.
+
+Die Quellen beschreiben veröffentlichte Forschung. Wie Forschende diese Oberfläche benutzen, ist nicht erprobt.
 
 ## 1. Alles zu einer Person finden
 

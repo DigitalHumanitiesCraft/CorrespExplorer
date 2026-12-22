@@ -384,6 +384,38 @@ Vergleich vom 2026-11-29 mit `d873156`, Hugo Schuchardt Archiv, Headless Chrome 
 
 Agenten mit Browserzugang prüfen die Oberfläche an Forschungsaufgaben, getrennt von den Agenten, die bauen. Ein Prüfer erhält Ansichten, Aufgaben mit prüfbarer Antwort, den Maßstab mit seiner Strukturmessung und keinen Hinweis auf die Einschätzung der Bauenden. Datenbefunde eines Prüfers werden an den Quelldateien nachgeprüft, bevor darauf gebaut wird. Ein Prüferbericht ist eine Beobachtung, das Urteil liegt beim Operator. Die Runden vom 2026-10-29, 2026-11-05 und 2026-11-14 stehen im [Journal](journal.md).
 
+### Benchmark mit Forschungsaufgaben
+
+Der Benchmark misst, ob jemand mit dem Werkzeug eine Forschungsfrage beantworten kann, der es nicht kennt. `verification/benchmark/research_tasks.py` stellt zu jeder der sechs [Forschungssituationen](research-situations.md) Aufgaben und berechnet die erwarteten Antworten aus `docs/data/hsa-letters.json`, unabhängig von der Oberfläche. Einige Aufgaben sind Fangfragen, deren richtige Antwort „nicht beantwortbar“ oder „niemand“ lautet.
+
+- Ablauf: Agenten mit frischem Kontext erhalten nur die Fragen und bedienen einen Browser über `verification/benchmark/drive.cjs`. Sie sehen Bildschirmfotos und die Beschriftungen der sichtbaren Bedienelemente. Quelltext, Daten und Dokumentation sind ihnen untersagt. Jede Aufgabe lösen zwei Agenten getrennt.
+- Bewertung: Die bauende Session vergleicht jede Antwort mit den erwarteten Fakten (gelöst, teilweise, falsch) und zählt die Irrwege nach den Berichten. Schritte zählt `collect_runs.py` aus dem Protokoll des Browsers. Die Rohdaten jeder Runde liegen unter `verification/benchmark/runs/`.
+- Grenzen: Die Prüfer sind Sprachmodelle, keine Forschenden. Sie lesen geduldiger als Menschen und nutzen Beschriftungen, die nur im Quelltext stehen. Die Irrwege zählt dieselbe Session, die gebaut hat. Ob das Werkzeug Forschenden bei eigenen Fragen hilft, zeigt nur ihre [Erprobung](plan.md#nächste-schritte).
+- Gegen das Anpassen an den Test: Die Aufgaben a und b waren die Grundlage der Nachbesserungen. Die Aufgaben c entstanden danach mit anderen Personen und Themen.
+
+Ergebnisse vom 2026-12-22. Die Runden haben verschiedene Aufgaben und lassen sich nur über gleiche Aufgaben vergleichen.
+
+| Runde | Stand | Versuche | Gelöst | Irrwege | Schritte im Median |
+|---|---|---|---|---|---|
+| 1 | `538d451`, Aufgaben a und b | 24 | 23, einer teilweise | 33 | 13,5 |
+| 2 | nach der ersten Nachbesserung, dieselben Aufgaben | 24 | 24 | 14 | 7 |
+| 3 | nach der zweiten, zwölf Versuche an den unbekannten Aufgaben c, vier an 3b und 5a | 16 | 16 | 18 | 7,5 |
+| 4 | nach der Codeprüfung, nur die drei mühsamsten Aufgaben 3b, 5a und 5c | 6 | 6 | 12 | 11 |
+| 5 | Endstand, ein Prüfer, 3b und 5a | 2 | 2 | 3 | siehe Rohdaten |
+
+- Der teilweise gelöste Versuch der ersten Runde ging auf einen Fehler zurück: „Erwähnungen“ ließ Personen ohne Normdatensatz aus.
+- Runde 4 fand, dass die Themenansicht Briefe ohne Themenangabe in den Anteil einrechnete. Bei Urquijo standen 142 von 521, mit Themenangabe sind es 312.
+- Aufgabe 3b, der Vergleich dreier Briefwechsel über vier Jahre, brauchte in den Runden 1 bis 4 zwischen 13 und 21 Schritte. Am Endstand wählte der Prüfer den Zeitraum und las die Summen ab.
+- Offen geblieben sind die Hürden unter [Listen und Vergleich](plan.md#listen-und-vergleich) und [Lesbarkeit](plan.md#lesbarkeit-der-übersicht-und-der-personenansicht).
+
+### Dichte der Ansichten am 2026-12-22
+
+Gemessen mit `check_ui_density.cjs`, Profil `work`, bei 1280 und 360 Pixeln Breite am Hugo Schuchardt Archiv.
+
+- Breit innerhalb aller Grenzen: Übersicht, Personenprofil, Vergleich, Themen, Erwähnungen. Darüber: Personenliste mit 49 statt 45 Bedienelementen und Briefliste mit 138 statt 70 Textelementen.
+- Schmal innerhalb aller Grenzen: nur die Übersicht. Personenprofil und Vergleich liegen knapp darüber, Themen, Personenliste, Erwähnungen und Briefliste deutlich.
+- Der Kalender liegt mit seinen Tageszahlen in jeder Breite darüber. Gemessen vor den letzten Änderungen am Vergleich und an den Themenanteilen.
+
 ### Bedienprüfung der Raum-Zeit-Ansicht
 
 Am 2026-11-14 bediente ein unabhängiger Agent die Raum-Zeit-Ansicht mit echtem Zeiger und echter Tastatur an zwölf festen Aufgaben, am eingecheckten Stand vor den Korrekturen. Die zwölf Aufgaben selbst sind im Repository nicht festgehalten, Befund und Korrekturen gibt diese Zusammenfassung nach dem Bericht der koordinierenden Session wieder.

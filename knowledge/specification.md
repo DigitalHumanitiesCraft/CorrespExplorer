@@ -240,7 +240,7 @@ Vorschlag, Agent, 2026-11-14. Grundlage sind die Rückmeldung des Operators („
 
 Als Forschende möchte ich sehen, wann Themen in der Korrespondenz aufkommen und mit wem sie verbunden sind, um Diskurse über die Zeit zu verfolgen.
 
-- Jedes Thema ist eine Zeile mit seinen Briefen je Jahr auf gemeinsamer Achse, die häufigsten oben, geordnet nach ihrem Höhepunkt.
+- Jedes Thema ist eine Zeile mit seinen Briefen je Jahr auf gemeinsamer Achse, die häufigsten oben, geordnet nach Umfang oder nach ihrem Höhepunkt.
 - Sprachen als Themen stehen getrennt von den übrigen Themen.
 
 Stand: geändert, nicht abgenommen. Themen, Darstellung „Raster“, `topics-view.js`, gebaut in `7cbe3c3` nach der Wahl des Operators („Raster als Hauptfigur, Treemap als Anteile daneben“). Die Zeile ist eine Folge von Zellen je Jahr auf einer festen Skala statt eines Kamms, die Ordnung lässt sich auf Umfang und erstes Auftreten umstellen. Die Treemap „Anteile“ gruppiert nach der Art des Themas, Sprachen eingeschlossen. Seit `7e04269` folgen im Raster die Themen, die Sprachen sind, den übrigen als eigene Gruppe unter einer Linie in Tinte, in derselben Ordnung (`orderSubjects()` mit `languagesApart`), und ein Thema, das wie eine Sprache der Briefe heißt, steht in Raster und Treemap in deren Farbe. Damit erfüllt das Raster das zweite Kriterium. Einen sichtbaren Namen hat die Gruppe nicht, nur der zugängliche Name nennt „(Sprache)“. Diese Form liegt dem Operator als Frage vor ([Journal](journal.md#open)). Den Endstand hat der Operator nicht gesehen.
@@ -676,7 +676,7 @@ Als Forschende möchte ich die Briefe, die eine Person nennen, wie ihre eigenen 
 - Eigene Briefe und Nennungen lassen sich getrennt und zusammen wählen.
 - Ein Satz nennt, bei wie vielen Briefen des Bestands Nennungen verzeichnet sind.
 
-Stand: teilweise gebaut, nicht abgenommen. Für Personen ohne eigene Briefe gilt die Auswahl überall. Bei Korrespondenten öffnet das Profil Teilmengen der Nennungen als Belegliste (je Jahr, je Schreiber und vor dem ersten eigenen Brief). Alle Nennungen zusammen lassen sich weder als Liste öffnen noch als Auswahl setzen. Beim Bauen zu entscheiden sind das Bedienelement für getrennt und zusammen, der URL-Parameter und das Verhältnis zum Filter auf ein Briefpaar (`partner`). Situation 2.
+Stand: gebaut am 2026-12-22, nicht abgenommen, das zweite Kriterium zur Hälfte. Der Filter `mention` wählt für jede Person die Briefe, die sie nennen, in allen Ansichten, der Liste, dem Export und der Adresse. Er wird gesetzt aus dem Profil, aus der Ansicht „Erwähnungen“ und aus der Briefsuche, die unter dem Suchfeld genannte Personen anbietet. Für Personen ohne eigene Briefe bleibt `person` die Auswahl der Nennungen, damit es für dieselben Briefe keine zwei Auswahlen gibt. Eigene Briefe und Nennungen sind getrennt wählbar, zusammen zeigt sie nur das Profil. Eine Nennung mit Kennung und ein Briefpartner gleichen Namens ohne Kennung gelten als eine Person (`mentionKeyIn()` in `utils.js`). Situation 2.
 
 Aufgabe: Wie viele Briefe nennen Georg von der Gabelentz? Antwort: Briefe mit VIAF 32144891 in `mentions.persons`. Mit seinen eigenen Briefen überschneiden sie sich nicht.
 
@@ -688,7 +688,7 @@ Als Forschende möchte ich viele Briefwechsel als Zeilen auf derselben Zeitachse
 - Die Zeilen lassen sich nach Beginn, Briefzahl und längster Pause ordnen.
 - Jede Marke öffnet ihre Briefe.
 
-Stand: nicht bedient. Der Atlas zeigt höchstens zwei Briefwechsel zugleich. Situation 3.
+Stand: nicht bedient. Der Vergleich im klassischen Explorer nimmt bis zu drei Briefwechsel auf eine Jahresachse und nennt ihre Summe im gewählten Zeitraum, der Atlas zwei. Das Personenprofil nennt die längste Pause eines Briefwechsels mit beiden Daten. Die Übersicht über viele Zeilen und das Ordnen nach Pause fehlen. Situation 3.
 
 Aufgabe: Wie viele Briefwechsel mit Schuchardt haben Briefe aus den Jahren 1910 bis 1914 und ab 1919, aber keinen aus den Jahren 1915 bis 1918? Antwort: Personen mit mindestens einem datierten Brief in jedem der beiden äußeren Zeiträume und keinem im mittleren.
 
@@ -710,7 +710,7 @@ Als Forschende möchte ich bei einem gewählten Thema zu jeder Person sehen, wie
 - Beide Zahlen stehen an der Person, dazu die Zahl ihrer Briefe mit überhaupt verzeichneten Themen.
 - Nach dem Anteil lässt sich ordnen. Ein kleiner Briefwechsel mit hohem Anteil bleibt als solcher erkennbar.
 
-Stand: teilweise gebaut. Der Streifen der Themenansicht nennt die häufigsten Personen mit der Zahl ihrer Briefe zum Thema und der Zahl aller Briefe zum Thema, beides nur im Hinweis und im zugänglichen Namen. Die Zahl aller Briefe der Person und eine Liste aller Personen fehlen. Situation 5.
+Stand: gebaut am 2026-12-22, nicht abgenommen. Ist ein Thema gewählt, nennt die Personenliste in jeder Zeile die Briefe zum Thema, alle Briefe der Person unter den übrigen Filtern, den Anteil und die Zahl ihrer Briefe ohne Themenangabe. Die Sortierung „Anteil des Themas“ gibt es nur bei gewähltem Thema. Situation 5.
 
 Aufgabe: Wie viele der Briefe zwischen Julio de Urquijo und Schuchardt verzeichnen das Thema Baskisch, und wie viele sind es insgesamt? Antwort: Briefe mit VIAF 18030027 als Absender oder Empfänger, davon solche mit `http://lexvo.org/id/iso639-3/eus` in `mentions.subjects`.
 
@@ -770,7 +770,7 @@ Ansichten und Funktionen von `explore.html` und `index.html` mit den Stories, de
 | klassische Startseite | Startfigur aus dem Bestand, eigene Daten, Adresse | US-01, US-02, US-03, US-38, US-40, US-46 |
 | Übersicht | Dashboard, Sprachlegende | US-04, US-16, US-27 |
 | Briefe | Briefliste mit Kalender, Briefdialog | US-12, US-13, US-14, US-39, US-50 |
-| Personen | Liste mit Profil, Netzwerk (Kreis und Gesamtnetz), Erwähnungen, Vergleich | US-09, US-10, US-11, US-23, US-37, US-42, US-49, US-51 |
+| Personen | Liste mit Profil, Netzwerk (Kreis und Gesamtnetz), Erwähnungen, Vergleich | US-09, US-10, US-11, US-23, US-37, US-42, US-49, US-51, US-54 |
 | Orte | Karte, Raum-Zeit, Liste, Vergleich | US-06, US-07, US-08, US-37, US-41 |
 | Zeit | Jahre, Kalender, Chronik, Vergleich | US-05, US-15, US-28 bis US-32, US-34, US-37 |
 | Themen | Raster und Anteile | US-24, US-25, US-26, US-44 |
@@ -783,7 +783,7 @@ Ansichten und Funktionen von `explore.html` und `index.html` mit den Stories, de
 
 Ohne Story und damit Kandidaten zur Streichung, die der Operator entscheidet:
 
-- Die Darstellung „Erwähnungen“ (Erwähnungsfluss, `mentions-view.js`). Keine Story verlangt sie. Das Personenprofil ([US-49](#us-49-eine-person-auf-der-zeitachse)) und die Stufe „Mit Erwähnten“ des Korrespondenzkreises zeigen dieselben Personen auf anderem Weg.
+- Die Darstellung „Erwähnungen“ (Erwähnungsfluss, `mentions-view.js`). Keine Story verlangt sie, sie ist aber seit dem 2026-12-22 einer der Wege zur Auswahl von [US-51](#us-51-briefe-über-eine-person-als-auswahl), und Prüfer wählten sie auf der Startseite als ersten Weg. Das Personenprofil ([US-49](#us-49-eine-person-auf-der-zeitachse)) und die Stufe „Mit Erwähnten“ des Korrespondenzkreises zeigen dieselben Personen auf anderem Weg.
 - Der Dialog „Datensatz konfigurieren“ nach dem Laden eigener Daten dient mit der Personenanreicherung US-29, mit der Georeferenzierung keiner Story. Ob er bleibt, fragt [plan.md](plan.md#warten-auf-den-operator).
 
 Forschungspfade und Tour des Tutorials hat das Refactoring vom 2026-11-15 entfernt. Kalender und Chronik sind seit dem 13. Dezember 2026 neu gebaut ([architecture.md](architecture.md#ungenutzt)).

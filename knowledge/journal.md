@@ -27,18 +27,28 @@ Was als Nächstes gebaut wird, was angenommen und nicht gebaut ist und welche Be
 
 Beim Operator, in dieser Reihenfolge:
 
-1. Abnahme am Bildschirm: Personenansicht, Personensuche mit den nur Erwähnten, voriger und nächster Brief im Briefdialog, Satz zur Überlieferung in der Übersicht.
-2. Stimmen die sechs [Forschungssituationen](research-situations.md), und welche sind die wichtigsten? Bis dahin ruht der Umbau von Navigation und Startseite.
-3. Welche Oberfläche ist die Grundlage der Neuordnung, der Atlas nach [ADR-012](specification.md#adr-012-der-atlas-ist-die-einzige-arbeitsfläche) oder die Übersicht des klassischen Explorers?
-4. Veröffentlichung der lokalen Commits.
-5. Die übrigen Fragen unter [Warten auf den Operator](plan.md#warten-auf-den-operator). Sie blockieren keinen dieser Schritte.
+1. Er klickt den Stand durch, den der [Benchmark](testing.md#benchmark-mit-forschungsaufgaben) belegt.
+2. Welche Oberfläche ist die Grundlage der Neuordnung, der Atlas nach [ADR-012](specification.md#adr-012-der-atlas-ist-die-einzige-arbeitsfläche) oder die Übersicht des klassischen Explorers?
+3. Veröffentlichung der lokalen Commits.
+4. Die übrigen Fragen unter [Warten auf den Operator](plan.md#warten-auf-den-operator). Sie blockieren keinen dieser Schritte.
 
 Ohne Entscheidung möglich:
 
+- Die Startseite auf den [Einstieg über die Person](research-situations.md#einstieg) ausrichten. Womit Forschende beginnen, hat der Operator den Sessions überlassen.
 - Briefzahl je Person im Register der Bestandssuche ([plan.md](plan.md#abschluss-von-0100)). Der Lauf dauert mehrere Stunden und teilt sich das Rate-Limit von correspSearch mit dem Browser.
 - Die [ausstehenden Prüfungen](plan.md#ausstehende-prüfungen), soweit der Rechner sie zulässt.
 
 ## Einträge
+
+### 2026-12-22 Mit Forschungsaufgaben gemessen und nachgebessert
+
+- Anlass: Der Operator klickt die Anwendung erst durch, wenn ihr Stand belegt ausgezeichnet ist, Wortlaut in [design.md](design.md#2026-12-22-maßstab-für-das-durchklicken).
+- Befund: Agenten ohne Kenntnis des Werkzeugs lösten Aufgaben zu den sechs [Forschungssituationen](research-situations.md) schon am Ausgangsstand fast alle, aber mit vielen Irrwegen. Drei Fehler führten zu falschen Aussagen: „Erwähnungen“ ließ Personen ohne Normdatensatz aus, Sätze über fehlende Briefe stützten sich auf eine gefilterte Auswahl, und Themenanteile rechneten Briefe ohne Themenangabe ein.
+- Geändert: Suche nach Personen auf der Startseite, Personenprofil mit Pause, erster Nennung und Nennenden, Vergleich von drei Personen über einen Zeitraum, Themenanteile, Kalender mit Sprachen des Tages, Erwähnungen, ein Satz zu den häufigsten Briefpartnern in der Übersicht. Die Filterleiste steht nur noch neben der Übersicht von selbst offen.
+- Korrigiert: Ein unabhängiger Prüfer des Codes nannte 17 Punkte, 16 sind behoben, der letzte steht in [plan.md](plan.md#auswahl-und-briefe). Zwei Prüfschritte in `verification/task_set.py` passten nicht mehr zur Oberfläche.
+- Entschieden: Womit Forschende beginnen, hat der Operator den Sessions überlassen. Die Antwort steht als [Einstieg](research-situations.md#einstieg), gebaut ist sie nicht.
+- Belege: Fünf Runden mit 72 Versuchen, 71 gelöst und einer teilweise, Zahlen und Grenzen in [testing.md](testing.md#benchmark-mit-forschungsaufgaben), Rohdaten unter `verification/benchmark/runs/`. 240 Modultests, 49 Browserprüfungen, die fünf weiteren Browsertests und die im Browser lesbaren festen Aufgaben bestanden am Endstand.
+- Offen: Die Prüfer sind Sprachmodelle, Forschende haben das Werkzeug nicht erprobt. Die Navigation mit vielen gleichrangigen Links blieb die größte Hürde. Auf dem Telefon liegen die meisten Ansichten über den Dichtegrenzen. Lokal, nicht veröffentlicht.
 
 ### 2026-12-22 Wissensbasis kuratiert und als Baugrundlage verdichtet
 
