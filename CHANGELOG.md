@@ -6,6 +6,7 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Give the overview of the explorer the whole width. The filter column became a menu, the two years are typed at the handles of the time figure, the three most frequent correspondents are named at their marks, and explanations moved into one info sign.
 - Draw the language bar in true proportion. German used to take a third of it although two thirds of the letters are German. Languages without a letter in the selection leave the key.
 - Say in the row of mentions that footnotes of the edition may count, because a column can stand before the person was born.
 - Keep the figure of a person above the opened letter list and outline the chosen year. Years with few letters used to vanish behind the list.

@@ -27,18 +27,29 @@ Was als Nächstes gebaut wird, was angenommen und nicht gebaut ist und welche Be
 
 Beim Operator, in dieser Reihenfolge:
 
-1. Er entscheidet nach dem Gesamtbericht über alle Oberflächen, wie die Startseite umgebaut wird ([Vorschlag](../research-artefacts/ui-analysis-2026-12-22/README.md#vorschlag-für-den-einstieg)). Vorher wird nicht umgebaut und nicht zum Durchklicken eingeladen.
+1. Er vergleicht den [neuen Einstieg](../research-artefacts/entry-person-first/README.md) mit der jetzigen Startseite und die Übersicht ohne Filterspalte mit der alten ([seine Markierungen](design.md#2026-12-22-übersicht-mit-gelben-markierungen)). Vorher wird die Startseite nicht ersetzt.
 2. Welche Oberfläche ist die Grundlage der Neuordnung, der Atlas nach [ADR-012](specification.md#adr-012-der-atlas-ist-die-einzige-arbeitsfläche) oder die Übersicht des klassischen Explorers?
 3. Veröffentlichung der lokalen Commits.
 4. Die übrigen Fragen unter [Warten auf den Operator](plan.md#warten-auf-den-operator). Sie blockieren keinen dieser Schritte.
 
 Ohne Entscheidung möglich:
 
-- Die [irreführenden Aussagen der Oberflächen](plan.md#falsche-oder-irreführende-aussagen-der-oberflächen), soweit sie keine gutgeheißene Form ändern.
+- Der Ladefortschritt einer Person aus correspSearch, der erste offene Punkt unter [Aussagen der Oberflächen](plan.md#falsche-oder-irreführende-aussagen-der-oberflächen), den er nicht entscheiden muss.
 - Briefzahl je Person im Register der Bestandssuche ([plan.md](plan.md#abschluss-von-0100)). Der Lauf dauert mehrere Stunden und teilt sich das Rate-Limit von correspSearch mit dem Browser.
 - Die [ausstehenden Prüfungen](plan.md#ausstehende-prüfungen), soweit der Rechner sie zulässt.
 
 ## Einträge
+
+### 2026-12-22 Übersicht ohne Filterspalte nach den Markierungen des Operators
+
+- Anlass: Er markierte in einem Bild der Übersicht, was weg kann oder in ein Zeichen gehört ([Wortlaut](design.md#2026-12-22-übersicht-mit-gelben-markierungen)).
+- Geändert: Die Figuren haben die ganze Breite, der Filter ist ein Menü, die Jahre stehen an den Griffen, drei Namen im Personenkreis, Herkunft und Lizenz hinter dem Namen des Bestands. „Quellen und Lizenzen“ nennt jetzt auch das Hugo Schuchardt Archiv.
+- Befund: Ein Leser ohne Vorwissen löste alle sieben Aufgaben. Er suchte die Herkunft des Bestands sechs Schritte lang, ein losgelassener Griff sprang ein Jahr zu weit, Namen im Kreis verdeckten sich, und jede Auswahl schob die Seite nach unten.
+- Korrigiert: Diese vier Stellen. Die Testläufe zeigten außerdem einen Verlust durch den Umbau: Ohne die Sprachliste im Menü ließen sich zwei Sprachen nicht mehr zusammen wählen. Sie steht wieder in jeder Ansicht im Menü.
+- Nachgemessen: Deutsch belegte vor `79d76b9` bei 1280 Pixeln 35 Prozent des farbigen Sprachbands, seither den wahren Anteil von 68 Prozent. Die Analyse war richtig, das Bild des Operators zeigte schon die berichtigte Fassung.
+- Gelernt: Der Benchmark prüft Lösbarkeit. Eine Startseite, die der Operator ablehnt, kann ihn bestehen ([testing.md](testing.md#benchmark-mit-forschungsaufgaben)).
+- Belege: `overview_without_column` in `explorer_rework.py`, alle Modul- und Browsertests am Endstand bestanden.
+- Offen: Sein Urteil. Die letzten Korrekturen hat kein neuer Leser gesehen. Weitere Befunde des Lesers unter [Lesbarkeit](plan.md#lesbarkeit-der-übersicht-und-der-personenansicht). Lokal, nicht veröffentlicht.
 
 ### 2026-12-22 Irreführende Aussagen behoben, neuer Einstieg zum Vergleich
 

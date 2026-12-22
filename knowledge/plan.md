@@ -41,6 +41,7 @@ CorrespExplorer soll ein Werkzeug werden, „das man wirklich verwenden kann“ 
 Diese Entscheidungen bestimmen die Richtung:
 
 - Gilt der [Vorschlag für den Einstieg](../research-artefacts/ui-analysis-2026-12-22/README.md#vorschlag-für-den-einstieg), und dürfen die dort genannten sechs Links von der Startseite verschwinden?
+- Ist die [Übersicht ohne Filterspalte](design.md#2026-12-22-übersicht-mit-gelben-markierungen) so gemeint, wie er sie markiert hat, und gilt dasselbe für die [übrigen Ansichten](#erklärende-sätze-in-den-übrigen-ansichten)?
 - Welche Oberfläche ist die Grundlage der Neuordnung? [ADR-012](specification.md#adr-012-der-atlas-ist-die-einzige-arbeitsfläche) nennt den Atlas und lässt den klassischen Explorer entfallen. Gebaut wurde seither im klassischen Explorer, und der Vorschlag vom 22. Dezember nimmt dessen Übersicht zur Grundlage ([design.md](design.md#2026-12-22-ordnung-der-ganzen-anwendung)).
 - Werden die lokalen Commits veröffentlicht?
 - Wird der Explorer eine eigene Gattung neben den Craftern, den Werkzeugen des Hauses, die Daten erzeugen, mit einem gemeinsamen Kern für mehrere Explorer ([Wortlaut](design.md#2026-12-22-personenansicht-und-explorer-als-gattung))? Die Session schlägt vor, den Kern erst mit einem zweiten Explorer und dessen echten Daten herauszulösen.
@@ -141,7 +142,7 @@ Ein Befund ohne Datum stammt aus den Prüfungen vom 14. bis 29. November 2026 un
 
 ### Zeit
 
-- Das Zeitband der Seitenleiste mit den Briefen je Jahr nach dem freigegebenen Entwurf fehlt außerhalb der Übersicht.
+- Das Zeitband des Filters mit den Briefen je Jahr nach dem freigegebenen Entwurf fehlt außerhalb der Übersicht.
 - „Ohne Datum“ und „ohne Jahr“ sind zwei Filter für fast dieselbe Menge und zählen Verschiedenes.
 - Die Sprachsegmente eines Jahrs sind mit der Tastatur nur über die Legende erreichbar.
 - Im Atlas ist ein Jahresbalken bei 360 px rund 3 px breit, ein Tippversatz trifft das Nachbarjahr. Der Weg über „Von“ und „Bis“ bleibt.
@@ -183,12 +184,30 @@ Aus der [Analyse vom 22. Dezember 2026](../research-artefacts/ui-analysis-2026-1
 - Eine Person aus correspSearch lädt im Atlas bei vielen Briefen über eine Minute, der Fortschritt steht am unteren Rand.
 - Keine Ansicht sagt, wer Personen und Themen zugeordnet und wer sie geprüft hat.
 
+### Erklärende Sätze in den übrigen Ansichten
+
+Der Operator will Erklärungen aus der Fläche haben, in ein Zeichen, einen Tooltip oder das Element selbst ([Wortlaut](design.md#2026-12-22-übersicht-mit-gelben-markierungen)). In der Übersicht ist das umgesetzt. Sichtbar sind solche Sätze noch hier, geändert wird nach seinem Urteil über die Übersicht:
+
+- Briefe: was „von“ und „an“ bedeuten.
+- Personenprofil: Bedienung der Säulen, fehlende Gegenbriefe, Fußnoten in der Zeile der Erwähnungen.
+- Netzwerk: Lesart von Winkel und Abstand.
+- Karte: Kreisgröße, Zusammenfassung und Farbe.
+- Raum-Zeit: drei Zeilen Bedienung und Lesart, dazu die Angabe, wie viele Briefe in der Figur fehlen.
+- Kalender: Bedeutung der untersten Zeile. Erwähnungen: Klick auf ein Band.
+- Atlas: Import auf der Startseite, „Jahresmarke wählen, um ihre Briefe zu öffnen“ in der Raum-Zeit-Ansicht.
+
+Angaben, die einen Fehlschluss verhindern, bleiben auf jedem dieser Wege erreichbar.
+
 ### Lesbarkeit der Übersicht und der Personenansicht
 
 Ein Leser ohne Vorwissen verstand am 22. Dezember 2026 beide Ansichten, stockte aber an diesen Stellen. Sie gehören zur Neuordnung.
 
 - Themen heißen wie Sprachen.
-- Der Winkel im Kreis der Übersicht und die Größe seiner Punkte sind nicht erklärt, der Abstand seit dem 22. Dezember 2026 schon.
+- Winkel und Abstand im Kreis der Übersicht erklärt nur das Infozeichen, Jahre und Ringe zeigt erst die Personenansicht.
+- Bei einer seltenen Sprache markiert die Legende „Übrige Sprachen“, und die Punkte behalten die Farbe der häufigsten Sprache. Nach einem Klick in der Legende auf eine Sprache addiert die Liste im Menü, statt zu wechseln (dritter Leser, 2026-12-22).
+- Nach der Wahl eines Orts bleiben die Punkte der Karte farbig, während die Personen ausgrauen (dritter Leser).
+- Dass Brieftexte nur in der Edition stehen, sagt die Oberfläche nicht (dritter Leser).
+- Der Bearbeitungshinweis zum Bestand ist englisch und nennt einen Skriptnamen (dritter Leser).
 - „Filter aufheben“ steht auf dem Telefon doppelt.
 - Wer die Person im Mittelpunkt war, sagt nur die Startseite, nicht die Übersicht. Der Pfeil neben den Überschriften, „CMIF öffnen“ und die Größe der Kartenpunkte bleiben unerklärt (zweiter Leser, 2026-12-22).
 - Die Startseite bietet viele gleichrangige Links mit ähnlichen Namen (Netzwerk, Verflechtungen, Ortsnetz, Ortsverbindungen), und kein Hinweis sagt, womit man beginnt. Zwei Leser nannten das unabhängig voneinander als größte Hürde.

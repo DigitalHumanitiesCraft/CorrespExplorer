@@ -321,9 +321,9 @@ function renderDatasetBlock(meta, all) {
     if (shares) {
         const percent = ({ known, total }) => (total > 0 ? Math.round((known / total) * 100) : 0);
         shares.replaceChildren(...[
-            [percent(quality.dates), 'auf den Tag datiert'],
-            [percent(quality.persons), 'mit Normdatensatz'],
-            [percent(quality.places), 'mit Koordinaten']
+            [percent(quality.dates), 'der Briefe auf den Tag datiert'],
+            [percent(quality.persons), 'der Personen mit Normdatensatz'],
+            [percent(quality.places), 'der Orte mit Koordinaten']
         ].map(([value, text]) => {
             // Neutral tone without a judging colour (ADR-005)
             const row = element('div', 'meta-share');
@@ -429,6 +429,7 @@ function bindDashboard() {
     if (!bindDashboard.done) {
         bindDashboard.done = true;
         bindTime();
+        withTip(document.getElementById('dash-persons-info'), () => document.getElementById('dash-persons-note').textContent);
         bindCanvas('persons', document.getElementById('dash-persons-figure'));
         bindCanvas('places', document.getElementById('dash-places-figure'));
         const board = document.getElementById('dashboard');
@@ -562,6 +563,7 @@ function renderYears(filter) {
     figure.replaceChildren(...parts);
 
     const all = model.letters.length;
+    setCount('dash-letters-count', ofLetters(deps.getFilteredLetters().length, all));
     const dated = [...counts.values()].reduce((sum, stack) => sum + [...stack.values()].reduce((a, b) => a + b, 0), 0);
     // The chosen period stands once, as a mark in the line of the selection (rule 1)
     box.setAttribute('aria-label', `Briefe pro Jahr von ${model.first} bis ${model.last}, ${number(dated)} datierte von ${number(all)} Briefen, höchstens ${number(model.peak)} in einem Jahr. Pfeiltasten wählen ein Jahr, mit Umschalt einen Zeitraum, Eingabe setzt ihn, Escape hebt ihn auf.`);
@@ -571,13 +573,34 @@ function renderYears(filter) {
         const labels = [];
         for (let year = Math.ceil(model.first / step) * step; year < model.last; year += step) {
             const x = (year - model.first + .5) * band;
-            if (Math.min(x, width - x) < 52) continue;
             const label = element('span', 'dash-year-tick', String(year));
             label.style.left = (100 * x / width) + '%';
             labels.push(label);
         }
-        axis.replaceChildren(element('span', '', String(model.first)), ...labels, element('span', '', String(model.last)));
+        axis.replaceChildren(...labels);
+        placePeriodFields([a, b], [x0, x1], width, labels);
     }
+}
+
+// The first and last year stand under their handles as fields one can type into; the ticks they
+// would cover leave. While a handle is dragged they follow it
+function placePeriodFields(range, edges, width, ticks) {
+    const inputs = [...document.querySelectorAll('#dash-period input')];
+    if (inputs.length !== 2) {
+        ticks.forEach(tick => tick.classList.remove('hidden'));
+        return;
+    }
+    const size = inputs[0].offsetWidth || 60;
+    const left = Math.min(Math.max(edges[0] - size / 2, 0), width - 2 * size - 4);
+    const right = Math.max(Math.min(edges[1] - size / 2, width - size), left + size + 4);
+    [left, right].forEach((x, i) => {
+        inputs[i].parentElement.style.left = `${x}px`;
+        if (view.time.drag) inputs[i].value = range[i];
+    });
+    ticks.forEach(tick => {
+        const x = parseFloat(tick.style.left) / 100 * width;
+        tick.classList.toggle('hidden', [left, right].some(start => x > start - 22 && x < start + size + 22));
+    });
 }
 
 function yearTip(year) {
@@ -606,19 +629,28 @@ function bindTime() {
         const i = handles.findIndex(h => Math.abs(h - x) <= HANDLE);
         return i >= 0 ? i : null;
     };
+    // A handle stands on the edge between two years, so its end is the year on the inner side of
+    // the nearest edge; a new period counts the years the pointer crossed
+    const endAt = (event, handle) => {
+        const { band } = yearGeometry(box);
+        const edge = Math.round((event.clientX - box.getBoundingClientRect().left) / band);
+        return Math.min(model.last, Math.max(model.first, model.first + edge - (handle === 1 ? 1 : 0)));
+    };
+    let grabbed = null;
     box.addEventListener('pointerdown', event => {
         if (event.button !== 0) return;
         const year = yearAt(event);
         const handle = handleAt(event);
         const current = view.time.filter || [model.first, model.last];
+        grabbed = handle;
         // A grabbed handle moves its end and keeps the other; elsewhere a new period is drawn
-        view.time.drag = handle === null ? [year, year] : handle === 0 ? [current[1], year] : [current[0], year];
+        view.time.drag = handle === null ? [year, year] : [current[1 - handle], current[handle]];
         box.setPointerCapture(event.pointerId);
         event.preventDefault();
         renderYears(deps.getFilterState());
     });
     box.addEventListener('pointermove', event => {
-        const year = yearAt(event);
+        const year = view.time.drag && grabbed !== null ? endAt(event, grabbed) : yearAt(event);
         tipAt(year);
         const handle = view.time.drag ? null : handleAt(event);
         box.classList.toggle('is-on-handle', handle !== null);
@@ -740,7 +772,7 @@ function withTip(el, text) {
         const board = document.getElementById('dashboard');
         const r = el.getBoundingClientRect();
         const b = board.getBoundingClientRect();
-        showTip(board, r.left - b.left + Math.min(r.width / 2, 120), r.top - b.top, text);
+        showTip(board, r.left - b.left + Math.min(r.width / 2, 120), r.top - b.top, typeof text === 'function' ? text() : text);
     };
     el.addEventListener('pointerenter', show);
     el.addEventListener('pointerleave', hideTip);
@@ -796,6 +828,9 @@ function bindCanvas(name, figure) {
         const y = event.clientY - r.top;
         let best = null;
         let distance = Infinity;
+        // A name stands for its mark, also where stronger marks cover it
+        const named = part.order.find(mark => mark.label && x >= mark.label[0] && x <= mark.label[2] && y >= mark.label[1] && y <= mark.label[3]);
+        if (named) return named;
         for (const mark of part.order) {
             const d = Math.hypot(mark.x - x, mark.y - y) - mark.r;
             if (d < distance && d < 6) { best = mark; distance = d; }
@@ -831,6 +866,8 @@ function bindCanvas(name, figure) {
         const mark = at(event);
         if (!mark) return;
         part.cursor = part.order.indexOf(mark);
+        hideTip();
+        showRing(null);
         spec.choose(mark.key);
     });
     const showCursor = () => {
@@ -905,7 +942,8 @@ function renderPersons(filter) {
     const { partners, centre } = partnerCounts(base, model.centre.id);
     part.counts = partners;
     part.centre = centre;
-    renderPersonsNote(ego, partners);
+    document.getElementById('dash-persons-note').textContent =
+        ['Je näher ein Punkt der Mitte, desto mehr Briefe. Im Uhrzeigersinn folgen die Personen nach dem Jahr ihres ersten Briefs.', oneSidedNote(ego.inner, model.centre.name)].filter(Boolean).join(' ');
     const mentions = ego.outer.length ? mentionCounts(base, model.centre.id) : null;
     const c = view.colors;
 
@@ -971,9 +1009,7 @@ function renderPersons(filter) {
     ctx.textBaseline = 'top';
     ctx.lineWidth = 3;
     ctx.strokeStyle = c.bg;
-    ctx.strokeText(model.centre.name, g.cx, g.cy + 8);
-    ctx.fillStyle = c.light;
-    ctx.fillText(model.centre.name, g.cx, g.cy + 8);
+    nameLeading(ctx, order, width, c);
 
     const chosen = order.find(mark => mark.key === filter.person);
     if (chosen) markChosen(ctx, chosen, c);
@@ -997,17 +1033,88 @@ function personTip(mark) {
 
 const MOST_LEADING = 3;
 
-// The circle shows a thousand marks without a name, so the sentence above it names the persons with
-// most letters in the selection; it says what the distance means and what the holding lacks
-function renderPersonsNote(ego, partners) {
-    const leading = ego.inner.filter(p => partners.get(p.id))
-        .sort((a, b) => partners.get(b.id) - partners.get(a.id)).slice(0, MOST_LEADING)
-        .map(p => `${String(p.name).split(',')[0]} (${number(partners.get(p.id))})`);
-    document.getElementById('dash-persons-note').textContent = [
-        leading.length > 1 ? `Die meisten Briefe: ${leading.join(', ')}.` : '',
-        'Je näher ein Punkt der Mitte, desto mehr Briefe.',
-        oneSidedNote(ego.inner, model.centre.name)
-    ].filter(Boolean).join(' ');
+// The circle shows a thousand marks without a name, so the persons with most letters in the
+// selection are named at their marks. A name takes the first side where it covers no other name
+function nameLeading(ctx, order, width, c) {
+    const [centre, ...others] = order;
+    const leading = others.filter(mark => mark.n).sort((a, b) => b.n - a.n).slice(0, MOST_LEADING);
+    // The name of the centre stands above or below its mark, wherever it covers less of the others
+    const centreName = String(centre.name).split(',')[0];
+    const half = ctx.measureText(centreName).width / 2;
+    const covered = top => others.filter(mark => mark.x + mark.r > centre.x - half && mark.x - mark.r < centre.x + half
+        && mark.y + mark.r > top && mark.y - mark.r < top + 14).reduce((sum, mark) => sum + mark.r, 0);
+    const top = [centre.y + 8, centre.y - 22].sort((a, b) => covered(a) - covered(b))[0];
+    ctx.strokeText(centreName, centre.x, top);
+    ctx.fillStyle = c.light;
+    ctx.fillText(centreName, centre.x, top);
+    const taken = [[centre.x - half, top - 2, centre.x + half, top + 14], [centre.x - 6, centre.y - 6, centre.x + 6, centre.y + 6]];
+    leading.forEach(mark => taken.push([mark.x - mark.r, mark.y - mark.r, mark.x + mark.r, mark.y + mark.r]));
+    ctx.textAlign = 'left';
+    const label = mark => String(mark.name).split(',')[0];
+    const place = (mark, gap, directions, open = () => true) => {
+        const w = ctx.measureText(label(mark)).width;
+        const spot = directions
+            .map(([dx, dy]) => [mark.x + dx * gap - (dx < 0 ? w : dx ? 0 : w / 2), mark.y + dy * gap - (dy < 0 ? 13 : dy ? 0 : 7)])
+            .find(([x, y]) => x > 0 && x + w < width && open(lineTo(mark, x, y, w))
+                && !taken.some(([x0, y0, x1, y1]) => x < x1 && x + w > x0 && y < y1 && y + 14 > y0));
+        if (!spot) return null;
+        const [x, y] = spot;
+        mark.label = [x, y, x + w, y + 14];
+        taken.push([x - 4, y - 2, x + w + 4, y + 16]);
+        return lineTo(mark, x, y, w);
+    };
+    const lineTo = (mark, x, y, w) => [Math.min(Math.max(mark.x, x), x + w), Math.min(Math.max(mark.y, y), y + 14)];
+    const write = mark => {
+        ctx.strokeText(label(mark), mark.label[0], mark.label[1]);
+        ctx.fillStyle = c.text;
+        ctx.fillText(label(mark), mark.label[0], mark.label[1]);
+    };
+    // Names that fit beside their mark come first. The strongest marks crowd around the centre, so
+    // the others stand further out on a thin line that crosses no other named mark
+    const crowded = leading.filter(mark => {
+        const side = mark.x < centre.x ? -1 : 1;
+        if (!place(mark, mark.r + 4, [[side, 0], [-side, 0], [0, 1], [0, -1]])) return true;
+        write(mark);
+        return false;
+    });
+    for (const mark of crowded) {
+        // Two marks on one spot carry their names on two lines at that spot
+        const twin = leading.find(other => other !== mark && other.label && Math.hypot(other.x - mark.x, other.y - mark.y) < other.r);
+        if (twin) {
+            const [x0, y0, x1] = twin.label;
+            const w = ctx.measureText(label(mark)).width;
+            const x = x1 < twin.x ? x1 - w : x0 > twin.x ? x0 : (x0 + x1 - w) / 2;
+            const y = y0 < twin.y - 13 ? y0 - 14 : y0 + 14;
+            mark.label = [x, y, x + w, y + 14];
+            taken.push(mark.label);
+            write(mark);
+            continue;
+        }
+        const side = mark.x < centre.x ? -1 : 1;
+        const clear = end => ![centre, ...leading].some(other => other !== mark
+            && Math.hypot(other.x - mark.x, other.y - mark.y) > other.r && distanceToLine(other, mark, end) < other.r + 1);
+        let end = null;
+        for (const gap of [24, 40, 56]) {
+            end = place(mark, gap, [[side, 0.8], [side, -0.8], [0, 1], [side, 0], [-side, 0.8], [0, -1], [-side, -0.8], [-side, 0]], clear);
+            if (end) break;
+        }
+        if (!end) continue;
+        ctx.beginPath();
+        ctx.moveTo(mark.x, mark.y);
+        ctx.lineTo(...end);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = c.light;
+        ctx.stroke();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = c.bg;
+        write(mark);
+    }
+}
+
+function distanceToLine(point, from, [x, y]) {
+    const [dx, dy] = [x - from.x, y - from.y];
+    const t = Math.min(1, Math.max(0, ((point.x - from.x) * dx + (point.y - from.y) * dy) / (dx * dx + dy * dy || 1)));
+    return Math.hypot(point.x - from.x - t * dx, point.y - from.y - t * dy);
 }
 
 function markChosen(ctx, mark, c) {

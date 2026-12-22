@@ -414,7 +414,7 @@ Als Forschende möchte ich die Korrespondenz auf einen Zeitraum einschränken, u
 
 - Start- und Endjahr in der Seitenleiste wählbar, alle Ansichten folgen.
 
-Stand: bedient. Die Seitenleisten verwenden „Von“ und „Bis“. Im klassischen Explorer setzen die Jahresfelder, das Profil der Zeitansicht und das Zeitdiagramm der Startansicht denselben Zeitraum. Ein Klick auf ein Jahr der Zeitansicht setzt den Zeitraum auf dieses Jahr, die Raum-Zeit-Ansicht setzt stattdessen ein gewähltes Jahr neben dem Zeitraum. Ob beide gleich arbeiten sollen, fragt [plan.md](plan.md#warten-auf-den-operator).
+Stand: bedient. Die Eingabefelder heißen „Von“ und „Bis“ und stehen in der Übersicht an den Griffen der Zeitfigur, sonst im Filter. Im klassischen Explorer setzen die Jahresfelder, das Profil der Zeitansicht und das Zeitdiagramm der Startansicht denselben Zeitraum. Ein Klick auf ein Jahr der Zeitansicht setzt den Zeitraum auf dieses Jahr, die Raum-Zeit-Ansicht setzt stattdessen ein gewähltes Jahr neben dem Zeitraum. Ob beide gleich arbeiten sollen, fragt [plan.md](plan.md#warten-auf-den-operator).
 
 Aufgabe: Wie viele Briefe liegen zwischen 1900 und 1910? Antwort: Briefe mit gültigem Jahr von 1900 bis 1910.
 

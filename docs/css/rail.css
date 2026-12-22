@@ -256,3 +256,52 @@
     text-decoration: underline;
     cursor: pointer;
 }
+
+/* The filters of the explorer are a menu under their button, not a column beside the figure */
+#explore-sidebar {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: auto var(--space-md);
+    z-index: calc(var(--z-fixed) - 1);
+    inline-size: min(20rem, calc(100vw - 2 * var(--space-md)));
+    padding: 0 var(--space-md) var(--space-md);
+    border: 1px solid var(--color-border-light);
+    background: var(--color-bg);
+    box-shadow: var(--shadow-md);
+}
+
+#explore-sidebar[data-part="holding"] :is(.filter-sidebar__fields, .filter-sidebar__result, .filter-sidebar__reset, #sidebar-basket, summary) {
+    display: none;
+}
+
+/* Opened from the name of the holding, it stands under that name */
+#explore-sidebar[data-part="holding"] {
+    inset-block-start: calc(var(--space-xl) + var(--space-sm));
+    inset-inline: var(--space-md) auto;
+}
+
+#explore-sidebar .rail__group:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+}
+
+.letters-drawer__open-label {
+    display: none;
+}
+
+/* The overview names the holding and its letters above the time figure. The line below comes with a
+   filter and then opens the letters under the figures */
+body[data-view="overview"] .public-dataset-name,
+body[data-view="overview"]:not(.has-filter) .letters-drawer:not(.letters-drawer--open) .letters-drawer__toggle {
+    display: none;
+}
+
+body[data-view="overview"] .letters-drawer:not(.letters-drawer--open) #letters-drawer-count {
+    position: absolute;
+    clip-path: inset(50%);
+}
+
+body[data-view="overview"] .letters-drawer:not(.letters-drawer--open) .letters-drawer__open-label {
+    display: inline;
+}

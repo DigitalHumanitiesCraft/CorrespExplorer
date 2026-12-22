@@ -47,8 +47,29 @@ let datasetSource = null;
 let restoringFromHistory = false;
 let currentView = 'overview';
 const filterSidebar = mountFilterSidebar(document.getElementById('sidebar-toggle'),
-    // The figures of the views need the width; the overview is the page that is filtered as a whole
-    () => currentView !== 'overview');
+    // The figures need the width, so the filters are a menu
+    () => true, {
+        overlay: true,
+        beforeOpen: () => showMenuPart('filters')
+    });
+
+// The menu shows the filters, or from the name of the holding only where its letters come from
+function showMenuPart(part) {
+    document.getElementById('explore-sidebar').dataset.part = part;
+    document.getElementById('explore-filter-heading').textContent = part === 'holding' ? 'Bestand und Datenlage' : 'Filter';
+}
+
+// The two year fields stand once: at the handles of the time figure in the overview, in the filter
+// menu elsewhere and on a phone, where they would cover the axis
+const roomAtHandles = matchMedia('(min-width: 768px)');
+roomAtHandles.addEventListener('change', placeYearFields);
+
+function placeYearFields() {
+    const fields = document.getElementById('classic-year-filter');
+    const figure = document.getElementById('dash-period');
+    if (currentView === 'overview' && roomAtHandles.matches && !document.getElementById('dash-years-box').classList.contains('hidden')) figure.append(fields);
+    else document.querySelector('.filter-sidebar__fields').prepend(fields);
+}
 
 // Mentions Flow view state
 let mentionedPersonsIndex = new Map();  // Used for detectAvailableViews
@@ -627,6 +648,15 @@ function updateUI(data) {
         const pageTitle = document.getElementById('page-title');
         if (pageTitle) pageTitle.textContent = `${data.meta.title} im CorrespExplorer`;
     }
+    const holding = document.getElementById('dash-holding-open');
+    document.getElementById('dash-holding').textContent = titleEl?.textContent || 'Bestand';
+    holding.setAttribute('aria-label', `${titleEl?.textContent || 'Bestand'}: Herkunft und Datenlage`);
+    // Who published the letters and under which licence stands one click from their name
+    holding.onclick = () => {
+        showMenuPart('holding');
+        document.getElementById('classic-dataset-info').open = true;
+        filterSidebar.openFrom(holding);
+    };
 
     const importNotice = document.getElementById('import-notice');
     if (importNotice) {
@@ -1017,6 +1047,7 @@ function updateSelectionLine() {
     const inList = currentView === 'letters';
     if (inList) setDrawerOpen(false);
     updateLettersDrawer({ hidden: false, inList, view: currentView });
+    document.body.classList.toggle('has-filter', hasActiveFilter());
 }
 
 // What removing one mark of the selection sentence releases; each goes through the same inputs as
@@ -1479,6 +1510,7 @@ function switchView(view) {
     currentView = view;
     state.ui.currentView = view;
     filterSidebar.follow();
+    document.body.dataset.view = view;
 
     document.querySelectorAll('.view-btn').forEach(btn => {
         const isActive = btn.dataset.view === view;
@@ -1495,6 +1527,7 @@ function switchView(view) {
     syncWorkspaceHeader();
 
     renderView(view);
+    placeYearFields();
     updateViewTitle();
     // The drawer keeps its state across views; in the letter list only the filters stay
     updateSelectionLine();
@@ -1578,6 +1611,7 @@ function openLanguageFilters(anchor) {
     const section = elements.languageFilterGroup;
     if (section.hidden) return;
     section.open = true;
+    showMenuPart('filters');
     const other = section.querySelector('.filter-more:not(.hidden) label:not(.hidden) input');
     filterSidebar.openFrom(anchor, other || section.querySelector('label:not(.hidden) input'));
 }

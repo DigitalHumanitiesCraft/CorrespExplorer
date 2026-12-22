@@ -260,6 +260,110 @@ def comparison_from_profile(page: Page, base: str) -> None:
     )
 
 
+def overview_without_column(page: Page, base: str) -> None:
+    """The figure takes the years, the menu the rest, and nothing the column offered is lost."""
+    page.goto(f"{base}explore.html?json=data/hsa-letters.json")
+    expect(page.locator("#dash-letters-count")).to_have_text(
+        "11.576 Briefe", timeout=30_000
+    )
+    expect(page.locator("#dash-holding")).to_have_text("Hugo Schuchardt Archiv")
+    expect(page.locator("#explore-sidebar")).to_be_hidden()
+    expect(page.locator("#letters-drawer-toggle")).to_be_hidden()
+
+    # The two years are typed at the handles and exist once
+    first = page.get_by_role("spinbutton", name="Von")
+    last = page.get_by_role("spinbutton", name="Bis")
+    expect(first).to_have_count(1)
+    first.fill("1890")
+    first.press("Tab")
+    last.fill("1900")
+    last.press("Tab")
+    count = page.locator("#dash-letters-count")
+    letters = json.loads((DOCS / "data/hsa-letters.json").read_text(encoding="utf-8"))[
+        "letters"
+    ]
+    chosen = sum(1890 <= (letter["year"] or 0) <= 1900 for letter in letters)
+    expect(count).to_have_text(f"{chosen:,} von 11.576 Briefen".replace(",", "."))
+    handles = page.locator(".dash-handle")
+    for field, handle in ((first, handles.first), (last, handles.last)):
+        a, b = field.bounding_box(), handle.bounding_box()
+        assert abs(a["x"] + a["width"] / 2 - b["x"] - b["width"] / 2) < 3, (a, b)
+
+    # With a selection its letters open below the figures
+    page.locator("#letters-drawer-toggle").click()
+    expect(page.locator("#letters-drawer-list .letter-toggle").first).to_be_visible()
+    page.keyboard.press("Escape")
+
+    # The menu holds what no figure offers; the remaining languages open their list in it
+    menu = page.locator("#explore-sidebar")
+    page.locator("#sidebar-toggle").click()
+    expect(menu.get_by_text("Datierung auf den Tag genau")).to_be_visible()
+    # The key chooses one language alone, two together need the list
+    expect(menu.locator("#classic-language-filter")).to_be_visible()
+    menu.get_by_text("Bestand und Datenlage").click()
+    expect(menu.get_by_role("link", name="CC BY")).to_be_visible()
+    page.keyboard.press("Escape")
+    page.locator("#dash-languages").get_by_role(
+        "button", name=re.compile("^Übrige Sprachen")
+    ).click()
+    expect(menu.get_by_text("Ungarisch")).to_be_visible()
+    page.keyboard.press("Escape")
+
+    # The name of the holding opens where its letters come from, without the filters
+    page.locator("#dash-holding-open").click()
+    expect(menu.get_by_role("link", name="CC BY")).to_be_visible()
+    expect(menu.get_by_text("Datierung auf den Tag genau")).to_be_hidden()
+    page.keyboard.press("Escape")
+    expect(page.locator("#dash-holding-open")).to_be_focused()
+
+    # A handle let go at the end of a year ends the period there, and nothing moves meanwhile
+    years = page.locator("#dash-years").bounding_box()
+    before = page.locator("#dash-persons-figure").bounding_box()["y"]
+    band = years["width"] / (1927 - 1859 + 1)
+    grip = handles.last.bounding_box()
+    page.mouse.move(grip["x"] + grip["width"] / 2, years["y"] + 30)
+    page.mouse.down()
+    page.mouse.move(years["x"] + band * (1895 - 1859 + 1) + 2, years["y"] + 30, steps=5)
+    page.mouse.up()
+    expect(last).to_have_value("1895")
+    assert abs(page.locator("#dash-persons-figure").bounding_box()["y"] - before) < 1
+
+    # The three strongest correspondents are named and reached at their names, also where two marks
+    # lie on one spot
+    page.locator("#reset-filters").click()
+    circle = page.locator("#dash-persons-figure").bounding_box()
+    tips = set()
+    for dy in range(-20, 50, 6):
+        for dx in range(-100, 10, 10):
+            page.mouse.move(
+                circle["x"] + circle["width"] / 2 + dx,
+                circle["y"] + circle["height"] / 2 + dy,
+            )
+            tips.add(page.locator("#dash-tip").text_content().split(",")[0])
+    assert {"Lacombe", "Urquijo Ybarra", "Spitzer"} <= tips, tips
+    first.fill("1890")
+    first.press("Tab")
+
+    # The sign beside the persons says what the circle means and what the holding lacks
+    page.locator("#dash-persons-info").focus()
+    expect(page.locator("#dash-tip")).to_contain_text("nur die Briefe an Schuchardt")
+    # On a phone the axis keeps its labels and the years are in the menu
+    wide = page.viewport_size
+    page.set_viewport_size({"width": 360, "height": 740})
+    expect(page.locator("#dash-period input")).to_have_count(0)
+    page.locator("#sidebar-toggle").click()
+    expect(menu.get_by_role("spinbutton", name="Von")).to_have_value("1890")
+    page.keyboard.press("Escape")
+    page.set_viewport_size(wide)
+    expect(page.locator("#dash-period input")).to_have_count(2)
+
+    # Elsewhere the years are in the menu
+    page.locator('.view-group-btn[data-group="letters"]').click()
+    page.locator("#sidebar-toggle").click()
+    expect(menu.get_by_role("spinbutton", name="Von")).to_have_value("1890")
+    print("the overview needs no column", flush=True)
+
+
 def honest_figures(page: Page, base: str) -> None:
     """Shares are true, a mention may be a footnote, and an open list hides no year."""
     page.goto(f"{base}explore.html?json=data/hsa-letters.json&view=overview")
@@ -424,6 +528,7 @@ def main() -> None:
                     truthful_selection(page, base)
                     topic_shares(page, base)
                     comparison_from_profile(page, base)
+                    overview_without_column(page, base)
                     honest_figures(page, base)
                     names_reach_persons(page, base)
                 page.close()

@@ -1309,11 +1309,11 @@ class Smoke:
             with self.context() as context:
                 page = context.new_page()
                 page.set_viewport_size({"width": width, "height": height})
-                # Beside the overview the filters stand open; the figures of the views need the width
+                # The filters are a menu; the figures of every view need the width
                 page.goto(f"{self.base}explore.html?{HSA}")
                 _loaded(page)
                 expect(page.locator("#sidebar-toggle")).to_have_attribute(
-                    "aria-expanded", "true" if width >= 861 else "false"
+                    "aria-expanded", "false"
                 )
                 for atlas in (True, False):
                     route = (

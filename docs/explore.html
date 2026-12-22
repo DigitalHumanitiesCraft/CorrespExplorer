@@ -64,7 +64,6 @@
     <header class="navbar public-head">
         <div class="nav-brand">
             <a href="index.html" class="public-brand">CorrespExplorer</a>
-            <span class="public-dataset-name" id="dataset-title"></span>
         </div>
         <nav class="view-groups" aria-label="Ansichten">
             <button type="button" class="view-group-btn" data-group="overview" aria-pressed="true">Übersicht</button>
@@ -107,10 +106,10 @@
                 </header>
                 <div class="filter-sidebar__fields rail-filters">
                     <fieldset id="classic-year-filter">
-                        <legend>Versandjahre</legend>
+                        <legend>Jahre</legend>
                         <div class="filter-sidebar__years">
-                            <label>Von<input type="number" id="classic-from"></label>
-                            <label>Bis<input type="number" id="classic-to"></label>
+                            <label><span class="visually-hidden">Von</span><input type="number" id="classic-from"></label>
+                            <label><span class="visually-hidden">Bis</span><input type="number" id="classic-to"></label>
                         </div>
                     </fieldset>
 
@@ -243,23 +242,26 @@
                         <div class="dashboard" id="dashboard">
                             <section class="dash-part" id="dash-time" aria-label="Zeit und Sprache">
                                 <div class="dash-head">
-                                    <button type="button" class="dash-open" data-open="timeline" aria-describedby="dash-open-timeline"><span class="dash-name">Zeit</span></button>
-                                    <!-- Selecting is said once for the whole dashboard; fresh readers saw the period
-                                         handles but not that persons, places, topics and languages can be clicked -->
-                                    <p class="dash-hint">Jahre ziehen oder einen Eintrag wählen, um alle Ansichten zu filtern.</p>
+                                    <button type="button" class="dash-open" data-open="letters" aria-describedby="dash-open-timeline"><span class="dash-count" id="dash-letters-count">Briefe</span></button>
+                                    <button type="button" class="dash-holding" id="dash-holding-open" aria-haspopup="true" aria-label="Herkunft und Datenlage des Bestands"><span id="dash-holding"></span> <i class="fas fa-circle-info" aria-hidden="true"></i></button>
                                 </div>
-                                <span class="visually-hidden" id="dash-open-timeline">öffnet die Zeitleiste</span>
+                                <span class="visually-hidden" id="dash-open-timeline">öffnet die Briefliste</span>
                                 <div class="dash-years-box" id="dash-years-box">
                                     <div class="dash-figure dash-years" id="dash-years" tabindex="0" role="group"></div>
                                     <div class="dash-axis" id="dash-axis"></div>
+                                    <!-- explore.js moves the two year fields here from the filter menu, one under each handle -->
+                                    <div class="dash-period" id="dash-period"></div>
                                 </div>
                                 <div class="dash-languages" id="dash-languages"></div>
                             </section>
                             <div class="dash-row">
                                 <section class="dash-part dash-part--persons" id="dash-persons" aria-label="Personen">
-                                    <button type="button" class="dash-open" data-open="network" aria-describedby="dash-open-network"><span class="dash-count" id="dash-persons-count">Personen</span></button>
+                                    <div class="dash-head">
+                                        <button type="button" class="dash-open" data-open="network" aria-describedby="dash-open-network"><span class="dash-count" id="dash-persons-count">Personen</span></button>
+                                        <button type="button" class="dash-info" id="dash-persons-info" aria-label="Was der Kreis zeigt" aria-describedby="dash-persons-note"><i class="fas fa-circle-info" aria-hidden="true"></i></button>
+                                    </div>
                                     <span class="visually-hidden" id="dash-open-network">öffnet das Netzwerk</span>
-                                    <p class="dash-hint dash-hint--part" id="dash-persons-note"></p>
+                                    <p class="visually-hidden" id="dash-persons-note"></p>
                                     <div class="dash-figure dash-canvas" id="dash-persons-figure" tabindex="0" role="group"><canvas aria-hidden="true"></canvas></div>
                                 </section>
                                 <section class="dash-part dash-part--places" id="dash-places" aria-label="Orte">
@@ -787,9 +789,10 @@
                          them, beside it the filters as removable marks and the release of all -->
                     <div class="letters-drawer__line">
                         <button type="button" class="letters-drawer__toggle" id="letters-drawer-toggle" aria-expanded="false" aria-controls="letters-drawer-panel">
-                            <span id="letters-drawer-count"></span>
+                            <span id="letters-drawer-count"></span><span class="letters-drawer__open-label" aria-hidden="true">Briefe hier öffnen</span>
                             <i class="fas fa-chevron-up letters-drawer__chevron" aria-hidden="true"></i>
                         </button>
+                        <span class="public-dataset-name" id="dataset-title"></span>
                         <button type="button" class="letters-drawer__all hidden" id="letters-drawer-all">Alle in der Liste</button>
                         <div class="public-foot-actions">
                             <button type="button" id="export-btn" class="public-foot-export">Export</button>

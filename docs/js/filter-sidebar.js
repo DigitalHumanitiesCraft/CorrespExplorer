@@ -1,4 +1,10 @@
-export function mountFilterSidebar(toggle, preferClosed = () => false) {
+/**
+ * @param {HTMLElement} toggle
+ * @param {Function} [preferClosed] - whether the current view keeps the filters closed on a wide screen
+ * @param {{overlay?: boolean, beforeOpen?: Function}} [options] - overlay: the filters are a menu over
+ *   the view at every width and close when the reader turns to something else
+ */
+export function mountFilterSidebar(toggle, preferClosed = () => false, { overlay = false, beforeOpen } = {}) {
     const sidebar = document.getElementById(toggle.getAttribute('aria-controls'));
     const closeButton = sidebar.querySelector('.filter-sidebar__close');
     const header = toggle.closest('header');
@@ -30,7 +36,10 @@ export function mountFilterSidebar(toggle, preferClosed = () => false) {
     }
 
     toggle.addEventListener('click', () => {
-        if (sidebar.hidden) setOpen(true, toggle);
+        if (sidebar.hidden) {
+            beforeOpen?.();
+            setOpen(true, toggle);
+        }
         else {
             opener = toggle;
             close();
@@ -46,11 +55,19 @@ export function mountFilterSidebar(toggle, preferClosed = () => false) {
     sidebar.addEventListener('keydown', escape);
     toggle.addEventListener('keydown', escape);
     document.addEventListener('focusin', event => {
-        if (desktop.matches || sidebar.hidden || event.target === toggle || sidebar.contains(event.target)) return;
+        if ((desktop.matches && !overlay) || sidebar.hidden || event.target === toggle || sidebar.contains(event.target)) return;
         // Let Tab continue to the focused control without leaving an overlay over it.
         setOpen(false);
         opener = toggle;
     });
+
+    if (overlay) {
+        document.addEventListener('pointerdown', event => {
+            if (sidebar.hidden || sidebar.contains(event.target) || toggle.contains(event.target)) return;
+            setOpen(false);
+            opener = toggle;
+        });
+    }
 
     // Atlas wraps its header at different widths, so reserve its measured height in both shells.
     new ResizeObserver(() => {

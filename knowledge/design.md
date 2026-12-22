@@ -85,11 +85,11 @@ Der Operator hat die Startseite als Figur zweimal gesehen. Zur ersten Fassung sa
 
 ### Startansicht des Explorers
 
-Die Startansicht, Reiter „Übersicht“, ist ein Dashboard kleiner echter Darstellungen. Jede kleine Darstellung setzt dieselben Filter wie die Seitenleiste, zeigt die Briefe aller Filter außer ihres eigenen, hält den ganzen Bestand blass dahinter und markiert das Gewählte rostrot. Ihr Titel öffnet die Darstellung in voller Größe. Eine Zeile über allem sagt, dass ein Klick auf Person, Ort, Thema oder Sprache und das Ziehen über Jahre auswählen und alle Ansichten filtern.
+Die Startansicht, Reiter „Übersicht“, ist ein Dashboard kleiner echter Darstellungen. Jede kleine Darstellung setzt ihren Filter für alle Ansichten, zeigt die Briefe aller Filter außer ihres eigenen, hält den ganzen Bestand blass dahinter und markiert das Gewählte rostrot. Ihr Titel öffnet die Darstellung in voller Größe. Die Figuren nehmen die ganze Breite ein, Bedienungssätze gibt es nicht. Über den Teilen stehen vier gleich gebaute Titel mit Zahl, beim ersten (Briefe) daneben der Name des Bestands, der Herausgeber, Lizenz und Datenlage öffnet. Die untere Zeile öffnet die Briefe der Auswahl und erscheint deshalb erst mit einem Filter.
 
-- Zeit über die volle Breite: die Briefe je Jahr, gestapelt nach Sprache, der Bestand blass dahinter. Ziehen setzt den Zeitraum, ein gesetzter Zeitraum hat Griffe an beiden Enden, ein Klick wählt ein Jahr, Pfeiltasten gehen durch die Jahre.
+- Zeit über die volle Breite: die Briefe je Jahr, gestapelt nach Sprache, der Bestand blass dahinter. Ziehen setzt den Zeitraum, ein gesetzter Zeitraum hat Griffe an beiden Enden, unter jedem Griff steht auf breiten Fenstern sein Jahr als Eingabefeld, ein Klick wählt ein Jahr, Pfeiltasten gehen durch die Jahre.
 - Darunter die Sprachlegende über die Breite des Diagramms (`renderLanguageKey()`). Ein Balken zeigt die Anteile der Sprachen an der Auswahl maßstäblich, darunter stehen ihre Namen mit Farbfeld als Filter. Eine Sprache ohne Brief in der Auswahl entfällt. Bis zum 22. Dezember 2026 war jede Marke mindestens so breit wie ihr Name, Deutsch belegte deshalb ein Drittel statt zwei Drittel. Die übrigen Sprachen sind eine Marke, die ihre Liste neben der Marke öffnet. Die Legende ist damit Anteilsbalken, Erklärung der Farben und Sprachfilter zugleich.
-- Personen: der Korrespondenzkreis im Kleinen auf einer Zeichenfläche, jede Person in der Farbe der häufigsten Sprache ihrer Briefe mit der Mitte, die Auswahl füllt jede Marke nach ihrem Anteil. Pfeiltasten, Enter und Escape wählen und lösen.
+- Personen: der Korrespondenzkreis im Kleinen auf einer Zeichenfläche, jede Person in der Farbe der häufigsten Sprache ihrer Briefe mit der Mitte, die Auswahl füllt jede Marke nach ihrem Anteil. Die drei Personen mit den meisten Briefen der Auswahl stehen mit Namen an ihrer Marke, zwei Personen auf derselben Stelle untereinander. Ein Klick auf den Namen wählt die Person. Was der Abstand bedeutet und welche Briefe dem Bestand fehlen, steht im Tooltip des Infozeichens neben der Zahl. Pfeiltasten, Enter und Escape wählen und lösen.
 - Orte: die Absendeorte auf Länderumrissen, jeder in der Farbe seiner häufigsten Sprache, der Bestand als blasse Ringe, die Auswahl als gefüllte Kreise auf derselben Skala. Stehen weniger als die Hälfte der Briefe mit bekanntem Ort auf der Karte, erscheinen die häufigsten Orte als Rangfolge.
 - Themen: die häufigsten Themen der Auswahl als kleine Jahresprofile auf einer Skala. Ein Thema, das wie eine Sprache der Briefe heißt, steht in deren Farbe, jedes andere in der Themenfarbe, die die Sprachlegende an ihrem Ende als „Thema“ nennt.
 - Überlieferung: der Anteil jedes Merkmals der Briefsätze als dünner Balken, nur wo der Bestand mindestens zwei Merkmale enthält.
@@ -215,7 +215,7 @@ Diese Regeln fassen die Urteile des Operators vom 2026-11-14 zusammen, auf seine
 
 1. Der Filterzustand und die Zahl der Briefe der Auswahl stehen an einem Ort, in jeder Ansicht demselben. Von dort öffnen sich die Briefe. Titel, Regler und Fußzeile wiederholen ihn nicht.
 2. Die Legende ist der Sprachfilter, überall. Eine zweite Sprachliste gibt es nicht.
-3. Der beschriftete Knopf „Filter“ öffnet die Seitenleiste. Die Felder und Gruppen nennen, was sie filtern. Die Bestandsbeschreibung ist im klassischen Explorer als eigener Abschnitt aufklappbar.
+3. Der beschriftete Knopf „Filter“ öffnet im klassischen Explorer ein Menü über der Ansicht, im Atlas eine Seitenleiste. Das Menü enthält auch die Liste der Sprachen, weil die Legende immer nur eine Sprache allein wählt und zwei zusammen die Liste brauchen. Die Jahre stehen im Menü, nur auf breiten Fenstern stehen sie in der Übersicht an den Griffen. Die Bestandsbeschreibung ist im klassischen Explorer als eigener Abschnitt aufklappbar.
 4. Keine Untermenüs und keine Aufklapper. Was nachrangig ist, bekommt einen Link oder einen Schalter. Die Tabelle als Alternative zu einer Figur ist ein ruhiger Link an derselben Stelle jeder Ansicht.
 5. Farbe bedeutet in jeder Figur dasselbe, die Sprache. Was wie eine Sprache heißt, hat deren Farbe oder steht erkennbar außerhalb dieser Kodierung. Rostrot bleibt dem Gewählten und dem Anklickbaren vorbehalten.
 6. Die Auswahl steht in voller Farbe vor dem blassen Ganzen, in jeder Figur.
@@ -390,6 +390,18 @@ Katalog, Personensuche, Datenlage und Briefliste verwenden eine Schließen-Schal
 ## Rückmeldungen des Operators
 
 Die Sätze des Operators stehen hier wörtlich und vollständig, in der Folge, in der er sie gab, damit sie jeden Umbau überleben. Die Sätze vom 2026-11-14 stammen aus diktierten Eingaben, „Fuse“ ist als „Views“ zu lesen, „Staat“ als „Start“, Namen in eckigen Klammern sind ergänzt. Jeder Satz hat eine Zeile dazu, was daraus folgte und ob es am Bildschirm steht. „Am Bildschirm“ heißt bei den Einträgen vom November im Code am Stand `65ea4b8` vorhanden. Abgenommen hat der Operator nichts davon, seine Zustimmungen sind als solche genannt.
+
+### 2026-12-22, Übersicht mit gelben Markierungen
+
+Zur Häuser-Ansicht des Kulturpools, von Research Mission Control weitergegeben und danach mit einem eigenen markierten Bild auf die Übersicht des klassischen Explorers übertragen:
+
+> alles was gelb markiert ist kann weg oder in icon ode rtool tips! udn inegsamt besser ind das ui integriert werden. wo sit das bei andern auch so? udn warum?
+
+> vertsehts du?
+
+Gelb markiert waren der Bestandsname unter dem Logo, „Versandjahre“, „Von“, „Bis“, „Briefsprachen“, der Satz über das Ziehen der Jahre, der Absatz über dem Personenkreis und „11.576 Briefe“ am unteren Rand. Ein grünes Fragezeichen stand in der leeren Fläche unter dem Filter.
+
+Folge: Die Filterspalte ist aufgelöst, Näheres unter [Startansicht des Explorers](#startansicht-des-explorers). Verloren ging dabei nichts: Bestandsname und Briefzahl stehen über der Zeitfigur, die Jahre an ihren Griffen, einzelne Sprachen in der Legende und mehrere zusammen im Menü „Filter“, alle übrigen Filter und der Wissenskorb ebenfalls dort, die Briefliste hinter der Briefzahl. Die Deutung der Markierungen stammt von den Sessions, abgenommen hat er den Umbau nicht. Dieselbe Art Sätze steht noch in anderen Ansichten ([plan.md](plan.md#erklärende-sätze-in-den-übrigen-ansichten)).
 
 ### 2026-12-22, Startseite
 
