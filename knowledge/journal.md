@@ -46,6 +46,15 @@ Ohne Entscheidung möglich:
 
 ## Einträge
 
+### 2026-12-22 Verlustabgleich für research-workspace.md
+
+- Anlass: Die koordinierende Session bat darum, die Löschfrage vollständig vorzubereiten.
+- Befund: Die noch gültigen Aussagen stehen in `atlas.md`, `data.md`, `design.md` und `plan.md`, die Prüfläufe in `testing.md`, der Lesepfad mit Exportabgleich in `interface-study.md`. Gefehlt haben die Adressen der mitgelieferten Beispiele mit ihren Fragen.
+- Geändert: Die Adressen stehen jetzt in [atlas.md](atlas.md#bedienung-und-forschungsaufgaben).
+- Nicht übernommen, weil überholt: das Werkzeuglogo im Einstieg, das heute keine Seite mehr einbindet, die lokalen Adressen auf den Ports 48628 und 48631 und die Beschreibung des damaligen Prüfstands.
+- Belege: Alle sechs Adressen öffneten im Browser bei 1280 Pixeln die erwartete Auswahl.
+- Offen: Die Löschung entscheidet der Operator. Mit ihr entfallen die Zeile im [Index](INDEX.md) und drei Links in `journal-archive.md`, die dann reiner Text werden.
+
 ### 2026-12-22 Aufräumrunde, Journal verdichtet
 
 - Anlass: Auftrag des Operators zu einer Aufräumrunde, übermittelt von der koordinierenden Session.

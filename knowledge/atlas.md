@@ -20,6 +20,15 @@ related: [project, design, specification, testing]
 
 Der Einstieg führt über die [Bestandssuche](design.md#bestandssuche-im-einstieg) zu Personen und registrierten CMIF-Dateien in correspSearch und zu eigenen CMIF-Dateien. Mitgelieferte Bestände öffnen sich über ihre Direktlinks in der Zeitansicht. Vor der Bestandswahl lädt der Atlas bei einem Importaufruf kein Beispiel. Die Seite „Über CorrespExplorer“ erläutert Datenquellen, Lizenzen, Zählregeln und die Anbindung an correspSearch. Die bekannten Explorer-Links bleiben verfügbar.
 
+Die mitgelieferten Beispiele haben keinen Link auf dem Einstieg und öffnen sich über diese Adressen:
+
+- [Graz 1913 in Zeit](../docs/atlas.html?dataset=hsa&view=time&place=2778067&from=1913&to=1913): Welche Briefe wurden 1913 aus Graz verschickt?
+- [Graz in Raum–Zeit](../docs/atlas.html?dataset=hsa&view=spacetime&place=2778067&from=1885&to=1913)
+- [Graz und Wien 1913](../docs/atlas.html?dataset=hsa&view=map&from=1913&to=1913&place=2778067&comparePlace=2761369&network=places) mit dem Personennetz des gewählten Absendeorts
+- [Humboldt, Gauß und Bessel](../docs/atlas.html?dataset=triangle&view=exchanges): In welchen Jahren schrieben die drei einander?
+- [Nachlass Schönbach](../docs/atlas.html?dataset=schoenbach): An wen gingen die fünf Briefe?
+- [Schönbach in zwei Editionen](../docs/atlas.html?dataset=schoenbach-comparison&collectionYear=1900): Warum ergeben sich im Schuchardt Archiv für 1900 vier oder fünf Briefe? Die Antwort hängt an der [Datierung von Brief 8307](data.md#normdaten-und-anschlüsse).
+
 Zeit steht neben einem räumlichen Einstieg. Ein Bestand mit ausreichender gemeinsamer Orts- und Jahresabdeckung bietet „Raum–Zeit“ mit Schrägansicht und Draufsicht. Ein Bestand mit ausreichender Ortsabdeckung bietet eine Karte. Die verfügbaren Darstellungen werden beim Laden des Bestands ermittelt. Filter wirken in der gemeinsamen Auswahl.
 
 - Bis zwölf Nachweise zeigt Zeit eine lineare Zeitleiste mit tatsächlich verstrichener Zeit zwischen den Marken. Jede gerichtete Kombination aus Absender und Empfänger bildet eine Zeile. Taggenaue Angaben erscheinen als Punkte, Monate, Jahre und geschlossene Datumsbereiche als Strecken. Unplatzierbare Datierungen bleiben in der aufklappbaren Briefliste zugänglich. Jede Marke führt zum Editionsbeleg. Bei einem einzigen zuweisbaren Jahr und Monatsdaten zeigt Zeit ein Monatsprofil, bei mehreren Jahren ein Jahresprofil. Ohne zuweisbares Jahr ist die Briefliste verfügbar.
