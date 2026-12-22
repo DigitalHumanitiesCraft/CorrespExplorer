@@ -3,8 +3,10 @@
 .entry .project-footer { margin-block-start: auto; font-size: inherit; }
 .entry .project-footer .maker { font-weight: 400; }
 #title:focus { outline: none; }
-.entry-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); padding: var(--space-sm) var(--project-gutter); }
-.entry-head a, .entry a { color: var(--color-link); }
+/* Head, content and foot begin at one edge */
+.entry .entry-head, .entry .project-footer { padding-inline: calc(max(0px, (100% - 72rem) / 2) + var(--project-gutter)); }
+.entry-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); padding-block: var(--space-sm); }
+.entry a { color: var(--color-link); text-decoration: underline; text-underline-offset: 0.2em; }
 .entry .entry-brand { min-block-size: 44px; display: inline-flex; align-items: center; font: 400 1em/1 var(--font-headings); text-decoration: none; }
 .entry-main { box-sizing: border-box; inline-size: 100%; max-inline-size: 72rem; margin-inline: auto; padding: clamp(1rem, 6vh, 4rem) var(--project-gutter) var(--space-xl); }
 .entry h1 { margin: 0 0 var(--space-sm); font: 700 clamp(1.6rem, 4vw, 2.5rem)/1.15 var(--font-headings); }
@@ -17,18 +19,22 @@
 #hits { position: absolute; z-index: 2; inset-inline: 0; margin: 0; padding: 0; list-style: none; background: #fff; border: 1px solid var(--color-border-control); }
 #hits li { display: flex; justify-content: space-between; gap: var(--space-md); padding: var(--space-sm) var(--space-md); cursor: pointer; }
 #hits li:is(:hover, [aria-selected="true"]) { background: var(--color-primary-light); }
-.entry-overview { display: inline-flex; align-items: center; min-block-size: 44px; }
+.entry-by { display: flex; gap: var(--space-lg); }
+.entry-by a, .entry-compare { display: inline-flex; align-items: center; min-block-size: 44px; }
 #status:empty { display: none; }
 
-/* One row is one person: the name and the letters of every year on the axis all rows share */
-#most { margin-block-start: var(--space-xl); }
-.most-row { display: grid; grid-template-columns: 13rem 1fr; align-items: end; gap: var(--space-md); padding-block: var(--space-xs); border-block-end: 1px solid var(--color-border-light); }
-.entry .most-row { color: var(--color-text); text-decoration: none; }
-.most-row svg, .most-axis svg { display: block; inline-size: 100%; }
-.most-row rect { fill: var(--color-data); }
-.most-row:is(:hover, :focus-visible) { background: var(--color-primary-light); }
-.most-row:is(:hover, :focus-visible) .most-name { text-decoration: underline; }
-.most-axis { display: grid; grid-template-columns: 13rem 1fr; gap: var(--space-md); }
+/* All letters, the years, and one row per person; every row has the same axis and scale */
+#most { margin-block-start: var(--space-lg); }
+.total { display: grid; gap: var(--space-xs); }
+#most svg { display: block; inline-size: 100%; }
+#most rect { fill: var(--color-data); }
+.most-ticks { position: relative; block-size: 1.6em; border-block-start: 1px solid var(--color-border-control); }
+.most-ticks span { position: absolute; translate: -50% 0; }
+/* The name ends where the first letter begins, so the eye has no gap to cross */
+.most-row { display: grid; align-items: end; min-block-size: 36px; padding-block-start: var(--space-xs); border-block-end: 1px solid var(--color-border-light); }
+.most-row > * { grid-area: 1 / 1; }
+.most-name { box-sizing: border-box; inline-size: var(--start); padding-inline-end: var(--space-sm); text-align: end; white-space: nowrap; }
+#most a:is(:hover, :focus-visible) { background: var(--color-primary-light); }
 .entry svg text { fill: var(--color-text); font: var(--font-size-md) var(--font-base); }
 
 /* With a person open the search steps back and the letters take the page */
@@ -64,8 +70,9 @@
 #letters .to { color: var(--color-link); text-decoration: underline; }
 #letters .to::after { content: "\2009↗"; display: inline-block; font-size: var(--font-size-xs); }
 @media (max-width: 48rem) {
-    .most-row { grid-template-columns: 1fr; gap: 0; }
-    .most-axis { grid-template-columns: 1fr; }
+    /* No room before the first bar here: the name stands above its bars */
+    .most-row > * { grid-area: auto; }
+    .most-name { inline-size: auto; text-align: start; }
     .entry-ways { gap: 0 var(--space-lg); margin-block: var(--space-md) 0; }
     #search { flex-basis: 100%; }
     .person-parts { grid-template-columns: 1fr; gap: var(--space-lg); }

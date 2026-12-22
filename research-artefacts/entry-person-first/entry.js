@@ -1,6 +1,6 @@
 // Proposed start page: find a person, then see that person's letters year by year with the places,
 // subjects and single letters beside them. Without a person the most frequent correspondents stand as
-// rows on one time axis, so a reader without a name has something to open. The letters are read only
+// rows below all letters on one time axis, so a reader without a name has something to open. The letters are read only
 // once a person is chosen; the search uses the small register of the archive.
 import { createListbox } from '/js/combobox.js';
 import { formatNumber as fmt, formatSingleDate, plural } from '/js/formatters.js';
@@ -78,26 +78,28 @@ function go(key) {
 }
 addEventListener('popstate', route);
 
-/* The most frequent correspondents */
+/* All letters per year, and below them the most frequent correspondents on the same axis and scale */
+const TOTAL_HEIGHT = 130;
 async function drawMost() {
-    const { from, to, persons } = await json('vorschlag/most-letters.json');
+    const { from, to, letters: total, years, persons } = await json('vorschlag/most-letters.json');
     const span = to - from + 1;
-    const top = Math.max(...persons.flatMap(p => Object.values(p.years)));
-    $('most-rows').innerHTML = persons.map(p => `<a class="most-row" href="${address(p.key)}" data-key="${escapeHtml(p.key)}" aria-label="${escapeHtml(natural(p.name))}, ${plural(p.letters, 'Brief', 'Briefe')}">
-        <span class="most-name">${escapeHtml(natural(p.name))}</span>
-        <svg viewBox="0 0 ${span * 10} 40" height="34" preserveAspectRatio="none" aria-hidden="true">${Object.entries(p.years).map(([year, n]) =>
-            `<rect x="${(year - from) * 10 + 1}" y="${40 - 40 * n / top}" width="8" height="${40 * n / top}"/>`).join('')}</svg></a>`).join('')
-        + '<div class="most-axis" aria-hidden="true"><span></span><div class="most-ticks"></div></div>';
-    const ticks = $('most-rows').querySelector('.most-ticks');
-    const drawTicks = () => {
-        const width = ticks.clientWidth;
-        ticks.innerHTML = `<svg width="${width}" height="20">${[1880, 1900, 1920].map(year => {
-            const x = (year - from + 0.5) / span * width;
-            return `<text x="${x}" y="15" text-anchor="${x < 20 ? 'start' : 'middle'}">${year}</text>`;
+    const [peakYear, peak] = Object.entries(years).sort((a, b) => b[1] - a[1])[0];
+    const unit = TOTAL_HEIGHT / peak;
+    // A single letter keeps one pixel, otherwise its year would look empty
+    const bars = counts => {
+        const height = Math.ceil(Math.max(...Object.values(counts)) * unit);
+        return `<svg viewBox="0 0 ${span * 10} ${height}" height="${height}" preserveAspectRatio="none" aria-hidden="true">${Object.entries(counts).map(([year, n]) => {
+            const size = Math.max(1, n * unit);
+            return `<rect x="${(year - from) * 10 + 1}" y="${height - size}" width="8" height="${size}"/>`;
         }).join('')}</svg>`;
     };
-    new ResizeObserver(drawTicks).observe(ticks);
-    $('most-rows').addEventListener('click', event => {
+    const place = year => 100 * (year - from) / span + '%';
+    $('most').innerHTML = `<a class="total" href="explore.html?json=data/hsa-letters.json&amp;view=overview" aria-label="Übersicht über alle ${fmt(total)} Briefe">
+            <span>Briefe je Jahr, am meisten ${peakYear} (${fmt(peak)}). Darunter die fünf häufigsten Briefpartner.</span>${bars(years)}</a>
+        <div class="most-ticks" aria-hidden="true">${[1880, 1900, 1920].map(year => `<span style="inset-inline-start:${place(year + 0.5)}">${year}</span>`).join('')}</div>`
+        + persons.map(p => `<a class="most-row" href="${address(p.key)}" data-key="${escapeHtml(p.key)}" style="--start:${place(Math.min(...Object.keys(p.years)))}">
+        <span class="most-name">${escapeHtml(natural(p.name))}, ${plural(p.letters, 'Brief', 'Briefe')}</span>${bars(p.years)}</a>`).join('');
+    $('most').addEventListener('click', event => {
         const row = event.target.closest('[data-key]');
         if (!row || event.ctrlKey || event.metaKey || event.shiftKey) return;
         event.preventDefault();
@@ -295,9 +297,10 @@ function drawFigure(chosen) {
     if (all.named.size) {
         const outside = named.filter(entry => entry.year !== null && (entry.year < first || entry.year > last)).length;
         const inside = named.length - outside;
-        const text = width < 600 ? `${fmt(inside)} andere nennen ${name}, ${NOTES}` : `${fmt(inside)} Briefe anderer nennen ${name} in diesen Jahren, ${NOTES} der Edition`;
-        y += (own.length ? 38 : 20) + max('named') * unit;
-        out += (own.length && inside ? label(text, y - max('named') * unit - 24) : '') + axisLine(y) + band('named', y, -1);
+        const says = `${fmt(inside)} ${inside === 1 ? 'Brief anderer nennt' : 'Briefe anderer nennen'} ${width < 600 && name.length > 18 ? 'den Namen' : name}`;
+        const lines = width < 600 ? [says, NOTES] : [`${says} in diesen Jahren, ${NOTES} der Edition`];
+        y += (own.length ? 18 + 20 * lines.length : 20) + max('named') * unit;
+        out += (own.length && inside ? lines.map((line, i) => label(line, y - max('named') * unit - 24 - 20 * (lines.length - 1 - i))).join('') : '') + axisLine(y) + band('named', y, -1);
         if (!own.length) ticks.push(y += 20);
     }
     const years_ = Array.from({ length: years }, (_, i) => first + i).filter(year => (year % every === 0 && (every === 1 || ((year - first + 0.5) * step >= 20 && (last - year + 0.5) * step >= 20))) || years < 4);
@@ -335,11 +338,14 @@ function drawLetters(chosen) {
         + (year ? ` aus ${year.value}` : '') + (place ? ` von ${place.label}` : '') + (topic ? ` zu ${topic.label}` : '')
         + (year?.named || !own.length ? `, ${sorted.length === 1 ? 'nennt' : 'nennen'} ${short(person.name)}` : '');
     $('release').hidden = !Object.keys(picks).length;
+    const names = people => people.map(p => natural(p.name || 'unbekannt')).join(', ') || 'unbekannt';
+    const pair = letter => `${names(letterSenders(letter))} an ${names(letterRecipients(letter))}`;
+    // The page already says who wrote to whom when all own letters agree in it; only letters of others then name both
+    const same = new Set(own.map(({ letter }) => pair(letter))).size === 1 ? pair(own[0].letter) : null;
     $('letters').innerHTML = sorted.slice(0, shown).map(({ letter }) => {
-        const names = people => people.map(p => natural(p.name || 'unbekannt')).join(', ') || 'unbekannt';
-        const place = isKnownPlace(letter.place_sent) ? ', ' + letter.place_sent.name : '';
+        const place = isKnownPlace(letter.place_sent) ? letter.place_sent.name : 'ohne Ort';
         return `<li><a href="${escapeHtml(safeUrl(letter.url) || '#')}" target="_blank" rel="noopener" title="In der Edition lesen" aria-label="Brief in der Edition öffnen, neuer Tab: ${escapeHtml(names(letterSenders(letter)))}, ${escapeHtml(letter.date || 'ohne Datum')}">
-            <span class="to">${escapeHtml(letter.date ? formatSingleDate(letter.date) : 'ohne Datum')}</span><span>${escapeHtml(names(letterSenders(letter)))} an ${escapeHtml(names(letterRecipients(letter)))}${escapeHtml(place)}</span></a></li>`;
+            <span class="to">${escapeHtml(letter.date ? formatSingleDate(letter.date) : 'ohne Datum')}</span><span>${escapeHtml(pair(letter) === same ? place : `${pair(letter)}, ${place}`)}</span></a></li>`;
     }).join('') + (sorted.length > shown ? '<li><button class="more" type="button">Weitere zeigen</button></li>' : '');
     $('letters').querySelector('.more')?.addEventListener('click', () => { view.shown += PAGE; drawLetters(chosen); });
     if (shown === PAGE) $('letters').scrollTop = 0;

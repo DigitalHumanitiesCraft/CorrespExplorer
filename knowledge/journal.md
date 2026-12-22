@@ -40,6 +40,15 @@ Ohne Entscheidung möglich:
 
 ## Einträge
 
+### 2026-12-22 Neuer Einstieg mit Gesamtverlauf und vier Wegen
+
+- Anlass: Eine andere Session des Operators ließ beide Einstiege an Bildern unabhängig prüfen und nannte fünf Mängel des neuen.
+- Geändert: Zeit, Personen, Orte und Themen als vier sichtbare Wege, alle Briefe je Jahr über den fünf häufigsten Briefpartnern auf einer Achse und in einem Maßstab, der Name unmittelbar vor dem ersten Balken, unterstrichene Links, eine gemeinsame linke Kante. In der Briefliste einer Person steht das Briefpaar nur noch, wo es sich unterscheidet. Auf dem Telefon heißt es „143 Briefe anderer nennen Spitzer“ statt „143 andere“, was nach Personen klang.
+- Abgewichen: Die Prüfung schlug die Briefzahl als Spalte vor den Balken vor. Bei Briefwechseln, die erst um 1907 beginnen, bliebe die Lücke damit bestehen.
+- Befund: Ein Leser ohne Vorwissen fand alle vier Wege und las die Grafiken richtig. Ihm fehlte die Zahl der Briefpartner, und die Titelzeile der Grafik war überladen. Beides ist danach geändert.
+- Belege: Durchgang mit fünf Personen in beiden Breiten, darunter eine nur erwähnte und zwei mit langem Namen, Dichtemessung in den Grenzen, 1.030 Briefpartner und 304 Briefe ohne Jahr unabhängig in Python und mit `build.mjs` gezählt. Vergleich und Verlust stehen in der [README des Einstiegs](../research-artefacts/entry-person-first/README.md#jetzige-und-neue-startseite-im-vergleich).
+- Offen: Die Wahl trifft der Operator. Der Vorschlag liegt außerhalb von `docs/` und ist nicht veröffentlicht.
+
 ### 2026-12-22 Übersicht ohne Filterspalte nach den Markierungen des Operators
 
 - Anlass: Er markierte in einem Bild der Übersicht, was weg kann oder in ein Zeichen gehört ([Wortlaut](design.md#2026-12-22-übersicht-mit-gelben-markierungen)).

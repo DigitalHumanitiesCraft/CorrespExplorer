@@ -22,20 +22,22 @@
 </header>
 <main class="entry-main">
     <h1 id="title" tabindex="-1">Mit wem stand Hugo Schuchardt in Briefwechsel?</h1>
-    <p id="about">11.576 Briefe des Sprachwissenschaftlers und seiner Briefpartner, ediert an der Universität Graz.</p>
+    <p id="about">11.576 Briefe des Sprachwissenschaftlers und seiner 1.030 Briefpartner, ediert an der Universität Graz. Bei 304 Briefen fehlt das Jahr.</p>
     <div class="entry-ways">
         <form id="search" role="search" action="vorschlag/">
             <input id="query" name="name" type="search" autocomplete="off" aria-label="Person suchen" placeholder="Name, etwa Leo Spitzer">
             <ul id="hits" role="listbox" aria-label="Personen" hidden></ul>
         </form>
-        <a class="entry-overview" href="explore.html?json=data/hsa-letters.json&amp;view=overview">Überblick über alle Briefe</a>
-        <a class="entry-overview" id="compare" hidden>Mit anderen vergleichen</a>
+        <nav class="entry-by" aria-label="Alle Briefe nach">
+            <a href="explore.html?json=data/hsa-letters.json&amp;view=timeline">Zeit</a>
+            <a href="explore.html?json=data/hsa-letters.json&amp;view=persons">Personen</a>
+            <a href="explore.html?json=data/hsa-letters.json&amp;view=map">Orte</a>
+            <a href="explore.html?json=data/hsa-letters.json&amp;view=topics">Themen</a>
+        </nav>
+        <a class="entry-compare" id="compare" hidden>Mit anderen vergleichen</a>
     </div>
     <p id="status" role="status"></p>
-    <section id="most" aria-labelledby="most-title">
-        <h2 id="most-title">Die häufigsten Briefpartner, Briefe je Jahr</h2>
-        <div id="most-rows"></div>
-    </section>
+    <section id="most" aria-label="Briefe je Jahr, insgesamt und mit den häufigsten Briefpartnern"></section>
     <section id="person" hidden>
         <div id="figure"></div>
         <div class="person-parts">
@@ -47,7 +49,7 @@
 </main>
 <footer class="project-footer">
     <a class="maker" href="https://dhcraft.org/"><img src="assets/dhcraft/dhcraft-mark-watercolor-128.png" width="32" height="32" alt="">Digital Humanities Craft</a>
-    <nav aria-label="Projekt und Rechtliches"><a href="about.html">Über CorrespExplorer</a><a href="about.html#quellen">Quellen und Lizenzen</a><a href="https://dhcraft.org/imprint/">Impressum</a></nav>
+    <nav aria-label="Projekt und Rechtliches"><a href="about.html">Über das Werkzeug, Quellen und Lizenzen</a><a href="https://dhcraft.org/imprint/">Impressum</a></nav>
 </footer>
 </body>
 </html>

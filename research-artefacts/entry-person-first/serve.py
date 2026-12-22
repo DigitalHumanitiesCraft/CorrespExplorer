@@ -34,6 +34,8 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 18496
+    # The start page asks for some thirty files at once; the default queue of five refuses the rest
+    ThreadingHTTPServer.request_queue_size = 128
     ThreadingHTTPServer(
         ("127.0.0.1", port), partial(Handler, directory=str(DOCS))
     ).serve_forever()
