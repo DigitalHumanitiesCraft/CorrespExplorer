@@ -10,7 +10,7 @@ status: active
 language: de
 authors: [Christopher Pollin]
 created: 2026-11-28
-updated: 2026-11-29
+updated: 2026-12-22
 related: [project, design, specification, testing]
 ---
 
@@ -66,11 +66,15 @@ Die Auswahl eines zweiten kartierbaren Absendeorts nimmt die Nachweise beider Or
 
 „Schräg“ und „Draufsicht“ liegen im räumlichen Arbeitsbereich. Nach einer Kamerabewegung übernimmt die andere Perspektive den geografischen Fokus und einen angenäherten Maßstab. Die Schrägansicht behält ihre Drehstellung bei einem Wechsel ohne Kamerabewegung in der Draufsicht. Beide Filter, die Auswahl eines Ortes und Jahres sowie der offene Editionsbeleg sind beim Wechsel verfügbar. Alte Karten- und Kameraparameter bleiben als Direkteinstiege verwendbar.
 
+„Briefe öffnen“ am Arbeitskopf und der dortige Export beziehen sich auf beide Orte. Eine Linie im Netz öffnet nur die Belege dieser Verbindung am gewählten Absendeort. Paare außerhalb der sechs häufigsten stehen unter „Verbindungen“, auf dem Handy führt „Zum Personennetz“ zur Grafik.
+
+Grafik, Themenfilter, sichtbare Zeilen und Export können verschiedene Zahlen nennen, ohne dass eine falsch ist. Von den 59 Grazer Briefen des Jahres 1913 haben 37 Themenangaben, die Liste zeigt zunächst einen Teil der Zeilen, der Export umfasst alle Treffer, und eine Suche in der Liste schränkt den Listenexport ein. „Ohne Versandjahr“ zählt Briefe außerhalb der gewählten Jahresauswahl.
+
 ### Forschungsaufgabe und Nutzungsprüfung
 
 Wann verschiebt sich das zeitliche Aufkommen der Briefnachweise zwischen zwei Absendeorten, und welche Editionsbelege erklären die auffälligen Jahre? Die Aufgabe prüft, ob die Schrägansicht aufeinanderfolgende Schwerpunkte lesbar macht. Die Bezugsgröße ist der Briefnachweis des geladenen Bestands. Historische Ursachen werden am Brieftext geprüft.
 
-Der Referenzfall verwendet das gebündelte Hugo Schuchardt Archiv, die Ortskennungen Graz `2778067` und Wien-Stadt `2761369` und das Zeitfenster 1900–1919. Im geprüften [Datenstand](../docs/data/hsa-letters.json) liegt das Maximum für Graz 1912 bei 132 Nachweisen und für Wien-Stadt 1915 bei sieben. Für jedes Maximum soll ein Beleg aus dem richtigen Ort und Jahr geöffnet werden. Der zweite gleich beschriftete Wien-Eintrag bleibt eine eigene Kennung.
+Der Referenzfall verwendet das gebündelte Hugo Schuchardt Archiv, die Ortskennungen Graz `2778067` und Wien `2761369` und das Zeitfenster 1900–1919. Im geprüften [Datenstand](../docs/data/hsa-letters.json) liegt das Maximum für Graz 1912 bei 132 Nachweisen und für die Kennung 2761369 im Jahr 1915 bei sieben. Der größere Teil der Wiener Briefe steht unter 2761368, mit dem Maximum 1917 bei 86 Nachweisen, beide Kennungen zusammen erreichen 1917 89. Der Referenzfall prüft deshalb die Trennung nach Kennung und erlaubt keine Aussage über das Briefaufkommen aus Wien ([data.md](data.md#hugo-schuchardt-archiv)). Ob die Aufgabe künftig beide Kennungen zusammennimmt oder ein anderes Ortspaar verwendet, ist offen. Für jedes Maximum soll ein Beleg aus dem richtigen Ort und Jahr geöffnet werden.
 
 Für den Nutzungsvergleich erhalten Forschende dieselbe Aufgabenform entweder in der Schrägansicht oder mit Karte und Jahresprofil. Bei einem Wechsel der Ansicht verwenden sie ein anderes Ortspaar oder Zeitfenster mit vorab berechneter Referenzlösung. Die Reihenfolge der Ansichten wird gewechselt. Erfasst werden die richtigen Jahre und Zahlen, der geöffnete Editionsbeleg und die Zeit bis zur belegten Antwort. Der automatisierte Ortsvergleich prüft bereits Zählung und Belegweg. Die Nutzungsprüfung erfordert noch Aufgabenbearbeitungen durch Personen.
 
@@ -101,10 +105,6 @@ Ein Klick auf einen Gruppenring vergrößert den Ausschnitt. Bei dichten Bereich
 
 `atlas.js` verwaltet Auswahl, Filter und Belegfenster. `atlas-map.js` verwaltet die 2D-Kamera, Grundkarten, gruppierte Ortsmarken und Treffer. `spacetime-renderer.js` zeichnet den regionalen Raum–Zeit-Würfel und den SVG-Fallback für 2D. Die globale Ortsaggregation entsteht aus derselben gefilterten Auswahl. Die regionale Teilmenge für Raum–Zeit wird daraus abgeleitet. Der Kamerawechsel nutzt die Umrechnung der Grundebene im geteilten Raum–Zeit-Renderer und die Kartenkamera in `atlas-map.js`. Die Kamerageometrie wird bei einem Größenwechsel der Zeichenfläche neu vermessen. Die bisherige Raum-Zeit-Ansicht in `explore.html` bleibt über ihre bisherige URL erreichbar. Die ursprünglichen Aufrufer von `index.html` mit Parametern für Upload, Hinweis und Bestandsauswahl bleiben gültig.
 
-## Prüfung vom 28. November 2026
-
-Der Browser-Smoke-Test spielt den Kartenstart, den 3D- und 2D-Belegweg, den Absenderfilter, den JSON-Export und den Mehrdateiimport durch. Graz 1913 ergibt 59 Nachweise, nach Filterung auf Schuchardt als Absender 48. Die gedruckten Editionen für Königsberg 1835 liefern die Briefnummern 37 und 173. Die Anwendungssuite und der Browser-Smoke-Test bestanden. Die zusätzlichen Atlas-Prüfungen kontrollieren die Fensterzahl bei Kamerabewegung, die Rückkehr zur lokalen Grundkarte bei blockierten Kacheln sowie den SVG-Fallback mit Tastatur. Der Ortsvergleich prüft das Ortspaar und seine gemeinsamen Versandjahre gegen den gebündelten HSA-Datensatz. Der Perspektivwechsel erhält den geöffneten Beleg und die Kamerastellung. Eine fachliche Nutzungsprüfung bleibt offen.
-
 ## Gemeinsamer Raum-Zeit-Renderer
 
 Der Raum–Zeit-Atlas, die klassische Raum–Zeit-Ansicht und der fokussierte Editionsvergleich teilen die orthografische Projektion und den Renderer. Raum–Zeit-Atlas und Editionsvergleich zeichnen ihre punktuellen Nachweise über dieselbe Scene-Funktion. Die kontinuierlichen Jahresprofile des Explorers bleiben als Darstellungsform im gemeinsamen Modul. Das Modul bietet die Geometrie und die Trefferflächen an. Auswahl, Sichtgrenzen und Zugang zum Brief bleiben in der jeweiligen Ansicht.
@@ -119,7 +119,7 @@ Bestände suchen lädt eine aus dem offiziellen CMIF-Verzeichnis erzeugte Liste.
 
 Die Brieftabelle in der gemeinsamen Fußzeile folgt der Auswahl. Der einzelne Brief nennt Rollen, Zeit, Orte, Quelle, Drucknachweis und, soweit vorhanden, einen TEI-Volltextlink. Die Link-Suche führt zur Volltextsuche von correspSearch. Eine Volltextindizierung innerhalb des CorrespExplorers ist offen. Die Metadatensuche der Brieftabelle arbeitet lokal.
 
-Die neue Startseite und Arbeitsfläche werden lokal zur Abnahme vorgelegt. Die alte Fallstudien- und Explorer-Navigation bleibt über ihre direkten Adressen erreichbar.
+`index.html` leitet ohne Parameter auf `atlas.html` weiter. Der Einstieg zeigt neben Suche und Import das Jahresprofil des Hugo Schuchardt Archivs und ein Verzeichnis der Ansichten, die in den klassischen Explorer führen.
 
 ## Prüffälle für die Wahl der Darstellung
 

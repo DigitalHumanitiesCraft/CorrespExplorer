@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2026-10-28
-updated: 2026-12-12
+updated: 2026-12-22
 authors: [Christopher Pollin]
 template:
   name: Vorlage Projekt-Wissensdokument
@@ -32,7 +32,7 @@ CorrespExplorer ist ein Werkzeug im Browser, das Briefmetadaten als wenige groß
 
 ## Worum es geht
 
-Im Atlas wählen Forschende einen Bestand, grenzen die Auswahl ein und öffnen die Nachweise hinter einer Beobachtung. Der klassische Explorer bleibt im lokalen Stand für bestehende Arbeitswege erreichbar. Die [Bedienprüfung](testing.md#quellenprüfung-und-tastatur) dokumentiert erprobte Wege und die noch ausstehende fachliche Beurteilung.
+Im Atlas wählen Forschende einen Bestand, grenzen die Auswahl ein und öffnen die Nachweise hinter einer Beobachtung. Der klassische Explorer ist ebenfalls veröffentlicht und enthält die Ansichten Übersicht, Briefe, Personen, Orte, Zeit und Themen. Welche der beiden Oberflächen die Grundlage der weiteren Arbeit ist, ist offen ([plan.md](plan.md#warten-auf-den-operator)). Wie Forschende mit Briefen arbeiten und wie weit sie dabei mit dem Werkzeug kommen, beschreiben die [Forschungssituationen](research-situations.md). Die [Bedienprüfung](testing.md#quellenprüfung-und-tastatur) dokumentiert erprobte Wege und die noch ausstehende fachliche Beurteilung.
 
 Ein gemeinsamer Normdatenschlüssel in zwei Beständen macht einen Vergleich möglich. Ob die betreffende Person Briefe schrieb, empfing oder nur erwähnt wird, ergibt sich aus den [erfassten Rollen](data.md#kennungen-im-rollenvergleich). Welche Aussage im Brief über sie steht, erfordert die betreffende Textstelle.
 
@@ -40,7 +40,7 @@ Ein gemeinsamer Normdatenschlüssel in zwei Beständen macht einen Vergleich mö
 
 GOSSIP modelliert Brief, Stelle, Person und Aussage und gibt Aussagen über Dritte mit Verweis, Familie, Stimme und Prüfstand aus. Das Modell ist der Vorschlag eines KI-Agenten, auf Entscheidung des Operators gekürzt und von keiner Fachwissenschaftlerin und keinem Fachwissenschaftler geprüft ([data.md](data.md#gemeinsames-brief--und-aussagemodell)). CorrespExplorer liest heute die Briefe dieses Modells und noch keine Aussagen. Welche Lieferform es liest und welche Figuren die Aussagen zeigen, ist offen ([plan.md](plan.md#gemeinsames-briefmodell)).
 
-correspSearch der Berlin-Brandenburgischen Akademie der Wissenschaften aggregiert CMIF-Dateien vieler Editionen. CorrespExplorer liest dieses Format und Adressen der correspSearch-API und verlinkt Personen in deren Suche. Die Startfigur legt die Angaben im Kern von CMIF, in seinen Erweiterungen und in TEI-Briefsätzen nebeneinander. CorrespExplorer bleibt ein Werkzeug zum Ansehen eines Bestands neben correspSearch.
+correspSearch der Berlin-Brandenburgischen Akademie der Wissenschaften aggregiert CMIF-Dateien vieler Editionen. CorrespExplorer liest dieses Format und Adressen der correspSearch-API und verlinkt Personen in deren Suche. Die Startfigur der klassischen Startseite zeigt an einem Beispielbrief, was Orte, Personen und Zeit eines Bestands ergeben. CorrespExplorer dient neben correspSearch der Erkundung eines Bestands und dem Vergleich von Beständen.
 
 ## Datengrundlage
 
@@ -107,7 +107,7 @@ Vorschlag für die Leitfrage: Welche Personen sind in zwei Editionen im selben Z
 
 Ein gemeinsames Zeitfenster und dieselbe Zählregel machen Werte nachvollziehbar. Je Edition muss erkennbar werden, wie viele Einträge überhaupt eine auswertbare Datierung oder Personenkennung besitzen. Wie ein möglicher Namensabgleich angezeigt wird und wie zwei Nachweise desselben historischen Briefs gezählt werden, sind im Entwurf zu begründen. Die Anbindung an das Briefmodell von GOSSIP bleibt ein Projektkontext. Keine der bisherigen Prüfungen belegt die fachliche Eignung der Vergleichsvariante für Dritte.
 
-Die [Entscheidung vom 29. November](plan.md#ausbau-bis-0120) gibt der Erkundung eines einzelnen Bestands Vorrang. Der Editionsvergleich erweitert diesen Arbeitsweg. Die fachliche Abnahme der lokalen Vergleichsansicht bleibt offen.
+Die [Entscheidung vom 29. November](specification.md#adr-013-erkundung-eines-bestands-vor-dem-editionsvergleich) gibt der Erkundung eines einzelnen Bestands Vorrang. Der Editionsvergleich erweitert diesen Arbeitsweg. Die fachliche Abnahme der lokalen Vergleichsansicht bleibt offen.
 
 Die [CMIF-Dokumentation](https://correspsearch.net/en/documentation.html) unterscheidet Verzeichnis, bibliografische Quelle und Briefnachweis. Die Variante soll darum auch innerhalb einer CMIF-Datei den Editionsverweis des Briefeintrags auflösen.
 

@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-12-03
-updated: 2026-12-13
+updated: 2026-12-22
 authors: [Christopher Pollin]
 template:
   name: Vorlage Testing
@@ -185,7 +185,7 @@ Der feste Forschungsaufgabensatz ergab 35 automatische Bestätigungen und 22 Auf
 | Messung | Dichtemessung des ersten Bildschirms, Kontrastrechnung, Bildrate | zu viele Ebenen und Flächen, zu geringer Kontrast, langsames Zeichnen |
 | Aufgabenprüfung | Agenten mit Browser, fester Aufgabensatz (`verification/task_set.py`) | ob Forschende ihre Fragen in der Oberfläche beantworten können |
 
-Tests verwenden keine Mock-Daten. Sie laden echte XML-Dateien aus `docs/data/` über die Produktionsfunktion `parseCMIF`, wo sie die Indexform der Vorprozessierung brauchen, `docs/data/hsa-letters.json` unverändert (Entscheidung des Operators vom 2026-10-30). Ein neuer Fall wird als Brief in eine Fixture-Datei aufgenommen. Tests importieren die echten Funktionen und duplizieren keine Helfer.
+Die Regel des Projekts heißt, keine Mock-Daten zu verwenden. Einzelne Fälle der Suites Letters, Dashboard, Topics, Selection und Personenprofil bauen trotzdem kleine Briefobjekte im Test, etwa für Grenzfälle, die kein Bestand enthält. Ob die Regel das zulässt, steht beim Operator ([plan.md](plan.md#warten-auf-den-operator)). Alle anderen laden echte XML-Dateien aus `docs/data/` über die Produktionsfunktion `parseCMIF`, wo sie die Indexform der Vorprozessierung brauchen, `docs/data/hsa-letters.json` unverändert (Entscheidung des Operators vom 2026-10-30). Ein neuer Fall wird als Brief in eine Fixture-Datei aufgenommen. Tests importieren die echten Funktionen und duplizieren keine Helfer.
 
 ## Was garantiert ist
 
@@ -198,7 +198,9 @@ Für jede Prüfung: ob sie gegen den Code läuft, den das Werkzeug nutzt, ob sie
 | Suites Spacetime, Network, Topics | Aggregation und Geometrie von Raum-Zeit und Korrespondenzkreis, Zeichenfolge und Trefferbreite der Sehnen (`chordPaintOrder()`, `chordHitWidth()`), Zählung, Ordnung mit den Sprachen als eigener Gruppe, feste Tönungsskala und Treemap der Themen | ja, über die exportierten reinen Funktionen | das ganze HSA, Raster und Anteile gegen eine unabhängige Zählung für Paris 1882 bis 1892 | ja |
 | Suite Letters (seit `c6185bc`) | Briefe ohne Platz auf der Zeitachse, Datumsordnung, Richtung von der zentralen Person aus, Gruppen nach Jahr und Monat, Jahresprofil, voriger und nächster Brief eines Briefwechsels | ja, `letters-view.js` | Fixtures und das HSA, die Spalten 1913 und ohne Jahr gegen eine eigene Zählung der Datei | ja |
 | Suite Time (seit `c6185bc`) | Intervall eines Briefs auf der Achse, Wahl der Auflösung, Seite eines Briefs zur zentralen Person, Briefe und Abschnitte eines Zeitraums | ja, `timeline-view.js` | das HSA für 1912 und 1900 bis 1905 gegen eine getrennte Zählung | ja |
-| Suite Personenprofil | Briefe von, an und über eine Person, Raster nach Zeitraum und Genauigkeit der eigenen Briefe, Nennungen vor dem ersten Brief, Sprache als BCP-47-Adresse | ja, `person-profile.js` und `cmif-parser.js` | das HSA für Rudolf Meringer mit in Python gezählten Werten, Gauß und Bessel, dazu kleine erfundene Briefe |
+| Suite Personenprofil | Briefe von, an und über eine Person, Raster nach Zeitraum und Genauigkeit der eigenen Briefe, Nennungen vor dem ersten Brief, Sprache als BCP-47-Adresse | ja, `person-profile.js` und `cmif-parser.js` | das HSA für Rudolf Meringer mit in Python gezählten Werten, Gauß und Bessel, dazu kleine erfundene Briefe | ja |
+| Suite Overlap | Normverweise, Rollenvergleich, Belegmengen, Datumsentscheidung und Ortsindex im Export des Atlas | ja, Module des Atlas | HSA und Schönbach-Edition | ja |
+| Suite Exchange Years | Jahresvergleich zweier Briefwechsel mit Richtungen und Briefen ohne Jahr | ja, `exchange-analysis.js`, `exchange-year-chart.js` | das HSA | ja |
 | Suite Dashboard (seit `c6185bc`) | Zählungen der Startansicht, `countOf()`, `languageOrder()` und `dominantLanguages()`, Rahmen und Projektion der kleinen Karte | ja, `overview-view.js`, `selection-ui.js`, `mini-figures.js` | Fixtures und das HSA | ja |
 | Suite Compose (seit `b189cb5`) | `composeFigure()` für reines CMIF, Briefsätze ohne Koordinaten, einen erweiterten Bestand, Bestände ohne Datum und erwähnte Orte ohne Koordinaten, `missingSentence()` | ja, `start-compose.js` | Zusammenfassungen aus Fixtures | ja |
 | Suites Formatters, Security, Basket, correspSearch, DOM Cache | Anzeige der Unsicherheit, `sharedLetterLabel()`, Escaping, Korb, API-Antworten, DOM-Zugriff | ja | Fixtures, HSA, zwei gespeicherte API-Antworten | ja |
@@ -329,16 +331,16 @@ Berechnete Antworten, Stand 2026-11-14, Datei `hsa-letters.json` mit `meta.gener
 | US-47 | wie US-06 |
 | US-48 | wie US-16 |
 
-Keine berechnete Antwort haben US-29 und US-30 (Wikidata), US-38 (geprüft mit der Korpusprüfung), US-45 (nicht bedient), US-17, US-32 und US-33 (nicht mehr bedient). Für US-28 und US-34 ist die Antwort berechnet, die Darstellung, in der sie abzulesen war, ist entfallen. Am 2026-11-15 hat die kuratierende Session in der Tabelle der unteren Zeitfigur die Antworten zu US-28 und US-31 abgelesen und die 23 Briefe vom 4.2.1912 gezählt, den briefreichsten Tag nennt dort aber kein Element ([specification.md](specification.md#zeit)). Der spätere Browserlauf ist unten dokumentiert.
+Keine berechnete Antwort haben US-29 und US-30 (Wikidata), US-38 (geprüft mit der Korpusprüfung), US-45 (nicht bedient), US-17 und US-33 (nicht mehr bedient). Die Antworten zu US-28 und US-34 sind seit dem 13. Dezember 2026 in Chronik und Kalender ablesbar, die Probe im Skript liest sie noch aus der Tabelle der Zeitansicht. US-49 bis US-55 haben noch keine Aufgabe im Skript. Der spätere Browserlauf ist unten dokumentiert.
 
 ## Browser-Smoke-Test
 
-`tests/browser/smoke.py` startet einen lokalen Server auf `docs/`, steuert Chrome headless über Playwright und meldet je Prüfung eine Zeile. Erwartete Zahlen liest es aus den gebündelten Daten. Die Liste steht in `_checks()`, am Stand `65ea4b8` achtzehn Prüfungen ohne `--online` und `--axe`:
+`tests/browser/smoke.py` startet einen lokalen Server auf `docs/`, steuert Chrome headless über Playwright und meldet je Prüfung eine Zeile. Erwartete Zahlen liest es aus den gebündelten Daten. Maßgeblich ist die Liste in `_checks()`. Sie umfasst inzwischen auch Atlas, Einstieg, Kalender, Chronik, Vergleich und Personenprofil. Die folgenden Punkte erklären den Zweck der Prüfungen aus dem November:
 
 - Test-Runner ohne Fehlschlag
 - alle Ansichten der Liste `VIEWS` des Skripts mit dem HSA, seit `d9f740b` mit Raum-Zeit, ohne Konsolen- und Seitenfehler, Laden unter der Zeitgrenze (`--load-limit`, Vorgabe 5 Sekunden, Entscheidung E10)
 - Testdatei (seit dem Refactoring, ersetzt den Demo-Link): `demo-showcase.xml` wird über den Datei-Upload der Startseite geladen, der Dialog „Datensatz konfigurieren“ übersprungen, das Netzwerk hat mit seiner Standardschwelle Knoten. Die Prüfung sichert den Weg eigener Daten von der Startseite in den Explorer.
-- Stillgelegte Links (seit dem Refactoring, ersetzt „Tour einmal je Browser“): `view=activity` und `view=chronik` mit `demo=true&tour=0` öffnen die Zeitansicht ohne Konsolen- und Seitenfehler, ein Link mit `demo=true` ohne Datensatz führt auf die Startseite ohne den Hinweis auf den fehlenden Datensatz, `index.html?demo=true` bleibt auf der Startseite. Die Prüfung sichert, dass ältere Links nach dem Entfernen von Tutorial, Tagen und Chronik weiter öffnen.
+- Stillgelegte Links (seit dem Refactoring, ersetzt „Tour einmal je Browser“): `view=activity` und `view=chronik` mit `demo=true&tour=0` öffnen Kalender und Chronik ohne Konsolen- und Seitenfehler, ein Link mit `demo=true` ohne Datensatz öffnet die Übersicht des Archivs. Die Prüfung sichert, dass ältere Links weiter öffnen.
 - Link ohne Datensatz führt auf die Startseite mit Hinweis
 - Zurück führt zur vorigen Ansicht, geteilter Filterlink zeigt die gefilterten Briefe, deren Zahl die Prüfung seit `d9f740b` in der Auswahlzeile der Briefliste liest
 - CSV-Export mit BOM und Normdatenspalten, Stern legt die Person in den Korb
@@ -352,7 +354,7 @@ Keine berechnete Antwort haben US-29 und US-30 (Wikidata), US-38 (geprüft mit d
 
 `--online` prüft zusätzlich einen geteilten correspSearch-Link gegen die API, über den Eintrag „Eigene Daten“ der Startseite. `--axe <Pfad>` führt axe-core über alle Seiten und die Startansicht bei 390px.
 
-Lücke: axe-core ist seit der Aufnahme von Raum-Zeit in `VIEWS` nicht gelaufen. Kopf und Fuß von Startseite und Projektseite, die Schiene, die Sprachlegende der einzelnen Ansichten und die neuen Angaben im Briefdialog haben keine eigene Prüfung.
+Lücke: axe-core ist seit der Aufnahme von Raum-Zeit in `VIEWS` nicht gelaufen. Kopf und Fuß von Startseite und Projektseite, die Filterseitenleiste, die Sprachlegende der einzelnen Ansichten und die neuen Angaben im Briefdialog haben keine eigene Prüfung.
 
 ## Korpusprüfung
 
@@ -407,7 +409,7 @@ Die folgenden älteren Grenzen werden durch den Prüfstand vom 2026-11-16 ergän
 - Die Raum-Zeit-Ansicht unter axe-core.
 - Raster und Anteile, Briefliste, Zeitansicht, Startansicht und Startseite über ihre Modultests und Smoke-Prüfungen hinaus. Gedeckt durch Lesetests frischer Leser an Startseite und Raster und Gegenzählungen der Bau-Agenten an `hsa-letters.json`, je in deren Berichten, nicht unabhängig wiederholt.
 - Alles vom 2026-11-14 und 2026-11-15 bei 200 Prozent Zoom und mit einem Screenreader, darunter die Sprachlegende in jeder Ansicht bei 360 Pixel.
-- Zoom auf 200 Prozent, andere Browser als Chrome, Excel mit dem BOM.
+- Der klassische Explorer bei 200 Prozent Zoom und in Firefox und WebKit, Excel mit dem BOM. Für den Atlas liegen einzelne Durchgänge in WebKit vor.
 - Der Wissenskorb mit Einträgen, die dunkle Grundkarte und der Exportdialog im neuen Farbschema.
 - Fachliche Richtigkeit von Zusammenführung, Entsprechungen und unplausiblen Jahren. Das entscheiden die Editionen.
 
@@ -453,9 +455,13 @@ Gemessen mit dem vorhandenen `check_ui_density.cjs`, Profil `page` für Einstieg
 
 Der unabhängige Prüfer bewertete die vorgelegten Befunde zu Einstieg, About und Startansicht als Verbesserungsbedarf ohne beobachteten Funktionsblocker. Eine umfassende Dichtekonformität oder UI-Abnahme wurde nicht erreicht. Eine Umgestaltung der bereits gutgeheißenen Startfigur wurde in dieser Abschlussrunde nicht vorgenommen.
 
+## Prüfung des Atlas vom 28. November 2026
+
+Der Browser-Smoke-Test spielt den Kartenstart, den 3D- und 2D-Belegweg, den Absenderfilter, den JSON-Export und den Mehrdateiimport durch. Graz 1913 ergibt 59 Nachweise, nach Filterung auf Schuchardt als Absender 48. Die gedruckten Editionen für Königsberg 1835 liefern die Briefnummern 37 und 173. Die Anwendungssuite und der Browser-Smoke-Test bestanden. Die zusätzlichen Atlas-Prüfungen kontrollieren die Fensterzahl bei Kamerabewegung, die Rückkehr zur lokalen Grundkarte bei blockierten Kacheln sowie den SVG-Fallback mit Tastatur. Der Ortsvergleich prüft das Ortspaar und seine gemeinsamen Versandjahre gegen den gebündelten HSA-Datensatz. Der Perspektivwechsel erhält den geöffneten Beleg und die Kamerastellung. Eine fachliche Nutzungsprüfung bleibt offen.
+
 ## Stand
 
-Am 2026-11-15 registriert `run-all-tests.js` achtzehn Suites: CMIF Parser, Aggregation, Formatters, Security, Research Paths and Export, Demo, correspSearch, Spacetime, Network, Topics, Selection, Letters, Time, Dashboard, Compose, State Manager, DOM Cache, Basket. Neu seit dem Stand von `34fedd9` sind Letters, Time und Dashboard (`c6185bc`) und Compose (`b189cb5`), Topics ist mit dem Raster neu gefasst (`7cbe3c3`). Das Refactoring hat mit der Tagesansicht und den Forschungspfaden deren Tests entfernt, die Zahl der Modultests sank von 191 auf 181. Parserprüfung und Durchgang über die Ansichten (`f856e11` bis `65ea4b8`) haben Tests in den Suites CMIF Parser, Aggregation, Formatters, Network, Topics und Research Paths and Export ergänzt. Suites und Smoke-Prüfungen sind aus den Dateien gezählt.
+Welche Suites laufen, steht in `run-all-tests.js`. Am 2026-11-15 waren es achtzehn: CMIF Parser, Aggregation, Formatters, Security, Research Paths and Export, Demo, correspSearch, Spacetime, Network, Topics, Selection, Letters, Time, Dashboard, Compose, State Manager, DOM Cache, Basket. Neu seit dem Stand von `34fedd9` sind Letters, Time und Dashboard (`c6185bc`) und Compose (`b189cb5`), Topics ist mit dem Raster neu gefasst (`7cbe3c3`). Das Refactoring hat mit der Tagesansicht und den Forschungspfaden deren Tests entfernt, die Zahl der Modultests sank von 191 auf 181. Parserprüfung und Durchgang über die Ansichten (`f856e11` bis `65ea4b8`) haben Tests in den Suites CMIF Parser, Aggregation, Formatters, Network, Topics und Research Paths and Export ergänzt. Suites und Smoke-Prüfungen sind aus den Dateien gezählt.
 
 Läufe:
 
@@ -591,4 +597,4 @@ Die Bestandssuche wurde bei 1280 und 360 px mit „Bessel“ durchgespielt. Bess
 
 Ein Gegenprüfer widerlegte drei Punkte, die anschließend behoben wurden. Beim Bestand „Briefe an Johann Wolfgang Goethe“ ergeben die Jahrzehnte 15.347 bei 15.312 Briefen, weil Datumsspannen mehrfach zählen. Personen erschienen doppelt über VIAF und GND. Die Trefferzählung wartete bei einem ausgefallenen Dienst bis zu 45 Sekunden. lobid sortierte live nach Namensähnlichkeit, sodass „Goethe“ und „Gauß“ die bekannten Personen nicht fanden. Seither liest die Suche ein mitgeliefertes Register. `preprocessing/build_correspsearch_persons.py` hat es am 2026-11-29 aus der BEACON-Liste (15.623 GND-Kennungen) und lobid-gnd gebaut. 15.141 Kennungen haben einen Namen, 482 hat lobid nicht. Danach fand die Suche Carl Friedrich Gauß, Johann Wolfgang von Goethe, Friedrich Wilhelm Bessel und Hugo Schuchardt mit Briefzahl, ohne Anfrage an lobid. Die Smoke-Prüfung scheitert, wenn das Register fehlt oder diese drei GND-Kennungen nicht enthält.
 
-Zwölf weitere Befundgruppen der Durchsicht mit 30 Prüfern wurden einzeln nachgestellt. Sieben Fehler wurden behoben und im Browser nachgeprüft ([plan.md](plan.md#kritische-durchsicht-mit-30-prüfern-2026-11-29)). Prüfpfade, die die entfernten Beispiele oder die Kopfsuche des Einstiegs nutzten, öffnen die Bestände jetzt über ihre Direktlinks. Der Katalogdialog wird über seine Adresse geöffnet. Nach dem Schließen des Dialogs kehrt der Fokus zur Bestandssuche zurück.
+Zwölf weitere Befundgruppen der Durchsicht mit 30 Prüfern wurden einzeln nachgestellt. Sieben Fehler wurden behoben und im Browser nachgeprüft ([plan.md](plan.md)). Prüfpfade, die die entfernten Beispiele oder die Kopfsuche des Einstiegs nutzten, öffnen die Bestände jetzt über ihre Direktlinks. Der Katalogdialog wird über seine Adresse geöffnet. Nach dem Schließen des Dialogs kehrt der Fokus zur Bestandssuche zurück.

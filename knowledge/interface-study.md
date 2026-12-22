@@ -10,7 +10,7 @@ status: active
 language: de
 authors: [Christopher Pollin]
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-12-22
 related: [design, atlas, testing]
 ---
 
@@ -31,7 +31,7 @@ Die öffentliche [Startseite](https://dhcraft.org/CorrespExplorer/) führt über
 
 - Im HSA liegen 11.576 Nachweise. Davon haben 10.991 Tages-, 115 Monats- und 166 Jahresgenauigkeit. Bei 304 fehlt ein zuweisbares Jahr. 11.000 haben einen bekannten Absendeort, 10.333 lassen sich auf der Karte darstellen. Angaben zu erwähnten Personen stehen bei 6.551, Themen bei 6.635 und erwähnte Orte bei 3.435 Nachweisen. Empfangsorte fehlen. Versand- und Erwähnungsrollen führen zu verschiedenen Mengen. Die IDs 424 und 425 zeigen, warum gleiche Beteiligte am selben Tag keinen sicheren Dublettenschluss erlauben.
 - Das Dreieck umfasst 352 Nachweise aus drei Druckeditionen mit 53, 106 und 193 zu den jeweiligen Paaren gehörenden Einträgen. Die Jahresachse reicht von 1804 bis 1854. Bei 27 Nachweisen steht ein Intervall, bei drei ist das Datum unbekannt, bei zehn lässt sich kein einzelnes Achsenjahr angeben. Niedrige Sicherheit und Datumspräzision sind getrennte Eigenschaften. 320 Nachweise sind kartierbar. Bibliografie und Briefnummer identifizieren den Einzelbrief.
-- Die fünf Schönbach-Nachweise sind tagesgenau datiert und digital verlinkt. Vier haben einen Absendeort, einer einen Empfangsort. Vier gehen an Anton Emanuel Schönbach, einer an Anna Schönbach. Für 1900 enthält diese Edition keinen Nachweis. Das HSA führt die Person über VIAF, die Nachlassedition über die GND. Der dokumentierte Normdatenabgleich verbindet die Person. Die Briefnachweise behalten ihren jeweiligen Quellschlüssel.
+- Die fünf Schönbach-Nachweise sind tagesgenau datiert und digital verlinkt. Alle fünf haben einen Absendeort, einer zusätzlich einen Empfangsort. Vier gehen an Anton Emanuel Schönbach, einer an Anna Schönbach. Für 1900 enthält diese Edition keinen Nachweis. Das HSA führt die Person über VIAF, die Nachlassedition über die GND. Der dokumentierte Normdatenabgleich verbindet die Person. Die Briefnachweise behalten ihren jeweiligen Quellschlüssel.
 - Brief 8307 steht im CMIF am 25. Februar 1919. Der Poststempel und die zweite Anmerkung begründen die Lesart 25. Februar 1900. Der Wechsel erhöht für 1888–1905 die HSA-Zahl von 22 auf 23. Vier Nachlassnachweise bleiben im selben Vergleich. JSON und CSV des Fußmenüs umfassen damit 27 Nachweise. [Edition](https://gams.uni-graz.at/o:hsa.letter.8307)
 
 ## Forschung und Vergleichswerkzeuge
@@ -77,4 +77,4 @@ Der lokale Export schreibt alle Treffer der geöffneten Briefliste einschließli
 
 Der Abgleich mit `research-artefacts/interface-study/check-reading.mjs` prüft die IDs aus CSV und JSON gegen die Briefzeilen. Für Graz 1913 umfasst die Auswahl 59 Nachweise. Beim [Schönbach-Vergleich](http://127.0.0.1:48628/start/atlas.html?dataset=schoenbach-comparison&collectionYear=1900) verändert die alternative Datierung den HSA-Jahreswert von vier auf fünf und die gesamte Auswahl von 26 auf 27. In beiden Fällen kommt allein Brief 8307 hinzu. Der Test prüft Quelldatum, angewandtes Datum und die Verweise auf das Briefverzeichnis und die Editionsanmerkung. Für den lokalen Import wurden die fünf Nachweise aus `schoenbach.xml` und zwei gemeinsam geladene Dateien anhand der Quellenfelder rückverfolgt. Ein weiterer Prüffall entfernte Titel, Ortsangaben und Briefdaten aus einer im Browser erzeugten Kopie. Alle fünf Briefe blieben unter dem Dateinamen erreichbar.
 
-Die Fachlogik für Filter, Briefdetails und Serialisierung ist gemeinsam. Die statische Webfassung unter docs/ übernimmt die Briefliste und ihre Exportfelder. Der Einstieg verwendet die DHCraft-Marke. Die lokale Studie bewahrt das historische Werkzeuglogo. Ein parameterloser Aufruf der Startseite öffnet den Atlas mit Dateiauswahl und vier Forschungsfragen. Die Browserdurchgänge und der unabhängige Agententest prüfen Bedienung und Datenkonsistenz. Eine Beobachtung mit Forschenden steht aus.
+Die Fachlogik für Filter, Briefdetails und Serialisierung ist gemeinsam. Die statische Webfassung unter docs/ übernimmt die Briefliste und ihre Exportfelder. Der Einstieg verwendet die DHCraft-Marke. Die lokale Studie bewahrt das historische Werkzeuglogo. Am 29. November 2026 öffnete ein Aufruf der Startseite ohne Parameter den Atlas mit Dateiauswahl und vier Forschungsfragen. Die Browserdurchgänge und der unabhängige Agententest prüfen Bedienung und Datenkonsistenz. Eine Beobachtung mit Forschenden steht aus.

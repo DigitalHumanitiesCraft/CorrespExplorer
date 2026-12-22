@@ -600,7 +600,7 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
             probe=Probe(
                 _text_contains(num(days.total())), (f"{num(days.total())} im Text",)
             ),
-            manual="Die Zahl steht in der Beschreibung des Bestands hinter dem Info-Zeichen der Schiene; die Probe sucht sie nur im Text der Seite.",
+            manual="Die Zahl steht in der Beschreibung des Bestands unter „Bestand und Datenlage“ in der Filterseitenleiste; die Probe sucht sie nur im Text der Seite.",
         )
     )
     add(
@@ -955,7 +955,7 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
             "timeline",
             {"yearMin": busiest_day[:4], "yearMax": busiest_day[:4]},
             Probe(_busiest_day, (f": {busiest_day_n}",)),
-            manual="Kein Element nennt den briefreichsten Tag; die Probe zählt die Zeilen der Tabelle der unteren Zeitfigur je Datum, die nur 500 Zeilen zeigt.",
+            manual="Der Kalender (`view=activity`) nennt den briefreichsten Tag des gewählten Jahres; die Probe zählt noch die Zeilen der Tabelle der unteren Zeitfigur je Datum, die nur 500 Zeilen zeigt.",
         )
     )
 

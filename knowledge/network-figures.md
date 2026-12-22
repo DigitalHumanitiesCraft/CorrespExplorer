@@ -9,14 +9,14 @@ method:
 status: draft
 language: de
 created: 2026-11-14
-updated: 2026-11-15
+updated: 2026-12-22
 authors: [Christopher Pollin]
 related: [data, design, plan, specification]
 ---
 
 # Netzwerkfiguren für Briefdaten
 
-Dieses Dokument hält fest, was sich bei Briefdaten als Netz in Beziehung setzen lässt, welche Daten jede Art braucht und was daraus für das Werkzeug folgt. Es ist der Bericht eines Recherche-Agenten vom 2026-11-14, im Auftrag des Operators, der die Form des Korrespondenzkreises bezweifelte ([design.md](design.md)). Der Agent hat die unten genannten Quellen nach eigener Angabe im Volltext gelesen. Die bauende Session hat die Zuschreibungen nicht an den Quellen nachgeprüft, die Empfehlungen sind Vorschläge eines Agenten und vom Operator nicht entschieden.
+Dieses Dokument hält fest, was sich bei Briefdaten als Netz in Beziehung setzen lässt, welche Daten jede Art braucht und was daraus für das Werkzeug folgt. Es ist der Bericht eines Recherche-Agenten vom 2026-11-14, im Auftrag des Operators, der die Form des Korrespondenzkreises bezweifelte ([design.md](design.md)). Der Agent hat die unten genannten Quellen nach eigener Angabe im Volltext gelesen. Die bauende Session hat die Zuschreibungen nicht an den Quellen nachgeprüft, die Empfehlungen sind Vorschläge eines Agenten und vom Operator nicht entschieden. Die gerichtete Beziehung der Nennung zeigt seit dem 2026-12-22 das [Profil einer Person](design.md#eine-person-auf-der-zeitachse) auf einer Zeitachse, ohne Netz.
 
 ## Befund
 

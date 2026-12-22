@@ -9,7 +9,7 @@ method:
 status: draft
 language: en
 created: 2025-11-27
-updated: 2026-12-12
+updated: 2026-12-22
 authors: [Christopher Pollin]
 related: [specification, data, design, architecture]
 ---
@@ -22,7 +22,7 @@ Related: [specification.md](specification.md#adr-002-unsicherheit-sichtbar-mache
 
 User documentation: [about.html](../docs/about.html) (section "Umgang mit Unsicherheit")
 
-Test file: [data/test-uncertainty.xml](../docs/data/test-uncertainty.xml) (23 test cases)
+Test file: [data/test-uncertainty.xml](../docs/data/test-uncertainty.xml) (synthetic test cases 001 to 025)
 
 ---
 
@@ -53,7 +53,7 @@ The CMIF standard supports several ways to express uncertainty:
 
 ### HSA Dataset Analysis
 
-The Hugo Schuchardt Archive CMIF uses only implicit uncertainty. It marks no value as inferred, which is a statement about its markup and not about its editorial practice ([Editorial inference](#editorial-inference-postmarks-and-implausible-years)). Counts from `docs/data/hsa-letters.json` (11,576 letters, preprocessing of 2026-10-29), computed on 2026-10-29:
+The Hugo Schuchardt Archive CMIF uses only implicit uncertainty. It marks no value as inferred, which is a statement about its markup and not about its editorial practice ([Editorial inference](#editorial-inference-postmarks-and-implausible-years)). Counts from `docs/data/hsa-letters.json` (11,576 letters, generation date in `meta.generated`), computed on 2026-10-29 and confirmed on 2026-12-22:
 
 | Feature | Used | Count |
 |---------|------|-------|
@@ -84,7 +84,9 @@ The bundled HSA and the XML upload classify the precision of the sender, recipie
 | month | `when` as `YYYY-MM` | 115 |
 | year | `when` as `YYYY` | 166 |
 | range | `from` and `to`, `notBefore` and `notAfter`, or a single bound (then without year) | 0 |
-| unknown | No date attribute | 304 |
+| unknown | No date attribute, or an interval with only `from` or only `to` | 304 |
+
+An interval with only `from` keeps its date and year and is shown without a mark, like an exact date. With only `to` the year stays empty. This is a known gap, no bundled dataset has the case ([plan.md](plan.md#daten-und-parser)).
 
 Certainty records the explicit `cert` attribute independently of date precision. The HSA gives no `cert` on dates, so its JSON records `null` and its CSV leaves the field empty.
 
@@ -102,18 +104,14 @@ Of the 774 HSA places with GeoNames ID, 635 carry coordinates and 139 do not (`m
 
 ### 3. Person Identification
 
-`getPersonPrecision()` in `cmif-parser.js` classifies sender and recipient. Unknown patterns (`UNKNOWN_PERSON_PATTERNS`):
-
-```javascript
-[/^\[NN\]$/i, /^N\.?N\.?$/i, /^Unbekannt$/i, /^Unknown$/i, /^\?\?\?$/]
-```
+`getPersonPrecision()` in `cmif-parser.js` classifies sender and recipient. The patterns for an unknown name are `UNKNOWN_PERSON_PATTERNS` in the same file. They cover [NN], N.N., Unbekannt, Unknown, Unidentified, bilingual placeholders such as `Unbekannt/Unidentified` and `???`. For places `isUnknownPlaceName()` also accepts "ohne Ort".
 
 | Level | Detection | HSA Count (persons by `personKey`) |
 |-------|-----------|-----------|
 | unknown | No name, or a name matching the unknown patterns | 0 |
 | partial | Name contains `[NN]`, `[N.N.]` or `[?]` | 0 |
 | identified | Authority reference recognised by `parseAuthorityRef()` | 852 |
-| named | Name without authority reference; also organisations (`orgName`) | 179 |
+| named | Name without authority reference. An organisation (`orgName`) is identified when it has a reference and named otherwise | 179 |
 
 ---
 
@@ -121,7 +119,7 @@ Of the 774 HSA places with GeoNames ID, 635 carry coordinates and 139 do not (`m
 
 ### Date Display
 
-`formatDateWithPrecision()` in `formatters.js` writes the date, `getDatePrecisionClass()` adds the CSS class. Month names are German abbreviations (`Jan`, `Feb`, `Maer`, `Apr`, `Mai`, `Jun`, `Jul`, `Aug`, `Sep`, `Okt`, `Nov`, `Dez`).
+`formatDateWithPrecision()` in `formatters.js` writes the date, `getDatePrecisionClass()` adds the CSS class. Month names are German abbreviations (`Jan`, `Feb`, `Mär`, `Apr`, `Mai`, `Jun`, `Jul`, `Aug`, `Sep`, `Okt`, `Nov`, `Dez`).
 
 | Precision | Display | Icon (title) | CSS Class |
 |-----------|---------|--------------|-----------|
@@ -129,7 +127,7 @@ Of the 774 HSA places with GeoNames ID, 635 carry coordinates and 139 do not (`m
 | month | "Jun 1900" | `fa-calendar-alt` ("Nur Monat bekannt") | `.date-imprecise` |
 | year | "1900" | `fa-calendar-alt` ("Nur Jahr bekannt") | `.date-imprecise` |
 | range | "1.6.1900 – 30.6.1900" | `fa-arrows-alt-h` ("Zeitraum (notBefore/notAfter)") | `.date-range` |
-| uncertain (`cert="low"`) | date as for its precision, e.g. "15.6.1900" | `fa-question-circle` ("Unsichere Datierung (cert=low)"), replaces the other icons | `.date-uncertain` |
+| uncertain (`cert="low"`) | date as for its precision, e.g. "15.6.1900" | `fa-question-circle` ("Unsichere Datierung (cert=low)"), replaces the other icons, plus the visible word "unsicher" (`.date-flag`) | `.date-uncertain` |
 | unknown | "unbekannt" | `fa-question` ("Datum unbekannt") | `.date-unknown` |
 
 A range without `dateTo` shows the single date without icon. Colours of icons and classes come from tokens, see [design.md](design.md#unsicherheit); the classes are defined in `tokens.css` and `explore.css`.
@@ -138,11 +136,11 @@ In open letter details, the Atlas, classic Explorer and HSA demo share the same 
 
 ### Map Display
 
-Do not fake coordinates. Places without coordinates appear in the places view, not on the map; a notice in the places view names their number and offers the resolution through Wikidata on click. HSA, 2026-10-29: 635 of 774 places with GeoNames ID on the map, 139 without coordinates, plus `Unbekannt` (576 letters) without GeoNames ID.
+Do not fake coordinates. Places without coordinates appear in the places view, not on the map; a notice in the places view names their number and offers the resolution through Wikidata on click. In the HSA 635 of 774 places with GeoNames ID on the map, 139 without coordinates, plus `Unbekannt` (576 letters) without GeoNames ID.
 
 ### Person Display
 
-`formatPersonName()` and `getPersonInitials()` in `formatters.js`. Since 2026-11-14 the list of correspondents shows no initials. The card layout of the chronicle, the last place that showed them, was retired with the chronicle on 2026-11-14, so no view shows initials. `persons-view.js` still imports `getPersonInitials()` without calling it.
+`formatPersonName()` and `getPersonInitials()` in `formatters.js`. Since 2026-11-14 the list of correspondents shows no initials. No view shows initials, the present chronicle in `calendar-history.js` included. Only `test-formatters.js` still imports `getPersonInitials()`.
 
 | Precision | Display | Avatar |
 |-----------|---------|--------|
@@ -157,7 +155,7 @@ Do not fake coordinates. Places without coordinates appear in the places view, n
 
 Added on 2026-11-14 for TEI that describes each letter in its own record. Every rule is triggered by properties of the data and holds for any file that carries them.
 
-A value counts as inferred only where the source marks it, by `@evidence`, by a `@type` or `@ana` token supplied, deduced, inferred, conjecture or erschlossen, or by square brackets around the whole value. An unmarked value is taken as the edition gives it, with the precision of its attribute. The tool adds no doubt of its own. In the HSA, o:hsa.letter.10232 has `when="1887-04"` without `cert` or `evidence`, so the tool shows April 1887 with month precision and not as inferred, whatever the edition's reasons for giving only the month. The same holds for a read date beside a supplied wording. Whether the read value is itself an editorial fill-in is for the edition to say, and the supplied wording is kept beside it in `dateSupplied`.
+A value counts as inferred only where the source marks it, by `@evidence`, by a `@type` or `@ana` token supplied, deduced, inferred, conjecture or erschlossen, or by square brackets around the whole value. An unmarked value is taken as the edition gives it, with the precision of its attribute. The tool adds no doubt of its own. An example from the HSA and the case of a read date beside a supplied wording stand under [Erschlossene Angaben](data.md#erschlossene-angaben).
 
 | Property of the source | Detection in `cmif-parser.js` | Field | Display |
 |---|---|---|---|
@@ -178,19 +176,13 @@ A value counts as inferred only where the source marks it, by `@evidence`, by a 
 | Id in the register of the edition | `persName/@corresp`, or a `@ref` that is no authority record | `localRef` | key of the person where no authority record exists, so name variants of one register entry stay one person |
 | Same identified sender, recipients and day in two files | letters of different files after merging by shelfmark (`markParallels()`) | `parallels` with id and file of the others, `file` on every letter of a dataset from several files | section "Möglicherweise derselbe Brief in einer anderen Datei", filter "Auch in anderer Datei"; nothing is merged, both count |
 
-An inferred value is never shown as secured, a postmark and an address never as a place, and the tool decides nothing between differing records: the first record with a date leads, the others fill only what it lacks. A merged letter shows a date or place as inferred exactly when the record that value comes from marks it (since 2026-11-15; before, one marked record made the date of the merged letter inferred). The sidebar group "Überlieferung" (`LETTER_FEATURES` in `constants.js`, URL parameter `feat`) offers one filter per property the loaded dataset has, so each group can be listed; plain CMIF shows no such group. Unknown person patterns now include `Unidentified` and bilingual placeholders such as `Unbekannt/Unidentified`.
+An inferred value is never shown as secured, a postmark and an address never as a place, and the tool decides nothing between differing records: the first record with a date leads, the others fill only what it lacks. A merged letter shows a date or place as inferred exactly when the record that value comes from marks it (since 2026-11-15; before, one marked record made the date of the merged letter inferred). The sidebar group "Überlieferung" (`LETTER_FEATURES` in `constants.js`, URL parameter `feat`) offers one filter per property the loaded dataset has, so each group can be listed. Plain CMIF with undated letters, such as the HSA, shows only "Ohne Datum". The group is hidden where no property occurs.
 
 ---
 
 ## Filter Options
 
-```html
-<div class="filter-group" id="quality-filter-group">
-    <label><input type="checkbox" id="filter-precise-dates" /> Nur exakte Datierungen</label>
-    <label><input type="checkbox" id="filter-known-persons" /> Nur identifizierte Personen</label>
-    <label><input type="checkbox" id="filter-located-places" /> Nur lokalisierte Orte</label>
-</div>
-```
+The sidebar group "Datenlage" offers `#filter-precise-dates`, `#filter-known-persons` and `#filter-located-places` with their counts. A filter that all or no letters match is hidden.
 
 URL parameters: `precise=1`, `known=1`, `located=1`
 
@@ -200,13 +192,7 @@ Default: Show all data including uncertain entries.
 
 ## Statistics Display
 
-Since 2026-11-14 the section of the sidebar with these counts (`#sidebar-dataset`) stays hidden; `updateQualityIcons()` in `explore.js` still fills its icons, and the shares appear as the neutral data-situation figures of the start view. The icons give letters, persons and places a tooltip that names the share without exact value. The figures come from `datasetQuality()` in `research-paths.js`, the same source as the data-situation chips of the overview, so uploads and preprocessed datasets count alike. The icon is hidden when the share is zero. Until 2026-11-05 the icons read `meta.uncertainty` of the preprocessing.
-
-- Letters: every letter without day precision, "{n} ohne tagesgenaues Datum ({p}%)"
-- Persons: senders and recipients without authority id, counted by `personKey`, "{n} Personen ohne Normdatei-ID ({p}%)"
-- Places: places of dispatch without coordinates, counted by `placeKey`, "{n} Orte ohne Koordinaten ({p}%)"
-
-HSA, from `meta.uncertainty` of `hsa-letters.json` on 2026-10-29: 585 of 11,576 letters with imprecise or missing date (5.1 %: 115 month, 166 year, 304 unknown). The preprocessing writes no sender or place statistics, so the two other icons stay hidden for the HSA. Sidebar and overview count persons and places alike from the letters with `summarizeCorpus()`: 1,031 persons (senders and recipients by `personKey`) and 774 places (by `placeKey`, without the placeholder "Unbekannt", see `isKnownPlace()`). The quality icon of the persons card still counts senders.
+`datasetQuality()` in `research-paths.js` counts letters dated to the day, persons with an authority id and places with coordinates from the letters, so uploads and preprocessed datasets count alike. The start view shows the shares under "Bestand und Datenlage" in the sidebar, the filter group "Datenlage" of the sidebar shows the counts. Persons are senders and recipients by `personKey`, places are places of dispatch by `placeKey` without the placeholder "Unbekannt" (`isKnownPlace()`). The figures for the HSA stand under [Hugo Schuchardt Archiv](data.md#hugo-schuchardt-archiv).
 
 ---
 
@@ -220,7 +206,7 @@ For case 005 of `test-uncertainty.xml` the CSV gives `range` in `date_precision`
 
 ## Test Cases
 
-The file `data/test-uncertainty.xml` contains 23 cases organized in 4 sections:
+The file `data/test-uncertainty.xml` contains the cases 001 to 025 in four sections:
 
 ### Section A: Date Uncertainty (Cases 001-007)
 
@@ -261,7 +247,7 @@ The file `data/test-uncertainty.xml` contains 23 cases organized in 4 sections:
 |------|-------------|------------------|
 | 019 | Organization as sender | Name shown, isOrganization=true |
 | 020 | Multiple uncertainties | All indicators visible |
-| 021 | Letter with language (fr) | Language filter shows "Franzoesisch" |
+| 021 | Letter with language (fr) | Language filter shows "Französisch" |
 | 022 | Letter with subjects | Topics visible in Topics view |
 | 023 | Language target "None" with label Ladinisch, as in the HSA source | Shown as "Ladinisch", not counted as a letter without language |
 | 024 | `from` and `to` on the same day, as correspSearch writes exact dates | Day precision, no range marker |

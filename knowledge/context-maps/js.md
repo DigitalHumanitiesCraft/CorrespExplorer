@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2026-11-16
-updated: 2026-12-12
+updated: 2026-12-22
 related: [../architecture, ../testing, ../design]
 ---
 
@@ -17,19 +17,26 @@ related: [../architecture, ../testing, ../design]
 
 - `session-dataset.js` speichert und liest den Upload im Tab für `upload.js` und `explore.js`. Die Ortsansicht meldet ergänzte Koordinaten an den Explorer zurück.
 
+ES-Module ohne Build-Schritt. Aufbau und Datenfluss beschreibt [architecture.md](https://github.com/DigitalHumanitiesCraft/CorrespExplorer/blob/main/knowledge/architecture.md), die Ansichtsmodule [views.md](views.md), die Tests [tests.md](tests.md).
+
+## Analyse im Atlas
+
 - `atlas-coverage.js` bildet die Teilmengen für die [Erschließung der Auswahl](../data.md#erschließung-der-auswahl). `atlas-contexts.js` zeigt sie im Bestandsprofil und im Dialog „Datenlage“.
 
 - `atlas-role-review.js` prüft Rollen und gemeinsame Quellenverweise für den Bestandsvergleich.
 
 - `atlas-concordance.js` liest lokale VIAF-GND-Konkordanzen und verwirft widersprüchliche Dateistrukturen. `atlas-data.js` liefert die gemeinsamen Belegkennungen für Briefexport und Vergleich.
 - `atlas-overlap.js` bildet in `atlas-contexts.js` den Vergleich nach GND- und VIAF-Kennungen und Rollen.
+- `atlas-map.js` verwaltet 2D-Kamera, Grundkarten, gruppierte Ortsmarken und Treffer. `atlas-timeline.js` zeichnet Monatsprofil, Chronologie und Jahresprofil. `atlas-topic-picker.js` ergänzt die Themenauswahl um ein Suchfeld. `atlas-catalog.js` ist der Dialog über dem Katalog von correspSearch.
+- `edition-cube.js` und `edition-cube-map.js` bilden den Editionsvergleich zu Schönbach in `edition-cube.html`.
 
-ES-Module ohne Build-Schritt. Aufbau und Datenfluss beschreibt [architecture.md](https://github.com/DigitalHumanitiesCraft/CorrespExplorer/blob/main/knowledge/architecture.md), die Ansichtsmodule [views.md](views.md), die Tests [tests.md](tests.md).
+- `atlas-people.js` liest die Personensuche von correspSearch, `atlas-records.js` zeichnet und ordnet die Belegzeilen.
 
 ## Einstiegspunkte
 
-- upload.js - Startseite `index.html`: Upload, URL-Feld, Beispieldatensätze, die Startgrafik über `initStartFigure()` und `showOwnDataset()` aus `start-figures.js`, Konfigurationsdialog mit Anreicherung und Abbruch über `AbortController`, `?notice=dataset-missing` meldet einen Link ohne seinen Datensatz, mehrere Dateien und eine Dateiliste `?files=data/….json` über `fetchListedFiles()` und `parseCMIFFiles()`
-- explore.js - Explorer `explore.html`: Laden mit sichtbarer Fehlermeldung (`#load-error`), URL-State über `state.fromURLParams()`, die Seitenleiste als schmale Leiste aus Zeichen (`initRail()`), deren Bestand, Zeitraum und Sprachen als Panels daneben öffnen, Filtereingaben mit den Gruppen Sprache, Themen, Datenlage und „Überlieferung“ (`buildFeatureFilter()`), Auswahlzeile am unteren Rand mit entfernbaren Marken, Ansichtswechsel, Export, Escape schließt die mobile Sidebar, Initialisierung der Ansichtsmodule, der Briefleiste und des Korbabschnitts der Sidebar. Ältere Links mit `view=activity` oder `view=chronik` öffnen die Zeitansicht, ein Link des entfernten Tutorials (`demo=true`) ohne Datensatz führt ohne Hinweis zur Startseite. Die Ansichten selbst liegen in `views/`. `VIEW_GROUPS` gliedert die Darstellungen nach Gegenstand, `syncViewVariants()` setzt die Umschaltung in den Kopf der aktiven Ansicht, `updateViewTitle()` schreibt deren Titel aus dem gefilterten Bestand
+- upload-entry.js - Dateiauswahl, Ablegen und Verzeichnis der Ansichten im Einstieg `atlas.html` ohne Bestand
+- upload.js - klassische Startseite `index.html`: Upload, URL-Feld, Beispieldatensätze, die Startgrafik über `initStartFigure()` und `showOwnDataset()` aus `start-figures.js`, Konfigurationsdialog mit Anreicherung und Abbruch über `AbortController`, `?notice=dataset-missing` meldet einen Link ohne seinen Datensatz, mehrere Dateien und eine Dateiliste `?files=data/….json` über `fetchListedFiles()` und `parseCMIFFiles()`
+- explore.js - Explorer `explore.html`: Laden mit sichtbarer Fehlermeldung (`#load-error`), URL-State über `state.fromURLParams()`, die Filterseitenleiste mit Versandjahren, Briefsprachen, Datenlage, „Überlieferung“ (`buildFeatureFilter()`) und dem aufklappbaren Bereich „Bestand und Datenlage“, `syncWorkspaceHeader()` für den gemeinsamen Arbeitskopf mit den Filtermarken, Briefzahl und Export in der Zeile am unteren Rand, Ansichtswechsel, Export, Escape schließt die mobile Sidebar, Initialisierung der Ansichtsmodule, der Briefleiste und des Korbabschnitts der Sidebar. `view=activity` öffnet den Kalender, `view=chronik` die Chronik. Ein Link des entfernten Tutorials (`demo=true`) ohne Datensatz öffnet die Übersicht des Archivs. Die Ansichten selbst liegen in `views/`. `VIEW_GROUPS` gliedert die Darstellungen nach Gegenstand, `updateViewTitle()` schreibt deren Titel aus dem gefilterten Bestand
 - wissenskorb.js - Analyseseite `wissenskorb.html` des Wissenskorbs, lädt bei einem geteilten Link auf einen vorprozessierten Datensatz dessen Datei selbst, verlinkt nach einem `data/*.json`-Datensatz mit `?json=` zurück in den Explorer, exportiert über `lettersToCsv()` und `letterExportRow()` aus `export.js`, Farben über `readTokens()` aus `views/view-support.js`
 
 ## Personennetz im Atlas
@@ -56,9 +63,16 @@ ES-Module ohne Build-Schritt. Aufbau und Datenfluss beschreibt [architecture.md]
 
 ## Gemeinsame Helfer
 
+- letter-evidence.js - Belegfelder, Herkunft und Links eines Briefs für Atlas, Explorer, Wissenskorb und `briefwechsel.html`
+- letter-filters.js - Prüfung eines Briefs gegen die Filter, gemeinsam für Atlas und `state-manager.js`
+- filter-sidebar.js - Öffnen, Schließen und Briefzahl der Filterseitenleiste in Atlas und Explorer
+- catalogue-index.js - Wortindex der Personen und Bestände für die Bestandssuche
+- site-frame.js - Projektlinks im Kopf von Startseite und Explorer
+- start-profiles.js - Jahresprofile der Beispielbestände in `index.html` und `atlas.html`
+- briefwechsel.js - die eigenständige Seite `briefwechsel.html`
 - spacetime-renderer.js - Projektion, Länderumrisse und Größenberechnung der drei Raum-Zeit-Ansichten. Zeichnet die Atlasmarken und den Editionsvergleich als SVG und die Bewegung im Atlas als Canvas. Die kontinuierlichen Jahresprofile des Explorers liegen im selben Modul. Die jeweiligen Seiten halten Kamera, Filter und Zugang zu Briefbelegen.
 - utils.js - Escaping (`escapeHtml`, `safeUrl`, `isAllowedJsonPath`), `csvCell`, `downloadFile`, `showToast`, Dialoge (`openModal`, `closeModal`, `enableModalKeyboard` mit Fokusfalle, die nur bei Änderungen an Dialogen prüft), Normdaten (`parseAuthorityRef` mit VIAF in beiden URI-Formen, `parseGeoNamesRef`, `buildAuthorityLink`, `personAuthority`), `classifyDate` (`from` gleich `to` gilt als genaues Datum), `httpErrorMessage` (deutscher Grund, auch ohne Statustext unter HTTP/2), `sameFilterParams` (Zurück-Navigation), `isMultiYearSpan` und `datedYearRange` (Spannen über mehrere Jahre), `ignoreMissingStyleImages` für Symbole, die der Grundkarte fehlen, `personKey`, `placeKey`, `isUnknownPlaceName`, `isKnownPlace` (Platzhalter wie „Unbekannt“ zählen nicht als Ort), `cleanId`, `buildIndices`, `debounce`, reduzierte Bewegung (`prefersReducedMotion`, `motionMs` für D3-Übergänge, `settleWithoutMotion` für Kräftelayouts), `letterRecipients()` für jede Stelle, die Empfänger zählt oder zeigt, `foldText()` als Suchform ohne Diakritika
-- constants.js - Sprachfarben (`LANGUAGE_PALETTE` für die häufigsten Sprachen, ein Grau für die übrigen, `computeLanguageColors()`, `isRestLanguage()`), die eine Bezeichnungstabelle `LANGUAGE_LABELS` mit `languageLabel()` und `registerLanguageLabels()`, `NO_LANGUAGE` für Briefe ohne Sprache, `VIEWS` mit den Ansichten und den älteren Namen `chronik` und `activity`, die die Zeitansicht öffnen, Karten-, Netzwerk- und API-Vorgaben, Korbgrenzen `BASKET_LIMITS`, `LETTER_FEATURES` mit den Merkmalen der Überlieferung für Filter, Übersicht und Export
+- constants.js - Sprachfarben (`LANGUAGE_PALETTE` für die häufigsten Sprachen, ein Grau für die übrigen, `computeLanguageColors()`, `isRestLanguage()`), die eine Bezeichnungstabelle `LANGUAGE_LABELS` mit `languageLabel()` und `registerLanguageLabels()`, `NO_LANGUAGE` für Briefe ohne Sprache, `VIEWS` mit den Ansichten einschließlich `activity` (Kalender) und `chronik` (Chronik), Karten-, Netzwerk- und API-Vorgaben, Korbgrenzen `BASKET_LIMITS`, `LETTER_FEATURES` mit den Merkmalen der Überlieferung für Filter, Übersicht und Export
 - exchange-analysis.js - gemeinsame Auswertung von Briefpaar, Jahr und belegter Schreibrichtung für Atlas, klassischen Explorer und HSA-Demo. Die Beleggruppen enthalten die ursprünglichen Datensätze.
 - selection-ui.js - Teile, die alle Ansichten für die Anzeige und das Setzen der Auswahl teilen: `countOf()` als eine Form für Zählangaben, `renderLanguageKey()` für die Sprachlegende, die zugleich der Sprachfilter ist, `languageCategory()`, `languageColor()` und `dominantLanguages()` für die eine Ordnung und Farbe der Sprachen, `CHOOSABLE` und `OVER_MARK` als Klassen für wählbare Marken, `PALE_TOKEN` und `OUTSIDE_OPACITY` für das blasse Ganze. Genutzt von `explore.js`, das mit `renderViewLanguageKey()` jeder Ansicht dieselbe Sprachlegende als Abhängigkeit reicht, und von den Ansichten
 - dom-cache.js - `elements` mit Gettern für wiederholt genutzte Elemente des Explorers und `getById()`, `initDOMCache()` lädt die ersten vorab

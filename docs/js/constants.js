@@ -33,7 +33,7 @@ export const NO_LANGUAGE = '_none';
  * three largest segments of a stacked bar stay apart without relying on hue.
  * Hue alone carries about seven categories (Healey 1996), so only the most frequent languages
  * of a dataset get a colour; the rest share LANGUAGE_REST_COLOR and stay reachable by name in
- * the sidebar filter, the tooltips and the data table. design.md, Datenvisualisierung.
+ * the sidebar filter, the tooltips and the data table. design.md, Farben.
  */
 const LANGUAGE_PALETTE = ['#0072B2', '#E69F00', '#009E73', '#CC79A7', '#56B4E9', '#D55E00'];
 const LANGUAGE_REST_COLOR = '#8C8676';  // warm grey: "Übrige Sprachen"

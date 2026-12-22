@@ -16,7 +16,7 @@ The Atlas opens a collection with a time profile suited to its data. Where topic
 
 The [1913 letter calendar](https://dhcraft.org/CorrespExplorer/explore.html?json=data/hsa-letters.json&view=letters&year=1913) also shows entries whose exact day is unknown. They remain accessible under **Ohne genauen Tag in 1913**. The [published HSA comparison](https://dhcraft.org/CorrespExplorer/briefwechsel.html) shows the documented exchanges with Georges Lacombe and Julio de Urquijo on the same timeline. Select a year in a row to inspect its letters.
 
-The [development workspace](knowledge/plan.md#neubau-der-gemeinsamen-arbeitsfläche) integrates correspondence comparison into the Persons area. Two marked correspondents open a comparison for the same collection and filters. A year opens the shared evidence list, and a letter opens its edition record. This work is tracked separately from the tagged public preview.
+The classic Explorer integrates correspondence comparison into the Persons area. Two marked correspondents open a comparison for the same collection and filters. A year opens the shared evidence list, and a letter opens its edition record. Open work is listed in the [plan](knowledge/plan.md).
 
 ## Data, sources and privacy
 

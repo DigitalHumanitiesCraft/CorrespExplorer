@@ -1120,7 +1120,7 @@ function initUrlState() {
 /**
  * Sidebar filters for what the source records about the transmission of a letter (postmark,
  * inferred date or place, several recipients). A feature no letter of the dataset has gets no
- * checkbox, so plain CMIF shows no such group.
+ * checkbox, so plain CMIF shows at most the letters without a date.
  */
 function buildFeatureFilter() {
     const group = document.getElementById('feature-filter-group');

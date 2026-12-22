@@ -24,10 +24,6 @@ related: [project, data, specification, architecture, design, testing, plan, jou
 
 Die Wissensbasis von CorrespExplorer richtet sich an Menschen und Coding-Agents, die am Werkzeug arbeiten. Sie liegt unter `knowledge/` im Repository-Root, außerhalb des ausgelieferten Ordners `docs/`, und wird nicht als Teil der Website ausgeliefert ([ADR-008](specification.md#adr-008-wissensbasis-nicht-auf-der-website)). Die Arbeitsregeln für Agenten stehen in `CLAUDE.md` im Repository-Root, code-nahe Übersichten in `knowledge/context-maps/js.md`, `knowledge/context-maps/views.md`, `knowledge/context-maps/tests.md` und `knowledge/context-maps/css.md`. Die gemeinsame Schemaversion der Dokumente steht im Feld `version` dieses Index.
 
-[CorrespExplorer als Forschungswerkzeug](research-workspace.md) fasst Daten, Forschungszugänge, Gestaltungsentscheidungen, Prüfstand und offene Fragen der statischen Webfassung einschließlich des Ortsvergleichs Graz und Wien zusammen.
-
-Den [Import im selben Tab](architecture.md#architecture) und die [Prüfung der Empfangsdaten](testing.md#empfangsdatum-und-übermittlung) verbindet die Frage, welche Belege sich nach einem erneuten Laden erhalten haben.
-
 ## Dokumente
 
 | Pfad | Funktion | Routing Question | Aktualisierung |
@@ -46,6 +42,7 @@ Den [Import im selben Tab](architecture.md#architecture) und die [Prüfung der E
 | [network-figures.md](network-figures.md) | Domain knowledge | Was lässt sich bei Briefdaten als Netz in Beziehung setzen, und welche Daten braucht es? | vor jeder Arbeit am Netzwerk |
 | [atlas.md](atlas.md) | Design | Wie arbeiten Zeit, Karte, Raum–Zeit, Briefwechsel und Bestandssuche im Atlas, und woran wird das geprüft? | bei Änderungen am Atlas |
 | [interface-study.md](interface-study.md) | Provenance | Welche Einstiege wurden lokal verglichen, und wie wurde entschieden? | bei Rückgriff auf die Studie |
+| [research-workspace.md](research-workspace.md) | Provenance | Wie stand das Werkzeug am 29. November 2026? | keine, Kandidat zur Löschung |
 
 ## Atlas
 
@@ -56,7 +53,7 @@ Den [Import im selben Tab](architecture.md#architecture) und die [Prüfung der E
 ## Modulübersichten
 
 - [JavaScript](context-maps/js.md) erschließt die Einstiegspunkte und geteilten Module.
-- [Ansichten](context-maps/views.md) beschreibt ihre Abhängigkeiten und Exporte.
+- [Ansichten](context-maps/views.md) nennt je Modul, was die Ansicht zeigt.
 - [Tests](context-maps/tests.md) erschließt die registrierten Suites.
 - [CSS](context-maps/css.md) beschreibt Ladereihenfolge und Zuständigkeit der Stylesheets.
 
@@ -71,8 +68,8 @@ Den [Import im selben Tab](architecture.md#architecture) und die [Prüfung der E
 ## Lesepfade
 
 - Sessionstart: `CLAUDE.md`, der Abschnitt `## Open` am Anfang von [journal.md](journal.md), dieser Index, dann [plan.md](plan.md) und die Dokumente der Aufgabe.
-- Neue Funktion oder Ansicht: [specification.md](specification.md) (Story und Aufgabe), [design.md](design.md) (Aufbau, gemeinsame Regeln und Rückmeldungen des Operators), [architecture.md](architecture.md#wo-eine-neue-ansicht-ansetzt).
-- Gemeinsame Regeln der Ansichten: [design.md](design.md#gemeinsame-regeln-aller-ansichten), die geteilten Teile in [architecture.md](architecture.md#module), was nach dem Durchgang offen ist, in [plan.md](plan.md#durchgang-nach-den-gemeinsamen-regeln).
+- Neue Funktion oder Ansicht: [research-situations.md](research-situations.md) (welcher Arbeit sie dient), [specification.md](specification.md) (Story und Aufgabe), [design.md](design.md) (Aufbau, gemeinsame Regeln und Rückmeldungen des Operators), [architecture.md](architecture.md#wo-eine-neue-ansicht-ansetzt).
+- Gemeinsame Regeln der Ansichten: [design.md](design.md#gemeinsame-regeln-aller-ansichten), die geteilten Teile in [architecture.md](architecture.md#module), wo die Oberfläche abweicht, in [design.md](design.md#abweichungen-am-2026-12-22).
 - Aufräumen: [architecture.md](architecture.md#ungenutzt), [plan.md](plan.md#aufräumen).
 - Daten und Parser: [data.md](data.md#was-der-parser-liest), [uncertainty-specification.md](uncertainty-specification.md), [testing.md](testing.md#korpusprüfung).
 - Prüfrunde: [testing.md](testing.md#feste-aufgaben) mit den Aufgaben der Specification und `verification/task_set.py`, Befunde nach [plan.md](plan.md).
@@ -80,7 +77,7 @@ Den [Import im selben Tab](architecture.md#architecture) und die [Prüfung der E
 
 ## Konvention
 
-Die Wissensbasis folgt der Konvention für Promptotyping Documents mit ihren Vorlagen (https://dhcraft.org/Promptotyping/templates/convention.md). Bis Oktober 2026 (Commit `29dfc15`) bestand sie aus Journal, Context Map, einer Liste bekannter Probleme und Themendokumenten. Am 2026-11-14 wurde sie nach der neuen Richtung des Werkzeugs distilliert, am 2026-11-15 nach dem Umbau von Startseite, Startansicht, Briefliste, Zeit und Themen erneut, nach dem anschließenden Refactoring kuratiert und nach Parserprüfung und Durchgang über die Ansichten noch einmal kuratiert ([Journal](journal.md)).
+Die Wissensbasis folgt der Konvention für Promptotyping Documents mit ihren Vorlagen (https://dhcraft.org/Promptotyping/templates/convention.md). Bis Oktober 2026 (Commit `29dfc15`) bestand sie aus Journal, Context Map, einer Liste bekannter Probleme und Themendokumenten. Am 2026-11-14 wurde sie nach der neuen Richtung des Werkzeugs distilliert, am 2026-11-15 nach dem Umbau von Startseite, Startansicht, Briefliste, Zeit und Themen erneut, nach dem anschließenden Refactoring kuratiert und nach Parserprüfung und Durchgang über die Ansichten noch einmal kuratiert. Am 2026-12-22 wurde sie gegen Code, Daten und Oberfläche geprüft und auf die Forschungssituationen als Maßstab ausgerichtet ([Journal](journal.md)).
 
 ## Begriffe
 
@@ -98,7 +95,7 @@ Ein TEI-Eintrag, der einen Brief in einem eigenen Datensatz beschreibt, etwa ein
 
 ### Gegenstand
 
-Einer der Reiter des Explorers: Start, Briefe, Personen, Orte, Zeit, Themen. Ein Gegenstand hat eine oder mehrere Darstellungen.
+Einer der Reiter des Explorers: Übersicht, Briefe, Personen, Orte, Zeit, Themen. Ein Gegenstand hat eine oder mehrere Darstellungen.
 
 ### Darstellung
 
@@ -108,17 +105,37 @@ Eine Figur oder Liste zu einem Gegenstand, etwa Karte, Raum-Zeit und Liste unter
 
 Die Menge der Briefe unter allen gesetzten Filtern. Alle Darstellungen zeigen dieselbe Auswahl.
 
+### Arbeitskopf
+
+Der Bereich über jeder Darstellung mit Bestand, Reitern, Darstellungen und den gesetzten Filtern als entfernbare Marken („Gefiltert nach“).
+
+### HSA-Demo
+
+Die eigenständige Seite `briefwechsel.html`, die Schuchardts Briefwechsel mit zwei wählbaren Personen je Jahr nebeneinander zeigt.
+
+### Startseite
+
+In den Wissensdokumenten die klassische Startseite `index.html`, die nur mit Suchparameter oder Fragment erscheint. Der öffentliche Einstieg heißt dagegen Einstieg oder Atlas-Einstieg (`atlas.html`).
+
 ### Auswahlzeile
 
-Die Zeile am unteren Rand jeder Darstellung, der eine Ort für die Auswahl, mit der Zahl ihrer Briefe, „Gefiltert nach“ mit den Filtern als entfernbare Marken und „Filter aufheben“ ([design.md](design.md#auswahlzeile)).
+Die Zeile am unteren Rand jeder Darstellung mit der Zahl der Briefe in der Auswahl, dem Weg zu ihnen und dem Export. In älteren Texten nennt sie auch die Filter, die heute im Arbeitskopf stehen ([design.md](design.md#auswahlzeile)).
 
 ### Briefauszug
 
 Die Briefe der Auswahl als Liste über der Darstellung, geöffnet über die Zahl der Auswahlzeile (`letters-drawer.js`). In der Briefliste führt dieselbe Zahl zur Liste selbst.
 
-### Schiene
+### Filterseitenleiste
 
-Die Seitenleiste des Explorers als schmale Spalte aus Zeichen mit Hinweis und zugänglichem Namen, die sich zu vollen Beschriftungen öffnen lässt. Bestand, Zeitraum und Sprache öffnen je ein Feld daneben ([design.md](design.md#filterseitenleiste)).
+Die beschriftete Leiste mit den Filterfeldern in Atlas und klassischem Explorer, geöffnet über „Filter“ ([design.md](design.md#filterseitenleiste)). Sie ersetzte am 2026-11-29 die Schiene, eine schmale Spalte aus Zeichen, die in Journal und Rückmeldungen noch so heißt.
+
+### Forschungssituation
+
+Eine wiederkehrende Arbeit mit Briefen, etwa alles zu einer Person zu finden oder einen Brief im Zusammenhang zu deuten, beschrieben aus Studien und am Werkzeug durchgespielt ([research-situations.md](research-situations.md)). Sie ist der Maßstab für neue Stories.
+
+### Nur erwähnte Person
+
+Jemand, den Briefe des Bestands nennen, ohne dass dort ein Brief von ihm oder an ihn verzeichnet ist. Als Filter gewählt steht die Person für die Briefe, die sie nennen.
 
 ### Sprachlegende
 
@@ -138,7 +155,7 @@ Die Figur der Startseite aus den kleinen Darstellungen des Explorers und einem B
 
 ### Startansicht
 
-Die Darstellung „Start“ des Explorers, ein Dashboard kleiner echter Darstellungen, die einander filtern. Sie ist von der Startseite zu unterscheiden.
+Die Darstellung unter dem Reiter „Übersicht“ des Explorers, ein Dashboard kleiner echter Darstellungen, die einander filtern. Sie ist von der Startseite zu unterscheiden.
 
 ### Raster
 

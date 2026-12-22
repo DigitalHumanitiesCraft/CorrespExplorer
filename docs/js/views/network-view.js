@@ -1,6 +1,6 @@
 // Network View
 // Two modes. "Ego" draws one person in the centre with its correspondents and, one level up, the
-// persons their letters mention, every node labelled. "Gesamt" is the earlier force-directed graph
+// persons their letters mention, labelled as far as the labels fit. "Gesamt" is the earlier force-directed graph
 // of who wrote to whom, of contemporaries or of topics, kept because it serves other questions.
 
 import { debounce, foldText, searchableText, motionMs, personKey, letterSenders, letterRecipients, escapeHtml, subjectsByKey } from '../utils.js';

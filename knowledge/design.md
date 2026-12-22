@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-12-13
+updated: 2026-12-22
 authors: [Christopher Pollin]
 template:
   name: Vorlage Design
@@ -21,54 +21,52 @@ related: [specification, architecture, uncertainty-specification]
 
 # Design
 
-Im Briefbeleg stehen Versand, Übermittlung und Empfang zusammen. Die Reihenfolge ordnet die Rollen und behauptet keine gesicherte Chronologie. Vermutungen stehen bei der jeweiligen Angabe. Briefnummer, Signatur und Editionslink bleiben sichtbar, soweit vorhanden. „Quellen und Lizenz“ öffnet die längeren Herkunftsangaben und die weiteren Verweise.
+CorrespExplorer ist ein Forschungswerkzeug, dessen Oberfläche aus wenigen großen Figuren über einer gemeinsamen Auswahl besteht, mit ruhigem, papiernahem Charakter aus dem Logo. Dieses Dokument beschreibt den Aufbau der Oberfläche, zuletzt am 2026-12-22 gegen Code und Bildschirm geprüft, die Gestaltungsregeln und ihre Gründe und die Rückmeldungen des Operators, aus denen er entstanden ist. Farben, Abstände, Schriftgrößen, Radien, Schatten und Ebenen stehen in `docs/css/tokens.css`. Breakpoints stehen an den Media Queries, die sie verwenden. Ladereihenfolge und Zuständigkeit der Stylesheets stehen in `knowledge/context-maps/css.md`.
 
-CorrespExplorer ist ein Forschungswerkzeug, dessen Oberfläche aus wenigen großen Figuren über einer gemeinsamen Auswahl besteht, mit ruhigem, papiernahem Charakter aus dem Logo. Dieses Dokument beschreibt den Aufbau, wie er am 2026-11-15 nach dem Durchgang über alle Ansichten (`7e04269`, `65ea4b8`) im Code steht, die Gestaltungsregeln und ihre Gründe und die Rückmeldungen des Operators, aus denen er entstanden ist. Farben, Abstände, Schriftgrößen, Radien, Schatten und Ebenen stehen in `docs/css/tokens.css`. Breakpoints stehen an den Media Queries, die sie verwenden. Ladereihenfolge und Zuständigkeit der Stylesheets stehen in `knowledge/context-maps/css.md`.
-
-Abgenommen hat der Operator keinen Stand. Gesehen und gutgeheißen hat er die Startansicht des Explorers im Stand von `b189cb5`, die Startseite als Figur und das Raster als Themenansicht mit der Treemap als Anteile, jeweils im Abschnitt der Ansicht genannt. Alles andere vom 2026-11-14 und 2026-11-15 ist von Subagenten gebaut, von der koordinierenden Session am Bild gelesen, durch Modultests und Smoke-Test geprüft und vom Operator nicht gesehen. Der Stand bis `ce4dcf4` ist veröffentlicht und vor dem Push unabhängig gelesen worden ([Journal](journal.md)). Der Durchgang über die Ansichten nach den gemeinsamen Regeln ist danach gebaut, beim Schreiben nicht gepusht und noch nicht unabhängig gelesen.
+Abgenommen hat der Operator keinen Stand, die meisten Ansichten hat er seit ihrem Umbau im November 2026 nicht gesehen. Gesehen und gutgeheißen hat er die Startansicht des Explorers im Stand von `b189cb5`, die Startseite als Figur und das Raster als Themenansicht mit der Treemap als Anteile, jeweils im Abschnitt der Ansicht genannt. Was seit dem 2026-12-22 hinzukam, Personenprofil, Suche nach nur Erwähnten und Schritte zwischen Briefen, steht nur lokal und nicht auf der veröffentlichten Seite.
 
 ## Haltung
 
 - Die Oberfläche lässt die Daten sprechen. Eine Figur nimmt den größten Teil des Bildschirms ein, Kopf und Seitenleiste beschriften nicht, was ihre Bedienelemente selbst sagen.
 - Die Gliederung folgt den Gegenständen einer Korrespondenz, nicht der Darstellungstechnik.
 - Überblick zuerst, Belege auf Anforderung (Shneiderman, 1996, im Hauswissen als Mantra ausgeführt). Die Briefe einer Auswahl sind von jeder Figur aus einen Klick entfernt.
-- Nur unsichere Werte werden markiert, Lücken stehen als Lücken da und heißen Anreicherungspotential.
+- Nur unsichere Werte werden markiert, Lücken stehen als Lücken da und werden sachlich benannt.
 - Lesbarkeit geht vor Ästhetik. Auf Daten liegen keine Texturen oder dekorativen Verläufe, Daten ändern sich ohne Animation.
 
 ## Aufbau
 
 ### Gegenstände, Darstellungen und Auswahl
 
-Die Kopfzeile des Explorers nennt den Bestand und die Gegenstände Start, Briefe, Personen, Orte, Zeit und Themen. Ein Gegenstand, für den der Datensatz nichts enthält, erscheint nicht. Ein Gegenstand mit mehreren Darstellungen listet sie in einem Menü unter seinem Reiter, und der Reiter öffnet die zuletzt benutzte.
+Die Kopfzeile des Explorers nennt den Bestand und die Gegenstände Übersicht, Briefe, Personen, Orte, Zeit und Themen. Ein Gegenstand, für den der Datensatz nichts enthält, erscheint nicht. Ein Gegenstand mit mehreren Darstellungen zeigt sie in einer zweiten Zeile unter den Reitern, und der Reiter öffnet die zuletzt benutzte.
 
 | Gegenstand | Darstellungen |
 |---|---|
-| Start | Startansicht |
+| Übersicht | Startansicht |
 | Briefe | Briefliste |
 | Personen | Liste, Netzwerk, Erwähnungen, Vergleichen |
 | Orte | Karte, Raum-Zeit, Liste, Vergleichen |
-| Zeit | Zeit, Vergleichen |
+| Zeit | Jahre, Kalender, Chronik, Vergleichen |
 | Themen | Themen mit Raster und Anteile |
 
-Der Schalter zwischen den Darstellungen steht im Kopf der Ansicht neben dem Titel. „Vergleichen“ ist eine Handlung des Gegenstands und vergleicht, was er listet, bei Zeit zwei Zeiträume. Die älteren Adressen bleiben gültig, `view=activity` öffnet den Kalender, `view=chronik` die Chronik, `view=questions` die Startansicht.
+„Vergleichen“ ist eine Handlung des Gegenstands und vergleicht, was er listet, bei Zeit zwei Zeiträume. Die älteren Adressen bleiben gültig, `view=activity` öffnet den Kalender, `view=chronik` die Chronik, `view=questions` die Startansicht.
 
 ### Filterseitenleiste
 
 Atlas und klassischer Explorer öffnen „Filter“ über denselben Knopf im Kopf. Bei breitem Fenster steht die Leiste neben der Darstellung, bei schmalem Fenster öffnet sie sich über der Darstellung. Beim Öffnen per Knopf erhält das erste verfügbare Feld den Fokus. Escape und „Filter schließen“ geben den Fokus zurück. Schließen, Größenwechsel und Wechsel der Ansicht ändern die Auswahl nicht.
 
-„Versandjahre“ verwendet in beiden Leisten die Felder „Von“ und „Bis“. Überschreitet das neu eingegebene Jahr die andere Grenze, zieht diese nach. Der Zeitraum lässt sich weiterhin in den Zeitgrafiken wählen. Weitere Felder richten sich nach dem Bestand und dem Arbeitsbereich. Der klassische Explorer zeigt Briefsprachen, Datenlage und Überlieferung, sofern Angaben vorliegen. Bestandsbeschreibung und Wissenskorb bleiben erreichbar. Der Atlas bietet unter anderem Absendeort, Empfangsort und Personenrollen und nennt die gesetzten Filter in der Auswahlzeile. Beide Leisten bieten „Filter zurücksetzen“.
+„Versandjahre“ verwendet in beiden Leisten die Felder „Von“ und „Bis“. Überschreitet das neu eingegebene Jahr die andere Grenze, zieht diese nach. Der Zeitraum lässt sich weiterhin in den Zeitgrafiken wählen. Weitere Felder richten sich nach dem Bestand und dem Arbeitsbereich. Der klassische Explorer zeigt Briefsprachen, Datenlage und Überlieferung, sofern Angaben vorliegen. Bestandsbeschreibung und Wissenskorb bleiben erreichbar. Der Atlas bietet unter anderem Absendeort, Empfangsort und Personenrollen und nennt die gesetzten Filter im Arbeitskopf. Beide Leisten bieten „Filter zurücksetzen“.
 
 ### Auswahlzeile
 
-Am unteren Rand jeder Darstellung steht eine Zeile für die Auswahl (Regel 1). Sie nennt die Zahl der Briefe in der Form von Regel 7 („312 von 11.576 Briefen“), danach „Gefiltert nach“ mit den Filtern als entfernbare Marken in fester Folge (Person, Ort, Zeit, Sprache, Thema, Merkmale), „Filter aufheben“ und „Alle in der Liste“ als Weg in die volle Briefliste. Die Zahl öffnet die Briefe der Auswahl über der Darstellung, die ihren Zustand behält, mit einem Griff für die Höhe und Escape zum Schließen. Die Zeilen und der Dialog sind die der Briefliste. In der Briefliste steht die Zeile mit derselben Zahl, die dort zur Liste selbst führt, statt einen Auszug über ihr zu öffnen (seit `7e04269`). Eine Figur, die eine Auswahl setzt und ihre Briefe zeigen will, ruft `revealLetters()` auf, das den Auszug öffnet. Eigene Knöpfe, die Briefe einer Figur zeigen, hat keine Ansicht mehr.
+Am unteren Rand jeder Darstellung nennt eine Zeile die Zahl der Briefe in der Form von Regel 7 („312 von 11.576 Briefen“), mit Export und „Alle in der Liste“ als Weg in die volle Briefliste. Die Filter stehen oben im Arbeitskopf als „Gefiltert nach“ mit entfernbaren Marken in fester Folge (Person, Ort, Zeit, Sprache, Thema, Merkmale) und „Filter aufheben“, solange die Filterseitenleiste geschlossen ist. Die Zahl öffnet die Briefe der Auswahl über der Darstellung, die ihren Zustand behält (Wahl der bauenden Session, vom Operator nicht eigens entschieden), mit einem Griff für die Höhe und Escape zum Schließen. Die Zeilen und der Dialog sind die der Briefliste. In der Briefliste steht die Zeile mit derselben Zahl, die dort zur Liste selbst führt, statt einen Auszug über ihr zu öffnen (seit `7e04269`). Eine Figur, die eine Auswahl setzt und ihre Briefe zeigen will, ruft `revealLetters()` auf, das den Auszug öffnet. Eigene Knöpfe, die Briefe einer Figur zeigen, hat keine Ansicht mehr.
 
-Über oder unter jeder Figur mit Sprachfarben steht dieselbe Sprachlegende (Regel 2), die `explore.js` jeder Ansicht als `renderViewLanguageKey()` reicht. Ihre Marken zählen die Briefe unter allen Filtern außer der Sprache, damit eine abgewählte Sprache ihren Anteil behält und wieder wählbar ist. Wo eine Figur Farben außerhalb der Sprachen nutzt, nennt die Legende sie an ihrem Ende, etwa „Übrige Themen“ oder „Nur erwähnte Person“. Ohne Sprachdaten bleibt sie leer.
-
-Mit der Zeile sind der getönte Block „Gefiltert nach …“ in der Seitenleiste, die Linie am oberen Rand des Hauptbereichs, der Titel in der Auswahlfarbe und die Punkte an den Schaltern der Darstellungen entfallen. Den Auszug über die Darstellung zu legen statt neben sie, entschied die bauende Session nach dem Entwurf, den der Operator freigab. Gebaut in der Nacht zum 2026-11-15, vom Operator nicht gesehen.
+Über oder unter jeder Figur mit Sprachfarben steht dieselbe Sprachlegende (Regel 2), die `explore.js` jeder Ansicht als `renderViewLanguageKey()` reicht. Ihre Marken zählen die Briefe unter allen Filtern außer der Sprache, damit eine abgewählte Sprache ihren Anteil behält und wieder wählbar ist. Wo eine Figur Farben außerhalb der Sprachen nutzt, nennt die Legende sie an ihrem Ende, etwa „Thema“ oder „Nur erwähnte Person“. Kalender und Chronik haben keine Sprachlegende. Ohne Sprachdaten bleibt sie leer.
 
 ### Startseite
 
-Die Startseite bündelt Bestandssuche, Katalog und Personensuche links sowie Datei- und URL-Import rechts im Arbeitsbereich. Mobil stehen die Zugänge untereinander. Eine gemeinsame Figur zeigt gleichwertige Jahresprofile für die drei Beispielbestände. Jeder Bestandsname öffnet den ganzen Bestand. Der markierte Balken und sein Jahreslink öffnen im Atlas genau dieses Jahr. Die Profile verwenden eigene Achsenskalierungen, und Nachweise ohne eindeutiges Versandjahr stehen an der Achse. „Klassischer Explorer und Beispielbrief“ öffnet die bestehende Figur mit Karte, Personen und Zeit sowie den Datei- und URL-Import des klassischen Explorers. Ein Link mit Beispielbrief öffnet die Vorschau bereits an der richtigen Stelle.
+Öffentlicher Einstieg ist `atlas.html` mit der [Bestandssuche](#bestandssuche-im-einstieg), dem Jahresprofil des Hugo Schuchardt Archivs und einem Verzeichnis der Ansichten. `index.html`, `start.html` und `explore.html` ohne Parameter leiten dorthin. Dieser Abschnitt beschreibt die klassische Startseite, die nur mit Suchparameter oder Fragment erscheint.
+
+Die klassische Startseite bündelt Bestandssuche, Katalog und Personensuche links sowie Datei- und URL-Import rechts im Arbeitsbereich. Mobil stehen die Zugänge untereinander. Eine gemeinsame Figur zeigt gleichwertige Jahresprofile für die drei Beispielbestände. Jeder Bestandsname öffnet den ganzen Bestand. Der markierte Balken und sein Jahreslink öffnen im Atlas genau dieses Jahr. Die Profile teilen eine Jahresachse, ein Strich heißt, dass es in diesem Jahr Briefe gibt, seine Höhe nennt keine Zahl. Nachweise ohne eindeutiges Versandjahr stehen an der Achse. „Klassischer Explorer und Beispielbrief“ öffnet die bestehende Figur mit Karte, Personen und Zeit sowie den Datei- und URL-Import des klassischen Explorers. Ein Link mit Beispielbrief öffnet die Vorschau bereits an der richtigen Stelle.
 
 Die Wortmarke im Kopf führt in beiden Arbeitsbereichen zur Startseite. Namen von Beständen und die jeweils verfügbaren Ansichten stehen im Arbeitskopf. Der Fuß verbindet Auswahl, Belegzugang und Export mit dem Projektlink. Auf schmalen Arbeitsflächen führt „Über“ direkt zur Projektseite mit Quellen, Lizenzen und Quellcode.
 
@@ -87,7 +85,7 @@ Der Operator hat die Startseite als Figur zweimal gesehen. Zur ersten Fassung sa
 
 ### Startansicht des Explorers
 
-Die Startansicht ist ein Dashboard kleiner echter Darstellungen über der Auswahlzeile, neben der Schiene. Jede kleine Darstellung setzt dieselben Filter wie die Seitenleiste, zeigt die Briefe aller Filter außer ihres eigenen, hält den ganzen Bestand blass dahinter und markiert das Gewählte rostrot. Ihr Titel öffnet die Darstellung in voller Größe. Eine Zeile über allem sagt, dass ein Klick auf Person, Ort, Thema oder Sprache und das Ziehen über Jahre auswählen und alle Ansichten filtern.
+Die Startansicht, Reiter „Übersicht“, ist ein Dashboard kleiner echter Darstellungen. Jede kleine Darstellung setzt dieselben Filter wie die Seitenleiste, zeigt die Briefe aller Filter außer ihres eigenen, hält den ganzen Bestand blass dahinter und markiert das Gewählte rostrot. Ihr Titel öffnet die Darstellung in voller Größe. Eine Zeile über allem sagt, dass ein Klick auf Person, Ort, Thema oder Sprache und das Ziehen über Jahre auswählen und alle Ansichten filtern.
 
 - Zeit über die volle Breite: die Briefe je Jahr, gestapelt nach Sprache, der Bestand blass dahinter. Ziehen setzt den Zeitraum, ein gesetzter Zeitraum hat Griffe an beiden Enden, ein Klick wählt ein Jahr, Pfeiltasten gehen durch die Jahre.
 - Darunter die Sprachlegende über die Breite des Diagramms (`renderLanguageKey()`). Jede Sprache ist eine Marke so breit wie ihr Anteil an der Auswahl, mindestens so breit wie ihr Name, und schaltet ihren Filter. Die übrigen Sprachen sind eine Marke, die ihre Liste neben der Marke öffnet. Die Legende ist damit Anteilsbalken, Erklärung der Farben und Sprachfilter zugleich.
@@ -98,9 +96,9 @@ Die Startansicht ist ein Dashboard kleiner echter Darstellungen über der Auswah
 
 Die Zahlen von Personen, Orten und Themen stehen als Überschriften in der Form „95 von 774 Orten“ (`countOf()`), die Zahl der Briefe in der Auswahlzeile.
 
-Als Entwurfsreferenz bleibt die bidirektionale Verknüpfung der Ansichten erhalten. Ein gezogener Zeitraum aktualisiert Karte, Korrespondenzpartner, Sprachanteile und Themenprofile. Die Auswahl eines Orts oder einer Person wirkt umgekehrt auf das Jahresprofil. Der Gesamtbestand bleibt als blasser Bezugsrahmen sichtbar, und die Auswahlzeile nennt die aktiven Filter und öffnet die zugehörigen Briefnachweise. Das lässt sich an der [klassischen Übersicht](../docs/explore.html?json=data/hsa-letters.json&view=overview) und ihrer [Implementierung](../docs/js/views/overview-view.js) nachvollziehen. Ob eine künftige Oberfläche diese Rückkopplung nebeneinander oder mit einer Hauptfigur und einem kompakten Jahresprofil anbietet, bleibt eine Entwurfsfrage. Die klassische Übersicht gehört vorerst zur Referenz.
+Die gegenseitige Verknüpfung der kleinen Darstellungen bleibt Entwurfsreferenz. Das lässt sich an der [klassischen Übersicht](../docs/explore.html?json=data/hsa-letters.json&view=overview) und ihrer [Implementierung](../docs/js/views/overview-view.js) nachvollziehen. Ob eine künftige Oberfläche diese Rückkopplung nebeneinander oder mit einer Hauptfigur und einem kompakten Jahresprofil anbietet, bleibt eine Entwurfsfrage.
 
-Der Operator hat diese Ansicht im Stand von `b189cb5` am Hugo Schuchardt Archiv bei rund 1840 Pixel Breite gesehen und gutgeheißen („Ja, das finde ich gut.“). Schmale Schiene, Legende als Sprachbalken, Farbe nach Sprache in Kreis, Karte und Themen und die Zahlen als Überschriften entfallen nur auf sein Wort. Seither hat sich die Ansicht weiterbewegt: Filterzustand und Briefzahl stehen in der Auswahlzeile, die Hinweiszeile zum Auswählen ist hinzugekommen, der graue Ring der Erwähnten im kleinen Kreis ist entfallen, mit dem Refactoring auch der Knopf der Tour im Block des Bestands. Diesen Stand hat er nicht gesehen. Die kuratierende Session hat ihn am 2026-11-15 am Hugo Schuchardt Archiv im Browser mit dieser Beschreibung verglichen.
+Der Operator hat diese Ansicht im Stand von `b189cb5` am Hugo Schuchardt Archiv bei rund 1840 Pixel Breite gesehen und gutgeheißen („Ja, das finde ich gut.“). Schmale Schiene, Legende als Sprachbalken, Farbe nach Sprache in Kreis, Karte und Themen und die Zahlen als Überschriften sollten nur auf sein Wort entfallen. Die schmale Schiene ist seit 2026-11-29 (`0aa1ab2`) durch die beschriftete Filterseitenleiste ersetzt, ein Wort von ihm dazu ist nicht festgehalten. Hinzugekommen ist die Hinweiszeile zum Auswählen, entfallen der graue Ring der Erwähnten im kleinen Kreis. Zum heutigen Stand insgesamt hat er sich nicht geäußert.
 
 Enthält der Bestand bei mindestens der Hälfte der Briefpartner der zentralen Person nur eine Richtung, steht das als ruhiger Satz unter der Zahl der Personen (`oneSidedNote()`, Regel 9), damit niemand die fehlende Seite als Schweigen liest.
 
@@ -112,15 +110,17 @@ Wenn ein numerisch ausgeschriebener Tag vom vollständigen ISO-Datum abweicht, n
 
 Bei einem einzelnen gefilterten Jahr öffnet der Briefkalender direkt. Die Beschriftung über den Tageszellen nennt für die aktuelle Auswahl den Jahresbestand und die Zahl der Briefe mit genauem Tag. Er ordnet taggenau datierte Briefe den Kalendertagen zu. Die Zahl einer Zelle zählt die Briefe, zwei Marken zeigen Eingang und Ausgang bei der Bezugsperson. Eine Wahl öffnet die Briefbelege. Briefe ohne zuweisbaren Tag bleiben gesondert erreichbar.
 
-Die Zahl der Briefe nennt die Auswahlzeile. Über der Liste stehen nur die Treffer einer Suche („x von y Briefen enthalten den Suchbegriff“) und, wo die Zeilen von einer Person aus erzählt werden, der Satz „Mit [Person]: „von“ nennt den Absender, „an“ den Empfänger“. Darüber stehen Suche und Sortierung nach Datum (neueste oder älteste zuerst), Person und Ort, unter dem Jahresprofil die Sprachlegende.
+Die Zahl der Briefe nennt die untere Zeile. Über der Liste stehen nur die Treffer einer Suche („x von y Briefen enthalten den Suchbegriff“) und, wo die Zeilen von einer Person aus erzählt werden, der Satz „Mit [Person]: „von“ nennt den Absender, „an“ den Empfänger“. Darüber stehen Suche und Sortierung nach Datum (neueste oder älteste zuerst), Person und Ort, unter dem Jahresprofil die Sprachlegende.
 
 - Zeilen relativ zur zentralen Person: Das ist die Person des Personenfilters, sonst die Person, die an mindestens der Hälfte aller Briefe beteiligt ist. Eine Zeile nennt dann nur die Gegenseite mit „von“ oder „an“. Ohne zentrale Person steht Absender, Pfeil und Empfänger.
-- Spalten, die über die Zeilen fluchten: Stern zum Korb, Datum, die Personen als Knopf zum Dialog, Ort, die Sprache als Farbfeld, das die Sprachlegende erklärt (ihr Name steht im Hinweis am Zeiger und für Screenreader), dann die Angaben der Quelle (auch an, weitergeleitet an, ergänztes Datum, weitere Absendeorte, Poststempel, Anschrift oder Anschriften, Signatur, Zahl der Einträge, „Gleiche Signatur wie Brief vom …“).
+- Spalten, die über die Zeilen fluchten: Stern zum Korb, Datum, die Personen als Knopf zum Dialog, Ort, die Sprache als Farbfeld mit ihrem Namen, dann die Angaben der Quelle (auch an, weitergeleitet an, ergänztes Datum, weitere Absendeorte, Poststempel, Anschrift oder Anschriften, Signatur, Zahl der Einträge, „Gleiche Signatur wie Brief vom …“).
 - Gruppen: Eine Datumsordnung gruppiert nach Jahr, ein Jahr mit mehr als sechzig Briefen nach Monat, am Ende je eine Gruppe für jeden Grund, aus dem ein Brief nicht auf der Zeitachse steht. Eine Namensordnung gruppiert nach Anfangsbuchstaben. Die Bezeichnung der Gruppe steht in einer Randspalte und bleibt beim Scrollen sichtbar.
 - Jahresprofil als Navigation: Über der Liste zeigt eine schmale Figur die Auswahl je Jahr nach Sprache, leere Jahre eingeschlossen, und eine Spalte für die Briefe ohne Jahr, in einer Namensordnung je Anfangsbuchstabe. Eine Spalte springt zu ihren Briefen, die sichtbaren Gruppen sind in der Figur markiert.
 - Zeilen beim Scrollen: Jede Gruppe steht zuerst als leere Strecke ihrer geschätzten Höhe, ihre Zeilen werden geschrieben, wenn die Strecke in die Nähe des sichtbaren Teils kommt. So öffnet das ganze Archiv ohne zehntausend Zeilen, Bildlaufleiste und Sprung erreichen jeden Brief.
 
 Erschlossenes steht in eckigen Klammern mit einer Legendenzeile darüber. Der Dialog zeigt alles, was die Quelle zu dem Brief verzeichnet, auch was die Zeile schon sagt (Entscheidung des Operators vom 2026-11-14), mit Link zur Quelle und Weg zu correspSearch. Seit `65ea4b8` nennt er das ergänzte Datum neben dem gelesenen, weitere Absendeorte, jede Anschrift auf eigener Zeile und unter „Unter derselben Signatur“ die Briefe, die die Quelle unter derselben Signatur mit anderem Datum führt, jeder an Ort und Stelle zu öffnen. Gebaut in `c6185bc` und den folgenden Commits, vom Operator nicht gesehen.
+
+Im Briefbeleg stehen Versand, Übermittlung und Empfang zusammen. Die Reihenfolge ordnet die Rollen und behauptet keine gesicherte Chronologie. Vermutungen stehen bei der jeweiligen Angabe. Briefnummer, Signatur und Editionslink bleiben sichtbar, soweit vorhanden. „Quellen und Lizenz“ öffnet die längeren Herkunftsangaben und die weiteren Verweise.
 
 Atlas, klassischer Explorer und HSA-Demo verwenden im geöffneten Briefbeleg dieselben Angaben zu Versanddatum, Absendeort und dokumentierten Empfangsorten. Hinweise auf die Datierungsgenauigkeit und auf editorischen Zweifel stehen direkt am Datum. Der Editionslink folgt auf die Ortsangaben. Bibliografische Angabe, Datenanbieter, Datei sowie die Herkunft der Kartenkoordinaten stehen darunter, wenn sie bekannt sind. Die Metadatenquelle und ein ausgewiesener TEI-Volltext haben eigene Links. Fehlt ein Editionslink, steht das an seiner Stelle.
 
@@ -128,11 +128,11 @@ Atlas, klassischer Explorer und HSA-Demo verwenden im geöffneten Briefbeleg die
 
 Der Einstieg zeigt den ganzen Kreis. Beim Vergrößern und Verschieben werden zusätzliche Namen lesbar. An der Figur stehen die Bedeutung der Zeitrichtung, der Briefzahl und des Außenrings. Ein Bedienelement stellt die Gesamtansicht wieder her.
 
-Das Netzwerk öffnet als Korrespondenzkreis um eine Person, um die gewählte Person oder ohne Wahl um die Person mit den meisten Korrespondenten. Jeder Korrespondent steht in einem Abstand zur Mitte nach der Zahl der Briefe und in einem Winkel nach seinem ersten datierten Brief, Jahresmarken am Rand machen den Winkel lesbar. Jeder Punkt hat die Farbe der häufigsten Sprache seiner Briefe mit der Mitte, Organisationen ebenso, von Personen nur durch die quadratische Form unterschieden. Linien verbinden nur Korrespondenten, die einander schreiben, ihre Breite folgt der Zahl der Briefe. Die breitere Linie liegt oben und hat eine breitere unsichtbare Trefferfläche, damit ein Klick auf sie nicht die schmale daneben trifft (`chordPaintOrder()`, `chordHitWidth()`, seit `7e04269`). Die Personennavigation steht als Textleiste über der Figur. „Ansicht und Sprache“ öffnet die Netzwerkstufen mit ihren Personenzahlen und die Sprachlegende mit ihren Filtern. Die Erklärung von Winkel, Abstand und Außenring steht an der Figur. In der Stufe Erwähnte stehen die Personen, die in den Briefen genannt werden, ohne Korrespondenten der Mitte zu sein, auf einem äußeren Ring in Tinte, hohl, wer im Bestand nie einen Brief schreibt. Die Legende nennt diese Farbe als „Nur erwähnte Person“, solange der Ring steht. Im ganzen Netzwerk färbt die Figur nach Art oder Jahr mit eigener Legende, die Sprachlegende ist dort nur Filter. Ein Klick auf einen Korrespondenten wählt die Briefe zwischen ihm und der Mitte.
+Das Netzwerk öffnet als Korrespondenzkreis um eine Person, um die gewählte Person oder ohne Wahl um die Person mit den meisten Korrespondenten. Jeder Korrespondent steht in einem Abstand zur Mitte nach der Zahl der Briefe und in einem Winkel nach seinem ersten datierten Brief, Jahresmarken am Rand machen den Winkel lesbar. Jeder Punkt hat die Farbe der häufigsten Sprache seiner Briefe mit der Mitte, Organisationen ebenso, von Personen nur durch die quadratische Form unterschieden. Linien verbinden nur Korrespondenten, die einander schreiben, ihre Breite folgt der Zahl der Briefe. Die breitere Linie liegt oben und hat eine breitere unsichtbare Trefferfläche, damit ein Klick auf sie nicht die schmale daneben trifft (`chordPaintOrder()`, `chordHitWidth()`, seit `7e04269`). Über der Figur stehen die Netzwerkstufen „Briefpartner“, „Mit Erwähnten“ und „Gesamtnetz“ mit ihren Zahlen, „Sprachen“ öffnet die Sprachlegende mit ihren Filtern. Die Erklärung von Winkel, Abstand und Außenring steht an der Figur. In der Stufe „Mit Erwähnten“ stehen die Personen, die in den Briefen genannt werden, ohne Korrespondenten der Mitte zu sein, auf einem äußeren Ring in Tinte, hohl, wer im Bestand nie einen Brief schreibt. Die Legende nennt diese Farbe als „Nur erwähnte Person“, solange der Ring steht. Im ganzen Netzwerk färbt die Figur nach Art oder Jahr mit eigener Legende, die Sprachlegende ist dort nur Filter. Ein Klick auf einen Korrespondenten rückt ihn in die Mitte und wählt alle seine Briefe. Die Briefe zwischen ihm und der bisherigen Mitte öffnet die Zahl in der Liste.
 
 Der Operator bezweifelt die Form des Kreises ([Rückmeldungen](#rückmeldungen-des-operators)). Was sich bei Briefdaten als Netz in Beziehung setzen lässt, hat ein recherchierender Agent in [network-figures.md](network-figures.md) zusammengetragen. Fünf Fragen dort warten auf den Operator, am Bildschirm steht unverändert der Kreis.
 
-Entschieden von der bauenden Session, vom Operator nicht bestätigt: Nicht alle Punkte haben einen Namen, damit alle Korrespondenten im Bild stehen. Eine Liste unter dem Kreis führt alle mit Namen.
+Entschieden von der bauenden Session, vom Operator nicht bestätigt: Nicht alle Punkte haben einen Namen, damit alle Korrespondenten im Bild stehen. Eine Liste neben dem Kreis, auf schmalen Fenstern darunter, führt alle mit Namen.
 
 Die Liste der Personen führt zuerst alle mit eigenen Briefen, danach die nur Erwähnten mit der Zahl der Briefe, die sie nennen. Der Titel zählt beide getrennt, ein Auswahlfeld grenzt ein. Nur Erwähnte haben keinen Stern, weil der Korb Personen aus den Korrespondenten auflöst. Die Zeilen der Korrespondenten bestehen aus einem Farbfeld der häufigsten Sprache, Name, Zahl, Stern und Knopf zu den Details, „Körperschaft“ und „ohne Normdatensatz“ als Wort, die Sprachlegende darüber. Der Personen-Dialog zeigt zuerst, was der Datensatz sagt, Wikidata nur auf Klick. Die Darstellung „Erwähnungen“ ist ein Sankey-Fluss von Absendern über die gewählte Person zu den Erwähnten. Ihr Suchfeld steht in einer Zeile über der Figur, Flüsse und Seitenknoten stehen in der Farbe der häufigsten Sprache ihrer Briefe, die gewählte Person in der Auswahlfarbe.
 
@@ -140,7 +140,7 @@ Die Liste der Personen führt zuerst alle mit eigenen Briefen, danach die nur Er
 
 Ein Klick auf einen Namen der Liste öffnet die Person als Profil in derselben Ansicht (`person-profile.js`). Die Ansicht beantwortet eine Frage: Wann schrieb diese Person, wann wurde ihr geschrieben, und wann sprachen andere über sie?
 
-- Drei Reihen teilen eine Zeitachse, oben andere Briefe, die die Person nennen, darunter die Briefe von ihr über der Achse und die Briefe an sie unter der Achse. Bei einer nur erwähnten Person bleibt die Reihe der Nennungen, ein Satz ersetzt die beiden anderen, und die Auswahl aller Ansichten sind die Briefe, die sie nennen („Erwähnung von …“ in der Auswahlzeile). Am Fuß steht blass der ganze Bestand, weil mehr Nennungen in einem Jahr auch nur mehr Briefe in diesem Jahr bedeuten können.
+- Drei Reihen teilen eine Zeitachse, oben andere Briefe, die die Person nennen, darunter die Briefe von ihr über der Achse und die Briefe an sie unter der Achse. Bei einer nur erwähnten Person bleibt die Reihe der Nennungen, ein Satz ersetzt die beiden anderen, und die Auswahl aller Ansichten sind die Briefe, die sie nennen („Erwähnung von …“ im Arbeitskopf). Am Fuß stehen blass die Briefe unter allen Filtern außer der Person, ohne weitere Filter also der ganze Bestand, weil mehr Nennungen in einem Jahr auch nur mehr Briefe in diesem Jahr bedeuten können.
 - Die Richtung steht in der Lage, die Farbe bleibt die Sprache, Nennungen stehen in Tinte. Alle Reihen haben denselben Maßstab, ein Kästchen ist ein Brief, solange die Fläche das erlaubt, sonst zeigt die Höhe die Zahl.
 - Eine Seite ohne Briefe wird als Satz genannt („Keine Briefe an Meringer in diesem Bestand“). Die Ansicht nennt keinen Grund, weil der Bestand ihn nicht kennt.
 - Bestände ohne Erwähnungen zeigen nur den Briefwechsel (Regel 9). Eine Person, die an jedem Brief beteiligt ist, hat keine Reihe der Nennungen, darunter steht die Liste ihrer Korrespondenten.
@@ -168,15 +168,15 @@ Zeit bietet Jahre, Kalender und Chronik als benachbarte Schalter. In der Jahresa
 
 Auf schmalen Fenstern steht zwischen Jahresprofil und Detailfigur ein Aufklapper „Sprachen und Datierung“. Er enthält dieselbe Sprachwahl und Datierungslegende wie die offene Desktopansicht. Das Jahresprofil bleibt direkt bedienbar, eine senkrechte Geste darüber scrollt die Ansicht. Ein einzelner aktiver Filter lässt sich an seiner Marke entfernen. Bei mehreren Filtern bleibt zusätzlich „Filter aufheben“ erreichbar.
 
-- Oben die Briefe je Jahr der Auswahl als Profil, gestapelt nach Sprache, dahinter auf derselben Skala der ganze Bestand je Jahr blass (`PALE_TOKEN`, Regel 6, seit `7e04269`). Ein kleiner Ausschnitt des Bestands wird damit flach, diese Folge liegt dem Operator als Frage vor. Das Profil zeichnet die Auswahl unter allen Filtern außer dem Zeitraum, Jahre außerhalb eines gewählten Zeitraums verblassen in `OUTSIDE_OPACITY`. Die Sprachlegende zwischen Profil und unterer Figur erklärt die Farben beider Figuren, eine Zeile darunter nur Schraffur und Ring der Unsicherheit. Ziehen oder Pfeiltasten wählen einen Zeitraum, und dieser Zeitraum ist der Zeitraum der Seitenleiste, also derselbe für Regler, Auswahlzeile, Adresse und alle Ansichten.
+- Oben die Briefe je Jahr der Auswahl als Profil, gestapelt nach Sprache, dahinter auf derselben Skala der ganze Bestand je Jahr blass (`PALE_TOKEN`, Regel 6, seit `7e04269`). Ein kleiner Ausschnitt des Bestands wird damit flach, diese Folge liegt dem Operator als Frage vor. Das Profil zeichnet die Auswahl unter allen Filtern außer dem Zeitraum, Jahre außerhalb eines gewählten Zeitraums verblassen in `OUTSIDE_OPACITY`. Die Sprachlegende zwischen Profil und unterer Figur erklärt die Farben beider Figuren, eine Zeile darunter nur Schraffur und Ring der Unsicherheit. Ziehen oder Pfeiltasten wählen einen Zeitraum, und dieser Zeitraum ist der Zeitraum der Seitenleiste, also derselbe für Jahresfelder, Filtermarken, Adresse und alle Ansichten.
 - Rechts davon ein Balken für die Briefe ohne Jahr, der sie auswählt, und der Balken „Spanne“ für Zeiträume über mehrere Jahre, der nicht filtert (Entscheidung E5). Eine Schraffur zeigt den Anteil unscharf oder erschlossen datierter Briefe eines Jahrs.
 - Darunter der gewählte Zeitraum in der feinsten Auflösung, die für seine Länge lesbar bleibt: in Monaten, Quartalen, Halbjahren oder Jahren gezählt, wenn er viele Briefe enthält, als einzelne Briefe auf einer echten Zeitachse, wenn er wenige enthält, sodass eine Lücke zwischen zwei Briefen ein Abstand ist. Ein Zeitraum von einem Jahr zeigt immer die einzelnen Briefe. Mit einer zentralen Person stehen ihre Briefe über der Achse und die Briefe an sie darunter, der Wechsel liest sich als Dialog.
 
-Seit dem 13. Dezember 2026 sind Kalender, Wochentage, Spitzentag, Karten, Kompaktliste und zweispaltige Chronik wieder erreichbar. Lebensdaten erscheinen bei belegten Angaben. Eine geschätzte Lebensdauer für fehlende Sterbejahre wird nicht eingesetzt.
+Der Kalender (`view=activity`, seit dem 13. Dezember 2026) zeigt ein Kalenderjahr oder alle Jahre als Tageszellen, darunter die Verteilung auf Wochentage, und nennt den Tag mit den meisten Briefen. Eine Zelle öffnet ihre Briefe. Briefe ohne genauen Tag und ohne eindeutiges Jahr stehen in eigenen Gruppen.
 
-Historischer Stand vom November 2026. Aus der Chronik geblieben sind die Stelle eines Briefs im Briefwechsel zweier Personen („493. von 521 Briefen zwischen beiden“) und, nach einer Anreicherung, die erst ein Knopf „Lebensdaten der Personen aus Wikidata laden“ auslöst, Lebensdaten und Alter. Entfallen sind die drei Layouts der Chronik mit ihrem Schalter, Porträts und Lebensbalken, aus der Tagesansicht die Kalender-Heatmap, die Wochentagszeilen und der Satz zum briefreichsten Tag. Diese Auswahl trafen die Bau-Agenten, der Operator hat sie nicht bestätigt. Gebaut in `c6185bc` und dem folgenden Commit, vom Operator nicht gesehen.
+Die Chronik (`view=chronik`) führt die Briefe der Auswahl nach Jahren als Karten, Kompaktliste oder zweispaltigen Verlauf, mit der Stelle jedes Briefs im Briefwechsel. Lebensdaten erscheinen nur, wo sie nach ausdrücklicher Abfrage bei Wikidata belegt sind, eine geschätzte Lebensdauer setzt das Werkzeug nicht ein.
 
-Seit `7e04269` hat die Ansicht keinen eigenen Knopf „Briefe zeigen“ mehr, die Briefe öffnet die Zahl der Auswahlzeile. Die beiden Tabellen heißen „Briefe je Jahr als Tabelle“ und „Die Briefe des Zeitraums als Tabelle“. Mit Umschalt und Pfeiltasten erweitert die Tastatur den Zeitraum ohne den Regler.
+Seit `7e04269` hat die Ansicht keinen eigenen Knopf „Briefe zeigen“ mehr, die Briefe öffnet die Zahl am unteren Rand. Die beiden Tabellen heißen „Briefe je Jahr als Tabelle“ und „Die Briefe des Zeitraums als Tabelle“. Mit Umschalt und Pfeiltasten erweitert die Tastatur den Zeitraum ohne den Regler.
 
 ### Themen
 
@@ -185,7 +185,7 @@ Die Themenansicht hat zwei Figuren derselben Themen, zwischen denen ein Schalter
 - Raster, die Vorgabe: eine Zeile je Thema, eine Zelle je Jahr. Die Tönung zeigt die Zahl der Briefe auf einer festen Skala in vier Stufen (1, 2 bis 3, 4 bis 9, ab 10 Briefen), die für jede Figur und jeden Filter gilt. Ein Balken am Ende der Zeile zählt alle Briefe des Themas. Die Zeilen, die auf den Bildschirm passen, sind die häufigsten Themen, geordnet nach ihrem Höhepunkt, nach Umfang oder nach erstem Auftreten. Scrollen führt zum nächsten Block, die Suche erreicht jedes Thema.
 - Anteile: eine Treemap, in der jedes Thema eine Fläche nach seinen Briefen ist, gruppiert nach der Art des Themas, die die Daten angeben. Auch seltene Themen behalten ihre eigene Fläche. Gruppe und Suche vergrößern die passenden Themen. Die vollständigen Namen sind über Fokus und Tabelle erreichbar. Der Verlauf eines gewählten Themas steht unter der Karte als seine Zeile des Rasters.
 
-Im Raster folgen die Themen, die Sprachen sind, den übrigen als eigene Gruppe unter einer Linie in Tinte, in derselben Ordnung (seit `7e04269`, Kriterium von US-44). Sie folgen, weil ein Archiv Hunderte von Dialekten nennen kann, die sonst jedes andere Thema vom ersten Bildschirm drängten. Einen sichtbaren Gruppennamen gibt es nicht, der zugängliche Name jeder Zeile nennt „(Sprache)“. Ein Thema zu wählen setzt den Themenfilter. Ein Streifen unter der Figur nennt dann Korrespondenten, Orte und benachbarte Themen der Wahl, jede ein eigener Filter. Das Raster liegt auf einer Zeichenfläche, die Namen sind HTML-Optionen darüber, Pfeiltasten wechseln, Enter wählt, Escape gibt frei. Ein Thema, das wie eine Sprache der Briefe heißt, steht in Raster und Treemap in deren Farbe in denselben vier Stufen, ein Sprachthema ohne eigene Farbe im Grau der übrigen Sprachen, alle anderen Themen im Datenton, Rostrot nur das gewählte (Regel 5). Die Sprachlegende über der Figur nennt den Datenton an ihrem Ende als „Übrige Themen“. Die Werte stehen auch als Tabelle unter der Figur.
+Im Raster folgen die Themen, die Sprachen sind, den übrigen als eigene Gruppe unter einer Linie in Tinte, in derselben Ordnung (seit `7e04269`, Kriterium von US-44). Sie folgen, weil ein Archiv Hunderte von Dialekten nennen kann, die sonst jedes andere Thema vom ersten Bildschirm drängten. Einen sichtbaren Gruppennamen gibt es nicht, der zugängliche Name jeder Zeile nennt „(Sprache)“. Ein Thema zu wählen setzt den Themenfilter. Ein Streifen unter der Figur nennt dann Korrespondenten, Orte und benachbarte Themen der Wahl, jede ein eigener Filter. Das Raster liegt auf einer Zeichenfläche, die Namen sind HTML-Optionen darüber, Pfeiltasten wechseln, Enter wählt, Escape gibt frei. Ein Thema, das wie eine Sprache der Briefe heißt, steht in Raster und Treemap in deren Farbe in denselben vier Stufen, ein Sprachthema ohne eigene Farbe im Grau der übrigen Sprachen, alle anderen Themen in der Themenfarbe `--color-role-topic`, Rostrot nur das gewählte (Regel 5). Die Sprachlegende über der Figur nennt die Themenfarbe an ihrem Ende als „Thema“. Die Werte stehen auch als Tabelle unter der Figur.
 
 Der Operator hat zwei kleine Fassungen am selben gefilterten Bestand verglichen (`beeff53`) und gewählt: „Raster als Hauptfigur, Treemap als Anteile daneben“. Der Verlauf als Kammlinie, die vorige Themenansicht aus `34fedd9`, ist auf diese Wahl hin entfallen. Gebaut in `7cbe3c3`, den Endstand hat er nicht gesehen. Gebaut ist die Treemap als zweite Figur hinter dem Schalter, nicht gleichzeitig neben dem Raster. Ob das seinem „daneben“ entspricht, ist offen.
 
@@ -217,6 +217,17 @@ Diese Regeln fassen die Urteile des Operators vom 2026-11-14 zusammen, auf seine
 10. Eine Kopfzeile je Ansicht: der Titel und der Schalter der Darstellungen. Bedienelemente einer Figur stehen in der Figur.
 11. Die Reihenfolge der Sprachen ist überall dieselbe, nach Häufigkeit im ganzen Bestand.
 
+### Abweichungen am 2026-12-22
+
+Die Oberfläche folgt den Regeln an diesen Stellen nicht (Befund, Review-Agenten am Bildschirm, 2026-12-22). Ob jeweils die Regel oder die Ansicht gilt, entscheidet sich mit der Neuordnung der Anwendung ([plan.md](plan.md#warten-auf-den-operator)).
+
+- Regel 1: Die Filter stehen oben im Arbeitskopf, die Zahl der Briefe am unteren Rand. Auf schmalen Fenstern wiederholt der Kopf der geöffneten Filterleiste diese Zahl.
+- Regel 2: „Briefsprachen“ in der Filterseitenleiste ist eine zweite Sprachliste neben der Legende.
+- Regel 4: Auf schmalen Fenstern liegt die Sprachwahl der Zeitansicht in einem Aufklapper, im Netzwerk auch auf breiten.
+- Regel 5: Der Briefkalender färbt nach Schreibrichtung statt nach Sprache.
+- Regel 6: Raum-Zeit zeigt bei einem gewählten Jahr weiter alle Orte in voller Farbe.
+- Regel 10: Reiter und Darstellungen stehen in zwei Zeilen, dazu kommen Filterzeile und Titel der Ansicht.
+
 ### Jahresvergleich zweier Briefwechsel
 
 Die waagerechte Achse zeigt Kalenderjahre, die beiden Reihen benennen die Briefwechsel und die Höhe zählt Briefe auf derselben Skala. Die Beträge des ausgewählten Jahres stehen an beiden Reihen. Der Klick auf eine Säule öffnet die Briefe dieser Reihe und dieses Jahres. Die Jahreswahl und die Schaltflächen bieten denselben Weg mit der Tastatur. Die Ortsansicht Raum-Zeit behält ihre eigene Belegung mit Ort auf der Grundfläche und Jahr als Höhe.
@@ -229,7 +240,7 @@ Die Palette aus Papier, Tinte und Rostrot ist aus dem Logo abgeleitet und vom Op
 - `--color-text` ist Haupttext und Kontur, `--color-text-light` Nebentext.
 - `--color-border-light` dient nur für Trennlinien, `--color-border-control` ist der Rand von Eingaben und Knöpfen und erreicht den Kontrast nach WCAG 1.4.11.
 - `--color-primary` (Rostrot) ist die Interaktionsfarbe: gefüllte Knöpfe, aktiver Reiter, Auswahl, Fokusrahmen und die Marken des Beispielbriefs der Startfigur. Daten, Kennzahlen, Überschriften und Symbole ohne Funktion erhalten sie nicht, weil ein Ziel umso schwerer zu finden ist, je mehr andere Elemente seine Farbe teilen (Wolfe & Horowitz, 2017). Die Anwendung dieses Befunds aus der Suchforschung auf eine Oberfläche ist eine eigene Übertragung. `--color-link` ist die dunklere Stufe, weil Rostrot auf Manila den Kontrast für Text verfehlt.
-- `--color-data` (Tintenblau) ist die Farbe einzelner Datenreihen ohne Sprache: Kartenpunkte und Cluster im einheitlichen Modus, Personen im ganzen Netzwerk, die Themen in Raster und Anteile, die nicht wie eine Sprache heißen. Die nur erwähnten Personen des Korrespondenzkreises stehen in `--color-text`, das keiner Sprache zugeordnet ist. Die Trennung von Interaktions- und Datenfarbe folgt dem Muster Functional Color Semantics des Hauswissens.
+- `--color-data` (Tintenblau) ist die Farbe einzelner Datenreihen ohne Sprache: Kartenpunkte und Cluster im einheitlichen Modus, Personen im ganzen Netzwerk. Themen, die nicht wie eine Sprache heißen, haben `--color-role-topic`. Die nur erwähnten Personen des Korrespondenzkreises stehen in `--color-text`, das keiner Sprache zugeordnet ist. Die Trennung von Interaktions- und Datenfarbe folgt dem Muster Functional Color Semantics des Hauswissens.
 - Farbe bedeutet in jeder Figur die Sprache (Regel 5). Kreis und Karte der Startansicht, der Korrespondenzkreis, Personenliste, Erwähnungen, Karte und Raum-Zeit färben eine Marke nach der häufigsten Sprache ihrer Briefe (`dominantLanguages()` und `languageColor()` in `selection-ui.js`). Ein Thema, das wie eine Sprache heißt, steht in deren Farbe, jedes andere Thema in der Themenfarbe außerhalb dieser Kodierung.
 - `--color-success`, `--color-warning`, `--color-info`, `--color-error` sind Statusfarben und die Farben der Unsicherheit.
 
@@ -237,7 +248,7 @@ Grafiken nehmen ihre Farben aus Tokens. D3-Attribute und Zeichenflächen, die `v
 
 ### Sprachfarben
 
-Mit dem Farbton allein lassen sich nur wenige Kategorien unterscheiden. In einer Suchaufgabe unter kontrollierten Bedingungen waren sieben Farben die Grenze für schnelles Erkennen (Healey, 1996), und Fehler nehmen mit der Größe der Palette zu (Gramazio et al., 2017). Die häufigsten Sprachen eines Datensatzes erhalten deshalb je eine Farbe aus `LANGUAGE_PALETTE` in `docs/js/constants.js`, in der Reihenfolge ihrer Briefzahl, alle übrigen ein gemeinsames warmes Grau, Briefe ohne Sprache ein helleres. Dieselbe Zuordnung gilt in Zeit, Karte, Raum-Zeit, Korrespondenzkreis, Personenliste, Erwähnungen, Themen, Briefliste, Startansicht und Startfigur, in einer Reihenfolge nach der Häufigkeit im ganzen Bestand (Regel 11, `languageOrder()`). Die Sprachlegende ist in jeder Ansicht dieselbe und zugleich Sprachfilter, auch im Vergleich, der keine Seitenleiste hat. Ihre letzte Marke „Übrige Sprachen“ öffnet die Liste der Sprachen ohne eigene Farbe. Die Legende der Startfigur nennt drei Sprachen. Bei 360 Pixel Breite übersteigt die Legende in jeder Ansicht die Grenze der Bedienelemente aus Regel 8, ob sie auf dem Telefon kompakt wird oder Regel 2 zurücktritt, liegt beim Operator.
+Mit dem Farbton allein lassen sich nur wenige Kategorien unterscheiden. In einer Suchaufgabe unter kontrollierten Bedingungen waren sieben Farben die Grenze für schnelles Erkennen (Healey, 1996), und Fehler nehmen mit der Größe der Palette zu (Gramazio et al., 2017). Die häufigsten Sprachen eines Datensatzes erhalten deshalb je eine Farbe aus `LANGUAGE_PALETTE` in `docs/js/constants.js`, in der Reihenfolge ihrer Briefzahl, alle übrigen ein gemeinsames warmes Grau, Briefe ohne Sprache ein helleres. Dieselbe Zuordnung gilt in Zeit, Karte, Raum-Zeit, Korrespondenzkreis, Personenliste, Erwähnungen, Themen, Briefliste, Startansicht und Startfigur, in einer Reihenfolge nach der Häufigkeit im ganzen Bestand (Regel 11, `languageOrder()`). Wo eine Ansicht nach Sprache färbt, ist die Sprachlegende dieselbe und zugleich Sprachfilter, auch im Vergleich. Kalender, Chronik und Ortsliste haben keine. Ihre letzte Marke „Übrige Sprachen“ öffnet die Liste der Sprachen ohne eigene Farbe. Die Legende der Startfigur nennt drei Sprachen. Bei 360 Pixel Breite übersteigt die Legende in jeder Ansicht den Richtwert für Bedienelemente aus der [Dichtemessung](testing.md#dichtemessung-2026-11-16), ob sie auf dem Telefon kompakt wird oder Regel 2 zurücktritt, liegt beim Operator.
 
 Die Palette besteht aus sechs Farben der Okabe-Ito-Reihe (Okabe & Ito, 2008), die für Lesende mit Farbfehlsichtigkeit entworfen ist. Ihr Gelb fehlt, weil es auf dem Papierton verschwindet, ihr Schwarz, weil Tinte die Textfarbe ist. Nachbarn in der Reihenfolge unterscheiden sich in der Helligkeit (Szafir, 2018). Eine aus der Logofarbe abgeleitete Reihe wurde am 2026-11-14 verworfen, weil Farben einer Tonfamilie schwerer zu benennen und zu trennen sind (Heer & Stone, 2012). Die Grenze bei sechs Farben ist eine eigene Setzung, für das Zusammenfassen des Rests liegt keine Studie vor. Mehrere Farben erreichen auf dem Papierton den Kontrast von 3:1 für Grafikteile nicht, das Werkzeug stützt sich auf die Tabellen unter den Grafiken, nach dem Understanding-Dokument zu WCAG 1.4.11 genügt das.
 
@@ -291,11 +302,11 @@ Berechnet nach der WCAG-Formel am 2026-10-29, 2026-11-05 und 2026-11-14. Die ver
 
 ### Fokus, Tastatur, Struktur
 
-- Alle interaktiven Elemente haben einen sichtbaren Fokus, global ein 3px-Umriss in `--color-primary`. Ziele sind mindestens 24 x 24px. Die Ausnahme E6 galt den Zellen der Kalender-Heatmap, die in der jetzigen Fassung auch über die Pfeiltasten erreichbar sind.
-- Jede Figur hat einen Tastaturweg zu denselben Daten: die Ortsliste für Karte und Raum-Zeit, die Liste unter dem Korrespondenzkreis, die Namen als Knöpfe in Themen, die Sprachlegende als Knöpfe für den Sprachfilter, Pfeiltasten in Kreis, Karte und Zeitdiagramm der Startansicht und im Profil der Zeit, dort mit Umschalt auch für einen Zeitraum, die Tabelle hinter einem ruhigen Schalter unter Zeit, Netzwerk, Erwähnungsfluss, Themen und Ortsliste (`renderDataTable()`, Regel 4).
+- Alle interaktiven Elemente haben einen sichtbaren Fokus, je nach Element ein Umriss von 2 oder 3px in `--color-primary`. Ziel sind Trefferflächen von mindestens 24 x 24px. Darunter liegen die Kontrollkästchen der Filterleiste, Namen in Listen, schmale Jahresbalken und bei 360 Pixel Breite die Zellen des Kalenders, die auch über die Pfeiltasten erreichbar sind (Ausnahme E6).
+- Jede Figur hat einen Tastaturweg zu denselben Daten: die Ortsliste für Karte und Raum-Zeit, die Liste neben dem Korrespondenzkreis, die Namen als Knöpfe in Themen, die Sprachlegende als Knöpfe für den Sprachfilter, Pfeiltasten in Kreis, Karte und Zeitdiagramm der Startansicht und im Profil der Zeit, dort mit Umschalt auch für einen Zeitraum, die Tabelle hinter einem ruhigen Schalter unter Zeit, Netzwerk, Erwähnungsfluss, Themen und Ortsliste (`renderDataTable()`, Regel 4).
 - Dialoge, Filterseitenleiste und Briefauszug schließen mit Escape und geben den Fokus zurück. Dialoge haben `role="dialog"`, `aria-modal` und `aria-labelledby` und halten den Fokus.
 - `explore.html` hat ein `h1` vor der Seitenleiste, die Ansichtstitel sind `h2`. Erklärende Zeilen unter den Titeln sind unsichtbar und bleiben für Screenreader im Dokument.
-- Die geschlossene Seitenleiste liegt außerhalb der Tab-Folge. Auf schmalen Fenstern bricht der Schalter der Darstellungen um. Kein Dokument scrollt seitlich, breite Grafiken scrollen in ihrem eigenen Bereich.
+- Die geschlossene Seitenleiste liegt außerhalb der Tab-Folge. Auf schmalen Fenstern brechen Reiter und Darstellungen um. Kein Dokument scrollt seitlich, breite Grafiken scrollen in ihrem eigenen Bereich.
 
 ### Quellen der Farbentscheidungen
 
@@ -334,11 +345,13 @@ Filter, Export, Datenlage und Kartenwerkzeuge verwenden im Atlas einheitliche Sy
 
 Der Briefwechsel verwendet die Überschrift des Arbeitskopfs. Suche und Briefwechselwahl bleiben beschriftet. Auf die Jahreswahl folgt die Grafik, danach die Belege je Paar. Ein Kreuz entfernt die Vergleichsreihe, stellt die Briefwechselwahl auf das verbleibende Paar und führt den Fokus dorthin zurück.
 
-Die Menüs der Werkzeugleiste (Weitere Ansichten, Bestandswechsel, Export, Punkt-Export) sind Überlagerungen. Es ist immer nur eines offen. Ein Klick daneben oder Wegtabben schließt es, Escape führt zum Menüknopf zurück. In Raum–Zeit behält die Jahresvorschau ihren Platz über der Grafik. Vor der Wahl nennt sie die Handlung, am Handy hat sie die feste Höhe von zwei Zeilen. Ein gesperrter Briefknopf ist verblasst.
+Die Menüs der Werkzeugleiste (Bestandswechsel, Export, Punkt-Export) sind Überlagerungen. Es ist immer nur eines offen. Ein Klick daneben oder Wegtabben schließt es, Escape führt zum Menüknopf zurück. In Raum–Zeit behält die Jahresvorschau ihren Platz über der Grafik. Vor der Wahl nennt sie die Handlung, am Handy hat sie die feste Höhe von zwei Zeilen. Ein gesperrter Briefknopf ist verblasst.
 
 Auf niedrigen Bildschirmen, etwa bei 200 Prozent Zoom, wächst die Briefliste mit der Seite statt in einem eigenen Scrollbereich. Am Handy spannt das Export-Menü die Aktionszeile, damit es an beiden Rändern im Bild bleibt. Die Marken der Raum–Zeit-Ansicht folgen in der Tastaturreihenfolge Ort und Jahr.
 
 ## Visuelle Studien zum Vergleich
+
+Zwei Formen des Vergleichs sind vorgesehen. Der Ortsvergleich stellt zwei Briefmengen gegenüber, der Datierungsvergleich zeigt, wie eine andere Lesart die Zuordnung eines einzelnen Nachweises ändert.
 
 Die Bildentwürfe für Graz und Wien sowie für Schönbach erprobten eine helle Arbeitsfläche, dunkle Schrift, Blau und Petrol zur Unterscheidung zweier Datenreihen und Rostrot für die ausgewählte Marke oder Hauptaktion. Die dargestellten Wappen und die auf der Karte eingezeichneten Verbindungslinien stammen aus der Bildgenerierung. Sie sind Entwurfsmaterial. Im Atlas gelten das vorhandene Projektlogo und die tatsächlich überlieferten Ortsangaben.
 
@@ -346,15 +359,15 @@ Im Schönbach-Entwurf zeigte der rostrote fünfte Brief unmittelbar, was sich be
 
 ## Bestandssuche im Einstieg
 
-Seit 2026-11-29 ersetzt die Bestandssuche die Beispielgrafiken des Atlas-Einstiegs. Ein Suchfeld findet Personen und registrierte CMIF-Dateien. Personen kommen aus einem mitgelieferten Register aller GND-Personen mit Briefen in correspSearch (`docs/data/atlas/correspsearch-persons.json`) und aus dem Personenverzeichnis des HSA. Das Register entsteht mit `preprocessing/build_correspsearch_persons.py` aus der BEACON-Liste von correspSearch und den Namen bei lobid-gnd. Der getippte Text verlässt den Browser nicht. CMIF-Dateien kommen aus dem gebündelten Verzeichnis von correspSearch. Die correspSearch-API kennt keine Namenssuche und filtert nur über Normdaten, deshalb bildet das Werkzeug Text auf GND-, VIAF- oder Datei-URLs ab. Jeder Treffer trägt die Briefzahl, die eine Zählabfrage an correspSearch liefert. Personen ohne Briefe erscheinen nicht. Die Treffer stehen in den Gruppen „Personen“ und „Bestände“, ein Bestand nennt, wer ihn bereitstellt. Führt das Register eine Briefzahl je Person (`preprocessing/build_correspsearch_counts.py`), ordnet sie die Kandidaten. Ohne diese Zahlen ordnet eine Heuristik die zu zählenden Kandidaten: gleicher Nachname, Namensanfang, Vorkommen im mitgelieferten HSA-Verzeichnis, dann Personen mit Lebensdaten und Berufen. Gezählt werden höchstens vier Treffer mit dem getippten Wort als Nachnamen und sechs weitere, damit ein Vorname wie „Hugo“ auch Personen anderen Nachnamens erreicht. Bekannte Personen außerhalb dieses Pools, etwa Hugo von Hofmannsthal bei „Hugo“, bleiben ungezählt, bis das Register Briefzahlen mitführt. Die Treffer stehen sofort mit „zählt …“ da, ein Ring im Feld zeigt die laufende Zählung, danach ordnet die Zählung bei correspSearch die Liste. Der Fokus im leeren Feld öffnet eine Übersicht mit der Größe beider Suchräume und je drei Beispielen. Eine gescheiterte Zählung lässt den Treffer mit „Briefzahl offen“ stehen. Ein gleichnamiger Eintrag des HSA-Verzeichnisses mit VIAF entfällt neben dem GND-Treffer.
+Seit 2026-11-29 ersetzt die Bestandssuche die Beispielgrafiken des Atlas-Einstiegs. Ein Suchfeld findet Personen und registrierte CMIF-Dateien. Personen kommen aus einem mitgelieferten Register aller GND-Personen mit Briefen in correspSearch (`docs/data/atlas/correspsearch-persons.json`) und aus dem Personenverzeichnis des HSA. Das Register entsteht mit `preprocessing/build_correspsearch_persons.py` aus der BEACON-Liste von correspSearch und den Namen bei lobid-gnd. Der getippte Text verlässt den Browser nicht. CMIF-Dateien kommen aus dem gebündelten Verzeichnis von correspSearch. Die correspSearch-API kennt keine Namenssuche und filtert nur über Normdaten, deshalb bildet das Werkzeug Text auf GND-, VIAF- oder Datei-URLs ab. Jeder Treffer nennt die Briefzahl, die eine Zählabfrage an correspSearch liefert. Personen ohne Briefe erscheinen nicht. Die Treffer stehen in den Gruppen „Personen“ und „Bestände“, ein Bestand nennt, wer ihn bereitstellt. Das ausgelieferte Register enthält keine Briefzahlen je Person, `preprocessing/build_correspsearch_counts.py` kann sie ergänzen. Ohne diese Zahlen ordnet eine Heuristik die zu zählenden Kandidaten: gleicher Nachname, Namensanfang, Vorkommen im mitgelieferten HSA-Verzeichnis, dann Personen mit Lebensdaten und Berufen. Gezählt werden höchstens vier Treffer mit dem getippten Wort als Nachnamen und sechs weitere, damit ein Vorname wie „Hugo“ auch Personen anderen Nachnamens erreicht. Bekannte Personen außerhalb dieses Pools, etwa Hugo von Hofmannsthal bei „Hugo“, bleiben ungezählt, bis das Register Briefzahlen mitführt. Die Treffer stehen sofort mit „zählt …“ da, ein Ring im Feld zeigt die laufende Zählung, danach ordnet die Zählung bei correspSearch die Liste. Der Fokus im leeren Feld öffnet eine Übersicht mit der Größe beider Suchräume und je drei Beispielen. Eine gescheiterte Zählung lässt den Treffer mit „Briefzahl offen“ stehen. Ein gleichnamiger Eintrag des HSA-Verzeichnisses mit VIAF entfällt neben dem GND-Treffer.
 
-Ein gewählter Treffer zeigt Namen, bei Personen einen Umschalter „alle, schreibt, erhält“ und die Briefe je Jahrzehnt als Balken. Ein Klick auf ein Jahrzehnt wählt es als Zeitraum, ein zweiter hebt die Wahl auf. Nur das gewählte Jahrzehnt trägt seine Zahl. Die übrigen nennen sie beim Zeigen und Fokussieren. Was keinem Jahrzehnt zugeordnet ist, steht als „ohne Datum“ darunter. Eine Zeile zeigt die zugrunde liegende API-Abfrage mit Kopiersymbol. Die einzige Hauptaktion „N Briefe im Atlas öffnen“ lädt die Abfrage in den Atlas. Eine Zeile unter dem Suchfeld nennt correspSearch als Quelle. Über der Abrufgrenze nennt sie die ersten 1.000. Eigene CMIF-Dateien öffnen bleibt eine schlichte Zeile darunter. Der gemeinsame Kopf zeigt auf dieser Seite nur die Marke, weil Suche und Import darunter stehen. Der Fuß steht am unteren Fensterrand.
+Ein gewählter Treffer zeigt Namen, bei Personen einen Umschalter „alle, schreibt, erhält“ und die Briefe je Jahrzehnt als Balken. Ein Klick auf ein Jahrzehnt wählt es als Zeitraum, ein zweiter hebt die Wahl auf. Nur am gewählten Jahrzehnt steht seine Zahl. Die übrigen nennen sie beim Zeigen und Fokussieren. Was keinem Jahrzehnt zugeordnet ist, steht als „ohne Datum“ darunter. Eine Zeile zeigt die zugrunde liegende API-Abfrage mit Kopiersymbol. Die einzige Hauptaktion „N Briefe im Atlas öffnen“ lädt die Abfrage in den Atlas. Eine Zeile unter dem Suchfeld nennt correspSearch als Quelle. Über der Abrufgrenze nennt sie die ersten 1.000. Eigene CMIF-Dateien öffnen bleibt eine schlichte Zeile darunter. Der gemeinsame Kopf zeigt auf dieser Seite nur die Marke, weil Suche und Import darunter stehen. Der Fuß steht am unteren Fensterrand.
 
 Zählung: Briefnachweise in correspSearch, so wie die API sie zählt. Die API sortiert nach Datum. Erste und letzte Ergebnisseite bestimmen den Zeitraum, je Jahrzehnt folgt eine Zählabfrage. Die Summe steht einmal, an der Hauptaktion. Die API zählt einen Brief mit Datumsspanne in jedem Jahrzehnt, das die Spanne berührt. Dann ergeben die Jahrzehnte mehr als die Summe, und die Seite sagt das, statt einen Rest ohne Datum zu nennen. Eine gescheiterte Zählung erscheint als „nicht gezählt“, nie als null.
 
-## Datenvorschauen im Einstieg
+## Datenvorschauen im früheren Einstieg
 
-Bis zum 29. November 2026 zeigte der Einstieg vier Beispiele mit Datenvorschau. Die [Bestandssuche](#bestandssuche-im-einstieg) hat sie ersetzt. Die folgende Beschreibung hält den damaligen Stand fest. Der Atlas-Einstieg hielt Bestandssuche, Projektlogo und Dateiimport sichtbar. Gemeinsame Abstände und Flächenfarben verbinden Kopf, Uploadbereich und Footer. Vier Beispiel-Links zeigen unter einem kurzen Titel jeweils eine Vorschau. Jahresreihen setzen Versandjahr und Briefzahl zueinander in Beziehung. Der Grazer Einstieg markiert 1913 in der Grazer Zeitreihe. Kleine Mengen zeigen einen Punkt je Briefnachweis. Im Schönbach-Vergleich stehen die gemeinsamen Punkte an denselben Positionen. Die abweichende Datierungsgrundlage ergänzt den fünften Punkt für 1900. Eine gemeinsame Legende nennt Blau für Briefnachweise und Rostrot für die aktive Auswahl. Die Jahreswahl und die Datierungswahl ändern die Zahl und das Ziel des Atlas-Links. Kontur und Unterstreichung zeichnen die Auswahl zusätzlich aus. Ein Pluszeichen markiert im Schönbach-Vergleich den zusätzlichen Briefnachweis. Jeder Einstieg bleibt auch ohne geladene Profildaten als Link verfügbar.
+Bis zum 29. November 2026 zeigte der Einstieg vier Beispiele mit Datenvorschau. Die [Bestandssuche](#bestandssuche-im-einstieg) hat sie ersetzt. Heute zeigt er noch das Jahresprofil des Hugo Schuchardt Archivs. Die folgende Beschreibung hält den damaligen Stand fest. Der Atlas-Einstieg hielt Bestandssuche, Projektlogo und Dateiimport sichtbar. Gemeinsame Abstände und Flächenfarben verbanden Kopf, Uploadbereich und Footer. Vier Beispiel-Links zeigten unter einem kurzen Titel jeweils eine Vorschau. Jahresreihen setzten Versandjahr und Briefzahl zueinander in Beziehung. Der Grazer Einstieg markierte 1913 in der Grazer Zeitreihe. Kleine Mengen zeigten einen Punkt je Briefnachweis. Im Schönbach-Vergleich standen die gemeinsamen Punkte an denselben Positionen. Die abweichende Datierungsgrundlage ergänzte den fünften Punkt für 1900. Eine gemeinsame Legende nannte Blau für Briefnachweise und Rostrot für die aktive Auswahl. Die Jahreswahl und die Datierungswahl änderten die Zahl und das Ziel des Atlas-Links. Kontur und Unterstreichung zeichneten die Auswahl zusätzlich aus. Ein Pluszeichen markierte im Schönbach-Vergleich den zusätzlichen Briefnachweis. Jeder Einstieg blieb auch ohne geladene Profildaten als Link verfügbar.
 
 ## Katalog, Personensuche und Belegdialoge
 
@@ -365,6 +378,16 @@ Die Personensuche gruppiert Name und Rolle. Der Briefdialog führt Trefferzahl u
 Katalog, Personensuche, Datenlage und Briefliste verwenden eine Schließen-Schaltfläche mit sichtbarem Zeichen und zugänglichem Namen. Im klassischen Explorer entfallen die Trennlinie im Dialogkopf und der doppelte Abstand zum Inhalt. Im Schönbach-Vergleich bleibt der Titel der Gegenüberstellung sichtbar. Dekorative Zeilentrenner entfallen, Achsen, Datierungsquelle und Editionsbelege bleiben lesbar.
 
 ## Rückmeldungen des Operators
+
+Die Sätze des Operators stehen hier wörtlich und vollständig, in der Folge, in der er sie gab, damit sie jeden Umbau überleben. Die Sätze vom 2026-11-14 stammen aus diktierten Eingaben, „Fuse“ ist als „Views“ zu lesen, „Staat“ als „Start“, Namen in eckigen Klammern sind ergänzt. Jeder Satz hat eine Zeile dazu, was daraus folgte und ob es am Bildschirm steht. „Am Bildschirm“ heißt bei den Einträgen vom November im Code am Stand `65ea4b8` vorhanden. Abgenommen hat der Operator nichts davon, seine Zustimmungen sind als solche genannt.
+
+### 2026-12-22, Textmenge
+
+Zur ersten Liste des entstehenden TEI-Explorers, in einer anderen Session gesagt und von ihr weitergegeben:
+
+> hier sit zu viel los udn zu viel text oder ?
+
+Die weitergebende Session versteht den Satz als Maßstab auch für den CorrespExplorer, einen Auftrag dazu gab der Operator nicht. Befund am Bildschirm bei 1280 × 800 (Session, 2026-12-22): Über der Figur des Personenprofils stehen Kopfzeile, Filterzeile, Darstellungen und Titel, daneben die offene Filterleiste, dazu drei erklärende Sätze. Der Briefdialog reiht viele gleich starke Blöcke. Offen, die Kürzung gehört zur Neuordnung und steht in [plan.md](plan.md#nächste-schritte).
 
 ### 2026-12-22, Ordnung der ganzen Anwendung
 
@@ -418,7 +441,7 @@ Vorschlag der Session: Der gemeinsame Kern wird herausgelöst, wenn ein zweiter 
 
 > mach ein komplettes rework vom corresp explorer! udn schau das wirklich eien exzellente version onlien ist. udn es soll aber auch dei ganzen views die ich entwickelt habe beinahleten !
 
-Offen. Die öffentliche Startadresse führt zur Bestandssuche im Atlas. Im selben HSA-Bestand öffnet die klassische Übersicht gemeinsam filterbare Figuren. Der [Entwurf für den Einstieg](plan.md#zugang-zu-den-ansichten) hält die vorhandenen und früheren Darstellungen getrennt fest.
+Teilweise gebaut. Der öffentliche Einstieg nennt seither die Ansichten des Hugo Schuchardt Archivs in einem Verzeichnis, Kalender und Chronik sind neu gebaut. Der Umbau der ganzen Anwendung ist offen.
 
 Für das Ortsdetail gilt Regel 8. Beim Öffnen und bei der Rückkehr sollen Name, Briefzahl und Aktionen sichtbar und mit der Tastatur erreichbar sein. Das Öffnen eines Orts setzt noch keinen Filter.
 
@@ -436,7 +459,7 @@ Im lokalen Atlas entfällt das Untermenü „Weitere Ansichten“. Die Briefzahl
 >
 > Wenn ich in den Personen hineinklicke, soll schon das aufgehen, und ich soll eine Übersicht haben, was ich dort überhaupt suchen kann. Ich glaube, ich brauche noch einen Ladebildschirm für die Autosuche, weil es jetzt nicht ganz klar war, dass das jetzt aufgeht. Das braucht also noch etwas. Das müssen wir also noch mal optimieren und verbessern. Das muss irgendwie geschmeidiger und besser funktionieren.
 
-Dazu zeigten seine Bildschirmfotos eine Suche nach „Hugo“, die nur Personen mit dem Nachnamen Hugo fand. Maßstab: Seitenprinzip und Rückmeldung bei Wartezeit (Regeln zu Ladezuständen der UI-Praxis). Folge, Stand offen bis zum Commit dieser Runde: Der Fuß steht unten, die Suche sitzt zentriert im oberen Drittel mit 72rem Breite, der gemeinsame Kopf erscheint auch auf der Startseite mit der Marke allein. Der Fokus im leeren Feld öffnet eine Übersicht mit den Größen beider Suchräume und je drei Beispielen. Treffer erscheinen sofort mit „zählt …“, ein Ring im Feld zeigt die laufende Zählung. Personen aus dem mitgelieferten HSA-Verzeichnis zählen zuerst, so steht Hugo Schuchardt bei „Hugo“ oben.
+Dazu zeigten seine Bildschirmfotos eine Suche nach „Hugo“, die nur Personen mit dem Nachnamen Hugo fand. Maßstab: Seitenprinzip und Rückmeldung bei Wartezeit (Regeln zu Ladezuständen der UI-Praxis). Folge: Der Fuß steht unten, die Suche sitzt zentriert im oberen Drittel mit 72rem Breite, der gemeinsame Kopf erscheint auch auf der Startseite mit der Marke allein. Der Fokus im leeren Feld öffnet eine Übersicht mit den Größen beider Suchräume und je drei Beispielen. Treffer erscheinen sofort mit „zählt …“, ein Ring im Feld zeigt die laufende Zählung. Personen aus dem mitgelieferten HSA-Verzeichnis zählen zuerst, so steht Hugo Schuchardt bei „Hugo“ oben.
 
 ### 2026-11-29, Bestandssuche statt Beispiele
 
@@ -458,7 +481,7 @@ Zur vereinfachten Skizze:
 
 > Hier muss eigentlich das CorrespExplorer-Logo sein und nicht das Digital Humanities Craft-Logo.
 
-Bezug war der Titel des Atlas-Einstiegs. Folge: Der Titel zeigt eine verkleinerte Kopie des archivierten Werkzeuglogos (`docs/assets/correspexplorer/`). Die DHCraft-Marke bleibt im Fuß als Zeichen des Herausgebers und als Favicon. Urheber und Lizenz des Logos sind weiterhin nicht belegt und vor einer Veröffentlichung zu bestätigen ([plan.md](plan.md)).
+Bezug war der Titel des Atlas-Einstiegs. Folge: Der Titel zeigte eine verkleinerte Kopie des archivierten Werkzeuglogos (`docs/assets/correspexplorer/`), bis der Umbau `e39ae64` sie wieder entfernte, ohne dass ein Wort von ihm dazu festgehalten ist. Heute bindet keine Seite das Logo ein, die Kopie liegt noch im ausgelieferten Ordner. Urheber und Lizenz des Logos sind weiterhin nicht belegt und vor einer Veröffentlichung zu bestätigen ([plan.md](plan.md)).
 
 ### 2026-11-29, Symbolaktionen im Atlas
 
@@ -501,8 +524,6 @@ Folge: Die Jahresauswahl erhält einen Briefkalender mit Zugang zu den Belegen. 
 
 Folge: Der Kreis soll in den verfügbaren Ausschnitt passen und dort vergrößerbar sein. Die Themenanteile sollen auch die kleinen Themen einzeln zeigen.
 
-Die Sätze des Operators stehen hier wörtlich und vollständig, in der Folge, in der er sie gab, damit sie jeden Umbau überleben. Die Sätze vom 2026-11-14 stammen aus diktierten Eingaben, „Fuse“ ist als „Views“ zu lesen, „Staat“ als „Start“, Namen in eckigen Klammern sind ergänzt. Jeder Satz hat eine Zeile dazu, was daraus folgte und ob es am Bildschirm steht. „Am Bildschirm“ heißt im Code am Stand `65ea4b8` vorhanden. Abgenommen hat der Operator nichts davon, seine Zustimmungen sind als solche genannt.
-
 ### 2026-11-13 und 2026-11-14, Iteration an den Briefen von Stefan Zweig Digital
 
 > Wir können den CorrespExplorer in dieser Phase jetzt nochmal extra optimieren und genau anpassen und customizen, sodass er mit diesen Zweigdaten auch wirklich sehr gut umgehen kann. Das heißt: wirklich die Views nochmal durchdenken, anpassen, implementieren und umsetzen
@@ -527,7 +548,7 @@ Folge: Kopfzeile nach Gegenständen statt zwölf Ansichten nach Technik, Schalte
 
 > Also hier fallen mir auch wieder zu viele Ebenen ein. Also, ich finde, wir haben zu viele Strukturen, auch in der Sidebar, und auch zu viele Ebenen. Die Cards oben (Datensatz, Briefe, Personenorte) sind ein bisschen sehr mächtig. Brauchen wir hier wirklich Untertitel, also Datensatz, Filter, Zeitraum? Wir wollen das User-Interface mehr sprechen lassen.
 
-Folge: Seitenleiste ohne sichtbare Überschriften, Kacheln ausgeblendet, die Zahl steht im Titel der Ansicht. Am Bildschirm.
+Folge: Seitenleiste ohne sichtbare Überschriften, Kacheln ausgeblendet. Seit 2026-11-29 durch die beschriftete Filterseitenleiste ersetzt.
 
 > Ich glaube, wir können die Startseite insgesamt ein bisschen innovativer machen und so, dass alles auf einer Seite sichtbar ist, oder?
 
@@ -539,11 +560,11 @@ Folge: Stefan Zweig Digital als drittes Beispiel, nur wo lokal eingebunden, weil
 
 > Warum ist 3 + 3 > 7? Was kann man hier noch optimieren und klarer machen? Ist es klar, nach welchen Kriterien ich sortieren kann? Sind das alles Sprachen? Wird das Aufklappen der weiteren Sprachen wirklich sehr gut umgesetzt? Warum haben manche dann nur Grau? Wie kann man das lösen, grundsätzlich, weil wir unterschiedliche Daten hier reinbekommen? Ein bisschen generalisierter: Warum nur die Kategorien, warum nicht andere?
 
-Folge: Cluster der Karte zählen Briefe, die Sprachliste klappt, wo die Farben enden. Kategorien aus den Daten abzuleiten ist nicht gebaut ([plan.md](plan.md#auswahl-und-briefe)). Teilweise am Bildschirm.
+Folge: Cluster der Karte zählen Briefe, die Sprachliste klappt, wo die Farben enden. Kategorien aus den Daten abzuleiten ist nicht gebaut ([plan.md](plan.md#datenlage-und-vergleich)). Teilweise am Bildschirm.
 
 > Ich bin der Meinung, dass hier viel mehr von der Seite genutzt werden kann. Ich könnte mir vorstellen, alles an Informationen in eine seitliche Sidebar zu legen, schon wie wir das gehabt hatten. Der Staat erschlägt einen ja ein bisschen. Wieso kann im Staat nicht auch eine Übersicht über die Fuse sein, quasi kleine Bereiche? Wir haben jetzt Briefe, Personenorte und Zeit als Bereiche. Diese vier Bereiche sollten quasi vier Quadranten sein, wo ich auch schon sehe: Das sind die Visualisierungen. Dort kann ich dann tiefer hineingehen, und ich sehe schon mal eine Art aggregierte Form des Wissens von dort. […] Wo gibt es einen Bereich, wo alle Metadaten zu dem Datenbestand genannt sind […]? Quasi die aggregierten Metadaten.
 
-Folge: Startansicht als Arbeitsfläche aus Grafiken, die einander filtern, die Metadaten des Bestands in einer Spalte. Seither durch das Dashboard ersetzt, die Metadaten stehen hinter dem Info-Zeichen der Schiene.
+Folge: Startansicht als Arbeitsfläche aus Grafiken, die einander filtern, die Metadaten des Bestands in einer Spalte. Seither durch das Dashboard ersetzt, die Metadaten stehen unter „Bestand und Datenlage“ in der Filterseitenleiste.
 
 > Also, ich hatte schon erwartet, dass wir viel mehr mit Informationsvisualisierungen arbeiten, die die Daten aggregieren und dann sozusagen in die Teilansichten kommen. Hier erscheinen mir Briefe und Personen so klassische Katalogansichten. […] Ich komme zu den Daten und den Metadaten, und dann möchte ich aber eigentlich eher mit Informationsvisualisierungen arbeiten, die wirklich einen großen Teil dieses Tools einnehmen.
 
@@ -559,7 +580,7 @@ Folge: Die Karte steht unter Orte, für Bestände mit Koordinaten. Für Stefan Z
 
 > Auch die Chronik […] Das gefällt mir jetzt noch nicht. Da müssen wir noch einiges überarbeiten und verbessern. Einige Dinge waren früher besser. Also, ich glaube, wir haben das ein bisschen sehr krass eingedampft. Und diese Unterviews, Zeit, Chronik oder so, das ist ein bisschen schwer zu finden. Das muss irgendwie oben schon ein Dropdown sein, damit ich das wirklich gleich da sehe, also dass ich das immer sehen muss.
 
-Folge: Menü unter jedem Reiter mit Darstellungen. Die Chronik ist später in die eine Zeitansicht aufgegangen, was früher besser war, ist nicht benannt. Teilweise am Bildschirm.
+Folge: Menü unter jedem Reiter, heute eine zweite Zeile mit den Darstellungen. Die Chronik ging in die Zeitansicht auf und ist seit dem 13. Dezember 2026 wieder eine eigene Darstellung, ohne Porträts und Lebensbalken. Was ihm früher besser gefiel, hat er nicht benannt.
 
 > Wir wollen wirklich ein innovatives, sehr spannendes User-Interface haben, das wirklich alle Dimensionen abbildet. Wir wollen das wirklich professionell umsetzen.
 
@@ -609,7 +630,7 @@ Der Satz ist so überliefert, wie die koordinierende Session ihn weitergab, mit 
 
 > Ich glaube, die Form von Netzwerk passt noch nicht ganz … was hier überhaupt in Beziehung gestellt wird
 
-Folge: Ein recherchierender Agent untersucht, welche Netzwerkvisualisierungen zu Briefdaten passen. Ergebnis ausstehend, am Bildschirm unverändert der Korrespondenzkreis.
+Folge: Ein recherchierender Agent untersucht, welche Netzwerkvisualisierungen zu Briefdaten passen. Ergebnis in [network-figures.md](network-figures.md), am Bildschirm unverändert der Korrespondenzkreis.
 
 ### 2026-11-14, spät: Raum-Zeit, Filter, Zeit, Briefliste, Startseite
 
@@ -629,11 +650,11 @@ Folge: die drei Blickrichtungen der Raum-Zeit-Figur stehen in der Figur oben lin
 
 > Das mit den Filtern ist eh gut, aber es ist sehr streng, und man vergisst das ab und zu. Also, das muss auch irgendwie noch klarer sein, damit man weiß, dass in der Visualisierung etwas eben eingefiltert ist.
 
-Folge: Titel in der Auswahlfarbe, Linie am oberen Rand der Hauptfläche, getönter Block „Gefiltert nach“ in der Seitenleiste. Seit der Nacht zum 2026-11-15 durch die Auswahlzeile am unteren Rand ersetzt ([Auswahlzeile](#auswahlzeile)), vom Operator nicht gesehen.
+Folge: Titel in der Auswahlfarbe, Linie am oberen Rand der Hauptfläche, getönter Block „Gefiltert nach“ in der Seitenleiste. Heute stehen die Filter als Marken im Arbeitskopf und die Zahl am unteren Rand ([Auswahlzeile](#auswahlzeile)).
 
 > Und können Liste und Vergleich nicht irgendwie zusammengeführt werden? Das ist ein bisschen zu viel Funktionalität.
 
-Folge: nicht begonnen ([plan.md](plan.md)).
+Folge: nicht begonnen ([plan.md](plan.md#zurückgestellt)).
 
 Zur Themenansicht: „braucht man das? Kann man das nicht irgendwie besser visualisieren? Das ist ein sehr behäbiges Interface.“
 
@@ -645,7 +666,7 @@ Folge: knapper Block, Startansicht als Dashboard kleiner echter Ansichten, Brief
 
 > Es gibt ja viele Untermenüs, also muss man ja ein bisschen durchklicken. Das finde ich fast ein bisschen zu aufwendig. Und die Chronik kann sicher auch noch optimiert werden. Da gibt es sicher noch, dass man das irgendwie übersichtlicher macht und damit Datenbestände besser abbilden kann. Und wieder haben wir zu viele Ebenen drin, oder?
 
-Folge: Zeit als eine Ansicht ohne Untermenü ([Zeit](#zeit)). Am Bildschirm, von ihm nicht gesehen. Was aus der Chronik entfiel, hat er nicht bestätigt.
+Folge: Zeit als eine Ansicht ohne Untermenü. Seit dem 13. Dezember 2026 stehen Jahre, Kalender und Chronik wieder nebeneinander ([Zeit](#zeit)), am 2026-12-22 nannte er diese Unternavigation schwierig.
 
 Zur Startseite als Figur, erste Fassung: „Also, da sind keine Bilder, das sind schon die echten Visualisierungen. Das ist eine sehr gute Idee. Da haben wir quasi so eine Art Dashboard der Visualisierungen.“
 
@@ -659,7 +680,7 @@ Zur Startansicht des Explorers als Dashboard, über die koordinierende Session w
 
 > Also, das geht auf jeden Fall in die richtige Richtung. Auch jetzt ist es noch ein bisschen zu voll. Wo können wir das, was wir hier haben, noch mal optimieren und verbessern? In User Interfaces, im Design. Ich könnte mir vorstellen, dass die Sidebar noch kompakter ist, mit mehr Icons und Tooltips arbeitet und damit ein bisschen schmäler wird. Dann haben die Visualisierungen ein bisschen mehr Platz. Den mittleren Teil mit den Legenden können wir vielleicht besser zusammenführen. Vielleicht kann sie eine bestimmte Funktion beim Filtern von der Zeit übernehmen. Dieses Selektieren ist natürlich wirklich sehr gut. Das muss ja bei den Userinnen und Usern gleich beim Start klar sein, dass sie das tun können. Bei BASC, Geschrieben, Spanisch, Französisch, Biografisch usw.: Warum ist sonst immer alles nur blau? Kann man bei der Grafik, beim Netzwerk und bei den Themen das noch verbessern? Dann kann man die Anzahlen, also die Briefpartner, die Orte (286 von 774), noch irgendwie besser machen. Nochmal schauen, wo es vielleicht Redundanzen gibt. Zum Beispiel die Briefe links unten, die Anzahl: Vielleicht kann man das dort, wo die Filter sind, irgendwie zusammenführen, sodass man bei den Filterinformationen das noch besser hat, damit das noch besser zusammenspricht. Aber das geht auf jeden Fall in die richtige Richtung. So ist das wirklich cool.
 
-Folge: gebaut in `b189cb5` und danach. Legende als Sprachfilter, schmale Schiene, Farbe in Kreis, Karte und Themen, einheitliche Zählangaben, ein Ort für Filterzustand und Briefzahl in der Auswahlzeile.
+Folge: gebaut in `b189cb5` und danach. Legende als Sprachfilter, schmale Schiene, Farbe in Kreis, Karte und Themen, einheitliche Zählangaben. Der eine Ort für Filterzustand und Briefzahl besteht heute nicht mehr ([Abweichungen](#abweichungen-am-2026-12-22)).
 
 Zur Startansicht des Explorers nach dem Straffen (schmale Schiene links, Zeitdiagramm mit Griffen an beiden Enden, der Sprachbalken mit seinen Namen als Legende, die Zahlen von Personen, Orten und Themen als Überschriften, Kreis und Karte nach Sprache gefärbt), über die koordinierende Session weitergegeben: „Ja, das finde ich gut.“
 
@@ -669,7 +690,7 @@ Zur Zeitansicht, gefiltert auf einen Ort und einen Zeitraum, über die koordinie
 
 > Auch das geht definitiv in die richtige Richtung, aber auch hier sind gerade viel zu viele Ebenen. Es ist zu viel Struktur, und Sachen mit Ausklappen sind irgendwie unpraktisch. Können wir das jetzt auch noch mal vereinheitlichen mit dem anderen Feedback, das wir haben?
 
-Folge: die [gemeinsamen Regeln aller Ansichten](#gemeinsame-regeln-aller-ansichten) und ein Durchgang über Start, Briefe, Zeit, Themen, Personen und Orte. Die geteilten Teile (`selection-ui.js`, Auswahlzeile, `revealLetters()`, `renderDataTable()`) und der Durchgang über die Ansichten sind gebaut (`7e04269`, `65ea4b8`), vom Operator nicht gesehen. Vier Fragen daraus liegen bei ihm ([Journal](journal.md#open)).
+Folge: die [gemeinsamen Regeln aller Ansichten](#gemeinsame-regeln-aller-ansichten) und ein Durchgang über Start, Briefe, Zeit, Themen, Personen und Orte. Die geteilten Teile (`selection-ui.js`, Auswahlzeile, `revealLetters()`, `renderDataTable()`) und der Durchgang über die Ansichten sind gebaut (`7e04269`, `65ea4b8`), vom Operator nicht gesehen. Fragen daraus stehen in [plan.md](plan.md#warten-auf-den-operator).
 
 Zur Themenansicht, gefiltert auf einen Ort und einen Zeitraum, über die koordinierende Session weitergegeben, „Verhandeltliche“ ist ein Diktatfehler, vermutlich für „Vorhandene“:
 
@@ -685,7 +706,7 @@ Zur Startseite nach dem Zusammensetzen aus dem Bestand, Tutorial gewählt, über
 > * Wer schrieb wem, wann und von wo: CorrespExplorer zeigt die Metadaten einer Korrespondenz als Liste, Karte, Zeitleiste und Netzwerk. --> Diesen Text vielleicht noch optimieren und verbessern? So haben wir mit dem Icon jetzt zweimal CorrespExplorer oben. Das ist also Redundanz, das heißt, wir können das besser machen.
 > Experiment: ein Forschungsprototyp, mit Coding-Agenten nach Promptotyping entwickelt, kein betreutes Produkt. Ergebnisse vor der Weiterverwendung prüfen, Rückmeldungen in die Issues. --> Das kommt in einen sauberen Header und in einen sauberen Footer, einen, der sozusagen meinen Projekten entspricht. Damit das wirklich tip top passt
 
-Folge: gebaut in `d38b4c8`, von ihm nicht gesehen. Das Hugo Schuchardt Archiv als erster Bestand, das Tutorial aus der Startseite, die Bandnamen und die Zeile über Fehlendes entfallen, die Wahl des Bestands und das Laden eigener Daten in einem Element, der Satz ohne den Namen, Kopf und Fuß nach der Form seiner Projektseiten. Tour und Einstieg `demo=true` hat das Refactoring vom 2026-11-15 entfernt, die Datei des Tutorials bleibt als Testdatei.
+Folge: gebaut in `d38b4c8`, von ihm nicht gesehen. Das Hugo Schuchardt Archiv als erster Bestand, das Tutorial aus der Startseite, die Bandnamen und die Zeile über Fehlendes entfallen, die Wahl des Bestands und das Laden eigener Daten in einem Element, der Satz ohne den Namen, Kopf und Fuß nach der Form seiner Projektseiten. Tour und Einstieg des Tutorials hat das Refactoring vom 2026-11-15 entfernt, die Datei des Tutorials bleibt als Testdatei.
 
 Zum Aufbau des Explorers, über die koordinierende Session weitergegeben, eine Frage mit klarer Neigung und noch kein Auftrag zum Umbau:
 

@@ -23,33 +23,32 @@ related: [project, specification, plan]
 
 ## Open
 
-Der Operator hat den [gemeinsamen Einstieg](plan.md#zugang-zu-den-ansichten) und den Erhalt der früheren Ansichten am 13. Dezember 2026 bestätigt. Die fachliche Abnahme der Umsetzung am Bildschirm bleibt offen. Die folgenden älteren Aufgaben bleiben bestehen. Die öffentliche Startadresse führt über `atlas.html` zur Bestandssuche und den Ansichten. Seit dem 13. Dezember 2026 ist die Korrektur des Themennetzes in `9401a9e` [online geprüft](testing.md#direktlinks-zu-raum-themen-und-erwähnungen).
+Was als Nächstes gebaut wird, was angenommen und nicht gebaut ist und welche Befunde offen sind, steht vollständig in [plan.md](plan.md). Hier steht, was die nächste Session zuerst wissen muss.
 
-Am 12. Dezember 2026 kam die lokale Rollenansicht hinzu. Ihre offenen Aufgaben stehen im [Übernahmeplan](plan.md#übernahme-des-bestandsvergleichs). Der folgende Stand vom 29. November beschreibt die frühere öffentliche Fassung. Die Arbeit folgt dem [Ausbauplan bis 0.12.0](plan.md#ausbau-bis-0120), Der erste Teil von Iteration 0.10.0 ist gebaut und gepusht, die öffentliche Fassung unter https://dhcraft.org/CorrespExplorer/ steht auf `6fe2879`. Die Session wurde am Abend des 2026-11-29 kontrolliert beendet. Der Einstieg für eine neue Session ist [CorrespExplorer als Forschungswerkzeug](research-workspace.md), der Prüfstand steht in [testing.md](testing.md).
+Beim Operator, in dieser Reihenfolge:
 
-Für 0.10.0 ohne Entscheidung des Operators zu tun:
+1. Abnahme am Bildschirm: Personenansicht, Personensuche mit den nur Erwähnten, voriger und nächster Brief im Briefdialog, Satz zur Überlieferung in der Übersicht.
+2. Stimmen die sechs [Forschungssituationen](research-situations.md), und welche sind die wichtigsten? Bis dahin ruht der Umbau von Navigation und Startseite.
+3. Welche Oberfläche ist die Grundlage der Neuordnung, der Atlas nach [ADR-012](specification.md#adr-012-der-atlas-ist-die-einzige-arbeitsfläche) oder die Übersicht des klassischen Explorers?
+4. Veröffentlichung der lokalen Commits.
+5. Die übrigen Fragen unter [Warten auf den Operator](plan.md#warten-auf-den-operator). Sie blockieren keinen dieser Schritte.
 
-1. Briefzahl je Person im Register: `preprocessing/build_correspsearch_counts.py` hat 500 von 15.141 Personen gezählt und wurde beim Sessionende angehalten. Der Cache liegt in `.claude/counts-cache.json` (von Git ignoriert). Fortsetzen mit `python -X utf8 preprocessing/build_correspsearch_counts.py --cache .claude/counts-cache.json`, im Hintergrund, rund 100 Personen in zwei bis drei Minuten. Das Register `docs/data/atlas/correspsearch-persons.json` wird erst am Ende geschrieben und ist bis dahin unverändert. Danach prüfen, dass die Suche „Hugo“ Hofmannsthal als Person zeigt, und den Smoke-Test um die vierte Spalte ergänzen. Solange der Lauf andauert, teilt er sich das Rate-Limit von correspSearch mit dem Browser.
-2. Die Prüferrunde für Startseite und Bestandssuche, die die Abnahme von 0.10.0 verlangt, steht aus. Danach Changelog-Abschnitt auf 0.10.0 setzen. Tag und Release macht der Operator.
-3. Prüfungen, die auf dem Prüfrechner fehlten: Screenreader mit prüfbarer Sprachausgabe (weder NVDA noch Orca installiert), 200 Prozent Zoom in Firefox und WebKit, physische Touchgeräte, axe-core, die manuellen Aufgaben des Aufgabensatzes.
-4. Dichtemessung des Einstiegs: fünf statt drei Textstile (Kopf und Fuß tragen je einen bei), schmal zwei statt einer Fläche. Die Seite „Über“ liegt ebenfalls darüber.
-5. Wien steht im HSA unter den GeoNames-Kennungen 2761368 (761 Briefe) und 2761369 (94 Briefe). Nach [project.md](project.md#abgrenzungen) korrigiert das Werkzeug das nicht, offen ist eine Rückmeldung an das HSA.
-6. Beim älteren Explorer-Link mit `cs=` blieb der Ladezustand in einem frischen Browser länger als 30 Sekunden stehen. Erledigt sich mit dem Wegfall des Explorers in 0.11.0, falls die Weiterleitung den Fall abdeckt.
+Ohne Entscheidung möglich:
 
-Beim Operator:
-
-7. Die Frage, wofür sein Bildschirmfoto der Seite „One object, many descriptions“ des Charlemagne-Atlas als Vorbild dient: Seitennavigation für 0.11.0, Darstellung für den Editionsvergleich in 0.12.0 oder Gestaltung insgesamt.
-8. Die übrigen Gestaltungsfragen in [plan.md](plan.md#warten-auf-den-operator) und [plan.md](plan.md#kritische-durchsicht-mit-30-prüfern-2026-11-29). Hauptaktion, Schreibrichtung, Zähleinheit und Richtung sind seit 2026-11-29 entschieden (ADR-012 bis ADR-015).
-9. Urheber und Lizenz des Werkzeuglogos, nachzutragen in `docs/assets/correspexplorer/PROVENANCE.md`.
-10. Die älteren Entscheidungen aus ACTIVE-WORK vom 2026-11-18: Form des Netzwerks ([network-figures.md](network-figures.md)), Altlogos, Dateien ohne Verweis, Daten von Stefan Zweig Digital, Zählung erwähnter Orte und Themen auf der Startseite.
-11. Die fachliche Abnahme durch Forschende, geplant als Erprobung in 0.12.0.
-
-Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session eingegangen und an der öffentlichen Seite nachgestellt, nichts davon ist behoben:
-
-- Die Themenkachel der klassischen Startfigur reagiert nicht auf den gewählten Brief. Bei `o:hsa.letter.654` und bei `o:hsa.letter.3994` zeigt sie dieselben drei Zeilen (Baskisch, Publikationsversand, Cercle d'Études Euskariennes), nur die Markierung mit der Nummer wandert. Die Leserin schrieb, bei den Themen passiere nichts, wenn man eine andere Person wählt. Dass sie diese Stelle meint, ist eine Zuordnung der koordinierenden Session. Im Explorer filtert die Personenwahl die Themen, geprüft an drei Personen.
-- Den Einstieg in das Hugo Schuchardt Archiv nannte sie „fast ein bisschen überfordernd“. Der Explorer öffnet mit allen Personen, Karte, Zeitleiste und Themenraster zugleich.
+- Briefzahl je Person im Register der Bestandssuche ([plan.md](plan.md#abschluss-von-0100)). Der Lauf dauert mehrere Stunden und teilt sich das Rate-Limit von correspSearch mit dem Browser.
+- Die [ausstehenden Prüfungen](plan.md#ausstehende-prüfungen), soweit der Rechner sie zulässt.
 
 ## Einträge
+
+### 2026-12-22 Wissensbasis kuratiert und als Baugrundlage verdichtet
+
+- Anlass: Auftrag des Operators, die Wissensbasis zu kuratieren und zu verdichten. Geprüft wurde gegen Code, Daten und laufende Oberfläche, dazu haben drei Review-Agenten ohne Kenntnis der Bauenden die Dokumente gelesen. Nicht geprüft wurde gegen fachliche Quellen außerhalb des Projekts.
+- Befund: Die Dokumente beschrieben eine Oberfläche, die es so nicht mehr gibt. `index.html` galt als Startseite, obwohl sie ohne Parameter zum Atlas weiterleitet, die Filterleiste als schmale Schiene, Kalender und Chronik teils als entfallen. Mehrere genannte Funktionen bestehen im Code nicht (`initRail()`, `syncViewVariants()`, `projectPoint()`, `updateQualityIcons()`).
+- Korrigiert: `specification.md`, `design.md`, `architecture.md`, `data.md`, `atlas.md`, `uncertainty-specification.md`, `testing.md`, `interface-study.md`, `project.md`, die vier Modulübersichten, `INDEX.md`, `CLAUDE.md` und `README.md`. Wien steht im HSA unter zwei GeoNames-Kennungen, von denen 2761368 laut Wikidata der Wienfluss ist. Der frühere Satz über 1915 als stärkstes Jahr galt nur für die kleinere Kennung, beide zusammen haben ihr Maximum 1917 mit 89 Briefen.
+- Geändert: `plan.md` neu gefasst auf das Offene. Fünf Stories (US-51 bis US-55) aus den [Forschungssituationen](research-situations.md) als Vorschläge ergänzt. Die Spalten für Exporte und Abhängigkeiten in `context-maps/views.md` entfallen, weil sie mehrfach vom Code abwichen und dieser sie selbst nennt. Drei Kommentare im Code berichtigt.
+- Angezweifelt: [ADR-012](specification.md#adr-012-der-atlas-ist-die-einzige-arbeitsfläche), weil seit dem 13. Dezember im klassischen Explorer gebaut wird. Sechs [Abweichungen von den gemeinsamen Regeln](design.md#abweichungen-am-2026-12-22) sind benannt und nicht entschieden.
+- Offen: `research-workspace.md` ist ein Stand vom 29. November 2026. Seine noch gültigen Aussagen stehen jetzt in `atlas.md`, `data.md`, `design.md` und `plan.md`. Die Löschung entscheidet der Operator.
+- Belege: Modultests 225 von 225 und Smoke-Test 49 von 49 am 22. Dezember, Zählungen am HSA-Bestand (Wien 1913 mit 47 und 4 Briefen, Graz 1913 mit 59, davon 37 mit Themen, 33 Briefe mit Gabelentz als Erwähntem). Zwei weitere Review-Agenten haben die verdichtete Fassung gelesen, einer als neu Hinzukommender, einer im Vergleich mit der früheren. Ihre bestätigten Befunde sind eingearbeitet, darunter offene Aufgaben, die beim Verdichten zunächst fehlten.
 
 ### 2026-12-22 Nur Erwähnte finden, von Brief zu Brief gehen, fehlende Seite benennen
 
@@ -239,7 +238,7 @@ Anlass war die Übernahme des Bestandsvergleichs. In der lokalen Prüfung erhöh
 
 ### 2026-11-29, Iteration 0.10.0, erster Teil
 
-- Anlass: Plan [Ausbau bis 0.12.0](plan.md#ausbau-bis-0120), Abschnitt 0.10.0, und ADR-014 und ADR-015.
+- Anlass: Plan [Ausbau bis 0.12.0](plan.md), Abschnitt 0.10.0, und ADR-014 und ADR-015.
 - Geändert: Trefferliste der Bestandssuche in den Gruppen „Personen“ und „Bestände“ (`combobox.js` findet Optionen in Gruppen), Bestände mit „bereitgestellt von“, ein Satz zu CMIF auf der Startseite. „Briefe“ als einzige Zähleinheit in den Oberflächentexten des Atlas und in den Meldungen des Parsers. Export mit `atlas_uid` (Quelle und Kennung), Spalte `topics` am Ende und Dateinamen aus Bestand, Zeitraum und Umfang. Statuszeile „59 Briefe, die ersten 45 in der Liste“. Briefangaben brechen an Wortgrenzen. Hauptaktion nach lokaler Wahl in Raum–Zeit, Briefwechsel und Editionsvergleich (`localScope()` in `atlas.js`), der Zweitknopf der Jahresmarke entfällt. Im Briefwechselvergleich nennt der Schlüssel die gemeinsame Person. Neues Skript `preprocessing/build_correspsearch_counts.py` für die Briefzahl je Person, die Suche ordnet danach, sobald das Register sie führt.
 - Entschieden: Wien unter zwei GeoNames-Kennungen bleibt, weil das Werkzeug Quellenangaben nicht korrigiert. Die gemeinsame Person stand schon oben (`personOrientation()`), es fehlte nur der Hinweis.
 - Nicht geprüft: Die Worttrennung von „Editionsanmerkung“ ließ sich am Bildschirm nicht nachstellen. Die Änderung folgt der Ursache, die der Leser nannte. Smoke und Lesepfad prüfen die Hauptaktion in Raum–Zeit und Editionsvergleich, nicht im Briefwechsel.
@@ -248,7 +247,7 @@ Anlass war die Übernahme des Bestandsvergleichs. In der lokalen Prüfung erhöh
 ### 2026-11-29, Ausbauplan bis 0.12.0
 
 - Anlass: Auftrag des Operators: „ich will den corresexplroer deutlich verbessern udn optimieren udnauch ausbauen udn eine chtes tool machen! das man wirklich verwenden kann!“
-- Entschieden: Plan in drei Iterationen, [plan.md](plan.md#ausbau-bis-0120). Auf seine Antwort „ja, alle vier, trag den plan ein und leg los“ gelten ADR-012 bis ADR-015: Atlas als einzige Arbeitsfläche, Erkundung eines Bestands vor dem Editionsvergleich, Hauptaktion nach lokaler Wahl, gemeinsame Person oben im Briefwechselvergleich.
+- Entschieden: Plan in drei Iterationen, [plan.md](plan.md). Auf seine Antwort „ja, alle vier, trag den plan ein und leg los“ gelten ADR-012 bis ADR-015: Atlas als einzige Arbeitsfläche, Erkundung eines Bestands vor dem Editionsvergleich, Hauptaktion nach lokaler Wahl, gemeinsame Person oben im Briefwechselvergleich.
 - Geändert: [plan.md](plan.md), [specification.md](specification.md#entscheidungen). Die beiden entschiedenen Fragen sind aus „Warten auf den Operator“ entfernt.
 
 ### 2026-11-29, Startseite mit Übersicht, Ladezustand und Vornamenssuche
@@ -276,7 +275,7 @@ Die Einträge vor dem 2026-11-29 abends sind unten zu Meilensteinen verdichtet. 
 - Verworfen: die Meldung fehlender Tooltips bei Fokus, weil die Tooltips Pseudo-Elemente sind und auf den Bildschirmfotos erschienen. Die Meldungen zum Editionslink neben „Metadatenquelle öffnen“ und zum offenen Importdialog, weil sie sich nicht als Fehler bestätigen ließen. Eine eigene Wiederholungslogik je Modul.
 - Korrigiert: Tab-Folge der Marken, Höhe der Briefliste auf niedrigen Bildschirmen, Verankerung des Export-Menüs, `citationText()` im Parser, Briefwechselwahl nach „Vergleich entfernen“, `dataset` im Atlas-JSON und zugänglicher Name von „4 in 1900“, ausgelöst auch durch zwei unabhängige Leser (abgeschnittenes Export-Menü am Handy, verklebte Quellenangabe, veraltete Briefwechselwahl, leerer Bestandskopf im JSON-Export). Aus der Prüferrunde Zeitgrafik (Escape und Ansage eines Zeitraums), feste Vorschauzeile in Raum-Zeit, Menüs der Werkzeugleiste, Fokus auf Kartenmarken im Ortsnetz, Netzhinweis, Statusregion im Accessibility-Baum, gesperrter Briefknopf, Kartenstatus im Export, Pluralformen, Randbeschriftungen der Säule und Hinweis von explore.html ohne Parameter. Vier Korrekturen waren nach der ersten Fassung widerlegt und wurden an der Ursache nachgezogen. Eine unabhängige Durchsicht der Wissensbasis fand widersprüchliche Angaben zur Personenquelle, auch auf `about.html`, Reste der Beispiele und der Variante und eine fehlende Story. `design.md`, `about.html`, `context-maps/js.md`, `plan.md`, `research-workspace.md`, `interface-study.md`, `atlas.md`, `project.md`, `specification.md` und `testing.md` sind an den Code angeglichen.
 - Geändert: Werkzeuglogo im Einstieg mit Herkunftsvermerk.
-- Belege: [testing.md](testing.md#bildschirmprüfung-bei-200-prozent-zoom-2026-11-29), [testing.md](testing.md#kritische-durchsicht-mit-30-prüfern-2026-11-29), [Befundliste](../research-artefacts/review-2026-11-29/README.md), offene Punkte in [plan.md](plan.md#kritische-durchsicht-mit-30-prüfern-2026-11-29), [testing.md](testing.md#bestandssuche-und-zweite-fehlerrunde-2026-11-29), [design.md](design.md#bestandssuche-im-einstieg). Modultests, Offline-Smoke, Aufgabensatz und `check-reading.mjs` in drei Browsern, Smoke-Prüfung des Registers, Browserlauf mit „Goethe“, „Gauß“, „Bessel“ und „Schuchardt“. Kein Screenreader geprüft, weil auf dem Prüfrechner keiner mit prüfbarer Sprachausgabe installiert ist. Die Prüfung blieb ohne lobid, nachdem die Probeabfrage abgelehnt wurde, gegen externe Quellen wurde nicht neu geprüft.
+- Belege: [testing.md](testing.md#bildschirmprüfung-bei-200-prozent-zoom-2026-11-29), [testing.md](testing.md#kritische-durchsicht-mit-30-prüfern-2026-11-29), [Befundliste](../research-artefacts/review-2026-11-29/README.md), offene Punkte in [plan.md](plan.md), [testing.md](testing.md#bestandssuche-und-zweite-fehlerrunde-2026-11-29), [design.md](design.md#bestandssuche-im-einstieg). Modultests, Offline-Smoke, Aufgabensatz und `check-reading.mjs` in drei Browsern, Smoke-Prüfung des Registers, Browserlauf mit „Goethe“, „Gauß“, „Bessel“ und „Schuchardt“. Kein Screenreader geprüft, weil auf dem Prüfrechner keiner mit prüfbarer Sprachausgabe installiert ist. Die Prüfung blieb ohne lobid, nachdem die Probeabfrage abgelehnt wurde, gegen externe Quellen wurde nicht neu geprüft.
 
 ### 2026-11-29, Briefliste an der Raum-Zeit-Karte, Ortsvergleich Graz und Wien, Zeitprofil und Symbolaktionen
 

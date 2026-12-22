@@ -471,13 +471,6 @@ export function classifyDate({ when, from, to, notBefore, notAfter, cert } = {})
 }
 
 /**
- * Key of a correspondent in the person index, filters and basket: authority id, else the id of
- * the edition's own register, else the name. A register id that is only a fragment (#P.7) is
- * unique within its edition, not across editions loaded together
- * @param {{id?: string, name?: string}|null} person
- * @returns {string|null}
- */
-/**
  * Search form of a text: lower case, without diacritics, ß as ss, one apostrophe for all.
  * "Muller" finds "Müller", "D'Ovidio" finds "D´Ovidio".
  * @param {string} text
@@ -500,6 +493,13 @@ export function searchableText(text) {
     return spelled === folded ? folded : `${folded}\n${spelled}`;
 }
 
+/**
+ * Key of a correspondent in the person index, filters and basket: authority id, else the id of
+ * the edition's own register, else the name. A register id that is only a fragment (#P.7) is
+ * unique within its edition, not across editions loaded together
+ * @param {{id?: string, name?: string}|null} person
+ * @returns {string|null}
+ */
 export function personKey(person) {
     return person?.id || person?.localRef || person?.name || null;
 }
