@@ -23,7 +23,7 @@ import { initPersonsView, renderPersonsList, mentionedCount } from './views/pers
 import { letterEvidenceSource } from './letter-evidence.js';
 import { initLettersView, renderLettersList, showLetterDetail, clearLetterSearch, restoreCalendarDay, calendarDay, calendarDayDirection, rowCentre, showInList } from './views/letters-view.js';
 import { initTimelineView, renderTimeline as renderTimelineView } from './views/timeline-view.js';
-import { initComparisonView, getComparisonCentre, setComparisonMode, setComparisonPersons, restoreComparison, writeComparisonParams, renderComparison as renderComparisonView } from './views/comparison-view.js';
+import { initComparisonView, takePersonFromFilter, getComparisonCentre, setComparisonMode, setComparisonPersons, restoreComparison, writeComparisonParams, renderComparison as renderComparisonView } from './views/comparison-view.js';
 import { initNetworkView as initNetworkViewModule, renderNetwork as renderNetworkView, networkVariant, setNetworkVariant } from './views/network-view.js';
 import { initMentionsView, renderMentionsFlow as renderMentionsFlowView } from './views/mentions-view.js';
 import { initTopicsView, renderTopicsList as renderTopicsListView, topicCounts, topicVariant, setTopicVariant } from './views/topics-view.js';
@@ -1469,6 +1469,10 @@ async function renderHistoricalTime(mode) {
 function switchView(view) {
     // The former questions view is part of the overview
     if (view === 'questions') view = 'overview';
+    if (view === 'comparison' && takePersonFromFilter()) {
+        state.updateFilters({ person: null, partner: null });
+        renderFilters({ render: false, writeUrl: false });
+    }
     const historicalTime = Object.hasOwn(historyKeys, view);
     document.querySelector('#timeline-view .tv').classList.toggle('hidden', historicalTime);
     document.getElementById('calendar-history').classList.toggle('hidden', !historicalTime);

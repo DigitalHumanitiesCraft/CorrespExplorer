@@ -5,6 +5,7 @@
 """Check the HSA place route and browser history without external requests."""
 
 import json
+import re
 from collections import Counter
 from pathlib import Path
 from sys import argv
@@ -240,6 +241,25 @@ def three_exchanges(page: Page, base: str, width: int) -> None:
     print(width, "three exchanges reachable", flush=True)
 
 
+def comparison_from_profile(page: Page, base: str) -> None:
+    """Two testers read "0 Briefe" for Urquijo because the filter of the profile went along."""
+    page.goto(f"{base}explore.html?{HSA}&view=persons&person=71397982")
+    _loaded(page)
+    page.get_by_role("button", name="Vergleichen").click()
+    expect(page.locator("#comparison-input-a")).to_have_value("Spitzer, Leo")
+    expect(page.locator("#comparison-input-b")).to_have_value("Lacombe, Georges")
+    expect(page.locator("#comparison-exchanges")).to_be_visible()
+    expect(page).not_to_have_url(re.compile(r"[?&]person="))
+    page.fill("#comparison-input-b", "Urquijo Ybarra")
+    page.locator("#comparison-dropdown-b [role=option]").first.click()
+    page.locator("#comparison-metrics-details summary").click()
+    expect(page.locator("#comparison-metrics-b")).to_contain_text("521")
+    # The profile counts the journal under both names the source gives it
+    expect(page.locator("#comparison-metrics-b")).to_contain_text(
+        "Revue internationale des études basques (141)"
+    )
+
+
 def topic_shares(page: Page, base: str) -> None:
     """The exact subject comes first, and letters without any topic stay out of the share."""
     page.goto(f"{base}explore.html?{HSA}&view=topics&tour=0")
@@ -355,6 +375,7 @@ def main() -> None:
                 if width == 1366:
                     truthful_selection(page, base)
                     topic_shares(page, base)
+                    comparison_from_profile(page, base)
                 page.close()
             browser.close()
             assert not errors, errors

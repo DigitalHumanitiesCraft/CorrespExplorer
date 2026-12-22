@@ -6,6 +6,9 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Open the comparison from a person profile with that person and the strongest other correspondent. The person filter used to stay on and showed zero letters for everyone else.
+- Count a subject once in the comparison when the source spells it in two ways.
+
 - Find persons who are only mentioned in letters. The persons search lists them after the correspondents, says "nur erwähnt" and opens the letters that mention them as the selection of every view.
 - Step from an opened letter to the previous and next letter between the same two persons, with date and direction, and open the whole exchange from there. This replaces the button "Briefe von", which led from a letter by Schuchardt to the whole collection.
 - Say on the overview when a collection keeps only one side of most exchanges.

@@ -5,7 +5,7 @@ import { findEgo } from './network-view.js';
 import { openLetterEvidence, setDrawerOpen, shownEvidence } from './letters-drawer.js';
 import { renderExchangeYearChart } from './exchange-year-chart.js';
 import { languageLabel } from '../constants.js';
-import { debounce, escapeHtml, isKnownPlace, letterSenders, letterRecipients, personKey, placeKey } from '../utils.js';
+import { debounce, escapeHtml, isKnownPlace, letterSenders, letterRecipients, personKey, placeKey, subjectsByKey } from '../utils.js';
 import { plural } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { state } from '../state-manager.js';
@@ -99,6 +99,23 @@ export function setComparisonPersons(a, b, c = null) {
     comparisonB = b;
     comparisonC = c;
     chartYear = state.filters.year ?? undefined;
+}
+
+/**
+ * A filter on one person would leave every other exchange at zero, so the person becomes the first
+ * side of the comparison and the caller lifts the filter. The central person has no side of its own.
+ * @returns {boolean} whether a person filter has to be lifted
+ */
+export function takePersonFromFilter() {
+    const key = state.filters.person;
+    if (comparisonMode !== 'persons' || !key) return false;
+    const person = state.getIndices().persons?.[key];
+    if (person && findEgo(state.getAllLetters())?.id !== key && ![comparisonA?.id, comparisonB?.id, comparisonC?.id].includes(key)) {
+        comparisonA = { id: key, name: person.name || key };
+        comparisonB = null;
+        comparisonC = null;
+    }
+    return true;
 }
 
 // External dependencies - injected via init
@@ -233,16 +250,16 @@ function calculateComparisonMetrics(letters) {
         .sort((a, b) => b.count - a.count)
         .slice(0, 5);
 
-    // Top topics
+    // Top topics by key as in the profile: a source may write one subject under two names
     const topicCounts = new Map();
     for (const letter of letters) {
-        for (const subject of letter.mentions?.subjects || []) {
-            const key = subject.label || subject.uri;
-            topicCounts.set(key, (topicCounts.get(key) || 0) + 1);
+        for (const [key, subject] of subjectsByKey(letter)) {
+            const entry = topicCounts.get(key) || { name: subject.label || key, count: 0 };
+            entry.count++;
+            topicCounts.set(key, entry);
         }
     }
-    const topTopics = Array.from(topicCounts.entries())
-        .map(([name, count]) => ({ name, count }))
+    const topTopics = Array.from(topicCounts.values())
         .sort((a, b) => b.count - a.count)
         .slice(0, 5);
 
@@ -295,19 +312,10 @@ function findComparisonOverlap(lettersA, lettersB, compared) {
     const commonIds = [...idsA].filter(id => idsB.has(id));
 
     // Common topics
-    const topicsA = new Set();
-    const topicsB = new Set();
-    for (const letter of lettersA) {
-        for (const s of letter.mentions?.subjects || []) {
-            topicsA.add(s.label || s.uri);
-        }
-    }
-    for (const letter of lettersB) {
-        for (const s of letter.mentions?.subjects || []) {
-            topicsB.add(s.label || s.uri);
-        }
-    }
-    const commonTopics = [...topicsA].filter(t => topicsB.has(t));
+    const topicsOf = letters => new Map(letters.flatMap(letter => [...subjectsByKey(letter)]));
+    const topicsA = topicsOf(lettersA);
+    const topicsB = topicsOf(lettersB);
+    const commonTopics = [...topicsA].filter(([key]) => topicsB.has(key)).map(([key, s]) => s.label || key);
 
     // Common correspondents
     function parties(letters, focus) {
@@ -348,7 +356,7 @@ function findComparisonOverlap(lettersA, lettersB, compared) {
  * Renders the comparison view
  */
 function selectInitialExchanges() {
-    if (comparisonMode !== 'persons' || comparisonA || comparisonB) return;
+    if (comparisonMode !== 'persons' || comparisonB) return;
     const focal = getComparisonCentre();
     if (!focal) return;
     const index = indexExchanges(getFilteredLetters().filter(letter => involves(letter, focal.id)));
@@ -356,8 +364,10 @@ function selectInitialExchanges() {
         const partner = first.key === focal.id ? second : second.key === focal.id ? first : null;
         return partner ? [{ id: partner.key, name: partner.name || partner.key, count }] : [];
     }).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-    if (ranked.length >= 2) {
-        [comparisonA, comparisonB] = ranked;
+    const others = ranked.filter(person => person.id !== comparisonA?.id);
+    if (others.length >= (comparisonA ? 1 : 2)) {
+        comparisonA ??= others.shift();
+        comparisonB = others[0];
         changeUrl?.();
         return index;
     }
