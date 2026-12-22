@@ -31,8 +31,8 @@ CorrespExplorer soll ein Werkzeug werden, „das man wirklich verwenden kann“ 
 
 ## Nächste Schritte
 
-1. Der Operator entscheidet nach dem Gesamtbericht über alle Oberflächen des Hauses, wie es mit der Startseite weitergeht. Er hält sie für kein gutes UI ([Wortlaut](design.md#2026-12-22-startseite)). Bis dahin wird sie nicht umgebaut und er nicht zum Durchklicken eingeladen.
-2. Zum Vergleich steht der [neue Einstieg](../research-artefacts/entry-person-first/README.md) neben der jetzigen Startseite. Er wird übernommen oder gelöscht, bevor etwas veröffentlicht wird. Danach wird der [Vorschlag für den Einstieg](../research-artefacts/ui-analysis-2026-12-22/README.md#vorschlag-für-den-einstieg) umgesetzt, soweit er ihn annimmt: Suche nach einer Person, ihre Ansicht mit ihren Briefen als Figur, von dort Orte, Zeit und Themen.
+1. Der Operator wählt zwischen der jetzigen Startseite, die er für kein gutes UI hält ([Wortlaut](design.md#2026-12-22-startseite)), und dem [neuen Einstieg](../research-artefacts/entry-person-first/README.md). Bis dahin wird sie nicht umgebaut und er nicht zum Durchklicken der ganzen Anwendung eingeladen.
+2. Der neue Einstieg wird übernommen oder gelöscht, bevor etwas veröffentlicht wird. Danach wird der [Vorschlag für den Einstieg](../research-artefacts/ui-analysis-2026-12-22/README.md#vorschlag-für-den-einstieg) umgesetzt, soweit er ihn annimmt: Suche nach einer Person, ihre Ansicht mit ihren Briefen als Figur, von dort Orte, Zeit und Themen.
 3. Danach wird die Navigation neu geordnet, sobald er die Grundlage bestimmt hat. Gebaut wird zuerst ein Weg durch eine Situation, von der Suche bis zum Brief in der Edition, neben dem bestehenden Stand. Maßstab dabei ist auch die Textmenge: Über der Figur des Personenprofils stehen heute vier Zeilen Bedienung und Titel, der Briefdialog reiht viele gleich starke Blöcke ([design.md](design.md#2026-12-22-textmenge)).
 4. Zwei bis drei Forschende erproben den Weg an eigenen Fragen, ihre Urteile stehen wörtlich im Journal. Zu beobachten ist dabei, woran sie in der Briefliste einen gesuchten Brief erkennen, ob die Herkunft bei mehreren geladenen Editionen verständlich bleibt und ob die beiden Datierungen bei Schönbach ohne Erläuterung nachvollziehbar sind. Die Abnahme verlangt, dass mindestens eine Person eine eigene Frage beantwortet und den Weg zu den Briefen nachvollzieht.
 
@@ -40,7 +40,7 @@ CorrespExplorer soll ein Werkzeug werden, „das man wirklich verwenden kann“ 
 
 Diese Entscheidungen bestimmen die Richtung:
 
-- Gilt der [Vorschlag für den Einstieg](../research-artefacts/ui-analysis-2026-12-22/README.md#vorschlag-für-den-einstieg), und dürfen die dort genannten sechs Links von der Startseite verschwinden?
+- Ersetzt der [neue Einstieg](../research-artefacts/entry-person-first/README.md#jetzige-und-neue-startseite-im-vergleich) die Startseite, allein oder mit seinem Suchfeld über der verknüpften Übersicht, wie die Session empfiehlt? Damit entfielen [sechs Links](../research-artefacts/ui-analysis-2026-12-22/README.md#vorschlag-für-den-einstieg) als Einstieg, ihre Adressen blieben.
 - Ist die [Übersicht ohne Filterspalte](design.md#2026-12-22-übersicht-mit-gelben-markierungen) so gemeint, wie er sie markiert hat, und gilt dasselbe für die [übrigen Ansichten](#erklärende-sätze-in-den-übrigen-ansichten)?
 - Welche Oberfläche ist die Grundlage der Neuordnung? [ADR-012](specification.md#adr-012-der-atlas-ist-die-einzige-arbeitsfläche) nennt den Atlas und lässt den klassischen Explorer entfallen. Gebaut wurde seither im klassischen Explorer, und der Vorschlag vom 22. Dezember nimmt dessen Übersicht zur Grundlage ([design.md](design.md#2026-12-22-ordnung-der-ganzen-anwendung)).
 - Werden die lokalen Commits veröffentlicht?
@@ -61,14 +61,12 @@ Diese Fragen betreffen Gestaltung und Daten und blockieren keinen der nächsten 
 - Ob mitgezählte Erwähnungen auf der Startseite sichtbar werden. Gezählt werden sie seit dem 22. Dezember 2026 als Briefe, sichtbar sind sie nur im Alternativtext.
 - Die Annahme der Story-Vorschläge US-40 bis US-55 außer US-49, das sein Auftrag war, die Streichung von US-17 und US-33 und eine Story für die Darstellung „Erwähnungen“ oder deren Wegfall ([Funktionsumfang](specification.md#funktionsumfang)).
 - Ob Tests kleine gebaute Briefobjekte verwenden dürfen, wo kein Bestand den Grenzfall enthält. Heute tun es mehrere Suites entgegen der Regel in `CLAUDE.md`.
-- Ob die Prüfaufgabe Graz und Wien beide Wiener Kennungen zusammennimmt oder ein anderes Ortspaar verwendet ([atlas.md](atlas.md#forschungsaufgabe-und-nutzungsprüfung)).
 - Ob der weitergereichte Brief ein Brief mit weiterer Station bleibt oder ein zweiter Brief entsteht. Die Frage ist auch im Modell von GOSSIP offen.
-- Ob ein Jahr aus einer Datierung gelesen wird, die nur als Text vorliegt.
 - Ob die Daten von Stefan Zweig Digital mit dem Werkzeug ausgeliefert werden dürfen und ob die Datenbefunde dorthin zurückgemeldet werden. Bis dahin erscheinen sie nur lokal.
 - Ob die beiden GeoNames-Kennungen für Wien (2761368 und 2761369) an das Hugo Schuchardt Archiv gemeldet werden. Das Werkzeug korrigiert sie nicht.
 - Ob das Werkzeuglogo wieder in den Titel des Einstiegs kommt. Er hatte es am 29. November 2026 verlangt, ein späterer Umbau hat es entfernt ([Wortlaut](design.md#2026-11-29-werkzeuglogo-im-atlas-einstieg)). Davor zu klären sind Urheber und Lizenz, nachzutragen in `docs/assets/correspexplorer/PROVENANCE.md`.
 - Wofür die Seite „One object, many descriptions“ des Charlemagne-Atlas Vorbild sein soll: Seitennavigation, Editionsvergleich oder Gestaltung insgesamt.
-- Löschen des entfernten Branches neben `main`.
+- Löschen des entfernten Branches `ccr-f46308ce-94rr1t`. Sein Inhalt ist vollständig in `main` enthalten (geprüft am 22. Dezember 2026).
 
 ## Angenommen, nicht gebaut
 
@@ -158,13 +156,12 @@ Ein Befund ohne Datum stammt aus den Prüfungen vom 14. bis 29. November 2026 un
 - Die Briefsuche findet keine Jahre. Ein Direktlink auf eine Darstellung, die der Bestand nicht füllt, landet ohne Satz in einer anderen.
 - Für Tagesgenauigkeit, Normdaten und Körperschaften stehen je mehrere Wörter in der Oberfläche. „Koordinaten nachladen“ benennt die Technik.
 - Im Atlas nennt die Kontextzeile der Briefliste Ort und Edition, aber weder Jahr noch Vergleich.
-- Im Briefwechselvergleich des Atlas widersprechen sich die Auswahl im Feld und die Grafik bis zum Knopf „Anzeigen“.
 
 ### Listen und Vergleich
 
 - Die [Dichtemessung](testing.md#dichte-der-ansichten-am-2026-12-22) meldet für Briefliste und Personenliste mehr Elemente, als das Arbeitsprofil erlaubt, und auf dem Telefon für alle Ansichten außer der Übersicht.
 - Für dieselbe Einheit stehen Brief, Nachweis, Briefnachweis und Beleg nebeneinander, so im Editionsvergleich des Atlas und auf der Projektseite. Angenommen war „Briefe“ als eine Zähleinheit.
-- „Anzeigen“ und „Vergleichen“ im Briefwechsel des Atlas wirken nicht wie Knöpfe, und bis „Anzeigen“ widersprechen sich Feld und Grafik. Die Liste undatierter Briefe öffnet unter dem Titel der Jahresauswahl, die Meldung eines Teilimports steht unter der Arbeitsfläche statt am Bestandsnamen (Durchsicht).
+- „Anzeigen“ und „Vergleichen“ im Briefwechsel des Atlas wirken nicht wie Knöpfe. Die Liste undatierter Briefe öffnet unter dem Titel der Jahresauswahl, die Meldung eines Teilimports steht unter der Arbeitsfläche statt am Bestandsnamen (Durchsicht).
 - Der Reiter „Karte“ der Korbseite steht auch bei Beständen ohne Koordinaten.
 - „Person zum Korb“ im Personen-Dialog zieht den Stern der Zeile nicht nach. „Zum Wissenskorb“ legt ohne Hinweis die ganze Auswahl in den Korb. Die Korbseite zeigt unter „Jahre aktiv“ ein Jahr statt einer Anzahl.
 - Aktive Filter sollen in allen Darstellungen gleich benannt sein, die Singularformen im allgemeinen Vergleich sind nicht geprüft.
