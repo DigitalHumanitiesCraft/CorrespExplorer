@@ -95,6 +95,23 @@ export function partnerCounts(letters, centreId) {
 }
 
 /**
+ * One sentence on a holding that keeps mostly one side of the exchanges of its central person, so
+ * nobody reads the missing side as silence. Stated when the letters of more than half of the
+ * correspondents all go the same way.
+ * @param {{toCentre: number, fromCentre: number}[]} partners - correspondents of the centre
+ * @param {string} name - of the central person
+ * @returns {string} empty when both sides are present
+ */
+export function oneSidedNote(partners, name) {
+    const only = [
+        ['an', partners.filter(p => p.toCentre > 0 && p.fromCentre === 0).length],
+        ['von', partners.filter(p => p.fromCentre > 0 && p.toCentre === 0).length]
+    ].sort((a, b) => b[1] - a[1])[0];
+    if (!partners.length || only[1] * 2 <= partners.length) return '';
+    return `Bei ${number(only[1])} der ${number(partners.length)} Briefpartner enthält der Bestand nur die Briefe ${only[0]} ${String(name).split(',')[0]}.`;
+}
+
+/**
  * Letters of the centre that name each person, once per letter
  * @param {Array} letters
  * @param {string} centreId
@@ -235,7 +252,8 @@ function buildModel(all) {
 function lettersBeside(dimension) {
     const filters = state.filters;
     const without = {
-        person: { person: null, partner: null },
+        // A person the letters only mention has no mark in the circle that could show the choice
+        person: state.isOnlyMentioned(filters.person) ? {} : { person: null, partner: null },
         place: { place: null },
         subject: { subject: null },
         languages: { languages: null },
@@ -392,6 +410,9 @@ function bindDashboard() {
     toggle('dash-years-box', !has.time);
     toggle('dash-languages', !has.languages);
     toggle('dash-persons', !has.persons);
+    const note = model.ego ? oneSidedNote(model.ego.inner, model.centre.name) : '';
+    toggle('dash-one-sided', !note);
+    document.getElementById('dash-one-sided').textContent = note;
     toggle('dash-places', !has.places);
     toggle('dash-places-figure', !model.asMap);
     toggle('dash-place-rows', model.asMap);

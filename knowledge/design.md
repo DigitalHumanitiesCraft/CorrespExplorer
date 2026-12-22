@@ -102,7 +102,11 @@ Als Entwurfsreferenz bleibt die bidirektionale Verknüpfung der Ansichten erhalt
 
 Der Operator hat diese Ansicht im Stand von `b189cb5` am Hugo Schuchardt Archiv bei rund 1840 Pixel Breite gesehen und gutgeheißen („Ja, das finde ich gut.“). Schmale Schiene, Legende als Sprachbalken, Farbe nach Sprache in Kreis, Karte und Themen und die Zahlen als Überschriften entfallen nur auf sein Wort. Seither hat sich die Ansicht weiterbewegt: Filterzustand und Briefzahl stehen in der Auswahlzeile, die Hinweiszeile zum Auswählen ist hinzugekommen, der graue Ring der Erwähnten im kleinen Kreis ist entfallen, mit dem Refactoring auch der Knopf der Tour im Block des Bestands. Diesen Stand hat er nicht gesehen. Die kuratierende Session hat ihn am 2026-11-15 am Hugo Schuchardt Archiv im Browser mit dieser Beschreibung verglichen.
 
+Enthält der Bestand bei mindestens der Hälfte der Briefpartner der zentralen Person nur eine Richtung, steht das als ruhiger Satz unter der Zahl der Personen (`oneSidedNote()`, Regel 9), damit niemand die fehlende Seite als Schweigen liest.
+
 ### Briefe
+
+Der Briefdialog beginnt mit dem Briefwechsel, zu dem der Brief gehört, dem vorigen und dem nächsten Brief mit Datum und Richtung und dem Weg zu allen Briefen zwischen beiden. Die Folge läuft vorwärts in der Zeit und liest den ganzen Bestand, auch wenn ein Filter gesetzt ist. Der Fokus bleibt beim Weiterblättern auf dem Schritt. Ein Brief ohne Jahr hat keine Nachbarn, der Dialog sagt das.
 
 Wenn ein numerisch ausgeschriebener Tag vom vollständigen ISO-Datum abweicht, nennen Briefliste und Korb den Datumswortlaut. Die Liste reserviert dafür die Anmerkungsspalte. Der Briefdialog zeigt zusätzlich die getrennten Angaben zum Empfang. Die Darstellung lässt die historische Datierung offen.
 
@@ -130,13 +134,13 @@ Der Operator bezweifelt die Form des Kreises ([Rückmeldungen](#rückmeldungen-d
 
 Entschieden von der bauenden Session, vom Operator nicht bestätigt: Nicht alle Punkte haben einen Namen, damit alle Korrespondenten im Bild stehen. Eine Liste unter dem Kreis führt alle mit Namen.
 
-Die Liste der Korrespondenten führt Zeilen mit einem Farbfeld der häufigsten Sprache, Name, Zahl, Stern und Knopf zu den Details, „Körperschaft“ und „ohne Normdatensatz“ als Wort, die Sprachlegende darüber. Der Personen-Dialog zeigt zuerst, was der Datensatz sagt, Wikidata nur auf Klick. Die Darstellung „Erwähnungen“ ist ein Sankey-Fluss von Absendern über die gewählte Person zu den Erwähnten. Ihr Suchfeld steht in einer Zeile über der Figur, Flüsse und Seitenknoten stehen in der Farbe der häufigsten Sprache ihrer Briefe, die gewählte Person in der Auswahlfarbe.
+Die Liste der Personen führt zuerst alle mit eigenen Briefen, danach die nur Erwähnten mit der Zahl der Briefe, die sie nennen. Der Titel zählt beide getrennt, ein Auswahlfeld grenzt ein. Nur Erwähnte haben keinen Stern, weil der Korb Personen aus den Korrespondenten auflöst. Die Zeilen der Korrespondenten bestehen aus einem Farbfeld der häufigsten Sprache, Name, Zahl, Stern und Knopf zu den Details, „Körperschaft“ und „ohne Normdatensatz“ als Wort, die Sprachlegende darüber. Der Personen-Dialog zeigt zuerst, was der Datensatz sagt, Wikidata nur auf Klick. Die Darstellung „Erwähnungen“ ist ein Sankey-Fluss von Absendern über die gewählte Person zu den Erwähnten. Ihr Suchfeld steht in einer Zeile über der Figur, Flüsse und Seitenknoten stehen in der Farbe der häufigsten Sprache ihrer Briefe, die gewählte Person in der Auswahlfarbe.
 
 #### Eine Person auf der Zeitachse
 
 Ein Klick auf einen Namen der Liste öffnet die Person als Profil in derselben Ansicht (`person-profile.js`). Die Ansicht beantwortet eine Frage: Wann schrieb diese Person, wann wurde ihr geschrieben, und wann sprachen andere über sie?
 
-- Drei Reihen teilen eine Zeitachse, oben andere Briefe, die die Person nennen, darunter die Briefe von ihr über der Achse und die Briefe an sie unter der Achse. Am Fuß steht blass der ganze Bestand, weil mehr Nennungen in einem Jahr auch nur mehr Briefe in diesem Jahr bedeuten können.
+- Drei Reihen teilen eine Zeitachse, oben andere Briefe, die die Person nennen, darunter die Briefe von ihr über der Achse und die Briefe an sie unter der Achse. Bei einer nur erwähnten Person bleibt die Reihe der Nennungen, ein Satz ersetzt die beiden anderen, und die Auswahl aller Ansichten sind die Briefe, die sie nennen („Erwähnung von …“ in der Auswahlzeile). Am Fuß steht blass der ganze Bestand, weil mehr Nennungen in einem Jahr auch nur mehr Briefe in diesem Jahr bedeuten können.
 - Die Richtung steht in der Lage, die Farbe bleibt die Sprache, Nennungen stehen in Tinte. Alle Reihen haben denselben Maßstab, ein Kästchen ist ein Brief, solange die Fläche das erlaubt, sonst zeigt die Höhe die Zahl.
 - Eine Seite ohne Briefe wird als Satz genannt („Keine Briefe an Meringer in diesem Bestand“). Die Ansicht nennt keinen Grund, weil der Bestand ihn nicht kennt.
 - Bestände ohne Erwähnungen zeigen nur den Briefwechsel (Regel 9). Eine Person, die an jedem Brief beteiligt ist, hat keine Reihe der Nennungen, darunter steht die Liste ihrer Korrespondenten.
@@ -385,6 +389,12 @@ Danach die Richtung:
 > was kannst du in der wzsichen zeit tun=? mach das !
 
 Offen. Der Umbau der Navigation und der Startseite ruht, bis Forschungssituationen aus Studien beschrieben und am Werkzeug durchgespielt sind. Der Vorschlag der Session bleibt bis dahin eine Hypothese: eine Navigationszeile ohne zweite Ebene, Zeit, Person, Ort und Thema als gleich aufgebaute Seiten, Vergleichen als Handlung am geöffneten Gegenstand, die Briefzahl der Auswahl rechts im Kopf als Weg zur Briefliste und von dort in die Edition. Der Vorschlag widerspricht [ADR-012](specification.md#adr-012-der-atlas-ist-die-einzige-arbeitsfläche), weil er die Übersicht des klassischen Explorers zur Grundlage nimmt. Entschieden ist darüber nicht. Gegen die Übersicht als ersten Schritt spricht die Rückmeldung der Fachleserin vom 2026-11-20 im [Journal](journal.md#open).
+
+Zum Bau der ersten drei Folgerungen aus den [Forschungssituationen](research-situations.md), Personensuche, Nachbarbriefe und Hinweis zur Überlieferung:
+
+> ja! ich willd ass wir am corresexpolrer deutlich weiterabeiten
+
+Gebaut, lokal, vom Operator am Bildschirm nicht gesehen.
 
 ### 2026-12-22, Personenansicht und Explorer als Gattung
 

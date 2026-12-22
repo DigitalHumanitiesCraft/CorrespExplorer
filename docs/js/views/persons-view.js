@@ -21,6 +21,10 @@ let profiledPerson = null;
 // Search and kind of the whole list, kept while a profile narrows the list to its correspondents
 let wholeList = { term: '', kind: 'all' };
 let comparisonHolding;
+let mentionedShown = 0;
+
+/** Persons of the last drawn list whom letters only mention, for the title of the view */
+export const mentionedCount = () => mentionedShown;
 
 /**
  * @param {Object} dependencies
@@ -109,8 +113,9 @@ export function renderPersonsList() {
     // A person stays open when the other filters leave no letter of the own exchange, because letters
     // of others may still mention that person
     const chosenKey = state.filters.person;
-    const known = chosenKey && (personsMap[chosenKey] || findCorrespondent(chosenKey, holding));
-    const chosen = known ? { key: chosenKey, name: known.name || `Ohne Namen (${chosenKey})`, id: known.id } : null;
+    const mentioned = state.getOnlyMentioned().get(chosenKey);
+    const known = chosenKey && (mentioned?.person || personsMap[chosenKey] || findCorrespondent(chosenKey, holding));
+    const chosen = known ? { key: chosenKey, name: known.name || `Ohne Namen (${chosenKey})`, id: known.id, onlyMentioned: Boolean(mentioned) } : null;
     const profile = document.getElementById('person-profile');
     const view = document.getElementById('persons-view');
     view?.classList.toggle('has-profile', Boolean(chosen));
@@ -131,7 +136,7 @@ export function renderPersonsList() {
         if (chosen) {
             renderPersonHead(chosen);
             renderPersonProfile(document.getElementById('person-profile-figure'), {
-                key: chosen.key, name: chosen.name, hasId: Boolean(chosen.id)
+                key: chosen.key, name: chosen.name, hasId: Boolean(chosen.id), onlyMentioned: chosen.onlyMentioned
             });
             persons = persons.filter(p => p.key !== chosen.key);
         } else {
@@ -139,16 +144,38 @@ export function renderPersonsList() {
             document.getElementById('person-profile-actions')?.replaceChildren();
         }
     }
+    // The list of everyone also holds the persons whom these letters mention and who wrote and
+    // received none; below a profile the list stays with that person's correspondents
+    mentionedShown = 0;
+    if (!chosen) {
+        const only = state.getOnlyMentioned();
+        const counts = new Map();
+        if (only.size) {
+            for (const letter of filtered) {
+                new Set((letter.mentions?.persons || []).map(personKey)).forEach(key => {
+                    if (only.has(key)) counts.set(key, (counts.get(key) || 0) + 1);
+                });
+            }
+        }
+        mentionedShown = counts.size;
+        for (const [key, mentions] of counts) {
+            const { person } = only.get(key);
+            persons.push({ key, name: person.name || `Ohne Namen (${key})`, id: person.id, letters: 0, mentions, onlyMentioned: true });
+        }
+    }
     markedPersons = markedPersons.filter(key => personsMap[key]);
     const centre = deps.getComparisonCentre();
-    // One correspondent is already named by the letters; a list of one adds nothing
-    view?.classList.toggle('has-few-correspondents', Boolean(chosen) && persons.length < 2);
+    // One correspondent is already named by the letters; a list of one adds nothing. The profile of a
+    // person only mentioned names those who mention that person itself
+    view?.classList.toggle('has-few-correspondents', Boolean(chosen) && (persons.length < 2 || chosen.onlyMentioned));
 
     // The kind filter offers only kinds the list holds, each with its count
     const kinds = {
         all: { label: 'Alle', test: () => true },
-        identified: { label: 'Mit Normdatensatz', test: p => Boolean(p.id) },
-        named: { label: 'Ohne Normdatensatz', test: p => !p.id },
+        letters: { label: 'Mit Briefen', test: p => !p.onlyMentioned },
+        mentioned: { label: 'Nur erwähnt', test: p => p.onlyMentioned },
+        identified: { label: 'Mit Briefen und Normdatensatz', test: p => !p.onlyMentioned && Boolean(p.id) },
+        named: { label: 'Mit Briefen, ohne Normdatensatz', test: p => !p.onlyMentioned && !p.id },
         organizations: { label: 'Körperschaften', test: p => p.isOrganization }
     };
     const kindSelect = document.getElementById('person-kind');
@@ -170,6 +197,12 @@ export function renderPersonsList() {
     persons.sort((a, b) => {
         const totalA = a.letters;
         const totalB = b.letters;
+        // By number, persons without own letters follow those with letters, ordered by their mentions
+        if (personsSortOrder.startsWith('letters') && (a.onlyMentioned || b.onlyMentioned)) {
+            if (!a.onlyMentioned) return -1;
+            if (!b.onlyMentioned) return 1;
+            return personsSortOrder === 'letters-asc' ? a.mentions - b.mentions : b.mentions - a.mentions;
+        }
 
         switch (personsSortOrder) {
             case 'letters-desc': return totalB - totalA;
@@ -184,7 +217,7 @@ export function renderPersonsList() {
         container.innerHTML = `
             <div class="empty-state">
                 <i class="fas fa-users" aria-hidden="true"></i>
-                <p>Keine Korrespondenten gefunden</p>
+                <p>Keine Person gefunden</p>
             </div>
         `;
         return;
@@ -199,6 +232,7 @@ export function renderPersonsList() {
 
     // The card is no button: filtering, basket, details and correspSearch are separate controls
     container.innerHTML = persons.map(person => {
+        if (person.onlyMentioned) return mentionedCard(person);
         const total = person.letters;
         const inBasket = isInBasket('persons', person.key);
         const precisionClass = getPersonPrecisionClass(person.precision);
@@ -303,6 +337,20 @@ export function renderPersonsList() {
     });
 }
 
+// A person without own letters: the name opens the letters that mention that person. No star, because
+// the basket resolves its persons from the correspondents
+function mentionedCard(person) {
+    const name = escapeHtml(person.name);
+    const key = escapeHtml(person.key);
+    return `
+        <div class="person-card person-card--mentioned" data-id="${key}" data-name="${name}">
+            <div class="person-info">
+                <div class="person-name" title="${name}"><button type="button" class="person-filter-btn" data-id="${key}" title="${name} öffnen">${name}</button></div>
+                <div class="person-stats"><span>nur erwähnt, in ${person.mentions.toLocaleString('de-DE')} ${person.mentions === 1 ? 'Brief' : 'Briefen'}</span></div>
+            </div>
+        </div>`;
+}
+
 // Actions of the chosen person; the name stands in the title of the view
 function renderPersonHead(person) {
     const head = document.getElementById('person-profile-actions');
@@ -311,7 +359,7 @@ function renderPersonHead(person) {
     head.innerHTML = `
         <button type="button" class="pp-action" data-action="all"><i class="fas fa-arrow-left" aria-hidden="true"></i> Alle Personen</button>
         <button type="button" class="pp-action" data-action="info"><i class="fas fa-info-circle" aria-hidden="true"></i> Angaben zur Person</button>
-        <button type="button" class="pp-action btn-person-basket ${inBasket ? 'in-basket' : ''}" data-action="basket" aria-pressed="${inBasket}" aria-label="${escapeHtml(person.name)} im Wissenskorb" title="${inBasket ? 'Aus Korb entfernen' : 'Zum Korb hinzufügen'}"><i class="fas fa-star" aria-hidden="true"></i></button>`;
+        ${person.onlyMentioned ? '' : `<button type="button" class="pp-action btn-person-basket ${inBasket ? 'in-basket' : ''}" data-action="basket" aria-pressed="${inBasket}" aria-label="${escapeHtml(person.name)} im Wissenskorb" title="${inBasket ? 'Aus Korb entfernen' : 'Zum Korb hinzufügen'}"><i class="fas fa-star" aria-hidden="true"></i></button>`}`;
     head.onclick = (event) => {
         const button = event.target.closest('[data-action]');
         if (!button) return;
@@ -382,6 +430,7 @@ function showPersonDetail(personId) {
             if (person) break;
         }
     }
+    person ??= state.getOnlyMentioned().get(personId)?.person;
     if (!person) return;
 
     const modal = elements.getById('person-modal');
@@ -483,7 +532,10 @@ function renderPersonDetail(detail, enriched) {
     const listed = entries => entries.map(([name, count]) => `${escapeHtml(name)} (${count.toLocaleString('de-DE')})`).join(', ');
     html += '<div class="person-detail-section">';
     html += '<h4>Im Datensatz</h4>';
-    html += detailRow('Briefe', `${facts.sent.toLocaleString('de-DE')} gesendet, ${facts.received.toLocaleString('de-DE')} empfangen`);
+    const mentioned = state.getOnlyMentioned().get(personId);
+    html += mentioned
+        ? detailRow('Erwähnt', `in ${mentioned.letters.toLocaleString('de-DE')} ${mentioned.letters === 1 ? 'Brief' : 'Briefen'}, ohne eigenen Brief im Bestand`)
+        : detailRow('Briefe', `${facts.sent.toLocaleString('de-DE')} gesendet, ${facts.received.toLocaleString('de-DE')} empfangen`);
     if (facts.period) {
         const span = facts.period[0] === facts.period[1] ? String(facts.period[0]) : `${facts.period[0]} bis ${facts.period[1]}`;
         html += detailRow('Zeitraum', facts.withoutYear ? `${span}, dazu ${facts.withoutYear.toLocaleString('de-DE')} ohne Jahr auf der Zeitachse` : span);
@@ -520,7 +572,7 @@ function renderPersonDetail(detail, enriched) {
         </a>`;
     }
 
-    html += `<button type="button" class="btn btn-basket person-add-basket-btn">
+    if (!mentioned) html += `<button type="button" class="btn btn-basket person-add-basket-btn">
         <i class="fas fa-star" aria-hidden="true"></i> Person zum Korb
     </button>`;
 
@@ -538,7 +590,7 @@ function renderPersonDetail(detail, enriched) {
         closeModal(modal);
         deps.showLettersOfPerson(e.currentTarget.dataset.personId);
     });
-    body.querySelector('.person-add-basket-btn').addEventListener('click', () => {
+    body.querySelector('.person-add-basket-btn')?.addEventListener('click', () => {
         showToast(addEntityToBasket('persons', personId));
     });
 }

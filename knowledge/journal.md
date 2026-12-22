@@ -51,6 +51,15 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-22 Nur Erwähnte finden, von Brief zu Brief gehen, fehlende Seite benennen
+
+- Anlass: Der Operator will am CorrespExplorer deutlich weiterarbeiten, Wortlaut in [design.md](design.md#2026-12-22-ordnung-der-ganzen-anwendung). Gebaut sind drei Folgerungen aus den [Forschungssituationen](research-situations.md), die ohne Entscheidung über die Navigation möglich sind.
+- Entschieden: Eine nur erwähnte Person wird im Personenfilter geführt, und der Filter steht dann für die Briefe, die sie nennen. So folgen alle Ansichten, Liste und Export ohne eigenen Weg. Der Knopf „Briefe von“ im Briefdialog entfällt, weil er bei einem Brief Schuchardts zum ganzen Bestand führte.
+- Geändert: `onlyMentioned()` in `utils.js`, `state-manager.js`, `persons-view.js`, `person-profile.js`, `exchangeOf()` in `letters-view.js`, `oneSidedNote()` in `overview-view.js`, `network-view.js`, `mentions-view.js`, `explore.js`, zugehörige Stile. „Filter zurücksetzen“ ist ohne Filter verborgen.
+- Korrigiert: Ein unabhängiger Prüfer des Codes fand sieben Fehler, alle im Browser nachgestellt. Im Netzwerk öffnete eine Zahl nach der Wahl einer nur erwähnten Person mehr Briefe, als sie nannte. Die Übersicht zählte Personen ohne diese Wahl. „Erwähnungen“ zeigte eine andere Person. Beim Weiterblättern wechselte der Briefwechsel bei mehreren Empfängern, und doppelte Kennungen hielten den Schritt fest. Ein Link mit Partner neben einer nur erwähnten Person benannte die Auswahl falsch. Der Satz zur Überlieferung erschien auch bei genau der Hälfte. Alle sind behoben. Dazu fing der Text hinter einer Filtermarke Klicks auf deren Kreuz ab, ein älterer Fehler.
+- Belege: 225 Modultests und 49 Browserprüfungen bestanden, darunter „a person only mentioned narrows every view“ und „the letter dialog steps through one exchange“. 1.377 nur Erwähnte, 918 von 1.030 Briefpartnern mit Briefen nur an Schuchardt und 14 Briefe zwischen Kuno Meyer und Schuchardt sind unabhängig in Python gezählt. Ein Leser ohne Vorwissen beantwortete an Bildschirmfotos alle vier Fragen richtig, das war vor den Korrekturen.
+- Offen: Abnahme am Bildschirm. Die Dichtemessung liegt bei Personenliste und Profil weiter über den Grenzen, vor allem durch den gemeinsamen Kopf. Eine Zahl im Themenstreifen oder in der Übersicht ersetzt bei einem Klick die Wahl der Person und öffnet dann mehr Briefe, als sie nennt. Lokal, nicht veröffentlicht.
+
 ### 2026-12-22 Forschungssituationen aus Studien und am Werkzeug
 
 - Anlass: Der Operator will vor dem Umbau der Oberfläche verstehen, wie Menschen mit Korrespondenzen forschen, Wortlaut in [design.md](design.md#2026-12-22-ordnung-der-ganzen-anwendung).

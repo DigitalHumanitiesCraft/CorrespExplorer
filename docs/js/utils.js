@@ -534,6 +534,37 @@ export function findCorrespondent(key, letters) {
     return unnamed;
 }
 
+/**
+ * Persons whom letters mention and who wrote and received none, with the letters that mention them.
+ * A mention may carry an id while the letters name the same correspondent without one; within one
+ * holding the identical name joins the two, so that person is no only-mentioned one.
+ * @param {Array} letters
+ * @returns {Map<string, {key: string, person: Object, letters: number}>}
+ */
+export function onlyMentioned(letters) {
+    const own = new Set();
+    const namedWithoutId = new Set();
+    for (const letter of letters) {
+        for (const person of [...letterSenders(letter), ...letterRecipients(letter)]) {
+            own.add(personKey(person));
+            if (person && !person.id) namedWithoutId.add(person.name);
+        }
+    }
+    const result = new Map();
+    for (const letter of letters) {
+        const keys = new Set();
+        for (const person of letter.mentions?.persons || []) {
+            const key = personKey(person);
+            if (!key || keys.has(key) || own.has(key) || namedWithoutId.has(person.name)) continue;
+            keys.add(key);
+            const entry = result.get(key);
+            if (entry) entry.letters++;
+            else result.set(key, { key, person, letters: 1 });
+        }
+    }
+    return result;
+}
+
 export function fieldCertainties(letter) {
     const groups = {
         sender: letterSenders(letter), recipient: letterRecipients(letter),

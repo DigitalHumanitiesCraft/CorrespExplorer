@@ -5,7 +5,7 @@
 import { assert } from './test-runner.js';
 import { parseCMIF } from '../cmif-parser.js';
 import { personKey } from '../utils.js';
-import { offAxisReason, compareByDate, letterDirection, sortLetters, groupLetters, selectionProfile } from '../views/letters-view.js';
+import { offAxisReason, compareByDate, letterDirection, sortLetters, groupLetters, selectionProfile, exchangeOf } from '../views/letters-view.js';
 import { calendarBuckets, mountCalendar } from '../views/letters-calendar.js';
 import { findEgo } from '../views/network-view.js';
 
@@ -161,6 +161,52 @@ export const LettersTests = {
                 assertEqual(directions.filter(d => d === 'to').length, letters.filter(l => l.sender?.id === ego.id).length, 'Briefe der Person');
                 assertEqual(directions.filter(d => d === 'from').length,
                     letters.filter(l => l.sender?.id !== ego.id && [l.recipient, ...(l.recipients || [])].some(r => r?.id === ego.id)).length, 'Briefe an die Person');
+            }
+        },
+        {
+            name: 'exchangeOf: voriger und nächster Brief zwischen Kuno Meyer und Schuchardt im HSA',
+            async run() {
+                const { letters } = await loadHsa();
+                const at = number => exchangeOf(letters.find(l => l.id === `o:hsa.letter.${number}`), letters, { centre: '261931943' });
+                const middle = at(3219);
+                assertEqual(middle.total, 14, 'Briefe zwischen beiden');
+                assertEqual(middle.previous.id, 'o:hsa.letter.3217', 'voriger Brief');
+                assertEqual(middle.next.id, 'o:hsa.letter.3220', 'nächster Brief');
+                assertEqual(middle.person.name, 'Meyer, Kuno', 'benannt nach der Person neben dem Zentrum');
+                assertEqual(at(3208).previous, null, 'vor dem ersten steht keiner');
+                assertEqual(at(3224).next, null, 'nach dem letzten steht keiner');
+                const undated = at(6465);
+                assert(!undated.dated && !undated.previous && !undated.next, 'ein Brief ohne Datum hat keine Nachbarn');
+            }
+        },
+        {
+            name: 'exchangeOf: das Paar bleibt beim Weitergehen, doppelte Kennungen halten nicht auf',
+            run() {
+                const [a, b, c] = ['A', 'B', 'C'].map(n => person(n, n.toLowerCase()));
+                const from = (date, recipients, id) => ({ id, date, sender: c, recipient: recipients[0], recipients });
+                const all = [from('1900-01-01', [a], 'd1'), from('1901-01-01', [b, a], 'd2'), from('1902-01-01', [a], 'd2'), from('1903-01-01', [b], 'd3'), from('1904-01-01', [a], 'd4')];
+                const seen = [];
+                let at = all[0];
+                while (at) {
+                    seen.push(at.date.slice(0, 4));
+                    at = exchangeOf(at, all, { person: 'a', partner: 'c' }).next;
+                    if (seen.length > all.length) break;
+                }
+                assertEqual(seen.join(' '), '1900 1901 1902 1904', 'Folge zwischen A und C');
+            }
+        },
+        {
+            name: 'exchangeOf: das gewählte Paar bei mehreren Empfängern, kein Briefwechsel ohne Gegenüber',
+            run() {
+                const c = person('C', 'c');
+                const joint = letter('1900-01-02', { recipients: [person('B', 'b'), c] });
+                const all = [letter('1900-01-01'), joint, letter('1900-01-03', { recipient: c })];
+                assertEqual(exchangeOf(joint, all).partner.name, 'B', 'ohne Wahl der erste Empfänger');
+                const chosen = exchangeOf(joint, all, { person: 'a', partner: 'c' });
+                assertEqual(chosen.partner.name, 'C', 'der gewählte Partner');
+                assertEqual(chosen.next, all[2], 'nächster Brief an C');
+                assertEqual(exchangeOf(letter('1900', { recipient: person('A', 'a') }), all), null, 'Brief an sich selbst');
+                assertEqual(exchangeOf(letter('1900', { recipient: null }), all), null, 'ohne Empfänger');
             }
         }
     ]

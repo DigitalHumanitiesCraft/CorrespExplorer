@@ -26,7 +26,7 @@ const LABEL_LINE = 22;
 const COMPARE_HEIGHT = 30;
 // A tap beside a narrow mark still reaches it within this distance
 const REACH = 22;
-const MOST_WRITERS = 5;
+const MOST_WRITERS = 3;
 // Share of the own letters a finer grid may leave out because their dates are too imprecise for it
 const LEFT_OUT = 0.1;
 
@@ -153,7 +153,8 @@ let current = null;
 /**
  * Draw the profile of the person the selection is filtered to
  * @param {HTMLElement} host
- * @param {{key: string, name: string, hasId: boolean}} person
+ * @param {{key: string, name: string, hasId: boolean, onlyMentioned?: boolean}} person - onlyMentioned
+ *   says that no letter of the holding is from or to that person
  */
 export function renderPersonProfile(host, person) {
     // The list below searches and sorts without a change of the profile, which keeps its open table
@@ -207,9 +208,11 @@ function draw() {
     const [from, to] = partner ? [`${name} an ${partner}`, `${partner} an ${name}`] : [name, null];
     // Each label with the shorter forms a narrow figure falls back to
     const text = {
-        named: around.named.length ? [`${plural(around.named.length, 'anderer Brief nennt', 'andere Briefe nennen')} ${name}`, plural(around.named.length, 'anderer Brief nennt die Person', 'andere Briefe nennen die Person')]
+        named: around.named.length && person.onlyMentioned ? [`${plural(around.named.length, 'Brief nennt', 'Briefe nennen')} ${name}`, plural(around.named.length, 'Brief nennt die Person', 'Briefe nennen die Person')]
+            : around.named.length ? [`${plural(around.named.length, 'anderer Brief nennt', 'andere Briefe nennen')} ${name}`, plural(around.named.length, 'anderer Brief nennt die Person', 'andere Briefe nennen die Person')]
             : [`Kein anderer Brief ${scope} nennt ${name}`, `Kein anderer Brief nennt ${name}`, 'Kein anderer Brief nennt die Person'],
         out: around.out.length ? [`${plural(around.out.length, 'Brief', 'Briefe')} von ${from}`, `${plural(around.out.length, 'Brief', 'Briefe')} von der Person`]
+            : person.onlyMentioned ? [`Keine Briefe von oder an ${name} in diesem Bestand`, `Keine Briefe von oder an ${name}`, 'Keine Briefe von oder an die Person']
             : [`Keine Briefe von ${from} ${scope}`, `Keine Briefe von ${from}`, 'Keine Briefe von der Person'],
         in: around.in.length ? [`${plural(around.in.length, 'Brief', 'Briefe')} ${to ? `von ${to}` : `an ${name}`}`, `${plural(around.in.length, 'Brief', 'Briefe')} an die Person`]
             : [`Keine Briefe ${to ? `von ${to}` : `an ${name}`} ${scope}`, `Keine Briefe ${to ? `von ${to}` : `an ${name}`}`, 'Keine Briefe an die Person']
@@ -221,7 +224,7 @@ function draw() {
         <div class="pp-notes"></div>
         <div id="person-profile-table"></div>`;
     const notes = host.querySelector('.pp-notes');
-    current.redraw = grid ? () => drawFigure(host, { bands, grid, text, hasMentions, name, compared, unitName }) : null;
+    current.redraw = grid ? () => drawFigure(host, { bands, grid, text, hasMentions, name, compared, unitName, onlyMentioned: person.onlyMentioned }) : null;
     if (grid) current.redraw();
     else host.querySelector('.pp-readout').textContent = own.length + around.named.length
         ? `Die Briefe von, an und über ${name} ${scope} haben kein genaues Datum.`
@@ -245,7 +248,8 @@ function draw() {
         // The edition does not say where a name stands, so an early mention may be a later comment
         const source = document.createElement('p');
         source.className = 'pp-note pp-note--quiet';
-        source.textContent = 'Eine Nennung kann im Brief stehen oder nur im Kommentar der Edition.';
+        const recorded = all.filter(letter => letter.mentions?.persons?.length).length;
+        source.textContent = `Nennungen sind bei ${fmt(recorded)} von ${fmt(all.length)} Briefen verzeichnet und können aus dem Kommentar der Edition stammen.`;
         notes.append(source);
         const writers = byWriter(around.named);
         line(`${name} wird ${writers.length > MOST_WRITERS ? 'am häufigsten ' : ''}genannt von`, writers.slice(0, MOST_WRITERS).map(w =>
@@ -258,18 +262,20 @@ function draw() {
         ? [...bands.named.unplaced, ...bands.out.unplaced, ...bands.in.unplaced]
         : [...around.named, ...around.out, ...around.in];
     if (unplaced.length) line('Nicht auf der Zeitachse', [
-        evidenceButton(plural(unplaced.length, 'Brief ohne genaues Datum', 'Briefe ohne genaues Datum'), 'Ohne genaues Datum', unplaced)]);
+        // On a scale of years only a letter without a year is missing
+        evidenceButton(`${plural(unplaced.length, 'Brief', 'Briefe')} ohne ${grid?.binMonths === 12 ? 'Jahr' : 'genaues Datum'}`,
+            grid?.binMonths === 12 ? 'Ohne Jahr' : 'Ohne genaues Datum', unplaced)]);
 
     renderDataTable(host.querySelector('#person-profile-table'), {
         caption: `${person.name} nach Zeit`,
-        columns: ['Zeit', ...(hasMentions ? ['Andere Briefe nennen'] : []), 'Von', 'An', `${dated} ${selection.length === all.length ? 'des Bestands' : 'der Auswahl'}`],
+        columns: ['Zeit', ...(hasMentions ? [person.onlyMentioned ? 'Briefe nennen' : 'Andere Briefe nennen'] : []), ...(person.onlyMentioned ? [] : ['Von', 'An']), `${dated} ${selection.length === all.length ? 'des Bestands' : 'der Auswahl'}`],
         rawColumns: ['Zeit'],
         rows: grid ? bands.all.bins.map((b, i) => [binName(grid, i), ...(hasMentions ? [bands.named.bins[i].total] : []),
-            bands.out.bins[i].total, bands.in.bins[i].total, b.total]) : []
+            ...(person.onlyMentioned ? [] : [bands.out.bins[i].total, bands.in.bins[i].total]), b.total]) : []
     });
 }
 
-function drawFigure(host, { bands, grid, text, hasMentions, name, compared, unitName }) {
+function drawFigure(host, { bands, grid, text, hasMentions, name, compared, unitName, onlyMentioned }) {
     const figure = host.querySelector('.pp-figure');
     const readout = host.querySelector('.pp-readout');
     const width = Math.max(280, figure.clientWidth || 600);
@@ -299,8 +305,9 @@ function drawFigure(host, { bands, grid, text, hasMentions, name, compared, unit
     }
     const axis = y + LABEL_LINE + bands.out.max * unit;
     rows.push({ key: 'out', labelY: y + 15, base: axis, dir: -1 });
-    rows.push({ key: 'in', labelY: axis + bands.in.max * unit + 17, base: axis, dir: 1 });
-    y = axis + bands.in.max * unit + LABEL_LINE + 12;
+    // Without any own letter one line says so for both directions
+    if (!onlyMentioned) rows.push({ key: 'in', labelY: axis + bands.in.max * unit + 17, base: axis, dir: 1 });
+    y = onlyMentioned ? axis + 10 : axis + bands.in.max * unit + LABEL_LINE + 12;
     const compareLabel = y + 12;
     const compareBase = y + 18 + COMPARE_HEIGHT;
     const height = compareBase + (yearsOnTop ? 2 : 20);
@@ -332,7 +339,7 @@ function drawFigure(host, { bands, grid, text, hasMentions, name, compared, unit
 
     const years = grid.endYear - grid.startYear + 1;
     const perYear = 12 / grid.binMonths;
-    const every = [1, 2, 5, 10, 20, 50, 100].find(n => n * perYear * step >= 48) || 100;
+    const every = [1, 2, 5, 10, 20, 50, 100].find(n => n * perYear * step >= 60) || 100;
     let ticks = '';
     for (let i = 0; i < years; i++) {
         const year = grid.startYear + i;
@@ -347,7 +354,7 @@ function drawFigure(host, { bands, grid, text, hasMentions, name, compared, unit
     const marks = [];
     const drawn = rows.map(row => {
         const label = `<text class="pp-label${bands[row.key].max ? '' : ' pp-label--absent'}" x="0" y="${row.labelY}">${escapeHtml(text[row.key][0])}</text>`;
-        const line = row.dir < 0 ? `<line class="pp-axis" x1="0" x2="${width}" y1="${row.base}" y2="${row.base}"/>` : '';
+        const line = row.dir < 0 && !(onlyMentioned && row.key === 'out') ? `<line class="pp-axis" x1="0" x2="${width}" y1="${row.base}" y2="${row.base}"/>` : '';
         return line + label + bands[row.key].bins.map((bin, i) => {
             if (!bin.total) return '';
             const size = bin.total * unit;

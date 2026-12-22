@@ -673,8 +673,8 @@ class Smoke:
                 page.set_viewport_size({"width": width, "height": height})
                 page.goto(f"{self.base}explore.html?view=persons&{HSA}")
                 page.fill("#person-search", "Meringer")
-                expect(page.locator(".person-card")).to_have_count(1)
-                page.click(".person-filter-btn")
+                expect(page.locator(".person-card").first).to_contain_text("Meringer, Rudolf")
+                page.locator(".person-filter-btn").first.click()
                 title = page.locator("#persons-view .view-header__title")
                 expect(title).to_have_text("Meringer, Rudolf")
                 expect(page.locator(".pp-label--absent")).to_contain_text("Keine Briefe an Meringer")
@@ -686,7 +686,14 @@ class Smoke:
                 expect(mark).to_be_focused()
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 page.go_back()
-                expect(title).to_have_text("1.031 Personen")
+                expect(title).to_have_text("1.031 Personen mit Briefen, 1.377 nur erwähnt")
+                # A person without own letters is found and opens the letters that mention that person
+                page.fill("#person-search", "Saussure")
+                expect(page.locator(".person-card")).to_have_count(1)
+                expect(page.locator(".person-card")).to_contain_text("nur erwähnt, in 37 Briefen")
+                page.click(".person-filter-btn")
+                expect(page.locator("#letters-drawer-count")).to_have_text("37 von 11.576 Briefen")
+                expect(page.locator(".pp-label--absent")).to_contain_text("Keine Briefe von oder an")
                 # Letters of others still mention the person in a year without own letters
                 page.goto(
                     f"{self.base}explore.html?view=persons&{HSA}"
@@ -694,6 +701,52 @@ class Smoke:
                 )
                 expect(page.locator(".pp-label").first).to_contain_text("20 andere Briefe nennen")
                 assert not errors, errors
+
+    def letter_dialog_steps(self) -> None:
+        """The letter dialog leads through one exchange, past the filter, and opens it in full."""
+        with self.context() as context:
+            page = context.new_page()
+            page.goto(f"{self.base}explore.html?view=letters&{HSA}&yearMin=1912&yearMax=1912")
+            page.locator(".letter-toggle", has_text="Meyer, Kuno").first.click()
+            steps = page.locator(".letter-exchange")
+            expect(steps).to_contain_text("Alle 14 Briefe zwischen Meyer und Schuchardt")
+            expect(page.locator('[data-step="next"]')).to_contain_text("6.1.1913")
+            page.locator('[data-step="previous"]').focus()
+            page.keyboard.press("Enter")
+            expect(page.locator("#letter-modal")).to_contain_text("17.12.1912")
+            expect(page.locator('[data-step="previous"]')).to_be_focused()
+            page.click(".letter-exchange__all")
+            expect(page.locator("#letter-modal")).to_be_hidden()
+            expect(page.locator("#letters-drawer-count")).to_have_text("14 von 11.576 Briefen")
+
+    def mentioned_person_across_views(self) -> None:
+        """A person the letters only mention narrows every view, and each count opens that many letters."""
+        letters = json.loads((DOCS / "data" / "hsa-letters.json").read_text(encoding="utf-8"))["letters"]
+        naming = [l for l in letters if any(p.get("id") == "2898" for p in l.get("mentions", {}).get("persons", []))]
+        with_lacombe = [l for l in naming if "34446283" in (l["sender"].get("id"), l["recipient"].get("id"))]
+        total = f"{len(naming)} von 11.576"
+        with self.context() as context:
+            page = context.new_page()
+            page.goto(f"{self.base}explore.html?view=network&{HSA}&person=2898&partner=34446283")
+            _loaded(page)
+            expect(page.locator("#letters-drawer-count")).to_contain_text(total)
+            assert "partner=" not in page.url, f"partner kept beside a mentioned person: {page.url}"
+            row = page.locator('.ego-row[data-id="34446283"] .ego-row__count')
+            expect(row).to_contain_text(f"{len(with_lacombe)} Briefe")
+            row.click()
+            expect(page.locator("#letters-drawer")).to_contain_text(f"{len(with_lacombe)} Briefe")
+            expect(page.locator("#letters-drawer")).to_contain_text("Briefe zwischen")
+            assert "person=2898" in page.url, f"the count replaced the mention filter: {page.url}"
+            page.goto(f"{self.base}explore.html?view=overview&{HSA}&person=2898")
+            _loaded(page)
+            expect(page.locator("#dash-persons-count")).to_contain_text(" von 1.031")
+            page.goto(f"{self.base}explore.html?view=mentions-flow&{HSA}")
+            _loaded(page)
+            _open_view(page, "persons")
+            page.fill("#person-search", "Uhlenbeck")
+            page.locator(".person-card", has_text="nur erwähnt").first.click()
+            _open_view(page, "mentions-flow")
+            expect(page.locator("#mentions-person-search")).to_have_value(re.compile("Uhlenbeck"))
 
     def span_bin_and_map_hint(self) -> None:
         ctx = self.context()
@@ -2678,6 +2731,8 @@ def _checks(
         ),
         ("person star puts the person into the basket", smoke.basket_takes_person),
         ("a person opens as profile with mentions, both sides and Back", smoke.person_profile),
+        ("the letter dialog steps through one exchange and opens it", smoke.letter_dialog_steps),
+        ("a person only mentioned narrows every view and its counts open those letters", smoke.mentioned_person_across_views),
         (
             "span bin on the timeline, map hint opens the place list",
             smoke.span_bin_and_map_hint,

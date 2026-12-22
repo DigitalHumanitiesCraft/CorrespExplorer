@@ -912,6 +912,59 @@
     cursor: pointer;
 }
 
+/* The way through one exchange, at the head of the letter dialog */
+.letter-exchange {
+    display: grid;
+    gap: var(--space-sm);
+    justify-items: start;
+    font-size: var(--font-size-sm);
+}
+
+.letter-exchange__all {
+    text-align: start;
+}
+
+.letter-exchange__steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+    width: 100%;
+}
+
+.letter-exchange__step {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--color-link);
+    text-align: left;
+    cursor: pointer;
+}
+
+.letter-exchange__step:hover > :last-child {
+    text-decoration: underline;
+}
+
+.letter-exchange__step:focus-visible {
+    outline: var(--border-focus);
+    outline-offset: 2px;
+}
+
+.letter-exchange__steps > :last-child {
+    text-align: right;
+}
+
+.letter-exchange__label {
+    display: block;
+    font-weight: 600;
+}
+
+.letter-exchange__quiet {
+    margin: 0;
+    color: var(--color-text-light);
+}
+
 /* One value of several in a row of the letter dialog, such as each address */
 .letter-detail-line {
     display: block;

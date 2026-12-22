@@ -2,7 +2,8 @@
 // views draw) and the shared drawing parts of mini-figures.js
 
 import { assert } from './test-runner.js';
-import { licenceName, partnerCounts, mentionCounts, placeCounts, yearLanguageCounts } from '../views/overview-view.js';
+import { licenceName, partnerCounts, mentionCounts, placeCounts, yearLanguageCounts, oneSidedNote } from '../views/overview-view.js';
+import { buildEgoNetwork } from '../views/network-view.js';
 import { mapFrame, frameProjection } from '../mini-figures.js';
 import { countOf, languageOrder, languageCategory, dominantLanguages } from '../selection-ui.js';
 import { LANGUAGE_COLORS, NO_LANGUAGE, computeLanguageColors } from '../constants.js';
@@ -138,6 +139,18 @@ export const DashboardTests = {
                     assert(x >= 0 && x <= 200 && y >= 0 && y <= 100, `${lat}/${lon} liegt in der Fläche`);
                 });
                 assertEqual(mapFrame([]), null, 'ohne Orte kein Rahmen');
+            }
+        },
+        {
+            name: 'oneSidedNote: im HSA fehlen bei 918 der 1.030 Briefpartner die Briefe von Schuchardt, sonst kein Satz',
+            async run() {
+                const { letters } = await (await fetch('data/hsa-letters.json')).json();
+                assertEqual(oneSidedNote(buildEgoNetwork(letters, '261931943').inner, 'Schuchardt, Hugo'),
+                    'Bei 918 der 1.030 Briefpartner enthält der Bestand nur die Briefe an Schuchardt.', 'Satz');
+                assertEqual(oneSidedNote([{ toCentre: 2, fromCentre: 1 }, { toCentre: 1, fromCentre: 3 }, { toCentre: 1, fromCentre: 0 }], 'Zentrum'), '', 'beide Seiten vorhanden');
+                assertEqual(oneSidedNote([{ toCentre: 0, fromCentre: 4 }], 'Zentrum'), 'Bei 1 der 1 Briefpartner enthält der Bestand nur die Briefe von Zentrum.', 'nur die andere Seite');
+                assertEqual(oneSidedNote([{ toCentre: 1, fromCentre: 0 }, { toCentre: 0, fromCentre: 1 }], 'Zentrum'), '', 'genau die Hälfte in jeder Richtung');
+                assertEqual(oneSidedNote([], 'Zentrum'), '', 'ohne Briefpartner');
             }
         }
     ]

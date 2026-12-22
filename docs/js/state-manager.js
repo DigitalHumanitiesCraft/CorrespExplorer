@@ -3,6 +3,7 @@
 
 import { LETTER_FEATURES } from './constants.js';
 import { matchesLetterFilters, normalizePlaceKey } from './letter-filters.js';
+import { onlyMentioned } from './utils.js';
 
 export { isLetterBetween } from './letter-filters.js';
 
@@ -33,7 +34,7 @@ class AppState {
             temporal: null,              // { min, max } or { undated: true }
             year: null,                  // one year picked in a figure; leaves the period as it is
             languages: null,             // null = no filter, array = allowed codes (empty = none)
-            person: null,                // personKey: authority id, else name
+            person: null,                // personKey: authority id, else name; also of a person only mentioned
             partner: null,               // second personKey: with person, only letters between the two
             subject: null,               // Subject URI, else id or label
             place: null,                 // placeKey: GeoNames id, else name
@@ -167,6 +168,9 @@ class AppState {
             }
         };
 
+        // A link can name a partner beside a person without own letters; there is no exchange to narrow
+        if (this.filters.partner && this.isOnlyMentioned(this.filters.person)) this.filters.partner = null;
+
         // When restoring an ambiguous link, the explicit off-axis bin wins. An ordinary
         // year picked afterwards releases that bin; other filters keep their selection.
         if (this.filters.temporal?.undated && this.filters.year != null) {
@@ -237,7 +241,25 @@ class AppState {
      * @returns {Array} Matching letters
      */
     filterLetters(filters) {
-        return this.data.letters.filter(letter => matchesLetterFilters(letter, filters));
+        // A person without own letters stands for the letters that mention that person, so every view,
+        // the list and the export show them like the letters of a correspondent
+        const applied = this.isOnlyMentioned(filters.person)
+            ? { ...filters, person: null, partner: null, mention: filters.person } : filters;
+        return this.data.letters.filter(letter => matchesLetterFilters(letter, applied));
+    }
+
+    /**
+     * Persons whom the letters only mention, from all letters, computed once per dataset
+     * @returns {Map<string, {key: string, person: Object, letters: number}>}
+     */
+    getOnlyMentioned() {
+        const { letters } = this.data;
+        if (this._onlyMentioned?.letters !== letters) this._onlyMentioned = { letters, persons: onlyMentioned(letters) };
+        return this._onlyMentioned.persons;
+    }
+
+    isOnlyMentioned(key) {
+        return Boolean(key) && this.getOnlyMentioned().has(key);
     }
 
     /**

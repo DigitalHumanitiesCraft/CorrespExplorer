@@ -459,11 +459,14 @@
 .letter-detail-label {
     font-weight: 600;
     color: var(--color-text);
-    min-width: 100px;
+    /* The label column of .letter-evidence__fields, which follows in the same section */
+    min-width: 7.5rem;
     flex-shrink: 0;
 }
 
 .letter-detail-value {
+    min-width: 0;
+    overflow-wrap: anywhere;
     color: var(--color-text);
 }
 
@@ -892,15 +895,6 @@
 
     .export-options {
         flex-direction: column;
-    }
-
-    .letter-detail-row {
-        flex-direction: column;
-        gap: var(--space-xs);
-    }
-
-    .letter-detail-label {
-        min-width: auto;
     }
 
     /* Map mobile */

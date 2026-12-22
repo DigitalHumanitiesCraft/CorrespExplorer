@@ -4,12 +4,14 @@
 import { escapeHtml, foldText, motionMs, personKey, searchableText } from '../utils.js';
 import { openLetterEvidence } from './letters-drawer.js';
 import { elements } from '../dom-cache.js';
+import { state } from '../state-manager.js';
 import { bindCombobox, readTokens, renderDataTable } from './view-support.js';
 import { languageCategory, languageColor, languageName } from '../selection-ui.js';
 import { LANGUAGE_COLORS } from '../constants.js';
 
 // Module state
 let selectedMentionsPerson = null;
+let followedFilter = null;
 
 // External dependencies - injected via init
 let getFilteredLetters = null;
@@ -119,6 +121,16 @@ export function renderMentionsFlow() {
     const placeholder = elements.mentionsFlowPlaceholder;
     const filteredLetters = getFilteredLetters();
     renderLanguageKey?.(document.getElementById('mentions-flow-key'));
+
+    // A person the letters only mention, chosen in another view, is the person of this one too. The
+    // search of this view may move on until the filter names another person
+    const chosen = state.getOnlyMentioned().get(state.filters.person);
+    if (chosen && followedFilter !== chosen.key) {
+        selectedMentionsPerson = { id: chosen.key, name: chosen.person.name || chosen.key, mentionCount: chosen.letters };
+        const input = elements.getById('mentions-person-search');
+        if (input) input.value = selectedMentionsPerson.name;
+    }
+    followedFilter = chosen?.key || null;
 
     // If no person selected, auto-select the most mentioned person
     if (!selectedMentionsPerson) {

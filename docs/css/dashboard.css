@@ -133,6 +133,10 @@
     color: var(--color-text-light);
 }
 
+.dash-hint--part {
+    margin-bottom: var(--space-xs);
+}
+
 /* The label opens the view in full, as on the start page: the name, then what the part shows */
 .dash-open {
     flex-shrink: 0;

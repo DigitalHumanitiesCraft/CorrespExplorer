@@ -2,7 +2,7 @@
 // the combobox of the search fields, the star button of the basket and the links and rows of the
 // detail dialogs. Kept here so the views do not each carry their own copy.
 
-import { escapeHtml, personAuthority, placeKey, showToast, subjectKey, findCorrespondent } from '../utils.js';
+import { escapeHtml, personKey, personAuthority, placeKey, showToast, subjectKey, findCorrespondent } from '../utils.js';
 import { BASKET_LIMITS, LETTER_FEATURES, languageLabel } from '../constants.js';
 import { isInBasket, addToBasket, removeFromBasket } from '../basket.js';
 import { state } from '../state-manager.js';
@@ -14,8 +14,19 @@ function joinGerman(parts) {
 
 // Display names of the keys a filter holds, resolved from the letters; the key itself is the fallback
 function personName(key, letters) {
-    return findCorrespondent(key, letters)?.name || key;
+    return findCorrespondent(key, letters)?.name || mentionedName(key, letters) || key;
 }
+
+function mentionedName(key, letters) {
+    for (const letter of letters) {
+        const person = letter.mentions?.persons?.find(p => personKey(p) === key);
+        if (person?.name) return person.name;
+    }
+    return null;
+}
+
+// Without own letters the filter holds the letters that mention the person, and the words say so
+const isMentionFilter = (key, letters) => !findCorrespondent(key, letters) && Boolean(mentionedName(key, letters));
 
 function placeName(key, letters) {
     return letters.find(l => placeKey(l.place_sent) === key)?.place_sent?.name || key;
@@ -50,7 +61,7 @@ export function selectionMarks(filters, letters) {
     const marks = [];
     const add = (key, label, joiner = ', ') => marks.push({ key, label, joiner: marks.length ? joiner : '' });
     if (filters.person) {
-        add('person', personName(filters.person, letters));
+        add('person', `${isMentionFilter(filters.person, letters) ? 'Erwähnung von ' : ''}${personName(filters.person, letters)}`);
         if (filters.partner) add('partner', personName(filters.partner, letters), ' und ');
     }
     if (filters.place) add('place', placeName(filters.place, letters));
@@ -91,7 +102,7 @@ export function describeFilters(filters, letters) {
     if (filters.person && filters.partner) {
         parts.push(`Briefen zwischen „${personName(filters.person, letters)}“ und „${personName(filters.partner, letters)}“`);
     } else if (filters.person) {
-        parts.push(`Person „${personName(filters.person, letters)}“`);
+        parts.push(`${isMentionFilter(filters.person, letters) ? 'Erwähnung von' : 'Person'} „${personName(filters.person, letters)}“`);
     }
     if (filters.place) parts.push(`Absendeort „${placeName(filters.place, letters)}“`);
     if (filters.subject) parts.push(`Thema „${subjectLabel(filters.subject, letters)}“`);

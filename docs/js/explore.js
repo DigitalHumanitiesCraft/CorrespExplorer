@@ -19,7 +19,7 @@ import { initOverviewView, renderOverview, renderDatasetFacts } from './views/ov
 import { countOf, renderLanguageKey, languageCategory } from './selection-ui.js';
 import { initMapView, updateMapPlaces, resizeMap, aggregateLettersByPlace } from './views/map-view.js';
 import { initSpacetimeView, renderSpacetime, spacetimeCounts } from './views/spacetime-view.js';
-import { initPersonsView, renderPersonsList } from './views/persons-view.js';
+import { initPersonsView, renderPersonsList, mentionedCount } from './views/persons-view.js';
 import { letterEvidenceSource } from './letter-evidence.js';
 import { initLettersView, renderLettersList, showLetterDetail, clearLetterSearch, restoreCalendarDay, calendarDay, calendarDayDirection, rowCentre } from './views/letters-view.js';
 import { initTimelineView, renderTimeline as renderTimelineView } from './views/timeline-view.js';
@@ -217,9 +217,12 @@ function updateViewTitle() {
         title.textContent = currentView === 'network' ? 'Netzwerk der Personen' : 'Erwähnungen';
     } else if (currentView === 'persons' && state.filters.person) {
         // The profile of a chosen person carries the name; its letters are counted at the lower edge
-        title.textContent = rowCentre()?.name || state.filters.person;
+        title.textContent = state.getOnlyMentioned().get(state.filters.person)?.person.name
+            || rowCentre()?.name || state.filters.person;
     } else if (group === 'persons') {
-        title.textContent = countOf(selectedCorpus().persons.size, corpusSummary.persons.size, 'Personen');
+        const mentioned = mentionedCount();
+        title.textContent = countOf(selectedCorpus().persons.size, corpusSummary.persons.size, 'Personen')
+            + (mentioned ? ` mit Briefen, ${mentioned.toLocaleString('de-DE')} nur erwähnt` : '');
     } else if (group === 'places') {
         title.textContent = countOf(selectedCorpus().places.size, corpusSummary.places.size, 'Orte', 'Orten');
     } else if (group === 'time') {
@@ -405,7 +408,7 @@ async function init() {
                 provider: letter.atlas.atlas_provider, licence: letter.atlas.atlas_licence
             } : letterEvidenceSource(state.getMeta(), datasetSource, letter.file),
             hasActiveFilter,
-            showLettersOfPerson,
+            showExchange,
             renderLanguageKey: renderViewLanguageKey
         });
         initTimelineView({
@@ -765,11 +768,13 @@ function initFilters(hasYearRange) {
     }
 
     const resetFilters = event => {
-        if (event.currentTarget.getAttribute('aria-disabled') === 'true') return;
         const focusHeading = document.activeElement === elements.resetFiltersBtn;
+        const inSidebar = event.currentTarget.id === 'classic-filter-reset';
         state.resetFilters();
         renderFilters();
         if (focusHeading) focusViewHeading(currentView);
+        // Both buttons go with the last filter; in the sidebar the next control takes the focus
+        if (inSidebar) document.querySelector('#classic-dataset-info > summary')?.focus();
     };
     elements.resetFiltersBtn?.addEventListener('click', resetFilters);
     document.getElementById('classic-filter-reset').addEventListener('click', resetFilters);
@@ -812,7 +817,7 @@ function renderFilters({ render = true, writeUrl = true } = {}) {
     updateViewTitle();
     const active = hasActiveFilter();
     elements.resetFiltersBtn?.classList.toggle('hidden', !active);
-    document.getElementById('classic-filter-reset').setAttribute('aria-disabled', String(!active));
+    document.getElementById('classic-filter-reset').hidden = !active;
 }
 
 // Letters per language category of the whole dataset, counted once after loading
@@ -924,6 +929,13 @@ function showLettersBetween(personId, partnerId) {
     clearLetterSearch();
     applyFilters({ person: personId, partner: partnerId });
     revealLetters();
+}
+
+// All letters between two persons, from the letter dialog, which names their number; a filter left
+// from before would show fewer than it says
+function showExchange(personId, partnerId) {
+    if (hasActiveFilter()) state.resetFilters();
+    showLettersBetween(personId, partnerId);
 }
 
 // Goes through the state manager like the other filters, so every view and the reset button see it

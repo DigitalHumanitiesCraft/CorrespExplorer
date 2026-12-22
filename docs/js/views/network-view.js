@@ -7,7 +7,7 @@ import { debounce, foldText, searchableText, motionMs, personKey, letterSenders,
 import { NETWORK_DEFAULTS } from '../constants.js';
 import { elements } from '../dom-cache.js';
 import { formatNumber, plural } from '../formatters.js';
-import { state } from '../state-manager.js';
+import { state, isLetterBetween } from '../state-manager.js';
 import { openLetterEvidence } from './letters-drawer.js';
 import { readTokens, renderDataTable } from './view-support.js';
 import { dominantLanguages, languageColor } from '../selection-ui.js';
@@ -1526,11 +1526,14 @@ export function placeEgoLabels(people, pos, g, measure, { limit, reserved = [], 
     return result;
 }
 
+// A person only mentioned has no ties of its own and cannot stand in the centre
+const chosenCentre = () => (state.isOnlyMentioned(state.filters.person) ? null : state.filters.person);
+
 // The person filter chooses the centre in this view. Chords and whether a person writes letters
 // at all are facts of the letters without that filter, so the view reads all other filters;
 // without a person filter that is the filtered set itself.
 function egoScopeLetters() {
-    return state.filters.person
+    return chosenCentre()
         ? state.filterLetters({ ...state.filters, person: null, partner: null })
         : getFilteredLetters();
 }
@@ -1538,7 +1541,7 @@ function egoScopeLetters() {
 // The centre of the circle: the person filter, unless a tie between two other persons is selected
 function egoCentreId(letters) {
     if (!state.filters.partner) pinnedCentre = null;
-    return pinnedCentre || state.filters.person || mostConnectedPerson(letters)?.id || null;
+    return pinnedCentre || chosenCentre() || mostConnectedPerson(letters)?.id || null;
 }
 
 // Directory search is local to the figure. Selecting a name changes the centre;
@@ -2397,6 +2400,12 @@ function activateEgoPerson(person, focusTarget) {
 function showPersonLetters(person) {
     if (!egoDrawn) return;
     const { model, letters } = egoDrawn;
+    // The circle drawn from the letters that mention a person: a person filter would replace that
+    // condition and open more letters than the count says, so these letters open as evidence
+    if (person.ring === 'centre' && state.isOnlyMentioned(state.filters.person)) {
+        openLetterEvidence(`Briefe von und an ${model.centre.name}`, letters.filter(l => letterParties(l).has(person.id)));
+        return;
+    }
     if (person.ring === 'centre') {
         // All letters of the centre are the selection under its person filter, without a partner
         if (state.filters.person !== person.id || state.filters.partner) applyPersonFilter(person.id);
@@ -2417,6 +2426,11 @@ function showPersonLetters(person) {
 // of the centre keeps the centre as the person; a tie between two others keeps the circle as it is
 function showTieLetters(t) {
     if (!egoDrawn) return;
+    if (state.isOnlyMentioned(state.filters.person)) {
+        const nameOf = id => [egoDrawn.model.centre, ...egoDrawn.model.inner].find(p => p.id === id)?.name || id;
+        openLetterEvidence(`Briefe zwischen ${nameOf(t.a)} und ${nameOf(t.b)}`, egoDrawn.letters.filter(l => isLetterBetween(l, t.a, t.b)));
+        return;
+    }
     const centre = egoDrawn.model.centre.id;
     const [person, partner] = t.b === centre ? [t.b, t.a] : [t.a, t.b];
     pinnedCentre = person === centre ? null : centre;

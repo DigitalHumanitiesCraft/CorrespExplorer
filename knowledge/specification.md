@@ -300,6 +300,7 @@ Aufgabe: Wie viele Briefe hält die Auswahl Leo Spitzer? Antwort: Briefe, an den
 Als Forschende möchte ich alle Korrespondenten durchsuchen und sortieren, um wichtige Kontakte zu identifizieren.
 
 - Durchsuchbare Liste, Sortierung nach Briefanzahl und Name, gesendet und empfangen.
+- Die Suche findet auch Personen, die nur erwähnt werden, und sagt das. Ihre Auswahl sind die Briefe, die sie nennen.
 
 Stand: bedient. Personen, Darstellung „Liste“. Der Entwurf der vier Ansichten sieht die Listen als Ergebnis einer Auswahl, der Operator will Listen und Vergleich zusammenlegen ([plan.md](plan.md#listen-und-vergleich)).
 
@@ -318,6 +319,20 @@ Als Forschende möchte ich zu einer Person auf einer Zeitachse sehen, wann sie s
 Stand: gebaut, nicht abgenommen. Personen, Darstellung „Liste“, Klick auf einen Namen ([design.md](design.md#eine-person-auf-der-zeitachse)).
 
 Aufgabe: Wie viele Briefe anderer nennen Rudolf Meringer im Jahr 1911? Antwort: Briefe des Jahres mit VIAF 17549012 in `mentions.persons`, an denen er nicht als Absender oder Empfänger beteiligt ist.
+
+#### US-50 Vom Brief zu seinen Nachbarn im Briefwechsel
+
+Aus den Forschungssituationen, 2026-12-22 ([research-situations.md](research-situations.md)).
+
+Als Forschende möchte ich von einem geöffneten Brief zum vorigen und nächsten Brief derselben zwei Personen gehen, um ihn im Zusammenhang zu lesen.
+
+- Beide Schritte nennen Datum und Richtung. Ein gesetzter Filter verdeckt keinen Nachbarn.
+- Ein Knopf öffnet alle Briefe zwischen beiden und hebt andere Filter auf, damit die genannte Zahl stimmt.
+- Bei mehreren Empfängern gilt das gewählte Paar, sonst der erste Empfänger.
+
+Stand: gebaut, nicht abgenommen. Briefdialog, `exchangeOf()`.
+
+Aufgabe: Welcher Brief folgt auf den von Kuno Meyer an Schuchardt vom 31. Dezember 1912? Antwort: der nächste datierte Brief zwischen VIAF 74006218 und 261931943.
 
 #### US-12 Briefe durchsuchen
 

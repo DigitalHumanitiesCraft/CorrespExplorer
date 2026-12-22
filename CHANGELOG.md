@@ -6,6 +6,11 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Find persons who are only mentioned in letters. The persons search lists them after the correspondents, says "nur erwähnt" and opens the letters that mention them as the selection of every view.
+- Step from an opened letter to the previous and next letter between the same two persons, with date and direction, and open the whole exchange from there. This replaces the button "Briefe von", which led from a letter by Schuchardt to the whole collection.
+- Say on the overview when a collection keeps only one side of most exchanges.
+- List sender, recipient and language before date and place in the letter dialog, and hide "Filter zurücksetzen" while no filter is set.
+
 - Find names in every usual spelling: a search for "D'Ovidio" finds a name stored with another apostrophe, "Meyer-Luebke" and "Meyer-Lubke" both find "Meyer-Lübke". This holds for the searches inside a loaded collection. The collection search on the entry page is unchanged.
 
 - Open a person from the persons list as a profile on one time axis: letters from and to the person, letters of others that mention the person, and all letters of the collection for comparison. Every mark opens its letters, Back returns to the list, and collections without mentions or with one correspondent work too.

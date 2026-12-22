@@ -514,6 +514,21 @@ export const StateManagerTests = {
                 assert(withoutLanguage.length === data.letters.length, 'Ohne Sprachfilter sollten alle Briefe zählen');
                 assert(state.getFilteredLetters() === cached, 'Der Cache der gefilterten Briefe sollte unberührt bleiben');
             }
+        },
+        {
+            name: 'Nur Erwähnte: Saussure im HSA steht für die 37 Briefe, die ihn nennen, Korrespondenten bleiben ihre Briefe',
+            async run() {
+                state.setData(await (await fetch('data/hsa-letters.json')).json());
+                // Counted in Python over the data file, without the functions under test
+                assert(state.getOnlyMentioned().size === 1377, `1.377 nur Erwähnte, gezählt ${state.getOnlyMentioned().size}`);
+                state.updateFilters({ person: '3305' });
+                const letters = state.getFilteredLetters();
+                assert(letters.length === 37, `37 Briefe, gezählt ${letters.length}`);
+                assert(letters.every(l => l.mentions.persons.some(p => p.name.startsWith('Saussure'))), 'jeder Brief nennt ihn');
+                assert(!state.isOnlyMentioned('17549012') && !state.isOnlyMentioned(null), 'Meringer schreibt selbst');
+                state.updateFilters({ person: '17549012' });
+                assert(state.getFilteredLetters().length === 35, 'Meringer behält seine 35 eigenen Briefe');
+            }
         }
     ]
 };

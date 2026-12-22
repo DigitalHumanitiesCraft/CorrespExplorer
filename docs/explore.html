@@ -257,6 +257,7 @@
                                 <section class="dash-part dash-part--persons" id="dash-persons" aria-label="Personen">
                                     <button type="button" class="dash-open" data-open="network" aria-describedby="dash-open-network"><span class="dash-count" id="dash-persons-count">Personen</span></button>
                                     <span class="visually-hidden" id="dash-open-network">öffnet das Netzwerk</span>
+                                    <p class="dash-hint dash-hint--part hidden" id="dash-one-sided"></p>
                                     <div class="dash-figure dash-canvas" id="dash-persons-figure" tabindex="0" role="group"><canvas aria-hidden="true"></canvas></div>
                                 </section>
                                 <section class="dash-part dash-part--places" id="dash-places" aria-label="Orte">
@@ -351,8 +352,8 @@
                 <!-- Persons View -->
                 <div id="persons-view" class="tab-content">
                     <div class="view-header view-header--inset">
-                        <h2 class="view-header__title">Korrespondenten</h2>
-                        <p class="view-header__description">Absender und Empfänger der Briefe, ein Klick auf einen Namen öffnet diese Person auf der Zeitachse</p>
+                        <h2 class="view-header__title">Personen</h2>
+                        <p class="view-header__description">Absender, Empfänger und erwähnte Personen, ein Klick auf einen Namen öffnet diese Person auf der Zeitachse</p>
                         <div id="person-profile-actions" class="person-profile__actions"></div>
                     </div>
                     <!-- The shared language key: explains the colour of each person and filters by language -->
@@ -362,7 +363,7 @@
                         <div id="person-profile-figure"></div>
                     </section>
                     <div class="list-header">
-                        <input type="search" id="person-search" class="list-search" placeholder="Korrespondent suchen..." aria-label="Korrespondent suchen">
+                        <input type="search" id="person-search" class="list-search" placeholder="Person suchen..." aria-label="Person suchen">
                         <div class="list-sort">
                             <label for="person-kind">Anzeigen:</label>
                             <select id="person-kind"></select>

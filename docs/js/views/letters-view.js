@@ -8,7 +8,7 @@ import { debounce, escapeHtml, openModal, closeModal, personKey, letterSenders, 
 import { conflictingDay, renderLetterEvidence } from '../letter-evidence.js';
 import { dateSearchTerms, formatDateWithPrecision, formatPersonName, formatPlaceName, getDatePrecisionClass, sharedLetterLabel } from '../formatters.js';
 import { LANGUAGE_COLORS, LETTER_FEATURES, NO_LANGUAGE, isRestLanguage, languageLabel } from '../constants.js';
-import { state } from '../state-manager.js';
+import { state, isLetterBetween } from '../state-manager.js';
 import { elements } from '../dom-cache.js';
 import { findEgo } from './network-view.js';
 import { buildCorrespSearchUrl, buildPersonLink, buildPlaceLink, correspSearchLink, detailRow, toggleBasketButton } from './view-support.js';
@@ -42,7 +42,7 @@ export function clearLetterSearch() {
  * @param {Function} dependencies.getFilteredLetters
  * @param {Function} dependencies.getAllLetters
  * @param {Function} dependencies.hasActiveFilter
- * @param {Function} dependencies.showLettersOfPerson - sets the person filter and opens the letter list
+ * @param {Function} dependencies.showExchange - selects all letters between two persons and shows them
  * @param {Function} dependencies.renderLanguageKey - draws the shared language key into a host
  */
 export function initLettersView(dependencies) {
@@ -122,7 +122,8 @@ const egoCache = { letters: null, ego: null };
 export function rowCentre() {
     const all = state.getAllLetters();
     const chosen = state.filters?.person;
-    if (chosen) {
+    // A person only mentioned is no party of the letters; they are told from the central person
+    if (chosen && !state.isOnlyMentioned(chosen)) {
         return { key: chosen, name: findCorrespondent(chosen, all)?.name || chosen };
     }
     if (egoCache.letters !== all) {
@@ -713,10 +714,66 @@ export function bindLetterRows(container, resolveRecord) {
 }
 
 /**
+ * The exchange a letter belongs to, with its neighbours in time. The pair is the chosen person, or
+ * else the central person of the holding, and the other party of the letter; of several recipients
+ * the first counts. All letters are read, so a filter hides no neighbour.
+ * @param {Object} letter
+ * @param {Array} letters
+ * @param {{person?: string|null, partner?: string|null, centre?: string|null}} [view]
+ * @returns {{person: Object, partner: Object, total: number, dated: boolean, previous: Object|null, next: Object|null}|null}
+ *   null when a party is missing or a letter goes to its own sender
+ */
+export function exchangeOf(letter, letters, { person = null, partner = null, centre = null } = {}) {
+    const senders = letterSenders(letter).filter(personKey);
+    const recipients = letterRecipients(letter).filter(personKey);
+    const parties = [...senders, ...recipients];
+    const chosen = [person, centre].map(key => key && parties.find(p => personKey(p) === key)).find(Boolean) || senders[0];
+    if (!chosen) return null;
+    const key = personKey(chosen);
+    const others = (senders.some(p => personKey(p) === key) ? recipients : senders).filter(p => personKey(p) !== key);
+    const other = others.find(p => personKey(p) === partner) || others[0];
+    if (!other) return null;
+    const between = letters.filter(l => isLetterBetween(l, key, personKey(other)));
+    const order = sortLetters(between.filter(l => !offAxisReason(l)), 'date-asc');
+    // A file can repeat an id, so the record itself counts before its id
+    const position = order.includes(letter) ? order.indexOf(letter) : order.findIndex(l => l.id === letter.id);
+    // The central person is party to most letters, so the exchange is named after the other one
+    const [first, second] = key === person || key !== centre ? [chosen, other] : [other, chosen];
+    return {
+        person: first, partner: second, total: between.length, dated: position >= 0,
+        previous: position > 0 ? order[position - 1] : null,
+        next: position >= 0 ? order[position + 1] || null : null
+    };
+}
+
+function exchangeHtml(exchange) {
+    const { person, partner, total } = exchange;
+    const surname = p => String(p.name || '').split(',')[0].trim() || 'Unbekannt';
+    const same = surname(person) === surname(partner);
+    const nameOf = p => (same ? p.name : surname(p));
+    const pair = `${nameOf(person)} und ${nameOf(partner)}`;
+    if (total < 2) return `<p class="letter-exchange__quiet">Einziger Brief zwischen ${escapeHtml(pair)} in diesem Bestand</p>`;
+    const step = (letter, side, label, end) => {
+        if (!letter) return `<span class="letter-exchange__quiet">${end}</span>`;
+        const byFirst = letterSenders(letter).some(p => personKey(p) === personKey(person));
+        const [from, to] = byFirst ? [person, partner] : [partner, person];
+        return `<button type="button" class="letter-exchange__step" data-step="${side}">
+            <span class="letter-exchange__label">${label}</span>
+            <span>${formatDateWithPrecision(letter)}, ${escapeHtml(nameOf(from))} an ${escapeHtml(nameOf(to))}</span></button>`;
+    };
+    const steps = exchange.dated
+        ? `<div class="letter-exchange__steps">${step(exchange.previous, 'previous', 'Voriger Brief', 'Erster datierter Brief')}${step(exchange.next, 'next', 'Nächster Brief', 'Letzter datierter Brief')}</div>`
+        : '<p class="letter-exchange__quiet">Ohne genaues Jahr hat dieser Brief keinen Platz in der Reihenfolge.</p>';
+    return `<button type="button" class="letter-open-link letter-exchange__all">Alle ${total.toLocaleString('de-DE')} Briefe zwischen ${escapeHtml(pair)}</button>${steps}`;
+}
+
+/**
  * Dialog of one letter with everything the source records about it
  * @param {string|object} record - Pass a source record when the current selection already has it.
+ * @param {{person: string, partner: string}|null} [pair] - the exchange one is stepping through; a
+ *   letter to several recipients would otherwise continue with its first one
  */
-export function showLetterDetail(record) {
+export function showLetterDetail(record, pair = null) {
     const letter = typeof record === 'object' ? record : deps.getAllLetters().find(l => l.id === record);
     if (!letter) return;
 
@@ -732,13 +789,21 @@ export function showLetterDetail(record) {
 
     let html = '<div class="letter-detail">';
 
+    // First in the dialog, so the steps keep their place while one reads letter after letter
+    const { person, partner } = state.filters;
+    const exchange = exchangeOf(letter, deps.getAllLetters(), pair || {
+        person: state.isOnlyMentioned(person) ? null : person, partner, centre: rowCentre()?.key
+    });
+    if (exchange) html += `<nav class="letter-exchange" aria-label="Briefwechsel">${exchangeHtml(exchange)}</nav>`;
+
     html += '<div class="letter-detail-section">';
     html += '<h4>Grunddaten</h4>';
-    html += renderLetterEvidence(letter, deps.getLetterEvidenceContext(letter), buildPersonLink);
     html += detailRow('Absender', buildPersonLink(letter.sender));
     // The source names several senders, such as a person and a publishing house
     if (letter.senders) html += detailRow('Absender laut Quelle', letter.senders.map(p => escapeHtml(p.name)).join('; '));
     html += detailRow('Empfänger', letterRecipients(letter).map(buildPersonLink).join('; ') || buildPersonLink(null));
+    if (letter.language?.label) html += detailRow('Sprache', escapeHtml(letter.language.label));
+    html += renderLetterEvidence(letter, deps.getLetterEvidenceContext(letter), buildPersonLink);
     // Further places of sending the source names; the place above stays the one the views count
     if (letter.placeAlternatives?.length) {
         html += detailRow(alternativesLabel(letter), letter.placeAlternatives
@@ -751,7 +816,6 @@ export function showLetterDetail(record) {
     } else if (letter.address) {
         html += detailRow('Anschrift', escapeHtml(letter.address));
     }
-    if (letter.language?.label) html += detailRow('Sprache', escapeHtml(letter.language.label));
     if (letter.placeAlternatives?.some(p => p.inferred)) {
         html += '<p class="list-legend">Die Edition hat die weiteren Orte in eckigen Klammern erschlossen.</p>';
     }
@@ -814,12 +878,6 @@ export function showLetterDetail(record) {
     html += `<button type="button" class="btn btn-basket ${inBasket ? 'in-basket' : ''}" data-letter-id="${escapeHtml(letter.id)}">
         <i class="fas fa-star" aria-hidden="true"></i> <span class="btn-basket-label">${inBasket ? 'Im Korb' : 'Zum Korb'}</span>
     </button>`;
-    const senderKey = personKey(letter.sender);
-    if (senderKey) {
-        html += `<button type="button" class="btn btn-secondary btn-filter-person" data-person-id="${escapeHtml(senderKey)}">
-            <i class="fas fa-filter" aria-hidden="true"></i> Briefe von ${escapeHtml(letter.sender.name || 'Absender')}
-        </button>`;
-    }
 
     const senderCorrespUrl = buildCorrespSearchUrl(letter.sender);
     const recipientLinks = letterRecipients(letter)
@@ -835,13 +893,19 @@ export function showLetterDetail(record) {
     body.innerHTML = html;
     // The dialog shows the other letter in place; its close button takes the focus the removed
     // button had, and closing still returns to the row the dialog was opened from
-    body.querySelectorAll('.letter-open-link').forEach(btn => btn.addEventListener('click', () => {
+    body.querySelectorAll('.letter-open-link[data-letter-id]').forEach(btn => btn.addEventListener('click', () => {
         showLetterDetail(btn.dataset.letterId);
         modal.querySelector('.modal-close')?.focus();
     }));
-    body.querySelector('.btn-filter-person')?.addEventListener('click', (e) => {
+    // Stepping keeps the focus on the same step, at the end of the exchange on the other one
+    body.querySelectorAll('.letter-exchange__step').forEach(btn => btn.addEventListener('click', () => {
+        const { step } = btn.dataset;
+        showLetterDetail(exchange[step], { person: personKey(exchange.person), partner: personKey(exchange.partner) });
+        (body.querySelector(`[data-step="${step}"]`) || body.querySelector('[data-step]'))?.focus();
+    }));
+    body.querySelector('.letter-exchange__all')?.addEventListener('click', () => {
         closeModal(modal);
-        deps.showLettersOfPerson(e.currentTarget.dataset.personId);
+        deps.showExchange(personKey(exchange.person), personKey(exchange.partner));
     });
 
     const basketBtn = body.querySelector('.btn-basket[data-letter-id]');

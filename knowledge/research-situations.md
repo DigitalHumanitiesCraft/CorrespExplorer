@@ -35,9 +35,7 @@ Daraus leitet die Session drei Folgerungen für das Werkzeug ab. Der Weg beginnt
 - Beleg: der Brief. Unvollständige Treffer kosten Vertrauen, eine Testperson wollte der Suche nicht mehr glauben, nachdem ein zugehöriges Stück fehlte (Wusteman, 2017).
 - Danach: zitieren, die Auswahl festhalten.
 
-Am Werkzeug gespielt mit Rudolf Meringer und Ferdinand de Saussure. Für Meringer zeigt das Profil seine Briefe und die Briefe über ihn auf einer Achse und sagt, dass der Bestand keinen Brief an ihn enthält. Saussure hat keinen Brief geschrieben oder erhalten, die Suche unter „Personen“ meldet „Keine Korrespondenten gefunden“, obwohl Briefe ihn nennen. Man findet ihn erst unter „Erwähnungen“ oder im Netzwerk auf der Stufe „Mit Erwähnten“. So geht es mehr Personen, als Korrespondenten im Bestand stehen.
-
-Folgerung: Die Personensuche findet alle Personen des Bestands und sagt, ob sie schrieben, Post bekamen oder nur genannt werden.
+Am Werkzeug gespielt mit Rudolf Meringer und Ferdinand de Saussure. Für Meringer zeigt das Profil seine Briefe und die Briefe über ihn auf einer Achse und sagt, dass der Bestand keinen Brief an ihn enthält. Saussure hat keinen Brief geschrieben oder erhalten, die Suche unter „Personen“ fand ihn beim Durchspielen nicht, obwohl Briefe ihn nennen. So ging es mehr Personen, als Korrespondenten im Bestand stehen. Seit dem 22. Dezember 2026 findet die Suche auch sie, sagt „nur erwähnt“ und öffnet die Briefe, die sie nennen, als Auswahl aller Ansichten.
 
 ## 2. Die Aufnahme einer These verfolgen
 
@@ -48,7 +46,7 @@ Folgerung: Die Personensuche findet alle Personen des Bestands und sagt, ob sie 
 - Beleg: Brieftext zusammen mit der gedruckten Rezension. Die Studie zitiert dafür auch Schuchardts Brief an Otto Jespersen vom 16. Dezember 1893.
 - Danach: Neubewertung der Stellung im Fach.
 
-Am Werkzeug gelingt der Weg nur zum Teil. Das Profil von Gabelentz, auf 1893 und 1894 eingegrenzt, zeigt seinen Brief vom September 1893 und die Briefe, die ihn nennen, darunter beide von Tobler. Der Brief an Jespersen fehlt, weil die Quelldatei Gabelentz dort nicht als erwähnt verzeichnet. Über die Themen „Baskisch“ und „Berberisch“ ist er zu finden. Eine Liste von Erwähnungen ist also kein vollständiger Nachweis, und das Werkzeug sagt das bisher nicht. Die Fußzeile zählt in diesem Moment nur seinen eigenen Brief, die Briefe über ihn gehören nicht zur Auswahl und lassen sich nicht gemeinsam als Liste öffnen oder exportieren. Druckschriften enthält der Bestand nur als Schlagwort.
+Am Werkzeug gelingt der Weg nur zum Teil. Das Profil von Gabelentz, auf 1893 und 1894 eingegrenzt, zeigt seinen Brief vom September 1893 und die Briefe, die ihn nennen, darunter beide von Tobler. Der Brief an Jespersen fehlt, weil die Quelldatei Gabelentz dort nicht als erwähnt verzeichnet. Über die Themen „Baskisch“ und „Berberisch“ ist er zu finden. Eine Liste von Erwähnungen ist also kein vollständiger Nachweis, und das Profil sagt seither, bei wie vielen Briefen Nennungen verzeichnet sind. Die Fußzeile zählt in diesem Moment nur seinen eigenen Brief, die Briefe über ihn gehören nicht zur Auswahl und lassen sich nicht gemeinsam als Liste öffnen oder exportieren. Druckschriften enthält der Bestand nur als Schlagwort.
 
 Folgerung: Die Briefe über eine Person lassen sich wie ihre eigenen als Liste öffnen, merken und exportieren. Dabei steht, dass Erwähnungen unvollständig erfasst sind.
 
@@ -74,9 +72,9 @@ Folgerung: Eine Übersicht, in der viele Briefwechsel als Zeilen auf derselben Z
 - Beleg: Vergleich der Texte.
 - Danach: Deutung mit Belegstellen.
 
-Am Werkzeug führt ein Knopf im Briefdialog zum Briefwechsel. Er heißt „Briefe von“ und öffnet beide Richtungen. Die Liste beginnt beim neuesten Brief statt bei dem geöffneten. Bei einem Brief von Schuchardt öffnet derselbe Knopf den ganzen Bestand. Gleichzeitige Briefe an andere erreicht man erst über den Kalender, die Zeitansicht oder die ungefilterte Liste.
+Am Werkzeug nennt der Briefdialog seit dem 22. Dezember 2026 den vorigen und den nächsten Brief desselben Briefwechsels mit Datum und Richtung und öffnet auf Wunsch alle Briefe zwischen beiden. Vorher begann dieser Weg beim neuesten Brief und führte bei einem Brief von Schuchardt in den ganzen Bestand. Gleichzeitige Briefe an andere erreicht man erst über den Kalender, die Zeitansicht oder die ungefilterte Liste.
 
-Folgerung: Der Briefdialog bietet den vorigen und den folgenden Brief dieses Briefwechsels an und zeigt, was in denselben Tagen sonst geschrieben wurde. Davon ausgehend öffnet sich jeder Brief in der Edition, wo nach den Angaben der Quelldatei für alle Briefe eine Transkription liegt.
+Folgerung: Der Briefdialog zeigt auch, was in denselben Tagen sonst geschrieben wurde. Davon ausgehend öffnet sich jeder Brief in der Edition, wo nach den Angaben der Quelldatei für alle Briefe eine Transkription liegt.
 
 ## 5. Einen Kreis um ein Thema abgrenzen
 
@@ -106,11 +104,11 @@ Folgerung: Funde aus mehreren Personen und Themen lassen sich zu einer Sammlung 
 
 ## Muster oder Überlieferung
 
-Diese Frage stellt sich in allen sechs Situationen. Schuchardt behielt keine Kopien seiner Briefe, und private Briefe wurden auf seinen Wunsch vernichtet (Hurch, 2018). Die meisten Briefwechsel des Bestands enthalten deshalb nur Briefe an ihn. Das Profil sagt es für eine einzelne Person, die Übersicht des Bestands sagt es nicht. In anderen Beständen gilt Ähnliches, von Descartes an Mersenne sind viele Briefe verzeichnet, in der Gegenrichtung nur wenige (Leskinen et al., 2026).
+Diese Frage stellt sich in allen sechs Situationen. Schuchardt behielt keine Kopien seiner Briefe, und private Briefe wurden auf seinen Wunsch vernichtet (Hurch, 2018). Die meisten Briefwechsel des Bestands enthalten deshalb nur Briefe an ihn. Das Profil sagt es für eine einzelne Person, die Übersicht seit dem 22. Dezember 2026 in einem Satz für den ganzen Bestand. In anderen Beständen gilt Ähnliches, von Descartes an Mersenne sind viele Briefe verzeichnet, in der Gegenrichtung nur wenige (Leskinen et al., 2026).
 
 Erschlossene Angaben sind im Bestand nicht erkennbar. Ein Brief Michael Haberlandts, dessen Jahr Egger und Pallestrang (2016) erst aus einer Romreise erschließen, steht in der CMIF-Datei mit vollem Datum ohne Vermerk.
 
-Folgerung: Die Übersicht sagt in einem Satz, was der Bestand enthält und was fehlt.
+Folgerung: Ansichten, die Schreibende vergleichen, dürfen eine fehlende Seite nicht wie ein Schweigen aussehen lassen.
 
 ## Ansichten ohne Situation
 
