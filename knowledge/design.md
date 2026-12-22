@@ -362,6 +362,30 @@ Katalog, Personensuche, Datenlage und Briefliste verwenden eine Schließen-Schal
 
 ## Rückmeldungen des Operators
 
+### 2026-12-22, Ordnung der ganzen Anwendung
+
+Nach dem Blick auf die Personenansicht:
+
+> dasist die echte startseite dei dann auf github pages ist? hatten wir da nicht deutlich bessere ?
+
+Zu zwei Bildern des Bereichs Zeit mit Jahre, Kalender, Chronik und Vergleichen:
+
+> Das ist ein bisschen schwierig, wenn man hier Unternavigationen hat und auch den Vergleichbereich. Das verstehe ich nicht ganz.
+
+> Ich glaube, wir müssen im Grundsätzlichen noch mal überlegen, wie wir das besser anordnen können für die Gesamtablikation, oder?
+
+Zum Schritt „Briefe lesen“ im gezeichneten Vorschlag:
+
+> Ich glaube, Briefe lesen. Was meinst du damit? Also ist das jetzt wirklich korrekt?
+
+Danach die Richtung:
+
+> vl müssen wir auch noch besser verstehen wie gewis mit korrespondenzen forschen? udn dann könen wir das ui besser ausabreitne wenn wir das schoal centred design besser ausgeabreitet udn spezfiiscier haben oder ?
+
+> was kannst du in der wzsichen zeit tun=? mach das !
+
+Offen. Der Umbau der Navigation und der Startseite ruht, bis Forschungssituationen aus Studien beschrieben und am Werkzeug durchgespielt sind. Der Vorschlag der Session bleibt bis dahin eine Hypothese: eine Navigationszeile ohne zweite Ebene, Zeit, Person, Ort und Thema als gleich aufgebaute Seiten, Vergleichen als Handlung am geöffneten Gegenstand, die Briefzahl der Auswahl rechts im Kopf als Weg zur Briefliste und von dort in die Edition. Der Vorschlag widerspricht [ADR-012](specification.md#adr-012-der-atlas-ist-die-einzige-arbeitsfläche), weil er die Übersicht des klassischen Explorers zur Grundlage nimmt. Entschieden ist darüber nicht. Gegen die Übersicht als ersten Schritt spricht die Rückmeldung der Fachleserin vom 2026-11-20 im [Journal](journal.md#open).
+
 ### 2026-12-22, Personenansicht und Explorer als Gattung
 
 Auftrag, unabhängig vom vorhandenen Stand eine Oberfläche für Korrespondenzdaten zu denken:
