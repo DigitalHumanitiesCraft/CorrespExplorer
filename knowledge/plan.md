@@ -75,7 +75,7 @@ Der Operator hat den Ausbau bis 0.12.0 am 29. November 2026 angenommen („ja, a
 
 ### Abschluss von 0.10.0
 
-- Briefzahl je Person im Register der Bestandssuche, damit die Rangfolge nicht von einer Heuristik abhängt. `preprocessing/build_correspsearch_counts.py` fragt je Person einmal bei correspSearch an und braucht mehrere Stunden. Danach ist zu prüfen, ob „Hugo“ auch Hofmannsthal unter den Personen zeigt und ob der Smoke-Test die vierte Spalte liest. Ein früherer Lauf hielt bei 500 Personen, sein Cache liegt auf diesem Rechner nicht vor. Das Register `docs/data/atlas/correspsearch-persons.json` enthält noch keine Zahlen.
+- Briefzahl je Person im Register der Bestandssuche, damit die Rangfolge nicht von einer Heuristik abhängt. `preprocessing/build_correspsearch_counts.py` fragt je Person einmal bei correspSearch an und braucht mehrere Stunden. Danach ist zu prüfen, ob „Hugo“ auch Hofmannsthal unter den Personen zeigt und ob der Smoke-Test die vierte Spalte liest. Ein Stand mit 500 Personen vom 29. November 2026 liegt nur am Stand-PC im älteren Klon `Documents/GitHub/ResearchTools/CorrespExplorer/.claude/counts-cache.json` und ist vor der Fortsetzung in diesen Klon zu kopieren. Das Register `docs/data/atlas/correspsearch-persons.json` enthält noch keine Zahlen.
 - Eine neue Prüferrunde für Startseite und Bestandssuche, danach der Abschnitt 0.10.0 im Changelog. Tag und Release setzt der Operator.
 
 ### Eine Arbeitsfläche
