@@ -674,6 +674,17 @@ button {
     color: var(--color-text);
 }
 
+/* A loading page that waits this long usually lost a file on the way */
+.loading-slow {
+    margin-top: var(--space-md);
+    visibility: hidden;
+    animation: loading-slow 0s 12s forwards;
+}
+
+@keyframes loading-slow {
+    to { visibility: visible; }
+}
+
 @keyframes pulse {
     0% { transform: scale(1); }
     50% { transform: scale(1.1); }

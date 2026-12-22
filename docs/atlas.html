@@ -37,12 +37,12 @@
     <h1 class="upload-home__intro">Briefbestände erkunden</h1>
     <form class="collection-search" id="collection-search" role="search" aria-label="Briefbestände suchen">
         <div class="collection-search__field">
-            <input id="collection-search-query" type="search" autocomplete="off" aria-label="Briefbestände suchen" placeholder="Person oder Bestand suchen">
-            <ul id="collection-search-options" class="collection-search__options" role="listbox" aria-label="Treffer mit Briefen in correspSearch" hidden></ul>
+            <input id="collection-search-query" type="search" autocomplete="off" aria-label="Briefbestände suchen" placeholder="Suchen, etwa Leo Spitzer">
+            <ul id="collection-search-options" class="collection-search__options" role="listbox" aria-label="Treffer" hidden></ul>
             <div id="collection-search-intro" class="collection-search__intro" role="group" aria-label="Was sich suchen lässt" hidden></div>
         </div>
         <p id="collection-search-status" class="collection-search__status" role="status"></p>
-        <p class="collection-search__source" id="collection-search-source">Suche in <a href="https://correspsearch.net/">correspSearch</a></p>
+        <p class="collection-search__source" id="collection-search-source">Suche im Hugo Schuchardt Archiv und in <a href="https://correspsearch.net/">correspSearch</a></p>
     </form>
     <section id="collection-search-detail" class="collection-search__detail" aria-labelledby="collection-search-name" hidden></section>
     <section class="research-entry" aria-labelledby="sample-archive">
@@ -54,14 +54,16 @@
             <div class="start-example" data-start-example="hsa">
                 <div class="start-example__heading">
                     <h2 id="sample-archive"><a class="start-example__name" href="explore.html?json=data/hsa-letters.json&amp;view=overview">Hugo Schuchardt Archiv</a></h2>
+                    <p class="start-example__about">Briefe von und an den Sprachwissenschaftler Hugo Schuchardt (1842–1927) in Graz</p>
                     <span class="start-example__coverage" hidden></span>
                     <a class="year-peak" hidden></a>
-                    <select class="start-example__picker" hidden><option value="">Jahr öffnen</option></select>
+                    <select class="start-example__picker" hidden><option value="">Jahr wählen</option></select>
                 </div>
                 <div class="start-example__track" role="group" hidden></div>
             </div>
         </figure>
         <nav class="research-index" aria-label="Schuchardt erkunden">
+            <p class="research-index__scope">Ansichten dieses Archivs</p>
             <div><h3>Personen</h3>
                 <a href="explore.html?json=data/hsa-letters.json&amp;view=persons">Register</a>
                 <a href="explore.html?json=data/hsa-letters.json&amp;view=network">Netzwerk</a>
@@ -88,6 +90,7 @@
             </div>
         </nav>
         <nav class="research-related" aria-label="Weitere Bestände und Werkzeuge">
+            <span class="research-related__name">Weiteres</span>
             <a href="index.html#main-content">Bestände nach Versandjahr</a>
             <a href="atlas.html?dataset=triangle&amp;view=overlap">Verflechtungen</a>
             <a href="atlas.html?dataset=schoenbach&amp;view=connections">Ortsverbindungen</a>
@@ -97,7 +100,7 @@
         </nav>
     </section>
     <section class="drop-area" aria-labelledby="upload-title">
-        <p id="upload-title">Eigene CMIF-Dateien bleiben im Browser<span class="drop-area__drag-hint">. Dateien hierher ziehen</span>.</p>
+        <p id="upload-title">Eigene Briefverzeichnisse im Format CMIF öffnen, sie bleiben auf diesem Gerät<span class="drop-area__drag-hint">. Dateien hierher ziehen</span>.</p>
         <div class="drop-area__actions">
             <button id="choose-files" type="button">Dateien auswählen</button>
             <a href="atlas.html?import=url">CMIF-Datei aus dem Netz laden</a>

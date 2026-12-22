@@ -19,7 +19,7 @@ export function letterMonth(letter) {
 
 export function matchesLetterFilters(letter, filters) {
     const { temporal, year, day, month, languages, person, partner, sender, recipient,
-        mention, subject, subjectKey = topicKey, place, places, receiving, quality, features } = filters;
+        mention, mentionKey = personKey, subject, subjectKey = topicKey, place, places, receiving, quality, features } = filters;
 
     if (temporal?.undated) {
         if (!isOffYearAxis(letter)) return false;
@@ -40,7 +40,9 @@ export function matchesLetterFilters(letter, filters) {
     }
     if (sender && !contains(letterSenders(letter), sender)) return false;
     if (recipient && !contains(letterRecipients(letter), recipient)) return false;
-    if (mention && !contains(letter.mentions?.persons, mention)) return false;
+    // A correspondent without id is keyed by name, while a mention of that person may carry an id;
+    // mentionKey joins the two within one holding (mentionKeyIn)
+    if (mention && !letter.mentions?.persons?.some(p => mentionKey(p) === mention)) return false;
     if (subject && !letter.mentions?.subjects?.some(topic => subjectKey(topic) === subject)) return false;
     if (place && placeKey(letter.place_sent) !== place) return false;
     if (places && !places.includes(placeKey(letter.place_sent))) return false;

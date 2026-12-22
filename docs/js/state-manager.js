@@ -3,7 +3,7 @@
 
 import { LETTER_FEATURES } from './constants.js';
 import { matchesLetterFilters, normalizePlaceKey } from './letter-filters.js';
-import { onlyMentioned } from './utils.js';
+import { mentionKeyIn, onlyMentioned } from './utils.js';
 
 export { isLetterBetween } from './letter-filters.js';
 
@@ -36,6 +36,7 @@ class AppState {
             languages: null,             // null = no filter, array = allowed codes (empty = none)
             person: null,                // personKey: authority id, else name; also of a person only mentioned
             partner: null,               // second personKey: with person, only letters between the two
+            mention: null,               // personKey: letters that mention the person, whoever wrote them
             subject: null,               // Subject URI, else id or label
             place: null,                 // placeKey: GeoNames id, else name
             features: null,              // null = no filter, array of LETTER_FEATURES keys (all must hold)
@@ -171,6 +172,13 @@ class AppState {
         // A link can name a partner beside a person without own letters; there is no exchange to narrow
         if (this.filters.partner && this.isOnlyMentioned(this.filters.person)) this.filters.partner = null;
 
+        // Without own letters the person already stands for the letters that mention them; a second
+        // mention beside it would only empty the selection
+        if (this.filters.mention && this.isOnlyMentioned(this.filters.person)) {
+            if (filterUpdates.person) this.filters.mention = null;
+            else this.filters.person = null;
+        }
+
         // When restoring an ambiguous link, the explicit off-axis bin wins. An ordinary
         // year picked afterwards releases that bin; other filters keep their selection.
         if (this.filters.temporal?.undated && this.filters.year != null) {
@@ -191,6 +199,7 @@ class AppState {
             person: null,
             partner: null,
             year: null,
+            mention: null,
             subject: null,
             place: null,
             features: null,
@@ -245,7 +254,9 @@ class AppState {
         // the list and the export show them like the letters of a correspondent
         const applied = this.isOnlyMentioned(filters.person)
             ? { ...filters, person: null, partner: null, mention: filters.person } : filters;
-        return this.data.letters.filter(letter => matchesLetterFilters(letter, applied));
+        const { letters } = this.data;
+        const keyed = applied.mention ? { ...applied, mentionKey: mentionKeyIn(letters) } : applied;
+        return letters.filter(letter => matchesLetterFilters(letter, keyed));
     }
 
     /**
@@ -298,7 +309,7 @@ class AppState {
      * Export view and every filter to URL parameters. fromURLParams reads the same names, so
      * a shared link restores the exact letter set.
      * Names: view, undated=1 | yearMin+yearMax, langs (comma list, empty = no language selected),
-     * year, person, partner, subject, place, precise=1, known=1, located=1, feat, drawer=1
+     * year, person, partner, mention, subject, place, precise=1, known=1, located=1, feat, drawer=1
      * @returns {URLSearchParams} URL params
      */
     toURLParams() {
@@ -330,6 +341,8 @@ class AppState {
             params.set('person', this.filters.person);
             if (this.filters.partner) params.set('partner', this.filters.partner);
         }
+
+        if (this.filters.mention) params.set('mention', this.filters.mention);
 
         // Subject filter
         if (this.filters.subject) {
@@ -393,6 +406,7 @@ class AppState {
             languages,
             person,
             partner: person && params.get('partner') !== person ? params.get('partner') || null : null,
+            mention: params.get('mention') || null,
             subject: params.get('subject') || null,
             place,
             features,

@@ -122,7 +122,7 @@ export function renderLetterEvidence(letter, { edition, source, provider, licenc
         ? '<div data-evidence-field="date-readings">' + renderDateReadings(dateDecision.readings, dateDecision.choice) + '</div>'
         : formatDateWithPrecision(letter) + note(dateNote);
     const places = letter.places_received || [];
-    const editionLink = externalLink(letter.url, 'Brief in der Edition öffnen', 'edition') ||
+    const editionLink = externalLink(letter.url, 'Brief in der Edition öffnen (neuer Tab)', 'edition') ||
         '<span data-evidence-status="no-edition">Kein Editionslink angegeben.</span>';
     const links = [
         externalLink(source, 'Metadatenquelle öffnen', 'metadata'),
@@ -152,7 +152,8 @@ export function renderLetterEvidence(letter, { edition, source, provider, licenc
         field('Absendeort', placeValue(letter.place_sent), 'origin') +
         field('Ortsangabe im Brief', escapeHtml(letter.placeText), 'origin-wording') +
         (letter.furtherActions || []).map(action => transmission(action, personLink)).join('') +
-        field(places.length === 1 ? 'Empfangsort' : 'Empfangsorte', places.map(placeValue).join(', '), 'destination') +
+        // Said also when absent: without it a reader takes the place of an answer for the place of receipt
+        field(places.length > 1 ? 'Empfangsorte' : 'Empfangsort', places.map(placeValue).join(', ') || 'in der Quelle nicht verzeichnet', 'destination') +
         field('Empfangsdatum', (letter.receivedDates || []).map(d =>
             (d.record ? escapeHtml(d.record) + ' — ' : '') + actionDate(d)).filter(Boolean).join('<br>'), 'received-date') +
         field('Briefnummer', escapeHtml(letter.sourceKey), 'number') +

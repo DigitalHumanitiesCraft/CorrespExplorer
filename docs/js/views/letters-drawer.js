@@ -46,6 +46,11 @@ export function initLettersDrawer(dependencies) {
         if (inLetterList) deps.openLetterList(); else setDrawerOpen(!isOpen, { focus: true });
     });
     el('letters-drawer-evidence-back').addEventListener('click', () => setDrawerOpen(false, { focus: true }));
+    el('letters-drawer-evidence-select').addEventListener('click', () => {
+        const select = evidence?.onSelect;
+        setDrawerOpen(false);
+        select?.();
+    });
     el('letters-drawer-all').addEventListener('click', () => deps.openLetterList());
     // Escape inside the drawer closes it; dialogs over it take Escape first and mark it handled
     drawer.addEventListener('keydown', (e) => {
@@ -100,15 +105,23 @@ function bindGrip() {
 
 /**
  * Show the records behind a particular mark without changing the active filters.
+ * @param {string} title
+ * @param {Array} letters
+ * @param {{onSelect?: Function|null}} [options] - sets the filter that stands for exactly these
+ *   letters, where there is one; the list then offers it for all views
  */
-export function openLetterEvidence(title, letters) {
+export function openLetterEvidence(title, letters, { onSelect = null } = {}) {
     if (!letters.length || !deps.getFilteredLetters || !el('letters-drawer-panel')) return;
     const origin = document.activeElement;
-    evidence = { title, letters, byId: new Map(letters.map(letter => [String(letter.id), letter])), origin };
+    evidence = { title, letters, onSelect, byId: new Map(letters.map(letter => [String(letter.id), letter])), origin };
     setDrawerOpen(true, { focus: true, showEvidence: true });
 }
 
+/** The list opened from a mark, or null while the drawer shows the selection */
+export const shownEvidence = () => (isOpen && evidence ? { title: evidence.title, letters: evidence.letters } : null);
+
 function syncEvidence() {
+    el('letters-drawer-evidence-select')?.classList.toggle('hidden', !evidence?.onSelect);
     el('letters-drawer-evidence')?.classList.toggle('hidden', !evidence);
     const title = el('letters-drawer-evidence-title');
     if (title) title.textContent = evidence ? evidence.title : '';

@@ -336,6 +336,11 @@ function renderDatasetBlock(meta, all) {
         }));
     }
 
+    // No figure shows places of receipt, so a holding without them says it once
+    if (shares && all.length && !all.some(letter => letter.places_received?.length)) {
+        shares.append(element('p', 'meta-share__text', 'Empfangsorte sind in dieser Quelle bei keinem Brief verzeichnet, alle Ortsangaben meinen den Absendeort.'));
+    }
+
     const source = document.getElementById('meta-source');
     if (source) source.replaceChildren(...sourceLines(meta, all.length));
 }
@@ -410,9 +415,6 @@ function bindDashboard() {
     toggle('dash-years-box', !has.time);
     toggle('dash-languages', !has.languages);
     toggle('dash-persons', !has.persons);
-    const note = model.ego ? oneSidedNote(model.ego.inner, model.centre.name) : '';
-    toggle('dash-one-sided', !note);
-    document.getElementById('dash-one-sided').textContent = note;
     toggle('dash-places', !has.places);
     toggle('dash-places-figure', !model.asMap);
     toggle('dash-place-rows', model.asMap);
@@ -903,6 +905,7 @@ function renderPersons(filter) {
     const { partners, centre } = partnerCounts(base, model.centre.id);
     part.counts = partners;
     part.centre = centre;
+    renderPersonsNote(ego, partners);
     const mentions = ego.outer.length ? mentionCounts(base, model.centre.id) : null;
     const c = view.colors;
 
@@ -990,6 +993,21 @@ function renderPersons(filter) {
 function personTip(mark) {
     if (mark.isCentre) return `${mark.name}: ${ofLetters(mark.n, mark.total)}`;
     return `${mark.name}: ${ofLetters(mark.n, mark.total)} mit ${model.centre.name}`;
+}
+
+const MOST_LEADING = 3;
+
+// The circle shows a thousand marks without a name, so the sentence above it names the persons with
+// most letters in the selection; it says what the distance means and what the holding lacks
+function renderPersonsNote(ego, partners) {
+    const leading = ego.inner.filter(p => partners.get(p.id))
+        .sort((a, b) => partners.get(b.id) - partners.get(a.id)).slice(0, MOST_LEADING)
+        .map(p => `${String(p.name).split(',')[0]} (${number(partners.get(p.id))})`);
+    document.getElementById('dash-persons-note').textContent = [
+        leading.length > 1 ? `Die meisten Briefe: ${leading.join(', ')}.` : '',
+        'Je näher ein Punkt der Mitte, desto mehr Briefe.',
+        oneSidedNote(ego.inner, model.centre.name)
+    ].filter(Boolean).join(' ');
 }
 
 function markChosen(ctx, mark, c) {

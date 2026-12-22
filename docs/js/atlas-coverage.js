@@ -28,14 +28,15 @@ function partyBucket(row) {
 }
 
 // Each dimension partitions the same records independently. No private annotations enter the counts.
-export function metadataCoverage(rows) {
+// Whether the source records mentions at all is a matter of all its letters, not of a selection.
+export function metadataCoverage(rows, recordsMentions = rows.some(row => row.mentions?.length)) {
     const dimensions = [
         ['Datierung', dateBucket, {day:'Tagesgenau', coarse:'Monat, Jahr oder Zeitraum', review:'Zu prüfen', missing:'Ohne Datum oder mit Platzhalter 9999'}],
         ['GND oder VIAF der Briefpartner', partyBucket, {both:'Alle Beteiligten mit Kennung', partial:'Unvollständig', conflict:'Gleiche Kennung auf beiden Seiten', missing:'Keine Kennung'}],
         ['Absendeort', row => !isKnownPlace(row.letter.place_sent) ? 'missing' : row.placeUncertain ? 'review' : 'named',
             {named:'Angegeben', review:'Unsicher oder erschlossen', missing:'Ohne Ortsangabe'}],
         ['Personenerwähnungen', row => row.mentions?.length ? 'present' : 'missing',
-            {present:'Verzeichnet', missing:'Keine verzeichnet'}]
+            {present:'Verzeichnet', missing: recordsMentions ? 'Keine verzeichnet' : 'In dieser Quelle nicht enthalten'}]
     ];
     return dimensions.map(([label, classify, labels]) => {
         const buckets = Object.fromEntries(Object.keys(labels).map(key => [key, []]));

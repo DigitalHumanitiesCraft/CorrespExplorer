@@ -48,7 +48,8 @@ ES-Module ohne Build-Schritt. Aufbau und Datenfluss beschreibt [architecture.md]
 - corpus-list.js - Gemeinsamer Import lokaler XML-Dateilisten für Upload und Startfigur. Er lädt die benannten Dateien relativ zum Manifest und meldet ungültige Einträge und HTTP-Lesefehler.
 - atlas-menus.js - `initDisclosureMenus()` für die Menüs der Atlas-Werkzeugleiste: nur eines offen, Schließen bei Außenklick, bei Wegtabben und mit Escape, Fokus zurück zum Menüknopf
 - combobox.js - `createListbox()`, gemeinsamer Tastaturzustand von Suchfeld und Vorschlagsliste für `start-catalog.js` und `collection-search.js`
-- collection-search.js - Bestandssuche auf dem Atlas-Einstieg: Personen aus `data/atlas/correspsearch-persons.json` (GND-Register aus BEACON und lobid, `preprocessing/build_correspsearch_persons.py`) und `data/atlas/people.json` (HSA, VIAF), Bestände aus dem Katalog, Zählabfragen und Jahrzehntprofil über die correspSearch-API, Rolle und Jahrzehnt als Parameter `s` und `d`, Öffnen über `atlas.html?source=`
+- `loading-slow` in `explore.html` und `style.css`: Hinweis „Seite neu laden“ nach zwölf Sekunden Laden, allein über CSS, weil eine ausgefallene Skriptdatei sich nicht selbst melden kann
+- collection-search.js - Bestandssuche auf dem Atlas-Einstieg: zuerst Personen des Hugo Schuchardt Archivs aus `data/atlas/archive-persons.json` mit Sprung ins Profil, dann Personen aus `data/atlas/correspsearch-persons.json` (GND-Register aus BEACON und lobid, `preprocessing/build_correspsearch_persons.py`) und `data/atlas/people.json` (HSA, VIAF), Bestände aus dem Katalog, Zählabfragen und Jahrzehntprofil über die correspSearch-API, Rolle und Jahrzehnt als Parameter `s` und `d`, Öffnen über `atlas.html?source=`
 - start-figures.js - Grafik der Startseite: ein Dashboard der Visualisierungen des Explorers im Kleinen, zusammengesetzt aus dem, was der gewählte Datensatz enthält, links ein Beispielbrief, dessen Zeilen und Marken nummerierte Zeichen teilen. Exporte für `upload.js`: `initStartFigure()`, `showOwnDataset()` für eigene Daten im Browser. Zahlen aus `summarizeLetters()` oder aus `data/examples.json`
 - start-compose.js - `composeFigure()` setzt die Startgrafik nach festen Regeln aus den Aussagen zusammen, die ein Bestand enthält, `missingSentence()` nennt in einem Satz, was ihm fehlt. Rein und für jeden Datensatz gleich
 - start-summary.js - Zusammenfassung eines Datensatzes für die Startgrafik: `STATEMENTS` mit den Aussagen des Datenmodells, `summarizeLetters()` mit den kleinen Aggregaten je Aussage, `recordOf()` für den Beispielbrief, `letterTime()` für die Zeit eines Briefs als Bruchteil eines Jahres. `preprocessing/build_examples.py` bildet dieselben Regeln für das Hugo Schuchardt Archiv nach
@@ -64,8 +65,8 @@ ES-Module ohne Build-Schritt. Aufbau und Datenfluss beschreibt [architecture.md]
 ## Gemeinsame Helfer
 
 - letter-evidence.js - Belegfelder, Herkunft und Links eines Briefs für Atlas, Explorer, Wissenskorb und `briefwechsel.html`
-- letter-filters.js - Prüfung eines Briefs gegen die Filter, gemeinsam für Atlas und `state-manager.js`
-- filter-sidebar.js - Öffnen, Schließen und Briefzahl der Filterseitenleiste in Atlas und Explorer
+- letter-filters.js - Prüfung eines Briefs gegen die Filter, gemeinsam für Atlas und `state-manager.js`. `mentionKey` legt fest, unter welchem Schlüssel eine erwähnte Person gezählt wird
+- filter-sidebar.js - Öffnen, Schließen und Briefzahl der Filterseitenleiste in Atlas und Explorer. `follow()` passt sie beim Wechsel der Ansicht an, solange niemand sie bedient hat
 - catalogue-index.js - Wortindex der Personen und Bestände für die Bestandssuche
 - site-frame.js - Projektlinks im Kopf von Startseite und Explorer
 - start-profiles.js - Jahresprofile der Beispielbestände in `index.html` und `atlas.html`

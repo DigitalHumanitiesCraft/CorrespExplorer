@@ -40,6 +40,7 @@ Browser-Tests ohne externe Abhängigkeiten. Regeln und Abdeckung stehen in [test
 - test-selection.js - die eine Auswahl aller Ansichten: `isLetterBetween()` für Briefe zwischen zwei Personen, Person und Partner in der Auswahl, Partner, gewähltes Jahr und offene Briefleiste im Rundweg über die URL, gewähltes Jahr ohne mehrjährige Spannen, `selectionMarks()` als Satz in fester Ordnung, `drawerCountText()` der Briefleiste
 - test-exchange-years.js - Jahresvergleich zweier Briefwechsel: `exchangeYears()`, `renderExchangeYearChart()`
 - test-person-profile.js - reine Teile des Personenprofils: `lettersAround()`, `profileGrid()`, `namedBefore()`, `byWriter()`, `shortName()`
+- test-mentions.js - Forschungsaufgaben, an denen Prüfer gescheitert waren: `mentionFlows()`, Filter `mention`, `mentionedMatches()`, `mentionKeyIn()`, `longestPause()`, `firstDated()`, `lettersOfPeriod()`, `mondayOf()`, Personenverzeichnis der Startsuche
 - test-overlap.js - Normverweise, Rollenvergleich, Belegmengen, Datumsentscheidung und Ortsindex im Export des Atlas
 - test-correspsearch.js - `correspSearchShareUrl()` nur für Adressen der API, `datasetFromPages()` an den gespeicherten API-Antworten `data/test-correspsearch.json` (Briefe, Herausgeber, Lizenz) und `data/test-correspsearch-empty.json` (Abbruch ohne Treffer)
 - test-dom-cache.js - Element-Caching über `getById()` und `initDOMCache()`

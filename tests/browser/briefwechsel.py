@@ -204,7 +204,7 @@ def check_workspace(
                 }
             )
         )
-        year_field = page.locator("#comparison-exchanges select")
+        year_field = page.locator("#comparison-exchanges figcaption select")
         dialog = page.locator("#letter-modal")
 
     page.goto(url)

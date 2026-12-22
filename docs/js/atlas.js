@@ -1241,7 +1241,7 @@ $('coverage').onclick=()=>{
     const breakdown = coverageDetails(selection, 'Aktuelle Auswahl', (rows, title) => {
         $('quality').close();
         openAnalysisRecords(rows, title, null, $('coverage'));
-    });
+    }, data[dataset].some(row => row.mentions?.length));
     breakdown.hidden = !selection.length;
     $('quality-breakdown').replaceChildren(breakdown);
     $('quality').showModal();

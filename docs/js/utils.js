@@ -79,7 +79,7 @@ export function ignoreMissingStyleImages(map) {
 }
 
 // Parameters that select the dataset, the shared basket or a one-time notice, not the filter state
-const NON_FILTER_PARAMS = new Set(['view', 'variant', 'compareMode', 'compareA', 'compareB', 'compareYear', 'day', 'dayDirection', 'placeDetail', 'layout', 'calendarYear', 'calendarDay', 'dataset', 'json', 'cs', 'notice']);
+const NON_FILTER_PARAMS = new Set(['view', 'variant', 'compareMode', 'compareA', 'compareB', 'compareC', 'compareYear', 'day', 'dayDirection', 'placeDetail', 'layout', 'calendarYear', 'calendarDay', 'dataset', 'json', 'cs', 'notice']);
 
 /**
  * Whether two URLs carry the same filters, ignoring view, dataset and basket parameters. The
@@ -532,6 +532,33 @@ export function findCorrespondent(key, letters) {
         unnamed ??= person || null;
     }
     return unnamed;
+}
+
+const mentionKeys = new WeakMap();
+
+/**
+ * Key of a mentioned person within one holding. The source may give a mention an id while the letters
+ * name the same correspondent without one; the identical name joins the two, and the person keeps the
+ * key of the correspondent, which is the name.
+ * @param {Array} letters - all letters of the holding, not a selection
+ * @returns {function(Object): string}
+ */
+export function mentionKeyIn(letters) {
+    if (!mentionKeys.has(letters)) {
+        const own = new Set();
+        const namedWithoutId = new Set();
+        for (const letter of letters) {
+            for (const person of [...letterSenders(letter), ...letterRecipients(letter)]) {
+                own.add(personKey(person));
+                if (person && !person.id) namedWithoutId.add(person.name);
+            }
+        }
+        mentionKeys.set(letters, person => {
+            const key = personKey(person);
+            return key && !own.has(key) && namedWithoutId.has(person.name) ? person.name : key;
+        });
+    }
+    return mentionKeys.get(letters);
 }
 
 /**

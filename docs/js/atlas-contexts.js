@@ -201,14 +201,14 @@ function profileAxis(collections, validYears) {
     } : null;
 }
 
-export function coverageDetails(rows, title, openRecords) {
+export function coverageDetails(rows, title, openRecords, recordsMentions) {
     const details = element('details', undefined, 'atlas-coverage');
     details.append(element('summary', 'Erschließung prüfen'));
     details.addEventListener('toggle', () => {
         if (!details.open || details.children.length > 1) return;
         details.append(element('p', plural(rows.length, 'Brief', 'Briefe') +
             ' in dieser Auswahl. Pro Merkmal zählt jeder Brief einmal. Die Prüfung erfasst nur die geladenen Angaben. Im Text können weitere Personen vorkommen.'));
-        for (const {label, labels, buckets} of metadataCoverage(rows)) {
+        for (const {label, labels, buckets} of metadataCoverage(rows, recordsMentions)) {
             const group = element('div');
             group.append(element('strong', label));
             for (const [key, records] of Object.entries(buckets)) {
@@ -229,7 +229,8 @@ export function coverageDetails(rows, title, openRecords) {
     return details;
 }
 
-function renderProfiles(collections, validYears, selectedYear, openRecords, changeYear) {
+function renderProfiles(collections, validYears, selectedYear, openRecords, changeYear, sourceRows = []) {
+    const withMentions = new Set(sourceRows.filter(row => row.mentions?.length).map(sourceKey));
     const section = element('div', undefined, 'atlas-contexts__profiles');
     const axis = profileAxis(collections, validYears);
 
@@ -295,7 +296,7 @@ function renderProfiles(collections, validYears, selectedYear, openRecords, chan
             evidence.append(evidenceButton(group.undated, undatedLabel, title + ' / ohne Einzeljahr', openRecords));
         }
         source.append(evidence);
-        if (group.records.length) source.append(coverageDetails(group.records, title, openRecords));
+        if (group.records.length) source.append(coverageDetails(group.records, title, openRecords, withMentions.has(sourceKey(group.records[0])) || undefined));
         list.append(source);
     }
     section.append(list);
@@ -651,7 +652,7 @@ export function mountAtlasContexts(stage, { openRecords, onPair, onYearChange, o
                 }
                 updateComparison(groups, years, year, datedConflict);
             } else {
-                const profiles = renderProfiles(groups, years, year, openRecords, changeYear);
+                const profiles = renderProfiles(groups, years, year, openRecords, changeYear, currentOptions.sourceRows);
                 stage.replaceChildren(title, profiles, renderShared(groups, openRecords));
             }
             return;

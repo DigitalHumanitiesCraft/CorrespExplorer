@@ -11,6 +11,13 @@ Verification status `built`.
 - Say on the overview when a collection keeps only one side of most exchanges.
 - List sender, recipient and language before date and place in the letter dialog, and hide "Filter zurücksetzen" while no filter is set.
 
+- Compare up to three persons over a period: set the two years beside the figure and read the sum of letters per exchange, with its direction, and the number of every year.
+- Read the share of a subject within the letters of a correspondent that have any subject recorded. Letters without subjects used to count as if they were about something else. A subject search puts the exact name first.
+- Show the longest pause of an exchange, the first mention of a person and who mentions them in the person profile, each opening its letters. Statements about missing letters rest on the whole collection, never on a filtered part.
+- Open the filter panel only beside the overview; the other views use the full width until a reader opens it.
+- Name the most frequent correspondents on the overview and explain the distance in the circle.
+- List persons without an authority record in the mentions view, and keep the languages of a day visible in the calendar.
+
 - Find names in every usual spelling: a search for "D'Ovidio" finds a name stored with another apostrophe, "Meyer-Luebke" and "Meyer-Lubke" both find "Meyer-Lübke". This holds for the searches inside a loaded collection. The collection search on the entry page is unchanged.
 
 - Open a person from the persons list as a profile on one time axis: letters from and to the person, letters of others that mention the person, and all letters of the collection for comparison. Every mark opens its letters, Back returns to the list, and collections without mentions or with one correspondent work too.

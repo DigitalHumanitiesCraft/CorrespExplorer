@@ -4,7 +4,11 @@
 // sources, counts each candidate with the API and opens the composed query in the Atlas
 // (atlas.html?source=..., the existing import path with its fetch limit).
 //
-// Sources: the bundled CMIF directory of correspSearch (catalogue-index.js), the GND persons with
+// Before all of that it looks among the persons of the bundled Hugo Schuchardt Archiv
+// (data/atlas/archive-persons.json, preprocessing/build_archive_persons.mjs), with those who are only
+// mentioned there. Such a hit needs no request and opens the profile of the person in the explorer.
+//
+// Further sources: the bundled CMIF directory of correspSearch (catalogue-index.js), the GND persons with
 // letters in correspSearch (data/atlas/correspsearch-persons.json, built from the correspSearch
 // BEACON list and lobid-gnd by preprocessing/build_correspsearch_persons.py) and the VIAF persons
 // of the Hugo Schuchardt Archiv (data/atlas/people.json). Typed text stays in the browser; only
@@ -21,6 +25,8 @@ import { fetchWithRetry as paced } from './correspsearch-api.js';
 const API = 'https://correspsearch.net/api/v2.0/tei-json.xql';
 const MAX_PERSONS = 6;
 const MAX_FILES = 3;
+const MAX_ARCHIVE = 5;
+const ARCHIVE_VIEW = 'explore.html?json=data/hsa-letters.json&view=persons&person=';
 const PARALLEL = 2;
 
 
@@ -35,6 +41,7 @@ const field = input.parentElement;
 const counts = new Map();
 let people;
 let persons;
+let archive;
 let request;
 let options = [];
 let chosen = null;
@@ -96,6 +103,15 @@ async function loadPeople() {
     return people;
 }
 
+async function loadArchive() {
+    archive ??= fetch(new URL('../data/atlas/archive-persons.json', import.meta.url)).then(r => r.ok ? r.json() : [])
+        .then(rows => rows.map(([name, key, letters, mentions]) => ({
+            kind: 'archive', name, key, letters, mentions, fold: foldText(name), href: ARCHIVE_VIEW + encodeURIComponent(key),
+            total: letters + mentions, detail: letters && mentions ? 'in ' + plural(mentions, 'weiterem Brief', 'weiteren Briefen') + ' genannt' : ''
+        }))).catch(() => []);
+    return archive;
+}
+
 async function loadPersons() {
     persons ??= fetch(new URL('../data/atlas/correspsearch-persons.json', import.meta.url))
         .then(r => r.ok ? r.json() : { persons: [] })
@@ -132,6 +148,8 @@ const setActive = next => box.setActive(next);
 const closeList = () => box.close();
 
 function countText(item) {
+    if (item.kind === 'archive') return item.letters ? plural(item.letters, 'Brief', 'Briefe')
+        : 'nur erwähnt, in ' + plural(item.mentions, 'Brief', 'Briefen');
     if (item.total === undefined) return 'zählt …';
     return item.total === null ? 'Briefzahl offen' : plural(item.total, 'Brief', 'Briefe');
 }
@@ -143,7 +161,7 @@ function setBusy(busy) {
 // Persons and collections are two groups of the listbox, each with a visible label, because a
 // first reader could not tell them apart in one list. Options keep one running index for the
 // keyboard, since `options` lists persons before collections.
-const GROUPS = [['person', 'Personen'], ['file', 'Bestände']];
+const GROUPS = [['archive', 'Hugo Schuchardt Archiv'], ['person', 'Personen in correspSearch, über viele Editionen'], ['file', 'Bestände in correspSearch']];
 
 function renderOption(item, index) {
     const option = element('li', { id: 'collection-search-option-' + index, className: 'collection-search__option' },
@@ -186,13 +204,24 @@ async function search() {
     }
     request = new AbortController();
     const { signal } = request;
-    status.textContent = 'Suche in correspSearch …';
+    status.textContent = 'Suche …';
     setBusy(true);
     hideIntro();
+    let held = [];
+    let heldTotal = 0;
+    const heldText = () => (heldTotal > held.length ? held.length + ' von ' + heldTotal + ' Treffern' : plural(held.length, 'Treffer', 'Treffer')) + ' im Hugo Schuchardt Archiv';
     try {
         const folded = foldText(query);
         const tokens = folded.split(/\s+/).filter(Boolean);
         const matches = row => tokens.every(token => row.fold.includes(token));
+        const inArchive = (await loadArchive()).filter(matches).sort((a, b) => b.total - a.total);
+        heldTotal = inArchive.length;
+        held = inArchive.slice(0, MAX_ARCHIVE);
+        if (signal.aborted) return;
+        if (held.length) {
+            options = held;
+            renderList();
+        }
         const [catalogue, local, persons] = await Promise.all([
             openCatalogueIndex().then(index => searchCatalogueIndex(index.entries, query)).catch(() => []),
             loadPeople().then(rows => rows.filter(matches)),
@@ -222,8 +251,9 @@ async function search() {
         // The hits appear at once; their counts fill in as correspSearch answers, then the list is
         // sorted by letters. Two attempts per hit: a single rate-limit answer is waited out, a
         // service that stays down is reported after a few seconds.
+        if (signal.aborted) return;
         candidates.forEach(item => { item.total = undefined; });
-        options = candidates;
+        options = [...held, ...candidates];
         renderList();
         status.textContent = 'Briefe werden in correspSearch gezählt …';
         const totals = await limited(candidates.map(item => () => count(queryFor(item, { withRole: false, period: null }), signal, 2)),
@@ -238,27 +268,35 @@ async function search() {
                 }
             });
         if (signal.aborted) return;
-        if (totals.every(result => result instanceof Error)) throw totals[0];
+        if (totals.length && totals.every(result => result instanceof Error)) throw totals[0];
         // A failed count stays open (null): the hit remains selectable, its profile retries.
         candidates.forEach((item, index) => { item.total = totals[index] instanceof Error ? null : totals[index]?.total ?? 0; });
         const uncounted = totals.filter(result => result instanceof Error).length;
         const found = candidates.filter(item => item.total === null || item.total > 0);
         const byCount = (a, b) => (b.total ?? -1) - (a.total ?? -1);
         options = [
+            ...held,
             ...found.filter(item => item.kind === 'person').sort(byCount).slice(0, MAX_PERSONS),
             ...found.filter(item => item.kind === 'file').sort(byCount).slice(0, MAX_FILES)
         ];
         renderList();
         setActive(-1);
         setBusy(false);
-        status.textContent = options.length ? plural(options.length, 'Treffer', 'Treffer') + ' mit Briefen in correspSearch.'
-            : 'Keine Briefe in correspSearch. Die API findet Personen über GND oder VIAF und registrierte CMIF-Dateien.';
+        const outside = options.length - held.length;
+        status.textContent = options.length
+            ? [held.length && heldText(),
+                (outside || !held.length) && plural(outside, 'Treffer', 'Treffer') + ' mit Briefen in correspSearch'].filter(Boolean).join(', ')
+                + (outside ? '.' : '. In correspSearch kein Treffer.')
+            : 'Kein Treffer für „' + query + '“, weder im Hugo Schuchardt Archiv noch in correspSearch. In correspSearch sind nur Personen mit Normdatensatz (GND oder VIAF) und registrierte Briefverzeichnisse zu finden.';
         if (uncounted) status.textContent += ' ' + plural(uncounted, 'Treffer ließ', 'Treffer ließen') + ' sich nicht zählen.';
     } catch (error) {
         if (signal.aborted) return;
         setBusy(false);
-        closeList();
-        status.textContent = 'correspSearch ist gerade nicht erreichbar. Eigene CMIF-Dateien lassen sich weiter öffnen.';
+        if (held.length) {
+            options = held;
+            renderList();
+        } else closeList();
+        status.textContent = (held.length ? heldText() + '. ' : '') + 'correspSearch ist gerade nicht erreichbar. Eigene CMIF-Dateien lassen sich weiter öffnen.';
     }
 }
 
@@ -296,6 +334,10 @@ async function loadProfile(item, signal) {
 }
 
 async function choose(item) {
+    if (item.href) {
+        location.assign(item.href);
+        return;
+    }
     chosen = item;
     role = '';
     decade = null;
@@ -421,7 +463,7 @@ function renderDetail(loading) {
 }
 
 // The overview names what the search covers, with its real sizes and a few starting points.
-const EXAMPLES = [['Personen', 'Goethe'], ['Personen', 'Humboldt'], ['Personen', 'Schuchardt'],
+const EXAMPLES = [['Archiv', 'Saussure'], ['Archiv', 'Spitzer'], ['Archiv', 'Urquijo'], ['Personen', 'Goethe'], ['Personen', 'Humboldt'], ['Personen', 'Schuchardt'],
     ['Bestände', 'Schnitzler'], ['Bestände', 'Weber'], ['Bestände', 'Bullinger']];
 let introBuilt = false;
 async function buildIntro() {
@@ -443,6 +485,7 @@ async function buildIntro() {
             element('strong', {}, title), element('span', {}, text), element('span', { className: 'collection-search__examples' }, ...chips));
     };
     intro.replaceChildren(
+        group('Hugo Schuchardt Archiv', formatNumber((await loadArchive()).length) + ' Personen, die schreiben, Briefe erhalten oder darin genannt sind.', 'Archiv'),
         group('Personen', formatNumber(gnd.length) + ' Korrespondierende mit Briefen in correspSearch, nach Namen.', 'Personen'),
         group('Bestände', formatNumber(catalogue.entries.length) + ' registrierte Briefverzeichnisse, nach Titel oder Anbieter.', 'Bestände'));
 }

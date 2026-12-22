@@ -56,17 +56,21 @@ export function mountFilterSidebar(toggle, preferClosed = () => false) {
     new ResizeObserver(() => {
         sidebar.style.setProperty('--filter-sidebar-clearance', header.offsetHeight + 'px');
     }).observe(header);
-    desktop.addEventListener('change', () => {
-        if (!toggle.hidden && !openedByUser && !sidebar.contains(document.activeElement)) setOpen(desktop.matches && !preferClosed());
-    });
+    desktop.addEventListener('change', follow);
 
     function revealToggle() {
         setOpen(desktop.matches && !preferClosed());
         toggle.hidden = false;
     }
 
+    // Until somebody opens or closes the filters, the view decides whether they stand open
+    function follow() {
+        if (!toggle.hidden && !openedByUser && !sidebar.contains(document.activeElement)) setOpen(desktop.matches && !preferClosed());
+    }
+
     return {
         revealToggle,
+        follow,
         openFrom: (trigger, control) => setOpen(true, trigger, control),
         showCount(count) {
             result.textContent = count.toLocaleString('de-DE') + (count === 1 ? ' Brief' : ' Briefe');

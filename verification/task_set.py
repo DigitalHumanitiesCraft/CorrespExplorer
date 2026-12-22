@@ -154,7 +154,9 @@ def ego_partners(letters: list[dict], centre: str) -> Counter[str]:
 def counterparts(letters: list[dict], key: str) -> set[str]:
     partners = set()
     for letter in letters:
-        senders = {person_key(s) for s in letter.get("senders") or [letter.get("sender")]}
+        senders = {
+            person_key(s) for s in letter.get("senders") or [letter.get("sender")]
+        }
         receivers = {person_key(r) for r in recipients(letter)}
         if key in senders:
             partners.update(receivers)
@@ -260,6 +262,8 @@ def _row_containing(host: str, needle: str) -> Callable:
 
 
 def _authority_link(page) -> str:
+    # The details with the authority link open from the list; a chosen person shows the profile
+    page.fill("#person-search", "Spitzer")
     page.locator(f'.btn-person-info[data-person-id="{SPITZER}"]').press("Enter")
     href = page.locator('#person-modal-body a[href*="correspsearch"]').get_attribute(
         "href"
@@ -367,7 +371,11 @@ def _mention_counts(page, mentions: dict) -> str:
     ):
         heading = page.get_by_role("heading", name=f"Erwähnte {label}", exact=True)
         section = modal.locator(".letter-detail-section").filter(has=heading)
-        tags = section.locator(".letter-detail-tag:visible").all_inner_texts()
+        # The link to the authority file stands beside the name inside the same tag
+        tags = [
+            tag.evaluate("e => (e.firstElementChild || e).innerText.trim()")
+            for tag in section.locator(".letter-detail-tag:visible").all()
+        ]
         if sorted(tags) != sorted(item[attribute] for item in mentions[key]):
             return f"Abweichende Einträge unter {label}: {tags}"
         counts.append(f"{len(tags)} {label}")
@@ -376,7 +384,7 @@ def _mention_counts(page, mentions: dict) -> str:
 
 def _edition_url(page) -> str:
     link = _reference_letter(page).get_by_role(
-        "link", name="Brief in der Edition öffnen", exact=True
+        "link", name="Brief in der Edition öffnen (neuer Tab)", exact=True
     )
     link.wait_for()
     return link.get_attribute("href") or ""
@@ -855,8 +863,7 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
             "Welche Kennung enthält der Link für Leo Spitzer?",
             "VIAF " + ", ".join(spitzer_ids),
             "persons",
-            {"person": SPITZER},
-            Probe(_authority_link, (), exact=True),
+            probe=Probe(_authority_link, (), exact=True),
         )
     )
     add(

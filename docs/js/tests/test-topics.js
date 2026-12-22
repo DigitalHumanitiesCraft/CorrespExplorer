@@ -2,7 +2,7 @@
 // search, marks, the grid's shade steps, and the treemap's groups and leaf weights
 
 import { assert } from './test-runner.js';
-import { subjectProfiles, orderSubjects, matchSubjects, topEntries, shadeStep, mapGroups } from '../views/topics-view.js';
+import { subjectProfiles, orderSubjects, matchSubjects, exactFirst, topEntries, shadeStep, mapGroups } from '../views/topics-view.js';
 
 const assertEqual = (actual, expected, label) => assert(actual === expected, `${label}: ${actual} statt ${expected}`);
 const subject = (key, label, category = 'hsa_subject') => ({ uri: key, label, category });
@@ -105,6 +105,14 @@ export const TopicsTests = {
                 assertEqual(matchSubjects(subjects, 'asthetik').map(s => s.key).join(), 'a', 'Ästhetik');
                 assertEqual(matchSubjects(subjects, '  ').length, 3, 'leere Suche');
                 assertEqual(matchSubjects(subjects, 'xyz').length, 0, 'kein Treffer');
+            }
+        },
+        {
+            name: 'exactFirst: das genau benannte Thema steht vor denen, die das Wort nur enthalten',
+            run() {
+                const rows = ['Baskische Studien', 'Berberisch-baskisch', 'Baskisch'].map(label => ({ label }));
+                assertEqual(exactFirst(rows, ' baskisch ').map(s => s.label).join(), 'Baskisch,Baskische Studien,Berberisch-baskisch', 'genauer Treffer');
+                assertEqual(exactFirst(rows, 'bask'), rows, 'ohne genauen Treffer unverändert');
             }
         },
         {

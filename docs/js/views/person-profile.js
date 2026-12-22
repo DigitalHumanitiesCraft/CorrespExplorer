@@ -6,13 +6,15 @@
 // exchange alone. Every mark opens its letters in the drawer (US-05, US-47).
 
 import { NO_LANGUAGE } from '../constants.js';
-import { escapeHtml, letterSenders, letterRecipients, personKey, findCorrespondent } from '../utils.js';
-import { state } from '../state-manager.js';
-import { formatNumber as fmt } from '../formatters.js';
+import { axisYear, escapeHtml, letterSenders, letterRecipients, personKey, findCorrespondent, subjectsByKey } from '../utils.js';
+import { isLetterBetween, state } from '../state-manager.js';
+import { formatNumber as fmt, formatSingleDate } from '../formatters.js';
 import { languageCategory, languageColor, languageOrder } from '../selection-ui.js';
 import { renderDataTable } from './view-support.js';
 import { axisInterval, binLetters, letterSide } from './timeline-view.js';
 import { openLetterEvidence } from './letters-drawer.js';
+import { showLetterDetail } from './letters-view.js';
+import { findEgo } from './network-view.js';
 
 const DAY_MS = 86400000;
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
@@ -27,6 +29,9 @@ const COMPARE_HEIGHT = 30;
 // A tap beside a narrow mark still reaches it within this distance
 const REACH = 22;
 const MOST_WRITERS = 3;
+const MOST_SUBJECTS = 5;
+// A shorter gap between two letters is the ordinary rhythm of an exchange and no finding
+const PAUSE_DAYS = 365;
 // Share of the own letters a finer grid may leave out because their dates are too imprecise for it
 const LEFT_OUT = 0.1;
 
@@ -61,7 +66,7 @@ export function lettersAround(letters, person) {
  * @param {Array} [own] - the letters of the exchange, by default all
  * @returns {{startYear: number, endYear: number, binMonths: number}|null}
  */
-export function profileGrid(letters, own = letters) {
+export function profileGrid(letters, own = letters, period = null) {
     let from = Infinity;
     let to = -Infinity;
     for (const letter of letters) {
@@ -71,6 +76,11 @@ export function profileGrid(letters, own = letters) {
         to = Math.max(to, new Date((iv.end - 1) * DAY_MS).getUTCFullYear());
     }
     if (from > to) return null;
+    // An empty year of a chosen period is an answer and stays on the axis
+    if (period) {
+        from = Math.min(from, period.min);
+        to = Math.max(to, period.max);
+    }
     const span = to - from + 1;
     const measured = own.some(axisInterval) ? own : letters;
     const grids = [[1, MONTH_SPAN], [3, QUARTER_SPAN], [12, Infinity]]
@@ -96,6 +106,54 @@ export function namedBefore(named, own) {
         const iv = axisInterval(letter);
         return iv && iv.end <= first;
     });
+}
+
+const isoDay = day => new Date(day * DAY_MS).toISOString().slice(0, 10);
+
+/**
+ * The longest time without any dated letter between two letters of an exchange. A letter dated to a
+ * month or a year covers all its days, so a pause is never longer than the dates allow.
+ * @param {Array} letters
+ * @returns {{before: Object, after: Object, from: string, to: string, days: number}|null} the letters on both
+ *   sides, the last day before and the first day after the pause
+ */
+export function longestPause(letters) {
+    const dated = letters.map(letter => ({ letter, iv: axisInterval(letter) })).filter(entry => entry.iv)
+        .sort((a, b) => a.iv.start - b.iv.start || a.iv.end - b.iv.end);
+    let last = null;
+    let best = null;
+    for (const entry of dated) {
+        const days = last ? entry.iv.start - (last.iv.end - 1) : 0;
+        if (last && days > (best?.days || 0)) {
+            best = { before: last.letter, after: entry.letter, from: isoDay(last.iv.end - 1), to: isoDay(entry.iv.start), days };
+        }
+        if (!last || entry.iv.end >= last.iv.end) last = entry;
+    }
+    return best;
+}
+
+/** The side of a pause in the precision of its letter: a letter dated to a year has no day to show */
+export function pauseEdge(letter, side) {
+    return formatSingleDate((side === 'before' && letter.dateTo) || letter.date);
+}
+
+/** Whole years and months between two ISO days, as text */
+export function durationText(from, to) {
+    const [y1, m1, d1] = from.split('-').map(Number);
+    const [y2, m2, d2] = to.split('-').map(Number);
+    const months = (y2 - y1) * 12 + m2 - m1 - (d2 < d1 ? 1 : 0);
+    return [[Math.floor(months / 12), 'Jahr', 'Jahre'], [months % 12, 'Monat', 'Monate']]
+        .filter(([n]) => n).map(([n, one, many]) => plural(n, one, many)).join(' und ');
+}
+
+/** The mention with the earliest date, or null when none is dated */
+export function firstDated(letters) {
+    let first = null;
+    for (const letter of letters) {
+        const iv = axisInterval(letter);
+        if (iv && (!first || iv.start < first.iv.start || (iv.start === first.iv.start && iv.end < first.iv.end))) first = { letter, iv };
+    }
+    return first?.letter || null;
 }
 
 /** Letters per writer, the most frequent first */
@@ -155,12 +213,14 @@ let current = null;
  * @param {HTMLElement} host
  * @param {{key: string, name: string, hasId: boolean, onlyMentioned?: boolean}} person - onlyMentioned
  *   says that no letter of the holding is from or to that person
+ * @param {{mentionSelection?: Function}} [actions] - mentionSelection(key, letters) gives the step
+ *   that makes the mentions of the person the selection of all views, or null
  */
-export function renderPersonProfile(host, person) {
+export function renderPersonProfile(host, person, { mentionSelection = null } = {}) {
     // The list below searches and sorts without a change of the profile, which keeps its open table
     const signature = JSON.stringify([person, state.filters]);
     if (current?.signature === signature && current.letters === state.getAllLetters()) return;
-    current = { host, person, signature, letters: state.getAllLetters() };
+    current = { host, person, mentionSelection, signature, letters: state.getAllLetters() };
     draw();
     if (!observer) {
         let width = 0;
@@ -180,8 +240,35 @@ export function clearPersonProfile(host) {
     host.replaceChildren();
 }
 
+// The years of some letters as they stand behind a number: „, 1909–1919“
+function yearsOf(letters) {
+    const years = letters.map(axisYear).filter(Number.isInteger);
+    if (!years.length) return '';
+    const [from, to] = [Math.min(...years), Math.max(...years)];
+    return `, ${from === to ? from : `${from}–${to}`}`;
+}
+
+/**
+ * Subjects of some letters, most frequent first, and how many of the letters name any
+ * @param {Array} letters
+ * @returns {{letters: number, ranked: {label: string, letters: Array}[]}}
+ */
+export function subjectsOf(letters) {
+    const found = new Map();
+    let withSubjects = 0;
+    for (const letter of letters) {
+        const subjects = subjectsByKey(letter);
+        if (subjects.size) withSubjects++;
+        for (const [key, subject] of subjects) {
+            if (!found.has(key)) found.set(key, { label: subject.label || key, letters: [] });
+            found.get(key).letters.push(letter);
+        }
+    }
+    return { letters: withSubjects, ranked: [...found.values()].sort((a, b) => b.letters.length - a.letters.length || a.label.localeCompare(b.label, 'de')) };
+}
+
 function draw() {
-    const { host, person } = current;
+    const { host, person, mentionSelection } = current;
     const selection = state.filterLetters({ ...state.filters, person: null, partner: null });
     const around = lettersAround(selection, person);
     const all = state.getAllLetters();
@@ -197,7 +284,8 @@ function draw() {
     const scope = selection.length === all.length ? 'in diesem Bestand' : 'in dieser Auswahl';
     const name = shortName(person.name);
     const own = [...around.out, ...around.in];
-    const grid = profileGrid([...own, ...around.named], own);
+    const { temporal } = state.filters;
+    const grid = profileGrid([...own, ...around.named], own, temporal && !temporal.undated ? temporal : null);
     // The comparison has a scale of its own, so its label names the highest column
     const unitName = grid && { 1: 'Monat', 3: 'Quartal', 12: 'Jahr' }[grid.binMonths];
     const bands = grid && {
@@ -205,11 +293,17 @@ function draw() {
     };
     const dated = grid?.binMonths === 12 ? 'Datierte Briefe' : 'Genau datierte Briefe';
     const compared = bands && `${dated} ${selection.length === all.length ? 'des Bestands' : 'der Auswahl'}, höchste Säule ${fmt(bands.all.max)}`;
+    // The person whose papers these are takes part in most letters, so the letters of others that
+    // name somebody are partly letters of that person
+    const writers = byWriter(around.named);
+    const centre = findEgo(all);
+    const ofCentre = centre && writers.find(w => w.key === centre.id);
+    const byCentre = ofCentre ? `, ${fmt(ofCentre.letters.length)} davon von ${shortName(centre.name)}` : '';
     const [from, to] = partner ? [`${name} an ${partner}`, `${partner} an ${name}`] : [name, null];
     // Each label with the shorter forms a narrow figure falls back to
     const text = {
-        named: around.named.length && person.onlyMentioned ? [`${plural(around.named.length, 'Brief nennt', 'Briefe nennen')} ${name}`, plural(around.named.length, 'Brief nennt die Person', 'Briefe nennen die Person')]
-            : around.named.length ? [`${plural(around.named.length, 'anderer Brief nennt', 'andere Briefe nennen')} ${name}`, plural(around.named.length, 'anderer Brief nennt die Person', 'andere Briefe nennen die Person')]
+        named: around.named.length && person.onlyMentioned ? [`${plural(around.named.length, 'Brief nennt', 'Briefe nennen')} ${name}${byCentre}`, `${plural(around.named.length, 'Brief nennt', 'Briefe nennen')} ${name}`, plural(around.named.length, 'Brief nennt die Person', 'Briefe nennen die Person')]
+            : around.named.length ? [`${plural(around.named.length, 'anderer Brief nennt', 'andere Briefe nennen')} ${name}${byCentre}`, `${plural(around.named.length, 'anderer Brief nennt', 'andere Briefe nennen')} ${name}`, plural(around.named.length, 'anderer Brief nennt die Person', 'andere Briefe nennen die Person')]
             : [`Kein anderer Brief ${scope} nennt ${name}`, `Kein anderer Brief nennt ${name}`, 'Kein anderer Brief nennt die Person'],
         out: around.out.length ? [`${plural(around.out.length, 'Brief', 'Briefe')} von ${from}`, `${plural(around.out.length, 'Brief', 'Briefe')} von der Person`]
             : person.onlyMentioned ? [`Keine Briefe von oder an ${name} in diesem Bestand`, `Keine Briefe von oder an ${name}`, 'Keine Briefe von oder an die Person']
@@ -238,33 +332,102 @@ function draw() {
         button.addEventListener('click', () => openLetterEvidence(title, letters));
         return button;
     };
-    const line = (label, buttons) => {
+    const line = (label, buttons, after = '') => {
         const p = document.createElement('p');
         p.className = 'pp-note';
-        p.append(`${label} `, ...buttons.flatMap((b, i) => (i ? [', ', b] : [b])));
+        p.append(`${label} `, ...buttons.flatMap((b, i) => (i ? [', ', b] : [b])), after);
         notes.append(p);
+        return p;
     };
+    const letterButton = (label, letter) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'pp-link';
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.textContent = label;
+        button.addEventListener('click', () => showLetterDetail(letter));
+        return button;
+    };
+    // Both sentences speak of the exchange as the holding has it, so a language or a topic chosen
+    // beside the person may not make a side or a year look empty
+    const exchangeIn = dates => {
+        const { out, in: received } = lettersAround(state.filterLetters(dates), person);
+        const between = letter => !state.filters.partner || isLetterBetween(letter, person.key, state.filters.partner);
+        return { out: out.filter(between), in: received.filter(between) };
+    };
+    const whole = exchangeIn({});
+    // An absent side invites the conclusion that nobody wrote; the holding cannot support it
+    if (!whole.out.length || !whole.in.length) {
+        const none = !whole.out.length && !whole.in.length;
+        const missing = person.onlyMentioned || none ? (to ? `zwischen ${name} und ${partner}` : `von oder an ${name}`)
+            : whole.out.length ? (to ? `von ${to}` : `an ${name}`) : `von ${from}`;
+        if (around.named.length || own.length) line(`Dass hier keine Briefe ${missing} liegen, heißt nicht, dass es keine gab. Ob sie verloren sind oder anderswo liegen, geht aus dem Bestand nicht hervor.`, []);
+    }
+    const inPeriod = Boolean(temporal || state.filters.year);
+    const inDates = exchangeIn({ temporal, year: state.filters.year });
+    const exchange = [...inDates.out, ...inDates.in];
+    const pause = longestPause(exchange);
+    if (pause && pause.days >= PAUSE_DAYS) {
+        const undated = [...whole.out, ...whole.in].filter(letter => !axisInterval(letter)).length;
+        const atLeast = [pause.before, pause.after].some(letter => letter.datePrecision !== 'day') ? 'mindestens ' : '';
+        const p = line(`Längste Pause ${inPeriod ? 'im gewählten Zeitraum' : 'im Briefwechsel'}:`, [], '');
+        p.append(letterButton(pauseEdge(pause.before, 'before'), pause.before), ' bis ', letterButton(pauseEdge(pause.after, 'after'), pause.after),
+            `, ${atLeast}${durationText(pause.from, pause.to)}. Ob in dieser Zeit niemand schrieb oder Briefe fehlen, geht aus dem Bestand nicht hervor.${
+                undated ? ` ${plural(undated, 'Brief', 'Briefe')} ohne genaues Datum ${undated === 1 ? 'kann' : 'können'} hineinfallen.` : ''}`);
+    }
+    const subjects = subjectsOf(own);
+    if (subjects.ranked.length) {
+        line(`Häufigste Themen in ${plural(subjects.letters, 'Brief', 'Briefen')} mit Themenangabe:`, subjects.ranked.slice(0, MOST_SUBJECTS)
+            .map(s => evidenceButton(`${s.label} (${fmt(s.letters.length)})`, `${name}, Thema ${s.label}`, s.letters)));
+    }
     if (around.named.length) {
+        const title = `Nennt ${person.name}`;
+        const showAll = document.createElement('button');
+        showAll.type = 'button';
+        showAll.className = 'pp-link';
+        showAll.textContent = around.named.length === 1 ? `Der eine Brief, der ${name} nennt`
+            : `Alle ${fmt(around.named.length)} Briefe, die ${name} nennen`;
+        showAll.addEventListener('click', () => openLetterEvidence(title, around.named,
+            { onSelect: mentionSelection?.(person.key, around.named) }));
+        const first = firstDated(around.named);
+        const p = line('', [showAll]);
+        if (first) {
+            const sender = letterSenders(first).map(s => s.name).filter(Boolean).join(', ') || 'unbekannt';
+            p.append('. Früheste datierte Nennung: ', letterButton(`${formatSingleDate(first.date)}, ${sender}`, first), '.');
+        }
         // The edition does not say where a name stands, so an early mention may be a later comment
         const source = document.createElement('p');
         source.className = 'pp-note pp-note--quiet';
         const recorded = all.filter(letter => letter.mentions?.persons?.length).length;
         source.textContent = `Nennungen sind bei ${fmt(recorded)} von ${fmt(all.length)} Briefen verzeichnet und können aus dem Kommentar der Edition stammen.`;
         notes.append(source);
-        const writers = byWriter(around.named);
-        line(`${name} wird ${writers.length > MOST_WRITERS ? 'am häufigsten ' : ''}genannt von`, writers.slice(0, MOST_WRITERS).map(w =>
-            evidenceButton(`${w.name} (${fmt(w.letters.length)})`, `${w.name} nennt ${name}`, w.letters)));
+        const writerButton = w => evidenceButton(`${w.name} (${fmt(w.letters.length)}${yearsOf(w.letters)})`, `${w.name} nennt ${name}`, w.letters);
+        const named = line(`${name} wird ${writers.length > MOST_WRITERS ? 'am häufigsten ' : ''}genannt von`, writers.slice(0, MOST_WRITERS).map(writerButton));
+        if (writers.length > MOST_WRITERS) {
+            const more = document.createElement('button');
+            more.type = 'button';
+            more.className = 'pp-link';
+            more.textContent = `${fmt(writers.length - MOST_WRITERS)} weitere zeigen`;
+            more.addEventListener('click', () => {
+                const rest = writers.slice(MOST_WRITERS).map(writerButton);
+                more.previousSibling.remove();
+                more.replaceWith(...rest.flatMap(b => [', ', b]));
+                rest[0].focus();
+            });
+            named.append(' und ', more);
+        }
         const before = namedBefore(around.named, all.filter(letter => ['out', 'in'].includes(letterSide(letter, person.key))));
         if (before.length) line('Vor dem ersten datierten Brief im eigenen Briefwechsel', [
             evidenceButton(plural(before.length, 'Nennung', 'Nennungen'), `Nennt ${name} vor dem ersten eigenen Brief`, before)]);
     }
-    const unplaced = bands
-        ? [...bands.named.unplaced, ...bands.out.unplaced, ...bands.in.unplaced]
-        : [...around.named, ...around.out, ...around.in];
-    if (unplaced.length) line('Nicht auf der Zeitachse', [
-        // On a scale of years only a letter without a year is missing
-        evidenceButton(`${plural(unplaced.length, 'Brief', 'Briefe')} ohne ${grid?.binMonths === 12 ? 'Jahr' : 'genaues Datum'}`,
-            grid?.binMonths === 12 ? 'Ohne Jahr' : 'Ohne genaues Datum', unplaced)]);
+    // On a scale of years only a letter without a year is missing
+    const lacking = grid?.binMonths === 12 ? 'ohne Jahr' : 'ohne genaues Datum';
+    const unplacedOwn = bands ? [...bands.out.unplaced, ...bands.in.unplaced] : own;
+    const unplacedNamed = bands ? bands.named.unplaced : around.named;
+    if (unplacedOwn.length + unplacedNamed.length) line('Nicht auf der Zeitachse', [
+        unplacedOwn.length && evidenceButton(`${plural(unplacedOwn.length, 'Brief', 'Briefe')} von oder an ${name} ${lacking}`, `${name}, ${lacking}`, unplacedOwn),
+        unplacedNamed.length && evidenceButton(`${plural(unplacedNamed.length, 'Brief', 'Briefe')} ${lacking}, ${unplacedNamed.length === 1 ? 'der' : 'die'} ${name} ${unplacedNamed.length === 1 ? 'nennt' : 'nennen'}`, `Nennt ${name}, ${lacking}`, unplacedNamed)
+    ].filter(Boolean));
 
     renderDataTable(host.querySelector('#person-profile-table'), {
         caption: `${person.name} nach Zeit`,

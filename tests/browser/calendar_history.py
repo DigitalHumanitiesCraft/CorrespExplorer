@@ -39,7 +39,13 @@ def check(page: Page, base: str, output: Path, width: int) -> None:
         "nodes => nodes.map(n => [n.dataset.date, Number(n.dataset.count)])"
     )
     assert dict(actual) == expected and len(actual) == len(expected)
-    assert host.locator("rect").count() == date(int(year), 12, 31).timetuple().tm_yday
+    # The row of weeks under the days has rectangles of its own
+    assert (
+        host.locator("rect:not(.ch-week rect)").count()
+        == date(int(year), 12, 31).timetuple().tm_yday
+    )
+    weeks = sum(int(text) for text in host.locator(".ch-week text").all_text_contents())
+    assert weeks >= sum(expected.values()), "a week at a quarter's edge stands twice"
     weekdays = Counter()
     for iso, n in expected.items():
         weekdays[date.fromisoformat(iso).weekday()] += n

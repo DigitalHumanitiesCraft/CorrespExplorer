@@ -236,3 +236,15 @@
     border-radius: 2px;
     background: var(--language);
 }
+
+.filter-all {
+    padding: 0;
+    min-height: 24px;
+    border: none;
+    background: none;
+    color: var(--color-primary);
+    font: inherit;
+    text-align: left;
+    text-decoration: underline;
+    cursor: pointer;
+}

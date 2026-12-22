@@ -28,18 +28,31 @@
 .exchange-years__floor { fill: var(--color-bg-light); opacity: .56; }
 .exchange-years__axis { stroke: var(--color-border-control); stroke-width: 1; }
 .exchange-years__guide { stroke: var(--color-primary); stroke-dasharray: 4 3; }
-.exchange-years__tick, .exchange-years__unit, .exchange-years__name, .exchange-years__value {
+.exchange-years__tick, .exchange-years__unit, .exchange-years__name, .exchange-years__count, .exchange-years__value {
     fill: var(--color-text);
     font-family: var(--font-base);
     font-size: 14px;
 }
 .exchange-years__tick, .exchange-years__unit { fill: var(--color-text-light); }
 .exchange-years__name, .exchange-years__value { font-weight: 700; }
-.exchange-years__value { fill: var(--color-primary-dark); pointer-events: none; }
+.exchange-years__value { fill: var(--color-primary-dark); }
+/* A number beside the dashed line of the year stays readable */
+.exchange-years__value, .exchange-years__count { pointer-events: none; paint-order: stroke; stroke: var(--color-bg); stroke-width: 4px; }
 .exchange-years__bar { --column: var(--color-data); fill: var(--column); cursor: pointer; }
 .exchange-years__bar.is-selected, .exchange-years__bar:hover { --column: var(--color-primary); }
 .exchange-years__top { fill: color-mix(in srgb, var(--column) 65%, var(--color-bg)); }
 .exchange-years__side { fill: color-mix(in srgb, var(--column) 73%, var(--color-text)); }
+.exchange-years__period {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-xs) var(--space-sm);
+}
+.exchange-years__period button {
+    text-align: start;
+    color: var(--color-link);
+    overflow-wrap: anywhere;
+}
 .exchange-years__actions, .exchange-years__outside {
     display: flex;
     flex-wrap: wrap;

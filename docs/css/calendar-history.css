@@ -106,8 +106,47 @@
     fill: var(--ch-fill);
 }
 
-.ch-grids [data-date] {
+.ch-grids [data-date],
+.ch-week {
     cursor: pointer;
+}
+
+.ch-day,
+.ch-week text {
+    font-size: 9.5px;
+    text-anchor: middle;
+}
+
+.ch-day {
+    pointer-events: none;
+    fill: var(--color-text);
+}
+
+.ch-day--dark {
+    fill: var(--color-bg);
+}
+
+.ch-week rect {
+    fill: transparent;
+    stroke: var(--color-border-light);
+}
+
+.ch-week text,
+.ch-week-name {
+    fill: var(--color-link);
+}
+
+.ch-week:is(:hover, [aria-pressed="true"]) rect {
+    stroke: var(--color-primary);
+    stroke-width: 2px;
+}
+
+/* One quarter in a column of a phone would shrink the day numbers below reading size; the opened
+   day names its date there */
+@container (max-width: 25.99rem) {
+    .ch-day {
+        display: none;
+    }
 }
 
 .ch-grids [data-date]:is(:focus, :hover, [aria-pressed="true"]) {
@@ -212,7 +251,7 @@
     }
 }
 
-@container (min-width: 80rem) {
+@container (min-width: 105rem) {
     .ch-grids {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }

@@ -421,6 +421,7 @@ class Smoke:
             )
             assert "variant=" not in page.url
             page.click(network.format("mentions"))
+            page.click("#sidebar-toggle")
             page.click("#rail-lang-btn")
             page.locator('input[name="language"][value="fr"]').uncheck()
             page.wait_for_url("**/*langs=*")
@@ -566,12 +567,16 @@ class Smoke:
             origin = switcher.bounding_box()
             network.press("Enter")
             page.wait_for_selector("#network-view.active")
-            assert switcher.bounding_box() == origin, "The switch moved on entering the network"
+            assert switcher.bounding_box() == origin, (
+                "The switch moved on entering the network"
+            )
             assert network.get_attribute("aria-pressed") == "true"
             assert network.evaluate("button => button === document.activeElement")
             person_list.press("Enter")
             page.wait_for_selector("#persons-view.active")
-            assert switcher.bounding_box() == origin, "The switch moved on returning to the list"
+            assert switcher.bounding_box() == origin, (
+                "The switch moved on returning to the list"
+            )
             assert person_list.get_attribute("aria-pressed") == "true"
 
     def classic_comparison_navigation(self) -> None:
@@ -673,43 +678,63 @@ class Smoke:
                 page.set_viewport_size({"width": width, "height": height})
                 page.goto(f"{self.base}explore.html?view=persons&{HSA}")
                 page.fill("#person-search", "Meringer")
-                expect(page.locator(".person-card").first).to_contain_text("Meringer, Rudolf")
+                expect(page.locator(".person-card").first).to_contain_text(
+                    "Meringer, Rudolf"
+                )
                 page.locator(".person-filter-btn").first.click()
                 title = page.locator("#persons-view .view-header__title")
                 expect(title).to_have_text("Meringer, Rudolf")
-                expect(page.locator(".pp-label--absent")).to_contain_text("Keine Briefe an Meringer")
+                expect(page.locator(".pp-label--absent")).to_contain_text(
+                    "Keine Briefe an Meringer"
+                )
                 mark = page.locator('.pp-mark[aria-label^="1911: 20 Briefe nennen"]')
                 mark.focus()
                 page.keyboard.press("Enter")
                 expect(page.locator("#letters-drawer-count")).to_have_text("20 Briefe")
                 page.keyboard.press("Escape")
                 expect(mark).to_be_focused()
-                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                assert page.evaluate(
+                    "document.documentElement.scrollWidth <= innerWidth"
+                )
                 page.go_back()
-                expect(title).to_have_text("1.031 Personen mit Briefen, 1.377 nur erwähnt")
+                expect(title).to_have_text(
+                    "1.031 Personen mit Briefen, 1.377 nur erwähnt"
+                )
                 # A person without own letters is found and opens the letters that mention that person
                 page.fill("#person-search", "Saussure")
                 expect(page.locator(".person-card")).to_have_count(1)
-                expect(page.locator(".person-card")).to_contain_text("nur erwähnt, in 37 Briefen")
+                expect(page.locator(".person-card")).to_contain_text(
+                    "nur erwähnt, in 37 Briefen"
+                )
                 page.click(".person-filter-btn")
-                expect(page.locator("#letters-drawer-count")).to_have_text("37 von 11.576 Briefen")
-                expect(page.locator(".pp-label--absent")).to_contain_text("Keine Briefe von oder an")
+                expect(page.locator("#letters-drawer-count")).to_have_text(
+                    "37 von 11.576 Briefen"
+                )
+                expect(page.locator(".pp-label--absent")).to_contain_text(
+                    "Keine Briefe von oder an"
+                )
                 # Letters of others still mention the person in a year without own letters
                 page.goto(
                     f"{self.base}explore.html?view=persons&{HSA}"
                     "&person=17549012&yearMin=1911&yearMax=1911"
                 )
-                expect(page.locator(".pp-label").first).to_contain_text("20 andere Briefe nennen")
+                expect(page.locator(".pp-label").first).to_contain_text(
+                    "20 andere Briefe nennen"
+                )
                 assert not errors, errors
 
     def letter_dialog_steps(self) -> None:
         """The letter dialog leads through one exchange, past the filter, and opens it in full."""
         with self.context() as context:
             page = context.new_page()
-            page.goto(f"{self.base}explore.html?view=letters&{HSA}&yearMin=1912&yearMax=1912")
+            page.goto(
+                f"{self.base}explore.html?view=letters&{HSA}&yearMin=1912&yearMax=1912"
+            )
             page.locator(".letter-toggle", has_text="Meyer, Kuno").first.click()
             steps = page.locator(".letter-exchange")
-            expect(steps).to_contain_text("Alle 14 Briefe zwischen Meyer und Schuchardt")
+            expect(steps).to_contain_text(
+                "Alle 14 Briefe zwischen Meyer und Schuchardt"
+            )
             expect(page.locator('[data-step="next"]')).to_contain_text("6.1.1913")
             page.locator('[data-step="previous"]').focus()
             page.keyboard.press("Enter")
@@ -717,26 +742,48 @@ class Smoke:
             expect(page.locator('[data-step="previous"]')).to_be_focused()
             page.click(".letter-exchange__all")
             expect(page.locator("#letter-modal")).to_be_hidden()
-            expect(page.locator("#letters-drawer-count")).to_have_text("14 von 11.576 Briefen")
+            expect(page.locator("#letters-drawer-count")).to_have_text(
+                "14 von 11.576 Briefen"
+            )
 
     def mentioned_person_across_views(self) -> None:
         """A person the letters only mention narrows every view, and each count opens that many letters."""
-        letters = json.loads((DOCS / "data" / "hsa-letters.json").read_text(encoding="utf-8"))["letters"]
-        naming = [l for l in letters if any(p.get("id") == "2898" for p in l.get("mentions", {}).get("persons", []))]
-        with_lacombe = [l for l in naming if "34446283" in (l["sender"].get("id"), l["recipient"].get("id"))]
+        letters = json.loads(
+            (DOCS / "data" / "hsa-letters.json").read_text(encoding="utf-8")
+        )["letters"]
+        naming = [
+            l
+            for l in letters
+            if any(
+                p.get("id") == "2898" for p in l.get("mentions", {}).get("persons", [])
+            )
+        ]
+        with_lacombe = [
+            l
+            for l in naming
+            if "34446283" in (l["sender"].get("id"), l["recipient"].get("id"))
+        ]
         total = f"{len(naming)} von 11.576"
         with self.context() as context:
             page = context.new_page()
-            page.goto(f"{self.base}explore.html?view=network&{HSA}&person=2898&partner=34446283")
+            page.goto(
+                f"{self.base}explore.html?view=network&{HSA}&person=2898&partner=34446283"
+            )
             _loaded(page)
             expect(page.locator("#letters-drawer-count")).to_contain_text(total)
-            assert "partner=" not in page.url, f"partner kept beside a mentioned person: {page.url}"
+            assert "partner=" not in page.url, (
+                f"partner kept beside a mentioned person: {page.url}"
+            )
             row = page.locator('.ego-row[data-id="34446283"] .ego-row__count')
             expect(row).to_contain_text(f"{len(with_lacombe)} Briefe")
             row.click()
-            expect(page.locator("#letters-drawer")).to_contain_text(f"{len(with_lacombe)} Briefe")
+            expect(page.locator("#letters-drawer")).to_contain_text(
+                f"{len(with_lacombe)} Briefe"
+            )
             expect(page.locator("#letters-drawer")).to_contain_text("Briefe zwischen")
-            assert "person=2898" in page.url, f"the count replaced the mention filter: {page.url}"
+            assert "person=2898" in page.url, (
+                f"the count replaced the mention filter: {page.url}"
+            )
             page.goto(f"{self.base}explore.html?view=overview&{HSA}&person=2898")
             _loaded(page)
             expect(page.locator("#dash-persons-count")).to_contain_text(" von 1.031")
@@ -746,7 +793,9 @@ class Smoke:
             page.fill("#person-search", "Uhlenbeck")
             page.locator(".person-card", has_text="nur erwähnt").first.click()
             _open_view(page, "mentions-flow")
-            expect(page.locator("#mentions-person-search")).to_have_value(re.compile("Uhlenbeck"))
+            expect(page.locator("#mentions-person-search")).to_have_value(
+                re.compile("Uhlenbeck")
+            )
 
     def span_bin_and_map_hint(self) -> None:
         ctx = self.context()
@@ -1134,7 +1183,6 @@ class Smoke:
         fresh.close()
         assert received == letters, f"receiver sees {received}, sender {letters}"
 
-
     def place_keyboard(self) -> None:
         with self.context() as ctx:
             page = ctx.new_page()
@@ -1189,8 +1237,12 @@ class Smoke:
             assert page.locator("#spacetime-canvas").is_visible()
             letter = page.locator('#letters-drawer-list [data-id="o:hsa.letter.5744"]')
             letter.locator(".letter-toggle").press("Enter")
-            link = page.locator('#letter-modal a[href="https://gams.uni-graz.at/o:hsa.letter.5744"]')
-            assert link.is_visible(), "The selected map record must open its exact edition link"
+            link = page.locator(
+                '#letter-modal a[href="https://gams.uni-graz.at/o:hsa.letter.5744"]'
+            )
+            assert link.is_visible(), (
+                "The selected map record must open its exact edition link"
+            )
         finally:
             context.close()
 
@@ -1210,13 +1262,25 @@ class Smoke:
                     if route.startswith("explore"):
                         _loaded(page)
                     classic = route.startswith("explore")
-                    brand = page.locator(".public-head .public-brand" if classic else ".study-head .brand")
+                    brand = page.locator(
+                        ".public-head .public-brand"
+                        if classic
+                        else ".study-head .brand"
+                    )
                     expect(brand).to_have_text("CorrespExplorer")
-                    expect(brand).to_have_attribute("href", "index.html" if classic else "atlas.html")
-                    assert brand.evaluate("link => link.scrollWidth <= link.clientWidth")
+                    expect(brand).to_have_attribute(
+                        "href", "index.html" if classic else "atlas.html"
+                    )
+                    assert brand.evaluate(
+                        "link => link.scrollWidth <= link.clientWidth"
+                    )
                     footer = page.get_by_role("contentinfo")
-                    expect(footer.get_by_role("link", name="Über CorrespExplorer")).to_be_visible()
-                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                    expect(
+                        footer.get_by_role("link", name="Über CorrespExplorer")
+                    ).to_be_visible()
+                    assert page.evaluate(
+                        "document.documentElement.scrollWidth <= innerWidth"
+                    )
                     skip = page.get_by_role("link", name=re.compile("^Zum Inhalt"))
                     if route.startswith("atlas"):
                         expect(skip).to_have_attribute("href", "#main-content")
@@ -1230,8 +1294,12 @@ class Smoke:
                         panel = export.locator("div").first
                         bounds = panel.bounding_box()
                         assert bounds and 0 <= bounds["x"] <= width - bounds["width"]
-                        expect(panel.get_by_role("button", name=re.compile("als CSV$"))).to_be_visible()
-                        panel.get_by_role("button", name=re.compile("als CSV$")).press("Escape")
+                        expect(
+                            panel.get_by_role("button", name=re.compile("als CSV$"))
+                        ).to_be_visible()
+                        panel.get_by_role("button", name=re.compile("als CSV$")).press(
+                            "Escape"
+                        )
                         expect(export).not_to_have_attribute("open", "")
                         expect(export.locator("summary")).to_be_focused()
 
@@ -1241,6 +1309,12 @@ class Smoke:
             with self.context() as context:
                 page = context.new_page()
                 page.set_viewport_size({"width": width, "height": height})
+                # Beside the overview the filters stand open; the figures of the views need the width
+                page.goto(f"{self.base}explore.html?{HSA}")
+                _loaded(page)
+                expect(page.locator("#sidebar-toggle")).to_have_attribute(
+                    "aria-expanded", "true" if width >= 861 else "false"
+                )
                 for atlas in (True, False):
                     route = (
                         "atlas.html?dataset=hsa&view=spacetime"
@@ -1254,9 +1328,6 @@ class Smoke:
                     sidebar = page.get_by_role(
                         "complementary", name="Filter", exact=True
                     )
-                    if width >= 861 and not atlas:
-                        expect(toggle).to_have_attribute("aria-expanded", "true")
-                        toggle.press("Enter")
                     expect(toggle).to_have_attribute("aria-expanded", "false")
                     toggle.press("Enter")
                     expect(sidebar).to_be_visible()
@@ -1376,13 +1447,13 @@ class Smoke:
             evidence = page.locator("#atlas-evidence")
             evidence.get_by_role("searchbox").fill("Lacombe")
             evidence.locator('[data-record="o:hsa.letter.5744"]').click()
-            expect(evidence.locator('[data-evidence-link="edition"]')).to_have_attribute(
-                "href", "https://gams.uni-graz.at/o:hsa.letter.5744"
-            )
+            expect(
+                evidence.locator('[data-evidence-link="edition"]')
+            ).to_have_attribute("href", "https://gams.uni-graz.at/o:hsa.letter.5744")
             page.goto(page.url + "&record=o:hsa.letter.5744")
-            assert page.locator('#detail [data-evidence-link="edition"]').get_attribute("href") == (
-                "https://gams.uni-graz.at/o:hsa.letter.5744"
-            )
+            assert page.locator('#detail [data-evidence-link="edition"]').get_attribute(
+                "href"
+            ) == ("https://gams.uni-graz.at/o:hsa.letter.5744")
             page.locator("#perspective-top").click()
             expect(page.locator("#view-spacetime")).to_have_attribute(
                 "aria-pressed", "true"
@@ -1421,7 +1492,9 @@ class Smoke:
             page.locator("#open-evidence").click()
             page.locator("#atlas-evidence input").fill("13.07.1913")
             page.locator('#atlas-evidence [data-record="o:hsa.letter.5744"]').click()
-            assert page.locator('#atlas-evidence a[href$="o:hsa.letter.5744"]').is_visible()
+            assert page.locator(
+                '#atlas-evidence a[href$="o:hsa.letter.5744"]'
+            ).is_visible()
             page.keyboard.press("Escape")
             page.locator("#view-spacetime").click()
             page.locator("#perspective-top").click()
@@ -1438,26 +1511,43 @@ class Smoke:
             evidence = page.locator("#atlas-evidence")
             expect(evidence.locator("tbody tr")).to_have_count(2)
             evidence.get_by_role("button", name="Bessel → Humboldt").click()
-            expect(evidence.locator('[data-evidence-field="number"]')).to_have_text("37")
+            expect(evidence.locator('[data-evidence-field="number"]')).to_have_text(
+                "37"
+            )
             page.keyboard.press("Escape")
             evidence.get_by_role("button", name="Bessel → Gauß").click()
-            expect(evidence.locator('[data-evidence-field="number"]')).to_have_text("173")
+            expect(evidence.locator('[data-evidence-field="number"]')).to_have_text(
+                "173"
+            )
             page.keyboard.press("Escape")
             page.keyboard.press("Escape")
 
             page.locator("#cmif").set_input_files(
-                [str(DOCS / "data" / "schoenbach.xml"), str(DOCS / "data" / "test-uncertainty.xml")]
+                [
+                    str(DOCS / "data" / "schoenbach.xml"),
+                    str(DOCS / "data" / "test-uncertainty.xml"),
+                ]
             )
-            page.wait_for_function("document.querySelector('#dataset').value === 'imported'")
+            page.wait_for_function(
+                "document.querySelector('#dataset').value === 'imported'"
+            )
             assert page.locator("#series input").count() == 2
-            page.locator("#cmif").set_input_files([
-                {
-                    "name": "test-letter-records.xml",
-                    "mimeType": "application/xml",
-                    "buffer": (DOCS / "data" / "test-letter-records.xml").read_bytes(),
-                },
-                {"name": "broken.xml", "mimeType": "application/xml", "buffer": b"<TEI>"},
-            ])
+            page.locator("#cmif").set_input_files(
+                [
+                    {
+                        "name": "test-letter-records.xml",
+                        "mimeType": "application/xml",
+                        "buffer": (
+                            DOCS / "data" / "test-letter-records.xml"
+                        ).read_bytes(),
+                    },
+                    {
+                        "name": "broken.xml",
+                        "mimeType": "application/xml",
+                        "buffer": b"<TEI>",
+                    },
+                ]
+            )
             page.locator("#message").filter(has_text="broken.xml").wait_for()
             assert page.locator("#series input").count() == 3
         finally:
@@ -1471,12 +1561,16 @@ class Smoke:
             page.set_viewport_size({"width": 360, "height": 740})
             # The Atlas entry searches correspSearch live (collection-search.js); the registered
             # catalogue stays reachable through the collection menu, addressed here by its URL.
-            page.goto(self.base + "atlas.html?import=catalog&q=Hugo+Schuchardt"
-                      "&catalogSource=https%3A%2F%2Fgams.uni-graz.at%2Fcontext%3Ahsa%2FCMIF")
+            page.goto(
+                self.base + "atlas.html?import=catalog&q=Hugo+Schuchardt"
+                "&catalogSource=https%3A%2F%2Fgams.uni-graz.at%2Fcontext%3Ahsa%2FCMIF"
+            )
             catalogue = page.locator("#atlas-import-catalog")
             expect(catalogue).to_be_visible()
             expect(
-                catalogue.locator('input[value="https://gams.uni-graz.at/context:hsa/CMIF"]')
+                catalogue.locator(
+                    'input[value="https://gams.uni-graz.at/context:hsa/CMIF"]'
+                )
             ).to_be_checked()
             expect(catalogue.locator("#atlas-catalog-scope")).to_be_visible()
 
@@ -1486,9 +1580,13 @@ class Smoke:
             expect(people).to_be_visible()
             # This Goethe identifier is used in the official correspSearch API examples.
             people.get_by_label("Person oder Institution").fill("118540238")
-            people.get_by_role("combobox", name="Rolle der ersten Person").select_option("sent")
+            people.get_by_role(
+                "combobox", name="Rolle der ersten Person"
+            ).select_option("sent")
             people.get_by_label("Zweite Person (optional)").fill("11871483X")
-            people.get_by_role("combobox", name="Rolle der zweiten Person").select_option("received")
+            people.get_by_role(
+                "combobox", name="Rolle der zweiten Person"
+            ).select_option("received")
             people.get_by_label("Ab Jahr").fill("1793")
             people.get_by_label("Bis Jahr").fill("1794")
             people.get_by_role("button", name="Briefe laden").click()
@@ -1496,12 +1594,13 @@ class Smoke:
             address = parse_qs(urlparse(page.url).query)["source"][0]
             assert urlparse(address).hostname == "correspsearch.net"
             assert parse_qs(urlparse(address).query) == {
-                "s": ["https://d-nb.info/gnd/118540238::sent,https://d-nb.info/gnd/11871483X::received"],
+                "s": [
+                    "https://d-nb.info/gnd/118540238::sent,https://d-nb.info/gnd/11871483X::received"
+                ],
                 "d": ["1793-01-01-1794-12-31"],
             }
         finally:
             context.close()
-
 
     def start_profiles_and_import(self) -> None:
         """Follow the start page to real year counts and both CMIF import modes."""
@@ -1518,7 +1617,9 @@ class Smoke:
                 page.goto(self.base + "index.html#main-content")
                 expect(page.locator("[data-start-example]")).to_have_count(3)
                 expect(page.locator("header #start-catalogue")).to_be_visible()
-                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                assert page.evaluate(
+                    "document.documentElement.scrollWidth <= innerWidth"
+                )
                 for dataset, year, count in cases:
                     example = page.locator(f'[data-start-example="{dataset}"]')
                     expect(example.locator(".start-example__name")).to_have_attribute(
@@ -1529,9 +1630,13 @@ class Smoke:
                     expect(mark).to_be_visible()
                     expect(mark).to_have_attribute("data-count", count)
                     if dataset == "hsa":
-                        expect(example.get_by_text("304 ohne eindeutiges Jahr")).to_be_visible()
+                        expect(
+                            example.get_by_text("304 ohne eindeutiges Jahr")
+                        ).to_be_visible()
                     if dataset == "triangle":
-                        expect(example.get_by_text("10 ohne eindeutiges Jahr")).to_be_visible()
+                        expect(
+                            example.get_by_text("10 ohne eindeutiges Jahr")
+                        ).to_be_visible()
                     if width == 360 and dataset == "hsa":
                         example.get_by_role("combobox").select_option(
                             mark.get_attribute("href")
@@ -1580,7 +1685,9 @@ class Smoke:
 
         with self.context() as context:
             page = context.new_page()
-            page.route("**/data/atlas/example-profiles.json", lambda route: route.abort())
+            page.route(
+                "**/data/atlas/example-profiles.json", lambda route: route.abort()
+            )
             page.goto(self.base + "index.html#main-content")
             expect(page.locator(".start-example__name:visible")).to_have_count(3)
             expect(page.locator(".start-example__profile:visible")).to_have_count(0)
@@ -1827,7 +1934,10 @@ class Smoke:
                     page.locator('#series input[value="es"]').check()
                 else:
                     _open_view(page, next_view)
-                    page.locator("#rail-lang-btn").click()
+                    if page.locator("#explore-sidebar").is_hidden():
+                        page.locator("#sidebar-toggle").click()
+                    if not page.locator('input[name="language"]').first.is_visible():
+                        page.locator("#rail-lang-btn").click()
                     spanish = page.locator('input[name="language"][value="es"]')
                     if not spanish.is_visible():
                         page.locator("#rail-lang details summary").click()
@@ -1896,7 +2006,9 @@ class Smoke:
             sources = {}
             for letter in letters:
                 provenance = letter["atlas"]
-                sources.setdefault(provenance["atlas_source"], {})[provenance["atlas_uid"]] = letter
+                sources.setdefault(provenance["atlas_source"], {})[
+                    provenance["atlas_uid"]
+                ] = letter
             assert len(sources) == 3
             seen = set()
             for index in range(3):
@@ -1912,18 +2024,24 @@ class Smoke:
                     records = sources[group["identity"]]
                     assert sorted(group["records"]) == sorted(records)
                     for role in ("sender", "recipient"):
-                        evidence = [uid for uid, row in records.items()
-                                    if "gnd:" + row[role]["id"] == match["key"]]
+                        evidence = [
+                            uid
+                            for uid, row in records.items()
+                            if "gnd:" + row[role]["id"] == match["key"]
+                        ]
                         assert sorted(match[side][role + "s"]) == sorted(evidence)
             assert len(seen) == 3
             files = sorted((DOCS / "data" / "atlas").glob("*.xml"))
             page.locator("#cmif").set_input_files(files)
-            page.wait_for_function("document.querySelector('#dataset').value === 'imported'")
+            page.wait_for_function(
+                "document.querySelector('#dataset').value === 'imported'"
+            )
             page.locator("#view-overlap").click()
             pairs.select_option("0-2")
             first = report()
             assert [group["fileHashes"] for group in first["selection"]] == [
-                ["sha256:" + hashlib.sha256(files[i].read_bytes()).hexdigest()] for i in (0, 2)
+                ["sha256:" + hashlib.sha256(files[i].read_bytes()).hexdigest()]
+                for i in (0, 2)
             ]
             pairs.select_option("1-2")
             assert report()["selection"] != first["selection"]
@@ -1933,7 +2051,8 @@ class Smoke:
             assert isinstance(state["atlasPair"], int)
             assert isinstance(state["localRoute"], int)
             assert parse_qs(urlparse(page.url).query) == {
-                "dataset": ["imported"], "view": ["overlap"]
+                "dataset": ["imported"],
+                "view": ["overlap"],
             }
             page.go_back()
             expect(pairs).to_have_value("0-2")
@@ -1948,7 +2067,9 @@ class Smoke:
             page = context.new_page()
             page.goto(self.base + "atlas.html?dataset=triangle&view=exchanges")
             workspace = page.locator("#atlas-exchanges")
-            expect(page.get_by_role("heading", name="Briefwechsel", exact=True, level=1)).to_be_visible()
+            expect(
+                page.get_by_role("heading", name="Briefwechsel", exact=True, level=1)
+            ).to_be_visible()
             primary = page.locator("#atlas-exchange-primary")
             expect(primary.locator("option")).to_have_count(3)
             primary.select_option(index=1)
@@ -1979,16 +2100,24 @@ class Smoke:
             expect(shared).to_contain_text("Bessel")
 
             page.goto(self.base + "atlas.html?dataset=schoenbach&view=connections")
-            expect(contexts.get_by_role("heading", name="Ortsverbindungen", exact=True)).to_be_visible()
-            connection = contexts.locator(".atlas-contexts__row").filter(has_text="Zdislavice")
+            expect(
+                contexts.get_by_role("heading", name="Ortsverbindungen", exact=True)
+            ).to_be_visible()
+            connection = contexts.locator(".atlas-contexts__row").filter(
+                has_text="Zdislavice"
+            )
             expect(connection).to_contain_text("Graz")
             connection.get_by_role("button").first.press("Enter")
             evidence.locator("tbody button").first.press("Enter")
             expect(evidence.locator('a[href$="schoenbach005.html"]')).to_be_visible()
 
             page.goto(self.base + "atlas.html?dataset=hsa&view=connections")
-            expect(contexts.get_by_role("heading", name="Erwähnungen", exact=True)).to_be_visible()
-            expect(contexts.get_by_role("button", name="Ortsverbindungen")).to_have_count(0)
+            expect(
+                contexts.get_by_role("heading", name="Erwähnungen", exact=True)
+            ).to_be_visible()
+            expect(
+                contexts.get_by_role("button", name="Ortsverbindungen")
+            ).to_have_count(0)
         finally:
             context.close()
 
@@ -1998,7 +2127,10 @@ class Smoke:
             with self.context() as context:
                 page = context.new_page()
                 page.set_viewport_size({"width": width, "height": height})
-                page.goto(self.base + "atlas.html?dataset=schoenbach-comparison&collectionYear=1900")
+                page.goto(
+                    self.base
+                    + "atlas.html?dataset=schoenbach-comparison&collectionYear=1900"
+                )
                 comparison = page.locator("#atlas-contexts")
                 expect(comparison.get_by_role("heading", level=1)).to_have_text(
                     "Anton Emanuel Schönbach in zwei Editionen"
@@ -2161,9 +2293,9 @@ class Smoke:
                 )
                 expect(page).to_have_url(re.compile("dateReading=editorial-note"))
 
-                hsa.get_by_role(
-                    "button", name=re.compile(r"5 Briefe für 1900")
-                ).press("Enter")
+                hsa.get_by_role("button", name=re.compile(r"5 Briefe für 1900")).press(
+                    "Enter"
+                )
                 dialog = page.locator("#atlas-evidence")
                 dialog.get_by_role("row", name=re.compile(r"25\.2\.1900")).get_by_role(
                     "button"
@@ -2236,7 +2368,12 @@ class Smoke:
                     self.base
                     + "atlas.html?"
                     + urlencode(
-                        {"dataset": "hsa", "from": first, "to": last, "topic": topic_url}
+                        {
+                            "dataset": "hsa",
+                            "from": first,
+                            "to": last,
+                            "topic": topic_url,
+                        }
                     )
                 )
                 counts = page.locator("#atlas-topic-counts")
@@ -2372,9 +2509,9 @@ class Smoke:
                 expect(page.locator("#from")).to_have_value(str(years[0]))
                 expect(page.locator("#to")).to_have_value(str(years[1]))
             restored = target.evaluate(projected_position)
-            assert all(abs(a - b) < 0.1 for a, b in zip(rotated, restored, strict=True)), (
-                rotated, restored
-            )
+            assert all(
+                abs(a - b) < 0.1 for a, b in zip(rotated, restored, strict=True)
+            ), (rotated, restored)
         finally:
             context.close()
 
@@ -2457,7 +2594,9 @@ class Smoke:
             with page.expect_request(tiles):
                 basemap.press("Enter")
             expect(basemap).to_have_attribute("aria-pressed", "false")
-            expect(page.locator("#message")).to_contain_text("Grundkarte ist gerade nicht verfügbar")
+            expect(page.locator("#message")).to_contain_text(
+                "Grundkarte ist gerade nicht verfügbar"
+            )
             canvas.press("Minus")
             expect(canvas).to_be_visible()
             expect(place).to_have_value(graz_value)
@@ -2504,10 +2643,7 @@ class Smoke:
             page = context.new_page()
             page.goto(self.base + "atlas.html?" + urlencode({"source": source}))
             page.locator("#atlas-month-chart").wait_for(timeout=150_000)
-            assert (
-                page.locator("#atlas-month-chart h1").inner_text()
-                == "Briefe 1545"
-            )
+            assert page.locator("#atlas-month-chart h1").inner_text() == "Briefe 1545"
             assert page.locator("#atlas-month-chart [data-month]").count() == 12
             assert page.locator("#view-time").get_attribute("aria-pressed") == "true"
             assert page.locator("#view-space").is_visible()
@@ -2543,14 +2679,21 @@ class Smoke:
         expect(page.locator("#collection-search-query")).to_be_visible()
         expect(page.locator(".examples")).to_have_count(0)
         # Without the person index the search silently finds only HSA persons, so its absence fails.
-        index = json.loads((DOCS / "data/atlas/correspsearch-persons.json").read_text(encoding="utf-8"))
+        index = json.loads(
+            (DOCS / "data/atlas/correspsearch-persons.json").read_text(encoding="utf-8")
+        )
         gnd = {row[2] for row in index["persons"]}
         assert len(gnd) > 10000, f"person index holds only {len(gnd)} GND persons"
-        assert {"118540238", "118510215", "104234644"} <= gnd, "known correspondents missing in the person index"
+        assert {"118540238", "118510215", "104234644"} <= gnd, (
+            "known correspondents missing in the person index"
+        )
         page.goto(self.base + "start.html?dataset=hsa#classic-preview")
         page.wait_for_selector("#model .stmt")
         reopened = urlparse(page.url)
-        assert reopened.path.endswith("/index.html") and reopened.fragment == "classic-preview"
+        assert (
+            reopened.path.endswith("/index.html")
+            and reopened.fragment == "classic-preview"
+        )
         assert parse_qs(reopened.query)["dataset"] == ["hsa"]
         differs = page.evaluate(
             "async () => { const { summarizeLetters } = await import('./js/start-summary.js');"
@@ -2567,7 +2710,11 @@ class Smoke:
         )
         assert page.locator(".stmt--place svg").is_visible()
         initial_letter = page.url
-        for label, key in (("Personen", "persons"), ("Zeit", "date"), ("Orte", "place")):
+        for label, key in (
+            ("Personen", "persons"),
+            ("Zeit", "date"),
+            ("Orte", "place"),
+        ):
             page.get_by_role("button", name=label, exact=True).click()
             assert page.locator(f".stmt--{key} svg").is_visible()
             assert page.locator("#model .stmt").count() == 1
@@ -2671,10 +2818,22 @@ def _checks(
             smoke.atlas_topic_coverage,
         ),
         ("Atlas catalogue and authority-ID entry points", smoke.atlas_discovery),
-        ("Start page: real year profiles, search and CMIF import", smoke.start_profiles_and_import),
-        ("Partial API imports preserve records and provenance in both views", smoke.partial_api_imports),
-        ("Atlas history restores public, bundled, and mixed local imports", smoke.atlas_import_history),
-        ("Filter links, browser history, and exports agree in both views", smoke.filter_history_and_exports),
+        (
+            "Start page: real year profiles, search and CMIF import",
+            smoke.start_profiles_and_import,
+        ),
+        (
+            "Partial API imports preserve records and provenance in both views",
+            smoke.partial_api_imports,
+        ),
+        (
+            "Atlas history restores public, bundled, and mixed local imports",
+            smoke.atlas_import_history,
+        ),
+        (
+            "Filter links, browser history, and exports agree in both views",
+            smoke.filter_history_and_exports,
+        ),
         ("Atlas pair export and local history", smoke.atlas_pair_export),
         ("Atlas exchange, collection and connection views", smoke.atlas_metadata_views),
         (
@@ -2688,7 +2847,10 @@ def _checks(
         ("Atlas map: coverage, camera, offline basemap and evidence", smoke.atlas_map),
         ("Atlas map: SVG fallback with keyboard evidence", smoke.atlas_map_fallback),
         ("space-time keyboard follows filtered places", smoke.place_keyboard),
-        ("classic space-time permalink restores map selection and letter evidence", smoke.spacetime_evidence),
+        (
+            "classic space-time permalink restores map selection and letter evidence",
+            smoke.spacetime_evidence,
+        ),
         (
             f"all views without errors, HSA under {args.load_limit} s",
             smoke.views_without_errors,
@@ -2730,9 +2892,18 @@ def _checks(
             lambda: smoke.basket_selection("persons", "71397982", 447),
         ),
         ("person star puts the person into the basket", smoke.basket_takes_person),
-        ("a person opens as profile with mentions, both sides and Back", smoke.person_profile),
-        ("the letter dialog steps through one exchange and opens it", smoke.letter_dialog_steps),
-        ("a person only mentioned narrows every view and its counts open those letters", smoke.mentioned_person_across_views),
+        (
+            "a person opens as profile with mentions, both sides and Back",
+            smoke.person_profile,
+        ),
+        (
+            "the letter dialog steps through one exchange and opens it",
+            smoke.letter_dialog_steps,
+        ),
+        (
+            "a person only mentioned narrows every view and its counts open those letters",
+            smoke.mentioned_person_across_views,
+        ),
         (
             "span bin on the timeline, map hint opens the place list",
             smoke.span_bin_and_map_hint,

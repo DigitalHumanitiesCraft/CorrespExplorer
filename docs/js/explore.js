@@ -14,14 +14,14 @@ import { state } from './state-manager.js';
 import { mountFilterSidebar, readFilterYears } from './filter-sidebar.js';
 import { elements, initDOMCache } from './dom-cache.js';
 import { filterSentence, focusViewHeading, selectionMarks } from './views/view-support.js';
-import { initLettersDrawer, updateLettersDrawer, setDrawerOpen } from './views/letters-drawer.js';
+import { initLettersDrawer, updateLettersDrawer, setDrawerOpen, shownEvidence } from './views/letters-drawer.js';
 import { initOverviewView, renderOverview, renderDatasetFacts } from './views/overview-view.js';
 import { countOf, renderLanguageKey, languageCategory } from './selection-ui.js';
 import { initMapView, updateMapPlaces, resizeMap, aggregateLettersByPlace } from './views/map-view.js';
 import { initSpacetimeView, renderSpacetime, spacetimeCounts } from './views/spacetime-view.js';
 import { initPersonsView, renderPersonsList, mentionedCount } from './views/persons-view.js';
 import { letterEvidenceSource } from './letter-evidence.js';
-import { initLettersView, renderLettersList, showLetterDetail, clearLetterSearch, restoreCalendarDay, calendarDay, calendarDayDirection, rowCentre } from './views/letters-view.js';
+import { initLettersView, renderLettersList, showLetterDetail, clearLetterSearch, restoreCalendarDay, calendarDay, calendarDayDirection, rowCentre, showInList } from './views/letters-view.js';
 import { initTimelineView, renderTimeline as renderTimelineView } from './views/timeline-view.js';
 import { initComparisonView, getComparisonCentre, setComparisonMode, setComparisonPersons, restoreComparison, writeComparisonParams, renderComparison as renderComparisonView } from './views/comparison-view.js';
 import { initNetworkView as initNetworkViewModule, renderNetwork as renderNetworkView, networkVariant, setNetworkVariant } from './views/network-view.js';
@@ -46,7 +46,9 @@ let historyReady = false;
 let datasetSource = null;
 let restoringFromHistory = false;
 let currentView = 'overview';
-const filterSidebar = mountFilterSidebar(document.getElementById('sidebar-toggle'));
+const filterSidebar = mountFilterSidebar(document.getElementById('sidebar-toggle'),
+    // The figures of the views need the width; the overview is the page that is filtered as a whole
+    () => currentView !== 'overview');
 
 // Mentions Flow view state
 let mentionedPersonsIndex = new Map();  // Used for detectAvailableViews
@@ -222,7 +224,7 @@ function updateViewTitle() {
     } else if (group === 'persons') {
         const mentioned = mentionedCount();
         title.textContent = countOf(selectedCorpus().persons.size, corpusSummary.persons.size, 'Personen')
-            + (mentioned ? ` mit Briefen, ${mentioned.toLocaleString('de-DE')} nur erwähnt` : '');
+            + (mentioned ? ` mit Briefen, ${mentioned.toLocaleString('de-DE')} ${hasActiveFilter() ? 'in dieser Auswahl ' : ''}nur erwähnt` : '');
     } else if (group === 'places') {
         title.textContent = countOf(selectedCorpus().places.size, corpusSummary.places.size, 'Orte', 'Orten');
     } else if (group === 'time') {
@@ -379,20 +381,22 @@ async function init() {
         });
         initPersonsView({
             getComparisonCentre,
-            comparePersons: (a, b) => {
+            comparePersons: (a, b, c = null) => {
                 comparisonGroup = 'persons';
-                setComparisonPersons(a, b);
+                setComparisonPersons(a, b, c);
                 switchView('comparison');
                 focusViewHeading('comparison');
             },
             getFilteredLetters: () => filteredLetters,
             getAllLetters: () => allLetters,
             getDataIndices: () => dataIndices,
+            hasActiveFilter,
             showLettersOfPerson,
             openPerson: key => {
                 applyPersonFilter(key);
                 focusViewHeading('persons');
             },
+            mentionSelection,
             clearPerson: () => {
                 clearPersonFilter();
                 focusViewHeading('persons');
@@ -409,6 +413,12 @@ async function init() {
             } : letterEvidenceSource(state.getMeta(), datasetSource, letter.file),
             hasActiveFilter,
             showExchange,
+            mentionSelection,
+            openPerson: key => {
+                applyPersonFilter(key);
+                switchView('persons');
+                focusViewHeading('persons');
+            },
             renderLanguageKey: renderViewLanguageKey
         });
         initTimelineView({
@@ -470,6 +480,7 @@ async function init() {
         });
         initMentionsView({
             getFilteredLetters: () => state.getFilteredLetters(),
+            mentionSelection,
             renderLanguageKey: renderViewLanguageKey
         });
         initComparisonView({
@@ -682,6 +693,20 @@ function buildLanguageFilter() {
         target.appendChild(label);
     });
     if (more) container.appendChild(more);
+
+    // One language alone would otherwise take a click for every other one
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'filter-all';
+    const nameToggle = () => { toggle.textContent = getCheckedValues('language').length === languageKeys.length ? 'Alle abwählen' : 'Alle auswählen'; };
+    toggle.addEventListener('click', () => {
+        const check = getCheckedValues('language').length < languageKeys.length;
+        container.querySelectorAll('input[name="language"]').forEach(cb => { cb.checked = check; });
+        applyFilters({ languages: check ? null : [] });
+    });
+    container.prepend(toggle);
+    syncLanguageToggle = nameToggle;
+    nameToggle();
 
     filterGroup.hidden = false;
 
@@ -920,6 +945,29 @@ function applyPersonFilter(personId) {
     applyFilters({ person: personId, partner: null });
 }
 
+const sameLetters = (a, b) => a.length === b.length && a.every((letter, i) => letter === b[i]);
+
+/**
+ * The step that makes a shown list of letters mentioning a person the selection of every view, or
+ * null where no filter stands for exactly these letters. For a person without own letters the person
+ * filter means the same as the mention filter, so there is one such selection and not two.
+ */
+function mentionSelection(personId, letters) {
+    const { person } = state.filters;
+    const wide = state.isOnlyMentioned(personId)
+        ? { person: personId, partner: null, mention: null }
+        : { person: null, partner: null, mention: personId };
+    // The letters of a chosen correspondent that mention somebody else keep the correspondent
+    const steps = person && !state.isOnlyMentioned(person) ? [{ mention: personId }, wide] : [wide];
+    const step = steps.find(update => sameLetters(state.filterLetters({ ...state.filters, ...update }), letters));
+    if (!step || sameLetters(filteredLetters, letters)) return null;
+    return () => {
+        clearLetterSearch();
+        applyFilters(step);
+        focusViewHeading(currentView);
+    };
+}
+
 function clearPersonFilter() {
     applyFilters({ person: null, partner: null });
 }
@@ -932,10 +980,12 @@ function showLettersBetween(personId, partnerId) {
 }
 
 // All letters between two persons, from the letter dialog, which names their number; a filter left
-// from before would show fewer than it says
-function showExchange(personId, partnerId) {
+// from before would show fewer than it says. The list opens at the letter one comes from
+function showExchange(personId, partnerId, letter = null) {
     if (hasActiveFilter()) state.resetFilters();
     showLettersBetween(personId, partnerId);
+    const list = document.getElementById(currentView === 'letters' ? 'letters-list' : 'letters-drawer-list');
+    if (letter && list) showInList(list, letter);
 }
 
 // Goes through the state manager like the other filters, so every view and the reset button see it
@@ -959,7 +1009,7 @@ function clearSubjectFilter() {
 
 function hasActiveFilter() {
     const f = state.filters;
-    return Boolean(f.temporal || f.languages || f.person || f.partner || f.year != null || f.place || f.subject || f.features?.length ||
+    return Boolean(f.temporal || f.languages || f.person || f.partner || f.mention || f.year != null || f.place || f.subject || f.features?.length ||
         f.quality?.preciseDates || f.quality?.knownPersons || f.quality?.locatedPlaces);
 }
 
@@ -980,6 +1030,8 @@ function releaseMark(key) {
         else clearPersonFilter();
     } else if (key === 'partner') {
         applyFilters({ partner: null });
+    } else if (key === 'mention') {
+        applyFilters({ mention: null });
     } else if (key === 'place') {
         clearPlaceFilter();
     } else if (key === 'time') {
@@ -1030,6 +1082,8 @@ document.getElementById('selection-sentence')?.addEventListener('click', (e) => 
     if (next) next.focus(); else focusViewHeading(currentView);
 });
 
+let syncLanguageToggle = () => {};
+
 // Language counts under all other active filters, so each checkbox shows what selecting it would add
 function updateFilterCounts() {
     const languageCounts = {};
@@ -1046,6 +1100,7 @@ function updateFilterCounts() {
         cb.closest('label')?.classList.toggle('hidden', count === 0);
     });
 
+    syncLanguageToggle();
     // The folded group names how many languages it still holds and leaves when it holds none
     const more = document.querySelector('#language-checkboxes .filter-more');
     if (more) {
@@ -1168,7 +1223,7 @@ function updateFeatureCounts() {
 }
 
 // The signs of the data situation name their count in the tooltip, like the features
-const QUALITY_LABELS = { preciseDates: 'Datierung auf den Tag genau', knownPersons: 'Nur identifizierte Personen', locatedPlaces: 'Nur lokalisierte Orte' };
+const QUALITY_LABELS = { preciseDates: 'Datierung auf den Tag genau', knownPersons: 'Nur identifizierte Personen', locatedPlaces: 'Nur lokalisierte Absendeorte' };
 function updateQualityCounts() {
     Object.entries(QUALITY_LABELS).forEach(([key, text]) => {
         const el = document.getElementById(`count-quality-${key}`);
@@ -1420,6 +1475,7 @@ function switchView(view) {
 
     currentView = view;
     state.ui.currentView = view;
+    filterSidebar.follow();
 
     document.querySelectorAll('.view-btn').forEach(btn => {
         const isActive = btn.dataset.view === view;
@@ -1457,6 +1513,16 @@ function showLettersOfPerson(personId) {
 
 // Export
 
+// The active filters that hold for a list opened from a mark. Such a list may leave the chosen person,
+// as the letters of others about that person do, or the selection as a whole
+function filtersOf(letters) {
+    const holds = filters => {
+        const kept = new Set(state.filterLetters(filters));
+        return letters.every(letter => kept.has(letter));
+    };
+    return [state.filters, { ...state.filters, person: null, partner: null }].find(holds) || {};
+}
+
 function initExport() {
     const exportBtn = elements.exportBtn;
     const modal = elements.exportModal;
@@ -1464,14 +1530,20 @@ function initExport() {
 
     if (!exportBtn || !modal) return;
 
+    // A list opened from a mark is what the reader sees, so it is what the file holds
+    let list = null;
+    let letters = [];
     exportBtn.addEventListener('click', () => {
+        list = shownEvidence();
+        letters = list?.letters || filteredLetters;
         // An empty selection offers no download, which would be a file without letters
-        const empty = filteredLetters.length === 0;
+        const empty = letters.length === 0;
         const info = elements.getById('export-info');
         if (info) {
             info.textContent = empty
                 ? 'Der aktuelle Filter enthält keine Briefe. Ändern oder entfernen Sie Filter, um zu exportieren.'
                 // The sentence names the active filters in words, as in the views without sidebar
+                : list ? `Exportiert ${letters.length === 1 ? 'wird der eine Brief' : `werden die ${letters.length.toLocaleString('de-DE')} Briefe`} der geöffneten Liste „${list.title}“, mit allen Angaben der Quelle.`
                 : `${filterSentence() || `Alle ${filteredLetters.length.toLocaleString('de-DE')} Briefe.`} Exportiert wird genau diese Auswahl, mit allen Angaben der Quelle zu Datierung, Empfängern, Signatur, Poststempel und Anschrift.`;
         }
         exportOptions?.forEach(option => { option.disabled = empty; });
@@ -1481,16 +1553,18 @@ function initExport() {
 
     exportOptions?.forEach(option => {
         option.addEventListener('click', () => {
-            if (filteredLetters.length === 0) return;
+            if (letters.length === 0) return;
             if (option.dataset.format === 'csv') {
-                downloadFile(lettersToCsv(filteredLetters), 'korrespondenz.csv', 'text/csv;charset=utf-8');
+                downloadFile(lettersToCsv(letters), 'korrespondenz.csv', 'text/csv;charset=utf-8');
             } else {
-                const json = datasetToJson(filteredLetters, {
-                    meta: state.getMeta(), source: datasetSource, indices: dataIndices, filters: state.filters
+                const json = datasetToJson(letters, {
+                    meta: state.getMeta(), source: datasetSource, indices: dataIndices,
+                    filters: list ? { ...filtersOf(letters), list: list.title } : state.filters
                 });
                 downloadFile(json, 'korrespondenz.json', 'application/json');
             }
             closeModal(modal);
+            showToast(`${option.dataset.format.toUpperCase()}-Datei mit ${letters.length === 1 ? 'einem Brief' : `${letters.length.toLocaleString('de-DE')} Briefen`} gespeichert`);
         });
     });
 }

@@ -202,6 +202,135 @@ def workspace(page: Page, base: str, output: Path, width: int) -> None:
     )
 
 
+def three_exchanges(page: Page, base: str, width: int) -> None:
+    """Testers could neither see nor reach the third exchange of a comparison."""
+    page.goto(
+        f"{base}explore.html?{HSA}&view=comparison&yearMin=1915&yearMax=1918"
+        "&compareA=71397982&compareB=18030027&compareC=54151405"
+    )
+    _loaded(page)
+    figure = page.locator(".exchange-years")
+    sums = figure.locator(".exchange-years__period button")
+    for index, text in enumerate(("149 Briefe", "12 Briefe", "0 Briefe")):
+        expect(sums.nth(index)).to_contain_text(text)
+    numbers = figure.locator(".exchange-years__count, .exchange-years__value")
+    shown = [text for text in numbers.all_text_contents() if len(text) < 4]
+    assert shown == ["9", "23", "67", "50", "9", "2", "1", "0", "0", "0", "0", "0"], (
+        shown
+    )
+    # The two years beside the sums are the period of the page, a list never stays on another year
+    figure.locator(".exchange-years__actions button").first.click()
+    expect(page.locator("#letters-drawer-evidence")).to_be_visible()
+    figure.locator("figcaption select").select_option("1916")
+    expect(page.locator("#letters-drawer-evidence")).to_be_hidden()
+    period = figure.locator("[data-period=to]")
+    period.select_option("1916")
+    expect(sums.first).to_contain_text("32 Briefe")
+    expect(period).to_be_focused()
+    assert "yearMax=1916" in page.url
+    period.select_option("1918")
+    expect(sums.first).to_contain_text("149 Briefe")
+    page.locator("#comparison-view").hover(position={"x": 100, "y": 300})
+    last = figure.locator(".exchange-years__actions button").last
+    if width >= 500:
+        page.mouse.wheel(0, 3000)
+    else:
+        last.scroll_into_view_if_needed()
+    expect(last).to_be_in_viewport()
+    print(width, "three exchanges reachable", flush=True)
+
+
+def topic_shares(page: Page, base: str) -> None:
+    """The exact subject comes first, and letters without any topic stay out of the share."""
+    page.goto(f"{base}explore.html?{HSA}&view=topics&tour=0")
+    _loaded(page)
+    raster = page.get_by_role("button", name="Raster", exact=True)
+    if raster.is_visible():
+        raster.click()
+    page.fill("#topic-search", "Baskisch")
+    first = page.locator("#topics-rows .tp-row").first
+    expect(first).to_contain_text("Baskisch")
+    expect(first).not_to_contain_text("Studien")
+    first.click()
+    marks = page.locator(".tp-mark[data-person]")
+    for name, share in (
+        ("Webster", "55 von 55, 100 %"),
+        ("Lacombe", "96 von 261, 37 %"),
+    ):
+        expect(marks.filter(has_text=name)).to_contain_text(share)
+
+
+def truthful_selection(page: Page, base: str) -> None:
+    """A filter must not turn a part of the holding into a statement about the whole."""
+
+    def view(query: str) -> None:
+        page.goto(f"{base}explore.html?{HSA}&{query}")
+        _loaded(page)
+
+    count = page.locator("#letters-drawer-count")
+    notes = page.locator(".pp-notes")
+    select = page.locator("#letters-drawer-evidence-select")
+
+    # 235 letters by Lacombe are held, none of them in German
+    view("view=persons&person=34446283&langs=de")
+    expect(page.locator("#person-profile-table")).to_be_attached()
+    assert "heißt nicht, dass es keine gab" not in notes.inner_text()
+    # The pause is the one of the exchange, whatever subject is chosen beside it
+    view(
+        "view=persons&person=18030027&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus"
+    )
+    expect(notes).to_contain_text("9.11.1917 bis 30.6.1919")
+    # A letter dated to a year has no day
+    view("view=persons&person=29660379")
+    expect(notes).to_contain_text("8.6.1885 bis 1900, mindestens 14 Jahre")
+
+    # The selection holds the letters the list showed, and the keyboard stays in the view
+    view("view=persons&person=18030027")
+    page.get_by_role("button", name="Alle 313 Briefe, die").press("Enter")
+    page.locator("#export-btn").click()
+    with page.expect_download() as download:
+        page.locator('.export-option[data-format="json"]').click()
+    exported = Path(download.value.path()).read_text(encoding="utf-8")
+    assert (
+        '"person": "18030027"' not in exported and '"person":"18030027"' not in exported
+    )
+    assert "Nennt Urquijo" in exported
+    select.press("Enter")
+    expect(count).to_have_text("313 von 11.576 Briefen")
+    assert page.evaluate("document.activeElement !== document.body")
+    view("view=letters&person=18030027")
+    page.locator("#letter-search").fill("azkue")
+    page.locator("#letters-mentioned button", has_text="110 Briefe").click()
+    expect(count).to_have_text("110 von 11.576 Briefen")
+    page.locator("#letter-search").fill("spitzer")
+    expect(page.locator("#letters-list")).to_contain_text("keinem Brief dieser Auswahl")
+
+    # Mentions: who names a chosen correspondent, an empty selection, the end of a filter
+    view("view=mentions-flow&person=18030027")
+    note = page.locator("#mentions-flow-selected-person")
+    expect(note).to_contain_text("313 Briefe nennen Urquijo")
+    view("view=mentions-flow&person=165469190")
+    expect(page.locator("#mentions-person-search")).to_have_value("Sticotti, Pietro")
+    view("view=mentions-flow&yearMin=1859&yearMax=1859")
+    expect(page.locator("#mentions-flow-view")).to_contain_text(
+        "In dieser Auswahl nennt kein Brief eine Person."
+    )
+    expect(page.locator("#mentions-flow-graph svg")).to_have_count(0)
+    view("view=mentions-flow&mention=18030027")
+    expect(note).to_contain_text("Urquijo")
+    page.locator("#sidebar-toggle").click()
+    page.locator("#classic-filter-reset").click()
+    expect(note).to_contain_text("Am häufigsten genannt ist Meyer-Lübke")
+    expect(page.locator("#mentions-person-search")).to_have_value("")
+
+    # The centre of all exchanges is no third exchange
+    view("view=comparison&compareA=71397982&compareB=18030027&compareC=261931943")
+    expect(page.locator("#comparison-view .view-header__title")).to_have_text(
+        "Zwei Briefwechsel im Vergleich"
+    )
+    print("statements hold under a filter", flush=True)
+
+
 def main() -> None:
     """Keep local screenshots outside the web root."""
     output = Path(argv[1])
@@ -222,6 +351,10 @@ def main() -> None:
                 check(page, base, output, width)
                 if width in (360, 1366):
                     workspace(page, base, output, width)
+                    three_exchanges(page, base, width)
+                if width == 1366:
+                    truthful_selection(page, base)
+                    topic_shares(page, base)
                 page.close()
             browser.close()
             assert not errors, errors

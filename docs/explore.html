@@ -47,6 +47,8 @@
             <i class="fas fa-envelope fa-spin" aria-hidden="true"></i>
         </div>
         <div class="loading-text">Lade Korrespondenzdaten...</div>
+        <!-- Appears by CSS alone, because a script file that failed to load cannot report itself -->
+        <p class="loading-slow">Das dauert länger als üblich. <a href="">Seite neu laden</a></p>
     </div>
 
     <!-- Shown instead of the explorer when a dataset cannot be loaded -->
@@ -137,7 +139,7 @@
                         <label class="filter-checkbox">
                             <input type="checkbox" id="filter-located-places">
                             <i class="fas fa-location-dot" aria-hidden="true"></i>
-                            <span>Nur lokalisierte Orte</span>
+                            <span>Nur lokalisierte Absendeorte</span>
                             <span class="filter-count" id="count-quality-locatedPlaces"></span>
                         </label>
                     </div>
@@ -257,7 +259,7 @@
                                 <section class="dash-part dash-part--persons" id="dash-persons" aria-label="Personen">
                                     <button type="button" class="dash-open" data-open="network" aria-describedby="dash-open-network"><span class="dash-count" id="dash-persons-count">Personen</span></button>
                                     <span class="visually-hidden" id="dash-open-network">öffnet das Netzwerk</span>
-                                    <p class="dash-hint dash-hint--part hidden" id="dash-one-sided"></p>
+                                    <p class="dash-hint dash-hint--part" id="dash-persons-note"></p>
                                     <div class="dash-figure dash-canvas" id="dash-persons-figure" tabindex="0" role="group"><canvas aria-hidden="true"></canvas></div>
                                 </section>
                                 <section class="dash-part dash-part--places" id="dash-places" aria-label="Orte">
@@ -400,6 +402,7 @@
                         </div>
                     </div>
                     <p class="list-result" id="letters-result" role="status"></p>
+                    <p class="list-result lv-mentioned hidden" id="letters-mentioned"></p>
                     <p class="list-legend hidden" id="letters-legend">Eckige Klammern: von der Edition erschlossen, nicht dem Brief entnommen.</p>
                     <!-- The selection per year or initial; a column jumps to its letters (letters-view.js) -->
                     <div class="lv-profile hidden" id="letters-profile" role="listbox" tabindex="0"></div>
@@ -725,6 +728,14 @@
                                     <!-- Top-5 als Buttons -->
                                 </div>
                             </div>
+                            <!-- Only for exchanges with the central person (comparison-view.js) -->
+                            <div class="comparison-selector comparison-selector--third">
+                                <label for="comparison-input-c">Dritte Person, wenn gewünscht</label>
+                                <div class="autocomplete-container">
+                                    <input type="search" id="comparison-input-c" class="autocomplete-input" placeholder="Suchen..." autocomplete="off">
+                                    <div id="comparison-dropdown-c" class="autocomplete-dropdown hidden"></div>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Ergebnis-Panels -->
@@ -767,7 +778,8 @@
                         <div class="letters-drawer__grip" id="letters-drawer-grip" role="separator" aria-orientation="horizontal" aria-label="Höhe der Briefliste, Pfeiltasten ändern sie" aria-controls="letters-drawer-list" aria-valuemin="96" tabindex="0"></div>
                         <div class="letters-drawer__evidence hidden" id="letters-drawer-evidence">
                             <h2 id="letters-drawer-evidence-title"></h2>
-                            <button type="button" id="letters-drawer-evidence-back">Zur Ansicht</button>
+                            <button type="button" class="hidden" id="letters-drawer-evidence-select">In allen Ansichten auswählen</button>
+                            <button type="button" id="letters-drawer-evidence-back">Liste schließen</button>
                         </div>
                         <div class="letters-drawer__list" id="letters-drawer-list"></div>
                     </div>
@@ -845,7 +857,7 @@
                 <button class="modal-close" aria-label="Schließen">&times;</button>
             </div>
             <div class="modal-body">
-                <p>Exportiere die aktuell gefilterten Daten:</p>
+                <p class="export-info" id="export-info"></p>
                 <div class="export-options">
                     <button class="export-option" data-format="csv">
                         <i class="fas fa-file-csv" aria-hidden="true"></i>
@@ -858,7 +870,6 @@
                         <small>Vollständige Briefdaten mit Indizes</small>
                     </button>
                 </div>
-                <p class="export-info" id="export-info"></p>
             </div>
         </div>
     </div>

@@ -325,6 +325,12 @@
     fill: var(--color-primary);
 }
 
+.tp-mark__count {
+    color: var(--color-text-light);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
 .tp-mark__name {
     max-width: 16rem;
     overflow: hidden;

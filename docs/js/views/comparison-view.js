@@ -2,7 +2,7 @@
 // Side-by-side comparison of persons, periods, or places
 
 import { findEgo } from './network-view.js';
-import { openLetterEvidence } from './letters-drawer.js';
+import { openLetterEvidence, setDrawerOpen, shownEvidence } from './letters-drawer.js';
 import { renderExchangeYearChart } from './exchange-year-chart.js';
 import { languageLabel } from '../constants.js';
 import { debounce, escapeHtml, isKnownPlace, letterSenders, letterRecipients, personKey, placeKey } from '../utils.js';
@@ -41,6 +41,7 @@ function parsePeriod(text) {
 let comparisonMode = 'persons';  // 'persons', 'periods', 'places'
 let comparisonA = null;
 let comparisonB = null;
+let comparisonC = null;  // third exchange of the year chart, persons only
 let comparisonData = null;
 let comparisonAutocompleteReady = false;
 let chartYear;
@@ -68,6 +69,7 @@ export function restoreComparison(params) {
     const resolve = key => comparisonMode === 'periods' ? parsePeriod(key) : entries.find(p => p.id === key) || null;
     comparisonA = resolve(params.get('compareA'));
     comparisonB = resolve(params.get('compareB'));
+    comparisonC = comparisonMode === 'persons' ? resolve(params.get('compareC')) : null;
     const value = params.get('compareYear');
     chartYear = /^\d{1,4}$/.test(value || '') ? Number(value) : undefined;
     return comparisonMode;
@@ -77,6 +79,7 @@ export function writeComparisonParams(params) {
     if (comparisonMode !== 'persons') params.set('compareMode', comparisonMode);
     if (comparisonA) params.set('compareA', comparisonA.id);
     if (comparisonB) params.set('compareB', comparisonB.id);
+    if (comparisonC) params.set('compareC', comparisonC.id);
     if (Number.isInteger(chartYear)) params.set('compareYear', String(chartYear));
 }
 
@@ -85,14 +88,16 @@ export function setComparisonMode(mode) {
     comparisonMode = mode;
     comparisonA = null;
     comparisonB = null;
+    comparisonC = null;
     comparisonData = null;
     chartYear = undefined;
 }
 
-export function setComparisonPersons(a, b) {
+export function setComparisonPersons(a, b, c = null) {
     comparisonMode = 'persons';
     comparisonA = a;
     comparisonB = b;
+    comparisonC = c;
     chartYear = state.filters.year ?? undefined;
 }
 
@@ -141,6 +146,25 @@ function placeIndexEntries(dataIndices) {
         name: p.name || key,
         count: p.letter_count || 0
     }));
+}
+
+// Letters per person or place within the active selection, null without a filter; the counts of the
+// index stand for the whole holding and would contradict the chart of a period
+let countedFor = null;
+let counted = null;
+function selectionCounts() {
+    const letters = getFilteredLetters();
+    if (letters.length === state.getAllLetters().length) return null;
+    if (countedFor?.letters !== letters || countedFor.mode !== comparisonMode) {
+        countedFor = { letters, mode: comparisonMode };
+        counted = new Map();
+        for (const letter of letters) {
+            const keys = comparisonMode === 'places' ? [placeKey(letter.place_sent)]
+                : [...letterSenders(letter), ...letterRecipients(letter)].map(personKey);
+            for (const key of new Set(keys)) if (key) counted.set(key, (counted.get(key) || 0) + 1);
+        }
+    }
+    return counted;
 }
 
 /**
@@ -350,9 +374,11 @@ export function renderComparison() {
     updatePeriodInputHint();
     document.getElementById('comparison-input-a').value = comparisonA?.name || '';
     document.getElementById('comparison-input-b').value = comparisonB?.name || '';
+    document.getElementById('comparison-input-c').value = comparisonC?.name || '';
     if (!comparisonAutocompleteReady) {
         setupComparisonAutocomplete('a');
         setupComparisonAutocomplete('b');
+        setupComparisonAutocomplete('c');
         comparisonAutocompleteReady = true;
     }
 
@@ -365,13 +391,13 @@ export function renderComparison() {
     }
 }
 
-function setExchangeLayout(active) {
+function setExchangeLayout(active, third = null) {
     const container = document.getElementById('comparison-view');
     container.dataset.exchangeLayout = String(active);
     ['comparison-quick-a', 'comparison-quick-b', 'comparison-key'].forEach(id =>
         document.getElementById(id)?.classList.toggle('hidden', active)
     );
-    container.querySelector('.view-header__title').textContent = active ? 'Zwei Briefwechsel im Vergleich' :
+    container.querySelector('.view-header__title').textContent = active ? (third ? 'Drei' : 'Zwei') + ' Briefwechsel im Vergleich' :
         {persons: 'Zwei Personen im Vergleich', places: 'Zwei Orte im Vergleich', periods: 'Zwei Zeiträume im Vergleich'}[comparisonMode];
 }
 
@@ -455,6 +481,9 @@ function selectComparisonItem(side, item) {
     if (side === 'a') {
         comparisonA = item;
         document.getElementById('comparison-input-a').value = item.name;
+    } else if (side === 'c') {
+        comparisonC = item;
+        document.getElementById('comparison-input-c').value = item?.name || '';
     } else {
         comparisonB = item;
         document.getElementById('comparison-input-b').value = item.name;
@@ -492,7 +521,9 @@ function renderComparisonResults(initialExchanges) {
     const focal = comparisonMode === 'persons' && getComparisonCentre();
     const showExchanges = focal && comparisonA.id !== comparisonB.id &&
         comparisonA.id !== focal.id && comparisonB.id !== focal.id;
-    setExchangeLayout(Boolean(showExchanges));
+    // A third person who already stands in the chart, or in every exchange of it, adds no row
+    const third = showExchanges && comparisonC && ![comparisonA.id, comparisonB.id, focal.id].includes(comparisonC.id) ? comparisonC : null;
+    setExchangeLayout(Boolean(showExchanges), third);
     let chart = document.getElementById('comparison-exchanges');
     let details = document.getElementById('comparison-metrics-details');
     if (showExchanges) {
@@ -505,26 +536,43 @@ function renderComparisonResults(initialExchanges) {
             details = document.createElement('details');
             details.id = 'comparison-metrics-details';
             const summary = document.createElement('summary');
-            summary.textContent = 'Alle Briefe der beiden Personen vergleichen';
             details.append(summary, resultsContainer.querySelector('.comparison-panels'), document.getElementById('comparison-overlap'));
             resultsContainer.append(details);
         }
+        // The panels hold two persons, a third stands in the chart only
+        details.querySelector('summary').textContent = `Themen, Orte und Sprachen: ${comparisonA.name} und ${comparisonB.name}`;
         chart.hidden = false;
-        const compared = [comparisonA, comparisonB];
+        const compared = [comparisonA, comparisonB, ...(third ? [third] : [])];
+        const temporal = state.filters.temporal && !state.filters.temporal.undated ? state.filters.temporal : null;
         const index = initialExchanges || indexExchanges(getFilteredLetters(), {
             pairs: compared.map(person => [focal.id, person.id])
         });
         const rows = compared.map(person => ({
             centreName: focal.name,
+            partnerName: person.name,
             label: focal.name + ' ↔ ' + person.name,
             byYear: exchangeYears(index, focal.id, person.id)
         }));
+        const holding = datasetYears();
         renderExchangeYearChart(chart, {
             rows, selectedYear: chartYear ?? state.filters.year ?? undefined,
-            onSelectYear: year => { chartYear = year; changeUrl?.(); },
-            onOpenLetters: (letters, {label, year}) => {
+            // A chosen period is the axis, also where nobody wrote: an empty year is an answer
+            span: temporal ? [temporal.min, temporal.max] : null,
+            bounds: holding && [holding.min, holding.max],
+            onPeriod: setPeriod,
+            onSelectYear: year => {
+                chartYear = year;
+                changeUrl?.();
+                // A list of another year would stand under the numbers of this one
+                if (shownEvidence()) {
+                    const focused = document.activeElement;
+                    setDrawerOpen(false);
+                    focused?.focus();
+                }
+            },
+            onOpenLetters: (letters, {label, year, period}) => {
                 if (!chart.contains(document.activeElement)) chart.querySelector('select, button')?.focus();
-                openLetterEvidence(label + ', ' + (year ?? 'ohne eindeutiges Jahr'), letters);
+                openLetterEvidence(label + ', ' + (period ?? year ?? 'ohne eindeutiges Jahr'), letters);
             }
         });
     } else {
@@ -732,10 +780,14 @@ function setupComparisonAutocomplete(side) {
     if (!input || !dropdown) return;
 
     input.setAttribute('aria-label', `Auswahl ${side.toUpperCase()} suchen`);
+    if (side === 'c') {
+        input.setAttribute('aria-label', 'Dritte Person suchen');
+        input.addEventListener('input', () => { if (!input.value && comparisonC) selectComparisonItem('c', null); });
+    }
     // The letter count tells apart names a source spells in two ways
     const combobox = bindCombobox(input, dropdown, {
         onSelect: item => selectComparisonItem(side, { id: item.id, name: item.name }),
-        count: item => `${item.count.toLocaleString('de-DE')} Briefe`
+        count: item => `${plural(item.count, 'Brief', 'Briefe')}${selectionCounts() ? ' in der Auswahl' : ''}`
     });
 
     // A typed period is taken on Enter; persons and places come from the list
@@ -756,7 +808,9 @@ function setupComparisonAutocomplete(side) {
 
         const dataIndices = getIndices();
         const lowerQuery = query.toLowerCase();
-        const entries = comparisonMode === 'persons' ? personIndexEntries(dataIndices) : placeIndexEntries(dataIndices);
+        const inSelection = selectionCounts();
+        const entries = (comparisonMode === 'persons' ? personIndexEntries(dataIndices) : placeIndexEntries(dataIndices))
+            .map(entry => (inSelection ? { ...entry, count: inSelection.get(entry.id) || 0 } : entry));
         const results = entries
             .filter(e => e.name && e.name.toLowerCase().includes(lowerQuery))
             .sort((a, b) => b.count - a.count)

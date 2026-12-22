@@ -14,6 +14,7 @@
 
 import { escapeHtml, foldText, searchableText, debounce, axisYear, personKey, placeKey, letterRecipients, isUnknownPlaceName, subjectKey, subjectsByKey } from '../utils.js';
 import { state } from '../state-manager.js';
+import { formatShare, topicTotals } from './persons-view.js';
 import { renderDataTable } from './view-support.js';
 import { formatNumber as fmt, plural } from '../formatters.js';
 import { findEgo } from './network-view.js';
@@ -154,6 +155,16 @@ export function matchSubjects(subjects, search) {
     const needle = foldText(search.trim());
     if (!needle) return subjects;
     return subjects.filter(s => searchableText(s.label).includes(needle));
+}
+
+/**
+ * The subject named exactly as searched, before those that only contain the word: „Baskisch“ stood
+ * below „Baskische Studien“, and the first row is the one people take
+ */
+export function exactFirst(subjects, search) {
+    const needle = foldText(search.trim());
+    const exact = needle ? subjects.filter(s => foldText(s.label) === needle) : [];
+    return exact.length ? [...exact, ...subjects.filter(s => !exact.includes(s))] : subjects;
 }
 
 /**
@@ -324,9 +335,12 @@ export function setTopicVariant(value) {
 function arrange() {
     const block = geom ? geom.block : 30;
     model.block = block;
-    model.rows = orderSubjects(matchSubjects(model.profiles.subjects, query), order, block, { languagesApart: model.twoKinds });
+    // By size one ranking holds all subjects, otherwise a frequent language seems to be missing
+    const apart = model.twoKinds && order !== 'size';
+    model.rows = exactFirst(orderSubjects(matchSubjects(model.profiles.subjects, query), order, block, { languagesApart: apart }), query);
     // The first row of the languages, where a rule in ink separates them from the other subjects
-    model.groupBreak = model.twoKinds ? model.rows.findIndex(s => s.kind === 'language') : -1;
+    // A search mixes the groups, its exact hit comes first
+    model.groupBreak = apart && !query.trim() ? model.rows.findIndex(s => s.kind === 'language') : -1;
     model.index = new Map(model.rows.map((s, i) => [s.key, i]));
     renderRows();
 }
@@ -478,14 +492,20 @@ function renderChoice() {
     const related = topEntries(letters, letter => (letter.mentions?.subjects || [])
         .map(s => ({ key: subjectKey(s), name: s.label }))
         .filter(s => s.key !== subject.key), nRelated);
+    const totals = topicTotals(lettersBesideSubject());
     const marks = (entries, attr, pressedKey) => {
         const max = entries[0]?.count || 1;
         return entries.map(e => {
             const r = 2 + 5 * Math.sqrt(e.count / max);
             const pressed = pressedKey === e.key;
-            // The size of the mark carries the count; the number itself is in name and title
-            const label = escapeHtml(`${e.name}: ${ofLetters(e.count, letters.length)}`);
-            return `<button type="button" class="tp-mark" data-${attr}="${escapeHtml(e.key)}" aria-pressed="${pressed}" aria-label="${label}" title="${label}"><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="${r.toFixed(1)}"/></svg><span class="tp-mark__name">${escapeHtml(e.name)}</span></button>`;
+            // For a person the share of the exchange stands beside the count: all of 55 letters say
+            // more about its subject than 96 of 261. A letter without any topic says nothing about
+            // its subject and stays out, as in the list of persons
+            const total = attr === 'person' && totals.get(e.key);
+            const all = total && total.all - total.bare;
+            const number = all ? `${fmt(e.count)} von ${fmt(all)}, ${formatShare(e.count / all)}` : fmt(e.count);
+            const label = escapeHtml(all ? `${e.name}: ${ofLetters(e.count, all)} mit Themenangabe${total.bare ? `, ${fmt(total.bare)} weitere ohne` : ''}` : `${e.name}: ${ofLetters(e.count, letters.length)}`);
+            return `<button type="button" class="tp-mark" data-${attr}="${escapeHtml(e.key)}" aria-pressed="${pressed}" aria-label="${label}" title="${label}"><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="${r.toFixed(1)}"/></svg><span class="tp-mark__name">${escapeHtml(e.name)}</span> <span class="tp-mark__count">${number}</span></button>`;
         }).join('');
     };
     const group = (label, html) => (html ? `<div class="tp-choice__group"><span class="tp-choice__label">${label}</span>${html}</div>` : '');
@@ -494,7 +514,7 @@ function renderChoice() {
     // map it carries the course of the subject, its row of the grid.
     const egoNote = ego ? ` ohne ${escapeHtml(ego.name)}` : '';
     const course = variant === 'treemap' ? courseHtml(subject) : '';
-    strip.innerHTML = `${course}${group(`Korrespondenten${egoNote}`, marks(persons, 'person', state.filters.person))}
+    strip.innerHTML = `${course}${group(`Korrespondenten${egoNote}, Anteil an ihren Briefen mit Themenangabe`, marks(persons, 'person', state.filters.person))}
         ${group('Orte', marks(places, 'place', state.filters.place))}
         ${group('Zusammen mit', marks(related, 'subject', null))}`;
     strip.classList.remove('hidden');

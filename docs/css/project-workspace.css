@@ -458,7 +458,8 @@ body.project-site[data-atlas-workspace="space"] :is(#atlas-basemap, #reset-camer
 }
 .research-entry .start-example { padding-block: var(--space-sm) var(--space-md); }
 .research-entry .start-example__heading { align-items: center; row-gap: var(--space-xs); }
-.research-entry :is(.year-peak, .start-example__coverage) {
+.start-example__about { margin: 0; line-height: 1.35; }
+.research-entry :is(.year-peak, .start-example__coverage, .start-example__about) {
     grid-column: 1 / -1;
     font-size: var(--font-size-sm);
 }
@@ -492,6 +493,8 @@ body.project-site[data-atlas-workspace="space"] :is(#atlas-basemap, #reset-camer
     text-decoration: none;
     line-height: 1.3;
 }
+.research-index__scope { grid-column: 1 / -1; margin: 0; font-size: var(--font-size-sm); color: var(--color-text-light); }
+.research-related__name { align-self: center; color: var(--color-text-light); }
 .research-index a:is(:hover, :focus-visible), .research-related a:is(:hover, :focus-visible) {
     text-decoration: underline;
 }

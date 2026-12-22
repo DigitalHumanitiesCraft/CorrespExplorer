@@ -21,6 +21,7 @@ import { SelectionTests } from './test-selection.js';
 import { LettersTests } from './test-letters.js';
 import { TimeTests } from './test-time.js';
 import { PersonProfileTests } from './test-person-profile.js';
+import { MentionsTests } from './test-mentions.js';
 import { DashboardTests } from './test-dashboard.js';
 import { ComposeTests } from './test-compose.js';
 
@@ -48,6 +49,7 @@ export async function runAllTests() {
         LettersTests,
         TimeTests,
         PersonProfileTests,
+        MentionsTests,
         DashboardTests,
         ComposeTests,
 

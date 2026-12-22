@@ -3,7 +3,7 @@
 
 import { addEntityToBasket, isInBasket } from '../basket.js';
 import { enrichPerson, formatLifeDates, formatPlaces, buildExternalLinks } from '../wikidata-enrichment.js';
-import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, personAuthority, letterSenders, letterRecipients, foldText, searchableText, findCorrespondent } from '../utils.js';
+import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, mentionKeyIn, personAuthority, letterSenders, letterRecipients, foldText, searchableText, findCorrespondent } from '../utils.js';
 import { getPersonPrecisionClass } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { authorityUrl, buildCorrespSearchUrl, detailRow, toggleBasketButton } from './view-support.js';
@@ -108,6 +108,9 @@ export function renderPersonsList() {
         comparisonHolding = holding;
     }
     let persons = Object.values(personsMap);
+    const topicShare = Boolean(state.filters.subject);
+    if (topicShare) addTopicShare(persons, { ...state.filters, subject: null });
+    syncShareSort(topicShare);
 
     // A chosen person opens as profile; the list below it then names that person's correspondents
     // A person stays open when the other filters leave no letter of the own exchange, because letters
@@ -137,7 +140,7 @@ export function renderPersonsList() {
             renderPersonHead(chosen);
             renderPersonProfile(document.getElementById('person-profile-figure'), {
                 key: chosen.key, name: chosen.name, hasId: Boolean(chosen.id), onlyMentioned: chosen.onlyMentioned
-            });
+            }, { mentionSelection: deps.mentionSelection });
             persons = persons.filter(p => p.key !== chosen.key);
         } else {
             clearPersonProfile(document.getElementById('person-profile-figure'));
@@ -145,22 +148,27 @@ export function renderPersonsList() {
         }
     }
     // The list of everyone also holds the persons whom these letters mention and who wrote and
-    // received none; below a profile the list stays with that person's correspondents
+    // received none of them; below a profile the list stays with that person's correspondents
     mentionedShown = 0;
     if (!chosen) {
         const only = state.getOnlyMentioned();
-        const counts = new Map();
-        if (only.size) {
-            for (const letter of filtered) {
-                new Set((letter.mentions?.persons || []).map(personKey)).forEach(key => {
-                    if (only.has(key)) counts.set(key, (counts.get(key) || 0) + 1);
-                });
+        const keyOf = mentionKeyIn(state.getAllLetters());
+        const found = new Map();
+        for (const letter of filtered) {
+            for (const [key, person] of new Map((letter.mentions?.persons || []).map(p => [keyOf(p), p]))) {
+                if (!key || personsMap[key]) continue;
+                const entry = found.get(key) || { person, mentions: 0 };
+                entry.mentions++;
+                found.set(key, entry);
             }
         }
-        mentionedShown = counts.size;
-        for (const [key, mentions] of counts) {
-            const { person } = only.get(key);
-            persons.push({ key, name: person.name || `Ohne Namen (${key})`, id: person.id, letters: 0, mentions, onlyMentioned: true });
+        mentionedShown = found.size;
+        for (const [key, { person, mentions }] of found) {
+            persons.push({
+                key, name: person.name || `Ohne Namen (${key})`, id: person.id, letters: 0, mentions, onlyMentioned: true,
+                // Under a filter a correspondent may be mentioned where no own letter is left
+                writesElsewhere: !only.has(key)
+            });
         }
     }
     markedPersons = markedPersons.filter(key => personsMap[key]);
@@ -173,7 +181,7 @@ export function renderPersonsList() {
     const kinds = {
         all: { label: 'Alle', test: () => true },
         letters: { label: 'Mit Briefen', test: p => !p.onlyMentioned },
-        mentioned: { label: 'Nur erwähnt', test: p => p.onlyMentioned },
+        mentioned: { label: deps.hasActiveFilter() ? 'In dieser Auswahl nur erwähnt' : 'Nur erwähnt', test: p => p.onlyMentioned },
         identified: { label: 'Mit Briefen und Normdatensatz', test: p => !p.onlyMentioned && Boolean(p.id) },
         named: { label: 'Mit Briefen, ohne Normdatensatz', test: p => !p.onlyMentioned && !p.id },
         organizations: { label: 'Körperschaften', test: p => p.isOrganization }
@@ -205,6 +213,7 @@ export function renderPersonsList() {
         }
 
         switch (personsSortOrder) {
+            case 'share-desc': return (b.share ?? -1) - (a.share ?? -1) || totalB - totalA;
             case 'letters-desc': return totalB - totalA;
             case 'letters-asc': return totalA - totalB;
             case 'name-asc': return a.name.localeCompare(b.name);
@@ -217,7 +226,7 @@ export function renderPersonsList() {
         container.innerHTML = `
             <div class="empty-state">
                 <i class="fas fa-users" aria-hidden="true"></i>
-                <p>Keine Person gefunden</p>
+                <p>${notInSelection(personsSearchTerm, filtered) || 'Keine Person gefunden'}</p>
             </div>
         `;
         return;
@@ -234,6 +243,8 @@ export function renderPersonsList() {
     container.innerHTML = persons.map(person => {
         if (person.onlyMentioned) return mentionedCard(person);
         const total = person.letters;
+        const share = person.allLetters
+            ? `<span class="person-share">${total.toLocaleString('de-DE')} von ${person.allLetters.toLocaleString('de-DE')} ${person.allLetters === 1 ? 'Brief' : 'Briefen'} zum Thema, ${formatShare(person.share)}${person.withoutTopics ? ` der ${(person.allLetters - person.withoutTopics).toLocaleString('de-DE')} mit Themenangabe` : ''}</span>` : '';
         const inBasket = isInBasket('persons', person.key);
         const precisionClass = getPersonPrecisionClass(person.precision);
         const hasWikidataEnrichment = enrichmentData[person.key]?.source === 'wikidata';
@@ -258,8 +269,8 @@ export function renderPersonsList() {
                 <div class="person-info">
                     <div class="person-name" title="${name}">${swatch}<button type="button" class="person-filter-btn" data-id="${escapeHtml(person.key)}" title="${name} öffnen">${name}</button>${wikidataIndicator}</div>
                     <div class="person-stats">
-                        <span><i class="fas fa-paper-plane" aria-hidden="true"></i> ${person.sent.toLocaleString('de-DE')} gesendet</span>
-                        <span><i class="fas fa-inbox" aria-hidden="true"></i> ${person.received.toLocaleString('de-DE')} empfangen</span>
+                        <span>${person.sent.toLocaleString('de-DE')} gesendet, ${person.received.toLocaleString('de-DE')} empfangen</span>
+                        ${share}
                         ${person.isOrganization ? '<span class="person-kind">Körperschaft</span>' : ''}
                         ${!person.id && person.precision !== 'unknown' ? '<span class="person-kind">ohne Normdatensatz</span>' : ''}
                     </div>
@@ -285,23 +296,25 @@ export function renderPersonsList() {
     action.className = 'comparison-quick-btn';
     container.prepend(action);
     const syncComparison = () => {
-        action.hidden = markedPersons.length !== 2;
-        action.textContent = 'Briefwechsel vergleichen';
+        action.hidden = !markedPersons.length;
+        action.disabled = markedPersons.length < 2;
+        action.textContent = ['', 'Noch einen Briefwechsel ankreuzen', 'Zwei Briefwechsel vergleichen', 'Drei Briefwechsel vergleichen'][markedPersons.length];
         for (const input of container.querySelectorAll('.compare-person')) {
-            input.disabled = markedPersons.length === 2 && !input.checked;
+            input.disabled = markedPersons.length === MOST_COMPARED && !input.checked;
+            input.title = input.disabled ? 'Höchstens drei Briefwechsel lassen sich vergleichen' : 'Für Briefwechselvergleich auswählen';
         }
     };
     action.onclick = () => {
-        if (markedPersons.length === 2) deps.comparePersons(...markedPersons.map(key => ({id: key, name: personsMap[key].name})));
+        if (markedPersons.length >= 2) deps.comparePersons(...markedPersons.map(key => ({id: key, name: personsMap[key].name})));
     };
     for (const input of container.querySelectorAll('.compare-person')) {
         input.onchange = () => {
             const key = input.closest('.person-card').dataset.id;
             markedPersons = input.checked ? [...markedPersons, key] : markedPersons.filter(id => id !== key);
             syncComparison();
-            if (markedPersons.length === 2) {
+            if (markedPersons.length) {
                 input.closest('.person-card').after(action);
-                action.focus();
+                if (input.checked && markedPersons.length === 2) action.focus();
             }
         };
     }
@@ -337,6 +350,68 @@ export function renderPersonsList() {
     });
 }
 
+export const formatShare = share => `${(share * 100).toLocaleString('de-DE', { maximumFractionDigits: share < 0.1 ? 1 : 0 })} %`;
+
+/**
+ * Beside the letters with the chosen topic the letters of the same person without that filter, and
+ * the share among those with any topic: a letter without topics says nothing about its subject
+ */
+function addTopicShare(persons, filters) {
+    const totals = topicTotals(state.filterLetters(filters));
+    for (const person of persons) {
+        const { all, bare } = totals.get(person.key) || { all: person.letters, bare: 0 };
+        Object.assign(person, { allLetters: all, withoutTopics: bare, share: person.letters / (all - bare) });
+    }
+}
+
+// Persons the comparison draws at once
+const MOST_COMPARED = 3;
+
+// A person without letters in the chosen years exists all the same; „nicht gefunden“ would send the
+// reader looking for another spelling
+function notInSelection(term, filtered) {
+    const all = state.getAllLetters();
+    if (!term || filtered.length === all.length) return '';
+    const found = new Map();
+    for (const letter of all) {
+        for (const person of new Map([...letterSenders(letter), ...letterRecipients(letter)].map(p => [personKey(p), p])).values()) {
+            if (!personKey(person) || !searchableText(person.name || '').includes(term)) continue;
+            const entry = found.get(personKey(person)) || { name: person.name, letters: 0 };
+            entry.letters++;
+            found.set(personKey(person), entry);
+        }
+    }
+    const first = [...found.values()].sort((a, b) => b.letters - a.letters).slice(0, 3);
+    return first.map(p => `${escapeHtml(p.name)}: ${p.letters.toLocaleString('de-DE')} ${p.letters === 1 ? 'Brief' : 'Briefe'} im Bestand, keiner davon in dieser Auswahl`).join('<br>');
+}
+
+/** Letters per person, and how many of them have no topic recorded */
+export function topicTotals(letters) {
+    const totals = new Map();
+    for (const letter of letters) {
+        const bare = !letter.mentions?.subjects?.length;
+        for (const key of new Set([...letterSenders(letter), ...letterRecipients(letter)].map(personKey))) {
+            const entry = totals.get(key) || { all: 0, bare: 0 };
+            entry.all++;
+            if (bare) entry.bare++;
+            totals.set(key, entry);
+        }
+    }
+    return totals;
+}
+
+// Ordering by share exists only while a topic is chosen
+function syncShareSort(offered) {
+    const select = elements.personSort;
+    if (!select) return;
+    const option = select.querySelector('option[value="share-desc"]');
+    if (offered && !option) select.add(new Option('Anteil des Themas', 'share-desc'), 0);
+    if (!offered && option) {
+        option.remove();
+        if (personsSortOrder === 'share-desc') personsSortOrder = select.value = 'letters-desc';
+    }
+}
+
 // A person without own letters: the name opens the letters that mention that person. No star, because
 // the basket resolves its persons from the correspondents
 function mentionedCard(person) {
@@ -346,7 +421,7 @@ function mentionedCard(person) {
         <div class="person-card person-card--mentioned" data-id="${key}" data-name="${name}">
             <div class="person-info">
                 <div class="person-name" title="${name}"><button type="button" class="person-filter-btn" data-id="${key}" title="${name} öffnen">${name}</button></div>
-                <div class="person-stats"><span>nur erwähnt, in ${person.mentions.toLocaleString('de-DE')} ${person.mentions === 1 ? 'Brief' : 'Briefen'}</span></div>
+                <div class="person-stats"><span>nur erwähnt, in ${person.mentions.toLocaleString('de-DE')} ${person.mentions === 1 ? 'Brief' : 'Briefen'}${person.writesElsewhere ? ' dieser Auswahl' : ''}</span></div>
             </div>
         </div>`;
 }

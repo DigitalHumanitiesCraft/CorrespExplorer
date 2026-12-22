@@ -4,14 +4,14 @@
 // groups and rows (renderLetterGroups).
 
 import { isInBasket } from '../basket.js';
-import { debounce, escapeHtml, openModal, closeModal, personKey, letterSenders, letterRecipients, foldText, searchableText, isKnownPlace, findCorrespondent } from '../utils.js';
+import { debounce, escapeHtml, openModal, closeModal, personAuthority, personKey, mentionKeyIn, letterSenders, letterRecipients, foldText, searchableText, isKnownPlace, findCorrespondent } from '../utils.js';
 import { conflictingDay, renderLetterEvidence } from '../letter-evidence.js';
 import { dateSearchTerms, formatDateWithPrecision, formatPersonName, formatPlaceName, getDatePrecisionClass, sharedLetterLabel } from '../formatters.js';
 import { LANGUAGE_COLORS, LETTER_FEATURES, NO_LANGUAGE, isRestLanguage, languageLabel } from '../constants.js';
 import { state, isLetterBetween } from '../state-manager.js';
 import { elements } from '../dom-cache.js';
 import { findEgo } from './network-view.js';
-import { buildCorrespSearchUrl, buildPersonLink, buildPlaceLink, correspSearchLink, detailRow, toggleBasketButton } from './view-support.js';
+import { authorityUrl, buildCorrespSearchUrl, buildPersonLink, buildPlaceLink, correspSearchLink, detailRow, toggleBasketButton } from './view-support.js';
 import { mountCalendar } from './letters-calendar.js';
 import { countOf } from '../selection-ui.js';
 
@@ -286,6 +286,29 @@ function haystackOf(letter) {
     return text;
 }
 
+/**
+ * Persons these letters mention whose name holds the search term. The search reads what stands on a
+ * letter, not whom it mentions, so without this line a person everyone writes about seems absent.
+ * @param {Array} letters
+ * @param {string} term - folded search term
+ * @param {function(Object): string} [keyOf] - key of a mention within the holding (mentionKeyIn)
+ * @returns {{key: string, name: string, count: number}[]} the most often mentioned first
+ */
+export function mentionedMatches(letters, term, keyOf = personKey) {
+    if (term.length < 3) return [];
+    const found = new Map();
+    for (const letter of letters) {
+        for (const [key, person] of new Map((letter.mentions?.persons || []).map(p => [keyOf(p), p]))) {
+            if (!key || !person.name) continue;
+            const entry = found.get(key) || { key, name: person.name, count: 0, hit: searchableText(person.name).includes(term) };
+            entry.count++;
+            found.set(key, entry);
+        }
+    }
+    return [...found.values()].filter(entry => entry.hit).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'de'));
+}
+
+const MOST_MENTIONED = 3;
 let renderedFrom = null;
 let renderedKey = '';
 
@@ -330,6 +353,23 @@ export function renderLettersList() {
         result.innerHTML = letters.length === 0 ? ''
             : `${escapeHtml(hits)}${centre ? `<span class="lv-centre">${hits ? '. ' : ''}Mit ${escapeHtml(centre.name)}: „von“ nennt den Absender, „an“ den Empfänger</span>` : ''}`;
     }
+    const mentionedHost = document.getElementById('letters-mentioned');
+    if (mentionedHost) {
+        const persons = lettersSearchTerm ? mentionedMatches(filtered, lettersSearchTerm, mentionKeyIn(state.getAllLetters())) : [];
+        mentionedHost.classList.toggle('hidden', !persons.length);
+        // A name is a button only where a filter stands for exactly the letters it counts
+        const keyOf = mentionKeyIn(state.getAllLetters());
+        const selections = persons.slice(0, MOST_MENTIONED).map(p => deps.mentionSelection(p.key,
+            filtered.filter(letter => letter.mentions?.persons?.some(mention => keyOf(mention) === p.key))));
+        mentionedHost.innerHTML = persons.length ? `Genannt in anderen Briefen: ${persons.slice(0, MOST_MENTIONED)
+            .map((p, i) => {
+                const label = `${escapeHtml(p.name)} (${countOf(p.count, p.count, p.count === 1 ? 'Brief' : 'Briefe')})`;
+                return selections[i] ? `<button type="button" data-mention="${i}">${label}</button>` : label;
+            }).join(', ')}${
+            persons.length > MOST_MENTIONED ? ` und ${persons.length - MOST_MENTIONED} weitere Namen` : ''}` : '';
+        mentionedHost.querySelectorAll('[data-mention]').forEach(button =>
+            button.addEventListener('click', selections[button.dataset.mention]));
+    }
     // The brackets are explained once where they occur, not only in a tooltip
     document.getElementById('letters-legend')?.classList.toggle('hidden',
         !letters.some(hasBrackets));
@@ -342,7 +382,7 @@ export function renderLettersList() {
         container.innerHTML = `
             <div class="empty-state">
                 <i class="fas fa-envelope" aria-hidden="true"></i>
-                <p>Keine Briefe gefunden. ${lettersSearchTerm ? 'Ändern Sie den Suchbegriff.' : ''} ${deps.hasActiveFilter() ? 'Setzen Sie die Filter in der Seitenleiste zurück.' : ''}</p>
+                <p>${lettersSearchTerm ? `Der Suchbegriff kommt bei keinem Brief${deps.hasActiveFilter() ? ' dieser Auswahl' : ''} in Absender, Empfänger, Ort, Datum oder Signatur vor.` : 'Keine Briefe gefunden.'} ${deps.hasActiveFilter() ? 'Setzen Sie die Filter in der Seitenleiste zurück.' : ''}</p>
             </div>
         `;
         return;
@@ -497,6 +537,24 @@ function jumpTo(container, top, { focus = false } = {}) {
     };
     settle(3);
     if (focus) groupEl.querySelector('.letter-toggle')?.focus({ preventScroll: true });
+}
+
+/** Scroll a rendered list to one letter and hand it the focus */
+export function showInList(container, letter) {
+    const groups = lists.get(container)?.groups || [];
+    const gi = groups.findIndex(group => group.letters.includes(letter));
+    if (gi < 0) return;
+    const start = Math.floor(groups[gi].letters.indexOf(letter) / CHUNK) * CHUNK;
+    const pending = container.querySelector(`.lv-pending[data-group="${gi}"][data-start="${start}"]`);
+    if (pending) fillChunk(container, pending);
+    const row = container.querySelectorAll('.lv-group')[gi].querySelector(`[data-letter-id="${CSS.escape(letter.id)}"]`)?.closest('.letter-card');
+    if (!row) return;
+    const settle = frames => {
+        container.scrollTop += row.getBoundingClientRect().top - container.getBoundingClientRect().top - container.clientHeight / 3;
+        if (frames > 0) requestAnimationFrame(() => settle(frames - 1));
+    };
+    settle(3);
+    row.querySelector('.letter-toggle')?.focus({ preventScroll: true });
 }
 
 const profile = { columns: [], dated: true, list: null, tops: new Set() };
@@ -672,7 +730,7 @@ function letterRowHtml(letter, { centre = null, compactDate = false } = {}) {
         </button>
         <span class="lv-date letter-date ${dateClass}">${date}</span>
         <button type="button" class="letter-toggle lv-who" aria-haspopup="dialog">${who}</button>
-        <span class="lv-place">${placeName}</span>
+        <span class="lv-place">${isKnownPlace(letter.place_sent) ? '<span class="lv-dir">aus</span> ' : ''}${placeName}</span>
         <span class="lv-lang">${language}</span>
         <span class="letter-meta lv-notes">${[
             direction?.also.length ? labelled('Auch an', namesHtml(direction.also)) : '',
@@ -767,6 +825,16 @@ function exchangeHtml(exchange) {
     return `<button type="button" class="letter-open-link letter-exchange__all">Alle ${total.toLocaleString('de-DE')} Briefe zwischen ${escapeHtml(pair)}</button>${steps}`;
 }
 
+// A person of the letter opens in the tool; the authority record is the smaller link beside it
+function personInTool(person, key = personKey(person)) {
+    if (!key) return buildPersonLink(person);
+    const ref = personAuthority(person);
+    const url = ref && authorityUrl(ref.authority, ref.id);
+    const name = escapeHtml(person.name || key);
+    return `<button type="button" class="letter-open-link letter-person" data-person="${escapeHtml(key)}" title="${name} auf der Zeitachse öffnen">${name}</button>${
+        url ? ` <a class="letter-authority" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" aria-label="${name} in ${escapeHtml(ref.authority.toUpperCase())}">${escapeHtml(ref.authority.toUpperCase())}</a>` : ''}`;
+}
+
 /**
  * Dialog of one letter with everything the source records about it
  * @param {string|object} record - Pass a source record when the current selection already has it.
@@ -798,10 +866,10 @@ export function showLetterDetail(record, pair = null) {
 
     html += '<div class="letter-detail-section">';
     html += '<h4>Grunddaten</h4>';
-    html += detailRow('Absender', buildPersonLink(letter.sender));
+    html += detailRow('Absender', personInTool(letter.sender));
     // The source names several senders, such as a person and a publishing house
     if (letter.senders) html += detailRow('Absender laut Quelle', letter.senders.map(p => escapeHtml(p.name)).join('; '));
-    html += detailRow('Empfänger', letterRecipients(letter).map(buildPersonLink).join('; ') || buildPersonLink(null));
+    html += detailRow('Empfänger', letterRecipients(letter).map(p => personInTool(p)).join('; ') || buildPersonLink(null));
     if (letter.language?.label) html += detailRow('Sprache', escapeHtml(letter.language.label));
     html += renderLetterEvidence(letter, deps.getLetterEvidenceContext(letter), buildPersonLink);
     // Further places of sending the source names; the place above stays the one the views count
@@ -863,7 +931,7 @@ export function showLetterDetail(record, pair = null) {
 
     const mentionSections = [
         ['Erwähnte Themen', letter.mentions?.subjects, s => escapeHtml(s.label)],
-        ['Erwähnte Personen', letter.mentions?.persons, p => buildPersonLink(p)],
+        ['Erwähnte Personen', letter.mentions?.persons, p => personInTool(p, mentionKeyIn(state.getAllLetters())(p))],
         ['Erwähnte Orte', letter.mentions?.places, p => buildPlaceLink(p)]
     ];
     for (const [heading, items, render] of mentionSections) {
@@ -897,6 +965,10 @@ export function showLetterDetail(record, pair = null) {
         showLetterDetail(btn.dataset.letterId);
         modal.querySelector('.modal-close')?.focus();
     }));
+    body.querySelectorAll('.letter-person').forEach(btn => btn.addEventListener('click', () => {
+        closeModal(modal);
+        deps.openPerson(btn.dataset.person);
+    }));
     // Stepping keeps the focus on the same step, at the end of the exchange on the other one
     body.querySelectorAll('.letter-exchange__step').forEach(btn => btn.addEventListener('click', () => {
         const { step } = btn.dataset;
@@ -905,7 +977,7 @@ export function showLetterDetail(record, pair = null) {
     }));
     body.querySelector('.letter-exchange__all')?.addEventListener('click', () => {
         closeModal(modal);
-        deps.showExchange(personKey(exchange.person), personKey(exchange.partner));
+        deps.showExchange(personKey(exchange.person), personKey(exchange.partner), letter);
     });
 
     const basketBtn = body.querySelector('.btn-basket[data-letter-id]');

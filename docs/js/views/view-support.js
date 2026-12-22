@@ -3,7 +3,7 @@
 // detail dialogs. Kept here so the views do not each carry their own copy.
 
 import { escapeHtml, personKey, personAuthority, placeKey, showToast, subjectKey, findCorrespondent } from '../utils.js';
-import { BASKET_LIMITS, LETTER_FEATURES, languageLabel } from '../constants.js';
+import { BASKET_LIMITS, LETTER_FEATURES, NO_LANGUAGE, languageLabel } from '../constants.js';
 import { isInBasket, addToBasket, removeFromBasket } from '../basket.js';
 import { state } from '../state-manager.js';
 
@@ -42,10 +42,16 @@ function subjectLabel(key, letters) {
 
 // Above this many languages the mark counts them instead of naming each
 const NAMED_LANGUAGES = 3;
+
+// „ohne Spanisch“ says more than „17 Sprachen“ when few are left out
+function withoutLanguages(chosen, letters) {
+    const left = [...new Set(letters.map(l => l.language?.code || NO_LANGUAGE))].filter(code => !chosen.includes(code));
+    return left.length && left.length <= NAMED_LANGUAGES && left.length < chosen.length ? `ohne ${joinGerman(left.map(languageLabel))}` : '';
+}
 const QUALITY_MARKS = [
     ['preciseDates', 'Datierung auf den Tag genau'],
     ['knownPersons', 'nur identifizierte Personen'],
-    ['locatedPlaces', 'nur lokalisierte Orte']
+    ['locatedPlaces', 'nur lokalisierte Absendeorte']
 ];
 
 /**
@@ -64,6 +70,7 @@ export function selectionMarks(filters, letters) {
         add('person', `${isMentionFilter(filters.person, letters) ? 'Erwähnung von ' : ''}${personName(filters.person, letters)}`);
         if (filters.partner) add('partner', personName(filters.partner, letters), ' und ');
     }
+    if (filters.mention) add('mention', `Erwähnung von ${personName(filters.mention, letters)}`);
     if (filters.place) add('place', placeName(filters.place, letters));
     if (filters.temporal?.undated) {
         add('time', 'ohne Jahr');
@@ -76,7 +83,7 @@ export function selectionMarks(filters, letters) {
     if (filters.languages) {
         const names = filters.languages.map(languageLabel);
         add('languages', names.length === 0 ? 'keine Sprache'
-            : names.length > NAMED_LANGUAGES ? `${names.length} Sprachen`
+            : names.length > NAMED_LANGUAGES ? withoutLanguages(filters.languages, letters) || `${names.length} Sprachen`
                 : names.join(' oder '));
     }
     if (filters.subject) add('subject', subjectLabel(filters.subject, letters));
@@ -104,6 +111,7 @@ export function describeFilters(filters, letters) {
     } else if (filters.person) {
         parts.push(`${isMentionFilter(filters.person, letters) ? 'Erwähnung von' : 'Person'} „${personName(filters.person, letters)}“`);
     }
+    if (filters.mention) parts.push(`Erwähnung von „${personName(filters.mention, letters)}“`);
     if (filters.place) parts.push(`Absendeort „${placeName(filters.place, letters)}“`);
     if (filters.subject) parts.push(`Thema „${subjectLabel(filters.subject, letters)}“`);
     if (filters.temporal?.undated) {

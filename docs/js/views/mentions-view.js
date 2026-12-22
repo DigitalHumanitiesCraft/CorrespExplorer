@@ -1,7 +1,8 @@
 // Mentions Flow View
 // Sankey diagram showing person mention relationships
 
-import { escapeHtml, foldText, motionMs, personKey, searchableText } from '../utils.js';
+import { escapeHtml, foldText, letterRecipients, letterSenders, mentionKeyIn, motionMs, personKey, searchableText } from '../utils.js';
+import { plural } from '../formatters.js';
 import { openLetterEvidence } from './letters-drawer.js';
 import { elements } from '../dom-cache.js';
 import { state } from '../state-manager.js';
@@ -12,10 +13,17 @@ import { LANGUAGE_COLORS } from '../constants.js';
 // Module state
 let selectedMentionsPerson = null;
 let followedFilter = null;
+// The view opens with the most mentioned person until the reader names one
+let chosenByReader = false;
+// The person came from the filter of all views, so the choice ends with the filter
+let chosenByFilter = false;
+// Persons drawn on each side; the table below the figure lists every pair
+const MOST_NODES = 15;
 
 // External dependencies - injected via init
 let getFilteredLetters = null;
 let renderLanguageKey = null;
+let mentionSelection = null;
 
 // Below this width the side columns get short labels, the full name stays in a <title>
 const NARROW_WIDTH = 480;
@@ -27,6 +35,7 @@ const NARROW_WIDTH = 480;
 export function initMentionsView(deps) {
     getFilteredLetters = deps.getFilteredLetters;
     renderLanguageKey = deps.renderLanguageKey;
+    mentionSelection = deps.mentionSelection;
 
     initMentionsFlowViewInternal();
 }
@@ -51,7 +60,7 @@ function initMentionsPersonAutocomplete() {
         const personsMap = new Map();
         getFilteredLetters().forEach(letter => {
             (letter.mentions?.persons || []).forEach(person => {
-                const id = personKey(person);
+                const id = mentionKeyIn(state.getAllLetters())(person);
                 if (!id) return;
                 if (!personsMap.has(id)) {
                     personsMap.set(id, { id, name: person.name || id, mentionCount: 0 });
@@ -66,13 +75,9 @@ function initMentionsPersonAutocomplete() {
 
     function selectPerson(person) {
         selectedMentionsPerson = person;
+        chosenByReader = true;
+        chosenByFilter = false;
         input.value = person.name;
-
-        const selectedDisplay = elements.getById('mentions-flow-selected-person');
-        if (selectedDisplay) {
-            selectedDisplay.textContent = `${person.mentionCount.toLocaleString('de-DE')} ${person.mentionCount === 1 ? 'Erwähnung' : 'Erwähnungen'} in der Auswahl`;
-        }
-
         renderMentionsFlowForPerson(person);
     }
 
@@ -114,6 +119,48 @@ function initMentionsPersonAutocomplete() {
     input.addEventListener('focus', showAllAlphabetically);
 }
 
+function personNameOf(key) {
+    for (const letter of state.getAllLetters()) {
+        const person = [...letterSenders(letter), ...letterRecipients(letter), ...(letter.mentions?.persons || [])].find(p => personKey(p) === key);
+        if (person?.name) return person.name;
+    }
+    return null;
+}
+
+/**
+ * Who names a person and whom that person names, each with the letters themselves. A sender counts by
+ * personKey, so one without authority record counts like any other.
+ * @param {Array} letters
+ * @param {string} key - personKey of the person
+ * @param {function(Object): string} [keyOf] - key of a mention within the holding (mentionKeyIn)
+ * @returns {{naming: Array, writers: Array, named: Array}} the letters that mention the person, their
+ *   senders, and the persons mentioned in the person's own letters, the most frequent first
+ */
+export function mentionFlows(letters, key, keyOf = personKey) {
+    const writers = new Map();
+    const named = new Map();
+    const naming = [];
+    const add = (map, id, name, letter) => {
+        if (!map.has(id)) map.set(id, { id, name, letters: [] });
+        map.get(id).letters.push(letter);
+    };
+    for (const letter of letters) {
+        const mentions = new Map((letter.mentions?.persons || []).map(p => [keyOf(p), p]));
+        const senders = letterSenders(letter);
+        const isSender = senders.some(p => personKey(p) === key);
+        if (isSender) {
+            for (const [id, p] of mentions) if (id && id !== key) add(named, id, p.name || id, letter);
+        } else if (mentions.has(key)) {
+            naming.push(letter);
+            const known = senders.filter(personKey);
+            if (known.length) known.forEach(p => add(writers, personKey(p), p.name || personKey(p), letter));
+            else add(writers, '', 'Absender unbekannt', letter);
+        }
+    }
+    const ordered = map => [...map.values()].sort((a, b) => b.letters.length - a.letters.length || a.name.localeCompare(b.name, 'de'));
+    return { naming, writers: ordered(writers), named: ordered(named) };
+}
+
 /**
  * Main render function for mentions flow
  */
@@ -124,13 +171,25 @@ export function renderMentionsFlow() {
 
     // A person the letters only mention, chosen in another view, is the person of this one too. The
     // search of this view may move on until the filter names another person
-    const chosen = state.getOnlyMentioned().get(state.filters.person);
-    if (chosen && followedFilter !== chosen.key) {
-        selectedMentionsPerson = { id: chosen.key, name: chosen.person.name || chosen.key, mentionCount: chosen.letters };
+    const chosen = state.filters.mention || state.filters.person;
+    if (chosen && followedFilter !== chosen) {
+        const name = personNameOf(chosen);
+        if (name) {
+            selectedMentionsPerson = { id: chosen, name };
+            chosenByReader = true;
+            chosenByFilter = true;
+            const input = elements.getById('mentions-person-search');
+            if (input) input.value = name;
+        }
+    } else if (!chosen && chosenByFilter) {
+        chosenByReader = false;
+        chosenByFilter = false;
         const input = elements.getById('mentions-person-search');
-        if (input) input.value = selectedMentionsPerson.name;
+        if (input) input.value = '';
     }
-    followedFilter = chosen?.key || null;
+    followedFilter = chosen || null;
+    // Without a choice the figure follows the selection: its most mentioned person
+    if (!chosenByReader) selectedMentionsPerson = null;
 
     // If no person selected, auto-select the most mentioned person
     if (!selectedMentionsPerson) {
@@ -138,7 +197,7 @@ export function renderMentionsFlow() {
         filteredLetters.forEach(letter => {
             const mentions = letter.mentions?.persons || [];
             mentions.forEach(person => {
-                const id = personKey(person);
+                const id = mentionKeyIn(state.getAllLetters())(person);
                 if (!id) return;
                 const name = person.name || id;
                 if (!personsMap.has(id)) {
@@ -153,22 +212,16 @@ export function renderMentionsFlow() {
 
         if (sortedPersons.length > 0) {
             selectedMentionsPerson = sortedPersons[0];
-            // Update input field and ensure dropdown is closed
-            const input = elements.getById('mentions-person-search');
-            const dropdown = elements.getById('mentions-person-dropdown');
-            if (input) {
-                input.value = selectedMentionsPerson.name;
-            }
-            if (dropdown) {
-                dropdown.classList.add('hidden');
-            }
+            // The field stays empty, because nobody has searched yet; the line beside it names the person
+            elements.getById('mentions-person-dropdown')?.classList.add('hidden');
         }
     }
 
     if (placeholder) {
         if (!selectedMentionsPerson) {
             placeholder.style.display = 'flex';
-            placeholder.innerHTML = '<i class="fas fa-info-circle"></i><p>Keine Personen mit Erwähnungen im Datensatz</p>';
+            placeholder.innerHTML = '<i class="fas fa-info-circle" aria-hidden="true"></i><p>In dieser Auswahl nennt kein Brief eine Person.</p>';
+            ['mentions-flow-graph', 'mentions-flow-selected-person', 'mentions-flow-table'].forEach(id => elements.getById(id)?.replaceChildren());
         } else {
             renderMentionsFlowForPerson(selectedMentionsPerson);
         }
@@ -188,55 +241,32 @@ function renderMentionsFlowForPerson(person) {
     // Clear previous
     container.innerHTML = '';
 
-    // Build data for this specific person
-    // Two scenarios:
-    // 1. Person is a correspondent (sender) - show who they mention
-    // 2. Person is mentioned - show who mentions them
-
-    const mentionedByPerson = [];  // Person mentions these people
-    const personMentionedBy = [];  // These people mention the person
-    // Each flow counts its letters by language, so it can stand in the colour of the most frequent
-    // one, as every mark of the explorer does (design.md, rule 5)
-    const tally = (list, id, name, letter) => {
-        let entry = list.find(x => x.id === id);
-        if (!entry) list.push(entry = { id, name, count: 0, languages: new Map() });
-        entry.count++;
-        const category = languageCategory(letter.language?.code);
-        entry.languages.set(category, (entry.languages.get(category) || 0) + 1);
-    };
-
-    filteredLetters.forEach(letter => {
-        const senderId = letter.sender?.id;
-        const senderName = letter.sender?.name || 'Unbekannt';
-        const mentions = letter.mentions?.persons || [];
-
-        // Check if this person is the sender - show who they mention
-        if (senderId === person.id) {
-            mentions.forEach(m => {
-                const mentionId = personKey(m);
-                // Skip self-references
-                if (mentionId === person.id) return;
-                tally(mentionedByPerson, mentionId, m.name || m.id, letter);
-            });
-        }
-
-        // Check if this person is mentioned in the letter
-        const isMentioned = mentions.some(m => personKey(m) === person.id);
-        // Skip if sender is the same person (self-reference)
-        if (isMentioned && senderId && senderId !== person.id) {
-            tally(personMentionedBy, senderId, senderName, letter);
-        }
-    });
-
-    // Sort by count; the language of a flow is the most frequent among its letters, ties going to
-    // the earlier language of the page order
+    const keyOf = mentionKeyIn(state.getAllLetters());
+    const flows = mentionFlows(filteredLetters, person.id, keyOf);
+    // The person filter leaves only letters from and to that person, and nobody else can mention the
+    // person there; who does stands in the letters of all others under the same further filters
+    if (state.filters.person === person.id && !state.isOnlyMentioned(person.id)) {
+        const { naming, writers } = mentionFlows(state.filterLetters({ ...state.filters, person: null, partner: null }), person.id, keyOf);
+        Object.assign(flows, { naming, writers });
+    }
+    // Each flow stands in the colour of the most frequent language of its letters, as every mark of the
+    // explorer does (design.md, rule 5); ties go to the earlier language of the page order
     const order = Object.keys(LANGUAGE_COLORS);
-    [mentionedByPerson, personMentionedBy].forEach(list => {
-        list.sort((a, b) => b.count - a.count);
-        list.forEach(entry => {
-            entry.language = [...entry.languages].sort((a, b) => b[1] - a[1] || order.indexOf(a[0]) - order.indexOf(b[0]))[0][0];
+    const withLanguage = entry => {
+        const languages = new Map();
+        entry.letters.forEach(letter => {
+            const category = languageCategory(letter.language?.code);
+            languages.set(category, (languages.get(category) || 0) + 1);
         });
+        const [language] = [...languages].sort((x, y) => y[1] - x[1] || order.indexOf(x[0]) - order.indexOf(y[0]))[0];
+        return { ...entry, count: entry.letters.length, language };
+    };
+    const personMentionedBy = flows.writers.map(withLanguage);
+    const mentionedByPerson = flows.named.map(withLanguage);
+    const openNaming = () => openLetterEvidence(`Nennt ${person.name}`, flows.naming, {
+        onSelect: mentionSelection(person.id, flows.naming)
     });
+    renderNote(person, flows, openNaming);
 
     // Text alternative with every pair, also those beyond the 15 nodes per side of the chart
     renderDataTable(document.getElementById('mentions-flow-table'), {
@@ -250,7 +280,7 @@ function renderMentionsFlowForPerson(person) {
 
     if (mentionedByPerson.length === 0 && personMentionedBy.length === 0) {
         placeholder.style.display = 'flex';
-        placeholder.innerHTML = '<i class="fas fa-info-circle"></i><p>Keine Mentions-Daten für diese Person</p>';
+        placeholder.innerHTML = '<i class="fas fa-info-circle" aria-hidden="true"></i><p>In dieser Auswahl nennt kein Brief diese Person, und ihre eigenen Briefe nennen niemanden.</p>';
         return;
     }
 
@@ -262,7 +292,7 @@ function renderMentionsFlowForPerson(person) {
     const nodeIndexMap = new Map();
 
     // Add "mentioned by" nodes on the left
-    personMentionedBy.slice(0, 15).forEach(p => {
+    personMentionedBy.slice(0, MOST_NODES).forEach(p => {
         const idx = nodes.length;
         nodeIndexMap.set('left-' + p.id, idx);
         nodes.push({ name: p.name, id: p.id, column: 0, language: p.language });
@@ -274,27 +304,29 @@ function renderMentionsFlowForPerson(person) {
     nodes.push({ name: person.name, id: person.id, column: 1, isCenter: true });
 
     // Add "mentions" nodes on the right
-    mentionedByPerson.slice(0, 15).forEach(p => {
+    mentionedByPerson.slice(0, MOST_NODES).forEach(p => {
         const idx = nodes.length;
         nodeIndexMap.set('right-' + p.id, idx);
         nodes.push({ name: p.name, id: p.id, column: 2, language: p.language });
     });
 
     // Create links from left to center
-    personMentionedBy.slice(0, 15).forEach(p => {
+    personMentionedBy.slice(0, MOST_NODES).forEach(p => {
         links.push({
             source: nodeIndexMap.get('left-' + p.id),
             target: centerIdx,
-            value: p.count
+            value: p.count,
+            letters: p.letters
         });
     });
 
     // Create links from center to right
-    mentionedByPerson.slice(0, 15).forEach(p => {
+    mentionedByPerson.slice(0, MOST_NODES).forEach(p => {
         links.push({
             source: centerIdx,
             target: nodeIndexMap.get('right-' + p.id),
-            value: p.count
+            value: p.count,
+            letters: p.letters
         });
     });
 
@@ -306,13 +338,16 @@ function renderMentionsFlowForPerson(person) {
 
     // Render Sankey with zoom/pan
     const width = container.clientWidth || 900;
-    const height = Math.max(400, nodes.length * 30);
+    // The whole figure stands in the space the view leaves it, as long as each name keeps a line
+    const tallest = Math.max(...[0, 1, 2].map(column => nodes.filter(n => n.column === column).length));
+    const height = Math.max(tallest * 20 + 20, (container.clientHeight || 440) - 42);
     const headerHeight = 40; // Space for column labels
     const narrow = width < NARROW_WIDTH;
     const tokens = readTokens({
         center: '--color-primary',
         text: '--color-text',
         textLight: '--color-text-light',
+        surface: '--color-bg',
         fontXs: '--font-size-xs',
         fontSm: '--font-size-sm'
     });
@@ -326,13 +361,15 @@ function renderMentionsFlowForPerson(person) {
     const labelMargin = Math.min(Math.round(width * 0.3), labelChars * 7 + 16);
     const shortName = name => name.length > labelChars ? name.substring(0, labelChars - 1) + '…' : name;
 
+    // What the figure leaves out stands at the column; the table below names everyone
+    const shownOf = list => (list.length > MOST_NODES ? `, ${MOST_NODES} von ${list.length}` : '');
     // Determine which columns have data
     const hasLeftColumn = personMentionedBy.length > 0;
     const hasRightColumn = mentionedByPerson.length > 0;
 
     const summary = `Erwähnungsfluss für ${person.name}: ` +
         `${personMentionedBy.length} Absender erwähnen die Person, die Person erwähnt ${mentionedByPerson.length} Personen. ` +
-        'Pfeiltasten wechseln den Knoten, Enter wechselt zu dieser Person.';
+        'Pfeiltasten wechseln den Knoten, Enter wechselt zu dieser Person, bei der gewählten Person öffnet Enter die Briefe, die sie nennen.';
 
     const svg = d3.select(container)
         .append('svg')
@@ -365,7 +402,7 @@ function renderMentionsFlowForPerson(person) {
                 .attr('text-anchor', 'start')
                 .style('font-size', tokens.fontXs)
                 .style('fill', tokens.textLight)
-                .text('(diese Absender erwähnen die Person)');
+                .text(`(diese Absender erwähnen die Person${shownOf(personMentionedBy)})`);
         }
     }
 
@@ -397,7 +434,7 @@ function renderMentionsFlowForPerson(person) {
                 .attr('text-anchor', 'end')
                 .style('font-size', tokens.fontXs)
                 .style('fill', tokens.textLight)
-                .text('(von der Person in Briefen erwähnt)');
+                .text(`(von der Person in Briefen erwähnt${shownOf(mentionedByPerson)})`);
         }
     }
 
@@ -457,19 +494,17 @@ function renderMentionsFlowForPerson(person) {
         })
         .on('click', function(event, d) {
             event.stopPropagation();
-            // Show letters where source mentions target
-            const senderId = d.source.column === 0 ? d.source.id : (d.source.isCenter ? person.id : null);
-            const mentionedId = d.target.column === 2 ? d.target.id : (d.target.isCenter ? person.id : null);
-            if (senderId && mentionedId) {
-                showMentionLetters(senderId, mentionedId, d.source.name, d.target.name);
-            }
+            openLetterEvidence(`${d.source.name} erwähnt ${d.target.name}`, d.letters);
         });
 
     // Nodes with click to navigate
     const navigateTo = (d) => {
-        if (d.isCenter) return; // Don't navigate to self
+        if (d.isCenter) { openNaming(); return; }
+        if (!d.id) return;
         const newPerson = { id: d.id, name: d.name, mentionCount: d.value || 0 };
         selectedMentionsPerson = newPerson;
+        chosenByReader = true;
+        chosenByFilter = false;
         const input = elements.getById('mentions-person-search');
         if (input) input.value = d.name;
         renderMentionsFlowForPerson(newPerson);
@@ -482,18 +517,17 @@ function renderMentionsFlowForPerson(person) {
         .data(layoutNodes)
         .join('g')
         .attr('class', d => d.isCenter ? 'sankey-node sankey-node-center' : 'sankey-node sankey-node-clickable')
-        .attr('role', d => d.isCenter ? null : 'button')
-        .attr('tabindex', d => d.isCenter ? null : -1)
+        .attr('role', d => d.isCenter && !flows.naming.length ? 'img' : 'button')
+        .attr('tabindex', -1)
         // A shortened label leads the name so speech input can address the node by what it shows
         .attr('aria-label', d => {
-            if (d.isCenter) return null;
+            if (d.isCenter) return flows.naming.length ? `${d.name}: ${plural(flows.naming.length, 'Brief', 'Briefe')} öffnen` : `${d.name}, in keinem Brief der Auswahl genannt`;
             const shown = shortName(d.name);
             const lead = shown === d.name ? d.name : `${shown.replace('…', '')}, ${d.name}`;
             return `${lead}: ${d.value} ${d.column === 0 ? 'Briefe mit Erwähnung der Person' : 'Erwähnungen'}`;
         })
-        .style('cursor', d => d.isCenter ? 'default' : 'pointer')
+        .style('cursor', d => d.isCenter && !flows.naming.length ? 'default' : 'pointer')
         .on('click', function(event, d) {
-            if (d.isCenter) return;
             event.stopPropagation();
             navigateTo(d);
         })
@@ -505,7 +539,7 @@ function renderMentionsFlowForPerson(person) {
                 return;
             }
             // The clickable nodes in layout order, the roving tabindex moves between them
-            const stops = node.filter(n => !n.isCenter).nodes();
+            const stops = node.nodes();
             const pos = stops.indexOf(this);
             const targets = { ArrowDown: pos + 1, ArrowRight: pos + 1, ArrowUp: pos - 1, ArrowLeft: pos - 1, Home: 0, End: stops.length - 1 };
             if (!(event.key in targets)) return;
@@ -516,7 +550,12 @@ function renderMentionsFlowForPerson(person) {
             next.focus();
         })
         .on('mouseover', function(event, d) {
-            if (d.isCenter) return;
+            if (d.isCenter) {
+                if (!flows.naming.length) return;
+                tooltip.textContent = `${plural(flows.naming.length, 'Brief', 'Briefe')} öffnen`;
+                tooltip.style.display = 'block';
+                return;
+            }
             // Visual hover feedback: brighten rect and underline text
             d3.select(this).select('rect')
                 .transition().duration(motionMs(150))
@@ -537,6 +576,7 @@ function renderMentionsFlowForPerson(person) {
             tooltip.style.top = (event.clientY - 10) + 'px';
         })
         .on('mouseout', function(event, d) {
+            tooltip.style.display = 'none';
             if (d.isCenter) return;
             // Reset visual feedback
             d3.select(this).select('rect')
@@ -548,12 +588,10 @@ function renderMentionsFlowForPerson(person) {
                 .transition().duration(motionMs(150))
                 .style('text-decoration', 'none')
                 .style('fill', tokens.text);
-            tooltip.style.display = 'none';
         });
 
-    // One roving tab stop for the side nodes, in the order left column, right column
-    const focusable = node.filter(d => !d.isCenter).nodes();
-    if (focusable.length > 0) focusable[0].setAttribute('tabindex', 0);
+    // One roving tab stop for the nodes, in the order left column, person, right column
+    node.nodes()[0]?.setAttribute('tabindex', 0);
 
     node.append('rect')
         .attr('x', d => d.x0)
@@ -567,7 +605,7 @@ function renderMentionsFlowForPerson(person) {
     // Without a right column the center node sits at the right edge, so its label goes to the left
     const labelLeft = d => d.column === 0 || (d.isCenter && !hasRightColumn);
     const labels = node.append('text')
-        .attr('x', d => labelLeft(d) ? d.x0 - 8 : (d.column === 2 ? d.x1 + 8 : d.x0 + 10))
+        .attr('x', d => labelLeft(d) ? d.x0 - 8 : d.x1 + 8)
         .attr('y', d => (d.y1 + d.y0) / 2)
         .attr('dy', '0.35em')
         .attr('text-anchor', d => labelLeft(d) ? 'end' : 'start')
@@ -576,6 +614,8 @@ function renderMentionsFlowForPerson(person) {
         .style('font-weight', d => d.isCenter ? '700' : 'normal')
         .style('fill', tokens.text)
         .style('pointer-events', 'none');
+    // The name of the person lies over the flows, so it stands on a rim of the page colour
+    labels.filter(d => d.isCenter).style('paint-order', 'stroke').style('stroke', tokens.surface).style('stroke-width', '4px');
     labels.filter(d => !d.isCenter && shortName(d.name) !== d.name)
         .append('title')
         .text(d => d.name);
@@ -615,21 +655,21 @@ function renderMentionsFlowForPerson(person) {
 }
 
 /**
- * Show modal with letters where sender mentions mentionedPerson
+ * The line beside the search field: how many letters of the selection mention the person, as the
+ * button that opens them
  */
-function showMentionLetters(senderId, mentionedId, senderName, mentionedName) {
-    const filteredLetters = getFilteredLetters();
-
-    // Find all letters where sender mentions the person
-    const relevantLetters = filteredLetters.filter(letter => {
-        const letterSenderId = letter.sender?.id;
-        const mentionIds = (letter.mentions?.persons || []).map(personKey);
-        return letterSenderId === senderId && mentionIds.includes(mentionedId);
-    });
-
-    if (relevantLetters.length === 0) {
-        return;
+function renderNote(person, { naming }, openNaming) {
+    const note = elements.getById('mentions-flow-selected-person');
+    if (!note) return;
+    note.replaceChildren();
+    if (!chosenByReader) note.append(`Am häufigsten genannt ist ${person.name}. `);
+    if (naming.length) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'mf-bar__open';
+        button.textContent = `${plural(naming.length, 'Brief nennt', 'Briefe nennen')} ${chosenByReader ? person.name : 'diese Person'}`;
+        button.addEventListener('click', openNaming);
+        note.append(button, '. ');
     }
-
-    openLetterEvidence(senderName + ' erwähnt ' + mentionedName, relevantLetters);
+    note.append('Ein Klick auf ein Band öffnet seine Briefe.');
 }
