@@ -40,6 +40,14 @@ Ohne Entscheidung möglich:
 
 ## Einträge
 
+### 2026-12-22 Aufräumrunde, Journal verdichtet
+
+- Anlass: Auftrag des Operators zu einer Aufräumrunde, übermittelt von der koordinierenden Session.
+- Geändert: Die 30 Einträge vom 12. und 13. Dezember stehen im Wortlaut in [journal-archive.md](journal-archive.md) und hier als vier Meilensteine. Der Ausgangsstand ist `ea10fa3`. Die übrigen Einträge blieben, weil sie schon verdichtet oder für die laufende Arbeit nötig sind.
+- Entschieden von der Session unter demselben Auftrag, umkehrbar: Ein Jahr wird nicht aus einer Datierung gelesen, die nur als Text vorliegt, weil das Werkzeug Quellenangaben nicht deutet ([data.md](data.md)). Die Prüfaufgabe Graz und Wien behält die Trennung nach Kennung ([atlas.md](atlas.md#forschungsaufgabe-und-nutzungsprüfung)).
+- Korrigiert: Der Widerspruch zwischen Auswahl und Grafik im Briefwechsel stand im Plan noch als offen, behoben ist er seit `79d76b9`. `CLAUDE.md` beschrieb die Filter der Übersicht nach dem Stand vor dem Umbau und verweist jetzt auf die Dokumente. Keine Regel ist geändert.
+- Belege: Ein Skript prüfte vor der Kürzung jede Überschrift und jeden Wortlaut im Archiv, danach alle Commit-Kennungen der verdichteten Einträge in den Meilensteinen und die Anker der neuen Links.
+
 ### 2026-12-22 Neuer Einstieg mit Gesamtverlauf und vier Wegen
 
 - Anlass: Eine andere Session des Operators ließ beide Einstiege an Bildern unabhängig prüfen und nannte fünf Mängel des neuen.
@@ -133,144 +141,38 @@ Ohne Entscheidung möglich:
 - Geprüft: Ein unabhängiges Gegenlesen bestätigte die Zahlen am Bestand. Es fand, dass die sichtbare Figur keine Erwähnungen zeigt und kein Weg von der Zahl zu den Briefen führt.
 - Offen: Ob die Erwähnungen sichtbar werden sollen. Die Fassung ist lokal und nicht veröffentlicht.
 
-### 2026-12-13 Zählung im Themennetz
+### 2026-12-13, Übersicht verbunden, Ortsdetail, Rückwege und Zählung im Themennetz
 
-- Der [Vergleich der drei Einstiege](testing.md#direktlinks-zu-raum-themen-und-erwähnungen) trennt die Nachweise für Absendeort, Schlagwort und Personenerwähnung. Der öffentliche Vergleichsstand war `e39ae64`.
-- Die lokale Änderung zählt Schlagwörter einmal je Brief. Vorher schloss das Themennetz Briefe mit nur einem Schlagwort schon vor der Knotenzählung aus. Die [fachlichen Grenzen](data.md#drei-zugänge-zum-schuchardt-bestand) gelten unabhängig von der Darstellung. Die Folien blieben unverändert. Im anschließenden Abgleich der Repositories ging die Korrektur mit `9401a9e` online.
+- Anlass: Die öffentliche Startansicht und ein lokal geöffnetes Grazer Ortsdetail unterschieden sich.
+- Geändert: Auf `ed144cf` aufbauend verbinden die Startseite und die Auswahl im Atlas den Bestand mit der Übersicht. Die Netzwerksuche trennt Zentrum und Briefzugang, die Zeitansicht öffnet Kalender und Chronik, die historischen URLs sind bedienbar. Auf der Basis `86c681d` ist im klassischen Explorer die direkte Ortsauswahl vom Absendeortfilter getrennt, und ein offener Briefdialog schließt bei der Rückkehr.
+- Korrigiert: Das Themennetz schloss Briefe mit nur einem Schlagwort schon vor der Knotenzählung aus. Es zählt Schlagwörter jetzt einmal je Brief, online seit `9401a9e`, Vergleichsstand war `e39ae64`. Unabhängige Lesungen fanden einen verdeckten Tastaturfokus, überlagerte Kreisbeschriftungen und einen fehlenden Rückweg vom Brief.
+- Verworfen: die alleinige Fokusprüfung beim Ortsdetail, nach zwei Gegenlesungen. Geprüft werden auch die sichtbaren Grenzen.
+- Belege: 46 Offline-Browserprüfungen vor und nach der Korrektur bestanden, Aufgabensatz 39 bestätigt und 18 manuell, [Direktlinks](testing.md#direktlinks-zu-raum-themen-und-erwähnungen), [Ansichten und Rückwege](testing.md#ansichten-und-rückwege), [Ortsdetail](testing.md#direktlink-zum-ortsdetail), [fachliche Grenzen](data.md#drei-zugänge-zum-schuchardt-bestand).
 
-### 2026-12-13 Gemeinsame Übersicht und frühere Darstellungen
+### 2026-12-12, Rollenvergleich zweier Bestände
 
-- Auf `ed144cf` aufbauend verbinden die Startseite und die Auswahl im Atlas den Bestand mit der Übersicht. Die Netzwerksuche trennt Zentrum und Briefzugang. Die Zeitansicht benennt die Auflösung und öffnet Kalender und Chronik. Die historischen URLs sind bedienbar.
-- Unabhängige Lesungen fanden einen verdeckten Tastaturfokus, überlagerte Kreisbeschriftungen und einen fehlenden Rückweg vom Brief. Die [Browserprüfungen](testing.md#ansichten-und-rückwege) prüfen diese Wege gegen reale Daten. Veröffentlichungsziel ist der bestehende Pages-Build aus `main/docs`. Testmaterial bleibt lokal.
+- Anlass: Übernahme des Bestandsvergleichs und die Frage, ob eine übereinstimmende Kennung zur Kontrolle des Vergleichs genügt.
+- Entschieden: Der Atlas löst keine Register über externe Dienste auf. Der Abgleich zwischen Normdateien über eine lokal geladene Konkordanz bleibt umkehrbar und auf „Verflechtungen“ beschränkt. Die Zahlen öffnen ihre Belege im vorhandenen Lesebereich, und die Ansicht bleibt auf die geladenen Angaben beschränkt. Die direkte Rollenprüfung gilt auch in der Bestandsliste.
+- Befund: Die Bereinigung von Leerraum an Normverweisen erhöht die Zahl gemeinsamer Kennungen von 76 auf 88, verteilt auf 1, 24, 1 und 62. Das nicht numerische Ende eines weiteren GND-Verweises bleibt ungeklärt. In der Druckedition mit doppelt vergebener Nummer 651 bleiben 687 Datensätze getrennt. Bei der Postkarte `o:hsa.letter.8307` verändert die Lesart des Jahres die Zahl der Briefe, die als Beleg gelten. Konstante Schnittmengen können Unterschiede im Personenkreis verdecken.
+- Geändert: Ein leerer Vergleich unterscheidet fehlende Kennungen, getrennte Register und ausbleibende direkte Treffer. Jede Richtung öffnet ihre eigene Belegliste, ausgenommene Rollen und beide Datierungen sind sichtbar, der Paarvergleich lässt sich auch ohne Prüfhinweis exportieren. Kurze Briefnummern ersetzen die GAMS-Adressen in der Beschriftung, die vollständigen Verweise bleiben im Paarbericht.
+- Korrigiert: Die Bestandsliste zählte einen in „Verflechtungen“ beanstandeten Brief mit. Ein doppelt geschriebener Schlüssel in der Konkordanz konnte einen Widerspruch verbergen, der Import weist solche Dateien jetzt zurück.
+- Belege: [Modultests](../docs/js/tests/test-overlap.js), [Rollenvergleich und Quellenbelege](testing.md#rollenvergleich-und-quellenbelege), [Erschließung](testing.md#erschließung-prüfen), [Zählregeln](data.md#erschließung-der-auswahl), Kennungen in [data.md](data.md#kennungen-im-rollenvergleich). Messung der sichtbaren Zeilen gegen `fa6fe19`: bei 360 Pixeln drei statt zwei, bei 1280 sieben statt vier. Bearbeitungszeit und Verständnis wurden nicht erhoben.
 
-### 2026-12-13 Ortsdetail und Rückweg
+### 2026-12-12, Import, Quellenidentität und Wissenskorb
 
-Anlass war der Unterschied zwischen der öffentlichen Startansicht und einem lokal geöffneten Grazer Ortsdetail. Auf der Basis `86c681d` haben wir beim klassischen Explorer die direkte Ortsauswahl vom Absendeortfilter getrennt. Die sichtbaren Aktionen stehen beim Namen, ein offener Briefdialog schließt bei der Rückkehr. Den ursprünglichen Ansatz mit alleiniger Fokusprüfung haben wir nach zwei Gegenlesungen verworfen. Die [Browserprüfung](testing.md#direktlink-zum-ortsdetail) kontrolliert auch die sichtbaren Grenzen.
+- Korrigiert: Ein gleicher Dateiname konnte unterschiedliche Quellen demselben Wissenskorb zuweisen. Eine Leerzeile in einer Kopie führte zu einem weiteren Beleg ohne Briefnummer, der Import hält konkurrierende Fassungen jetzt auseinander. Die Meinong-Abfrage erschien seitenweise als mehrere Bestände. Die Schnitzler-Hauptdatei überschritt nach dem Einlesen das Kontingent im Tab, der Import ist jetzt komprimiert, und die zusätzliche unkomprimierte Kopie für den Korb entfällt. Bei geringer Fensterhöhe überdeckte die Ortstabelle die Schaltfläche für den Korb.
+- Geändert: Der Personenvergleich nennt gemeinsame Briefpartner nach Gegenrolle. Die gefilterte Ortsliste bleibt nach einer leeren Suche mit der Tastatur erreichbar.
+- Grenze: Eine dauerhafte Ablage ist mit dem komprimierten Import nicht verbunden. Ein gemeinsamer Quellenverweis kann auch nach der Zusammenführung in zwei Auswahlgruppen vorkommen.
+- Belege: Ausgangsstand `d5865fc`, 46 Browserprüfungen einschließlich der Modulprüfung bestanden, Aufgabensatz 39 bestätigt und 18 manuell. [Quellenprüfung](testing.md#quellenprüfung-und-tastatur), [Import](testing.md#import-filter-und-verlauf), [Wissenskorb](testing.md#ort-und-person-im-wissenskorb). Die [Build-Prüfung](testing.md#website-und-testdaten) mit Jekyll 4.4.1 fand alle regulären Dateien in der Ausgabe, die Testpfade waren nicht erreichbar.
 
-Vor und nach der Korrektur bestanden alle 46 Offline-Browserprüfungen einschließlich des Modultests. Der feste Aufgabensatz ergab jeweils 39 automatisch bestätigte Antworten und 18 manuelle Aufgaben. Die neue Gestaltung ist damit nicht abgenommen. Keine Änderung der veröffentlichten Fassung.
+### 2026-12-12, Datum, Übermittlung, Sicherheit und Rollen in Beleg und Export
 
-### 2026-12-12 Dokumentationsabgleich
-
-Die [Parserbeschreibung](data.md#was-der-parser-liest) unterscheidet den erhaltenen Empfangsort von der offenen Zuordnung zur einzelnen Handlung. Die Beschreibungen der Testquellen folgen den tatsächlichen Importprüfungen. Der [Projekteinstieg](project.md#worum-es-geht) hält den Vorrang der Einzelbestandserkundung fest.
-
-### 2026-12-12 Quellenidentität und gemeinsame Briefpartner
-
-Ein gleicher Dateiname konnte unterschiedliche Quellen demselben Wissenskorb zuweisen. Die [Quellenprüfung](testing.md#quellenprüfung-und-tastatur) kontrolliert die Wiederherstellung. Der Personenvergleich nennt gemeinsame Briefpartner nach Gegenrolle. Die gefilterte Ortsliste bleibt auch nach einer leeren Suche mit der Tastatur erreichbar. Der Ausgangsstand ist `d5865fc`. Der abschließende lokale Lauf bestand 46 Browserprüfungen einschließlich der Modulprüfung. Der Aufgabensatz ergab 39 bestätigte Antworten und 18 manuell zu beurteilende Aufgaben. Die fachliche Abnahme steht aus.
-
-### 2026-12-12 Ortsauswahl im Wissenskorb
-
-Bei geringer Fensterhöhe überdeckte der Bereich der Ortstabelle die Schaltfläche für den Korb. Ortsliste und Detail nutzen nun die Höhe der gemeinsamen Zeile. Die [Bedienprüfung](testing.md#ort-und-person-im-wissenskorb) umfasst auch die Personenauswahl und den Export.
-
-### 2026-12-12 Datumswortlaut und Wissenskorb
-
-Bei der Suche nach abweichenden Versanddaten fehlte der Wortlaut in der klassischen Liste. Beim Wechsel in den Korb scheiterte die zusätzliche unkomprimierte Kopie des Uploads. Die [Quellenprüfung](testing.md#suche-nach-abweichenden-tagesdaten) belegt den korrigierten Weg mit der Schnitzler-Datei. Ein Treffer über den Wortlaut ändert die zeitliche Einordnung des Briefes nicht. Die Abnahme durch den Operator bleibt offen.
-
-### 2026-12-12 Getrennte Empfangsangaben
-
-Der Test an SZDKOR.altmann-eva.3 sichert die getrennten Empfangsaktionen im [Briefexport](data.md#rollen-im-briefexport). Der Abgleich aller zehn Bestände in GOSSIP prüft die Mehrdateienbestände in beiden Dateireihenfolgen. Ohne die Positionsangabe blieben bei Zweig sämtliche Namen erhalten, obwohl die Zuordnung zur Aktion fehlte.
-
-### 2026-12-12 Rollen beim Export
-
-Die CSV enthielt einzelne Briefpartnerfelder und Themen. Die zusätzliche Spalte person_roles_json macht nun auch mehrere Beteiligte und Erwähnungen getrennt überprüfbar. Der lokale GOSSIP-Test reports/data/atlas-handoff-2026-12-12/check_roles.py prüft die acht Einzeldateien einschließlich der Kurzform cmif:mentionsPerson und einer vertauschten Briefrichtung je Datei. Die richtige historische Zuschreibung bleibt offen.
-
-### 2026-12-12 Sicherheit in Briefdetails und Export
-
-- HPE 2597 unterscheidet den unmarkierten Absender von zwei Angaben mit mittlerer Sicherheit. Die Anzeige nennt Rolle und Grad. Ein fehlender Grad bleibt offen. Der CSV-Anhang field_certainties hält Feld, nullbasierten Index, Namen und Grad fest.
-- Alle 461 betroffenen TEI-Dateien des lokalen HPE-Stands vom 14. November 2026 durch parseCMIF, JSON-Ausgabe, Rücklesen und Briefdetails geprüft. Die 441 Orts- und 26 Empfängerangaben stimmten je Brief nach Feld und Grad. Der mitgelieferte CMIF-Stand enthält diese Angaben nicht. Der Regressionstest in docs/js/tests/test-research-paths.js verwendet einen gekürzten Ausschnitt aus 2597.
-
-### 2026-12-12 Briefdialog im festen Aufgabensatz
-
-- Befund. In Brief 654 sind alle drei Kategorien gleich groß. Die unabhängige Gegenlesung erkannte, dass ein reiner Zahlenvergleich eine Vertauschung übersehen würde.
-- Geändert. [US-13 und US-14](testing.md#feste-aufgaben) prüfen den geöffneten Dialog und den Editionsverweis.
-- Belege. `verification/task_set.py` im lokalen Chrome ergab 37 bestätigte Antworten und 20 Aufgaben ohne automatische Prüfung. Danach beide Briefaufgaben mit zusätzlichem Abgleich der Bezeichnungen erfolgreich wiederholt. Eine Vertauschung der erwarteten Personen und Orte allein im Arbeitsspeicher führte wie erwartet zur Abweichung. Originalabgleich mit `docs/data/hsa.xml`, Zeilen 32 bis 53. Die menschliche Bedienprüfung bleibt offen.
-
-### 2026-12-12 Briefbelege und große Importe
-
-Befund. Die Schnitzler-Hauptdatei überschritt nach dem Einlesen das Kontingent im Tab. Zwei unabhängige Lesungen der ersten Ansichten fanden fehlende Empfangsdaten. Die zweite Prüfung fand widersprüchliche Tagesangaben.
-
-Geändert. Die [Quellenprüfung](testing.md#empfangsdatum-und-übermittlung) verbindet den komprimierten Import mit dem Empfangsdatum im Briefbeleg und im Export. Die ausführliche Quellenangabe öffnet sich auf Wunsch. Der lokale Browsertest prüfte die Auswahl nach erneutem Laden. Eine dauerhafte Ablage ist damit nicht verbunden.
-
-### 2026-12-12 Quellenangaben zur Übermittlung
-
-Befund. Eine als Vermutung gekennzeichnete Umleitung verlor im Export den Vorbehalt zum Datum. Die unabhängige Gegenprüfung fand dasselbe Problem beim Ort. Die [Quellenprüfung](testing.md#datierung-und-ort-weiterer-handlungen) bestätigt beide Fälle.
-
-Geändert. Der Parser bewahrt die Datums- und Ortsangaben der Handlung in Quellenreihenfolge. Der CSV-Export ergänzt die strukturierte Fassung neben der bisherigen Kurzform. Die Anzeige im Briefdetail bleibt unverändert. Die fachliche Abnahme steht aus.
-
-### 2026-12-12 Kurzbelege im Vergleich
-
-Die [Gegenprobe](testing.md#rollenvergleich-und-quellenbelege) benennt bei einer verbleibenden Kennung die unterschiedliche Rolle je Bestand. Kurze Briefnummern ersetzen die GAMS-Adressen des Schuchardt-Archivs in der Beschriftung. Die vollständigen Verweise bleiben im Paarbericht.
-
-### 2026-12-12 Objektkennungen im Atlas
-
-Für die Zweig-Korrespondenz stimmen Datei, XML-Kennung, Signatur und [Objektverweise](data.md#teilimporte-und-herkunft) in beiden Exporten mit den TEI-Einträgen überein. Die vollständige Gegenprüfung liegt in GOSSIP unter `reports/data/atlas-handoff-2026-12-12/check_szd_export.py`.
-
-### 2026-12-12 Gemeinsame Quellenverweise
-
-Der [Rollenvergleich](specification.md#rollenvergleich-im-atlas) zeigt, ob die gemeinsame Kennung auch nach dem Ausschluss geteilter Verweise vorkommt. Der [Vergleich mit Schuchardt](testing.md#rollenvergleich-und-quellenbelege) zeigt einen Rollenwechsel. Der Browserexport hält ihn je Seite fest.
-
-### 2026-12-12 Gespeicherte Abfragen
-
-Die Meinong-Abfrage erschien seitenweise als mehrere Bestände. Der [Importtest](testing.md#import-filter-und-verlauf) unterscheidet Suchergebnis, Datei und Briefnachweis. Ein gemeinsamer Quellenverweis kann auch nach der Zusammenführung in zwei Auswahlgruppen vorkommen.
-
-### 2026-12-12 Gemeinsame Korrespondierende
-
-Die [Gegenprüfung](testing.md#rollenvergleich-und-quellenbelege) zeigte, dass die Bestandsliste einen in „Verflechtungen“ beanstandeten Brief mitzählte. Die direkte Rollenprüfung gilt nun auch in der Bestandsliste. Die Kennung unter dem Namen macht das Kriterium sichtbar. Der experimentelle Abgleich zwischen Normdateien bleibt auf „Verflechtungen“ beschränkt.
-
-### 2026-12-12 Datumsangaben in Beleg und Export
-
-Die [Prüfung der Importreihenfolge](testing.md#datumswortlaut-und-importreihenfolge) zeigte, dass der CSV-Export den Wortlaut neben maschinenlesbaren Daten ausließ. Der Vergleich mit XML ergab eine zweite Lücke bei wiederholten Datumselementen. Beide Exporte erhalten jetzt deren Reihenfolge, Text und Attribute. Bei unterschiedlichen maschinenlesbaren Datierungen zeigt der Briefbeleg die Werte und die Auswertung folgt weiterhin dem ersten. Lokal geprüft, fachliche Abnahme offen.
-
-### 2026-12-12 Konkurrierende Quelldateien und Auswahlgrenzen
-
-Eine zusätzliche Leerzeile in einer Kopie führte zu einem weiteren Beleg ohne Briefnummer. Der [Import](testing.md#import-filter-und-verlauf) hält konkurrierende Fassungen auseinander. Der [Vergleich mit den vollständigen Dateien](testing.md#rollenvergleich-und-quellenbelege) zeigt, dass konstante Schnittmengen Unterschiede im Personenkreis verdecken können. Lokal geprüft, keine Abnahme.
-
-### 2026-12-12 Export des angezeigten Bestandspaars
-
-Der [Paarvergleich](specification.md#rollenvergleich-im-atlas) lässt sich auch ohne Prüfhinweis exportieren. Der [Quellenabgleich](testing.md#rollenvergleich-und-quellenbelege) erklärt die Differenz zwischen Quelldateien und kuratierter Auswahl. Die lokale Paarwahl bleibt im Tab nachvollziehbar. Unterschiedliche Fassungen derselben Quelle sind weiterhin gesondert zu prüfen.
-
-### 2026-12-12 Testdaten im lokalen Website-Build
-
-- Die [Build-Prüfung](testing.md#website-und-testdaten) mit Jekyll 4.4.1 fand alle regulären Dateien in der Ausgabe. Die Testpfade waren nicht erreichbar. Die vier Rollenlisten des Dreiecks ließen sich bei 360 und 1280 Pixeln öffnen. Die veröffentlichte Website wurde weder geändert noch geprüft.
-
-### 2026-12-12 Rollen in den beiden Beständen
-
-- Die Spalten der Rollenansicht übernehmen die Kurzbezeichnungen der Paarwahl, sofern sie sich unterscheiden. Beim Öffnen einer Zahl bleibt der vollständige Bestandstitel am Briefbeleg erhalten.
-- In Chrome bei 360 und 1400 Pixeln öffneten sich im [Dreiecksbeispiel](testing.md#rollenvergleich-und-quellenbelege) für die gemeinsame Kennung die Listen der gesendeten und empfangenen Briefe. Die JSON-Exporte enthielten im ersten Bestand 32 und 21, im zweiten 50 und 56 unterschiedliche Nachweise. Jede Kennung stand in der jeweils gewählten Rolle. Die Prüfung betrifft das Beispiel. Die fachliche Abnahme bleibt offen.
-
-### 2026-12-12 Erschließung der Auswahl
-
-- Anlass. Welche Briefe fehlen bei der Auswertung eines Merkmals?
-- Entschieden. Die Zahlen öffnen ihre Belege im vorhandenen Lesebereich. Die Ansicht bleibt auf die geladenen Angaben beschränkt.
-- Belege. [Klicktest und Bildschirmgrößen](testing.md#erschließung-prüfen), [Zählregeln](data.md#erschließung-der-auswahl).
-
-### 2026-12-12 Versand und Empfang
-
-- Anlass. Bei gemeinsamer Kennung kann die Richtung des Briefwechsels wechseln.
-- Geändert. Die Übersicht gruppiert weiterhin nach Beteiligung und Erwähnung. Im Detail öffnet jede Richtung ihre eigene Belegliste.
-- Belege. Im [Dreiecksbeispiel](testing.md#rollenvergleich-und-quellenbelege) wurden die Listen in beiden Bildschirmbreiten geöffnet und geschlossen.
-
-### 2026-12-12 Datierung und Rollenbelege
-
-- Anlass. Genügt eine übereinstimmende Kennung zur Kontrolle des Vergleichs?
-- Befund. Bei der Postkarte `o:hsa.letter.8307` verändert die Lesart des Jahres die Zahl der Briefe, die als Beleg gelten.
-- Geändert. Der Vergleich zeigt ausgenommene Rollen und erhält beide Datierungen im Beispiel.
-- Belege. Die [Prüfung](testing.md#rollenvergleich-und-quellenbelege) schließt den Wechsel der Lesart ein.
-
-### 2026-12-12 Belege nebeneinander
-
-Im Vergleich mit zwölf gemeinsamen Kennungen bleiben die beiden Bestände als Spalten über der Trefferliste sichtbar. Für den Vergleich mit fa6fe19 wurde die Liste in Chrome an die obere Fensterkante gesetzt. Bei 760 Pixeln Höhe sind auf 360 Pixeln Breite drei statt zwei vollständige Zeilen sichtbar, bei 1280 Pixeln sieben statt vier. Vollständig heißt, dass beide Zeilenränder im Fenster liegen. Die erste Schaltfläche öffnet den Beleg mit Enter und erhält nach Escape den Fokus zurück. Die Messung betrifft die Darstellung. Bearbeitungszeit und Verständnis wurden nicht erhoben.
-
-### 2026-12-12 Lokaler Normdatenabgleich
-
-Im Vergleich zweier Bestände ohne direkten Treffer macht eine lokal geladene Konkordanz zwölf gemeinsame Kennungen sichtbar. Der [Vergleich](data.md#kennungen-im-rollenvergleich) bleibt umkehrbar. Der Export enthält die ursprünglichen Kennungen, die Rollen und die Briefkennungen beider Seiten. Eine unabhängige Prüfung zeigte, dass ein doppelt geschriebener Schlüssel einen Widerspruch verbergen konnte. Der Import weist solche Dateien jetzt zurück.
-
-### 2026-12-12 Vergleichbarkeit der Kennungen
-
-Ein direkter Vergleich kann leer bleiben, wenn die Bestände verschiedene Normdateien verwenden. Der Atlas zeigt die Anzahl unterschiedlicher GND- und VIAF-Kennungen pro Bestand auf Anfrage. Bei leerem Vergleich unterscheidet er fehlende Kennungen, getrennte Register und ausbleibende direkte Treffer. Die [Tests](../docs/js/tests/test-overlap.js) prüfen alle drei Fälle. Der Atlas löst keine Register über externe Dienste auf.
-
-### 2026-12-12 Rollen bei gemeinsamen Kennungen
-
-Anlass war die Übernahme des Bestandsvergleichs. In der lokalen Prüfung erhöht die Bereinigung von Leerraum an Normverweisen die Zahl gemeinsamer Kennungen von 76 auf 88. Die Rollen verteilen sich auf 1, 24, 1 und 62. Das nicht numerische Ende eines weiteren GND-Verweises bleibt ungeklärt. In der Druckedition mit doppelt vergebener Nummer 651 bleiben 687 Datensätze getrennt. Belege sind [Modultests](../docs/js/tests/test-overlap.js) und [Prüfprotokoll](testing.md#rollenvergleich-und-quellenbelege). Die Änderungen sind lokal und nicht zur Veröffentlichung abgenommen.
+- Entschieden: Bei unterschiedlichen maschinenlesbaren Datierungen zeigt der Briefbeleg die Werte, und die Auswertung folgt weiterhin dem ersten. Ein Treffer über den Wortlaut ändert die zeitliche Einordnung des Briefes nicht. Ein fehlender Sicherheitsgrad bleibt offen.
+- Korrigiert: Der CSV-Export ließ den Wortlaut neben maschinenlesbaren Daten aus und verlor wiederholte Datumselemente. Eine als Vermutung gekennzeichnete Umleitung verlor den Vorbehalt zu Datum und Ort. In den ersten Ansichten fehlten Empfangsdaten. Ohne Positionsangabe blieben bei Zweig sämtliche Namen erhalten, obwohl die Zuordnung zur Aktion fehlte.
+- Geändert: Die Spalte `person_roles_json` hält mehrere Beteiligte und Erwähnungen getrennt, `field_certainties` Feld, nullbasierten Index, Namen und Grad. Der Parser bewahrt Datums- und Ortsangaben einer Handlung in Quellenreihenfolge. Die Parserbeschreibung unterscheidet den erhaltenen Empfangsort von der offenen Zuordnung zur einzelnen Handlung, und der [Projekteinstieg](project.md#worum-es-geht) hält den Vorrang der Einzelbestandserkundung fest.
+- Befund: In Brief 654 sind alle drei Kategorien gleich groß, ein reiner Zahlenvergleich würde eine Vertauschung übersehen. [US-13 und US-14](testing.md#feste-aufgaben) prüfen deshalb auch die Bezeichnungen.
+- Belege: 461 TEI-Dateien des lokalen HPE-Stands vom 14. November 2026 durch `parseCMIF`, JSON-Ausgabe, Rücklesen und Briefdetails, 441 Orts- und 26 Empfängerangaben stimmten je Brief nach Feld und Grad. `docs/js/tests/test-research-paths.js` mit einem Ausschnitt aus HPE 2597, Test an SZDKOR.altmann-eva.3, Originalabgleich von Brief 654 mit `docs/data/hsa.xml`. Prüfskripte `check_roles.py` und `check_szd_export.py` in GOSSIP unter `reports/data/atlas-handoff-2026-12-12/`. [Datumswortlaut](testing.md#datumswortlaut-und-importreihenfolge), [Übermittlung](testing.md#empfangsdatum-und-übermittlung), [Datierung und Ort weiterer Handlungen](testing.md#datierung-und-ort-weiterer-handlungen), [Suche nach abweichenden Tagesdaten](testing.md#suche-nach-abweichenden-tagesdaten), [Rollen im Briefexport](data.md#rollen-im-briefexport).
+- Offen geblieben: die historische Zuschreibung der Rollen und die fachliche Abnahme dieser vier Schritte.
 
 ### 2026-11-29, Journal verdichtet
 
