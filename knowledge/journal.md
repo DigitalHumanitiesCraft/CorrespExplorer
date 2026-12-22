@@ -36,7 +36,7 @@ Auf einem anderen Rechner weiterarbeiten:
 
 - `git fetch`, dann `git switch work/2026-12-22`. Ein Bauschritt und weitere Daten sind nicht nötig.
 - Jetzige und neue Startseite sowie die umgebaute Übersicht zeigt `python research-artefacts/entry-person-first/serve.py`. Die Adressen stehen in dessen [README](../research-artefacts/entry-person-first/README.md), die Übersicht liegt dort unter `/explore.html?json=data/hsa-letters.json`. Die frühere Übersicht zeigt die öffentliche Seite.
-- Nur auf dem Desktop liegt der Zwischenspeicher der Briefzählung je Person unter `.claude/counts-cache.json`. Ohne ihn beginnt der Lauf von vorn.
+- Der Zwischenspeicher der Briefzählung je Person (`.claude/counts-cache.json`) ist nicht in Git und fehlte am 22. Dezember 2026 auf dem Rechner dieser Session. Ohne ihn beginnt der Lauf von vorn.
 
 Ohne Entscheidung möglich:
 
