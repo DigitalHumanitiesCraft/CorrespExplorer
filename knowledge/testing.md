@@ -412,9 +412,10 @@ Ergebnisse vom 2026-12-22. Die Runden haben verschiedene Aufgaben und lassen sic
 
 Gemessen mit `check_ui_density.cjs`, Profil `work`, bei 1280 und 360 Pixeln Breite am Hugo Schuchardt Archiv.
 
-- Breit innerhalb aller Grenzen: Übersicht, Personenprofil, Vergleich, Themen, Erwähnungen. Darüber: Personenliste mit 49 statt 45 Bedienelementen und Briefliste mit 138 statt 70 Textelementen.
+- Breit innerhalb aller Grenzen: Übersicht, Personenprofil, Themen, Erwähnungen. Darüber: der Vergleich dreier Personen mit drei statt zwei Auswahlfeldern, seit er den Zeitraum anbietet, die Personenliste mit 49 statt 45 Bedienelementen und die Briefliste mit 138 statt 70 Textelementen.
 - Schmal innerhalb aller Grenzen: nur die Übersicht. Personenprofil und Vergleich liegen knapp darüber, Themen, Personenliste, Erwähnungen und Briefliste deutlich.
-- Der Kalender liegt mit seinen Tageszahlen in jeder Breite darüber. Gemessen vor den letzten Änderungen am Vergleich und an den Themenanteilen.
+- Der Kalender liegt mit seinen Tageszahlen in jeder Breite darüber.
+- Übersicht, Vergleich und Themen sind am Endstand gemessen, die übrigen vor den letzten Änderungen, die sie nicht berühren.
 
 ### Bedienprüfung der Raum-Zeit-Ansicht
 
