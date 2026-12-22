@@ -1,0 +1,669 @@
+{
+ "state": "working state after the code review fixes, the three most laborious tasks",
+ "summary": {
+  "runs": 6,
+  "solved": 6,
+  "partly": 0,
+  "wrong": 0,
+  "false_leads": 12,
+  "median_steps": 11.0,
+  "steps_per_task": {
+   "3b": [
+    15,
+    14
+   ],
+   "5a": [
+    6,
+    8
+   ],
+   "5c": [
+    6,
+    17
+   ]
+  }
+ },
+ "runs": {
+  "r5-3b": {
+   "task": "3b",
+   "result": "solved",
+   "false_leads": [
+    "the numbers above the columns vanish with the third person, years had to be set one by one",
+    "a click on a column opens a list that covers the figure",
+    "the opened list stays on 1916 while the year moves on",
+    "slanted rows, the year stands only under the last one"
+   ],
+   "steps": 15,
+   "scrolls": 6,
+   "answer": "Mit Leo Spitzer wurde der Kontakt in diesen Jahren sehr dicht: 9 Briefe 1915, 23 im Jahr 1916, 67 im Jahr 1917 und 50 im Jahr 1918, zusammen 149, alle von Spitzer an Schuchardt. Mit Julio de Urquijo riss er fast ab: 9, 2, 1 und 0 Briefe, zusammen 12, nach 24 im Jahr 1914 und vor 27 im Jahr 1919. Mit Ramón Menéndez Pidal ist aus diesen vier Jahren kein Brief verzeichnet, bei insgesamt nur 31 Briefen von 1900 bis 1927. Gezählt sind nur verzeichnete Briefe mit eindeutigem Jahr, 9 Briefe Spitzers und 6 des Wechsels mit Urquijo haben keines, und Gegenbriefe Schuchardts an Spitzer fehlen im Verzeichnis.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "87"
+     ],
+     "target": "Vergleichen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027"
+    },
+    {
+     "command": "type",
+     "args": [
+      "14",
+      "Spitzer"
+     ],
+     "target": "Auswahl A suchen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027"
+    },
+    {
+     "command": "click",
+     "args": [
+      "15"
+     ],
+     "target": "Spitzer, Leo\n447 Briefe",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027"
+    },
+    {
+     "command": "type",
+     "args": [
+      "16",
+      "Menéndez"
+     ],
+     "target": "Dritte Person suchen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027"
+    },
+    {
+     "command": "click",
+     "args": [
+      "17"
+     ],
+     "target": "Menéndez Pidal, Ramón\n31 Briefe",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "3"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "up",
+      "1"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "choose",
+     "args": [
+      "17",
+      "1915"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1915"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "3"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1915"
+    },
+    {
+     "command": "at",
+     "args": [
+      "812",
+      "275"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1916"
+    },
+    {
+     "command": "choose",
+     "args": [
+      "17",
+      "1917"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1917"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "3"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1917"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "up",
+      "5"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1917"
+    },
+    {
+     "command": "choose",
+     "args": [
+      "17",
+      "1918"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1918"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "3"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1918"
+    }
+   ]
+  },
+  "r5-5a": {
+   "task": "5a",
+   "result": "solved",
+   "false_leads": [],
+   "steps": 6,
+   "scrolls": 0,
+   "answer": "Für Wentworth Webster: Alle 55 von 55 Briefen seines Wechsels mit Schuchardt sind mit dem Thema Baskisch verschlagwortet. Bei Julio de Urquijo sind es 142 von 521 (rund 27 Prozent), bei Georges Lacombe 96 von 524 (rund 18 Prozent). In absoluten Zahlen steht Urquijo vorn, und 141 seiner Briefe nennen die Revue internationale des études basques, davon 54 zugleich Baskisch, das Umfeld war also auch dort baskisch. Die Zahlen zählen vergebene Schlagwörter und nicht den Umfang im Brieftext, wie viele Briefe gar kein Thema haben, habe ich nicht gesehen.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "86"
+     ],
+     "target": "Themenanteile",
+     "url": "/explore.html?view=topics&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "1296"
+     ],
+     "target": "Baskisch",
+     "url": "/explore.html?view=topics&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "at",
+     "args": [
+      "1070",
+      "671"
+     ],
+     "url": "/explore.html?view=topics&person=12452649&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "10"
+     ],
+     "target": "Webster, Wentworth entfernen",
+     "url": "/explore.html?view=topics&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "at",
+     "args": [
+      "335",
+      "671"
+     ],
+     "url": "/explore.html?view=topics&person=18030027&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "look",
+     "url": "/explore.html?view=topics&person=18030027&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "at",
+     "args": [
+      "68",
+      "739"
+     ],
+     "url": "/explore.html?view=topics&person=18030027&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json&variant=treemap"
+    }
+   ]
+  },
+  "r5-5c": {
+   "task": "5c",
+   "result": "solved",
+   "false_leads": [
+    "the share view shows one empty box after a search"
+   ],
+   "steps": 6,
+   "scrolls": 0,
+   "answer": "Am ehesten im Briefwechsel mit Zsigmond Simonyi: 33 von 129 Briefen (rund 26 Prozent) sind mit dem Thema Ungarisch verschlagwortet, der höchste Wert nach Zahl und Anteil. Bei Oszkár Asbóth sind es 5 von 25 (20 Prozent), bei Bogdan Petriceicu Hasdeu 6 von 92 (rund 7 Prozent). Der Abstand zu Asbóth ist im Anteil klein und beruht dort auf nur 5 Briefen. Auch bei Simonyi nennen rund drei Viertel der Briefe das Ungarische nicht als Thema, das häufigste sonstige Schlagwort ist dort Magyar Nyelvör mit 40 Briefen.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "86"
+     ],
+     "target": "Themenanteile",
+     "url": "/explore.html?view=topics&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "type",
+     "args": [
+      "19",
+      "Ungarisch"
+     ],
+     "target": "Thema suchen",
+     "url": "/explore.html?view=topics&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "20"
+     ],
+     "target": "Ungarisch",
+     "url": "/explore.html?view=topics&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Fhun&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "24"
+     ],
+     "target": "Simonyi, Zsigmond\n33 von 129",
+     "url": "/explore.html?view=topics&person=51710141&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Fhun&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "look",
+     "url": "/explore.html?view=topics&person=51710141&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Fhun&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "24"
+     ],
+     "target": " Alle Themen",
+     "url": "/explore.html?view=topics&person=51710141&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Fhun&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "hover",
+     "args": [
+      "60"
+     ],
+     "target": "Magyar Nyelvör",
+     "url": "/explore.html?view=topics&person=51710141&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Fhun&json=data%2Fhsa-letters.json&variant=treemap"
+    }
+   ]
+  },
+  "r6-3b": {
+   "task": "3b",
+   "result": "solved",
+   "false_leads": [
+    "slanted rows shift the year by one",
+    "the numbers above the columns vanish with the third person",
+    "a click on an empty year does nothing",
+    "a click on a column opens a list that covers the figure"
+   ],
+   "steps": 14,
+   "scrolls": 3,
+   "answer": "Mit Leo Spitzer wurde der Kontakt im Krieg dichter: 9 Briefe 1915, 23 im Jahr 1916, 67 im Jahr 1917 und 50 im Jahr 1918, zusammen 149, alle von Spitzer an Schuchardt. Mit Julio de Urquijo riss er fast ab: 9, 2, 1 und 0 Briefe, zusammen 12, nach 78 im Jahr 1912 und vor 27 im Jahr 1919. Mit Ramón Menéndez Pidal ist für 1915 bis 1918 kein Brief verzeichnet, der Kontakt war mit insgesamt 31 Briefen aber auch sonst dünn und setzt 1919 wieder ein. Gezählt sind nur verzeichnete Briefe, bei Spitzer fehlen die Gegenbriefe, und einige Briefe von Spitzer (9) und Urquijo (6) haben kein eindeutiges Jahr.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "87"
+     ],
+     "target": "Vergleichen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027"
+    },
+    {
+     "command": "type",
+     "args": [
+      "14",
+      "Spitzer"
+     ],
+     "target": "Auswahl A suchen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027"
+    },
+    {
+     "command": "click",
+     "args": [
+      "15"
+     ],
+     "target": "Spitzer, Leo\n447 Briefe",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027"
+    },
+    {
+     "command": "type",
+     "args": [
+      "16",
+      "Pidal"
+     ],
+     "target": "Dritte Person suchen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027"
+    },
+    {
+     "command": "click",
+     "args": [
+      "17"
+     ],
+     "target": "Menéndez Pidal, Ramón\n31 Briefe",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "choose",
+     "args": [
+      "17",
+      "1917"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1917"
+    },
+    {
+     "command": "choose",
+     "args": [
+      "17",
+      "1915"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1915"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "1"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1915"
+    },
+    {
+     "command": "at",
+     "args": [
+      "780",
+      "510"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1915"
+    },
+    {
+     "command": "at",
+     "args": [
+      "850",
+      "510"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1915"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "up",
+      "3"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1915"
+    },
+    {
+     "command": "choose",
+     "args": [
+      "17",
+      "1918"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1918"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "1"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1918"
+    },
+    {
+     "command": "at",
+     "args": [
+      "815",
+      "274"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1916"
+    }
+   ]
+  },
+  "r6-5a": {
+   "task": "5a",
+   "result": "solved",
+   "false_leads": [
+    "the first row for Baskisch is Baskische Studien"
+   ],
+   "steps": 8,
+   "scrolls": 0,
+   "answer": "Für Wentworth Webster: Alle 55 von 55 Briefen sind mit dem Thema Baskisch verzeichnet, das nächsthäufige Thema (The Academy) kommt auf 19. Bei Julio de Urquijo sind es 142 von 521 Briefen (rund 27 Prozent), bei Georges Lacombe 96 von 524 (rund 18 Prozent). In absoluten Zahlen liegt also Urquijo vorn, im Anteil am Briefwechsel eindeutig Webster. Gezählt ist nur das Thema Baskisch selbst, verwandte Themen wie die Revue internationale des études basques sind bei Urquijo und Lacombe nicht eingerechnet.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "85"
+     ],
+     "target": "Themen",
+     "url": "/explore.html?view=topics&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "19",
+      "Baskisch"
+     ],
+     "target": "Thema suchen",
+     "url": "/explore.html?view=topics&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "at",
+     "args": [
+      "42",
+      "246"
+     ],
+     "url": "/explore.html?view=topics&subject=https%3A%2F%2Fgams.uni-graz.at%2Fo%3Ahsa.subjects%23S.4452&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "at",
+     "args": [
+      "38",
+      "389"
+     ],
+     "url": "/explore.html?view=topics&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "33"
+     ],
+     "target": "Webster, Wentworth\n55 von 55",
+     "url": "/explore.html?view=topics&person=12452649&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Escape"
+     ],
+     "url": "/explore.html?view=topics&person=12452649&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "22"
+     ],
+     "target": "Thema suchen",
+     "url": "/explore.html?view=topics&person=12452649&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Escape"
+     ],
+     "url": "/explore.html?view=topics&person=12452649&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r6-5c": {
+   "task": "5c",
+   "result": "solved",
+   "false_leads": [
+    "the share view as a first step",
+    "the search word stays after its filter is removed"
+   ],
+   "steps": 17,
+   "scrolls": 0,
+   "answer": "Am ehesten bei Zsigmond Simonyi: 33 von 129 Briefen (rund 26 Prozent) sind mit dem Thema Ungarisch verzeichnet, dazu ist die ungarische Zeitschrift Magyar Nyelvör mit 40 Briefen sein häufigstes Thema und Ungarisch das zweithäufigste. Bei Oszkár Asbóth sind es 5 von 25 Briefen (20 Prozent), dort steht Georgisch mit 11 Briefen vorn und Ungarisch erst an vierter Stelle. Bei Bogdan Petriceicu Hasdeu sind es nur 6 von 92 Briefen (rund 7 Prozent). Der Anteil bei Asbóth liegt nahe an dem von Simonyi, beruht aber auf wenigen Briefen.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "86"
+     ],
+     "target": "Themenanteile",
+     "url": "/explore.html?view=topics&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "10"
+     ],
+     "target": "Raster",
+     "url": "/explore.html?view=topics&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "19",
+      "Ungarisch"
+     ],
+     "target": "Thema suchen",
+     "url": "/explore.html?view=topics&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "at",
+     "args": [
+      "42",
+      "246"
+     ],
+     "url": "/explore.html?view=topics&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Fhun&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "26"
+     ],
+     "target": "Simonyi, Zsigmond\n33 von 129",
+     "url": "/explore.html?view=topics&person=51710141&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Fhun&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "11"
+     ],
+     "target": "Ungarisch entfernen",
+     "url": "/explore.html?view=topics&person=51710141&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "21",
+      ""
+     ],
+     "target": "Thema suchen",
+     "url": "/explore.html?view=topics&person=51710141&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "23"
+     ],
+     "target": "Umfang",
+     "url": "/explore.html?view=topics&person=51710141&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "21"
+     ],
+     "target": "Thema suchen",
+     "url": "/explore.html?view=topics&person=51710141&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Escape"
+     ],
+     "url": "/explore.html?view=topics&person=51710141&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "11"
+     ],
+     "target": "Filter aufheben",
+     "url": "/explore.html?view=topics&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "19",
+      "Ungarisch"
+     ],
+     "target": "Thema suchen",
+     "url": "/explore.html?view=topics&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "at",
+     "args": [
+      "42",
+      "246"
+     ],
+     "url": "/explore.html?view=topics&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Fhun&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "29"
+     ],
+     "target": "Asbóth, Oszkar\n5 von 25",
+     "url": "/explore.html?view=topics&person=2462085&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Fhun&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "11"
+     ],
+     "target": "Ungarisch entfernen",
+     "url": "/explore.html?view=topics&person=2462085&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "21"
+     ],
+     "target": "Thema suchen",
+     "url": "/explore.html?view=topics&person=2462085&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Escape"
+     ],
+     "url": "/explore.html?view=topics&person=2462085&json=data%2Fhsa-letters.json"
+    }
+   ]
+  }
+ }
+}

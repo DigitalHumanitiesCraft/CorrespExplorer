@@ -1,0 +1,198 @@
+{
+ "state": "final state, period and shares corrected after round 4",
+ "summary": {
+  "runs": 2,
+  "solved": 2,
+  "partly": 0,
+  "wrong": 0,
+  "false_leads": 3,
+  "median_steps": 9.0,
+  "steps_per_task": {
+   "3b": [
+    8
+   ],
+   "5a": [
+    10
+   ]
+  }
+ },
+ "runs": {
+  "r7-3b": {
+   "task": "3b",
+   "result": "solved",
+   "false_leads": [
+    "slanted rows, the year stands only under the last one",
+    "the boxes below the figure show the single year and read like the sum of the period"
+   ],
+   "steps": 8,
+   "scrolls": 1,
+   "answer": "Nur mit Leo Spitzer war der Kontakt 1915 bis 1918 dicht und nahm zu, mit 9, 23, 67 und 50 Briefen, zusammen 149, alle an Schuchardt gerichtet, Gegenbriefe sind nicht verzeichnet. Mit Julio de Urquijo riss er fast ab, mit 9, 2, 1 und 0 Briefen, zusammen 12, davon 6 von und 6 an Schuchardt. Mit Ramón Menéndez Pidal ist in diesen vier Jahren kein einziger Brief verzeichnet. Die Zahlen gelten für die verzeichneten Briefe mit Jahresangabe, ob weitere Briefe verloren oder undatiert sind, zeigt diese Ansicht nicht.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "87"
+     ],
+     "target": "Vergleichen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027"
+    },
+    {
+     "command": "type",
+     "args": [
+      "14",
+      "Spitzer"
+     ],
+     "target": "Auswahl A suchen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027"
+    },
+    {
+     "command": "click",
+     "args": [
+      "15"
+     ],
+     "target": "Spitzer, Leo\n447 Briefe",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027"
+    },
+    {
+     "command": "type",
+     "args": [
+      "16",
+      "Pidal"
+     ],
+     "target": "Dritte Person suchen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027"
+    },
+    {
+     "command": "click",
+     "args": [
+      "17"
+     ],
+     "target": "Menéndez Pidal, Ramón\n31 Briefe",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "choose",
+     "args": [
+      "18",
+      "1915"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1927&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "choose",
+     "args": [
+      "21",
+      "1918"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    }
+   ]
+  },
+  "r7-5a": {
+   "task": "5a",
+   "result": "solved",
+   "false_leads": [
+    "the comparison names the subjects of the first two persons only"
+   ],
+   "steps": 10,
+   "scrolls": 2,
+   "answer": "Am eindeutigsten für Wentworth Webster, bei ihm haben alle 55 Briefe das Thema Baskisch (55 von 55, 100 %). Bei Julio de Urquijo sind es 142 von 312 Briefen mit Themenangabe (46 %), bei Georges Lacombe 96 von 261 (37 %). Baskisch ist auch bei diesen beiden das häufigste Thema, dicht gefolgt von der Revue internationale des études basques (125 und 94 Briefe), die Prozentwerte unterschätzen den baskischen Bezug dort also vermutlich. Eine Themenangabe haben bei Urquijo nur 312 von 521 und bei Lacombe nur 261 von 524 Briefen.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "86"
+     ],
+     "target": "Themenanteile",
+     "url": "/explore.html?view=topics&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "1296"
+     ],
+     "target": "Baskisch",
+     "url": "/explore.html?view=topics&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "at",
+     "args": [
+      "415",
+      "671"
+     ],
+     "url": "/explore.html?view=topics&person=12452649&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "11"
+     ],
+     "target": "Baskisch entfernen",
+     "url": "/explore.html?view=topics&person=12452649&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "11"
+     ],
+     "target": "Filter aufheben",
+     "url": "/explore.html?view=topics&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "4"
+     ],
+     "target": "Personen",
+     "url": "/explore.html?view=persons&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "13"
+     ],
+     "target": "Vergleichen\nPersonen, Zeiträume oder Orte vergleichen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027"
+    },
+    {
+     "command": "click",
+     "args": [
+      "23"
+     ],
+     "target": "Themen, Orte und Sprachen: Lacombe, Georges und Urquijo Ybarra, Julio de",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "2"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027"
+    }
+   ]
+  }
+ }
+}

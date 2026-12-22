@@ -1,0 +1,2235 @@
+{
+ "state": "working state after the first round of fixes",
+ "summary": {
+  "runs": 24,
+  "solved": 24,
+  "partly": 0,
+  "wrong": 0,
+  "false_leads": 14,
+  "median_steps": 7.0,
+  "steps_per_task": {
+   "1a": [
+    4,
+    4
+   ],
+   "1b": [
+    6,
+    5
+   ],
+   "2a": [
+    12,
+    5
+   ],
+   "2b": [
+    6,
+    7
+   ],
+   "3a": [
+    5,
+    7
+   ],
+   "3b": [
+    21,
+    14
+   ],
+   "4a": [
+    5,
+    9
+   ],
+   "4b": [
+    5,
+    4
+   ],
+   "5a": [
+    35,
+    7
+   ],
+   "5b": [
+    4,
+    7
+   ],
+   "6a": [
+    13,
+    10
+   ],
+   "6b": [
+    12,
+    10
+   ]
+  }
+ },
+ "runs": {
+  "r1-1a": {
+   "task": "1a",
+   "result": "solved",
+   "false_leads": [],
+   "steps": 4,
+   "scrolls": 0,
+   "answer": "Der Bestand enthält keinen Brief von oder an Ferdinand de Saussure, er wird nur erwähnt, und zwar in 37 von 11.576 Briefen, am häufigsten von Leo Spitzer (10), Hugo Schuchardt (5) und Georges Lacombe (3). Die früheste datierte Nennung steht im Brief von Albert Sechehaye an Schuchardt aus Genf vom 7.11.1909. Zwei Briefe ohne Jahr (Spitzer, Goidánich) lassen sich zeitlich nicht einordnen, Nennungen sind nur bei 6.551 Briefen verzeichnet und können aus dem Kommentar der Edition stammen. Sechehaye ist damit der früheste belegte, nicht zwingend der tatsächlich erste Nennende.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Saussure"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Saussure, Ferdinand de\nnur erwähnt, in 37 Briefen",
+     "url": "/explore.html?view=persons&person=3305&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "52"
+     ],
+     "target": "2 Briefe ohne Jahr",
+     "url": "/explore.html?view=persons&person=3305&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "47"
+     ],
+     "target": "7.11.1909, Sechehaye, Albert",
+     "url": "/explore.html?view=persons&person=3305&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r1-1b": {
+   "task": "1b",
+   "result": "solved",
+   "false_leads": [
+    "the dataset facts do not say whether letters to him are lost"
+   ],
+   "steps": 6,
+   "scrolls": 1,
+   "answer": "35 Briefe sind von Meringer (1895 bis 1908, alle an Schuchardt), an ihn ist im Bestand keiner verzeichnet. 97 andere Briefe nennen ihn, davon 22 von Schuchardt selbst, also 75 von Dritten; Nennungen sind nur bei 6.551 von 11.576 Briefen verzeichnet und können aus dem Kommentar der Edition stammen. Dass Schuchardt ihm nie geschrieben hat, folgt daraus nicht: Der Bildschirm sagt nur 'Keine Briefe an Meringer in diesem Bestand', ob Gegenbriefe verloren oder anderswo sind, ist hier nicht zu beantworten.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Meringer"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Meringer, Rudolf in 97 weiteren Briefen genannt\n35 Briefe",
+     "url": "/explore.html?view=persons&person=17549012&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "3",
+      "760",
+      "500"
+     ],
+     "url": "/explore.html?view=persons&person=17549012&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "20"
+     ],
+     "target": "Bestand und Datenlage",
+     "url": "/explore.html?view=persons&person=17549012&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "72"
+     ],
+     "target": "35 von 11.576 Briefen",
+     "url": "/explore.html?view=persons&drawer=1&person=17549012&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "at",
+     "args": [
+      "410",
+      "588"
+     ],
+     "url": "/explore.html?view=persons&drawer=1&person=17549012&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r1-2a": {
+   "task": "2a",
+   "result": "solved",
+   "false_leads": [
+    "the mentions view stayed at its loading text for 45 seconds without a message"
+   ],
+   "steps": 12,
+   "scrolls": 0,
+   "answer": "Zehn Briefe der Jahre 1893 und 1894 nennen Georg von der Gabelentz. 1893 sind es Franz Misteli (28.5.), Claudio Giacomino (6.9.), Edward Spencer Dodgson (12.9.) und Adolf Tobler (18.12.), 1894 Tobler (30.3.), Anton Marty (6.7.), Giacomino (4.10.) und Albrecht von der Schulenburg (5.11.) sowie Schuchardt selbst an Ascoli (14.7.) und an Dodgson (3.12.). Verzeichnet ist nur die Nennung, die auch aus dem Kommentar der Edition stammen kann; ob es um die These zum Baskischen und Berberischen geht, zeigt der Bildschirm nicht. Nennungen sind nur bei einem Teil der Briefe verzeichnet, weitere Briefe sind also möglich.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "74"
+     ],
+     "target": "Erwähnungen",
+     "url": "/explore.html?json=data/hsa-letters.json&view=mentions-flow"
+    },
+    {
+     "command": "look",
+     "url": "/explore.html?json=data/hsa-letters.json&view=mentions-flow"
+    },
+    {
+     "command": "look",
+     "url": "/explore.html?json=data/hsa-letters.json&view=mentions-flow"
+    },
+    {
+     "command": "look",
+     "url": "/explore.html?json=data/hsa-letters.json&view=mentions-flow"
+    },
+    {
+     "command": "back",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Gabelentz"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Gabelentz, Hans Georg Conon von der in 33 weiteren Briefen genannt\n9 Briefe",
+     "url": "/explore.html?view=persons&person=32144891&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "60"
+     ],
+     "target": "Alle 33 Briefe, die Gabelentz nennen",
+     "url": "/explore.html?view=persons&person=32144891&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "59"
+     ],
+     "target": "In allen Ansichten auswählen",
+     "url": "/explore.html?view=persons&mention=32144891&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "11",
+      "1893"
+     ],
+     "url": "/explore.html?view=persons&mention=32144891&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ],
+     "url": "/explore.html?view=persons&yearMin=1893&yearMax=1927&mention=32144891&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "12",
+      "1894"
+     ],
+     "url": "/explore.html?view=persons&yearMin=1893&yearMax=1927&mention=32144891&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ],
+     "url": "/explore.html?view=persons&yearMin=1893&yearMax=1894&mention=32144891&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Briefe",
+     "url": "/explore.html?view=letters&yearMin=1893&yearMax=1894&mention=32144891&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "57"
+     ],
+     "target": "von Misteli, Franz",
+     "url": "/explore.html?view=letters&yearMin=1893&yearMax=1894&mention=32144891&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r1-2b": {
+   "task": "2b",
+   "result": "solved",
+   "false_leads": [],
+   "steps": 6,
+   "scrolls": 0,
+   "answer": "Zwei Briefe von Adolf Tobler an Schuchardt nennen Hans Georg Conon von der Gabelentz: Berlin, 18.12.1893, und Berlin, 30.3.1894. Der ältere ist der vom 18.12.1893, der Link 'Brief in der Edition öffnen' führt in einem neuen Tab zu https://gams.uni-graz.at/o:hsa.letter.4046. Den Brieftext selbst habe ich nicht gelesen, weil er außerhalb des Werkzeugs liegt. Was Tobler über Gabelentz sagt, zeigt das Werkzeug nicht, es zeigt nur, dass er ihn erwähnt.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "74"
+     ],
+     "target": "Erwähnungen",
+     "url": "/explore.html?view=mentions-flow&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "34",
+      "Gabelentz"
+     ],
+     "target": "Person suchen",
+     "url": "/explore.html?view=mentions-flow&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "35"
+     ],
+     "target": "Gabelentz, Hans Georg Conon von der\n33",
+     "url": "/explore.html?view=mentions-flow&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "at",
+     "args": [
+      "600",
+      "498"
+     ],
+     "url": "/explore.html?view=mentions-flow&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "at",
+     "args": [
+      "406",
+      "711"
+     ],
+     "url": "/explore.html?view=mentions-flow&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "10"
+     ],
+     "target": "Brief in der Edition öffnen (neuer Tab)",
+     "url": "/explore.html?view=mentions-flow&json=data%2Fhsa-letters.json",
+     "notes": [
+      "In neuem Tab geöffnet, außerhalb des Werkzeugs: https://gams.uni-graz.at/o:hsa.letter.4046"
+     ]
+    }
+   ]
+  },
+  "r1-3a": {
+   "task": "3a",
+   "result": "solved",
+   "false_leads": [],
+   "steps": 5,
+   "scrolls": 0,
+   "answer": "Im Bestand klafft im Ersten Weltkrieg eine Lücke: Auf den Brief D'Ovidios an Schuchardt vom 10.1.1915 (Neapel) folgt erst am 7.11.1919 wieder einer, ebenfalls von D'Ovidio, also 4 Jahre und 9 Monate, die längste Pause im Briefwechsel von 94 Briefen. Der letzte Brief davor fällt schon in den Krieg und hat den Ersten Weltkrieg als verzeichnetes Thema. Ein Abbruch wegen des Krieges ist damit nicht bewiesen: Ob niemand schrieb oder Briefe fehlen, geht laut Werkzeug aus dem Bestand nicht hervor, und der Kontakt war schon vorher dünn (nach dem 3.1.1912 kam bis 1915 kein Brief). Endgültig war der Bruch nicht, 1919 bis 1921 wurde wieder in beide Richtungen geschrieben.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "D'Ovidio"
+     ],
+     "url": "/atlas.html",
+     "error": "Nummer 2 ist nicht mehr da, bitte neu schauen (look)"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "D'Ovidio"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "D´Ovidio, Francesco in 73 weiteren Briefen genannt\n94 Briefe",
+     "url": "/explore.html?view=persons&person=29528295&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "109"
+     ],
+     "target": "10.1.1915",
+     "url": "/explore.html?view=persons&person=29528295&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "4"
+     ],
+     "target": "Nächster Brief\n7.11.1919, D´Ovidio an Schuchardt",
+     "url": "/explore.html?view=persons&person=29528295&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r1-3b": {
+   "task": "3b",
+   "result": "solved",
+   "false_leads": [
+    "the comparison of three does not scroll and cuts off the third row"
+   ],
+   "steps": 21,
+   "scrolls": 6,
+   "answer": "Laut Bestand entwickelten sich die drei Briefwechsel mit Schuchardt gegensätzlich. Mit Leo Spitzer wurde der Kontakt sehr dicht: 149 Briefe, 1915 9, 1916 23, 1917 67, 1918 50. Mit Julio de Urquijo riss er fast ab: 12 Briefe, 1915 9, 1916 2, 1917 1, 1918 keiner, während 1919 wieder deutlich mehr verzeichnet sind. Mit Ramón Menéndez Pidal ist in diesen vier Jahren kein einziger Brief verzeichnet (31 insgesamt), der erste danach stammt vom 26.9.1919; ob Briefe fehlen oder keine geschrieben wurden, zeigt der Bildschirm nicht.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "87"
+     ],
+     "target": "Vergleichen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027"
+    },
+    {
+     "command": "type",
+     "args": [
+      "34",
+      "Spitzer"
+     ],
+     "target": "Auswahl A suchen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027"
+    },
+    {
+     "command": "click",
+     "args": [
+      "35"
+     ],
+     "target": "Spitzer, Leo\n447 Briefe",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027"
+    },
+    {
+     "command": "type",
+     "args": [
+      "36",
+      "Pidal"
+     ],
+     "target": "Dritte Person suchen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027"
+    },
+    {
+     "command": "click",
+     "args": [
+      "37"
+     ],
+     "target": "Menéndez Pidal, Ramón\n31 Briefe",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "type",
+     "args": [
+      "11",
+      "1915"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1927&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "type",
+     "args": [
+      "12",
+      "1918"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1927&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "5",
+      "760",
+      "500"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "5"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "at",
+     "args": [
+      "900",
+      "175"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "5",
+      "900",
+      "600"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "5",
+      "900",
+      "180"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "choose",
+     "args": [
+      "31",
+      "1915"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1915"
+    },
+    {
+     "command": "choose",
+     "args": [
+      "31",
+      "1916"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1916"
+    },
+    {
+     "command": "choose",
+     "args": [
+      "31",
+      "1917"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1917"
+    },
+    {
+     "command": "click",
+     "args": [
+      "19"
+     ],
+     "target": "Filter zurücksetzen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1917"
+    },
+    {
+     "command": "click",
+     "args": [
+      "40"
+     ],
+     "target": "Schuchardt, Hugo ↔ Menéndez Pidal, Ramón — 31 Briefe",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1917"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "5",
+      "760",
+      "660"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1917"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "up",
+      "1",
+      "760",
+      "660"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1917"
+    }
+   ]
+  },
+  "r1-4a": {
+   "task": "4a",
+   "result": "solved",
+   "false_leads": [],
+   "steps": 5,
+   "scrolls": 0,
+   "answer": "Voraus ging Schuchardts Brief an Urquijo vom 17. Januar 1912, es folgte Urquijos nächster Brief an Schuchardt vom 21. Januar 1912. Beides steht im Brieffenster als voriger und nächster Brief. Die Reihenfolge folgt den Versanddaten der erhaltenen datierten Briefe; sechs Briefe des Briefwechsels haben kein Datum. Ob der Brief vom 18. den vom 17. schon beantwortet, zeigt der Bildschirm nicht.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Urquijo"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Urquijo Ybarra, Julio de in 313 weiteren Briefen genannt\n521 Briefe",
+     "url": "/explore.html?view=persons&person=18030027&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "at",
+     "args": [
+      "828",
+      "490"
+     ],
+     "url": "/explore.html?view=persons&person=18030027&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "69"
+     ],
+     "target": "an Schuchardt, Hugo",
+     "url": "/explore.html?view=persons&person=18030027&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Voriger Brief\n17.1.1912, Schuchardt an Urquijo Ybarra",
+     "url": "/explore.html?view=persons&person=18030027&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r1-4b": {
+   "task": "4b",
+   "result": "solved",
+   "false_leads": [],
+   "steps": 5,
+   "scrolls": 0,
+   "answer": "In der Woche vom 3. bis 9. Januar 1921 schrieb Schuchardt außer an D'Ovidio noch an Georges Lacombe (7.1. und 8.1.1921, aus Graz) und an Herbert Steiner (8.1.1921, Absendeort unbekannt). Das Werkzeug zählt in dieser Woche vier Briefe von Schuchardt. Ein weiterer Brief von 1921 an Jakob Jud hat keinen genauen Tag und lässt sich der Woche nicht zuordnen.",
+   "path": [
+    {
+     "command": "click",
+     "args": [
+      "81"
+     ],
+     "url": "/atlas.html",
+     "error": "Nummer 81 ist nicht mehr da, bitte neu schauen (look)"
+    },
+    {
+     "command": "click",
+     "args": [
+      "81"
+     ],
+     "target": "Kalender",
+     "url": "/explore.html?view=activity&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "choose",
+     "args": [
+      "35",
+      "1921"
+     ],
+     "url": "/explore.html?view=activity&json=data%2Fhsa-letters.json&calendarYear=1921"
+    },
+    {
+     "command": "at",
+     "args": [
+      "358",
+      "470"
+     ],
+     "url": "/explore.html?view=activity&json=data%2Fhsa-letters.json&calendarYear=1921&calendarDay=week-1921-01-03"
+    },
+    {
+     "command": "click",
+     "args": [
+      "34"
+     ],
+     "target": "Ohne genauen Tag in 1921 (4)",
+     "url": "/explore.html?view=activity&json=data%2Fhsa-letters.json&calendarYear=1921&calendarDay=partial"
+    }
+   ]
+  },
+  "r1-5a": {
+   "task": "5a",
+   "result": "solved",
+   "false_leads": [
+    "marks of the topics view name no numbers, every person filtered in turn",
+    "the comparison says nothing about topics",
+    "the comparison of three does not scroll"
+   ],
+   "steps": 35,
+   "scrolls": 4,
+   "answer": "Nach dem Anteil war das Baskische bei Wentworth Webster der eigentliche Gegenstand: Alle 55 Briefe (1887 bis 1904) sind mit dem Thema Baskisch verzeichnet. Bei Julio de Urquijo sind es 142 von 521 Briefen (rund 27 Prozent), bei Georges Lacombe 96 von 524 (rund 18 Prozent). In absoluten Zahlen steht Urquijo vorn, und bei ihm und Lacombe kommen weitere baskische Themen wie die Revue internationale des études basques hinzu, die unter dem Schlagwort Baskisch nicht mitgezählt sein müssen. Die Zahlen messen die Verschlagwortung der Edition, nicht den Briefinhalt; wie viele Briefe überhaupt kein Thema haben, habe ich auf dem Bildschirm nicht gefunden.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Urquijo"
+     ],
+     "url": "/atlas.html",
+     "error": "Nummer 2 ist nicht mehr da, bitte neu schauen (look)"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Urquijo"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Urquijo Ybarra, Julio de in 313 weiteren Briefen genannt\n521 Briefe",
+     "url": "/explore.html?view=persons&person=18030027&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "7"
+     ],
+     "target": "Themen",
+     "url": "/explore.html?view=topics&person=18030027&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "33",
+      "Bask"
+     ],
+     "target": "Thema suchen",
+     "url": "/explore.html?view=topics&person=18030027&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "25"
+     ],
+     "target": "Anteile",
+     "url": "/explore.html?view=topics&person=18030027&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "36"
+     ],
+     "target": "Baskisch",
+     "url": "/explore.html?view=topics&person=18030027&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "23"
+     ],
+     "target": "Urquijo Ybarra, Julio de entfernen",
+     "url": "/explore.html?view=topics&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "hover",
+     "args": [
+      "45"
+     ],
+     "target": "Lacombe, Georges",
+     "url": "/explore.html?view=topics&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "52"
+     ],
+     "target": "Daten als Tabelle",
+     "url": "/explore.html?view=topics&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "45"
+     ],
+     "target": "Lacombe, Georges",
+     "url": "/explore.html?view=topics&person=34446283&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "hover",
+     "args": [
+      "37"
+     ],
+     "target": "Baskisch",
+     "url": "/explore.html?view=topics&person=34446283&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "23"
+     ],
+     "target": "Lacombe, Georges entfernen",
+     "url": "/explore.html?view=topics&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "47"
+     ],
+     "target": "Webster, Wentworth",
+     "url": "/explore.html?view=topics&person=12452649&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "hover",
+     "args": [
+      "600",
+      "420"
+     ],
+     "url": "/explore.html?view=topics&person=12452649&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "24"
+     ],
+     "target": "Baskisch entfernen",
+     "url": "/explore.html?view=topics&person=12452649&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "hover",
+     "args": [
+      "600",
+      "420"
+     ],
+     "url": "/explore.html?view=topics&person=12452649&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "20"
+     ],
+     "target": "Bestand und Datenlage",
+     "url": "/explore.html?view=topics&person=12452649&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "3",
+      "128",
+      "500"
+     ],
+     "url": "/explore.html?view=topics&person=12452649&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "37"
+     ],
+     "target": " Alle Themen",
+     "url": "/explore.html?view=topics&person=12452649&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "4"
+     ],
+     "target": "Personen",
+     "url": "/explore.html?view=persons&person=12452649&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "24"
+     ],
+     "target": "Vergleichen\nPersonen, Zeiträume oder Orte vergleichen",
+     "url": "/explore.html?view=comparison&person=12452649&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "34"
+     ],
+     "target": "Lacombe, George...",
+     "url": "/explore.html?view=comparison&person=12452649&json=data%2Fhsa-letters.json&compareA=34446283"
+    },
+    {
+     "command": "at",
+     "args": [
+      "1083",
+      "345"
+     ],
+     "url": "/explore.html?view=comparison&person=12452649&json=data%2Fhsa-letters.json&compareA=34446283&compareB=71397982"
+    },
+    {
+     "command": "click",
+     "args": [
+      "20"
+     ],
+     "target": "Webster, Wentworth entfernen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=71397982"
+    },
+    {
+     "command": "type",
+     "args": [
+      "25",
+      "Urquijo Ybarra"
+     ],
+     "target": "Auswahl B suchen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=71397982"
+    },
+    {
+     "command": "click",
+     "args": [
+      "26"
+     ],
+     "target": "Urquijo Ybarra, Julio de\n521 Briefe",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027"
+    },
+    {
+     "command": "type",
+     "args": [
+      "26",
+      "Webster"
+     ],
+     "target": "Dritte Person suchen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027"
+    },
+    {
+     "command": "click",
+     "args": [
+      "27"
+     ],
+     "target": "Webster, Wentworth\n55 Briefe",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027&compareC=12452649"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "10",
+      "768",
+      "600"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027&compareC=12452649"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "10"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027&compareC=12452649"
+    },
+    {
+     "command": "key",
+     "args": [
+      "PageDown"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027&compareC=12452649"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "10",
+      "700",
+      "500"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027&compareC=12452649"
+    },
+    {
+     "command": "click",
+     "args": [
+      "29"
+     ],
+     "target": "Schuchardt, Hugo ↔ Urquijo Ybarra, Julio de — 515 Briefe",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027&compareC=12452649"
+    },
+    {
+     "command": "click",
+     "args": [
+      "7"
+     ],
+     "target": "Themen",
+     "url": "/explore.html?view=topics&json=data%2Fhsa-letters.json&variant=treemap"
+    }
+   ]
+  },
+  "r1-5b": {
+   "task": "5b",
+   "result": "solved",
+   "false_leads": [],
+   "steps": 4,
+   "scrolls": 0,
+   "answer": "Ein Briefwechsel ist in diesem Bestand nicht belegt: Zu 'Linschmann, Th.' steht dort 'Keine Briefe von oder an Linschmann in diesem Bestand'. Er wird aber in 88 Briefen genannt, davon 27 von Schuchardt, 23 von Dodgson und 7 von Webster, die früheste datierte Nennung ist vom 23.5.1887 durch Schuchardt. Ob die beiden sich trotzdem geschrieben haben, lässt sich hier nicht beantworten, weil fehlende Briefe kein Beleg gegen einen Briefwechsel sind. Dass 'Th.' Theodor heißt, nehme ich an, ausgeschrieben ist der Vorname nicht.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Linschmann"
+     ],
+     "url": "/atlas.html",
+     "error": "Nummer 2 ist nicht mehr da, bitte neu schauen (look)"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Linschmann"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Linschmann, Th.\nnur erwähnt, in 88 Briefen",
+     "url": "/explore.html?view=persons&person=2047&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "29"
+     ],
+     "target": " Angaben zur Person",
+     "url": "/explore.html?view=persons&person=2047&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r1-6a": {
+   "task": "6a",
+   "result": "solved",
+   "false_leads": [],
+   "steps": 13,
+   "scrolls": 2,
+   "answer": "Außer Schuchardt nennen drei Absender Rudolf Trebitsch: Julio de Urquijo (13.7., 25.8. und 23.9.1919, 24.5.1920), Leo Bouchal (16.9.1919) und Michael Haberlandt (10.11. und 20.11.1920, 31.3.1921). Als CSV-Datei korrespondenz.csv habe ich alle 16 Briefe dieser Jahre mitgenommen, in denen Trebitsch genannt ist, darunter acht von Schuchardt selbst an Urquijo und Lacombe. Ob in ihnen die verlorene Dialektkarte vorkommt, zeigt der Bildschirm nicht. Ein weiterer Brief, der Trebitsch nennt, ist ohne Jahr und fehlt in der Datei.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Trebitsch"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Trebitsch, Rudolf in 63 weiteren Briefen genannt\n22 Briefe",
+     "url": "/explore.html?view=persons&person=204703348&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "5",
+      "760",
+      "500"
+     ],
+     "url": "/explore.html?view=persons&person=204703348&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "46"
+     ],
+     "target": "Alle 63 Briefe, die Trebitsch nennen",
+     "url": "/explore.html?view=persons&person=204703348&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "45"
+     ],
+     "target": "In allen Ansichten auswählen",
+     "url": "/explore.html?view=persons&mention=204703348&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "11",
+      "1919"
+     ],
+     "url": "/explore.html?view=persons&mention=204703348&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ],
+     "url": "/explore.html?view=persons&yearMin=1919&yearMax=1927&mention=204703348&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "12",
+      "1921"
+     ],
+     "url": "/explore.html?view=persons&yearMin=1919&yearMax=1927&mention=204703348&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ],
+     "url": "/explore.html?view=persons&yearMin=1919&yearMax=1921&mention=204703348&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Briefe",
+     "url": "/explore.html?view=letters&yearMin=1919&yearMax=1921&mention=204703348&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "5",
+      "760",
+      "600"
+     ],
+     "url": "/explore.html?view=letters&yearMin=1919&yearMax=1921&mention=204703348&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "68"
+     ],
+     "target": "Export",
+     "url": "/explore.html?view=letters&yearMin=1919&yearMax=1921&mention=204703348&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "2"
+     ],
+     "target": "CSV\nTabellenformat",
+     "url": "/explore.html?view=letters&yearMin=1919&yearMax=1921&mention=204703348&json=data%2Fhsa-letters.json",
+     "notes": [
+      "Datei geladen: korrespondenz.csv, 16 Einträge"
+     ]
+    }
+   ]
+  },
+  "r1-6b": {
+   "task": "6b",
+   "result": "solved",
+   "false_leads": [
+    "dataset facts do not say whether places of receipt are recorded"
+   ],
+   "steps": 12,
+   "scrolls": 1,
+   "answer": "Nicht beantwortbar. In den vier geöffneten von elf Briefen Michael Haberlandts an Schuchardt (24.10.1904, 26.4.1905, 15.7.1910, 31.3.1921) steht beim Empfangsort 'in der Quelle nicht verzeichnet', die übrigen sieben habe ich nicht einzeln geöffnet. Verzeichnet sind nur die Absendeorte, zehnmal Wien und einmal Kitzbühel. Schuchardts eigener Brief an Haberlandt vom 25.3.1921 kam aus Graz, das belegt aber nicht, wo ihn Haberlandts Briefe erreichten.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Haberlandt"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "4"
+     ],
+     "target": "Haberlandt, Michael in 6 weiteren Briefen genannt\n12 Briefe",
+     "url": "/explore.html?view=persons&person=24731173&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "57"
+     ],
+     "target": "12 von 11.576 Briefen",
+     "url": "/explore.html?view=persons&drawer=1&person=24731173&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "at",
+     "args": [
+      "406",
+      "531"
+     ],
+     "url": "/explore.html?view=persons&drawer=1&person=24731173&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Nächster Brief\n26.4.1905, Haberlandt an Schuchardt",
+     "url": "/explore.html?view=persons&drawer=1&person=24731173&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "1"
+     ],
+     "target": "×",
+     "url": "/explore.html?view=persons&drawer=1&person=24731173&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "20"
+     ],
+     "target": "Bestand und Datenlage",
+     "url": "/explore.html?view=persons&drawer=1&person=24731173&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "3",
+      "128",
+      "500"
+     ],
+     "url": "/explore.html?view=persons&drawer=1&person=24731173&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "64"
+     ],
+     "target": "Alle in der Liste",
+     "url": "/explore.html?view=letters&person=24731173&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "at",
+     "args": [
+      "406",
+      "582"
+     ],
+     "url": "/explore.html?view=letters&person=24731173&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "1"
+     ],
+     "target": "×",
+     "url": "/explore.html?view=letters&person=24731173&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "at",
+     "args": [
+      "406",
+      "353"
+     ],
+     "url": "/explore.html?view=letters&person=24731173&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r2-1a": {
+   "task": "1a",
+   "result": "solved",
+   "false_leads": [],
+   "steps": 4,
+   "scrolls": 0,
+   "answer": "Der Bestand enthält keine Briefe von oder an Ferdinand de Saussure, er wird aber in 37 Briefen anderer genannt, am häufigsten bei Leo Spitzer (10), Schuchardt (5) und Lacombe (3), mit den meisten Nennungen 1916. Die früheste datierte Nennung steht im Brief von Albert Sechehaye an Schuchardt vom 7.11.1909 aus Genf. Zwei Briefe ohne Jahr (Spitzer, Goidánich) lassen sich nicht einreihen. Nennungen sind nur bei 6.551 von 11.576 Briefen verzeichnet und können aus dem Kommentar der Edition stammen.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Saussure"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Saussure, Ferdinand de\nnur erwähnt, in 37 Briefen",
+     "url": "/explore.html?view=persons&person=3305&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "look",
+     "url": "/explore.html?view=persons&person=3305&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "52"
+     ],
+     "target": "2 Briefe ohne Jahr",
+     "url": "/explore.html?view=persons&person=3305&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "47"
+     ],
+     "target": "7.11.1909, Sechehaye, Albert",
+     "url": "/explore.html?view=persons&person=3305&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r2-1b": {
+   "task": "1b",
+   "result": "solved",
+   "false_leads": [],
+   "steps": 5,
+   "scrolls": 1,
+   "answer": "35 Briefe sind von Rudolf Meringer, keiner ist an ihn, und 97 andere Briefe nennen ihn, davon 22 von Schuchardt selbst, also 75 von Dritten. Dass Schuchardt ihm nie geschrieben hat, folgt daraus nicht: Der Bildschirm sagt nur 'Keine Briefe an Meringer in diesem Bestand', Gegenbriefe können fehlen. Nennungen sind nur bei 6.551 von 11.576 Briefen verzeichnet, die 97 sind daher möglicherweise zu niedrig.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Meringer"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Meringer, Rudolf in 97 weiteren Briefen genannt\n35 Briefe",
+     "url": "/explore.html?view=persons&person=17549012&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "5",
+      "760",
+      "600"
+     ],
+     "url": "/explore.html?view=persons&person=17549012&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "72"
+     ],
+     "target": "35 von 11.576 Briefen",
+     "url": "/explore.html?view=persons&drawer=1&person=17549012&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "63"
+     ],
+     "target": "an Schuchardt, Hugo",
+     "url": "/explore.html?view=persons&drawer=1&person=17549012&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r2-2a": {
+   "task": "2a",
+   "result": "solved",
+   "false_leads": [],
+   "steps": 5,
+   "scrolls": 0,
+   "answer": "1893 nennen ihn Franz Misteli (28.5.), Claudio Giacomino (6.9.), Edward Spencer Dodgson (12.9.) und Adolf Tobler (18.12.), alle in Briefen an Schuchardt. 1894 nennen ihn Tobler (30.3.), Anton Marty (6.7.), Giacomino (4.10.) und Albrecht von der Schulenburg (5.11.) an Schuchardt sowie Schuchardt selbst an Ascoli (14.7.) und an Dodgson (3.12.). Nennungen sind nur bei 6.551 von 11.576 Briefen verzeichnet und können aus dem Kommentar der Edition stammen, die Liste kann also unvollständig sein und belegt nicht, dass es um die Baskisch-Berberisch-These geht.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Gabelentz"
+     ],
+     "url": "/atlas.html",
+     "error": "Nummer 2 ist nicht mehr da, bitte neu schauen (look)"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Gabelentz"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Gabelentz, Hans Georg Conon von der in 33 weiteren Briefen genannt\n9 Briefe",
+     "url": "/explore.html?view=persons&person=32144891&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "at",
+     "args": [
+      "570",
+      "341"
+     ],
+     "url": "/explore.html?view=persons&person=32144891&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "at",
+     "args": [
+      "594",
+      "335"
+     ],
+     "url": "/explore.html?view=persons&person=32144891&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r2-2b": {
+   "task": "2b",
+   "result": "solved",
+   "false_leads": [],
+   "steps": 7,
+   "scrolls": 0,
+   "answer": "Zwei Briefe von Adolf Tobler an Schuchardt nennen Georg von der Gabelentz, beide aus Berlin, vom 18.12.1893 und vom 30.3.1894. Den älteren habe ich geöffnet und über den Link Brief in der Edition öffnen aufgerufen (https://gams.uni-graz.at/o:hsa.letter.4046/sdef:TEI/get, neuer Tab). Den Brieftext selbst habe ich nicht gesehen, was Tobler über Gabelentz schreibt, kann ich daher nicht sagen. Die Nennung kann laut Hinweis auch aus dem Kommentar der Edition stammen.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Tobler"
+     ],
+     "url": "/atlas.html",
+     "error": "Nummer 2 ist nicht mehr da, bitte neu schauen (look)"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Gabelentz"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Gabelentz, Hans Georg Conon von der in 33 weiteren Briefen genannt\n9 Briefe",
+     "url": "/explore.html?view=persons&person=32144891&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "65"
+     ],
+     "target": "18 weitere zeigen",
+     "url": "/explore.html?view=persons&person=32144891&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "66"
+     ],
+     "target": "Tobler, Adolf (2)",
+     "url": "/explore.html?view=persons&person=32144891&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "69"
+     ],
+     "target": "Tobler, Adolf  Schuchardt, Hugo",
+     "url": "/explore.html?view=persons&person=32144891&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "10"
+     ],
+     "target": "Brief in der Edition öffnen (neuer Tab)",
+     "url": "/explore.html?view=persons&person=32144891&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "look",
+     "url": "/explore.html?view=persons&person=32144891&json=data%2Fhsa-letters.json",
+     "notes": [
+      "In neuem Tab geöffnet, außerhalb des Werkzeugs: https://gams.uni-graz.at/o:hsa.letter.4046/sdef:TEI/get"
+     ]
+    }
+   ]
+  },
+  "r2-3a": {
+   "task": "3a",
+   "result": "solved",
+   "false_leads": [],
+   "steps": 7,
+   "scrolls": 0,
+   "answer": "Im Bestand klafft eine Lücke vom 10.1.1915 bis zum 7.11.1919, also 4 Jahre und 9 Monate, die längste Pause dieses Briefwechsels, beide Randbriefe schrieb D'Ovidio aus Neapel an Schuchardt. Die Lücke fällt weitgehend in den Ersten Weltkrieg, und der letzte Brief davor ist mit dem Thema Erster Weltkrieg verzeichnet, doch ein Abbruch wegen des Krieges ist damit nicht belegt. Ob niemand schrieb oder Briefe fehlen, geht laut Anzeige aus dem Bestand nicht hervor. Der Kontakt war außerdem schon vorher dünn (zwischen dem 3.1.1912 und dem 10.1.1915 ist ebenfalls kein Brief verzeichnet) und wurde ab November 1919 wieder aufgenommen.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Ovidio"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "D´Ovidio, Francesco in 73 weiteren Briefen genannt\n94 Briefe",
+     "url": "/explore.html?view=persons&person=29528295&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "109"
+     ],
+     "target": "10.1.1915",
+     "url": "/explore.html?view=persons&person=29528295&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "4"
+     ],
+     "target": "Nächster Brief\n7.11.1919, D´Ovidio an Schuchardt",
+     "url": "/explore.html?view=persons&person=29528295&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "2"
+     ],
+     "target": "Alle 94 Briefe zwischen D´Ovidio und Schuchardt",
+     "url": "/explore.html?view=persons&drawer=1&person=29528295&partner=261931943&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "11",
+      "1905"
+     ],
+     "url": "/explore.html?view=persons&drawer=1&person=29528295&partner=261931943&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ],
+     "url": "/explore.html?view=persons&drawer=1&yearMin=1905&yearMax=1927&person=29528295&partner=261931943&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r2-3b": {
+   "task": "3b",
+   "result": "solved",
+   "false_leads": [
+    "the comparison of three does not scroll and cuts off the third row"
+   ],
+   "steps": 14,
+   "scrolls": 3,
+   "answer": "Mit Leo Spitzer blieb der Briefwechsel in den Jahren 1915 bis 1918 dicht und nahm zu, 149 Briefe (1915: 9, 1916: 23, 1917: 67, 1918: 50). Mit Julio de Urquijo riss er fast ab, 12 Briefe (9, 2, 1, 0). Mit Ramón Menéndez Pidal ist in diesen vier Jahren kein Brief verzeichnet, obwohl es insgesamt 31 gibt, davon 7 nach 1918. Gezählt sind die im Bestand verzeichneten Briefe in beiden Richtungen, ob Briefe verloren sind, sagt der Bildschirm nicht.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "87"
+     ],
+     "target": "Vergleichen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027"
+    },
+    {
+     "command": "type",
+     "args": [
+      "34",
+      "Spitzer"
+     ],
+     "target": "Auswahl A suchen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027"
+    },
+    {
+     "command": "click",
+     "args": [
+      "35"
+     ],
+     "target": "Spitzer, Leo\n447 Briefe",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027"
+    },
+    {
+     "command": "look",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027"
+    },
+    {
+     "command": "type",
+     "args": [
+      "36",
+      "Menéndez Pidal"
+     ],
+     "target": "Dritte Person suchen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027"
+    },
+    {
+     "command": "click",
+     "args": [
+      "37"
+     ],
+     "target": "Menéndez Pidal, Ramón\n31 Briefe",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "type",
+     "args": [
+      "11",
+      "1915"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "type",
+     "args": [
+      "12",
+      "1918"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1927&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "choose",
+     "args": [
+      "31",
+      "1915"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1915"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "10",
+      "700",
+      "600"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1915"
+    },
+    {
+     "command": "choose",
+     "args": [
+      "31",
+      "1916"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1916"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "3"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1916"
+    },
+    {
+     "command": "choose",
+     "args": [
+      "31",
+      "1917"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1917"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "5",
+      "800",
+      "650"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1917"
+    },
+    {
+     "command": "look",
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1917"
+    }
+   ]
+  },
+  "r2-4a": {
+   "task": "4a",
+   "result": "solved",
+   "false_leads": [
+    "the whole exchange opens at its beginning instead of at the letter"
+   ],
+   "steps": 9,
+   "scrolls": 0,
+   "answer": "Voraus ging Schuchardts Brief an Urquijo vom 17.1.1912 aus Graz (Deutsch), es folgte Urquijos eigener Brief an Schuchardt vom 21.1.1912 aus Saint-Jean-de-Luz (Spanisch). Der nächste Brief Schuchardts an Urquijo ist erst der vom 23.1.1912. Das ist die Reihenfolge der Versanddaten im Bestand. Ob der Brief vom 18.1. auf den vom Vortag antwortet, steht nicht auf dem Bildschirm und ist bei einem Tag Abstand zwischen Graz und Saint-Jean-de-Luz fraglich.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Urquijo"
+     ],
+     "url": "/atlas.html",
+     "error": "Nummer 2 ist nicht mehr da, bitte neu schauen (look)"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Urquijo"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Urquijo Ybarra, Julio de in 313 weiteren Briefen genannt\n521 Briefe",
+     "url": "/explore.html?view=persons&person=18030027&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "at",
+     "args": [
+      "828",
+      "490"
+     ],
+     "url": "/explore.html?view=persons&person=18030027&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "69"
+     ],
+     "target": "an Schuchardt, Hugo",
+     "url": "/explore.html?view=persons&person=18030027&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Voriger Brief\n17.1.1912, Schuchardt an Urquijo Ybarra",
+     "url": "/explore.html?view=persons&person=18030027&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "2"
+     ],
+     "target": "Alle 521 Briefe zwischen Urquijo Ybarra und Schuchardt",
+     "url": "/explore.html?view=persons&drawer=1&person=18030027&partner=261931943&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "11",
+      "1912"
+     ],
+     "url": "/explore.html?view=persons&drawer=1&person=18030027&partner=261931943&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ],
+     "url": "/explore.html?view=persons&drawer=1&yearMin=1912&yearMax=1927&person=18030027&partner=261931943&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r2-4b": {
+   "task": "4b",
+   "result": "solved",
+   "false_leads": [],
+   "steps": 4,
+   "scrolls": 0,
+   "answer": "Außer an D'Ovidio (3.1.) schrieb Schuchardt in der Woche vom 3. bis 9. Januar 1921 an Georges Lacombe (7.1. und 8.1.) und an Herbert Steiner (8.1.). Das sind vier verzeichnete Briefe von Schuchardt bei insgesamt sieben Briefen der Woche. Ein weiterer Brief an Jakob Jud ist nur auf 1921 datiert und lässt sich der Woche nicht zuordnen.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "81"
+     ],
+     "target": "Kalender",
+     "url": "/explore.html?json=data/hsa-letters.json&view=activity"
+    },
+    {
+     "command": "look",
+     "url": "/explore.html?view=activity&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "choose",
+     "args": [
+      "35",
+      "1921"
+     ],
+     "url": "/explore.html?view=activity&json=data%2Fhsa-letters.json&calendarYear=1921"
+    },
+    {
+     "command": "at",
+     "args": [
+      "358",
+      "470"
+     ],
+     "url": "/explore.html?view=activity&json=data%2Fhsa-letters.json&calendarYear=1921&calendarDay=week-1921-01-03"
+    },
+    {
+     "command": "click",
+     "args": [
+      "34"
+     ],
+     "target": "Ohne genauen Tag in 1921 (4)",
+     "url": "/explore.html?view=activity&json=data%2Fhsa-letters.json&calendarYear=1921&calendarDay=partial"
+    }
+   ]
+  },
+  "r2-5a": {
+   "task": "5a",
+   "result": "solved",
+   "false_leads": [
+    "marks of the topics view name no numbers"
+   ],
+   "steps": 7,
+   "scrolls": 0,
+   "answer": "Wentworth Webster. Alle 55 seiner 55 Briefe (100 %) sind mit dem Thema Baskisch verzeichnet. Bei Urquijo sind es 142 von 521 (27 %, 209 ohne Themenangabe, also rund 46 % der 312 Briefe mit Themenangabe), bei Lacombe 96 von 524 (18 %, 263 ohne Themenangabe, rund 37 % von 261). In absoluten Zahlen liegt Urquijo vorn, und von Webster sind nur Briefe an Schuchardt vorhanden, keine Gegenbriefe.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "85"
+     ],
+     "target": "Themen",
+     "url": "/explore.html?view=topics&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "39",
+      "Baskisch"
+     ],
+     "target": "Thema suchen",
+     "url": "/explore.html?view=topics&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "47"
+     ],
+     "target": "Baskisch",
+     "url": "/explore.html?view=topics&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "hover",
+     "args": [
+      "42"
+     ],
+     "target": "Urquijo Ybarra, Julio de",
+     "url": "/explore.html?view=topics&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "4"
+     ],
+     "target": "Personen",
+     "url": "/explore.html?view=persons&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "53"
+     ],
+     "target": "Webster, Wentworth",
+     "url": "/explore.html?view=persons&person=12452649&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "68"
+     ],
+     "target": "55 von 11.576 Briefen",
+     "url": "/explore.html?view=persons&drawer=1&person=12452649&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r2-5b": {
+   "task": "5b",
+   "result": "solved",
+   "false_leads": [
+    "dataset facts do not say whether the holding is complete"
+   ],
+   "steps": 7,
+   "scrolls": 1,
+   "answer": "Ein Briefwechsel ist hier nicht belegt. Der Bestand enthält keinen Brief von oder an Linschmann, er wird aber in 88 Briefen genannt, davon 27 von Schuchardt selbst, die früheste datierte Nennung stammt vom 23.5.1887. Ob die beiden einander dennoch geschrieben haben, lässt sich nicht beantworten, denn der Bildschirm sagt nur etwas über die im Bestand verzeichneten Briefe, und die Nennungen können auch aus dem Kommentar der Edition stammen.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Linschmann"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Linschmann, Th.\nnur erwähnt, in 88 Briefen",
+     "url": "/explore.html?view=persons&person=2047&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "29"
+     ],
+     "target": " Angaben zur Person",
+     "url": "/explore.html?view=persons&person=2047&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "1"
+     ],
+     "target": "×",
+     "url": "/explore.html?view=persons&person=2047&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "20"
+     ],
+     "target": "Bestand und Datenlage",
+     "url": "/explore.html?view=persons&person=2047&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "5",
+      "128",
+      "700"
+     ],
+     "url": "/explore.html?view=persons&person=2047&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "look",
+     "url": "/explore.html?view=persons&person=2047&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "57"
+     ],
+     "target": "23.5.1887, Schuchardt, Hugo",
+     "url": "/explore.html?view=persons&person=2047&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r2-6a": {
+   "task": "6a",
+   "result": "solved",
+   "false_leads": [
+    "a column opens a single year only"
+   ],
+   "steps": 10,
+   "scrolls": 1,
+   "answer": "Außer Schuchardt selbst (8 Briefe) nennen Rudolf Trebitsch in den Jahren 1919 bis 1921 Julio de Urquijo Ybarra (4 Briefe), Michael Haberlandt (3) und Leo Bouchal (1). Alle 16 Briefe habe ich als korrespondenz.csv exportiert. Nennungen sind nur bei 6.551 von 11.576 Briefen verzeichnet und können aus dem Kommentar der Edition stammen. Dass es in den Briefen um die verlorene Dialektkarte geht, habe ich auf dem Bildschirm nicht geprüft.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Trebitsch"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Trebitsch, Rudolf in 63 weiteren Briefen genannt\n22 Briefe",
+     "url": "/explore.html?view=persons&person=204703348&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "at",
+     "args": [
+      "1086",
+      "490"
+     ],
+     "url": "/explore.html?view=persons&person=204703348&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "37"
+     ],
+     "target": "Zur Ansicht",
+     "url": "/explore.html?view=persons&person=204703348&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "11",
+      "1919"
+     ],
+     "url": "/explore.html?view=persons&person=204703348&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Tab"
+     ],
+     "url": "/explore.html?view=persons&yearMin=1919&yearMax=1927&person=204703348&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "39"
+     ],
+     "target": "Alle 16 Briefe, die Trebitsch nennen",
+     "url": "/explore.html?view=persons&yearMin=1919&yearMax=1927&person=204703348&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "10",
+      "700",
+      "660"
+     ],
+     "url": "/explore.html?view=persons&yearMin=1919&yearMax=1927&person=204703348&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "at",
+     "args": [
+      "876",
+      "778"
+     ],
+     "url": "/explore.html?view=persons&yearMin=1919&yearMax=1927&person=204703348&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "2"
+     ],
+     "target": "CSV\nTabellenformat",
+     "url": "/explore.html?view=persons&yearMin=1919&yearMax=1927&person=204703348&json=data%2Fhsa-letters.json",
+     "notes": [
+      "Datei geladen: korrespondenz.csv, 16 Einträge"
+     ]
+    }
+   ]
+  },
+  "r2-6b": {
+   "task": "6b",
+   "result": "solved",
+   "false_leads": [
+    "dataset facts do not say whether places of receipt are recorded",
+    "the star of the row hit instead of the letter"
+   ],
+   "steps": 10,
+   "scrolls": 0,
+   "answer": "Nicht beantwortbar. In den drei geöffneten Briefen Michael Haberlandts an Schuchardt (24.10.1904, 26.4.1905, 8.10.1913) steht beim Empfangsort 'in der Quelle nicht verzeichnet'. Verzeichnet sind nur Absendeorte, in der Liste fast immer Wien und einmal Kitzbühel. Die übrigen acht Briefe habe ich nicht einzeln geöffnet.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Haberlandt"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "4"
+     ],
+     "target": "Haberlandt, Michael in 6 weiteren Briefen genannt\n12 Briefe",
+     "url": "/explore.html?view=persons&person=24731173&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "57"
+     ],
+     "target": "12 von 11.576 Briefen",
+     "url": "/explore.html?view=persons&drawer=1&person=24731173&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "50"
+     ],
+     "target": "Im Wissenskorb",
+     "url": "/explore.html?view=persons&drawer=1&person=24731173&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "52"
+     ],
+     "target": "an Schuchardt, Hugo",
+     "url": "/explore.html?view=persons&drawer=1&person=24731173&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Nächster Brief\n26.4.1905, Haberlandt an Schuchardt",
+     "url": "/explore.html?view=persons&drawer=1&person=24731173&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "10"
+     ],
+     "target": "Brief in der Edition öffnen (neuer Tab)",
+     "url": "/explore.html?view=persons&drawer=1&person=24731173&json=data%2Fhsa-letters.json",
+     "notes": [
+      "In neuem Tab geöffnet, außerhalb des Werkzeugs: https://gams.uni-graz.at/o:hsa.letter.5139"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "1"
+     ],
+     "target": "×",
+     "url": "/explore.html?view=persons&drawer=1&person=24731173&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "20"
+     ],
+     "target": "Bestand und Datenlage",
+     "url": "/explore.html?view=persons&drawer=1&person=24731173&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "65"
+     ],
+     "target": "an Schuchardt, Hugo",
+     "url": "/explore.html?view=persons&drawer=1&person=24731173&json=data%2Fhsa-letters.json"
+    }
+   ]
+  }
+ }
+}

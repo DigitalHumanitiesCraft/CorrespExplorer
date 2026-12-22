@@ -1,0 +1,1465 @@
+{
+ "state": "working state after the second round of fixes, unseen tasks c and the two weakest known tasks",
+ "summary": {
+  "runs": 16,
+  "solved": 16,
+  "partly": 0,
+  "wrong": 0,
+  "false_leads": 18,
+  "median_steps": 7.5,
+  "steps_per_task": {
+   "1c": [
+    4,
+    5
+   ],
+   "2c": [
+    9,
+    6
+   ],
+   "3b": [
+    21,
+    13
+   ],
+   "3c": [
+    7,
+    6
+   ],
+   "4c": [
+    8,
+    8
+   ],
+   "5a": [
+    11,
+    5
+   ],
+   "5c": [
+    19,
+    10
+   ],
+   "6c": [
+    4,
+    3
+   ]
+  }
+ },
+ "runs": {
+  "r3-1c": {
+   "task": "1c",
+   "result": "solved",
+   "false_leads": [
+    "the profile names the first mention by anybody, not since when the most frequent writer mentions him"
+   ],
+   "steps": 4,
+   "scrolls": 1,
+   "answer": "Briefe von oder an Rhodokanakis enthält der Bestand nicht, er wird aber in 45 Briefen genannt, am dichtesten 1912 bis 1914 (Spitze 1913). Am häufigsten nennt ihn Leo Reinisch, in 33 Briefen an Schuchardt vom 15.3.1909 bis 8.6.1919, dann mit großem Abstand Walter Erving Crum (4) und Johann Kirste (2). Die früheste datierte Nennung überhaupt steht im Brief von Johann Kirste vom 23.12.1903. Nennungen sind nur bei 6.551 von 11.576 Briefen verzeichnet und können aus dem Kommentar der Edition stammen, die Zahlen sind also Mindestwerte.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Rhodokanakis"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Rhodokanakis, Nikolaus\nnur erwähnt, in 45 Briefen",
+     "url": "/explore.html?view=persons&person=2509&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "46"
+     ],
+     "target": "Reinisch, Leo (33)",
+     "url": "/explore.html?view=persons&person=2509&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "10",
+      "640",
+      "650"
+     ],
+     "url": "/explore.html?view=persons&person=2509&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r3-2c": {
+   "task": "2c",
+   "result": "solved",
+   "false_leads": [],
+   "steps": 9,
+   "scrolls": 0,
+   "answer": "Sechs Briefe der Jahre 1907 bis 1909 nennen Heinrich Winkler, alle aus dem Jahr 1909. Georges Lacombe nennt ihn in 3 Briefen (5.6., 18.7., 10.11.), Hugo Schuchardt in 2 Briefen an Lacombe (22.7., 22.11.) und Ferdinand Bork in 1 Brief (20.2.). Gezählt sind Briefe, nicht einzelne Nennungen im Text.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "74"
+     ],
+     "target": "Erwähnungen",
+     "url": "/explore.html?view=mentions-flow&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "31",
+      "Winkler"
+     ],
+     "target": "Person suchen",
+     "url": "/explore.html?view=mentions-flow&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "32"
+     ],
+     "target": "Winkler, Heinrich\n88",
+     "url": "/explore.html?view=mentions-flow&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "11",
+      "1907"
+     ],
+     "url": "/explore.html?view=mentions-flow&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ],
+     "url": "/explore.html?view=mentions-flow&yearMin=1907&yearMax=1927&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "12",
+      "1909"
+     ],
+     "url": "/explore.html?view=mentions-flow&yearMin=1907&yearMax=1927&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ],
+     "url": "/explore.html?view=mentions-flow&yearMin=1907&yearMax=1909&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "42"
+     ],
+     "target": "Daten als Tabelle",
+     "url": "/explore.html?view=mentions-flow&yearMin=1907&yearMax=1909&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "27"
+     ],
+     "target": "6 Briefe nennen Winkler, Heinrich",
+     "url": "/explore.html?view=mentions-flow&yearMin=1907&yearMax=1909&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r3-3b": {
+   "task": "3b",
+   "result": "solved",
+   "false_leads": [
+    "the boxes of the person list have no label and stop at two persons",
+    "a person without letters in the chosen years is reported as not found",
+    "the empty year 1918 is missing on the axis of the profile"
+   ],
+   "steps": 21,
+   "scrolls": 0,
+   "answer": "Mit Leo Spitzer wurde der Kontakt dichter: 149 Briefe 1915 bis 1918, nach Jahren etwa 9, 23, 67 und 50, alle von Spitzer, Gegenbriefe liegen nicht vor. Mit Julio de Urquijo riss er fast ab: 12 Briefe (6 von ihm, 6 an ihn), davon 9 im ersten Halbjahr 1915, 2 im Jahr 1916, 1 im Jahr 1917 und keiner 1918, die längste Pause reicht vom 9.11.1917 bis 30.6.1919. Mit Ramón Menéndez Pidal ist in diesen Jahren kein Brief überliefert, die Lücke reicht vom 1.7.1913 bis 26.9.1919. Das beschreibt die Überlieferung, ob Briefe fehlen oder niemand schrieb, geht aus dem Bestand nicht hervor.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Spitzer"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Spitzer, Leo in 148 weiteren Briefen genannt\n447 Briefe",
+     "url": "/explore.html?view=persons&person=71397982&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "11",
+      "1915"
+     ],
+     "url": "/explore.html?view=persons&person=71397982&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ],
+     "url": "/explore.html?view=persons&yearMin=1915&yearMax=1927&person=71397982&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "12",
+      "1918"
+     ],
+     "url": "/explore.html?view=persons&yearMin=1915&yearMax=1927&person=71397982&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ],
+     "url": "/explore.html?view=persons&yearMin=1915&yearMax=1918&person=71397982&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "27"
+     ],
+     "target": " Alle Personen",
+     "url": "/explore.html?view=persons&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "40"
+     ],
+     "target": "Spitzer, Leo zum Briefwechselvergleich auswählen",
+     "url": "/explore.html?view=persons&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "look",
+     "url": "/explore.html?view=persons&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "33",
+      "Urquijo"
+     ],
+     "target": "Person suchen",
+     "url": "/explore.html?view=persons&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "37"
+     ],
+     "target": "Urquijo Ybarra, Julio de zum Briefwechselvergleich auswählen",
+     "url": "/explore.html?view=persons&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "33",
+      "Menéndez"
+     ],
+     "target": "Person suchen",
+     "url": "/explore.html?view=persons&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "33",
+      "Pidal"
+     ],
+     "target": "Person suchen",
+     "url": "/explore.html?view=persons&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "21"
+     ],
+     "target": "1915–1918 entfernen",
+     "url": "/explore.html?view=persons&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "42"
+     ],
+     "target": "Menéndez Pidal, Ramón",
+     "url": "/explore.html?view=persons&person=54151405&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "1"
+     ],
+     "target": "CorrespExplorer",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Urquijo"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Urquijo Ybarra, Julio de in 313 weiteren Briefen genannt\n521 Briefe",
+     "url": "/explore.html?view=persons&person=18030027&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "11",
+      "1915"
+     ],
+     "url": "/explore.html?view=persons&person=18030027&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ],
+     "url": "/explore.html?view=persons&yearMin=1915&yearMax=1927&person=18030027&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "12",
+      "1918"
+     ],
+     "url": "/explore.html?view=persons&yearMin=1915&yearMax=1927&person=18030027&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ],
+     "url": "/explore.html?view=persons&yearMin=1915&yearMax=1918&person=18030027&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r3-3c": {
+   "task": "3c",
+   "result": "solved",
+   "false_leads": [
+    "two letters without a year and one without an exact date read as a contradiction"
+   ],
+   "steps": 7,
+   "scrolls": 2,
+   "answer": "In der Überlieferung ja: Die längste Pause liegt zwischen den Briefen vom 20.7.1900 und 8.12.1908 (8 Jahre und 4 Monate). Schon vorher gibt es eine Lücke vom 24.9.1890 bis 24.2.1895, danach kommen bis 1912 nur noch einzelne Briefe. Wer aufgehört hat zu schreiben, ist nicht beantwortbar, denn der Bestand enthält nur 144 Briefe von Blumentritt an Schuchardt und keinen Gegenbrief. Ob in den Lücken niemand schrieb oder Briefe fehlen, geht aus dem Bestand nicht hervor, ein undatierter Brief könnte hineinfallen.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Blumentritt"
+     ],
+     "url": "/atlas.html",
+     "error": "Nummer 2 ist nicht mehr da, bitte neu schauen (look)"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Blumentritt"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Blumentritt, Ferdinand in 9 weiteren Briefen genannt\n144 Briefe",
+     "url": "/explore.html?view=persons&person=66769294&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "10",
+      "760",
+      "500"
+     ],
+     "url": "/explore.html?view=persons&person=66769294&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "49"
+     ],
+     "target": "Daten als Tabelle",
+     "url": "/explore.html?view=persons&person=66769294&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "50"
+     ],
+     "target": "144 von 11.576 Briefen",
+     "url": "/explore.html?view=persons&drawer=1&person=66769294&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "60",
+      "760",
+      "680"
+     ],
+     "url": "/explore.html?view=persons&drawer=1&person=66769294&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r3-4c": {
+   "task": "4c",
+   "result": "solved",
+   "false_leads": [
+    "the letters of a day do not name their language",
+    "the language filter offers no single language"
+   ],
+   "steps": 8,
+   "scrolls": 1,
+   "answer": "Der Bestand verzeichnet für Sonntag, den 4. Februar 1912, 23 Briefe, alle an Schuchardt. Auf Spanisch schrieb an diesem Tag niemand: Nimmt man im Filter Spanisch heraus, bleiben es 23 Briefe. In der Woche vom 29. Januar bis 4. Februar sind zwei von 54 Briefen spanisch, aber keiner davon trägt das Datum 4. Februar.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "81"
+     ],
+     "target": "Kalender",
+     "url": "/explore.html?view=activity&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "34"
+     ],
+     "target": "Meiste Briefe am Sonntag, 4. Februar 1912 (23)",
+     "url": "/explore.html?view=activity&json=data%2Fhsa-letters.json&calendarYear=1912&calendarDay=1912-02-04"
+    },
+    {
+     "command": "click",
+     "args": [
+      "13"
+     ],
+     "target": "Briefsprachen",
+     "url": "/explore.html?view=activity&json=data%2Fhsa-letters.json&calendarYear=1912&calendarDay=1912-02-04"
+    },
+    {
+     "command": "hover",
+     "args": [
+      "17"
+     ],
+     "url": "/explore.html?view=activity&json=data%2Fhsa-letters.json&calendarYear=1912&calendarDay=1912-02-04"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "5",
+      "768",
+      "500"
+     ],
+     "url": "/explore.html?view=activity&json=data%2Fhsa-letters.json&calendarYear=1912&calendarDay=1912-02-04"
+    },
+    {
+     "command": "click",
+     "args": [
+      "17"
+     ],
+     "url": "/explore.html?view=activity&langs=de%2Cfr%2Cit%2Cen%2Cpt%2Chu%2Ceu%2Cla%2Cnl%2Ccy%2Cca%2Cda%2Cro%2CNone%2Ceo%2Coc%2Cpap&json=data%2Fhsa-letters.json&calendarYear=1912&calendarDay=1912-02-04"
+    },
+    {
+     "command": "click",
+     "args": [
+      "17"
+     ],
+     "url": "/explore.html?view=activity&json=data%2Fhsa-letters.json&calendarYear=1912&calendarDay=1912-02-04"
+    },
+    {
+     "command": "click",
+     "args": [
+      "36"
+     ],
+     "target": "Ganze Woche (54)",
+     "url": "/explore.html?view=activity&json=data%2Fhsa-letters.json&calendarYear=1912&calendarDay=week-1912-01-29"
+    }
+   ]
+  },
+  "r3-5a": {
+   "task": "5a",
+   "result": "solved",
+   "false_leads": [
+    "the comparison of three says nothing about topics"
+   ],
+   "steps": 11,
+   "scrolls": 3,
+   "answer": "Für Wentworth Webster: Alle 55 seiner 55 Briefe (100 Prozent) sind mit dem Thema Baskisch verschlagwortet. Bei Julio de Urquijo sind es 142 von 521 (rund 27 Prozent), bei Georges Lacombe 96 von 524 (rund 18 Prozent), in absoluten Zahlen liegt also Urquijo vorn. Bei beiden kommen weitere baskische Themen wie die Revue internationale des études basques hinzu (125 und 94 Briefe), die sich mit dem Thema Baskisch nur teilweise überschneiden, ihr Anteil ist mit diesem einen Schlagwort also eher zu niedrig angesetzt. Die Zahlen beruhen auf der Verschlagwortung, nicht auf dem Brieftext.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "87"
+     ],
+     "target": "Vergleichen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027"
+    },
+    {
+     "command": "type",
+     "args": [
+      "33",
+      "Webster"
+     ],
+     "target": "Dritte Person suchen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027"
+    },
+    {
+     "command": "click",
+     "args": [
+      "34"
+     ],
+     "target": "Webster, Wentworth\n55 Briefe",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027&compareC=12452649"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "10",
+      "768",
+      "500"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027&compareC=12452649"
+    },
+    {
+     "command": "click",
+     "args": [
+      "40"
+     ],
+     "target": "Alle Briefe der beiden Personen vergleichen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027&compareC=12452649"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "6",
+      "768",
+      "500"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027&compareC=12452649"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "up",
+      "3",
+      "768",
+      "500"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027&compareC=12452649"
+    },
+    {
+     "command": "click",
+     "args": [
+      "1"
+     ],
+     "target": "CorrespExplorer",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "86"
+     ],
+     "target": "Themenanteile",
+     "url": "/explore.html?view=topics&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "at",
+     "args": [
+      "1025",
+      "302"
+     ],
+     "url": "/explore.html?view=topics&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "1659"
+     ],
+     "target": "Webster, Wentworth\n55 von 55",
+     "url": "/explore.html?view=topics&person=12452649&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json&variant=treemap"
+    }
+   ]
+  },
+  "r3-5c": {
+   "task": "5c",
+   "result": "solved",
+   "false_leads": [
+    "order by size keeps the languages in a second block below, Hungarian seemed to be missing",
+    "the comparison says nothing about topics",
+    "the share view shows one box after a search"
+   ],
+   "steps": 19,
+   "scrolls": 0,
+   "answer": "Am ehesten bei Zsigmond Simonyi: Das Thema Ungarisch ist dort bei 33 von 129 Briefen verzeichnet (rund 26 %, 1889 bis 1919, die meisten 1916), dazu die Zeitschrift Magyar Nyelvör bei 40 Briefen. Bei Oszkár Asbóth sind es 5 von 25 Briefen (20 %), häufiger ist dort Georgisch mit 11. Bei Hasdeu sind es 6 von 92 Briefen (rund 7 %), dort überwiegt Rumänisch mit 41. Der Anteil bei Asbóth liegt nahe an dem von Simonyi und beruht auf wenigen Briefen, die Prozentwerte sind selbst gerechnet.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Simonyi"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Simonyi, Zsigmond in 40 weiteren Briefen genannt\n129 Briefe",
+     "url": "/explore.html?view=persons&person=51710141&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "25"
+     ],
+     "target": "Vergleichen\nPersonen, Zeiträume oder Orte vergleichen",
+     "url": "/explore.html?view=comparison&person=51710141&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "7"
+     ],
+     "target": "Themen",
+     "url": "/explore.html?view=topics&person=51710141&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "33"
+     ],
+     "target": "Umfang",
+     "url": "/explore.html?view=topics&person=51710141&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "look",
+     "url": "/explore.html?view=topics&person=51710141&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "31",
+      "Ungar"
+     ],
+     "target": "Thema suchen",
+     "url": "/explore.html?view=topics&person=51710141&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "36"
+     ],
+     "target": "Daten als Tabelle",
+     "url": "/explore.html?view=topics&person=51710141&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "1"
+     ],
+     "target": "CorrespExplorer",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Asbóth"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Asbóth, Oszkar in 27 weiteren Briefen genannt\n25 Briefe",
+     "url": "/explore.html?view=persons&person=2462085&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "7"
+     ],
+     "target": "Themen",
+     "url": "/explore.html?view=topics&person=2462085&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "1"
+     ],
+     "target": "CorrespExplorer",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Hasdeu"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Hasdeu, Bogdan Petriceicu in 35 weiteren Briefen genannt\n92 Briefe",
+     "url": "/explore.html?view=persons&person=65406496&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "7"
+     ],
+     "target": "Themen",
+     "url": "/explore.html?view=topics&person=65406496&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "31",
+      "Ungar"
+     ],
+     "target": "Thema suchen",
+     "url": "/explore.html?view=topics&person=65406496&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "36"
+     ],
+     "target": "Daten als Tabelle",
+     "url": "/explore.html?view=topics&person=65406496&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "23"
+     ],
+     "target": "Anteile",
+     "url": "/explore.html?view=topics&person=65406496&json=data%2Fhsa-letters.json&variant=treemap"
+    },
+    {
+     "command": "click",
+     "args": [
+      "33"
+     ],
+     "target": " Alle Themen",
+     "url": "/explore.html?view=topics&person=65406496&json=data%2Fhsa-letters.json&variant=treemap"
+    }
+   ]
+  },
+  "r3-6c": {
+   "task": "6c",
+   "result": "solved",
+   "false_leads": [],
+   "steps": 4,
+   "scrolls": 0,
+   "answer": "Das lässt sich hier nicht beantworten, und schon die Annahme ist nicht belegt. Der Bestand enthält 74 Briefe von Riegler und keinen einzigen an ihn, auch nicht aus den Jahren nach 1909. Zwischen dem 1.6.1896 und dem 23.12.1909 liegt auch von Riegler kein datierter Brief vor. Laut Anzeige geht nicht hervor, ob niemand schrieb, ob Briefe verloren sind oder anderswo liegen.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Riegler"
+     ],
+     "url": "/atlas.html",
+     "error": "Nummer 2 ist nicht mehr da, bitte neu schauen (look)"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Riegler"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Riegler, Richard in 43 weiteren Briefen genannt\n74 Briefe",
+     "url": "/explore.html?view=persons&person=6207147907512579210004&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "59"
+     ],
+     "target": "23.12.1909",
+     "url": "/explore.html?view=persons&person=6207147907512579210004&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r4-1c": {
+   "task": "1c",
+   "result": "solved",
+   "false_leads": [
+    "the profile names the first mention by anybody, not since when the most frequent writer mentions him"
+   ],
+   "steps": 5,
+   "scrolls": 1,
+   "answer": "Der Bestand enthält keinen Brief von oder an Rhodokanakis, er wird aber in 45 Briefen genannt (Schwerpunkt 1912 bis 1914). Am häufigsten nennt ihn Leo Reinisch mit 33 Briefen, vom 15.3.1909 bis zum 8.6.1919, dahinter folgen Crum (4) und Kirste (2). Die früheste datierte Nennung überhaupt steht in einem Brief von Johann Kirste vom 23.12.1903. Nennungen sind nur bei 6.551 von 11.576 Briefen verzeichnet und können aus dem Kommentar der Edition stammen.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Rhodokanakis"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Rhodokanakis, Nikolaus\nnur erwähnt, in 45 Briefen",
+     "url": "/explore.html?view=persons&person=2509&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "46"
+     ],
+     "target": "Reinisch, Leo (33)",
+     "url": "/explore.html?view=persons&person=2509&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "10",
+      "768",
+      "680"
+     ],
+     "url": "/explore.html?view=persons&person=2509&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "27"
+     ],
+     "target": " Angaben zur Person",
+     "url": "/explore.html?view=persons&person=2509&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r4-2c": {
+   "task": "2c",
+   "result": "solved",
+   "false_leads": [],
+   "steps": 6,
+   "scrolls": 0,
+   "answer": "In den Jahren 1907 bis 1909 nennen sechs Briefe Heinrich Winkler: drei von Georges Lacombe, zwei von Hugo Schuchardt und einer von Ferdinand Bork. Alle sechs stammen aus dem Jahr 1909, der früheste ist Borks Brief vom 20.2.1909, für 1907 und 1908 ist keine Nennung verzeichnet. Gezählt sind Briefe, nicht einzelne Nennungen. Nennungen sind nur bei einem Teil der Briefe verzeichnet und können aus dem Kommentar der Edition stammen.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Winkler"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Winkler, Heinrich\nnur erwähnt, in 88 Briefen",
+     "url": "/explore.html?view=persons&person=3021&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "11",
+      "1907"
+     ],
+     "url": "/explore.html?view=persons&person=3021&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ],
+     "url": "/explore.html?view=persons&yearMin=1907&yearMax=1927&person=3021&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "12",
+      "1909"
+     ],
+     "url": "/explore.html?view=persons&yearMin=1907&yearMax=1927&person=3021&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ],
+     "url": "/explore.html?view=persons&yearMin=1907&yearMax=1909&person=3021&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r4-3b": {
+   "task": "3b",
+   "result": "solved",
+   "false_leads": [
+    "the direction of the letters stands only year by year"
+   ],
+   "steps": 13,
+   "scrolls": 1,
+   "answer": "Von 1915 bis 1918 sind mit Leo Spitzer 149 Briefe verzeichnet (9, 23, 67, 50), der Kontakt wurde also dichter, allerdings liegen nur Briefe von Spitzer an Schuchardt vor, keiner von Schuchardt. Mit Julio de Urquijo sind es 12 Briefe (9, 2, 1, 0), der Briefwechsel dünnt aus und setzt 1918 aus. Mit Ramón Menéndez Pidal ist in diesen Jahren kein Brief verzeichnet. Gezählt ist, was im Bestand liegt; bei Spitzer sind 9 und bei Urquijo 6 weitere Briefe ohne eindeutiges Jahr.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "87"
+     ],
+     "target": "Vergleichen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027"
+    },
+    {
+     "command": "type",
+     "args": [
+      "31",
+      "Spitzer"
+     ],
+     "target": "Auswahl A suchen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=34446283&compareB=18030027"
+    },
+    {
+     "command": "click",
+     "args": [
+      "32"
+     ],
+     "target": "Spitzer, Leo\n447 Briefe",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027"
+    },
+    {
+     "command": "type",
+     "args": [
+      "33",
+      "Menéndez"
+     ],
+     "target": "Dritte Person suchen",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027"
+    },
+    {
+     "command": "click",
+     "args": [
+      "34"
+     ],
+     "target": "Menéndez Pidal, Ramón\n31 Briefe",
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "type",
+     "args": [
+      "11",
+      "1915"
+     ],
+     "url": "/explore.html?view=comparison&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1927&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "type",
+     "args": [
+      "12",
+      "1918"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1927&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "6",
+      "768",
+      "600"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "look",
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405"
+    },
+    {
+     "command": "choose",
+     "args": [
+      "26",
+      "1915"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1915"
+    },
+    {
+     "command": "look",
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1915"
+    },
+    {
+     "command": "choose",
+     "args": [
+      "29",
+      "1916"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1916"
+    },
+    {
+     "command": "look",
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1916"
+    },
+    {
+     "command": "choose",
+     "args": [
+      "29",
+      "1917"
+     ],
+     "url": "/explore.html?view=comparison&yearMin=1915&yearMax=1918&json=data%2Fhsa-letters.json&compareA=71397982&compareB=18030027&compareC=54151405&compareYear=1917"
+    }
+   ]
+  },
+  "r4-3c": {
+   "task": "3c",
+   "result": "solved",
+   "false_leads": [
+    "two letters without a year and one without an exact date read as a contradiction"
+   ],
+   "steps": 6,
+   "scrolls": 1,
+   "answer": "In der Überlieferung ja: Die längste Pause reicht vom 20.7.1900 bis zum 8.12.1908 (8 Jahre und 4 Monate), eine weitere mehrjährige vom 24.9.1890 bis zum 24.2.1895. Ein Brief Blumentritts ohne Datum könnte in eine der Lücken fallen. Wer aufgehört hat zu schreiben, lässt sich nicht beantworten, denn der Bestand enthält nur 144 Briefe von Blumentritt und keinen an ihn. Das Werkzeug sagt ausdrücklich, dass offen bleibt, ob niemand schrieb oder ob Briefe fehlen.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Blumentritt"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Blumentritt, Ferdinand in 9 weiteren Briefen genannt\n144 Briefe",
+     "url": "/explore.html?view=persons&person=66769294&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "1",
+      "760",
+      "500"
+     ],
+     "url": "/explore.html?view=persons&person=66769294&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "48"
+     ],
+     "target": "2 Briefe ohne Jahr",
+     "url": "/explore.html?view=persons&person=66769294&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "at",
+     "args": [
+      "697",
+      "422"
+     ],
+     "url": "/explore.html?view=persons&person=66769294&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "51"
+     ],
+     "target": "an Schuchardt, Hugo",
+     "url": "/explore.html?view=persons&person=66769294&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r4-4c": {
+   "task": "4c",
+   "result": "solved",
+   "false_leads": [
+    "the letters of a day do not name their language",
+    "the language filter offers no single language"
+   ],
+   "steps": 8,
+   "scrolls": 2,
+   "answer": "Der Bestand verzeichnet für Sonntag, den 4. Februar 1912, 23 Briefe, alle an Schuchardt gerichtet. Auf Spanisch schrieb davon niemand: Schließt man Spanisch im Sprachfilter aus, bleiben es 23 Briefe. 18 sind auf Deutsch, die fünf übrigen (Leite de Vasconcelos, Monaci, Biadene, Lacombe, Bartoli) in anderen Sprachen, aber nicht auf Spanisch.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "81"
+     ],
+     "target": "Kalender",
+     "url": "/explore.html?view=activity&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "34"
+     ],
+     "target": "Meiste Briefe am Sonntag, 4. Februar 1912 (23)",
+     "url": "/explore.html?view=activity&json=data%2Fhsa-letters.json&calendarYear=1912&calendarDay=1912-02-04"
+    },
+    {
+     "command": "click",
+     "args": [
+      "13"
+     ],
+     "target": "Briefsprachen",
+     "url": "/explore.html?view=activity&json=data%2Fhsa-letters.json&calendarYear=1912&calendarDay=1912-02-04"
+    },
+    {
+     "command": "hover",
+     "args": [
+      "17"
+     ],
+     "url": "/explore.html?view=activity&json=data%2Fhsa-letters.json&calendarYear=1912&calendarDay=1912-02-04"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "6",
+      "768",
+      "500"
+     ],
+     "url": "/explore.html?view=activity&json=data%2Fhsa-letters.json&calendarYear=1912&calendarDay=1912-02-04"
+    },
+    {
+     "command": "click",
+     "args": [
+      "17"
+     ],
+     "url": "/explore.html?view=activity&langs=de%2Cfr%2Cit%2Cen%2Cpt%2Chu%2Ceu%2Cla%2Cnl%2Ccy%2Cca%2Cda%2Cro%2CNone%2Ceo%2Coc%2Cpap&json=data%2Fhsa-letters.json&calendarYear=1912&calendarDay=1912-02-04"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "6",
+      "768",
+      "500"
+     ],
+     "url": "/explore.html?view=activity&langs=de%2Cfr%2Cit%2Cen%2Cpt%2Chu%2Ceu%2Cla%2Cnl%2Ccy%2Cca%2Cda%2Cro%2CNone%2Ceo%2Coc%2Cpap&json=data%2Fhsa-letters.json&calendarYear=1912&calendarDay=1912-02-04"
+    },
+    {
+     "command": "click",
+     "args": [
+      "14"
+     ],
+     "url": "/explore.html?view=activity&langs=fr%2Cit%2Cen%2Cpt%2Chu%2Ceu%2Cla%2Cnl%2Ccy%2Cca%2Cda%2Cro%2CNone%2Ceo%2Coc%2Cpap&json=data%2Fhsa-letters.json&calendarYear=1912&calendarDay=1912-02-04"
+    }
+   ]
+  },
+  "r4-5a": {
+   "task": "5a",
+   "result": "solved",
+   "false_leads": [],
+   "steps": 5,
+   "scrolls": 0,
+   "answer": "Für Wentworth Webster: Das Thema Baskisch ist bei allen 55 seiner 55 Briefe verzeichnet. Bei Julio de Urquijo sind es 142 von 521 (rund 27 Prozent), bei Georges Lacombe 96 von 524 (rund 18 Prozent). In absoluten Zahlen liegt Urquijo vorn, gemessen am Anteil war das Baskische aber nur bei Webster durchgehend Gegenstand. Unklar bleibt, ob bei Urquijo und Lacombe für alle Briefe Themen verzeichnet sind, ihre Anteile könnten also zu niedrig sein.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "85"
+     ],
+     "target": "Themen",
+     "url": "/explore.html?view=topics&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "look",
+     "url": "/explore.html?view=topics&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "36",
+      "Baskisch"
+     ],
+     "target": "Thema suchen",
+     "url": "/explore.html?view=topics&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "44"
+     ],
+     "target": "Baskisch",
+     "url": "/explore.html?view=topics&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "43"
+     ],
+     "target": "Webster, Wentworth\n55 von 55",
+     "url": "/explore.html?view=topics&person=12452649&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "32",
+      ""
+     ],
+     "target": "Thema suchen",
+     "url": "/explore.html?view=topics&person=12452649&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r4-5c": {
+   "task": "5c",
+   "result": "solved",
+   "false_leads": [
+    "order by size keeps the languages in a second block below, Hungarian seemed to be missing",
+    "the comparison says nothing about topics"
+   ],
+   "steps": 10,
+   "scrolls": 1,
+   "answer": "Am ehesten im Briefwechsel mit Zsigmond Simonyi: Das Thema Ungarisch ist dort bei 33 von 129 Briefen verzeichnet (rund 26 Prozent), bei Oszkár Asbóth bei 5 von 25 (20 Prozent) und bei Bogdan Petriceicu Hasdeu bei 6 von 92 (rund 7 Prozent). Der Abstand zu Asbóth ist im Anteil gering und beruht bei ihm auf nur 25 Briefen, in absoluten Zahlen liegt Simonyi klar vorn. Bei Simonyi kommt außerdem die Zeitschrift Magyar Nyelvör als häufigstes Thema hinzu (rund 40 Briefe). Ob für alle Briefe Themen verzeichnet sind, habe ich auf dem Bildschirm nicht gefunden.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Simonyi"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Simonyi, Zsigmond in 40 weiteren Briefen genannt\n129 Briefe",
+     "url": "/explore.html?view=persons&person=51710141&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "1",
+      "760",
+      "500"
+     ],
+     "url": "/explore.html?view=persons&person=51710141&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "25"
+     ],
+     "target": "Vergleichen\nPersonen, Zeiträume oder Orte vergleichen",
+     "url": "/explore.html?view=comparison&person=51710141&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "7"
+     ],
+     "target": "Themen",
+     "url": "/explore.html?view=topics&person=51710141&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "33"
+     ],
+     "target": "Umfang",
+     "url": "/explore.html?view=topics&person=51710141&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "type",
+     "args": [
+      "31",
+      "Ungarisch"
+     ],
+     "target": "Thema suchen",
+     "url": "/explore.html?view=topics&person=51710141&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "35"
+     ],
+     "target": "Ungarisch",
+     "url": "/explore.html?view=topics&person=51710141&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Fhun&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "21"
+     ],
+     "target": "Simonyi, Zsigmond entfernen",
+     "url": "/explore.html?view=topics&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Fhun&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "20"
+     ],
+     "target": "Bestand und Datenlage",
+     "url": "/explore.html?view=topics&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Fhun&json=data%2Fhsa-letters.json"
+    }
+   ]
+  },
+  "r4-6c": {
+   "task": "6c",
+   "result": "solved",
+   "false_leads": [],
+   "steps": 3,
+   "scrolls": 0,
+   "answer": "Nicht beantwortbar, und die Voraussetzung der Frage ist auf dem Bildschirm nicht belegt. Der Bestand enthält 74 Briefe von Riegler und keinen einzigen an ihn, ausdrücklich mit dem Hinweis, dass Gegenbriefe trotzdem existiert haben können. Zwischen dem 1.6.1896 und dem 23.12.1909 liegt auch von Riegler kein datierter Brief vor (13 Jahre und 6 Monate, zwei Briefe ohne genaues Datum könnten hineinfallen). Ob Schuchardt nicht antwortete, niemand schrieb oder Briefe fehlen, geht daraus nicht hervor, ein Grund wird nirgends genannt.",
+   "path": [
+    {
+     "command": "look",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Riegler"
+     ],
+     "target": "Briefbestände suchen",
+     "url": "/atlas.html"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Riegler, Richard in 43 weiteren Briefen genannt\n74 Briefe",
+     "url": "/explore.html?view=persons&person=6207147907512579210004&json=data%2Fhsa-letters.json"
+    },
+    {
+     "command": "click",
+     "args": [
+      "59"
+     ],
+     "target": "23.12.1909",
+     "url": "/explore.html?view=persons&person=6207147907512579210004&json=data%2Fhsa-letters.json"
+    }
+   ]
+  }
+ }
+}
