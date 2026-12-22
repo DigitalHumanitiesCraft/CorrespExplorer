@@ -51,6 +51,15 @@ Rückmeldung einer Fachleserin vom 2026-11-20, über die koordinierende Session 
 
 ## Einträge
 
+### 2026-12-22 Forschungssituationen aus Studien und am Werkzeug
+
+- Anlass: Der Operator will vor dem Umbau der Oberfläche verstehen, wie Menschen mit Korrespondenzen forschen, Wortlaut in [design.md](design.md#2026-12-22-ordnung-der-ganzen-anwendung).
+- Befund: Sechs Situationen in [research-situations.md](research-situations.md), jede am HSA durchgespielt. Rund 1.400 Personen kommen im Bestand nur als Erwähnte vor und fehlen in der Personensuche (1.456 Kennungen, 1.377 ohne Namensgleiche unter den Korrespondenten), darunter Ferdinand de Saussure mit 37 Briefen, die ihn nennen. 918 von 1.030 Briefwechseln enthalten nur Briefe an Schuchardt. Die Pause bei D'Ovidio dauert 1.762 Tage, die nächstlange 1.125. 29 Briefwechsel haben Briefe aus 1910 bis 1914 und ab 1919, aber keinen aus 1915 bis 1918.
+- Entschieden: Alle Situationen bleiben Vorschläge, der Umbau der Navigation ruht weiter.
+- Korrigiert: Die Suche nach „D'Ovidio“ und „Meyer-Luebke“ fand nichts, weil der Name mit einem anderen Apostroph gespeichert ist und Umlaute nur in einer Schreibung verglichen wurden. `searchableText()` in `utils.js` gilt jetzt für die Suchen innerhalb eines geladenen Bestands, die Bestandssuche der Startseite ist unverändert. Ein unabhängiger Prüfer fand zehn Ungenauigkeiten im Text, vor allem war Situation 2 zu günstig dargestellt, weil ein für die Studie wichtiger Brief die Person nicht als erwähnt verzeichnet. Alle sind berichtigt.
+- Belege: Suite `Formatters`, Fall „Namen des HSA in jeder üblichen Schreibung“, alle Unit-Suites und beide Hälften der Smoke-Prüfung bestanden. Zahlen am 2026-12-22 aus `docs/data/hsa-letters.json` ausgezählt.
+- Offen: Welche Situationen stimmen und welche am wichtigsten sind, entscheidet der Operator. Danach folgt ein Test mit Forschenden.
+
 ### 2026-12-22 Eine Person auf der Zeitachse
 
 - Auslöser: Der Operator will ein Werkzeug, mit dem man wirklich arbeitet, und hat das Bild zu Rudolf Meringer als Richtung gutgeheißen, Wortlaut in [design.md](design.md#2026-12-22-personenansicht-und-explorer-als-gattung).

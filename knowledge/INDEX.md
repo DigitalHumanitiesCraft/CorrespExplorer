@@ -10,7 +10,7 @@ status: draft
 language: de
 version: 0.1
 created: 2025-12-03
-updated: 2026-12-12
+updated: 2026-12-22
 authors: [Christopher Pollin]
 template:
   name: Vorlage Index
@@ -36,6 +36,7 @@ Den [Import im selben Tab](architecture.md#architecture) und die [Prüfung der E
 | [journal-archive.md](journal-archive.md) | Provenance | Wie lauteten die verdichteten Einträge im Wortlaut? | nur ergänzt, beim Verdichten des Journals |
 | [project.md](project.md) | Charter | Wofür ist das Werkzeug da, wofür nicht, und woran wird es entwickelt? | bei Änderung von Zweck oder Abgrenzung |
 | [specification.md](specification.md) | Specification | Was soll das Werkzeug für Forschende leisten, was davon tut es, wie prüft man es, und warum ist es so gebaut? | bei neuen Stories, Entscheidungen und Änderungen des Funktionsumfangs |
+| [research-situations.md](research-situations.md) | Domain knowledge | Wie forschen Menschen mit Briefen, und wie weit kommt man dabei mit dem Werkzeug? | wenn der Operator oder Forschende eine Situation bestätigen, ändern oder verwerfen |
 | [data.md](data.md) | Material | Was liest das Werkzeug, was enthalten die Datensätze und die erzeugten Dateien, wie verhält sich das gemeinsame Briefmodell dazu? | bei neuen Datensätzen, Quellen oder Parser-Änderungen |
 | [uncertainty-specification.md](uncertainty-specification.md) | Specification | Wie werden unsichere und fehlende Angaben erkannt, angezeigt und getestet? | bei Änderung der Unsicherheitsbehandlung |
 | [design.md](design.md) | Design | Wie sieht die Oberfläche aus, nach welchen gemeinsamen Regeln, was hat der Operator dazu gesagt und was davon gesehen? | bei Änderung von Aufbau, Ansichten oder Gestaltungsregeln |
