@@ -1,0 +1,24 @@
+name: Tests
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx install uv
+      - run: node --test verification/test-runner.test.mjs
+      # Runs the module suites of docs/test.html as well. A shared runner loads the large dataset
+      # slower than the five seconds the script allows by default.
+      - run: uv run tests/browser/smoke.py --load-limit 20
+      - run: uv run tests/browser/calendar_history.py "$RUNNER_TEMP/calendar"
+      - run: uv run tests/browser/explorer_rework.py "$RUNNER_TEMP/explorer"
+      - run: uv run tests/browser/network_rework.py
+      - run: uv run tests/browser/timeline_rework.py

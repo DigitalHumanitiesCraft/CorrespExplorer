@@ -46,6 +46,14 @@ Ohne Entscheidung möglich:
 
 ## Einträge
 
+### 2026-12-23 Prüfungen für vertauschte Rollen, Zahlen und Filter
+
+- Anlass: Eine unabhängige Prüfung baute Fehler in den Code ein, die Tests bemerkten nur zwei davon.
+- Befund: Rollen beim Import aus correspSearch, Koordinaten, Empfangsort, identifizierte Personen, Wissenskorb und die angezeigten Zahlen von Personen, Orten, Karte, Zeit und Sprachen verglich kein Test mit den Daten. Der Test zur Geschwindigkeit des DOM-Caches konnte nicht fehlschlagen.
+- Entschieden von der Session, umkehrbar: Der Workflow startet bei jedem Push auf jedem Zweig. Aufgabensatz und Korpusprüfung bleiben außen vor, weil der eine abweichende Antworten nicht über den Exit-Code meldet und die andere einen Bestand außerhalb des Repositorys braucht.
+- Geändert: `smoke.py`, fünf Suites und `.github/workflows/tests.yml`. Am Code des Werkzeugs war nichts zu korrigieren.
+- Belege: Jeder eingebaute Fehler ließ die zugehörige Prüfung fehlschlagen ([testing.md](testing.md#browser-smoke-test)). Der Workflow lief noch nicht auf GitHub.
+
 ### 2026-12-23 Rückweg zur Suche nach der unabhängigen Durchsicht
 
 - Anlass: Die unabhängige Durchsicht von `4b40702`, übermittelt von der koordinierenden Session.
