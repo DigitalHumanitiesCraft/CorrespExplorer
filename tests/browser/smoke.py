@@ -128,6 +128,27 @@ def _hsa_letters_between(first: int, last: int) -> int:
     )
 
 
+def _hsa_letters() -> list[dict]:
+    path = DOCS / "data" / "hsa-letters.json"
+    return json.loads(path.read_text(encoding="utf-8"))["letters"]
+
+
+def _key(entity: dict | None) -> str | None:
+    """Key of a person or place in the interface: the authority id, else the name (ADR-001)."""
+    entity = entity or {}
+    return entity.get("id") or entity.get("geonames_id") or entity.get("name")
+
+
+def _number(text: str) -> int:
+    return int(re.sub(r"\D", "", text))
+
+
+def _table_counts(page: Page, host: str) -> list[int]:
+    """First value column of a data table, the letters of each row."""
+    cells = page.locator(f"{host} tbody tr td:nth-child(2)").all_text_contents()
+    return [_number(cell) for cell in cells]
+
+
 def _download_export(page: Page, kind: str, *, atlas: bool) -> bytes:
     if atlas:
         menu = page.locator("#export-menu")
@@ -707,20 +728,40 @@ class Smoke:
         _loaded(page)
         page.wait_for_selector("#network-graph g.node")
         network_type = page.input_value("#network-type")
-        network_rows = page.locator("#network-table tbody tr").count()
+        network_caption = page.locator("#network-table caption").text_content()
+        network_rows = _table_counts(page, "#network-table")
         _open_view(page, "timeline")
-        timeline_rows = page.locator("#timeline-table tbody tr").count()
+        timeline_rows = _table_counts(page, "#timeline-table")
         # Days are part of the time view since 2026-11-14: its lower figure has its own table
-        day_rows = page.locator("#tv-table tbody tr").count()
+        day_rows = _table_counts(page, "#tv-table")
         page.click("#export-btn")
         with page.expect_download() as info:
             page.click('#export-modal .export-option[data-format="json"]')
         export = json.loads(Path(info.value.path()).read_text(encoding="utf-8"))
         ctx.close()
         assert network_type == "correspondence", f"network starts as {network_type}"
-        assert network_rows > 0, "network has no table of its connections"
-        assert timeline_rows > 0 and day_rows > 0, (
-            f"tables: timeline {timeline_rows}, days {day_rows}"
+        letters = _hsa_letters()
+        centre = "261931943"  # Schuchardt, the most connected person
+        partners = Counter(
+            other
+            for row in letters
+            for other in {_key(row["sender"]), _key(row["recipient"])} - {centre, None}
+            if centre in (_key(row["sender"]), _key(row["recipient"]))
+        )
+        years = Counter(row["year"] for row in letters)
+        undated = years.pop(None)
+        # The table names its full size and lists the first 500 rows, most letters first
+        assert _number(network_caption) == len(partners), network_caption
+        assert network_rows == sorted(partners.values(), reverse=True)[:500], (
+            "network table differs from the letters of its centre"
+        )
+        assert timeline_rows == [years[year] for year in sorted(years)] + [undated], (
+            "timeline table differs from the letters per year"
+        )
+        # A letter dated to the year alone has no place in the months of the lower figure
+        monthly = sum(row["datePrecision"] in ("day", "month") for row in letters)
+        assert sum(day_rows) == monthly, (
+            f"time table holds {sum(day_rows)} of {monthly} letters with a month"
         )
         assert export["letterCount"] == len(export["letters"]) > 0, "JSON letters"
         assert export["indices"]["persons"] and export["indices"]["places"], (
@@ -878,6 +919,134 @@ class Smoke:
         assert basket and len(basket["persons"]) == 1 and not basket["letters"], (
             f"basket after star: {basket}"
         )
+
+    def basket_reload_and_figures(self) -> None:
+        """Single letters and a person survive a reload; figures and CSV hold their union."""
+        letters = _hsa_letters()
+        person = "71397982"
+        with self.context() as ctx:
+            page = ctx.new_page()
+            page.goto(f"{self.base}explore.html?view=letters&{HSA}&yearMax=1880")
+            _loaded(page)
+            stars = page.locator(".btn-letter-basket[data-letter-id]")
+            chosen = [stars.nth(i).get_attribute("data-letter-id") for i in range(3)]
+            for star in stars.all()[:3]:
+                star.click()
+            page.goto(f"{self.base}explore.html?view=persons&{HSA}")
+            _loaded(page)
+            page.click(f'.btn-person-basket[data-person-id="{person}"]')
+            page.click('[popovertarget="dashboard-tools"]')
+            page.click("#basket-nav-link")
+            page.wait_for_url("**/wissenskorb.html*")
+            page.reload()
+
+            single = [row for row in letters if row["id"] in chosen]
+            pairs = [
+                (row, {_key(row["sender"]), _key(row["recipient"])}) for row in letters
+            ]
+            union = {row["id"] for row in single}
+            union |= {row["id"] for row, pair in pairs if person in pair}
+            nodes = {person}.union(*(pair for row, pair in pairs if row in single))
+            links = {
+                frozenset(pair)
+                for row, pair in pairs
+                if row["id"] in union and len(pair) == 2 and pair <= nodes
+            }
+            assert len(links) != len(nodes), "the case cannot tell links from persons"
+            expect(page.locator("#tab-letters-count")).to_have_text("3")
+            expect(page.locator("#stat-letters")).to_have_text(str(len(union)))
+            expect(page.locator("#stat-connections")).to_have_text(str(len(links)))
+            with page.expect_download() as job:
+                page.click("#export-csv-btn")
+            text = job.value.path().read_text(encoding="utf-8-sig")
+            exported = [row["id"] for row in csv.DictReader(StringIO(text))]
+            assert sorted(exported) == sorted(union), (
+                f"CSV holds {len(exported)} of {len(union)} letters"
+            )
+
+    def figures_match_data(self) -> None:
+        """Counts of persons, places, languages, years and map equal the file, also filtered."""
+        everything = _hsa_letters()
+        precise = [row for row in everything if row["datePrecision"] == "day"]
+        with self.context() as ctx:
+            page = ctx.new_page()
+            for query, letters in (("", everything), ("&precise=1", precise)):
+                page.goto(f"{self.base}explore.html?view=persons&{HSA}{query}")
+                _loaded(page)
+                cards = page.locator(".person-card").evaluate_all(
+                    "cards => cards.map(card => [card.dataset.id,"
+                    " card.querySelector('.person-stats span').textContent])"
+                )
+                shown = {
+                    key: tuple(_number(part) for part in text.split(","))
+                    for key, text in cards
+                    if "gesendet" in text  # the others are only mentioned
+                }
+                sent = Counter(_key(row["sender"]) for row in letters)
+                received = Counter(_key(row["recipient"]) for row in letters)
+                assert shown == {
+                    key: (sent[key], received[key]) for key in sent | received if key
+                }, f"persons{query}: sent and received differ from the file"
+
+                languages = page.locator('input[name="language"]').evaluate_all(
+                    "boxes => boxes.map(box => [box.value,"
+                    " document.getElementById(`count-lang-${box.value}`).textContent])"
+                )
+                expected = Counter(
+                    (row["language"] or {}).get("code") or "_none" for row in letters
+                )
+                shown = {key: _number(text) for key, text in languages if _number(text)}
+                assert shown == expected, f"languages{query}: {languages}"
+
+                _open_view(page, "places")
+                cards = page.locator(".entity-card").evaluate_all(
+                    "cards => cards.map(card => [card.dataset.placeId,"
+                    " card.querySelector('.entity-card-count').textContent])"
+                )
+                expected = Counter(
+                    _key(row["place_sent"])
+                    for row in letters
+                    if (row["place_sent"] or {}).get("name")
+                )
+                assert {key: _number(text) for key, text in cards} == expected, (
+                    f"places{query}: counts differ from the file"
+                )
+
+                _open_view(page, "timeline")
+                bars = page.locator(".tv-bar").evaluate_all(
+                    "bars => bars.map(bar => [Number(bar.dataset.year),"
+                    " bar.querySelector('.tv-stack').getBoundingClientRect().height])"
+                )
+                years = Counter(row["year"] for row in letters if row["year"])
+                peak = max(years, key=years.get)
+                scale = dict(bars)[peak] / years[peak]
+                wrong = [
+                    (year, height, years[year])
+                    for year, height in bars
+                    # The stylesheet keeps a year with letters at least one pixel high
+                    if abs(height - years[year] * scale) > 1
+                ]
+                assert not wrong, f"bars{query} not proportional: {wrong[:3]}"
+
+            # One place alone stands in the centre of the map. It is the place with most letters
+            # whose sender has no authority id; the popup counts them like any other.
+            nameless = Counter(
+                _key(row["place_sent"])
+                for row in precise
+                if not (row["sender"] or {}).get("id") and row["place_sent"].get("lat")
+            )
+            place = nameless.most_common(1)[0][0]
+            count = sum(_key(row["place_sent"]) == place for row in precise)
+            page.goto(f"{self.base}explore.html?view=map&{HSA}&precise=1&place={place}")
+            _loaded(page)
+            popup = page.locator(".popup-stats strong").first
+            # The map draws its marks after its style, without a signal in the page
+            for _ in range(40):
+                page.locator("#map canvas").click()
+                if popup.count():
+                    break
+                page.wait_for_timeout(250)
+            expect(popup).to_have_text(str(count))
 
     def person_profile(self) -> None:
         """A name opens the person on the time axis; marks, keyboard and Back lead on from there."""
@@ -3128,6 +3297,14 @@ def _checks(
             lambda: smoke.basket_selection("persons", "71397982", 447),
         ),
         ("person star puts the person into the basket", smoke.basket_takes_person),
+        (
+            "basket keeps letters and person on reload, connections and CSV match the data",
+            smoke.basket_reload_and_figures,
+        ),
+        (
+            "persons, places, languages, years and map show the counts of the data",
+            smoke.figures_match_data,
+        ),
         (
             "a person opens as profile with mentions, both sides and Back",
             smoke.person_profile,

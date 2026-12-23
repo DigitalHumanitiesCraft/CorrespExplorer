@@ -57,6 +57,19 @@ export const CorrespSearchTests = {
                 }
                 assert(message.includes('liefert keine Briefe'), `Erwartet eine Fehlermeldung, erhalten: ${message || 'Datensatz'}`);
             }
+        },
+        {
+            name: 'datasetFromPages: Absender und Empfänger behalten ihre Rolle',
+            async run() {
+                const page = await loadPage();
+                const [letter] = datasetFromPages([page]).letters;
+                for (const action of page.teiHeader.profileDesc.correspDesc[0].correspAction) {
+                    const [source] = action.persName;
+                    const person = action.type === 'sent' ? letter.sender : letter.recipient;
+                    assert(person?.name === source['#text'] && person.id === source.ref.split('/').at(-1),
+                        `${action.type}: erwartet ${source['#text']}, erhalten ${JSON.stringify(person)}`);
+                }
+            }
         }
     ]
 };

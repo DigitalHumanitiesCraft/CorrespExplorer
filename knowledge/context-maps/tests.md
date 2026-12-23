@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2026-11-16
-updated: 2026-12-22
+updated: 2026-12-23
 related: [../architecture, ../testing, ../design]
 ---
 
@@ -23,8 +23,8 @@ Browser-Tests ohne externe Abhängigkeiten. Regeln und Abdeckung stehen in [test
 
 - test-runner.js - `TestRunner` mit Suites, Setup, Teardown (auch nach einem Fehlschlag) und Zeitmessung, `runTests(suites)`, gemeinsames `assert(condition, message)`
 - run-all-tests.js - registriert die Suites, stellt `runAllTests()` bereit und setzt `window.runAllTests`. Es startet keinen Lauf selbst, damit die Suites nicht zweimal gleichzeitig gegen den gemeinsamen state-manager laufen
-- test-cmif-parser.js - XML zu JSON, Eingabevertrag, Unsicherheitserkennung, TEI-Briefsätze mit Poststempel, Anschrift, Signatur und erschlossenen Angaben, mehrere Dateien als ein Bestand über `parseCMIFFiles()`
-- test-aggregation.js - `datedYearRange()` ohne mehrjährige Spannen (Fall 025), `analyzeCoordinateNeeds()`, Indizes des Parsers, Filter über den state-manager, `datasetQuality()` zählt aus derselben Zusammenfassung wie die Zähler, Sprachcode `None` der Quelle gegenüber Briefen ohne Sprache, Ortsansicht mit erschlossenen Orten, Briefen ohne Ort und Koordinatenlage (`indexPlaces()`, `coordinateCoverage()`, `countLettersByPlace()`)
+- test-cmif-parser.js - XML zu JSON, Eingabevertrag, Unsicherheitserkennung, TEI-Briefsätze mit Poststempel, Anschrift, Signatur und erschlossenen Angaben, mehrere Dateien als ein Bestand über `parseCMIFFiles()`, Koordinaten des Absendeorts über `loadUrlDataset()`
+- test-aggregation.js - `datedYearRange()` ohne mehrjährige Spannen (Fall 025), `analyzeCoordinateNeeds()`, Indizes des Parsers, Filter über den state-manager, `datasetQuality()` zählt aus derselben Zusammenfassung wie die Zähler, Sprachcode `None` der Quelle gegenüber Briefen ohne Sprache, Ortsansicht mit erschlossenen Orten, Briefen ohne Ort und Koordinatenlage (`indexPlaces()`, `coordinateCoverage()`, `countLettersByPlace()`), Briefe je Ort der Karte über `aggregateLettersByPlace()`
 - test-formatters.js - Datum, Person und Ort mit Unsicherheitsanzeige, CSS-Klassen, Initialen, `searchableText()` und `sharedLetterLabel()`
 - test-security.js - Escaping, URL-Schemata und `?json=`-Pfade gegen `data/test-hostile.xml`
 - test-research-paths.js - Normdatei-Spalten und BOM des CSV-Exports, Merkmale der Überlieferung als angehängte CSV-Spalten, JSON-Export mit Erwähnungen und Indizes, `summarizeCorpus()` gegen `test-uncertainty.xml`, `demo-showcase.xml` und die Indexform von `data/hsa-letters.json`, Platzhalter „Unbekannt“ zählt nicht als Ort, `basketSelectionForView()`, `lettersToCsv()` mit Kopfzeile ohne Briefe, `filterSentence()` mit Namen statt Schlüsseln, Normdaten im Personenindex über `personAuthority()`
@@ -37,13 +37,13 @@ Browser-Tests ohne externe Abhängigkeiten. Regeln und Abdeckung stehen in [test
 - test-time.js - reine Teile der Zeitansicht: `axisInterval()`, `timeResolution()`, `letterSide()` nach zentraler Person, `periodLetters()` und `binLetters()` am HSA gegen eine getrennte Zählung der Datei, `chronicleStart()`
 - test-topics.js - reine Teile der Themenansicht: `subjectProfiles()` mit Höhepunkt und Zählung am HSA, `orderSubjects()` auch mit den Sprachen als eigener Gruppe, `matchSubjects()` ohne Groß- und Kleinschreibung und Diakritika, `topEntries()`, `shadeStep()` auf fester Skala, `mapGroups()` und die Vollständigkeit der einzelnen Themenflächen, Raster und Anteile am HSA gegen eine unabhängige Zählung
 - test-letters.js - Briefliste: `offAxisReason()`, `compareByDate()` mit Briefen ohne Platz auf der Zeitachse am Ende, `letterDirection()`, `groupLetters()` mit jedem Brief genau einmal, `selectionProfile()` mit leeren Jahren, `calendarBuckets()` und `mountCalendar()`, `exchangeOf()` für die Schritte im Briefwechsel, Werte am HSA gegen eine eigene Zählung der Datei
-- test-selection.js - die eine Auswahl aller Ansichten: `isLetterBetween()` für Briefe zwischen zwei Personen, Person und Partner in der Auswahl, Partner, gewähltes Jahr und offene Briefleiste im Rundweg über die URL, gewähltes Jahr ohne mehrjährige Spannen, `selectionMarks()` als Satz in fester Ordnung, `drawerCountText()` der Briefleiste
+- test-selection.js - die eine Auswahl aller Ansichten: `isLetterBetween()` für Briefe zwischen zwei Personen, Person und Partner in der Auswahl, Partner, gewähltes Jahr und offene Briefleiste im Rundweg über die URL, gewähltes Jahr ohne mehrjährige Spannen, `selectionMarks()` als Satz in fester Ordnung, `drawerCountText()` der Briefleiste, Empfangsort und „nur identifizierte Personen“ in `matchesLetterFilters()` gegen eine eigene Zählung
 - test-exchange-years.js - Jahresvergleich zweier Briefwechsel: `exchangeYears()`, `renderExchangeYearChart()`
 - test-person-profile.js - reine Teile des Personenprofils: `lettersAround()`, `profileGrid()`, `namedBefore()`, `byWriter()`, `shortName()`
 - test-mentions.js - Forschungsaufgaben, an denen Prüfer gescheitert waren: `mentionFlows()`, Filter `mention`, `mentionedMatches()`, `mentionKeyIn()`, `longestPause()`, `firstDated()`, `lettersOfPeriod()`, `mondayOf()`, Personenverzeichnis der Startsuche
 - test-overlap.js - Normverweise, Rollenvergleich, Belegmengen, Datumsentscheidung und Ortsindex im Export des Atlas
-- test-correspsearch.js - `correspSearchShareUrl()` nur für Adressen der API, `datasetFromPages()` an den gespeicherten API-Antworten `data/test-correspsearch.json` (Briefe, Herausgeber, Lizenz) und `data/test-correspsearch-empty.json` (Abbruch ohne Treffer)
-- test-dom-cache.js - Element-Caching über `getById()` und `initDOMCache()`
+- test-correspsearch.js - `correspSearchShareUrl()` nur für Adressen der API, `datasetFromPages()` an den gespeicherten API-Antworten `data/test-correspsearch.json` (Briefe, Absender und Empfänger, Herausgeber, Lizenz) und `data/test-correspsearch-empty.json` (Abbruch ohne Treffer)
+- test-dom-cache.js - Element-Caching über `getById()`, `clearCache()` und `initDOMCache()`
 - test-basket.js - `addItemsToBasket()` mit einer Benachrichtigung und Abmelden des Listeners, Setup und Teardown sichern und schreiben einen vorhandenen Korb des Fixture-Datensatzes zurück, URL-Teilen im Format `basket_v=2` mit Namensschlüsseln, die Kommas enthalten, Entfernen veralteter Parameter, ältere Links ohne `basket_v`, Zusammenführen und Datensatzprüfung in `loadBasketFromUrl()`, `csvCell` mit Anführungszeichen und der Formelschutz von `lettersToCsv()` aus `test-hostile.xml`, `addEntityToBasket()` legt Person und Ort ohne Briefe ab
 - docs/test.html - Oberfläche des Runners mit dem einzigen Auslöser eines Laufs
 

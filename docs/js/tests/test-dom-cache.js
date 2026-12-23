@@ -135,32 +135,19 @@ export const DOMCacheTests = {
         },
 
         {
-            name: 'Performance: Wiederholte Zugriffe sind schneller',
+            name: 'getById: Fragt das Dokument erst nach clearCache wieder',
             run() {
                 if (typeof document === 'undefined') {
                     console.warn('Skipping test (no DOM)');
                     return;
                 }
 
+                const cached = elements.getById('test-button');
+                const replacement = cached.cloneNode();
+                cached.replaceWith(replacement);
+                assert(elements.getById('test-button') === cached, 'Vor clearCache sollte das gecachte Element kommen');
                 elements.clearCache();
-
-                // Erster Zugriff (nicht gecacht)
-                const start1 = performance.now();
-                for (let i = 0; i < 100; i++) {
-                    document.getElementById('test-button');
-                }
-                const time1 = performance.now() - start1;
-
-                // Zweiter Zugriff (gecacht via elements)
-                const start2 = performance.now();
-                for (let i = 0; i < 100; i++) {
-                    elements.getById('test-button');
-                }
-                const time2 = performance.now() - start2;
-
-                // Gecachte Zugriffe sollten schneller sein (oder ähnlich schnell bei schnellen Browsern)
-                console.log(`Performance: Direct ${time1.toFixed(2)}ms, Cached ${time2.toFixed(2)}ms`);
-                assert(true, 'Performance-Test durchgeführt');
+                assert(elements.getById('test-button') === replacement, 'Nach clearCache sollte das neue Element kommen');
             }
         }
     ]

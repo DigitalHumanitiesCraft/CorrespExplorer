@@ -1,7 +1,7 @@
 // Test Suite: CMIF Parser
 // Tests XML→JSON parsing with REAL CMIF data
 
-import { parseCMIF, parseCMIFFiles } from '../cmif-parser.js';
+import { loadUrlDataset, parseCMIF, parseCMIFFiles } from '../cmif-parser.js';
 import { assert } from './test-runner.js';
 import { classifyDate, httpErrorMessage } from '../utils.js';
 import { letterExportRow } from '../export.js';
@@ -554,6 +554,20 @@ export const CMIFParserTests = {
                 assert(!m2.dateInferred, 'Das gezeigte Datum stammt aus dem Eintrag, der es nicht markiert');
                 assert(m3.place_sent?.name === 'Schreibort' && m3.place_sent.inferred === true, `Der übernommene Ort bleibt erschlossen, erhalten ${JSON.stringify(m3.place_sent)}`);
                 assert(m4.place_sent?.name === 'Schreibort' && !m4.place_sent.inferred, `Der gelesene Ort des führenden Eintrags bleibt unmarkiert, erhalten ${JSON.stringify(m4.place_sent)}`);
+            }
+        },
+        {
+            name: 'loadUrlDataset: Breite und Länge des Absendeorts aus der Koordinatentabelle',
+            async run() {
+                const data = await loadUrlDataset('data/demo-showcase.xml');
+                const { coordinates } = await (await fetch('data/geonames_coordinates.json')).json();
+                // First letter of the file, sent from Graz
+                const [{ place_sent: place }] = data.letters;
+                const expected = coordinates['2778067'];
+                for (const found of [place, data.indices.places['2778067']]) {
+                    assert(found.lat === expected.lat && found.lon === expected.lon,
+                        `Graz: erwartet ${JSON.stringify(expected)}, erhalten ${JSON.stringify(found)}`);
+                }
             }
         }
     ]

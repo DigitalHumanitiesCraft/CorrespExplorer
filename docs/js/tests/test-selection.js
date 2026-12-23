@@ -3,6 +3,8 @@
 
 import { assert } from './test-runner.js';
 import { state, isLetterBetween } from '../state-manager.js';
+import { parseCMIF } from '../cmif-parser.js';
+import { matchesLetterFilters } from '../letter-filters.js';
 import { selectionMarks } from '../views/view-support.js';
 import { drawerCountText } from '../views/letters-drawer.js';
 import { LETTER_FEATURES, languageLabel } from '../constants.js';
@@ -142,6 +144,31 @@ export const SelectionTests = {
                 assert(drawerCountText(312, 11576, true) === '312 von 11.576 Briefen', drawerCountText(312, 11576, true));
                 assert(drawerCountText(1, 1, false) === '1 Brief', drawerCountText(1, 1, false));
                 assert(drawerCountText(0, 11576, true) === '0 von 11.576 Briefen', drawerCountText(0, 11576, true));
+            }
+        },
+        {
+            name: 'matchesLetterFilters: Empfangsort gegen das XML des Briefwechsels Humboldt und Gauß',
+            async run() {
+                const path = 'data/atlas/humboldt-gauss.xml';
+                const { letters } = await parseCMIF(path);
+                const xml = new DOMParser().parseFromString(await (await fetch(path)).text(), 'application/xml');
+                // Göttingen, counted in the source without the parser
+                const expected = [...xml.querySelectorAll('correspDesc')].filter(letter =>
+                    letter.querySelector('correspAction[type="received"] placeName[ref$="/2918632"]')).length;
+                const found = letters.filter(letter => matchesLetterFilters(letter, { receiving: '2918632' })).length;
+                assert(expected > 0 && expected < letters.length, `Die Datei unterscheidet Empfangsorte nicht: ${expected}`);
+                assert(found === expected, `Erwartet ${expected} Briefe nach Göttingen, erhalten ${found}`);
+            }
+        },
+        {
+            name: 'matchesLetterFilters: beide Personen identifiziert, am HSA gezählt',
+            async run() {
+                const { letters } = await loadHsa();
+                const withSender = letters.filter(letter => letter.sender?.id).length;
+                const expected = letters.filter(letter => letter.sender?.id && letter.recipient?.id).length;
+                const found = letters.filter(letter => matchesLetterFilters(letter, { quality: { knownPersons: true } })).length;
+                assert(expected < withSender, 'Der Bestand enthält keinen Brief, dem nur die ID des Empfängers fehlt');
+                assert(found === expected, `Erwartet ${expected} Briefe, erhalten ${found}`);
             }
         }
     ]

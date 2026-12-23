@@ -3,7 +3,7 @@
 // NOTE: Since aggregation functions are not exported from explore.js,
 // these tests verify the aggregation results work correctly with real data
 
-import { parseCMIF } from '../cmif-parser.js';
+import { loadUrlDataset, parseCMIF } from '../cmif-parser.js';
 import { state } from '../state-manager.js';
 import { yearLanguageCounts } from '../views/overview-view.js';
 import { summarizeLetters } from '../start-summary.js';
@@ -12,6 +12,7 @@ import { datasetQuality, summarizeCorpus } from '../research-paths.js';
 import { NO_LANGUAGE, registerLanguageLabels, languageLabel } from '../constants.js';
 import { assert } from './test-runner.js';
 import { analyzeCoordinateNeeds } from '../geonames-enrichment.js';
+import { aggregateLettersByPlace } from '../views/map-view.js';
 import { indexPlaces, coordinateCoverage, countLettersByPlace } from '../views/places-view.js';
 
 export const AggregationTests = {
@@ -318,6 +319,29 @@ export const AggregationTests = {
                 const year1900 = countLettersByPlace(hsa.letters.filter(l => l.year === 1900)).counts[graz];
                 assert(year1900.yearMin === 1900 && year1900.yearMax === 1900, `Jahre der Auswahl, ist ${year1900.yearMin}-${year1900.yearMax}`);
                 assert(year1900.senders.size < all.senders.size, `Absender der Auswahl ${year1900.senders.size} unter allen ${all.senders.size}`);
+            }
+        },
+        {
+            name: 'aggregateLettersByPlace: Karte zählt jeden Brief eines Orts, auch ohne ID des Absenders oder Sprache',
+            async run() {
+                const hsa = await (await fetch('data/hsa-letters.json')).json();
+                // This exchange names no language, while every letter of the HSA has one
+                const gauss = await loadUrlDataset('data/atlas/humboldt-gauss.xml');
+                const all = [...hsa.letters, ...gauss.letters];
+                assert(all.some(l => l.place_sent?.lat && !l.sender?.id) && all.some(l => l.place_sent?.lat && !l.language),
+                    'Den Beständen fehlt ein verorteter Brief ohne ID des Absenders oder ohne Sprache');
+                for (const { letters, indices } of [hsa, gauss]) {
+                    const expected = {};
+                    for (const { place_sent: place } of letters) {
+                        const key = place?.geonames_id || place?.name;
+                        if (place?.lat || indices.places[key]?.lat) expected[key] = (expected[key] || 0) + 1;
+                    }
+                    const places = aggregateLettersByPlace(letters, indices.places);
+                    assert(Object.keys(places).length === Object.keys(expected).length, 'Zahl der Orte auf der Karte');
+                    for (const [key, count] of Object.entries(expected)) {
+                        assert(places[key]?.letter_count === count, `${key}: erwartet ${count}, erhalten ${places[key]?.letter_count}`);
+                    }
+                }
             }
         }
     ]
