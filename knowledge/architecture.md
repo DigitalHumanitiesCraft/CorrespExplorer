@@ -217,4 +217,4 @@ Die Briefe der HSA-Datei haben bei Personen und Orten kein Feld `precision`. Par
 - Der Upload versucht zuerst JSON im Tab. Bei überschrittenem Speicherlimit versucht `session-dataset.js` komprimiertes JSON (gzip, Base64). Bleibt das Kontingent zu klein oder fehlt die Browserunterstützung, endet der Import mit einer Meldung. Die Quelldatei bleibt für einen späteren Import erforderlich.
 - Ein geteilter Link enthält bei einem Upload nur Ansicht und Filter.
 - correspSearch-Abfragen laden höchstens `API_DEFAULTS.correspSearchMaxLetters` Briefe.
-- Geprüft wird in Chrome über Playwright, andere Browser sind nicht systematisch getestet.
+- Alle Browsertests unter `tests/browser/` laufen in Chrome über Playwright. Firefox und WebKit prüft nur der Lesepfad `check-reading.mjs` und einzelne Durchsichten ([testing.md](testing.md)).

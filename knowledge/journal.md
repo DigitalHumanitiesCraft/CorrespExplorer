@@ -46,6 +46,14 @@ Ohne Entscheidung möglich:
 
 ## Einträge
 
+### 2026-12-23 Dokumentation gegen den Code geprüft
+
+- Anlass: Eine Aufräumrunde über die Dokumentation mehrerer Repositories, beauftragt von der koordinierenden Session.
+- Befund: Einzelne Stellen beschrieben noch den Stand vor der vereinfachten Übersicht, darunter die Sprachfarben der Themen und den Personenkreis der Startansicht. Die Liste der Prüfbefehle nannte nur den Smoke-Test, und der einleitende Absatz von `testing.md` stand mitten im Abschnitt zum Rollenvergleich.
+- Korrigiert: `testing.md`, `architecture.md`, `design.md`, `INDEX.md`, die Modulübersichten zu Ansichten und JavaScript und die Befehlsliste in `CLAUDE.md`. Keine Regel ist geändert.
+- Nicht verdichtet: Die Einträge dieses Journals, weil ein Eintrag nach `CLAUDE.md` Geschichte ist und das Journal am 22. Dezember verdichtet wurde.
+- Belege: Modul-, Stylesheet- und Suite-Listen mit dem Dateibestand verglichen, Links und Anker geprüft. Browsertests liefen in dieser Runde nicht.
+
 ### 2026-12-23 Prüfungen für vertauschte Rollen, Zahlen und Filter
 
 - Anlass: Eine unabhängige Prüfung baute Fehler in den Code ein, die Tests bemerkten nur zwei davon.

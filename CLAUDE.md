@@ -72,6 +72,7 @@ Check the available tools and runtimes before dependent steps. Name any check th
 - Local server: `python -m http.server 8000 --directory docs`, then http://localhost:8000
 - Unit tests: http://localhost:8000/test.html?test=true, all suites must pass before every commit
 - Smoke test: `uv run tests/browser/smoke.py` (exit code 0 only when every check passed), with `--online` and `--axe <path to axe.min.js>` for the live API and axe-core
+- Browser tests of single views: `uv run tests/browser/<name>.py`, arguments under [Ausführen](knowledge/testing.md#ausführen). `.github/workflows/tests.yml` runs the smoke test and the tests that need neither network nor further files on every push
 - Corpus check of the parser: `node verification/check-corpus.mjs <path to jsdom> <folder of XML files>`
 - Fixed task set: `uv run verification/task_set.py` lists every task with its answer computed from the bundled data (`--json` for JSON), `--browser` also reads each answer in the rendered view against a running server on `docs/` (default http://localhost:8137/)
 - Reading path with CSV and JSON export check: `CORRESP_ENGINE=chrome|firefox|webkit node research-artefacts/interface-study/check-reading.mjs <path to Playwright module> <screenshot folder> <base URL of docs/>`

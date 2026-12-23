@@ -21,6 +21,8 @@ related: [architecture, data, specification, uncertainty-specification, plan]
 
 # Testing
 
+Die Prüfung von CorrespExplorer hat fünf Ebenen: Modultests im Browser an echten Datendateien, einen Browser-Smoke-Test des Wegs durch die Seiten, eine Korpusprüfung des Parsers an Beständen außerhalb des Repositorys, Messungen der Oberfläche und Aufgabenprüfungen durch Agenten, die den Browser bedienen. Seit 2026-11-14 kommt ein fester Aufgabensatz hinzu, dessen Antworten `verification/task_set.py` aus den Daten berechnet und der in jeder Runde erneut läuft. Grüne Tests schließen Fehler der Oberfläche nicht aus, das zeigten alle Durchsichten seit Oktober 2026. Seit dem 23. Dezember 2026 startet [ein GitHub-Workflow](../.github/workflows/tests.yml) die Tests, die ohne Netz und ohne weitere Dateien laufen, bei jedem Push. Er veröffentlicht nichts und braucht keine Zugangsdaten. Ebenen und Garantien stehen unter [Teststrategie](#teststrategie) und [Was garantiert ist](#was-garantiert-ist), die Befehle unter [Ausführen](#ausführen).
+
 ## Direktlinks zu Raum, Themen und Erwähnungen
 
 Am 13. Dezember 2026 öffneten die drei HSA-Direktlinks in Chrome bei 390 und 1280 Pixeln Breite zuerst in `e39ae64`, dann in `9401a9e` lokal und nach der Veröffentlichung auch online. Die Zählregeln stehen in [Daten](data.md#drei-zugänge-zum-schuchardt-bestand).
@@ -127,8 +129,6 @@ Die unabhängigen Lesedurchgänge fanden abgeschnittene Namen und einen Widerspr
 
 Für die Erprobung mit Forschenden dieselben Aufgaben in wechselnder Reihenfolge in Ausgangsstand und neuer Fassung prüfen. Äquivalente Bestände abwechseln, damit ein bereits bekannter Beleg die Zeitmessung nicht verzerrt. Vorab festlegen, was als korrekter Fund, Hilfe, Abbruch oder falsche Beziehung zählt. Abbrüche im Nenner behalten. Korrekte Lösungen ohne Hilfe je Aufgabe und Gerät, Bearbeitungszeit und Fehlinterpretationen getrennt ausweisen. Die vorgeschlagenen 90 Prozent sind ein Planungswert. Teilnehmerzahl und Unsicherheit pro Aufgabe vor einer Abnahme begründen. Jede Verwechslung von Erwähnung und Korrespondenz am Beleg verlangt eine erneute Prüfung.
 
-Die Prüfung von CorrespExplorer hat fünf Ebenen: Modultests im Browser an echten Datendateien, einen Browser-Smoke-Test des Wegs durch die Seiten, eine Korpusprüfung des Parsers an Beständen außerhalb des Repositorys, Messungen der Oberfläche und Aufgabenprüfungen durch Agenten, die den Browser bedienen. Seit 2026-11-14 kommt ein fester Aufgabensatz hinzu, dessen Antworten `verification/task_set.py` aus den Daten berechnet und der in jeder Runde erneut läuft. Grüne Tests schließen Fehler der Oberfläche nicht aus, das zeigten alle Durchsichten seit Oktober 2026. Seit dem 23. Dezember 2026 startet [ein GitHub-Workflow](../.github/workflows/tests.yml) die Tests, die ohne Netz und ohne weitere Dateien laufen, bei jedem Push. Er veröffentlicht nichts und braucht keine Zugangsdaten.
-
 ## Browserprüfung der Briefauswahl
 
 ### Karte und Personennetz
@@ -205,6 +205,7 @@ Für jede Prüfung: ob sie gegen den Code läuft, den das Werkzeug nutzt, ob sie
 | Suite Letters (seit `c6185bc`) | Briefe ohne Platz auf der Zeitachse, Datumsordnung, Richtung von der zentralen Person aus, Gruppen nach Jahr und Monat, Jahresprofil, voriger und nächster Brief eines Briefwechsels | ja, `letters-view.js` | Fixtures und das HSA, die Spalten 1913 und ohne Jahr gegen eine eigene Zählung der Datei | ja |
 | Suite Time (seit `c6185bc`) | Intervall eines Briefs auf der Achse, Wahl der Auflösung, Seite eines Briefs zur zentralen Person, Briefe und Abschnitte eines Zeitraums | ja, `timeline-view.js` | das HSA für 1912 und 1900 bis 1905 gegen eine getrennte Zählung | ja |
 | Suite Personenprofil | Briefe von, an und über eine Person, Raster nach Zeitraum und Genauigkeit der eigenen Briefe, Nennungen vor dem ersten Brief, Sprache als BCP-47-Adresse | ja, `person-profile.js` und `cmif-parser.js` | das HSA für Rudolf Meringer mit in Python gezählten Werten, Gauß und Bessel, dazu kleine erfundene Briefe | ja |
+| Suite Erwähnungen, Pausen und Summen | Erwähnungsfluss und Filter „Erwähnung“, Suche nach nur Erwähnten, längste Pause, erste Nennung, Summen eines Zeitraums, Themenanteile an Briefen mit Themenangabe | ja, `mentions-view.js`, `person-profile.js`, `exchange-year-chart.js` und gemeinsame Helfer | das HSA mit festgehaltenen Zählwerten | ja |
 | Suite Overlap | Normverweise, Rollenvergleich, Belegmengen, Datumsentscheidung und Ortsindex im Export des Atlas | ja, Module des Atlas | HSA und Schönbach-Edition | ja |
 | Suite Exchange Years | Jahresvergleich zweier Briefwechsel mit Richtungen und Briefen ohne Jahr | ja, `exchange-analysis.js`, `exchange-year-chart.js` | das HSA | ja |
 | Suite Dashboard (seit `c6185bc`) | Zählungen der Startansicht, `countOf()`, `languageOrder()` und `dominantLanguages()`, Rahmen und Projektion der kleinen Karte | ja, `overview-view.js`, `selection-ui.js`, `mini-figures.js` | Fixtures und das HSA | ja |
@@ -356,7 +357,7 @@ Keine berechnete Antwort haben US-29 und US-30 (Wikidata), US-38 (geprüft mit d
 - ein Jahresbalken wählt sein Jahr, die Zahl der Auswahlzeile öffnet seine Briefe im Briefauszug, die Zeitansicht bleibt (seit `d9f740b`, vorher über den entfallenen Knopf der Zeitansicht)
 - Seitenstruktur, ruhendes Netzwerk unter reduzierter Bewegung, Entscheidung E8 mit JSON-Indizes und Tabellen, deren Briefzahlen seit dem 23. Dezember 2026 einer Zählung der HSA-Datei gleichen
 - Themen: eine Zeile je Thema der Datei, Enter setzt das Thema, alle Zeilen bleiben, ein Korrespondent des Streifens setzt den Personenfilter dazu
-- Startansicht, Filter (seit `c6185bc`): Ein Thema filtert Kreis, Karte und Auswahlzeile, die Zahl der Zeile gleicht einer Zählung der Datei, ein zweiter Klick löst, der Kreis wählt mit Pfeiltaste und Enter eine Person.
+- Startansicht, Filter (seit `c6185bc`): Ein Thema filtert Personen, Karte und Auswahlzeile, die Zahl der Zeile gleicht einer Zählung der Datei, ein zweiter Klick löst, eine Zeile der Personenliste wählt mit der Tastatur eine Person.
 - Startansicht, Skala des Zeitdiagramms (seit `d38b4c8`): Bei drei Fenstergrößen und nach Wahl und Lösen von Französisch in der Sprachlegende füllt die höchste blasse Säule die Fläche, kein Stapel ragt darüber, die Stapel haben mehrere Farben. Die Prüfung entstand, nachdem ein Bild des Operators Balken in voller Höhe und einer Farbe zeigte.
 - Startseite: `examples.json` gleicht der Zusammenfassung von `start-summary.js` über `hsa-letters.json`, das Archiv ist Vorgabe, der Link des Kreises öffnet das Netzwerk, eine Angabe ohne Briefe (Poststempel) hat keinen Platz, „anderer Brief“ wechselt und die Adresse stellt den Brief wieder her, ein unbekannter Brief und `dataset=demo` fallen auf das Archiv zurück.
 
@@ -498,6 +499,12 @@ python -m http.server 8000 --directory docs
 # http://localhost:8000/test.html?test=true  startet einen Lauf, alle Suites müssen grün sein
 uv run tests/browser/smoke.py                # alle Prüfungen, Exit-Code 0 nur bei vollem Erfolg
 uv run tests/browser/smoke.py --online --axe path/to/axe.min.js
+uv run tests/browser/calendar_history.py <Ausgabeordner>
+uv run tests/browser/explorer_rework.py <Ausgabeordner>
+uv run tests/browser/network_rework.py
+uv run tests/browser/timeline_rework.py
+uv run tests/browser/briefwechsel.py http://localhost:8000   # Server auf docs/, läuft nicht im Workflow
+node --test verification/test-runner.test.mjs                # Fehlerzählung des Runners
 node verification/check-corpus.mjs <Pfad zu jsdom> <Ordner mit XML-Dateien>
 uv run verification/task_set.py               # Aufgaben mit berechneten Antworten, --json als JSON
 uv run verification/task_set.py --browser     # liest jede Antwort in der Ansicht, Server auf docs/ unter http://localhost:8137/
