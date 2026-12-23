@@ -10,7 +10,7 @@
 
 .network-container {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     padding: var(--space-sm) var(--space-md);
     column-gap: var(--space-sm);
@@ -19,14 +19,6 @@
 .network-container > * {
     grid-column: 1 / -1;
     min-inline-size: 0;
-}
-
-.network-container > .net-bar {
-    grid-area: 1 / 1;
-}
-
-.network-container > .view-header {
-    grid-area: 1 / 2;
 }
 
 .network-container:not(.network-container--ego) .ego-directory {
@@ -72,9 +64,15 @@
         grid-column: 1;
     }
 
+    .network-container--ego :is(.net-bar, #network-options) {
+        grid-column: 1;
+    }
+
+    /* The search stands in the row of the controls, the list below it beside the figure */
     .ego-directory {
-        grid-column: 2;
-        max-height: min(var(--ego-fit-height, 70dvh), 24.5rem);
+        grid-area: 1 / 2 / span 3;
+        padding-block: 0;
+        max-height: calc(var(--ego-fit-height, 70dvh) + 40px);
     }
 }
 
@@ -82,40 +80,6 @@
     .network-container {
         padding: var(--space-xs) var(--space-sm);
         column-gap: var(--space-xs);
-    }
-
-    #network-levels {
-        display: flex;
-        flex-wrap: nowrap;
-        gap: 0;
-        width: 100%;
-    }
-
-    #network-levels .net-seg__btn {
-        flex: 1;
-        min-width: 0;
-        white-space: normal;
-        text-align: center;
-        justify-content: center;
-        flex-direction: column;
-        line-height: 1.25;
-    }
-
-    #network-view .net-seg__btn,
-    #network-view #network-options-toggle {
-        padding-inline: var(--space-xs);
-        font-size: var(--font-size-xs);
-        min-height: 40px;
-    }
-
-    #network-view #network-options-toggle,
-    #network-levels .net-seg__btn,
-    #network-levels {
-        color: var(--color-text-light);
-    }
-
-    #network-levels .net-seg__btn[aria-checked="true"] {
-        box-shadow: inset 0 -2px var(--color-primary);
     }
 
     #network-view .ego-row__name--centre {
@@ -195,112 +159,7 @@
     min-height: 0;
 }
 
-/* Segmented control: one group, the chosen segment in the selection colour */
-.net-seg {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 2px;
-    padding: 2px;
-    background: var(--color-bg-light);
-    border-radius: var(--radius-md);
-}
-
-.net-seg:empty {
-    display: none;
-}
-
-.net-seg__btn {
-    text-decoration: none;
-    scroll-margin-block: var(--navbar-height);
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: var(--space-xs);
-    min-height: 32px;
-    padding: var(--space-xs) var(--space-sm);
-    border: none;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--color-text-light);
-    font-family: var(--font-base);
-    font-size: var(--font-size-sm);
-    white-space: nowrap;
-    cursor: pointer;
-    transition-property: var(--transition-properties);
-    transition-duration: 0.15s;
-}
-
-.net-seg__btn:hover {
-    background: var(--color-bg);
-    color: var(--color-primary-dark);
-}
-
-.net-seg__btn[aria-checked="true"],
-.net-seg__btn[aria-checked="true"]:hover {
-    background: var(--color-primary-light);
-    color: var(--color-primary-dark);
-    cursor: default;
-}
-
-.net-seg__btn:focus-visible {
-    outline-offset: -3px;
-}
-
-/* The whole network is another kind of picture than the two levels; a rule sets it apart */
-.net-seg__btn[data-value="whole"] {
-    position: relative;
-    margin-left: var(--space-sm);
-}
-
-.net-seg__btn[data-value="whole"]::before {
-    content: "";
-    position: absolute;
-    top: 6px;
-    bottom: 6px;
-    left: calc(-1 * var(--space-xs) - 1px);
-    border-left: 1px solid var(--color-border-control);
-}
-
-/* Phones: narrower segments; "Gesamt" may wrap to a line of its own, where a rule before it
-   would stand alone */
-@media (max-width: 767px) {
-    .net-seg__btn {
-        padding: var(--space-xs) var(--space-sm);
-    }
-
-    .net-seg__btn[data-value="whole"] {
-        margin-left: 0;
-    }
-
-    .net-seg__btn[data-value="whole"]::before {
-        content: none;
-    }
-}
-
-#network-view .view-header {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-xs) var(--space-md);
-    margin-bottom: var(--space-xs);
-}
-
-#network-options-toggle {
-    order: 1;
-    margin-inline-start: auto;
-    padding: var(--space-xs) var(--space-sm);
-    min-height: 32px;
-    color: var(--color-link);
-    background: transparent;
-    border: 0;
-    font: inherit;
-    cursor: pointer;
-}
-
-#network-options-toggle[aria-expanded="true"] span { display: inline-block; transform: rotate(180deg); }
-#network-options-toggle:hover, #network-view .view-btn:hover { text-decoration: underline; }
-
-/* Signs of the figure, repeated in the switch and the list instead of a legend */
+/* Signs of the figure, repeated in the list instead of a legend */
 .ego-sign {
     display: inline-block;
     flex-shrink: 0;
@@ -327,21 +186,83 @@
     border-radius: 1px;
 }
 
-/* The controls of the figure in one line over it: the levels, the info sign, the way back and the
-   release of the choice (design.md, rule 10) */
+/* The controls over the figure in one row: scope, languages, help, and with a chosen person the way
+   back and the release of the choice (design.md, rule 10) */
 .net-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-xs) var(--space-md);
-    padding: 0 0 var(--space-xs);
+    gap: var(--space-xs) var(--space-sm);
+    min-height: 40px;
+}
+
+.net-bar__btn {
+    flex-shrink: 0;
+    min-height: 40px;
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-link);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+}
+
+/* The scope is a choice, so it has the frame of a field */
+#network-scope {
+    border-color: var(--color-border-control);
+    color: var(--color-text);
+}
+
+.net-bar__btn:hover {
+    background: var(--color-bg-light);
+    color: var(--color-primary-dark);
+}
+
+.net-bar__btn--icon {
+    min-width: 40px;
+    font-size: var(--font-size-md);
+}
+
+/* The longest scope and both signs keep one row on the smallest screens */
+@media (max-width: 359px) {
+    .net-bar {
+        gap: 0;
+    }
+
+    .net-bar__btn {
+        padding-inline: var(--space-xs);
+    }
+
+    .net-bar__btn--icon {
+        min-width: 32px;
+    }
+}
+
+#network-options-toggle[aria-expanded="true"] span {
+    display: inline-block;
+    transform: rotate(180deg);
+}
+
+#network-help {
+    --menu-width: 21rem;
+}
+
+.net-help {
+    display: grid;
+    gap: var(--space-sm);
+    margin: 0;
+    padding: var(--space-sm);
+    list-style: none;
+    font-size: var(--font-size-sm);
 }
 
 #network-key {
-    padding: 0 0 var(--space-sm);
+    padding: var(--space-xs) 0 var(--space-sm);
 }
 
-/* Way back and release of the choice, quiet beside the levels */
+/* Way back and release of the choice */
 .ego-corner {
     display: flex;
     flex-wrap: wrap;
@@ -376,55 +297,18 @@
 }
 
 /* Figure */
-.ego-zoom-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-xs) var(--space-md);
-    padding: var(--space-xs) var(--space-sm);
-    color: var(--color-text-light);
-    font-size: var(--font-size-xs);
-}
-
-.ego-zoom-bar [role="group"] {
+.ego-zoom {
+    position: absolute;
+    inset: auto var(--space-xs) var(--space-xs) auto;
     display: flex;
     gap: var(--space-xs);
 }
 
-.ego-zoom-bar button {
+.ego-zoom button {
     min-width: 36px;
     min-height: 36px;
     font-size: var(--font-size-sm);
     justify-content: center;
-}
-
-.ego-centre-key {
-    overflow-wrap: anywhere;
-    color: var(--color-text);
-    font-size: var(--font-size-sm);
-}
-
-.ego-axis-key {
-    flex: 1 1 14rem;
-}
-
-@container network (max-width: 550px) {
-    .ego-axis-key {
-        order: 1;
-        flex-basis: 100%;
-    }
-
-    .ego-centre-key {
-        flex: 1;
-        min-width: 0;
-        font-weight: normal;
-    }
-
-    .ego-zoom-bar {
-        padding-inline: var(--space-xs);
-        gap: var(--space-xs);
-    }
 }
 
 .ego-svg.ego--detail .ego-labels .ego-label,
@@ -546,6 +430,10 @@
     stroke-linejoin: round;
     paint-order: stroke;
     pointer-events: none;
+}
+
+.ego-label--centre {
+    font-weight: 600;
 }
 
 .ego-leader {

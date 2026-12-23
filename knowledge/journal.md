@@ -9,7 +9,7 @@ method:
 status: active
 language: de
 created: 2025-11-26
-updated: 2026-12-22
+updated: 2026-12-23
 authors: [Christopher Pollin]
 template:
   name: Vorlage Journal
@@ -29,7 +29,7 @@ Beim Operator, in dieser Reihenfolge:
 
 1. Er vergleicht den [neuen Einstieg](../research-artefacts/entry-person-first/README.md) mit der jetzigen Startseite und die Übersicht ohne Filterspalte mit der alten ([seine Markierungen](design.md#2026-12-22-übersicht-mit-gelben-markierungen)). Vorher wird die Startseite nicht ersetzt.
 2. Welche Oberfläche ist die Grundlage der Neuordnung, der Atlas nach [ADR-012](specification.md#adr-012-der-atlas-ist-die-einzige-arbeitsfläche) oder die Übersicht des klassischen Explorers?
-3. Veröffentlichung. Der Stand vom 22. Dezember 2026 liegt auf dem Zweig `work/2026-12-22`, weil ein Push auf `main` die umgebaute Übersicht vor seinem Urteil öffentlich machen würde. Nach seinem Ja geht der Zweig als Fast-Forward nach `main`.
+3. Veröffentlichung. Der Stand seit dem 22. Dezember 2026 liegt auf dem Zweig `work/2026-12-22`, weil ein Push auf `main` die umgebaute Übersicht und das Menü der Kopfzeile vor seinem Urteil öffentlich machen würde. Nach seinem Ja geht der Zweig als Fast-Forward nach `main`.
 4. Die übrigen Fragen unter [Warten auf den Operator](plan.md#warten-auf-den-operator). Sie blockieren keinen dieser Schritte.
 
 Auf einem anderen Rechner weiterarbeiten:
@@ -45,6 +45,16 @@ Ohne Entscheidung möglich:
 - Die [ausstehenden Prüfungen](plan.md#ausstehende-prüfungen), soweit der Rechner sie zulässt.
 
 ## Einträge
+
+### 2026-12-23 Darstellungen als Menü, Netzwerk mit einer Bedienzeile
+
+- Anlass: Rückmeldung des Operators zu einem Bildschirmfoto des Netzwerks, übermittelt von der koordinierenden Session ([Wortlaut](design.md#2026-12-23-menü-und-eine-zeile-im-netzwerk)).
+- Geändert: Menüs unter Personen, Orte und Zeit über `view-menu.js`, eine Bedienzeile im Netzwerk, Beschriftungen „1 Brief“ und „erster Brief“ in der Figur, Erklärung hinter dem i-Zeichen.
+- Entschieden von der Session, umkehrbar: Unter 1180 Pixeln stehen die Gegenstände in einer eigenen Zeile. Die Lesehilfe nennt Körperschaften und undatierte Briefwechsel nur, wenn die Figur sie zeigt.
+- Verworfen: die Kopfzeile bei mittlerer Breite seitlich zu rollen, weil nichts anzeigt, dass Gegenstände fehlen.
+- Befund: Die unabhängige Durchsicht fand das falsche Jahr an der ersten Marke, nachdem alle Tests bestanden hatten. Ein Test prüft es jetzt gegen die Daten.
+- Belege: [testing.md](testing.md#menü-der-kopfzeile-und-bedienzeile-des-netzwerks-am-2026-12-23).
+- Offen: Das Urteil des Operators.
 
 ### 2026-12-22 Verlustabgleich für research-workspace.md
 

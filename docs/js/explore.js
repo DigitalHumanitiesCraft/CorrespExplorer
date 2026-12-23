@@ -23,6 +23,7 @@ import { initPersonsView, renderPersonsList, mentionedCount } from './views/pers
 import { letterEvidenceSource } from './letter-evidence.js';
 import { initLettersView, renderLettersList, showLetterDetail, clearLetterSearch, restoreCalendarDay, calendarDay, calendarDayDirection, rowCentre, showInList } from './views/letters-view.js';
 import { initTimelineView, renderTimeline as renderTimelineView } from './views/timeline-view.js';
+import { initViewMenu } from './view-menu.js';
 import { initComparisonView, takePersonFromFilter, getComparisonCentre, setComparisonMode, setComparisonPersons, restoreComparison, writeComparisonParams, renderComparison as renderComparisonView } from './views/comparison-view.js';
 import { initNetworkView as initNetworkViewModule, renderNetwork as renderNetworkView, networkVariant, setNetworkVariant } from './views/network-view.js';
 import { initMentionsView, renderMentionsFlow as renderMentionsFlowView } from './views/mentions-view.js';
@@ -93,8 +94,6 @@ let comparisonGroup = 'persons';
 const groupOf = view => (view === 'comparison'
     ? comparisonGroup
     : view === 'mentions-flow' ? 'persons' : Object.keys(VIEW_GROUPS).find(group => VIEW_GROUPS[group].includes(view)));
-// The representation last used in a group, so the group button returns to it
-const lastViewOfGroup = {};
 
 // Detect which views are available based on data
 function detectAvailableViews() {
@@ -107,124 +106,88 @@ function detectAvailableViews() {
 
     availableViews = {
         overview: {
-            available: true,
-            reason: null
+            available: true
         },
         map: {
-            available: hasCoordinates,
-            reason: hasCoordinates ? null : 'Keine Orte mit Koordinaten vorhanden'
+            available: hasCoordinates
         },
         spacetime: {
-            available: hasCoordinates,
-            reason: hasCoordinates ? null : 'Keine Orte mit Koordinaten vorhanden'
+            available: hasCoordinates
         },
         persons: {
-            available: hasPersons,
-            reason: hasPersons ? null : 'Keine Personen-Daten vorhanden'
+            available: hasPersons
         },
         letters: {
-            available: hasLetters,
-            reason: hasLetters ? null : 'Keine Briefe vorhanden'
+            available: hasLetters
         },
         timeline: {
-            available: hasYears,
-            reason: hasYears ? null : 'Keine Datums-Angaben vorhanden'
+            available: hasYears
         },
         topics: {
-            available: hasSubjects,
-            reason: hasSubjects ? null : 'Keine Themen (subjects) im Datensatz'
+            available: hasSubjects
         },
         places: {
-            available: hasPlaces,
-            reason: hasPlaces ? null : 'Keine Orts-Daten vorhanden'
+            available: hasPlaces
         },
         network: {
-            available: hasPersons && hasLetters,
-            reason: (hasPersons && hasLetters) ? null : 'Keine Netzwerk-Daten vorhanden'
+            available: hasPersons && hasLetters
         },
         'mentions-flow': {
-            available: mentionedPersonsIndex.size > 0,
-            reason: mentionedPersonsIndex.size > 0 ? null : 'Keine Mentions-Daten im Datensatz'
+            available: mentionedPersonsIndex.size > 0
         },
         chronik: {
-            available: hasLetters,
-            reason: hasLetters ? null : 'Keine Briefe vorhanden'
+            available: hasLetters
         },
         activity: {
-            available: hasYears,
-            reason: hasYears ? null : 'Keine Datums-Angaben vorhanden'
+            available: hasYears
         },
         comparison: {
-            available: hasPersons || hasPlaces,
-            reason: (hasPersons || hasPlaces) ? null : 'Keine Personen oder Orte zum Vergleichen'
+            available: hasPersons || hasPlaces
         }
     };
 
     return availableViews;
 }
 
-// Update view buttons based on availability
-function updateViewButtons() {
-    const viewButtons = document.querySelectorAll('.view-btn');
-
-    viewButtons.forEach(btn => {
-        const view = btn.dataset.view;
-        const viewInfo = availableViews[view];
-
-        if (viewInfo) {
-            btn.disabled = !viewInfo.available;
-            btn.title = viewInfo.available ? '' : viewInfo.reason;
-        }
+// The header names only what the dataset can fill
+function updateViewNavigation() {
+    document.querySelectorAll('.view-groups .view-menu__item').forEach(item => {
+        item.classList.toggle('hidden', !availableViews[item.dataset.view]?.available);
     });
-    // A subject without any view the dataset can fill leaves the header
     document.querySelectorAll('.view-group-btn').forEach(btn => {
         btn.classList.toggle('hidden', !VIEW_GROUPS[btn.dataset.group].some(view => availableViews[view]?.available));
     });
-    syncWorkspaceHeader();
+    syncViewNavigation();
 }
 
-// Every topic shares this stationary control row. Actions sit beside the representations.
-function syncWorkspaceHeader() {
+// The header says which subject is open and, where a subject has several views, which one of them
+function syncViewNavigation() {
+    // With a person chosen the list leads to that person's profile and says so
+    const list = document.querySelector('.view-menu__item[data-view="persons"]');
+    list.textContent = state.filters.person ? 'Profil' : 'Liste';
+    list.title = state.filters.person ? 'Profil der gewählten Person' : 'Absender, Empfänger und erwähnte Personen';
+
     const group = groupOf(currentView);
-    const entryViews = VIEW_GROUPS[group] || [];
-    const variants = document.getElementById('view-variants');
-    const actions = document.getElementById('workspace-view-actions');
-    let representationCount = 0;
-    variants.querySelectorAll('.view-btn').forEach(btn => {
-        const visible = entryViews.includes(btn.dataset.view) && !btn.disabled;
-        btn.classList.toggle('hidden', !visible);
-        if (visible) representationCount++;
-    });
-
-    let hasActions = false;
-    actions.querySelectorAll('.view-btn').forEach(btn => {
-        const visible = !btn.disabled && (btn.dataset.view === 'mentions-flow'
-            ? group === 'persons'
-            : group in COMPARISON_MODE);
-        btn.classList.toggle('hidden', !visible);
-        hasActions ||= visible;
-    });
-
-    const showVariants = representationCount > 1 || (currentView === 'comparison' && representationCount === 1);
-    variants.classList.toggle('hidden', !showVariants);
-    actions.classList.toggle('hidden', !hasActions);
-    document.getElementById('workspace-view-controls').classList.toggle('hidden', !showVariants && !hasActions);
     document.querySelectorAll('.view-group-btn').forEach(btn => {
         const active = btn.dataset.group === group;
-        if (btn.tagName === 'A') btn.setAttribute('aria-current', active ? 'page' : 'false');
-        else btn.setAttribute('aria-pressed', String(active));
+        const menu = document.getElementById(btn.getAttribute('popovertarget'));
+        btn.setAttribute('aria-current', active ? (menu ? 'true' : 'page') : 'false');
+        if (!menu) return;
+        let open = '';
+        menu.querySelectorAll('.view-menu__item').forEach(item => {
+            const shown = active && item.dataset.view === currentView;
+            item.setAttribute('aria-current', shown ? 'page' : 'false');
+            if (shown) open = item.textContent;
+        });
+        btn.querySelector('.view-group-btn__view').textContent = open;
     });
 }
 
 // The header line of a view says what it currently shows; the subject itself stands in the header
 function updateViewTitle() {
+    syncViewNavigation();
     const title = document.querySelector(`#${currentView}-view .view-header__title`);
     if (!title || !corpusSummary || currentView === 'comparison') return;
-    // With a person chosen the list button leads to that person's profile and says so
-    const listButton = document.querySelector('.view-btn[data-view="persons"]');
-    const listText = listButton?.querySelector('.view-btn-text');
-    if (listText) listText.textContent = state.filters.person ? 'Profil' : 'Liste';
-    listButton?.setAttribute('aria-label', state.filters.person ? 'Profil der gewählten Person' : 'Liste der Korrespondenten');
     const group = groupOf(currentView);
     const selectedCorpus = () => hasActiveFilter() ? summarizeCorpus(filteredLetters, dataIndices) : corpusSummary;
     if (currentView === 'map') {
@@ -339,7 +302,7 @@ async function init() {
         updateUI(data);
 
         // Update view buttons based on data availability
-        updateViewButtons();
+        updateViewNavigation();
 
         const meta = document.querySelector('.workspace__meta');
         if (meta) document.getElementById('rail-info').append(meta);
@@ -1172,7 +1135,7 @@ function handlePlacesDataUpdated() {
     placeAggregation = aggregateLettersByPlace(allLetters, dataIndices.places || {});
 
     detectAvailableViews();
-    updateViewButtons();
+    updateViewNavigation();
 
     if (availableViews.map?.available) updateMapPlaces();
 }
@@ -1324,17 +1287,10 @@ function paramsForView(view, urlParams) {
     return newParams;
 }
 
-function viewForGroup(group) {
-    const views = VIEW_GROUPS[group].filter(view => availableViews[view]?.available);
-    const last = lastViewOfGroup[group];
-    return views.includes(last) ? last : views[0];
-}
-
 function updateUrlState(variantNavigation = false) {
     const urlParams = routeParams();
-    for (const link of document.querySelectorAll('a.view-group-btn')) {
-        const view = viewForGroup(link.dataset.group);
-        if (view) link.href = '?' + paramsForView(view, urlParams);
+    for (const link of document.querySelectorAll('.view-groups a')) {
+        link.href = '?' + paramsForView(link.dataset.view, urlParams);
     }
     if (restoringFromHistory) return;
     const newParams = paramsForView(state.ui.currentView, urlParams);
@@ -1355,7 +1311,9 @@ function updateUrlState(variantNavigation = false) {
     );
     // A person opened or left in the person view is a step as well, so Back returns to the list
     const personStep = newParams.get('view') === 'persons' && urlParams.get('person') !== newParams.get('person');
-    if (historyReady && (viewChanged || variantNavigation || networkStep || personStep)) {
+    // The menu leads from one comparison to that of another subject without a view in between
+    const comparisonStep = newParams.get('view') === 'comparison' && urlParams.get('compareMode') !== newParams.get('compareMode');
+    if (historyReady && (viewChanged || variantNavigation || networkStep || personStep || comparisonStep)) {
         window.history.pushState(entry, '', newUrl);
     } else {
         window.history.replaceState(entry, '', newUrl);
@@ -1406,46 +1364,35 @@ function handleHistoryNavigation() {
 // View switching
 
 function initViewSwitcher() {
-    // A public source can be reopened in a separate tab. Local imports stay in this tab.
-    document.querySelectorAll('.view-group-btn').forEach(button => {
+    // Inert until here, so a dataset that fails to load offers no view
+    document.querySelector('.view-groups').inert = false;
+    document.querySelectorAll('.view-group-btn, .view-groups .view-menu__item').forEach(button => {
+        const menu = document.getElementById(button.getAttribute('popovertarget'));
+        if (menu) {
+            initViewMenu(button, menu);
+            return;
+        }
         let control = button;
-        if (datasetSource?.type === 'preprocessed') {
+        // A public source can be reopened in a separate tab. Local imports stay in this tab. The
+        // comparison depends on what was chosen before, so it has no address until it is open.
+        if (datasetSource?.type === 'preprocessed' && button.dataset.view !== 'comparison') {
             control = document.createElement('a');
-            control.className = button.className;
-            control.dataset.group = button.dataset.group;
+            for (const { name, value } of button.attributes) if (name !== 'type') control.setAttribute(name, value);
             control.textContent = button.textContent;
             button.replaceWith(control);
         }
         control.addEventListener('click', event => {
             if (control.href && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
             event.preventDefault();
-            const view = viewForGroup(control.dataset.group);
-            if (view) switchView(view);
-        });
-    });
-    document.querySelectorAll('.view-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            if (btn.dataset.view !== 'comparison') {
-                switchView(btn.dataset.view);
-                btn.focus({ preventScroll: true });
-                return;
+            const { view, group } = control.dataset;
+            // Compare what the subject lists: two persons, two places or two periods
+            if (view === 'comparison') {
+                comparisonGroup = group;
+                setComparisonMode(COMPARISON_MODE[group]);
             }
-            // Compare what the current subject lists: two persons, two places or two periods
-            const from = groupOf(currentView);
-            comparisonGroup = from in COMPARISON_MODE ? from : 'persons';
-            setComparisonMode(COMPARISON_MODE[comparisonGroup]);
-            switchView('comparison');
-            btn.focus({ preventScroll: true });
+            switchView(view);
+            document.querySelector(`.view-group-btn[data-group="${groupOf(view)}"]`).focus({ preventScroll: true });
         });
-        // The tooltip shows the description only to mouse users; a hidden text gives it to screen readers
-        if (btn.dataset.tooltipDesc) {
-            const desc = document.createElement('span');
-            desc.id = `view-desc-${btn.dataset.view}`;
-            desc.className = 'visually-hidden';
-            desc.textContent = btn.dataset.tooltipDesc;
-            btn.append(desc);
-            btn.setAttribute('aria-describedby', desc.id);
-        }
     });
     // Links inside view texts, such as the place list named on the map
     document.querySelectorAll('[data-switch-view]').forEach(btn => {
@@ -1512,19 +1459,10 @@ function switchView(view) {
     filterSidebar.follow();
     document.body.dataset.view = view;
 
-    document.querySelectorAll('.view-btn').forEach(btn => {
-        const isActive = btn.dataset.view === view;
-        btn.classList.toggle('active', isActive);
-        btn.setAttribute('aria-pressed', String(isActive));
-    });
-
     document.querySelectorAll('.tab-content').forEach(content => {
         content.classList.toggle('active', content.id === `${historicalTime ? 'timeline' : view}-view`);
     });
-    const group = groupOf(view);
-    if (VIEW_GROUPS[group]?.includes(view)) lastViewOfGroup[group] = view;
     updateUrlState();
-    syncWorkspaceHeader();
 
     renderView(view);
     placeYearFields();

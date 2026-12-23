@@ -6,6 +6,9 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Open the views of a subject from a menu in the header instead of a second row. The header names the open view, as in "Personen: Netzwerk".
+- Keep the controls of the network in one row and give the figure the space. The centre is named at its mark, the rim and the first year name the two scales, and the explanation moved behind an info sign.
+
 - Give the overview of the explorer the whole width. The filter column became a menu, the two years are typed at the handles of the time figure, the three most frequent correspondents are named at their marks, and explanations moved into one info sign.
 - Draw the language bar in true proportion. German used to take a third of it although two thirds of the letters are German. Languages without a letter in the selection leave the key.
 - Say in the row of mentions that footnotes of the edition may count, because a column can stand before the person was born.

@@ -191,7 +191,7 @@ button {
 
 /* Placeholder content for timeline/network; the description lines of the view headers keep their own spacing */
 #timeline-view p:not(.view-header__description),
-#network-view p:not(.view-header__description) {
+#network-view p {
     padding: var(--space-3xl);
     text-align: center;
     color: var(--color-text-light);
@@ -199,7 +199,8 @@ button {
 }
 
 /* Subjects of the correspondence in the header: start, letters, persons, places, time, topics.
-   Each opens the representation last used for it. Selected is the underline and the weight. */
+   A subject with several views opens them as a menu and names the open one beside itself.
+   Selected is the underline and the weight. */
 .view-groups {
     display: flex;
     align-items: stretch;
@@ -208,6 +209,10 @@ button {
     margin: 0 var(--space-lg);
     overflow-x: auto;
     scrollbar-width: none;
+}
+
+.view-groups[inert] {
+    opacity: 0.5;
 }
 
 .view-group-btn {
@@ -226,19 +231,37 @@ button {
     transition: color var(--transition-fast), border-color var(--transition-fast);
 }
 
+/* Inside the button, because the row scrolls and would cut a ring around it */
+.view-group-btn:focus-visible {
+    outline-offset: -2px;
+}
+
 .view-group-btn:hover {
     color: var(--color-primary-dark);
     border-bottom-color: var(--color-border-light);
 }
 
-.view-group-btn[aria-pressed="true"],
-.view-group-btn[aria-current="page"] {
+.view-group-btn:is([aria-current="page"], [aria-current="true"]) {
     border-bottom-color: var(--color-primary);
     font-weight: 700;
 }
 
-/* On a narrow screen the subjects take a second row below title and actions */
-@media (max-width: 767px) {
+.view-group-btn__view {
+    font-weight: 400;
+}
+
+.view-group-btn__view:not(:empty)::before {
+    content: ": ";
+}
+
+.view-group-btn__caret {
+    color: var(--color-text-light);
+    font-size: var(--font-size-xs);
+}
+
+/* Until six subjects, the open view and the actions fit beside each other, the subjects take a
+   second row below title and actions */
+@media (max-width: 1179px) {
     html:has(.view-groups) {
         --navbar-height: 92px;
     }
@@ -276,155 +299,60 @@ button {
     background: var(--color-bg);
 }
 
-.workspace-view-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-xs) var(--space-md);
-    padding: var(--space-xs) var(--space-lg);
-    border-bottom: 1px solid var(--color-border-light);
-}
-
-.workspace-view-controls .view-switcher,
-.workspace-view-actions {
-    display: flex;
-    flex-wrap: wrap;
-    overflow: visible;
-}
-
-.workspace-view-controls .view-btn[data-tooltip]::after {
-    display: none;
-}
-
-.workspace-view-controls .view-btn {
-    min-height: 36px;
-    color: var(--color-text);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-}
-
-.workspace-view-controls .view-btn.active,
-.workspace-view-controls .view-btn.active:hover {
-    background: var(--color-primary);
-    color: var(--color-bg);
-}
-
-.workspace-view-actions .view-btn:not(.active) {
-    color: var(--color-link);
-}
-
-.view-switcher {
-    display: flex;
-    align-items: stretch;
-    min-width: 0;
-    background: var(--color-bg-light);
+/* A menu over the page: the views of a subject, the scope of the network, help on a figure.
+   view-menu.js sets its place under the button. */
+.view-menu {
+    position: fixed;
+    inset: var(--menu-y, var(--navbar-height)) auto auto max(var(--space-sm), min(var(--menu-x, 0px), calc(100vw - var(--menu-width) - var(--space-sm))));
+    --menu-width: 14rem;
+    width: max-content;
+    min-width: 11rem;
+    max-width: min(var(--menu-width), calc(100vw - 2 * var(--space-sm)));
+    max-height: calc(100dvh - var(--menu-y, var(--navbar-height)) - var(--space-sm));
+    overflow-y: auto;
+    margin: 0;
+    padding: var(--space-xs);
+    border: 1px solid var(--color-border-control);
     border-radius: var(--radius-md);
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior-x: contain;
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-border-control) transparent;
+    background: var(--color-bg);
+    color: var(--color-text);
 }
 
-.view-btn {
-    position: relative;
-    display: inline-flex;
-    flex-shrink: 0;
+.view-menu__item {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    gap: var(--space-xs);
-    min-width: 44px;
-    min-height: 32px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
     padding: var(--space-xs) var(--space-md);
     border: none;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--color-text-light);
+    border-left: 3px solid transparent;
+    background: none;
+    color: var(--color-text);
     font-family: var(--font-base);
-    font-size: var(--font-size-sm);
-    font-weight: 500;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-
-.view-btn:last-child {
-    border-right: none;
-}
-
-.view-btn i {
     font-size: var(--font-size-md);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
 }
 
-/* An inset focus outline stays visible beside adjoining controls. */
-.view-btn:focus-visible {
+.view-menu__item:hover {
+    background: var(--color-bg-light);
+    color: var(--color-primary-dark);
+}
+
+.view-menu__item:focus-visible {
     outline-offset: -3px;
 }
 
-.view-btn:hover {
-    background: var(--color-bg);
-    color: var(--color-primary-dark);
+.view-menu__item:is([aria-current="page"], [aria-current="true"]) {
+    border-left-color: var(--color-primary);
+    font-weight: 700;
 }
 
-.view-btn.active,
-.view-btn.active:hover {
-    background: var(--color-primary-light);
-    color: var(--color-primary-dark);
-    font-weight: 600;
-    cursor: default;
-}
-
-.view-btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
-/* Tooltip with name and description; the description also reaches screen readers through aria-describedby */
-.view-btn[data-tooltip]::after {
-    content: attr(data-tooltip) ": " attr(data-tooltip-desc);
-    position: fixed;
-    top: calc(var(--navbar-height) + 4px);
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: var(--z-tooltip);
-    padding: var(--space-sm) var(--space-md);
-    border-radius: var(--radius-sm);
-    background: var(--color-text);
-    color: white;
-    font-size: var(--font-size-xs);
-    font-weight: 400;
-    white-space: nowrap;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity var(--transition-fast), visibility var(--transition-fast);
-}
-
-.view-btn[data-tooltip]:hover::after,
-.view-btn[data-tooltip]:focus-visible::after {
-    opacity: 1;
-    visibility: visible;
-}
-
-.view-btn:disabled::after {
-    display: none;
-}
-
-/* The workspace controls show their names alongside the icons. */
-@media (min-width: 768px) {
-    .view-btn {
-        padding-inline: var(--space-md);
-    }
-
-    .view-btn .view-btn-text {
-        display: inline;
-    }
-}
-
-@media (min-width: 768px) and (max-width: 1279px) {
-    .view-btn {
-        padding-inline: var(--space-sm);
-    }
+/* An investigation of the subject after its views */
+.view-menu__item--apart {
+    border-top: 1px solid var(--color-border-light);
 }
 
 /* Mobile (≤768px) */

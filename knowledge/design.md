@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-12-22
+updated: 2026-12-23
 authors: [Christopher Pollin]
 template:
   name: Vorlage Design
@@ -37,7 +37,7 @@ Abgenommen hat der Operator keinen Stand, die meisten Ansichten hat er seit ihre
 
 ### Gegenstände, Darstellungen und Auswahl
 
-Die Kopfzeile des Explorers nennt den Bestand und die Gegenstände Übersicht, Briefe, Personen, Orte, Zeit und Themen. Ein Gegenstand, für den der Datensatz nichts enthält, erscheint nicht. Ein Gegenstand mit mehreren Darstellungen zeigt sie in einer zweiten Zeile unter den Reitern, und der Reiter öffnet die zuletzt benutzte.
+Die Kopfzeile des Explorers nennt den Bestand und die Gegenstände Übersicht, Briefe, Personen, Orte, Zeit und Themen. Ein Gegenstand, für den der Datensatz nichts enthält, erscheint nicht. Ein Gegenstand mit mehreren Darstellungen öffnet sie als Menü unter seinem Eintrag, durch Klick, Tippen oder Tastatur, und nennt die offene Darstellung neben sich („Personen: Netzwerk“), auf dem Telefon darunter. Eine eigene Zeile für die Darstellungen gibt es nicht ([Rückmeldung](#2026-12-23-menü-und-eine-zeile-im-netzwerk)). Unter 1180 Pixeln Breite stehen die Gegenstände unter Titel und Werkzeugen, weil daneben der letzte abgeschnitten wäre.
 
 | Gegenstand | Darstellungen |
 |---|---|
@@ -126,9 +126,9 @@ Atlas, klassischer Explorer und HSA-Demo verwenden im geöffneten Briefbeleg die
 
 ### Personen und der Korrespondenzkreis
 
-Der Einstieg zeigt den ganzen Kreis. Beim Vergrößern und Verschieben werden zusätzliche Namen lesbar. An der Figur stehen die Bedeutung der Zeitrichtung, der Briefzahl und des Außenrings. Ein Bedienelement stellt die Gesamtansicht wieder her.
+Der Einstieg zeigt den ganzen Kreis. Beim Vergrößern und Verschieben werden zusätzliche Namen lesbar. In der Figur nennen der Rand „1 Brief“, die inneren Ringe ihre Zahl und die erste Jahresmarke, die das Jahr des frühesten ersten Briefs nennt, mit „erster Brief“ die beiden Skalen, der Name der Mitte steht am roten Punkt. Farbe, Größe und Außenring erklärt das i-Zeichen. Vergrößern, Verkleinern und Einpassen sind Symbole in der Ecke der Figur.
 
-Das Netzwerk öffnet als Korrespondenzkreis um eine Person, um die gewählte Person oder ohne Wahl um die Person mit den meisten Korrespondenten. Jeder Korrespondent steht in einem Abstand zur Mitte nach der Zahl der Briefe und in einem Winkel nach seinem ersten datierten Brief, Jahresmarken am Rand machen den Winkel lesbar. Jeder Punkt hat die Farbe der häufigsten Sprache seiner Briefe mit der Mitte, Organisationen ebenso, von Personen nur durch die quadratische Form unterschieden. Linien verbinden nur Korrespondenten, die einander schreiben, ihre Breite folgt der Zahl der Briefe. Die breitere Linie liegt oben und hat eine breitere unsichtbare Trefferfläche, damit ein Klick auf sie nicht die schmale daneben trifft (`chordPaintOrder()`, `chordHitWidth()`, seit `7e04269`). Über der Figur stehen die Netzwerkstufen „Briefpartner“, „Mit Erwähnten“ und „Gesamtnetz“ mit ihren Zahlen, „Sprachen“ öffnet die Sprachlegende mit ihren Filtern. Die Erklärung von Winkel, Abstand und Außenring steht an der Figur. In der Stufe „Mit Erwähnten“ stehen die Personen, die in den Briefen genannt werden, ohne Korrespondenten der Mitte zu sein, auf einem äußeren Ring in Tinte, hohl, wer im Bestand nie einen Brief schreibt. Die Legende nennt diese Farbe als „Nur erwähnte Person“, solange der Ring steht. Im ganzen Netzwerk färbt die Figur nach Art oder Jahr mit eigener Legende, die Sprachlegende ist dort nur Filter. Ein Klick auf einen Korrespondenten rückt ihn in die Mitte und wählt alle seine Briefe. Die Briefe zwischen ihm und der bisherigen Mitte öffnet die Zahl in der Liste.
+Das Netzwerk öffnet als Korrespondenzkreis um eine Person, um die gewählte Person oder ohne Wahl um die Person mit den meisten Korrespondenten. Jeder Korrespondent steht in einem Abstand zur Mitte nach der Zahl der Briefe und in einem Winkel nach seinem ersten datierten Brief, Jahresmarken am Rand machen den Winkel lesbar. Jeder Punkt hat die Farbe der häufigsten Sprache seiner Briefe mit der Mitte, Organisationen ebenso, von Personen nur durch die quadratische Form unterschieden. Linien verbinden nur Korrespondenten, die einander schreiben, ihre Breite folgt der Zahl der Briefe. Die breitere Linie liegt oben und hat eine breitere unsichtbare Trefferfläche, damit ein Klick auf sie nicht die schmale daneben trifft (`chordPaintOrder()`, `chordHitWidth()`, seit `7e04269`). Alle Bedienelemente stehen in einer Zeile: die Auswahl des Umfangs mit „Briefpartner“, „Mit Erwähnten“ und „Gesamtnetz“, die ersten beiden mit ihrer Zahl, „Sprachen“ für die Sprachlegende mit ihren Filtern, das i-Zeichen und auf breiten Fenstern rechts die Personensuche über der Liste. Namen erhalten außer der Mitte nur Personen aus der Spitze der Liste, soweit Platz ist. In der Stufe „Mit Erwähnten“ stehen die Personen, die in den Briefen genannt werden, ohne Korrespondenten der Mitte zu sein, auf einem äußeren Ring in Tinte, hohl, wer im Bestand nie einen Brief schreibt. Die Legende nennt diese Farbe als „Nur erwähnte Person“, solange der Ring steht. Im ganzen Netzwerk färbt die Figur nach Art oder Jahr mit eigener Legende, die Sprachlegende ist dort nur Filter. Ein Klick auf einen Korrespondenten rückt ihn in die Mitte und wählt alle seine Briefe. Die Briefe zwischen ihm und der bisherigen Mitte öffnet die Zahl in der Liste.
 
 Der Operator bezweifelt die Form des Kreises ([Rückmeldungen](#rückmeldungen-des-operators)). Was sich bei Briefdaten als Netz in Beziehung setzen lässt, hat ein recherchierender Agent in [network-figures.md](network-figures.md) zusammengetragen. Fünf Fragen dort warten auf den Operator, am Bildschirm steht unverändert der Kreis.
 
@@ -216,13 +216,13 @@ Diese Regeln fassen die Urteile des Operators vom 2026-11-14 zusammen, auf seine
 1. Der Filterzustand und die Zahl der Briefe der Auswahl stehen an einem Ort, in jeder Ansicht demselben. Von dort öffnen sich die Briefe. Titel, Regler und Fußzeile wiederholen ihn nicht.
 2. Die Legende ist der Sprachfilter, überall. Eine zweite Sprachliste gibt es nicht.
 3. Der beschriftete Knopf „Filter“ öffnet im klassischen Explorer ein Menü über der Ansicht, im Atlas eine Seitenleiste. Das Menü enthält auch die Liste der Sprachen, weil die Legende immer nur eine Sprache allein wählt und zwei zusammen die Liste brauchen. Die Jahre stehen im Menü, nur auf breiten Fenstern stehen sie in der Übersicht an den Griffen. Die Bestandsbeschreibung ist im klassischen Explorer als eigener Abschnitt aufklappbar.
-4. Keine Untermenüs und keine Aufklapper. Was nachrangig ist, bekommt einen Link oder einen Schalter. Die Tabelle als Alternative zu einer Figur ist ein ruhiger Link an derselben Stelle jeder Ansicht.
+4. Keine Untermenüs und keine Aufklapper. Ausgenommen sind auf Wunsch des Operators vom 2026-12-23 die Menüs der Kopfzeile und die Auswahl des Netzwerkumfangs. Was nachrangig ist, bekommt einen Link oder einen Schalter. Die Tabelle als Alternative zu einer Figur ist ein ruhiger Link an derselben Stelle jeder Ansicht.
 5. Farbe bedeutet in jeder Figur dasselbe, die Sprache. Was wie eine Sprache heißt, hat deren Farbe oder steht erkennbar außerhalb dieser Kodierung. Rostrot bleibt dem Gewählten und dem Anklickbaren vorbehalten.
 6. Die Auswahl steht in voller Farbe vor dem blassen Ganzen, in jeder Figur.
 7. Zählangaben haben eine Form, „x von y“ mit der Sache dahinter, und jede Sache wird auf der ganzen Seite gleich gezählt.
 8. Auswählen ist auf den ersten Blick erkennbar und geht in jeder Figur gleich: Zeiger und Fokus zeigen, was sich wählen lässt, ein Klick wählt, derselbe Klick oder Escape gibt frei.
 9. Eine Ansicht zeigt nur, was der Bestand enthält. Was ihm fehlt, bekommt keinen Platz und steht einmal als ruhiger Satz.
-10. Eine Kopfzeile je Ansicht: der Titel und der Schalter der Darstellungen. Bedienelemente einer Figur stehen in der Figur.
+10. Eine Kopfzeile je Ansicht mit ihrem Titel. Die Darstellungen eines Gegenstands stehen im Menü der Kopfzeile. Bedienelemente einer Figur stehen in der Figur.
 11. Die Reihenfolge der Sprachen ist überall dieselbe, nach Häufigkeit im ganzen Bestand.
 
 ### Abweichungen am 2026-12-22
@@ -234,7 +234,7 @@ Die Oberfläche folgt den Regeln an diesen Stellen nicht (Befund, Review-Agenten
 - Regel 4: Auf schmalen Fenstern liegt die Sprachwahl der Zeitansicht in einem Aufklapper, im Netzwerk auch auf breiten.
 - Regel 5: Der Briefkalender färbt nach Schreibrichtung statt nach Sprache.
 - Regel 6: Raum-Zeit zeigt bei einem gewählten Jahr weiter alle Orte in voller Farbe.
-- Regel 10: Reiter und Darstellungen stehen in zwei Zeilen, dazu kommen Filterzeile und Titel der Ansicht.
+- Regel 10: Zur Kopfzeile kommen Filterzeile und Titel der Ansicht. Die Zeile der Darstellungen ist seit dem 23. Dezember 2026 entfallen.
 
 ### Jahresvergleich der Briefwechsel
 
@@ -439,6 +439,14 @@ Zur ersten Liste des entstehenden TEI-Explorers, in einer anderen Session gesagt
 
 Die weitergebende Session versteht den Satz als Maßstab auch für den CorrespExplorer, einen Auftrag dazu gab der Operator nicht. Befund am Bildschirm bei 1280 × 800 (Session, 2026-12-22): Über der Figur des Personenprofils stehen Kopfzeile, Filterzeile, Darstellungen und Titel, daneben die offene Filterleiste, dazu drei erklärende Sätze. Der Briefdialog reiht viele gleich starke Blöcke. Offen, die Kürzung gehört zur Neuordnung und steht in [plan.md](plan.md#nächste-schritte).
 
+### 2026-12-23, Menü und eine Zeile im Netzwerk
+
+Zu einem Bildschirmfoto der Ansicht Personen, Netzwerk, grün markiert die Zeile „Liste, Netzwerk, Erwähnungen, Vergleichen“ mit einem Pfeil zu „Personen“ im Hauptmenü, gelb die beiden Zeilen darunter vom Umfang bis zur Personensuche:
+
+> Hier mit einem Dropdown arbeiten, und alles, was gelb hinterlegt ist, das kann man irgendwie kompakter im User Interface zusammenführen, oder?
+
+Folge: Die Darstellungen öffnen sich als Menü unter ihrem Gegenstand, die zwei Zeilen des Netzwerks sind eine, die Figur nutzt die gewonnene Höhe ([Aufbau](#gegenstände-darstellungen-und-auswahl)). Dass Orte und Zeit ebenso funktionieren und wie sich die gelben Elemente verteilen, schlug die koordinierende Session vor. Die Beschriftungen „1 Brief“ und „erster Brief“ in der Figur ersetzen den erklärenden Satz. Gebaut auf dem Zweig `work/2026-12-22`, vom Operator nicht gesehen.
+
 ### 2026-12-22, Ordnung der ganzen Anwendung
 
 Nach dem Blick auf die Personenansicht:
@@ -630,7 +638,7 @@ Folge: Die Karte steht unter Orte, für Bestände mit Koordinaten. Für Stefan Z
 
 > Auch die Chronik […] Das gefällt mir jetzt noch nicht. Da müssen wir noch einiges überarbeiten und verbessern. Einige Dinge waren früher besser. Also, ich glaube, wir haben das ein bisschen sehr krass eingedampft. Und diese Unterviews, Zeit, Chronik oder so, das ist ein bisschen schwer zu finden. Das muss irgendwie oben schon ein Dropdown sein, damit ich das wirklich gleich da sehe, also dass ich das immer sehen muss.
 
-Folge: Menü unter jedem Reiter, heute eine zweite Zeile mit den Darstellungen. Die Chronik ging in die Zeitansicht auf und ist seit dem 13. Dezember 2026 wieder eine eigene Darstellung, ohne Porträts und Lebensbalken. Was ihm früher besser gefiel, hat er nicht benannt.
+Folge: Menü unter jedem Reiter, zwischenzeitlich durch eine zweite Zeile ersetzt, seit dem [23. Dezember 2026](#2026-12-23-menü-und-eine-zeile-im-netzwerk) wieder ein Menü. Die Chronik ging in die Zeitansicht auf und ist seit dem 13. Dezember 2026 wieder eine eigene Darstellung, ohne Porträts und Lebensbalken. Was ihm früher besser gefiel, hat er nicht benannt.
 
 > Wir wollen wirklich ein innovatives, sehr spannendes User-Interface haben, das wirklich alle Dimensionen abbildet. Wir wollen das wirklich professionell umsetzen.
 

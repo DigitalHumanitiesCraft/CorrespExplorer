@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-12-03
-updated: 2026-12-22
+updated: 2026-12-23
 authors: [Christopher Pollin]
 template:
   name: Vorlage Testing
@@ -420,6 +420,22 @@ Gemessen mit `check_ui_density.cjs`, Profil `work`, bei 1280 und 360 Pixeln Brei
 - Schmal innerhalb aller Grenzen: nur die Übersicht. Personenprofil und Vergleich liegen knapp darüber, Themen, Personenliste, Erwähnungen und Briefliste deutlich.
 - Der Kalender liegt mit seinen Tageszahlen in jeder Breite darüber.
 - Übersicht, Vergleich und Themen sind am Endstand gemessen, die übrigen vor den letzten Änderungen, die sie nicht berühren.
+
+### Menü der Kopfzeile und Bedienzeile des Netzwerks am 2026-12-23
+
+Unit-Tests und alle Browser-Suiten bestanden, der Aufgabensatz ergab 39 maschinell bestätigte Antworten, keinen Fehler und 18 manuelle Aufgaben. Die Dichte des Netzwerks liegt in beiden Breiten in den Grenzen. Die Erwähnungen überschreiten sie auf dem Telefon wie vor dem Umbau.
+
+Eine unabhängige Durchsicht des Änderungssatzes in Chrome, Firefox und WebKit fand Fehler, die danach behoben und einzeln nachgestellt wurden.
+
+- „erster Brief“ stand an der ersten runden Jahresmarke, beim HSA an 1860 statt 1859. Die Achse beginnt jetzt mit dem Jahr des frühesten ersten Briefs. Ohne datierten Brief gibt es keine Jahresmarken.
+- Zwischen 768 und etwa 1100 Pixeln lagen Gegenstände außerhalb der Kopfzeile, ohne sichtbaren Hinweis. Unter 1180 Pixeln haben sie jetzt eine eigene Zeile.
+- Die Leertaste wählte keinen Eintrag, weil Einträge eines öffentlichen Bestands Links sind.
+- Bei 320 Pixeln war die Lesehilfe links abgeschnitten, bei starkem Zoom auch unten.
+- In WebKit ging der Fokus nach dem Öffnen mit der Maus verloren. Ein Menü blieb nach Umschalt und Tab und beim Zurückgehen im Browser offen. Nach einem gescheiterten Laden öffneten die Menüs leere Wege.
+
+[network_rework.py](../tests/browser/network_rework.py) und [smoke.py](../tests/browser/smoke.py) prüfen das früheste Jahr gegen die Daten, die Leertaste, das Schließen und die Breite der Kopfzeile. WebKit und die Lesehilfe bei 320 Pixeln sind nur einmalig geprüft. Nicht geprüft sind echter Safari, ein physisches Telefon und ein Screenreader.
+
+Eine Leserin ohne Vorwissen (Subagent) verstand Mitte, Abstand und Ansicht, aber nicht, welches Jahr der Winkel meint. Darauf geht „erster Brief“ zurück. Offen aus ihrer Lesung sind der dichte Außenring und die Wörter „Netzwerk“ und „Gesamtnetz“ nebeneinander.
 
 ### Bedienprüfung der Raum-Zeit-Ansicht
 

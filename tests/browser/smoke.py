@@ -92,8 +92,7 @@ def _serve() -> tuple[ThreadingHTTPServer, str]:
     return server, f"http://127.0.0.1:{server.server_address[1]}/"
 
 
-# The header offers subjects; a view is reached through its subject and, where the subject has
-# several representations, through the switch in the view header
+# The header offers subjects; a subject with several views opens them as a menu
 GROUP_OF = {
     "overview": "overview",
     "letters": "letters",
@@ -111,9 +110,9 @@ GROUP_OF = {
 
 def _open_view(page, view: str) -> None:
     page.click(f'.view-group-btn[data-group="{GROUP_OF[view]}"]')
-    variant = page.locator(f'.view-btn[data-view="{view}"]')
-    if variant.is_visible():
-        variant.click()
+    entry = page.locator(f'#view-menu-{GROUP_OF[view]} [data-view="{view}"]')
+    if entry.count():
+        entry.click()
 
 
 def _loaded(page: Page) -> None:
@@ -399,7 +398,7 @@ class Smoke:
         page.go_back()
         page.wait_for_timeout(800)
         url = page.url
-        active = page.get_attribute(".view-btn[aria-pressed='true']", "data-view")
+        active = page.get_attribute(".view-groups [aria-current='page']", "data-view")
         ctx.close()
         assert "view=letters" in url and active == "letters", (
             f"Back led to {url}, active view {active}"
@@ -410,6 +409,11 @@ class Smoke:
             page = ctx.new_page()
             options = page.locator("#network-options-toggle")
             network = "#network-levels [data-value='{}']"
+
+            def choose_network(value: str) -> None:
+                page.click("#network-scope")
+                page.click(network.format(value))
+
             topics = "#topics-variants [data-variant='{}']"
             page.goto(f"{self.base}explore.html?view=network&{HSA}&variant=unknown")
             _loaded(page)
@@ -417,10 +421,11 @@ class Smoke:
             options.click()
             assert page.locator("#network-key").is_visible()
             page.wait_for_selector(
-                network.format("correspondence") + "[aria-checked=true]"
+                network.format("correspondence") + "[aria-current=true]",
+                state="attached",
             )
             assert "variant=" not in page.url
-            page.click(network.format("mentions"))
+            choose_network("mentions")
             page.click("#sidebar-toggle")
             page.click("#rail-lang-btn")
             page.locator('input[name="language"][value="fr"]').uncheck()
@@ -429,14 +434,20 @@ class Smoke:
             page.reload()
             _loaded(page)
             options.click()
-            page.wait_for_selector(network.format("mentions") + "[aria-checked=true]")
+            page.wait_for_selector(
+                network.format("mentions") + "[aria-current=true]", state="attached"
+            )
             assert not page.locator('input[name="language"][value="fr"]').is_checked()
-            page.click(network.format("whole"))
+            choose_network("whole")
             assert "variant=whole" in page.url
             page.go_back()
-            page.wait_for_selector(network.format("mentions") + "[aria-checked=true]")
+            page.wait_for_selector(
+                network.format("mentions") + "[aria-current=true]", state="attached"
+            )
             page.go_forward()
-            page.wait_for_selector(network.format("whole") + "[aria-checked=true]")
+            page.wait_for_selector(
+                network.format("whole") + "[aria-current=true]", state="attached"
+            )
             _open_view(page, "topics")
             page.wait_for_selector(topics.format("grid") + "[aria-pressed=true]")
             assert "variant=" not in page.url
@@ -557,27 +568,65 @@ class Smoke:
             page.goto(f"{self.base}explore.html?view=letters&{HSA}")
             _loaded(page)
             topic = page.locator('.view-group-btn[data-group="persons"]')
-            topic.press("Enter")
-            page.wait_for_selector("#persons-view.active")
-            switcher = page.locator("#workspace-header #view-variants")
-            assert switcher.count() == 1
-            assert not page.locator(".view-group__menu").count()
-            network = switcher.locator('[data-view="network"]')
-            person_list = switcher.locator('[data-view="persons"]')
-            origin = switcher.bounding_box()
-            network.press("Enter")
+            menu = page.locator("#view-menu-persons")
+            focused = "el => el === document.activeElement"
+            expect(menu).to_be_hidden()
+            _open_view(page, "persons")
+            for view, name in (("network", "Netzwerk"), ("persons", "Liste")):
+                origin = topic.bounding_box()
+                topic.press("Enter")
+                expect(menu).to_be_visible()
+                assert menu.locator("[data-view]").all_inner_texts() == [
+                    "Liste",
+                    "Netzwerk",
+                    "Erwähnungen",
+                    "Vergleichen",
+                ]
+                menu.locator(f'[data-view="{view}"]').press("Enter")
+                page.wait_for_selector(f"#{view}-view.active")
+                expect(menu).to_be_hidden()
+                expect(topic).to_contain_text(name)
+                assert topic.evaluate(focused), "focus left the menu button"
+                after = topic.bounding_box()
+                assert (after["x"], after["y"]) == (origin["x"], origin["y"]), (
+                    "The subject moved on changing its view"
+                )
+            # Arrows walk the entries, Escape closes and returns to the button
+            topic.press("ArrowDown")
+            assert menu.locator('[data-view="persons"]').evaluate(focused)
+            page.keyboard.press("ArrowUp")
+            assert menu.locator('[data-view="comparison"]').evaluate(focused)
+            page.keyboard.press("Escape")
+            expect(menu).to_be_hidden()
+            assert topic.evaluate(focused)
+            # Tab past the last entry closes the menu and goes on in the header
+            topic.press("ArrowDown")
+            page.keyboard.press("End")
+            page.keyboard.press("Tab")
+            expect(menu).to_be_hidden()
+            assert page.locator('.view-group-btn[data-group="places"]').evaluate(
+                focused
+            )
+            # A press outside closes it without choosing
+            topic.click()
+            page.mouse.click(640, 700)
+            expect(menu).to_be_hidden()
+            assert "view=persons" in page.url
+            # Space chooses an entry although it is a link; leaving backwards closes the menu
+            topic.press("Space")
+            page.keyboard.press("ArrowDown")
+            page.keyboard.press("ArrowDown")
+            page.keyboard.press("Space")
             page.wait_for_selector("#network-view.active")
-            assert switcher.bounding_box() == origin, (
-                "The switch moved on entering the network"
-            )
-            assert network.get_attribute("aria-pressed") == "true"
-            assert network.evaluate("button => button === document.activeElement")
-            person_list.press("Enter")
-            page.wait_for_selector("#persons-view.active")
-            assert switcher.bounding_box() == origin, (
-                "The switch moved on returning to the list"
-            )
-            assert person_list.get_attribute("aria-pressed") == "true"
+            topic.press("Space")
+            page.keyboard.press("Shift+Tab")
+            expect(menu).to_be_hidden()
+            # No subject may lie outside the header, whose row shows no scrollbar
+            for width in (768, 1024, 1180):
+                page.set_viewport_size({"width": width, "height": 800})
+                assert page.locator(".view-groups").evaluate(
+                    "el => el.scrollWidth <= el.clientWidth"
+                ), f"subjects cut at {width}"
 
     def classic_comparison_navigation(self) -> None:
         """Restore each comparison's mode and previous selection through normal navigation."""
@@ -600,9 +649,7 @@ class Smoke:
             expect(panel.locator("#comparison-input-b")).to_have_value("1912-1913")
 
             page.locator('.view-group-btn[data-group="places"]').press("Enter")
-            page.locator('#workspace-view-actions [data-view="comparison"]').press(
-                "Enter"
-            )
+            page.locator('#view-menu-places [data-view="comparison"]').press("Enter")
             expect(heading).to_have_text("Zwei Orte im Vergleich")
             expect(panel.locator("#comparison-input-a")).to_have_value("")
             expect(panel.locator("#comparison-input-b")).to_have_value("")
@@ -610,8 +657,7 @@ class Smoke:
 
             page.reload()
             expect(heading).to_have_text("Zwei Orte im Vergleich")
-            page.go_back()
-            expect(panel).to_be_hidden()
+            # The menu leads from one comparison to the next, so one step back is enough
             page.go_back()
             expect(heading).to_have_text("Zwei Zeiträume im Vergleich")
             expect(panel.locator("#comparison-input-a")).to_have_value("1890-1891")
@@ -963,9 +1009,8 @@ class Smoke:
         page.goto(f"{self.base}explore.html?view=overview&{HSA}")
         _loaded(page)
         undescribed = page.evaluate(
-            "() => [...document.querySelectorAll('.view-btn')].filter(b =>"
-            " document.getElementById(b.getAttribute('aria-describedby'))?.textContent"
-            " !== b.dataset.tooltipDesc).map(b => b.dataset.view)"
+            "() => [...document.querySelectorAll('.view-groups .view-menu__item')]"
+            ".filter(b => !b.title).map(b => b.dataset.view)"
         )
         _open_view(page, "letters")
         _open_view(page, "topics")
@@ -976,7 +1021,7 @@ class Smoke:
         page.wait_for_timeout(1000)
         ctx.close()
         assert not heading_problem, heading_problem
-        assert not undescribed, f"view buttons without description: {undescribed}"
+        assert not undescribed, f"menu entries without description: {undescribed}"
         assert years > 2, f"time view has {years} years"
         assert styles and "positron" in styles[0], f"map starts with {styles[:1]}"
 

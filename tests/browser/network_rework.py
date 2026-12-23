@@ -20,6 +20,11 @@ ROUTE = "explore.html?json=data/hsa-letters.json&view=network"
 OUTPUT = Path(tempfile.gettempdir()) / "corresp-network"
 CENTRE = "261931943"
 PARTNER = "18030027"
+FIRST_YEAR = min(
+    int(letter["date"][:4])
+    for letter in json.loads((DOCS / "data/hsa-letters.json").read_bytes())["letters"]
+    if letter.get("date")
+)
 
 
 def visible(target: Locator) -> None:
@@ -46,14 +51,29 @@ def check(page: Page, base: str, width: int, exchanges: set[str]) -> None:
     assert page.locator("#network-view").evaluate(
         "el => el.scrollWidth <= el.clientWidth"
     )
-    expect(page.locator(".ego-centre-key")).to_contain_text("Schuchardt")
+    expect(page.locator(".ego-label--centre")).to_contain_text("Schuchardt")
     levels = page.locator("#network-levels")
-    variants = levels.locator('[role="radio"]')
+    scope = page.locator("#network-scope")
+    variants = levels.locator(".view-menu__item")
     expect(variants).to_have_count(3)
     expect(levels.locator("a")).to_have_count(3)
-    expect(page.locator('a.view-group-btn[data-group="time"]')).to_have_count(1)
-    for variant in variants.all():
-        visible(variant)
+    expect(page.locator('#view-menu-time a[data-view="timeline"]')).to_have_count(1)
+    expect(scope).to_contain_text("Briefpartner (1.030)")
+    # The rim says how many letters it stands for, so distance reads without the help text
+    expect(page.locator(".ego-ring-label").filter(has_text="1 Brief")).to_have_count(1)
+    # The axis starts with the real year of the earliest letter, not with a round one
+    expect(page.locator(".ego-year").first).to_have_text(f"erster Brief {FIRST_YEAR}")
+    visible(scope)
+    # One row: scope, languages and help stand on one line, on wide windows with the search
+    row = ["#network-scope", "#network-options-toggle", "#network-help-toggle"]
+    row += ["#network-search"] if width >= 1000 else []
+    middles = [
+        page.locator(part).evaluate(
+            "el => { const b = el.getBoundingClientRect(); return b.y + b.height / 2 }"
+        )
+        for part in row
+    ]
+    assert max(middles) - min(middles) < 4, middles
     page.screenshot(path=OUTPUT / f"network-{width}.png")
     if width < 500:
         search.tap()
@@ -77,7 +97,7 @@ def check(page: Page, base: str, width: int, exchanges: set[str]) -> None:
     expect(selected).to_be_focused()
     expect(selected).to_contain_text(str(len(exchanges)))
     visible(selected)
-    for link in levels.locator("a").all() + page.locator("a.view-group-btn").all():
+    for link in levels.locator("a").all() + page.locator(".view-groups a").all():
         params = parse_qs(urlsplit(link.get_attribute("href")).query)
         assert params["person"] == [PARTNER], params
     if width < 500:
@@ -101,25 +121,34 @@ def check(page: Page, base: str, width: int, exchanges: set[str]) -> None:
     expect(selected).to_be_focused()
     visible(selected)
     page.go_back()
-    expect(page.locator(".ego-centre-key")).to_contain_text("Schuchardt")
+    expect(page.locator(".ego-label--centre")).to_contain_text("Schuchardt")
     assert "person" not in parse_qs(urlsplit(page.url).query)
-    for link in levels.locator("a").all() + page.locator("a.view-group-btn").all():
+    for link in levels.locator("a").all() + page.locator(".view-groups a").all():
         assert "person" not in parse_qs(urlsplit(link.get_attribute("href")).query)
     page.goto(base + ROUTE)
     _loaded(page)
     if width < 500:
+        scope.tap()
+        visible(variants.nth(1))
         variants.nth(1).tap()
     else:
-        variants.first.press("ArrowRight")
-    expect(variants.nth(1)).to_have_attribute("aria-checked", "true")
-    expect(variants.nth(1)).to_be_focused()
-    visible(variants.nth(1))
+        scope.press("ArrowDown")
+        expect(variants.first).to_be_focused()
+        variants.first.press("ArrowDown")
+        expect(variants.nth(1)).to_be_focused()
+        variants.nth(1).press("Enter")
+    expect(levels).to_be_hidden()
+    expect(variants.nth(1)).to_have_attribute("aria-current", "true")
+    expect(scope).to_be_focused()
+    expect(scope).to_contain_text("Mit Erwähnten")
     expect(page.locator(".ego-svg.ego--mentions")).to_be_visible()
     page.screenshot(path=OUTPUT / f"mentions-{width}.png")
-    variants.nth(1).press("ArrowRight")
+    scope.press("ArrowDown")
+    page.keyboard.press("End")
+    page.keyboard.press("Enter")
     expect(page.locator("#network-type")).to_be_visible()
-    expect(variants.last).to_be_focused()
-    visible(variants.last)
+    expect(scope).to_be_focused()
+    expect(scope).to_contain_text("Gesamtnetz")
     print(
         width,
         len(exchanges),

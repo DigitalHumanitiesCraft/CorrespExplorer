@@ -2049,7 +2049,8 @@
     white-space: nowrap;
 }
 
-#letters-view .view-header {
+#letters-view .view-header,
+#mentions-flow-view .view-header {
     padding: 0;
     border: none;
 }
@@ -2114,18 +2115,20 @@ a.view-group-btn {
         padding-inline: var(--space-xs);
         font-size: clamp(.78rem, 3.6vw, var(--font-size-sm));
     }
-    .workspace-view-controls {
-        padding-inline: var(--space-xs);
-        gap: 0;
-        justify-content: space-between;
+    /* The open view stands under its subject, so the six subjects keep one row and one baseline */
+    .navbar .view-group-btn {
+        position: relative;
+        min-height: 44px;
+        padding-block: var(--space-xs) 1.1rem;
+        line-height: 1.3;
     }
-    .workspace-view-controls .view-btn {
-        min-width: 0;
-        padding-inline: clamp(3px, 1.25vw, var(--space-sm));
-        font-size: clamp(.76rem, 3.55vw, var(--font-size-sm));
+    .view-group-btn__view {
+        position: absolute;
+        inset: auto -1rem 3px;
+        font-size: var(--font-size-xs);
+        text-align: center;
     }
-    .workspace-view-controls .view-btn i { display: none; }
-    .workspace-view-controls .view-btn-text { display: inline; }
+    .view-group-btn__view:not(:empty)::before { content: none; }
 }
 @media (min-width: 360px) {
     .navbar .view-group-btn[data-group="letters"] { display: inline-flex; align-items: center; }

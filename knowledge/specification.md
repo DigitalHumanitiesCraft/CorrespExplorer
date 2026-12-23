@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-12-22
+updated: 2026-12-23
 authors: [Christopher Pollin]
 template:
   name: Vorlage Specification
@@ -137,7 +137,7 @@ Vorschlag, Agent, 2026-11-14. Grundlage ist der vom Operator freigegebene Entwur
 Als Forschende möchte ich eine Person mit ihren Korrespondenten und den Personen sehen, die in diesen Briefen erwähnt werden, um ihr Umfeld Name für Name zu lesen und Dritte zu finden, die weder schreiben noch Post bekommen.
 
 - Abstand zur Mitte nach Zahl der Briefe, Winkel nach Beginn des Briefwechsels, Linien nur zwischen Korrespondenten, die einander schreiben.
-- Ein Schalter zwischen den Stufen „Briefpartner“ und „Mit Erwähnten“ nennt die Zahl jeder Stufe.
+- Eine Auswahl zwischen den Stufen „Briefpartner“ und „Mit Erwähnten“ nennt die Zahl jeder Stufe.
 - Ein Klick auf einen Korrespondenten wählt die Briefe zwischen beiden.
 
 Stand: geändert, nicht abgenommen. Personen, Darstellung „Netzwerk“, `network-view.js`. Ein Klick rückt die Person in die Mitte und wählt alle ihre Briefe. Die Briefe zwischen beiden öffnet die Zahl in der Liste neben dem Kreis.

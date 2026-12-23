@@ -166,8 +166,15 @@ def workspace(page: Page, base: str, output: Path, width: int) -> None:
     )
     assert count > 0
     expect(target).to_contain_text(str(count))
-    for group in ("time", "overview", "persons"):
+    for group, view in (
+        ("time", "timeline"),
+        ("overview", None),
+        ("persons", "network"),
+    ):
         nav = page.locator(f'.view-group-btn[data-group="{group}"]')
+        if view:
+            nav.press("Enter")
+            nav = page.locator(f'#view-menu-{group} [data-view="{view}"]')
         assert "person=" in nav.get_attribute("href")
         nav.press("Enter")
         expect(page.locator("#letters-drawer-count")).to_contain_text(f"{count} von")
@@ -181,8 +188,8 @@ def workspace(page: Page, base: str, output: Path, width: int) -> None:
     local = page.url
     assert "selection=" in local and "schoenbach" not in local
     expect(page.locator("#letters-drawer-count")).to_contain_text("5 Briefe")
-    page.locator('[data-group="persons"]').click()
-    page.locator('.view-btn[data-view="network"]').click()
+    page.locator('.view-group-btn[data-group="persons"]').click()
+    page.locator('#view-menu-persons [data-view="network"]').click()
     page.locator(".ego-row__name").first.click()
     assert set(parse_qs(urlparse(page.url).query)) <= {"view", "variant", "selection"}
     page.reload()
@@ -245,6 +252,7 @@ def comparison_from_profile(page: Page, base: str) -> None:
     """Two testers read "0 Briefe" for Urquijo because the filter of the profile went along."""
     page.goto(f"{base}explore.html?{HSA}&view=persons&person=71397982")
     _loaded(page)
+    page.locator('.view-group-btn[data-group="persons"]').click()
     page.get_by_role("button", name="Vergleichen").click()
     expect(page.locator("#comparison-input-a")).to_have_value("Spitzer, Leo")
     expect(page.locator("#comparison-input-b")).to_have_value("Lacombe, Georges")

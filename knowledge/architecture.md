@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-12-22
+updated: 2026-12-23
 authors: [Christopher Pollin]
 template:
   name: Vorlage Architecture
@@ -108,6 +108,8 @@ Einzelne Ansichten:
 - `chronik-view.js` hält nur noch den Index der Briefwechsel (`buildCorrespondenceIndex()`, `correspondenceContext()`, `contextText()`) und die Anreicherung mit Lebensdaten auf Aktion (`personAge()`, `lifeDatesOf()`), die die Zeitansicht von der Chronik übernimmt.
 - `topics-view.js` zeichnet das Raster aus Themen und Jahren auf eine Zeichenfläche, die Namen sind HTML-Optionen darüber (`subjectProfiles()`, `orderSubjects()` mit `languagesApart` für die Sprachen als eigene Gruppe, `matchSubjects()`, `topEntries()`, `shadeStep()` mit `SHADE_BOUNDS`), und die Treemap „Anteile“ (`mapGroups()` gruppiert jeden Themeneintrag, der Gruppenzoom und die Suche grenzen die sichtbaren Flächen ein).
 
+`view-menu.js` verbindet einen Knopf mit einer Liste über der Seite. Öffnen, Schließen, Escape und die Rückgabe des Fokus leistet das `popover`-Element, das Modul ergänzt den Ort unter dem Knopf, die Pfeiltasten, die Leertaste auf Einträgen, die Links sind, und das Schließen beim Verlassen mit Tab, beim Zurückgehen im Browser und nach einer Wahl. Bis ein Bestand geladen ist, ist die Navigation `inert`. Es bedient die Menüs der Kopfzeile, den Umfang des Netzwerks und dessen Lesehilfe. Bei einem öffentlichen Bestand sind die Einträge Links mit eigener Adresse, außer „Vergleichen“, dessen Adresse erst mit der Wahl der Seiten entsteht.
+
 `explore.js` orchestriert: Es lädt den Datensatz, liest die Auswahl aus dem State Manager, bindet die Filterfelder, wechselt die Ansicht, füllt Arbeitskopf und untere Zeile und öffnet den Export. Das Modul `filter-sidebar.js` stellt für Atlas und Explorer Öffnen, Schließen, Fokusführung und Eingabe der Jahresgrenzen bereit. Im Explorer ist der Filter mit `overlay: true` ein Menü über der Ansicht. Die zwei Jahresfelder gibt es einmal, `placeYearFields()` setzt sie in der Übersicht auf breiten Fenstern an die Griffe der Zeitfigur und sonst ins Menü. `showMenuPart('holding')` zeigt im selben Menü nur Herkunft und Datenlage, geöffnet vom Namen des Bestands. Die Ansichtsmodule erhalten ihre Abhängigkeiten über `init*View(deps)` und importieren `explore.js` nicht.
 
 ### Bestandssuche und Atlas-Ansichten
@@ -149,7 +151,7 @@ Was ungenutzt bleibt oder doppelt besteht ([Aufräumen](plan.md#aufräumen)):
 1. Modul `docs/js/views/<name>-view.js` mit `init<Name>View(deps)` und einer Zeichenfunktion, eigenes Stylesheet in `docs/css/` mit `<link>` in `explore.html`.
 2. `VIEWS` in `constants.js`, damit `view=<name>` als Adresse gilt.
 3. In `explore.js`: Import und Aufruf von `init…` mit den `deps`, die die Ansicht braucht, `revealLetters` eingeschlossen, wenn sie Briefe öffnet. Eintrag in `VIEW_GROUPS` unter ihrem Gegenstand, Bedingung in `detectAvailableViews()`, `case` in `renderView()`, bei Bedarf ein Titel in `updateViewTitle()`.
-4. In `explore.html`: Knopf in `#view-variants` mit `.view-btn-text`, bei einer Zusatzansicht wie Erwähnungen oder Vergleich in `#workspace-view-actions`, und ein Bereich `<div id="<name>-view" class="tab-content">` mit `.view-header` und `h2.view-header__title`. `VIEW_GROUPS` ordnet die Darstellung ihrem Reiter zu.
+4. In `explore.html`: Eintrag `.view-menu__item` mit `data-view` und `title` im Menü `#view-menu-<gegenstand>` der Kopfzeile, und ein Bereich `<div id="<name>-view" class="tab-content">` mit `.view-header` und `h2.view-header__title`. `VIEW_GROUPS` ordnet die Darstellung ihrem Reiter zu.
 5. Die geteilten Teile verwenden statt eigener: `countOf()` für Zählungen, `renderLanguageKey()` für Sprachen, die Werte `PALE_TOKEN` oder `OUTSIDE_OPACITY` für das blasse Ganze, `deps.renderLanguageKey` für die Sprachlegende, `CHOOSABLE` und `OVER_MARK` für wählbare Marken, `renderDataTable()` mit eigenem `label` für die Tabelle, `revealLetters()` für die Briefe. Die Ansicht setzt keine eigene Zahl der Auswahl und keinen eigenen Filtersatz, beides steht im gemeinsamen Rahmen.
 6. `VIEWS` und `GROUP_OF` in `tests/browser/smoke.py`, eine Suite für die reinen Funktionen, registriert in `run-all-tests.js`, `knowledge/context-maps/views.md`, und die Story in [specification.md](specification.md).
 

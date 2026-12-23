@@ -18,13 +18,13 @@
 }
 
 /* Dropdowns and menus */
-.autocomplete-dropdown {
+.autocomplete-dropdown,
+.view-menu {
     box-shadow: var(--shadow-md);
 }
 
 /* Tooltips */
-.sankey-tooltip,
-.view-btn[data-tooltip]::after {
+.sankey-tooltip {
     box-shadow: var(--shadow-md);
 }
 

@@ -65,13 +65,31 @@
         <div class="nav-brand">
             <a href="index.html" class="public-brand">CorrespExplorer</a>
         </div>
-        <nav class="view-groups" aria-label="Ansichten">
-            <button type="button" class="view-group-btn" data-group="overview" aria-pressed="true">Übersicht</button>
-            <button type="button" class="view-group-btn" data-group="letters" aria-pressed="false">Briefe</button>
-            <button type="button" class="view-group-btn" data-group="persons" aria-pressed="false">Personen</button>
-            <button type="button" class="view-group-btn" data-group="places" aria-pressed="false">Orte</button>
-            <button type="button" class="view-group-btn" data-group="time" aria-pressed="false">Zeit</button>
-            <button type="button" class="view-group-btn" data-group="topics" aria-pressed="false">Themen</button>
+        <nav class="view-groups" aria-label="Ansichten" inert>
+            <button type="button" class="view-group-btn" data-group="overview" data-view="overview">Übersicht</button>
+            <button type="button" class="view-group-btn" data-group="letters" data-view="letters">Briefe</button>
+            <button type="button" class="view-group-btn" data-group="persons" popovertarget="view-menu-persons">Personen<span class="view-group-btn__view"></span> <span class="view-group-btn__caret" aria-hidden="true">▾</span></button>
+            <div class="view-menu" id="view-menu-persons" popover role="group" aria-label="Personen">
+                <button type="button" class="view-menu__item" data-view="persons" title="Absender, Empfänger und erwähnte Personen">Liste</button>
+                <button type="button" class="view-menu__item" data-view="network" title="Verbindungen zwischen Korrespondenten">Netzwerk</button>
+                <button type="button" class="view-menu__item" data-view="mentions-flow" title="Wer in wessen Briefen erwähnt wird">Erwähnungen</button>
+                <button type="button" class="view-menu__item view-menu__item--apart" data-view="comparison" data-group="persons" title="Zwei Personen vergleichen">Vergleichen</button>
+            </div>
+            <button type="button" class="view-group-btn" data-group="places" popovertarget="view-menu-places">Orte<span class="view-group-btn__view"></span> <span class="view-group-btn__caret" aria-hidden="true">▾</span></button>
+            <div class="view-menu" id="view-menu-places" popover role="group" aria-label="Orte">
+                <button type="button" class="view-menu__item" data-view="map" title="Briefe nach Absendeort auf der Karte">Karte</button>
+                <button type="button" class="view-menu__item" data-view="spacetime" title="Orte nach Koordinaten, die Jahre als Höhe">Raum-Zeit</button>
+                <button type="button" class="view-menu__item" data-view="places" title="Alle Orte mit ihren Briefen">Liste</button>
+                <button type="button" class="view-menu__item view-menu__item--apart" data-view="comparison" data-group="places" title="Zwei Orte vergleichen">Vergleichen</button>
+            </div>
+            <button type="button" class="view-group-btn" data-group="time" popovertarget="view-menu-time">Zeit<span class="view-group-btn__view"></span> <span class="view-group-btn__caret" aria-hidden="true">▾</span></button>
+            <div class="view-menu" id="view-menu-time" popover role="group" aria-label="Zeit">
+                <button type="button" class="view-menu__item" data-view="timeline" title="Briefe je Jahr">Jahre</button>
+                <button type="button" class="view-menu__item" data-view="activity" title="Briefe je Tag eines Jahres">Kalender</button>
+                <button type="button" class="view-menu__item" data-view="chronik" title="Briefe in zeitlicher Folge">Chronik</button>
+                <button type="button" class="view-menu__item view-menu__item--apart" data-view="comparison" data-group="time" title="Zwei Zeiträume vergleichen">Vergleichen</button>
+            </div>
+            <button type="button" class="view-group-btn" data-group="topics" data-view="topics">Themen</button>
         </nav>
         <div class="nav-links">
             <button type="button" id="sidebar-toggle" class="nav-link filter-sidebar-toggle" aria-controls="explore-sidebar" aria-expanded="false" hidden>Filter</button>
@@ -181,47 +199,6 @@
                     <div class="workspace-selection hidden" id="workspace-selection">
                         <p class="selection-sentence hidden" id="selection-sentence"></p>
                         <button type="button" id="reset-filters" class="letters-drawer__reset hidden">Filter aufheben</button>
-                    </div>
-                    <div class="workspace-view-controls hidden" id="workspace-view-controls">
-                        <div class="view-switcher view-variants hidden" id="view-variants" role="group" aria-label="Darstellung">
-                            <button type="button" class="view-btn active hidden" data-view="overview" aria-controls="overview-view" aria-pressed="true" aria-label="Start" data-tooltip="Start" data-tooltip-desc="Bestand im Überblick">
-                                <i class="fas fa-home" aria-hidden="true"></i> <span class="view-btn-text">Start</span>
-                            </button>
-                            <button type="button" class="view-btn" data-view="map" aria-controls="map-view" aria-pressed="false" aria-label="Karte" data-tooltip="Karte" data-tooltip-desc="Briefe nach Absendeort auf Karte">
-                                <i class="fas fa-map" aria-hidden="true"></i> <span class="view-btn-text">Karte</span>
-                            </button>
-                            <button type="button" class="view-btn" data-view="spacetime" aria-controls="spacetime-view" aria-pressed="false" aria-label="Raum-Zeit" data-tooltip="Raum-Zeit" data-tooltip-desc="Orte nach Koordinaten, die Jahre als Höhe">
-                                <i class="fas fa-cube" aria-hidden="true"></i> <span class="view-btn-text">Raum-Zeit</span>
-                            </button>
-                            <button type="button" class="view-btn" data-view="persons" aria-controls="persons-view" aria-pressed="false" aria-label="Liste der Korrespondenten" data-tooltip="Korrespondenten" data-tooltip-desc="Liste aller Absender und Empfänger">
-                                <i class="fas fa-users" aria-hidden="true"></i> <span class="view-btn-text">Liste</span>
-                            </button>
-                            <button type="button" class="view-btn" data-view="letters" aria-controls="letters-view" aria-pressed="false" aria-label="Briefe" data-tooltip="Briefe" data-tooltip-desc="Alle Briefe durchsuchen und filtern">
-                                <i class="fas fa-envelope" aria-hidden="true"></i> <span class="view-btn-text">Briefe</span>
-                            </button>
-                            <button type="button" class="view-btn" data-view="timeline" aria-controls="timeline-view" aria-pressed="false" aria-label="Jahre, Briefe pro Jahr" data-tooltip="Timeline" data-tooltip-desc="Zeitliche Verteilung der Korrespondenz">
-                                <i class="fas fa-chart-line" aria-hidden="true"></i> <span class="view-btn-text">Jahre</span>
-                            </button>
-                            <button type="button" class="view-btn" data-view="activity" aria-controls="calendar-history" aria-pressed="false">Kalender</button>
-                            <button type="button" class="view-btn" data-view="chronik" aria-controls="calendar-history" aria-pressed="false">Chronik</button>
-                            <button type="button" class="view-btn" data-view="topics" aria-controls="topics-view" aria-pressed="false" aria-label="Themen" data-tooltip="Themen" data-tooltip-desc="Verschlagwortete Inhalte filtern">
-                                <i class="fas fa-tags" aria-hidden="true"></i> <span class="view-btn-text">Themen</span>
-                            </button>
-                            <button type="button" class="view-btn" data-view="places" aria-controls="places-view" aria-pressed="false" aria-label="Liste der Orte" data-tooltip="Orte" data-tooltip-desc="Korrespondenz nach Orten analysieren">
-                                <i class="fas fa-map-marker-alt" aria-hidden="true"></i> <span class="view-btn-text">Liste</span>
-                            </button>
-                            <button type="button" class="view-btn" data-view="network" aria-controls="network-view" aria-pressed="false" aria-label="Netzwerk" data-tooltip="Netzwerk" data-tooltip-desc="Verbindungen zwischen Korrespondenten">
-                                <i class="fas fa-project-diagram" aria-hidden="true"></i> <span class="view-btn-text">Netzwerk</span>
-                            </button>
-                        </div>
-                        <div class="workspace-view-actions hidden" id="workspace-view-actions" role="group" aria-label="Weitere Untersuchung">
-                            <button type="button" class="view-btn" data-view="mentions-flow" aria-controls="mentions-flow-view" aria-pressed="false" aria-label="Erwähnungen" data-tooltip="Erwähnungen" data-tooltip-desc="Erwähnte Personen und Orte (Sankey)">
-                                <i class="fas fa-stream" aria-hidden="true"></i> <span class="view-btn-text">Erwähnungen</span>
-                            </button>
-                            <button type="button" class="view-btn" data-view="comparison" aria-controls="comparison-view" aria-pressed="false" aria-label="Vergleichen" data-tooltip="Vergleich" data-tooltip-desc="Personen, Zeiträume oder Orte vergleichen">
-                                <i class="fas fa-columns" aria-hidden="true"></i> <span class="view-btn-text">Vergleichen</span>
-                            </button>
-                        </div>
                     </div>
                 </header>
                 <!-- Overview View -->
@@ -597,18 +574,18 @@
                 <!-- Network View -->
                 <div id="network-view" class="tab-content">
                     <div class="network-container">
-                        <div class="view-header">
-                            <h2 class="view-header__title">Netzwerk-Analyse</h2>
-                            <p class="view-header__description" id="network-info-text">Korrespondenten die in denselben Jahren aktiv sind</p>
-                            <button type="button" id="network-options-toggle" aria-expanded="false" aria-controls="network-options">Sprachen <span aria-hidden="true">▾</span></button>
-                        </div>
+                        <h2 class="view-header__title">Netzwerk</h2>
                         <div class="net-bar">
-                            <div class="net-seg" id="network-levels" role="radiogroup" aria-label="Was das Netzwerk zeigt"></div>
+                            <button type="button" class="net-bar__btn" id="network-scope" popovertarget="network-levels"><span class="visually-hidden">Umfang: </span><span id="network-scope-name"></span> <span aria-hidden="true">▾</span></button>
+                            <div class="view-menu" id="network-levels" popover role="group" aria-label="Umfang des Netzwerks"></div>
+                            <button type="button" class="net-bar__btn" id="network-options-toggle" aria-expanded="false" aria-controls="network-options">Sprachen <span aria-hidden="true">▾</span></button>
+                            <button type="button" class="net-bar__btn net-bar__btn--icon" id="network-help-toggle" popovertarget="network-help" aria-label="So liest man das Bild" title="So liest man das Bild"><i class="fas fa-circle-info" aria-hidden="true"></i></button>
+                            <div class="view-menu" id="network-help" popover></div>
+                            <div class="ego-corner" id="network-corner"></div>
                         </div>
                         <div id="network-options" hidden>
                             <div class="view-key" id="network-key"></div>
                         </div>
-                        <div class="ego-corner" id="network-corner"></div>
                         <div class="network-controls">
                             <div class="network-control-group">
                                 <label for="network-type">Netzwerk-Typ:</label>
