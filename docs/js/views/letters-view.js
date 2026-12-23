@@ -285,7 +285,8 @@ export function selectionProfile(groups, order) {
     return [...columns.values()];
 }
 
-// Search fields of a letter, folded once per letter instead of on every keystroke
+// Search fields of a letter, folded once per letter instead of on every keystroke. The address of the
+// edition stays out: its host stands in every letter and would match words such as Graz
 const haystacks = new WeakMap();
 function haystackOf(letter) {
     let text = haystacks.get(letter);
@@ -295,7 +296,7 @@ function haystackOf(letter) {
             ...(letter.placeAlternatives || []).map(p => p.name),
             ...(letter.addresses || [letter.address]), letter.postmark, letter.signature, ...dateSearchTerms(letter), letter.dateSupplied,
             letter.language?.label || (letter.language?.code ? languageLabel(letter.language.code) : ''),
-            letter.id, letter.url
+            letter.id
         ].filter(Boolean).join('\n'));
         haystacks.set(letter, text);
     }
@@ -991,8 +992,9 @@ export function showLetterDetail(record, pair = null) {
         modal.querySelector('.modal-close')?.focus();
     }));
     body.querySelectorAll('.letter-person').forEach(btn => btn.addEventListener('click', () => {
-        closeModal(modal);
+        // Closed after the step, so the entry left behind still names this letter
         deps.openPerson(btn.dataset.person);
+        closeModal(modal);
     }));
     // Stepping keeps the focus on the same step, at the end of the exchange on the other one
     body.querySelectorAll('.letter-exchange__step').forEach(btn => btn.addEventListener('click', () => {

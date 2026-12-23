@@ -601,6 +601,72 @@ class Smoke:
             expect(dialog).to_be_visible()
             expect(field).to_have_value("1937")
 
+    def letter_search_returns(self) -> None:
+        """Back from a person leads to the search and its open letter, and closing keeps the place."""
+        with self.context() as ctx:
+            page = ctx.new_page()
+            field = page.locator("#letter-search")
+            dialog = page.locator("#letter-modal")
+            page.goto(f"{self.base}explore.html?{HSA}&view=letters")
+            _loaded(page)
+            field.fill("Spitzer")
+            expect(page.locator("#letters-result")).to_contain_text("Suchbegriff")
+            page.locator("#letters-list .letter-toggle").nth(3).click()
+            left = page.url
+            assert "search=Spitzer" in left and "letter=" in left, left
+            title = page.locator("#letter-modal-title").inner_text()
+            dialog.locator(".letter-person").first.click()
+            expect(page.locator("#persons-view.active")).to_be_visible()
+            expect(dialog).to_be_hidden()
+            assert "letter=" not in page.url and "person=" in page.url, page.url
+            page.go_back()
+            expect(dialog).to_be_visible()
+            expect(page.locator("#letter-modal-title")).to_have_text(title)
+            expect(field).to_have_value("Spitzer")
+            assert page.url == left, page.url
+
+            # A shared letter leaves the focus at its row, or at the title of a view without rows
+            letter = parse_qs(urlparse(left).query)["letter"][0]
+            for view, target in (
+                ("letters", f'#letters-list [data-letter-id="{letter}"]'),
+                ("persons", "#persons-view .view-header__title"),
+            ):
+                page.goto("about:blank")
+                page.goto(f"{self.base}explore.html?{HSA}&view={view}&letter={letter}")
+                _loaded(page)
+                expect(dialog).to_be_visible()
+                page.keyboard.press("Escape")
+                expect(dialog).to_be_hidden()
+                assert page.locator(target).first.evaluate(
+                    "node => (node.closest('.letter-card') || node).contains(document.activeElement)"
+                ), f"{view}: focus lost after closing a shared letter"
+
+    def letter_search_stays_with_its_file(self) -> None:
+        """Back to the entry of an earlier upload shows no search over the letters of the later one."""
+        with self.context() as ctx:
+            page = ctx.new_page()
+            field = page.locator("#letter-search")
+            for name in ("test-letter-records.xml", "demo-showcase.xml"):
+                page.goto(self.base + "index.html?dataset=hsa")
+                page.set_input_files("#file-input", DOCS / "data" / name)
+                page.locator("#config-skip-btn").click()
+                page.wait_for_url("**/explore.html*")
+                _loaded(page)
+                _open_view(page, "letters")
+                if name == "test-letter-records.xml":
+                    field.fill("1937")
+                    expect(page.locator("#letters-result")).to_contain_text(
+                        "Suchbegriff"
+                    )
+            while "explore.html" in page.url:
+                page.go_back()
+            page.go_back()
+            page.wait_for_url("**/explore.html*")
+            _loaded(page)
+            page.wait_for_timeout(500)
+            expect(page.locator("#letters-view.active")).to_be_visible()
+            expect(field).to_have_value("")
+
     def shared_filter_link(self) -> None:
         expected = _hsa_letters_between(1890, 1891)
         ctx = self.context()
@@ -3034,6 +3100,14 @@ def _checks(
         (
             "Letter search and opened letter in the address, export of the searched letters",
             smoke.shared_letter_search,
+        ),
+        (
+            "Back from a person returns to the letter search, closing a letter keeps the place",
+            smoke.letter_search_returns,
+        ),
+        (
+            "The letter search of an upload does not return over another file",
+            smoke.letter_search_stays_with_its_file,
         ),
         ("shared HSA filter link shows the filtered letters", smoke.shared_filter_link),
         ("CSV export with BOM and authority columns", smoke.csv_export),

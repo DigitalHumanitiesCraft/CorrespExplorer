@@ -400,7 +400,10 @@ async function init() {
             showExchange,
             mentionSelection,
             openPerson: key => {
-                applyPersonFilter(key);
+                // One step: the entry left behind keeps its search and open letter for Back
+                clearLetterSearch();
+                state.updateFilters({ person: key, partner: null });
+                renderFilters({ render: false, writeUrl: false });
                 switchView('persons');
                 focusViewHeading('persons');
             },
@@ -486,6 +489,8 @@ async function init() {
                 focusViewHeading('letters');
             },
             onToggle: open => {
+                // The letter list closes the drawer on every filter step; only a change is worth an address
+                if (state.ui.drawerOpen === open) return;
                 state.ui.drawerOpen = open;
                 updateUrlState();
             }
@@ -1269,7 +1274,11 @@ function restoreViewVariant(params) {
 // After the view and its list, over which the dialog opens. An unknown identifier opens nothing
 function restoreOpenLetter(params) {
     const letter = allLetters.find(l => String(l.id) === params.get('letter'));
-    if (letter) showLetterDetail(letter);
+    if (!letter) return;
+    // Closing returns the focus to where it was, so it stands at the row or, without one, at the title
+    focusViewHeading(currentView);
+    showInList(document.getElementById(currentView === 'letters' ? 'letters-list' : 'letters-drawer-list'), letter);
+    showLetterDetail(letter);
 }
 
 function paramsForView(view, urlParams) {
@@ -1355,7 +1364,7 @@ function handleHistoryNavigation() {
         // Browser scroll restoration follows popstate. Reposition the restored detail after it.
         if (currentView === 'network' && !drawer) {
             requestAnimationFrame(() => {
-                if (currentView !== 'network' || state.ui.drawerOpen) return;
+                if (currentView !== 'network' || state.ui.drawerOpen || openLetterId) return;
                 const origin = document.querySelector('#network-ego-list .ego-row--centre [data-action="letters"]');
                 const target = origin?.getClientRects().length ? origin : document.getElementById('network-search');
                 if (target?.getClientRects().length) {
@@ -1367,7 +1376,7 @@ function handleHistoryNavigation() {
         if (currentView === 'persons' && !drawer) focusViewHeading('persons');
         if (currentView === 'places' && !drawer) {
             requestAnimationFrame(() => {
-                if (currentView !== 'places' || state.ui.drawerOpen) return;
+                if (currentView !== 'places' || state.ui.drawerOpen || openLetterId) return;
                 if (placeDetail()) focusPlaceDetail();
                 else focusViewHeading('places');
             });

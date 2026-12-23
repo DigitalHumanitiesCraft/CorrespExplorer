@@ -5,7 +5,7 @@
 import { assert } from './test-runner.js';
 import { parseCMIF } from '../cmif-parser.js';
 import { personKey } from '../utils.js';
-import { offAxisReason, compareByDate, letterDirection, sortLetters, groupLetters, selectionProfile, exchangeOf } from '../views/letters-view.js';
+import { offAxisReason, compareByDate, letterDirection, sortLetters, groupLetters, selectionProfile, exchangeOf, restoreLetterSearch, searchedLetters } from '../views/letters-view.js';
 import { calendarBuckets, mountCalendar } from '../views/letters-calendar.js';
 import { findEgo } from '../views/network-view.js';
 
@@ -26,6 +26,21 @@ export const LettersTests = {
     setup() {},
 
     tests: [
+        {
+            name: 'Die Briefsuche liest die Adresse der Edition nicht mit (HSA)',
+            async run() {
+                const { letters } = await loadHsa();
+                try {
+                    restoreLetterSearch('http');
+                    assertEqual(searchedLetters(letters).length, 0, 'Treffer für „http“');
+                    restoreLetterSearch('Graz');
+                    const hits = searchedLetters(letters);
+                    assert(hits.length > 0 && hits.length < letters.length, `„Graz“ trifft ${hits.length} von ${letters.length}`);
+                } finally {
+                    restoreLetterSearch('');
+                }
+            }
+        },
         {
             name: 'Die Briefliste erkennt die Richtung auch aus Sicht eines Mitabsenders',
             async run() {
