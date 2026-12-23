@@ -94,7 +94,7 @@ Die Startansicht, Reiter „Übersicht“, ist ein Dashboard kleiner echter Dars
 - Themen: die fünf häufigsten Themen der Auswahl als kleine Jahresprofile auf einer Skala, jedes mit Grundlinie unter seinem Namen. Schlagwörter, die nur eine Sprache nennen, fehlen hier, außer sie sind gewählt oder der Bestand hat keine anderen. Das Infozeichen sagt es mit einem Beispiel, beim Archiv „Baskisch“, die Ansicht Themen zeigt alle.
 - Überlieferung: der Anteil jedes Merkmals der Briefsätze als dünner Balken, nur wo der Bestand mindestens zwei Merkmale enthält.
 
-Farbe bedeutet auch hier die Sprache, sie steht aber nur in der Zeit. Personen, Orte und Themen sind ein neutraler Ton. Eine feine Linie unter dem Namen sagt, dass sich die Zeile wählen lässt. Ist genau eine Sprache gewählt, erhält ihre Auswahl in allen Teilen deren Farbe.
+Farbe bedeutet auch hier die Sprache, sie steht aber nur in der Zeit. Personen, Orte und Themen sind ein neutraler Ton. Die Namen stehen in der Linkfarbe, weil sich die Zeilen wählen lassen, und unterstreichen sich erst beim Zeigen und im Fokus. Dasselbe gilt für die Liste neben dem Netzwerk, deren Briefzahl zusätzlich einen Pfeil hat. Ist genau eine Sprache gewählt, erhält ihre Auswahl in allen Teilen deren Farbe.
 
 Die Zahlen von Personen, Orten und Themen stehen als Überschriften in der Form „143 von 774 Absendeorten“ (`countOf()`), die Zahl der Briefe in der Auswahlzeile.
 
@@ -302,7 +302,7 @@ Regeln für Stylesheets: `components.css` ist die einzige Quelle für Knöpfe, D
 | Primary auf BG Light | 4.45:1 | verfehlt AA, dort `--color-primary-dark` (5.86:1) |
 | Data auf BG | 7.2:1 | AAA |
 | Link (Primary Dark) auf BG und BG Light | 6.7:1 und 5.9:1 | AA |
-| Link gegen umgebenden Text | 2.1:1 | unter 3:1, Links im Fließtext sind deshalb unterstrichen (WCAG 1.4.1, Technik G183) |
+| Link gegen umgebenden Text | 2.1:1 | unter 3:1, Links im Fließtext sind deshalb unterstrichen (WCAG 1.4.1, Technik G183). In Listenzeilen gehört aller Text zum Link, oder ein Pfeil kennzeichnet ihn |
 | Text Light auf BG und BG Light | 7.0:1 und 6.1:1 | AA |
 | Warning und Info auf BG | 6.1:1 und 6.7:1 | AA |
 | Border Control auf BG und BG Light | 3.9:1 und 3.4:1 | erfüllt 1.4.11 |

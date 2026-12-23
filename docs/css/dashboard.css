@@ -393,15 +393,16 @@
     overflow: hidden;
 }
 
-/* A quiet line under the name says that the row can be chosen, on touch as well */
+/* The names are links in a list: link colour at rest, the line only under the pointer or focus. All
+   text of a row belongs to the link, so the colour has no other text to stand out from */
 .dash-subject__label,
 .dash-row-item__label {
-    text-decoration: underline 1px var(--color-border-control);
-    text-underline-offset: 3px;
+    color: var(--color-link);
 }
 
 :is(.dash-subject, .dash-row-item):is(:hover, :focus-visible) :is(.dash-subject__label, .dash-row-item__label) {
-    text-decoration-color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 /* A baseline closes each profile, so a name belongs to the bars below it */

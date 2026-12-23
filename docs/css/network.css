@@ -550,11 +550,11 @@
 }
 
 button.ego-row__name {
+    color: var(--color-link);
     cursor: pointer;
 }
 
-button.ego-row__name:hover {
-    color: var(--color-link);
+button.ego-row__name:is(:hover, :focus-visible) {
     text-decoration: underline;
 }
 
@@ -575,8 +575,6 @@ button.ego-row__name:hover {
     font-variant-numeric: tabular-nums;
     color: var(--color-link);
     cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
 }
 
 .ego-row__count i {
@@ -584,7 +582,7 @@ button.ego-row__name:hover {
     font-size: var(--font-size-xs);
 }
 
-.ego-row__count:hover {
-    color: var(--color-link);
+.ego-row__count:is(:hover, :focus-visible) {
     text-decoration: underline;
+    text-underline-offset: 0.2em;
 }
