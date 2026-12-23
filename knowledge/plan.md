@@ -9,7 +9,7 @@ method:
 status: active
 language: de
 created: 2026-10-28
-updated: 2026-12-22
+updated: 2026-12-23
 authors: [Christopher Pollin]
 template:
   name: Vorlage Plan
@@ -51,7 +51,7 @@ Diese Fragen betreffen Gestaltung und Daten und blockieren keinen der nächsten 
 
 - Ob an den [sechs Stellen, an denen die Oberfläche von den gemeinsamen Regeln abweicht](design.md#abweichungen-am-2026-12-22), die Regel oder die Ansicht gilt. Dazu gehört die schmale Schiene, die er gutgeheißen hatte und die am 29. November 2026 durch die beschriftete Filterleiste ersetzt wurde.
 - Ob die Sprachlegende auf dem Telefon kompakt wird, ob die flache Zeichnung kleiner Ausschnitte vor dem ganzen Bestand in der Zeitansicht bleibt und ob die Sprachen unter den Themen einen sichtbaren Gruppennamen erhalten.
-- Form des Netzwerks, fünf Fragen in [network-figures.md](network-figures.md), dazu das Personennetz des Atlas, das Schuchardt als zwei Knoten zeigt, Richtung und Spalten nicht beschriftet und an den Knoten keine Kennzahl nennt.
+- Form des Netzwerks, ruht bis Ende Januar 2027, bis dahin bleibt der Korrespondenzkreis ([Festlegung der Koordination](journal.md#2026-12-23-zwei-offene-fragen-geregelt-namen-in-der-linkfarbe)). Fünf Fragen in [network-figures.md](network-figures.md), dazu das Personennetz des Atlas, das Schuchardt als zwei Knoten zeigt, Richtung und Spalten nicht beschriftet und an den Knoten keine Kennzahl nennt.
 - Datierungswahl im Export. Bei Brief 8307 stehen in `date` und `year` die Werte der CMIF-Datei (1919), die angewandte Lesart steht in `atlas_date_applied`. Ein Export für 1900 enthält damit einen Brief mit `year` 1919 (Prüfung).
 - Gestaltung des Schönbach-Vergleichs. Rot bezeichnet einen Bestand und das Vergleichsjahr, und die Voreinstellung 1919 lässt den strittigen Brief ohne Hinweis aus dem Jahr fallen (Durchsicht).
 - Raum–Zeit als Messinstrument: Sprachfarben ohne Legende, Jahresachse neben der Säule, Breite als unerklärte Wurzelskala, Draufsicht als eigene Ansicht ohne Jahr, die Grafik fängt Mausrad und Wischgeste ab (Durchsicht).
@@ -66,7 +66,6 @@ Diese Fragen betreffen Gestaltung und Daten und blockieren keinen der nächsten 
 - Ob die Daten von Stefan Zweig Digital mit dem Werkzeug ausgeliefert werden dürfen und ob die Datenbefunde dorthin zurückgemeldet werden. Bis dahin erscheinen sie nur lokal.
 - Ob die beiden GeoNames-Kennungen für Wien (2761368 und 2761369) an das Hugo Schuchardt Archiv gemeldet werden. Das Werkzeug korrigiert sie nicht.
 - Ob das Werkzeuglogo wieder in den Titel des Einstiegs kommt. Er hatte es am 29. November 2026 verlangt, ein späterer Umbau hat es entfernt ([Wortlaut](design.md#2026-11-29-werkzeuglogo-im-atlas-einstieg)). Davor zu klären sind Urheber und Lizenz, nachzutragen in `docs/assets/correspexplorer/PROVENANCE.md`.
-- Wofür die Seite „One object, many descriptions“ des Charlemagne-Atlas Vorbild sein soll: Seitennavigation, Editionsvergleich oder Gestaltung insgesamt.
 - Löschen des entfernten Branches `ccr-f46308ce-94rr1t`. Sein Inhalt ist vollständig in `main` enthalten (geprüft am 22. Dezember 2026).
 
 ## Angenommen, nicht gebaut

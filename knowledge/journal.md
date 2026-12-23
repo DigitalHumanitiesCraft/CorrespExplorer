@@ -46,6 +46,14 @@ Ohne Entscheidung möglich:
 
 ## Einträge
 
+### 2026-12-23 Zwei offene Fragen geregelt, Namen in der Linkfarbe
+
+- Anlass: Die koordinierende Session regelte zwei Fragen, weil der Operator sie gebeten hatte zu entscheiden, was sie selbst entscheiden kann. Eine ausdrückliche Entscheidung des Operators ist keine davon, beide sind umkehrbar.
+- Entschieden von der Koordination: Die Seite „One object, many descriptions“ des Charlemagne-Atlas gilt als Vorbild für die Navigation nach Gegenständen. Das Menü der Kopfzeile setzt sie um, die Frage ist aus dem [Plan](plan.md#warten-auf-den-operator) entfernt.
+- Entschieden von der Koordination: Die Frage nach der Form des Netzwerks ruht bis Ende Januar 2027. Der Korrespondenzkreis bleibt bis dahin.
+- Korrigiert: Die Namen in der Übersicht waren in `6455afb` dauernd unterstrichen. Nach einer Entscheidung des Operators für alle Oberflächen (Regel 10 der UI-Praxis im Vault) unterstreichen sich Links in Listen erst beim Zeigen und im Fokus. Die Namen stehen jetzt in der Linkfarbe, ebenso in der Liste neben dem Netzwerk.
+- Belege: `9b6d66f`, Unit-Tests und Browser-Suiten bestanden, Ruhe, Zeigen und Fokus in beiden Ansichten im Browser geprüft.
+
 ### 2026-12-23 Übersicht vereinfacht
 
 - Anlass: Der Operator fand die Übersicht „fast zu voll oder ?“ und stimmte der Vereinfachung zu, übermittelt von der koordinierenden Session ([Wortlaut und Herkunft des Vorschlags](design.md#2026-12-23-übersicht-zu-voll)).
