@@ -286,7 +286,8 @@ export function selectionProfile(groups, order) {
 }
 
 // Search fields of a letter, folded once per letter instead of on every keystroke. The address of the
-// edition stays out: its host stands in every letter and would match words such as Graz
+// edition stays out: its host stands in every letter and would match words such as Graz. A pasted
+// address is compared with the address instead (searchedLetters)
 const haystacks = new WeakMap();
 function haystackOf(letter) {
     let text = haystacks.get(letter);
@@ -331,7 +332,10 @@ export function mentionedMatches(letters, term, keyOf = personKey) {
  * @returns {Array}
  */
 export function searchedLetters(letters) {
-    return lettersSearchTerm ? letters.filter(l => haystackOf(l).includes(lettersSearchTerm)) : letters;
+    if (!lettersSearchTerm) return letters;
+    const address = lettersSearchTerm.trim();
+    if (/^https?:\/\//.test(address)) return letters.filter(l => foldText(l.url).includes(address));
+    return letters.filter(l => haystackOf(l).includes(lettersSearchTerm));
 }
 
 const MOST_MENTIONED = 3;

@@ -50,7 +50,7 @@ Ohne Entscheidung möglich:
 
 - Anlass: Die unabhängige Durchsicht von `4b40702`, übermittelt von der koordinierenden Session.
 - Befund: Zurück von der Person führte zu einer Liste ohne Suche und Brief. Die Briefleiste meldete ihr Schließen auch, wenn sie schon geschlossen war, und schrieb dabei die Adresse vor dem Ansichtswechsel um.
-- Korrigiert: Der Schritt zur Person ist ein Eintrag im Verlauf. Die Webadresse eines Briefs gehört nicht mehr zum durchsuchten Text. Das Suchfeld übernimmt keinen Begriff aus einer früheren Datei. Nach dem Schließen eines geteilten Briefs steht der Fokus an seiner Zeile, in Ansichten ohne Briefzeilen am Titel.
+- Korrigiert: Der Schritt zur Person ist ein Eintrag im Verlauf. Die Webadresse eines Briefs gehört nicht mehr zum durchsuchten Text, eine eingefügte Adresse findet ihren Brief weiterhin. Das Suchfeld übernimmt keinen Begriff aus einer früheren Datei. Nach dem Schließen eines geteilten Briefs steht der Fokus an seiner Zeile, in Ansichten ohne Briefzeilen am Titel.
 - Belege: [testing.md](testing.md#suche-und-geöffneter-brief-in-der-adresse).
 
 ### 2026-12-23 Suche und geöffneter Brief in der Adresse, Export der Treffer

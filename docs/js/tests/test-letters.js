@@ -36,6 +36,9 @@ export const LettersTests = {
                     restoreLetterSearch('Graz');
                     const hits = searchedLetters(letters);
                     assert(hits.length > 0 && hits.length < letters.length, `„Graz“ trifft ${hits.length} von ${letters.length}`);
+                    const letter = letters.find(l => l.url);
+                    restoreLetterSearch(` ${letter.url} `);
+                    assert(searchedLetters(letters).includes(letter), `Eingefügte Adresse ${letter.url} findet ihren Brief nicht`);
                 } finally {
                     restoreLetterSearch('');
                 }
