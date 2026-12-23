@@ -21,7 +21,7 @@ import { initMapView, updateMapPlaces, resizeMap, aggregateLettersByPlace } from
 import { initSpacetimeView, renderSpacetime, spacetimeCounts } from './views/spacetime-view.js';
 import { initPersonsView, renderPersonsList, mentionedCount } from './views/persons-view.js';
 import { letterEvidenceSource } from './letter-evidence.js';
-import { initLettersView, renderLettersList, showLetterDetail, clearLetterSearch, restoreCalendarDay, calendarDay, calendarDayDirection, rowCentre, showInList } from './views/letters-view.js';
+import { initLettersView, renderLettersList, showLetterDetail, clearLetterSearch, restoreLetterSearch, letterSearch, searchedLetters, openLetterId, restoreCalendarDay, calendarDay, calendarDayDirection, rowCentre, showInList } from './views/letters-view.js';
 import { initTimelineView, renderTimeline as renderTimelineView } from './views/timeline-view.js';
 import { initViewMenu } from './view-menu.js';
 import { initComparisonView, takePersonFromFilter, getComparisonCentre, setComparisonMode, setComparisonPersons, restoreComparison, writeComparisonParams, renderComparison as renderComparisonView } from './views/comparison-view.js';
@@ -389,6 +389,7 @@ async function init() {
         });
         initLettersView({
             onCalendarDayChange: updateUrlState,
+            onAddressChange: () => updateUrlState(),
             getFilteredLetters: () => filteredLetters,
             getAllLetters: () => allLetters,
             getLetterEvidenceContext: letter => letter.atlas ? {
@@ -503,6 +504,8 @@ async function init() {
 
         handOverDatasetToBasketPage(data);
 
+        // Read before the first view writes the address anew
+        const sharedParams = routeParams();
         // Every filter read from the URL applies before the first view renders
         renderFilters({ render: false });
         switchView(currentView);
@@ -511,6 +514,7 @@ async function init() {
 
         hideLoading();
         if (currentView === 'places' && !state.ui.drawerOpen) focusPlaceDetail();
+        restoreOpenLetter(sharedParams);
         historyReady = true;
         window.addEventListener('popstate', handleHistoryNavigation);
     } catch (error) {
@@ -1256,7 +1260,16 @@ function restoreViewVariant(params) {
     restorePlaceDetail(params);
     if (view === 'network') setNetworkVariant(params.get('variant'));
     if (view === 'topics') setTopicVariant(params.get('variant'));
-    if (view === 'letters') restoreCalendarDay(params.get('day'), params.get('dayDirection'));
+    if (view === 'letters') {
+        restoreCalendarDay(params.get('day'), params.get('dayDirection'));
+        restoreLetterSearch(params.get('search'));
+    }
+}
+
+// After the view and its list, over which the dialog opens. An unknown identifier opens nothing
+function restoreOpenLetter(params) {
+    const letter = allLetters.find(l => String(l.id) === params.get('letter'));
+    if (letter) showLetterDetail(letter);
 }
 
 function paramsForView(view, urlParams) {
@@ -1281,6 +1294,7 @@ function paramsForView(view, urlParams) {
         newParams.set('day', calendarDay);
         if (calendarDayDirection) newParams.set('dayDirection', calendarDayDirection);
     }
+    if (view === 'letters' && letterSearch) newParams.set('search', letterSearch);
     const sharedQuery = correspSearchShareUrl(datasetSource);
     if (sharedQuery) newParams.set('cs', sharedQuery);
     return newParams;
@@ -1293,6 +1307,8 @@ function updateUrlState(variantNavigation = false) {
     }
     if (restoringFromHistory) return;
     const newParams = paramsForView(state.ui.currentView, urlParams);
+    // The dialog lies over any view; the links to other views above leave it out
+    if (openLetterId) newParams.set('letter', openLetterId);
 
     // A name, place or subject from a local file must not reach a server via its URL.
     const local = datasetSource?.type === 'file';
@@ -1335,6 +1351,7 @@ function handleHistoryNavigation() {
         restoreViewVariant(params);
         switchView(VIEWS.includes(view) ? view : 'overview');
         setDrawerOpen(drawer && currentView !== 'letters');
+        restoreOpenLetter(params);
         // Browser scroll restoration follows popstate. Reposition the restored detail after it.
         if (currentView === 'network' && !drawer) {
             requestAnimationFrame(() => {
@@ -1506,18 +1523,22 @@ function initExport() {
     // A list opened from a mark is what the reader sees, so it is what the file holds
     let list = null;
     let letters = [];
+    let filters = {};
     exportBtn.addEventListener('click', () => {
         list = shownEvidence();
-        letters = list?.letters || filteredLetters;
+        // The search belongs to the letter list and narrows what stands there
+        const searched = currentView === 'letters' && letterSearch;
+        letters = list?.letters || (searched ? searchedLetters(filteredLetters) : filteredLetters);
+        filters = list ? { ...filtersOf(letters), list: list.title } : searched ? { ...state.filters, search: letterSearch } : state.filters;
         // An empty selection offers no download, which would be a file without letters
         const empty = letters.length === 0;
         const info = elements.getById('export-info');
         if (info) {
             info.textContent = empty
-                ? 'Der aktuelle Filter enthält keine Briefe. Ändern oder entfernen Sie Filter, um zu exportieren.'
+                ? `${searched ? 'Suche und Filter lassen keinen Brief übrig. Ändern Sie den Suchbegriff oder die Filter' : 'Der aktuelle Filter enthält keine Briefe. Ändern oder entfernen Sie Filter'}, um zu exportieren.`
                 // The sentence names the active filters in words, as in the views without sidebar
                 : list ? `Exportiert ${letters.length === 1 ? 'wird der eine Brief' : `werden die ${letters.length.toLocaleString('de-DE')} Briefe`} der geöffneten Liste „${list.title}“, mit allen Angaben der Quelle.`
-                : `${filterSentence() || `Alle ${filteredLetters.length.toLocaleString('de-DE')} Briefe.`} Exportiert wird genau diese Auswahl, mit allen Angaben der Quelle zu Datierung, Empfängern, Signatur, Poststempel und Anschrift.`;
+                : `${filterSentence(filters, allLetters, letters.length) || `Alle ${letters.length.toLocaleString('de-DE')} Briefe.`} Exportiert wird genau diese Auswahl, mit allen Angaben der Quelle zu Datierung, Empfängern, Signatur, Poststempel und Anschrift.`;
         }
         exportOptions?.forEach(option => { option.disabled = empty; });
         document.getElementById('dashboard-tools')?.hidePopover();
@@ -1532,7 +1553,7 @@ function initExport() {
             } else {
                 const json = datasetToJson(letters, {
                     meta: state.getMeta(), source: datasetSource, indices: dataIndices,
-                    filters: list ? { ...filtersOf(letters), list: list.title } : state.filters
+                    filters
                 });
                 downloadFile(json, 'korrespondenz.json', 'application/json');
             }

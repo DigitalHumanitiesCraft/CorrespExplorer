@@ -188,6 +188,8 @@ export const ResearchPathTests = {
                 const { letters } = await parseCMIF('data/test-letter-records.xml');
                 const none = { temporal: null, languages: null, person: null, place: null, subject: null, quality: {}, features: null };
                 assert(filterSentence(none, letters, letters.length) === '', 'Ohne Filter kein Satz');
+                assert(filterSentence({ ...none, search: '1937' }, letters, 2) === 'Gezeigt werden 2 von 4 Briefen, gefiltert nach Suchbegriff „1937“.',
+                    'Die Suche der Briefliste steht im Satz des Exports');
                 const person = personKey(letters[0].sender);
                 const filters = { ...none, person, temporal: { min: 1937, max: 1938 }, features: ['postmark'] };
                 const parts = describeFilters(filters, letters);

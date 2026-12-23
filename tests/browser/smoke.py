@@ -502,6 +502,105 @@ class Smoke:
             _loaded(page)
             assert rows.count() == 4 and "year=" not in page.url
 
+    def shared_letter_search(self) -> None:
+        """Search and opened letter stand in the address, and the export holds what the search left."""
+        term = "Spitzer"
+        hsa = json.loads(
+            (DOCS / "data" / "hsa-letters.json").read_text(encoding="utf-8")
+        )["letters"]
+        expected = {
+            letter["id"]
+            for letter in hsa
+            if any(
+                term in ((person or {}).get("name") or "")
+                for person in [
+                    letter.get("sender"),
+                    *(letter.get("recipients") or [letter.get("recipient")]),
+                ]
+            )
+        }
+
+        def parameter(page: Page, name: str) -> str | None:
+            return parse_qs(urlparse(page.url).query).get(name, [None])[0]
+
+        with self.context() as ctx:
+            page = ctx.new_page()
+            page.goto(f"{self.base}explore.html?{HSA}&view=letters")
+            _loaded(page)
+            field = page.locator("#letter-search")
+            result = page.locator("#letters-result")
+            dialog = page.locator("#letter-modal")
+            field.fill(term)
+            expect(result).to_contain_text(f"{len(expected)} von")
+            assert parameter(page, "search") == term, page.url
+
+            page.locator("#letters-list .letter-toggle").first.click()
+            title = page.locator("#letter-modal-title").inner_text()
+            letter = parameter(page, "letter")
+            assert letter in expected, page.url
+            shared = page.url
+            page.goto("about:blank")
+            page.goto(shared)
+            _loaded(page)
+            expect(dialog).to_be_visible()
+            expect(page.locator("#letter-modal-title")).to_have_text(title)
+            expect(field).to_have_value(term)
+            expect(result).to_contain_text(f"{len(expected)} von")
+            assert page.url == shared
+            page.keyboard.press("Escape")
+            expect(dialog).to_be_hidden()
+            assert parameter(page, "letter") is None and parameter(page, "search")
+
+            page.click("#export-btn")
+            expect(page.locator("#export-info")).to_contain_text(
+                f"{len(expected)} von 11.576 Briefen, gefiltert nach Suchbegriff „{term}“"
+            )
+            page.locator("#export-modal .modal-close").click()
+            exported = json.loads(_download_export(page, "json", atlas=False))
+            assert {row["id"] for row in exported["letters"]} == expected
+            assert exported["filters"]["search"] == term
+            table = _download_export(page, "csv", atlas=False).decode("utf-8-sig")
+            assert len(list(csv.DictReader(StringIO(table)))) == len(expected)
+
+            _open_view(page, "timeline")
+            assert parameter(page, "search") is None
+            page.go_back()
+            expect(field).to_have_value(term)
+            expect(result).to_contain_text(f"{len(expected)} von")
+            field.fill("")
+            expect(result).not_to_contain_text("Suchbegriff")
+            assert parameter(page, "search") is None
+
+            # Over another view, and with an identifier the dataset does not hold
+            page.goto(f"{self.base}explore.html?{HSA}&view=persons&letter={letter}")
+            _loaded(page)
+            expect(page.locator("#letter-modal-title")).to_have_text(title)
+            page.goto(f"{self.base}explore.html?{HSA}&view=letters&letter=unknown")
+            _loaded(page)
+            expect(dialog).to_be_hidden()
+            assert parameter(page, "letter") is None
+
+            # A search in a local file names persons, so it stays out of the visible address
+            page.goto(self.base + "index.html?dataset=hsa")
+            page.set_input_files(
+                "#file-input", DOCS / "data" / "test-letter-records.xml"
+            )
+            page.locator("#config-skip-btn").click()
+            page.wait_for_url("**/explore.html*")
+            _loaded(page)
+            _open_view(page, "letters")
+            name = page.locator("#letters-list .letter-toggle").first
+            name.click()
+            page.keyboard.press("Escape")
+            field.fill("1937")
+            expect(result).to_contain_text("Suchbegriff")
+            name.click()
+            assert parameter(page, "search") is None and parameter(page, "letter") is None
+            page.reload()
+            _loaded(page)
+            expect(dialog).to_be_visible()
+            expect(field).to_have_value("1937")
+
     def shared_filter_link(self) -> None:
         expected = _hsa_letters_between(1890, 1891)
         ctx = self.context()
@@ -2931,6 +3030,10 @@ def _checks(
         (
             "A shared calendar day opens its evidence under the current filters",
             smoke.shared_calendar_day,
+        ),
+        (
+            "Letter search and opened letter in the address, export of the searched letters",
+            smoke.shared_letter_search,
         ),
         ("shared HSA filter link shows the filtered letters", smoke.shared_filter_link),
         ("CSV export with BOM and authority columns", smoke.csv_export),

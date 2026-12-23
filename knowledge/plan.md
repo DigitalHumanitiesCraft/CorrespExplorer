@@ -81,7 +81,7 @@ Der Operator hat den Ausbau bis 0.12.0 am 29. November 2026 angenommen („ja, a
 
 - Ein fester Kopf mit Bestand, Auswahl und den Darstellungen des Gegenstands, der beim Wechsel seine Lage behält. Jede Funktion steht nur an einer Stelle. „Netzwerk“ war unter Personen zweimal erreichbar (Operator, 28. November 2026).
 - Nach dem Laden eines Bestands eine ruhige Übersicht statt aller Ansichten zugleich. Eine Fachleserin nannte den Einstieg am 20. November 2026 „fast ein bisschen überfordernd“.
-- Jeder Schritt der Auswahl steht im Verlauf, und geöffneter Brief, Suche und Sortierung der Briefliste stehen in der Adresse. Am 22. Dezember 2026 fehlten diese drei in der Adresse des Explorers, im Link des Atlas fehlten bei der Durchsicht im November auch die gewählte Kante, der Sprachmodus und einzelne Filter.
+- Jeder Schritt der Auswahl steht im Verlauf, und geöffneter Brief, Suche und Sortierung der Briefliste stehen in der Adresse. Im Explorer fehlt davon noch die Sortierung, im Link des Atlas fehlten bei der Durchsicht im November auch die gewählte Kante, der Sprachmodus und einzelne Filter.
 - Eine alte Adresse führt in die Ansicht, die ihre Aufgabe übernimmt. Eine Seite entfällt erst, wenn Schreibrichtung, Filter, Belege und Direktlinks in der neuen Ansicht geprüft sind. Das betrifft `briefwechsel.html`, `edition-cube.html`, das noch englisch ist, und `wissenskorb.html`.
 - Native `<dialog>`-Elemente statt der vier Dialoge mit eigener Fokusfalle im Explorer und des einen auf der Startseite.
 - Abnahme: Der feste Aufgabensatz und der Weg von der Auswahl eines Vergleichsfalls über einen einzelnen Brief (HSA 654) zur Edition laufen ohne die alten Seiten, und die [Dichtemessung](testing.md#dichtemessung-2026-11-16) hält ihre Grenzen in allen Ansichten.

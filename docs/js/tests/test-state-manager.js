@@ -32,7 +32,9 @@ export const StateManagerTests = {
                 otherView.set('view', 'map');
                 otherView.set('json', 'data/hsa-letters.json');
                 otherView.set('basket_v', '2');
-                assert(sameFilterParams(filtered, otherView), 'Nur Ansicht und Datensatz unterscheiden sich');
+                otherView.set('search', 'Spitzer');
+                otherView.set('letter', data.letters[0].id);
+                assert(sameFilterParams(filtered, otherView), 'Nur Ansicht, Datensatz, Suche und geöffneter Brief unterscheiden sich');
                 state.resetFilters();
                 assert(!sameFilterParams(filtered, state.toURLParams()), 'Ein entfernter Zeitfilter ist ein anderer Filterzustand');
             }

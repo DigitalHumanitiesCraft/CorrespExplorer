@@ -6,6 +6,8 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Share the search of the letter list and the opened letter by address, and restore both on reload and Back. For an uploaded file they stay out of the visible address, because they can name persons.
+- Export the letters the search of the letter list leaves, and name the search term in the dialog and in the JSON. The export used to hold every letter of the filter.
 - Open the views of a subject from a menu in the header instead of a second row. The header names the open view, as in "Personen: Netzwerk".
 - Keep the controls of the network in one row and give the figure the space. The centre is named at its mark, the rim and the first year name the two scales, and the explanation moved behind an info sign.
 - Simplify the overview. The ten most frequent persons are a list with bars, the map is wider and names its main places, and five subjects remain. Only the time figure shows all languages, with their shares in the legend. A chosen language is highlighted in every part.

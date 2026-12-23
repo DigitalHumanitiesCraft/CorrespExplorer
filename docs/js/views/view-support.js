@@ -100,7 +100,7 @@ export function selectionMarks(filters, letters) {
 /**
  * The active filters in words, one phrase per filter, so a view without sidebar can say what
  * narrows its letters. Names are resolved from the letters, as the sentence of the sidebar does.
- * @param {Object} filters - same shape as state.filters
+ * @param {Object} filters - same shape as state.filters, with `search` where the letter list is searched
  * @param {Array} letters - all letters of the dataset
  * @returns {string[]} phrases that read after "gefiltert nach"
  */
@@ -133,6 +133,7 @@ export function describeFilters(filters, letters) {
     if (filters.quality?.preciseDates) parts.push('tagesgenauem Datum');
     if (filters.quality?.knownPersons) parts.push('identifizierten Personen');
     if (filters.quality?.locatedPlaces) parts.push('Orten mit Koordinaten');
+    if (filters.search) parts.push(`Suchbegriff „${filters.search}“`);
     return parts;
 }
 

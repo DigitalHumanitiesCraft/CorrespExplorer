@@ -46,6 +46,15 @@ Ohne Entscheidung möglich:
 
 ## Einträge
 
+### 2026-12-23 Suche und geöffneter Brief in der Adresse, Export der Treffer
+
+- Anlass: Eine Durchsicht der Werkzeuge vom selben Tag, nachgestellt am HSA mit der Suche nach „Spitzer“.
+- Befund: Suchbegriff und Briefdialog lagen nur in `letters-view.js`, deshalb kannten weder Adresse noch Export sie. US-20 nannte bis dahin nur Ansicht, Filter und Briefauszug.
+- Entschieden von der Session, umkehrbar: `search` gilt nur in der Briefliste, `letter` in jeder Ansicht. Beide ersetzen den Eintrag im Verlauf, damit Tippen und Blättern ihn nicht füllen. Bei hochgeladenen Dateien bleiben sie aus der sichtbaren Adresse.
+- Geändert: `explore.js`, `letters-view.js`, `view-support.js`, `utils.js`, US-20 bis US-22.
+- Belege: [testing.md](testing.md#suche-und-geöffneter-brief-in-der-adresse).
+- Offen: Die Sortierung der Briefliste steht weiter nicht in der Adresse ([plan.md](plan.md#eine-arbeitsfläche)).
+
 ### 2026-12-23 Zwei offene Fragen geregelt, Namen in der Linkfarbe
 
 - Anlass: Die koordinierende Session regelte zwei Fragen, weil der Operator sie gebeten hatte zu entscheiden, was sie selbst entscheiden kann. Eine ausdrückliche Entscheidung des Operators ist keine davon, beide sind umkehrbar.

@@ -516,9 +516,9 @@ Aufgabe: keine am HSA, das eine Datei ist. Geprüft wird die Story mit `verifica
 
 Als Forschende möchte ich einen Link zu meiner Auswahl teilen, um Kolleg:innen eine bestimmte Auswahl zu zeigen.
 
-- Ansicht, alle Filter (Zeitraum oder undatiert, Jahr, Sprachen, Person und Gegenüber, Ort, Thema, Qualität, Merkmale) und der offene Briefauszug stehen in der URL, ein fehlender Parameter bedeutet keinen Filter.
+- Ansicht, alle Filter (Zeitraum oder undatiert, Jahr, Sprachen, Person und Gegenüber, Ort, Thema, Qualität, Merkmale), der offene Briefauszug, die Suche der Briefliste (`search`) und der geöffnete Brief (`letter`) stehen in der URL, ein fehlender Parameter bedeutet keinen Filter. Bei hochgeladenen Dateien stehen Suche und Brief nur im Verlauf des Tabs, weil sie Personen nennen können. Die Sortierung der Briefliste steht nicht in der URL.
 - Bei `?json=` sehen Empfänger dieselben Briefe. Bei hochgeladenen Dateien landen sie auf der Startseite mit einem Hinweis.
-- Ein Ansichtswechsel legt einen Eintrag in der Browser-Historie an, Filteränderungen ersetzen ihn (Entscheidung E1 vom 2026-11-05). Auch die Wahl einer Darstellung, der Wechsel der Person im Profil und im Netzwerk die Wahl von Person, Partner und Briefleiste legen einen Eintrag an. `cs=` enthält eine correspSearch-Abfrage (Entscheidung E3).
+- Ein Ansichtswechsel legt einen Eintrag in der Browser-Historie an, Filteränderungen ersetzen ihn (Entscheidung E1 vom 2026-11-05). Auch die Wahl einer Darstellung, der Wechsel der Person im Profil und im Netzwerk die Wahl von Person, Partner und Briefleiste legen einen Eintrag an. Suche und geöffneter Brief ersetzen den Eintrag. `cs=` enthält eine correspSearch-Abfrage (Entscheidung E3).
 
 Stand: bedient.
 
@@ -530,7 +530,7 @@ Aufgabe: Wählen Sie Leo Spitzer und den Zeitraum 1910 bis 1920 und öffnen Sie 
 
 Als Forschende möchte ich die gefilterten Briefe als CSV exportieren, um sie in anderen Werkzeugen zu analysieren.
 
-- Export der Auswahl, deaktiviert bei null Briefen. Spalten nach `LETTER_EXPORT_COLUMNS` in `export.js`, darunter Präzision, Normdatei, Merkmale der Überlieferung, Datumsgrenze, Registerkennungen, weitere Handlungen, Datei und Entsprechungen. UTF-8-BOM für Excel (Entscheidung E4, in Excel nicht geprüft).
+- Export der Auswahl, deaktiviert bei null Briefen. In der Briefliste gehört der Suchbegriff zur Auswahl, der Dialog nennt ihn. Spalten nach `LETTER_EXPORT_COLUMNS` in `export.js`, darunter Präzision, Normdatei, Merkmale der Überlieferung, Datumsgrenze, Registerkennungen, weitere Handlungen, Datei und Entsprechungen. UTF-8-BOM für Excel (Entscheidung E4, in Excel nicht geprüft).
 
 Stand: bedient. Zeile am unteren Rand, „Export“.
 
@@ -540,7 +540,7 @@ Aufgabe: Wie viele Zeilen hat der CSV-Export unter dem Sprachfilter Italienisch?
 
 Als Entwicklerin möchte ich die Daten als JSON exportieren, um sie programmatisch weiterzuverarbeiten.
 
-- Briefe mit allen Feldern, Indizes der Personen, Orte und Themen, gezählt wie die Listen, Metadaten mit Quelle (`datasetToJson()`, Entscheidung E8).
+- Briefe mit allen Feldern, Indizes der Personen, Orte und Themen, gezählt wie die Listen, Metadaten mit Quelle (`datasetToJson()`, Entscheidung E8). `filters` nennt die Auswahl, in der Briefliste mit dem Suchbegriff unter `search`.
 
 Stand: bedient.
 

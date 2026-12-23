@@ -29,12 +29,21 @@ export function restoreCalendarDay(day, direction) {
 }
 let lettersSortOrder = 'date-desc';
 let lettersSearchTerm = '';
+// The search as typed, for the address, the export and the search field
+export let letterSearch = '';
+// The letter whose dialog is open, for the address
+export let openLetterId = null;
+
+export function restoreLetterSearch(text) {
+    letterSearch = (text || '').trim();
+    lettersSearchTerm = foldText(letterSearch);
+    if (elements.letterSearch) elements.letterSearch.value = letterSearch;
+}
 
 // A filter set from another view opens the letter list without a search left from before, which
 // would narrow the result without being asked for
 export function clearLetterSearch() {
-    lettersSearchTerm = '';
-    if (elements.letterSearch) elements.letterSearch.value = '';
+    restoreLetterSearch('');
 }
 
 /**
@@ -42,6 +51,7 @@ export function clearLetterSearch() {
  * @param {Function} dependencies.getFilteredLetters
  * @param {Function} dependencies.getAllLetters
  * @param {Function} dependencies.hasActiveFilter
+ * @param {Function} dependencies.onAddressChange - called when the search or the open letter changed
  * @param {Function} dependencies.showExchange - selects all letters between two persons and shows them
  * @param {Function} dependencies.renderLanguageKey - draws the shared language key into a host
  */
@@ -52,8 +62,10 @@ export function initLettersView(dependencies) {
 
     if (searchInput) {
         searchInput.addEventListener('input', debounce((e) => {
-            lettersSearchTerm = foldText(e.target.value.trim());
+            letterSearch = e.target.value.trim();
+            lettersSearchTerm = foldText(letterSearch);
             renderLettersList();
+            deps.onAddressChange();
         }, 300));
     }
 
@@ -63,6 +75,10 @@ export function initLettersView(dependencies) {
             renderLettersList();
         });
     }
+    document.getElementById('letter-modal')?.addEventListener('close', () => {
+        openLetterId = null;
+        deps.onAddressChange();
+    });
     const profileHost = document.getElementById('letters-profile');
     if (profileHost) refreshCalendar = mountCalendar(profileHost, {
         directionOf: letterDirection,
@@ -308,6 +324,15 @@ export function mentionedMatches(letters, term, keyOf = personKey) {
     return [...found.values()].filter(entry => entry.hit).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'de'));
 }
 
+/**
+ * The letters the search of the letter list leaves; all of them without a search
+ * @param {Array} letters
+ * @returns {Array}
+ */
+export function searchedLetters(letters) {
+    return lettersSearchTerm ? letters.filter(l => haystackOf(l).includes(lettersSearchTerm)) : letters;
+}
+
 const MOST_MENTIONED = 3;
 let renderedFrom = null;
 let renderedKey = '';
@@ -336,7 +361,7 @@ export function renderLettersList() {
     renderedFrom = filtered;
     renderedKey = key;
 
-    const letters = lettersSearchTerm ? filtered.filter(l => haystackOf(l).includes(lettersSearchTerm)) : filtered;
+    const letters = searchedLetters(filtered);
     const centre = rowCentre();
     refreshCalendar?.(letters, centre, targetYear, calendarDay, calendarDayDirection, focusSharedDay);
     focusSharedDay = false;
@@ -994,4 +1019,6 @@ export function showLetterDetail(record, pair = null) {
     });
 
     openModal(modal);
+    openLetterId = letter.id;
+    deps.onAddressChange();
 }
