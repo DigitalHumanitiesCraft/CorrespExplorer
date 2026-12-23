@@ -2,10 +2,10 @@
 // views draw) and the shared drawing parts of mini-figures.js
 
 import { assert } from './test-runner.js';
-import { licenceName, partnerCounts, mentionCounts, placeCounts, yearLanguageCounts, oneSidedNote } from '../views/overview-view.js';
+import { licenceName, placeCounts, yearLanguageCounts, oneSidedNote } from '../views/overview-view.js';
 import { buildEgoNetwork } from '../views/network-view.js';
 import { mapFrame, frameProjection } from '../mini-figures.js';
-import { countOf, languageOrder, languageCategory, dominantLanguages } from '../selection-ui.js';
+import { countOf, languageOrder, languageCategory, dominantLanguages, shareText } from '../selection-ui.js';
 import { LANGUAGE_COLORS, NO_LANGUAGE, computeLanguageColors } from '../constants.js';
 
 const assertEqual = (actual, expected, label) => assert(actual === expected, `${label}: ${actual} statt ${expected}`);
@@ -28,36 +28,6 @@ export const DashboardTests = {
                 assertEqual(licenceName('https://creativecommons.org/publicdomain/zero/1.0/', 'CC0'), 'CC0', 'CC0');
                 assertEqual(licenceName('https://example.org/licence', ' Eigene Lizenz '), 'Eigene Lizenz', 'fremde Adresse');
                 assertEqual(licenceName(null, null), null, 'ohne Lizenz');
-            }
-        },
-        {
-            name: 'partnerCounts: Gegenseite des Zentrums, ein Brief zählt je Partner einmal',
-            run() {
-                const letters = [
-                    { sender: C, recipient: A },
-                    { sender: A, recipient: C },
-                    { sender: B, recipient: C },
-                    // Two recipients of one letter of the centre are both its partners
-                    { sender: C, recipient: A, recipients: [A, B] },
-                    // A letter between two others does not belong to the circle
-                    { sender: A, recipient: B }
-                ];
-                const { partners, centre } = partnerCounts(letters, 'c');
-                assertEqual(centre, 4, 'Briefe des Zentrums');
-                assertEqual(partners.get('a'), 3, 'Anna');
-                assertEqual(partners.get('b'), 2, 'Bruno');
-                assertEqual(partners.has('c'), false, 'Zentrum ist kein eigener Partner');
-            }
-        },
-        {
-            name: 'mentionCounts: Erwähnungen in Briefen des Zentrums, einmal je Brief',
-            run() {
-                const letters = [
-                    { sender: C, recipient: A, mentions: { persons: [B, B] } },
-                    { sender: A, recipient: B, mentions: { persons: [B] } }
-                ];
-                const counts = mentionCounts(letters, 'c');
-                assertEqual(counts.get('b'), 1, 'Bruno einmal');
             }
         },
         {
@@ -98,6 +68,17 @@ export const DashboardTests = {
                 assertEqual(countOf(774, 774, 'Orte', 'Orten'), '774 Orte', 'ungefiltert');
                 assertEqual(countOf(95, 774, 'Orte', 'Orten'), '95 von 774 Orten', 'gefiltert');
                 assertEqual(countOf(1030, 1031, 'Personen'), '1.030 von 1.031 Personen', 'Tausenderpunkt');
+            }
+        },
+        {
+            name: 'shareText: ganze Prozent, ein kleiner Anteil liest sich nicht als keiner',
+            run() {
+                assertEqual(shareText(7896, 11576), '68\u00a0%', 'Deutsch im HSA');
+                assertEqual(shareText(1, 11576), '< 1\u00a0%', 'ein einzelner Brief');
+                assertEqual(shareText(446, 447), '> 99\u00a0%', 'fast alle');
+                assertEqual(shareText(447, 447), '100\u00a0%', 'alle');
+                assertEqual(shareText(0, 11576), '0\u00a0%', 'kein Brief');
+                assertEqual(shareText(0, 0), '0\u00a0%', 'leere Auswahl');
             }
         },
         {

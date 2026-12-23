@@ -95,6 +95,19 @@ export function dominantLanguages(letters, keysOf) {
 }
 
 /**
+ * A share in whole percent; a share just above none or just below all says so instead of
+ * reading as none or all
+ * @param {number} n
+ * @param {number} total
+ * @returns {string}
+ */
+export function shareText(n, total) {
+    const percent = total ? 100 * n / total : 0;
+    if (percent < 100 && percent > 99) return '> 99 %';
+    return percent > 0 && percent < 1 ? '< 1 %' : `${Math.round(percent)} %`;
+}
+
+/**
  * The language key that is the language filter (rule 2): one row of language marks over the width
  * of the figure, each as wide as its share of the selection and at least as wide as its name, so
  * the row is the share bar and its legend at once. A click or Enter on a language toggles it; the
@@ -111,7 +124,7 @@ export function dominantLanguages(letters, keysOf) {
  * @param {Array<{label: string, color: string}>} [options.others] - colours of the page that are
  *   no language (the topics), named after the languages so the key explains every colour once
  */
-export function renderLanguageKey(host, { counts, totals, chosen, onToggle, onRest, tip, others = [] }) {
+export function renderLanguageKey(host, { counts, totals, chosen, onToggle, onRest, tip, others = [], sharesAsText = false }) {
     const restOnly = Boolean(chosen?.length) && chosen.every(code => code !== NO_LANGUAGE && isRestLanguage(code));
     const pressed = key => Boolean(chosen) && (key === 'other' ? restOnly : !restOnly && chosen.includes(key));
     const total = [...counts.values()].reduce((a, b) => a + b, 0) || 1;
@@ -129,7 +142,8 @@ export function renderLanguageKey(host, { counts, totals, chosen, onToggle, onRe
     const bar = document.createElement('span');
     bar.className = 'language-key__shares';
     bar.setAttribute('aria-hidden', 'true');
-    row.append(bar, name);
+    // Under a figure that already shows the shares the names carry them as text, without the bar
+    row.append(...(sharesAsText ? [name] : [bar, name]));
     languageOrder(totals).forEach(key => {
         const n = counts.get(key) || 0;
         // A language without a letter in the selection stays only while it is the filter
@@ -159,7 +173,7 @@ export function renderLanguageKey(host, { counts, totals, chosen, onToggle, onRe
         }
         const label = document.createElement('span');
         label.className = 'language-key__label';
-        label.textContent = languageName(key);
+        label.textContent = sharesAsText ? `${languageName(key)} ${shareText(n, total)}` : languageName(key);
         button.append(label);
         if (tip) {
             const show = () => tip(button, text);

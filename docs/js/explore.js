@@ -419,8 +419,7 @@ async function init() {
             getAllLetters: () => allLetters,
             toggleSubject: key => (state.filters.subject === key ? clearSubjectFilter() : applySubjectFilter(key)),
             togglePerson: key => (state.filters.person === key ? clearPersonFilter() : applyPersonFilter(key)),
-            togglePlace: key => (state.filters.place === key ? clearPlaceFilter() : applyPlaceFilter(key)),
-            renderLanguageKey: renderViewLanguageKey
+            togglePlace: key => (state.filters.place === key ? clearPlaceFilter() : applyPlaceFilter(key))
         });
         initPlacesView({
             getFilteredLetters: () => filteredLetters,

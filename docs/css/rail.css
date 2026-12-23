@@ -212,8 +212,11 @@
     font-weight: 700;
 }
 
+/* Hollow, because a pale filling of the grey of the other languages looks like the pale rest of a bar */
 .language-key__mark.is-outside::before {
-    opacity: 0.3;
+    box-sizing: border-box;
+    border: 2px solid var(--language);
+    background: none;
 }
 
 .language-key__mark.is-outside .language-key__label {

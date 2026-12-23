@@ -151,7 +151,8 @@ def workspace(page: Page, base: str, output: Path, width: int) -> None:
     open_overview(page)
     expect(page.locator("#letters-drawer-count")).to_contain_text(f"{years[1913]} von")
     assert parse_qs(urlparse(page.url).query)["yearMin"] == ["1913"]
-    page.locator('[data-open="network"]').click()
+    page.locator('.view-group-btn[data-group="persons"]').click()
+    page.locator('#view-menu-persons [data-view="network"]').click()
     page.locator("#network-search").fill("Lacombe")
     person = page.locator(".ego-row__name").filter(has_text="Lacombe, Georges").first
     person.click()
@@ -326,7 +327,7 @@ def overview_without_column(page: Page, base: str) -> None:
 
     # A handle let go at the end of a year ends the period there, and nothing moves meanwhile
     years = page.locator("#dash-years").bounding_box()
-    before = page.locator("#dash-persons-figure").bounding_box()["y"]
+    before = page.locator("#dash-person-rows").bounding_box()["y"]
     band = years["width"] / (1927 - 1859 + 1)
     grip = handles.last.bounding_box()
     page.mouse.move(grip["x"] + grip["width"] / 2, years["y"] + 30)
@@ -334,25 +335,51 @@ def overview_without_column(page: Page, base: str) -> None:
     page.mouse.move(years["x"] + band * (1895 - 1859 + 1) + 2, years["y"] + 30, steps=5)
     page.mouse.up()
     expect(last).to_have_value("1895")
-    assert abs(page.locator("#dash-persons-figure").bounding_box()["y"] - before) < 1
+    assert abs(page.locator("#dash-person-rows").bounding_box()["y"] - before) < 1
 
-    # The three strongest correspondents are named and reached at their names, also where two marks
-    # lie on one spot
+    # The ten most frequent persons stand by name with their number from the data; the person on
+    # every letter says so instead of a bar that would press the others flat
     page.locator("#reset-filters").click()
-    circle = page.locator("#dash-persons-figure").bounding_box()
-    tips = set()
-    for dy in range(-20, 50, 6):
-        for dx in range(-100, 10, 10):
-            page.mouse.move(
-                circle["x"] + circle["width"] / 2 + dx,
-                circle["y"] + circle["height"] / 2 + dy,
-            )
-            tips.add(page.locator("#dash-tip").text_content().split(",")[0])
-    assert {"Lacombe", "Urquijo Ybarra", "Spitzer"} <= tips, tips
+    rows = page.locator("#dash-person-rows .dash-row-item")
+    expect(rows).to_have_count(10)
+    expect(rows.first).to_have_text("Schuchardt, Hugoin allen Briefen")
+    counts: Counter[str] = Counter()
+    for letter in letters:
+        people = [
+            letter["sender"],
+            *(letter.get("recipients") or [letter["recipient"]]),
+        ]
+        counts.update({p["name"] for p in people if p and p.get("name")})
+    leading = counts.most_common(10)
+    assert rows.evaluate_all("all => all.slice(1).map(row => row.innerText)") == [
+        f"{name}\n{count}" for name, count in leading[1:]
+    ], leading
+    # A language chosen in the key ranks them anew and colours every part; without it all are neutral
+    fill = (
+        "() => [getComputedStyle(document.querySelector('.dash-row-item__fill')).backgroundColor,"
+        " getComputedStyle(document.querySelector('.dash-fill')).fill]"
+    )
+    neutral = page.evaluate(fill)
+    french = page.locator('#dash-languages [data-key="fr"]')
+    expect(french).to_have_text("Französisch 12\u00a0%")
+    french.click()
+    expect(rows.nth(2)).to_contain_text("Paris, Gaston")
+    swatch = french.evaluate("e => getComputedStyle(e, '::before').backgroundColor")
+    assert page.evaluate(fill) == [swatch, swatch] != neutral, neutral
+    french.click()
+    expect(rows.nth(1)).to_contain_text("Lacombe")
+    assert page.evaluate(fill) == neutral
+    rows.nth(1).focus()
+    page.keyboard.press("Enter")
+    expect(count).to_have_text("524 von 11.576 Briefen")
+    expect(rows.nth(1)).to_have_attribute("aria-pressed", "true")
+    expect(rows.nth(1)).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(count).to_have_text("11.576 Briefe")
     first.fill("1890")
     first.press("Tab")
 
-    # The sign beside the persons says what the circle means and what the holding lacks
+    # The sign beside the persons says what is counted and what the holding lacks
     page.locator("#dash-persons-info").focus()
     expect(page.locator("#dash-tip")).to_contain_text("nur die Briefe an Schuchardt")
     # On a phone the axis keeps its labels and the years are in the menu
@@ -375,6 +402,10 @@ def overview_without_column(page: Page, base: str) -> None:
 def honest_figures(page: Page, base: str) -> None:
     """Shares are true, a mention may be a footnote, and an open list hides no year."""
     page.goto(f"{base}explore.html?json=data/hsa-letters.json&view=overview")
+    expect(page.locator('#dash-languages [data-key="de"]')).to_have_text(
+        "Deutsch 68\u00a0%", timeout=30_000
+    )
+    page.goto(f"{base}explore.html?json=data/hsa-letters.json&view=persons")
     shares = page.locator(".language-key__shares:visible").first
     shares.wait_for(timeout=30_000)
     widths = shares.evaluate(

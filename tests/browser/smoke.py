@@ -1069,8 +1069,8 @@ class Smoke:
         )
 
     def dashboard_filters(self) -> None:
-        # A subject row of the start view filters the circle, the map and the drawer line; the
-        # count comes from the data file. The circle chooses a person by keyboard as well
+        # A subject row of the start view filters the persons, the map and the drawer line; the
+        # count comes from the data file. A row chooses a person by keyboard as well
         data = json.loads(
             (DOCS / "data" / "hsa-letters.json").read_text(encoding="utf-8")
         )
@@ -1102,19 +1102,33 @@ class Smoke:
         page.locator("#dash-subjects .dash-subject[aria-pressed='true']").click()
         page.wait_for_timeout(300)
         released = page.evaluate("new URLSearchParams(location.search).get('subject')")
-        page.focus("#dash-persons-figure")
-        page.keyboard.press("ArrowRight")
+        page.locator("#dash-person-rows .dash-row-item").nth(1).focus()
         page.keyboard.press("Enter")
         page.wait_for_timeout(300)
         person = page.evaluate("new URLSearchParams(location.search).get('person')")
+        # Koehler is not among the ten, so his row leaves the list with the filter; focus stays
+        page.goto(f"{self.base}explore.html?view=overview&person=49335637&{HSA}")
+        _loaded(page)
+        page.locator("#dash-person-rows [aria-pressed='true']").press("Escape")
+        expect(page.locator("#dash-person-rows [aria-pressed='true']")).to_have_count(0)
+        expect(page.locator("#dash-person-rows button").last).to_be_focused()
+        # No name of a person or subject is cut, from the desktop to the phone
+        for width in (1280, 1180, 1024, 768, 320):
+            page.set_viewport_size({"width": width, "height": 800})
+            page.wait_for_timeout(400)
+            cut = page.evaluate(
+                "[...document.querySelectorAll('.dash-row-item__label, .dash-subject__label')]"
+                ".filter(e => e.scrollWidth > e.clientWidth).map(e => e.innerText)"
+            )
+            assert not cut, f"names cut at {width}: {cut}"
         ctx.close()
         assert subject == key, f"row {key} set subject {subject}"
         assert drawer == str(expected), (
             f"drawer shows {drawer}, data hold {expected} letters of {key}"
         )
-        assert followed, "circle or map did not follow the subject"
+        assert followed, "persons or map did not follow the subject"
         assert released is None, f"the pressed row did not release {released}"
-        assert person, "Enter on the circle chose no person"
+        assert person, "Enter on a row chose no person"
 
     def dashboard_time_scale(self) -> None:
         # The time profile of the start view keeps its scale and its language colours at short and
@@ -2974,7 +2988,7 @@ def _checks(
             smoke.topics_figure,
         ),
         (
-            "start view: a subject filters circle, map and drawer, the circle chooses by keyboard",
+            "start view: a subject filters persons, map and drawer, a person row works by keyboard",
             smoke.dashboard_filters,
         ),
         (

@@ -1,39 +1,41 @@
 // Start view: the dashboard of the dataset and, in the sidebar above the filters, what the dataset
-// is and where it comes from. The dashboard holds the explorer's views in small (time by language,
-// the correspondence circle, the map, the subjects, the transmission), in the idiom of the start
-// page's figure. Every small view sets the same filters as the sidebar, shows the letters of every
-// filter but its own (so a choice stands out among the others instead of leaving its view alone
-// with itself, the rule of the topics view), keeps the whole dataset pale behind them and marks
-// what is chosen in the selection colour. Its label opens the view in full.
+// is and where it comes from. The dashboard shows time by language and the map large, beside them
+// the most frequent persons and subjects by name and the transmission. Every part sets the same
+// filters as the sidebar, shows the letters of every filter but its own (so a choice stands out
+// among the others instead of leaving its part alone with itself, the rule of the topics view),
+// keeps the whole dataset pale behind them and marks what is chosen in the selection colour. Its
+// label opens the view in full. Colour means language and stands in the time figure alone; the
+// other parts are of one neutral tone and take the colour of a language only while it is chosen.
 
-import { LETTER_FEATURES, LANGUAGE_COLORS, NO_LANGUAGE, isRestLanguage, languageLabel } from '../constants.js';
+import { LETTER_FEATURES, LANGUAGE_COLORS, LANGUAGE_LABELS, NO_LANGUAGE, isRestLanguage } from '../constants.js';
 import { safeUrl, datedYearRange, axisYear, personKey, placeKey, letterRecipients, isKnownPlace } from '../utils.js';
 import { state } from '../state-manager.js';
 import { formatNumber as number } from '../formatters.js';
 import { readTokens } from './view-support.js';
-import * as network from './network-view.js';
-import { subjectProfiles } from './topics-view.js';
-import { loadLand, mapFrame, frameProjection, landPath, smallGeometry } from '../mini-figures.js';
-import { countOf, renderLanguageKey, languageColor, languageCategory, dominantLanguages, CHOOSABLE, OVER_MARK } from '../selection-ui.js';
+import { findEgo, buildEgoNetwork } from './network-view.js';
+import { subjectProfiles, topEntries } from './topics-view.js';
+import { loadLand, mapFrame, frameProjection, landPath } from '../mini-figures.js';
+import { countOf, renderLanguageKey, languageColor, languageCategory, CHOOSABLE, OVER_MARK } from '../selection-ui.js';
 
 let deps = {};
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const ofLetters = (n, total) => countOf(n, total, total === 1 ? 'Brief' : 'Briefe', 'Briefen');
-// The chords of the circle: the strongest, so a large archive does not draw thousands of curves
-const CHORD_LIMIT = 400;
 // A map is drawn where at least this share of the letters with a known place can stand on it;
 // below that, the most frequent places stand by name
 const MAP_SHARE = 0.5;
 // The transmission statements of a letter record, as the start page names them; shown only where
 // the dataset carries at least two, since a single share is no figure
 const DASH_FEATURES = ['postmark', 'address', 'records', 'dateInferred', 'placeInferred'];
-const ROW_HEIGHT = { subject: 50, place: 26 };
+const ROW_HEIGHT = { subject: 50, name: 26 };
 // Width of a handle of the period, and the reach within which the pointer grabs it
 const HANDLE = 8;
-// At most this many rows of subjects or places by name, so a tall screen gives them room, not
-// number
-const ROW_LIMIT = { subject: 8, place: 10 };
+// At most this many rows of subjects, and of persons or places by name, so a tall screen gives them
+// room, not number
+const NAMED_PLACES = 4;
+const SUBJECTS_NOTE = 'Die häufigsten Themen, jeder Balken ein Jahr, die Höhe im Vergleich der gezeigten Themen.';
+const LANGUAGE_NAMES = new Set(Object.values(LANGUAGE_LABELS));
+const ROW_LIMIT = { subject: 5, name: 10 };
 
 /**
  * @param {Object} dependencies
@@ -74,27 +76,6 @@ export function licenceName(url, text) {
 }
 
 /**
- * Letters of the centre with each correspondent, by the partner rule of buildEgoNetwork(): the
- * other side of a sender-recipient pair; two recipients of one letter did not write to each other
- * @param {Array} letters
- * @param {string} centreId
- * @returns {{partners: Map<string, number>, centre: number}}
- */
-export function partnerCounts(letters, centreId) {
-    const partners = new Map();
-    let centre = 0;
-    for (const letter of letters) {
-        const from = personKey(letter.sender);
-        const recipients = letterRecipients(letter).map(personKey);
-        if (from !== centreId && !recipients.includes(centreId)) continue;
-        centre++;
-        const others = from === centreId ? recipients.filter(k => k && k !== centreId) : (from ? [from] : []);
-        new Set(others).forEach(key => partners.set(key, (partners.get(key) || 0) + 1));
-    }
-    return { partners, centre };
-}
-
-/**
  * One sentence on a holding that keeps mostly one side of the exchanges of its central person, so
  * nobody reads the missing side as silence. Stated when the letters of more than half of the
  * correspondents all go the same way.
@@ -109,22 +90,6 @@ export function oneSidedNote(partners, name) {
     ].sort((a, b) => b[1] - a[1])[0];
     if (!partners.length || only[1] * 2 <= partners.length) return '';
     return `Bei ${number(only[1])} der ${number(partners.length)} Briefpartner enthält der Bestand nur die Briefe ${only[0]} ${String(name).split(',')[0]}.`;
-}
-
-/**
- * Letters of the centre that name each person, once per letter
- * @param {Array} letters
- * @param {string} centreId
- * @returns {Map<string, number>}
- */
-export function mentionCounts(letters, centreId) {
-    const counts = new Map();
-    for (const letter of letters) {
-        if (!letter.mentions?.persons?.length) continue;
-        if (personKey(letter.sender) !== centreId && !letterRecipients(letter).some(p => personKey(p) === centreId)) continue;
-        new Set(letter.mentions.persons.map(personKey).filter(Boolean)).forEach(key => counts.set(key, (counts.get(key) || 0) + 1));
-    }
-    return counts;
 }
 
 /**
@@ -193,12 +158,8 @@ function buildModel(all) {
     // Most frequent language at the bottom of every column, as in the timeline
     const languageOrder = [...languageTotals.entries()].sort((a, b) => b[1] - a[1]).map(([key]) => key);
 
-    const centre = network.mostConnectedPerson(all);
-    let ego = centre ? network.buildEgoNetwork(all, centre.id) : null;
-    if (ego && ego.inner.length < 2) ego = null;
-    // The small circle keeps the correspondents only: fresh readers could not tell the grey ring
-    // of mentioned persons from a colour of the key, and the network view shows that ring in full
-    if (ego) ego = { ...ego, outer: [], chords: ego.chords.slice(0, CHORD_LIMIT) };
+    // The person on at least half of all letters, as every view takes it
+    const centre = findEgo(all);
 
     const places = placeCounts(all);
     const located = [...places.values()].filter(p => p.lat !== null).sort((a, b) => b.count - a.count);
@@ -206,17 +167,7 @@ function buildModel(all) {
     const locatedLetters = located.reduce((sum, p) => sum + p.count, 0);
     const asMap = located.length > 0 && locatedLetters >= knownLetters * MAP_SHARE;
 
-    // The colour of a correspondent or a place is the most frequent language of its letters (with
-    // the centre for a correspondent), the rule of the space-time view
-    const centreId = centre?.id;
-    const personLanguage = centre ? dominantLanguages(all, letter => {
-        const from = personKey(letter.sender);
-        const to = letterRecipients(letter).map(personKey);
-        if (from === centreId) return to.filter(k => k && k !== centreId);
-        return to.includes(centreId) && from ? [from] : [];
-    }) : new Map();
-    const placeLanguage = dominantLanguages(all, letter => (isKnownPlace(letter.place_sent) ? [placeKey(letter.place_sent)] : []));
-
+    const partners = centre ? buildEgoNetwork(all, centre.id).inner : [];
     const subjects = subjectProfiles(all);
     const features = LETTER_FEATURES.filter(f => DASH_FEATURES.includes(f.key))
         .map(f => ({ ...f, total: all.filter(f.test).length }))
@@ -232,16 +183,13 @@ function buildModel(all) {
         languageTotals,
         languageOrder,
         centre,
-        ego,
-        egoIndex: ego ? new Map(ego.inner.map((p, i) => [p.id, i])) : null,
+        oneSided: partners.length > 1 ? oneSidedNote(partners, centre.name) : '',
         places,
         located,
         placeMax: located.length ? located[0].count : 1,
         frame: asMap ? mapFrame(located.map(p => [p.lat, p.lon, p.count])) : null,
         asMap,
-        personLanguage,
-        placeLanguage,
-        personsTotal: deps.getCorpusSummary().persons.size,
+        persons: deps.getCorpusSummary().persons,
         subjectTotals: new Map(subjects.subjects.map(s => [s.key, s])),
         hasSubjects: subjects.subjects.length > 0,
         features
@@ -252,7 +200,7 @@ function buildModel(all) {
 function lettersBeside(dimension) {
     const filters = state.filters;
     const without = {
-        // A person the letters only mention has no mark in the circle that could show the choice
+        // A person the letters only mention has no row in the list that could show the choice
         person: state.isOnlyMentioned(filters.person) ? {} : { person: null, partner: null },
         place: { place: null },
         subject: { subject: null },
@@ -269,7 +217,6 @@ function lettersBeside(dimension) {
 const view = {
     colors: null,
     time: { cursor: null, anchor: null, drag: null, hoverHandle: null, handles: null, counts: null, filter: null },
-    persons: { layout: null, size: '', counts: null, mentions: null, cursor: -1, order: [] },
     places: { layout: null, size: '', counts: null, cursor: -1, order: [], land: null }
 };
 
@@ -282,7 +229,6 @@ export function renderOverview() {
     const all = deps.getAllLetters();
     if (!model || model.letters !== all) {
         model = buildModel(all);
-        view.persons.layout = null;
         view.places.layout = null;
         bindDashboard();
     }
@@ -406,7 +352,7 @@ function bindDashboard() {
     const has = {
         time: model.years.size >= 2,
         languages: model.hasLanguages,
-        persons: Boolean(model.ego),
+        persons: model.persons.size > 0,
         places: model.places.size > 0,
         subjects: model.hasSubjects,
         features: model.features.length >= 2
@@ -418,6 +364,7 @@ function bindDashboard() {
     toggle('dash-places', !has.places);
     toggle('dash-places-figure', !model.asMap);
     toggle('dash-place-rows', model.asMap);
+    document.getElementById('dash-places')?.classList.toggle('dash-part--map', model.asMap);
     toggle('dash-topics', !has.subjects);
     toggle('dash-features', !has.features);
     toggle('dash-stack', !has.subjects && !has.features);
@@ -430,8 +377,8 @@ function bindDashboard() {
         bindDashboard.done = true;
         bindTime();
         withTip(document.getElementById('dash-persons-info'), () => document.getElementById('dash-persons-note').textContent);
-        bindCanvas('persons', document.getElementById('dash-persons-figure'));
-        bindCanvas('places', document.getElementById('dash-places-figure'));
+        withTip(document.getElementById('dash-topics-info'), () => document.getElementById('dash-topics-note').textContent);
+        bindMap(document.getElementById('dash-places-figure'));
         const board = document.getElementById('dashboard');
         let frame = 0;
         new ResizeObserver(() => {
@@ -450,13 +397,16 @@ function toggle(id, hidden) {
 function renderDashboard() {
     view.colors = readTokens({
         data: '--color-data', primary: '--color-primary', pale: '--color-border-light', control: '--color-border-control',
-        text: '--color-text', light: '--color-text-light', bg: '--color-bg', land: '--color-bg-light',
-        topic: '--color-role-topic'
+        text: '--color-text', light: '--color-text-light', land: '--color-bg-light'
     });
     const filter = deps.getFilterState();
+    // One chosen language runs through every part in its colour; without it they stay neutral
+    const chosen = new Set((filter.languages || []).map(code => (code === NO_LANGUAGE ? code : languageCategory(code))));
+    view.colors.fill = chosen.size === 1 ? languageColor([...chosen][0]) : view.colors.light;
+    document.getElementById('dashboard').style.setProperty('--dash-fill', view.colors.fill);
     if (model.years.size >= 2) renderYears(filter);
     if (model.hasLanguages) renderLanguages(filter);
-    if (model.ego) renderPersons(filter);
+    if (model.persons.size) renderPersons(filter);
     if (model.places.size) renderPlaces(filter);
     if (model.hasSubjects) renderSubjects(filter);
     if (model.features.length >= 2) renderFeatures(filter);
@@ -569,7 +519,7 @@ function renderYears(filter) {
     box.setAttribute('aria-label', `Briefe pro Jahr von ${model.first} bis ${model.last}, ${number(dated)} datierte von ${number(all)} Briefen, höchstens ${number(model.peak)} in einem Jahr. Pfeiltasten wählen ein Jahr, mit Umschalt einen Zeitraum, Eingabe setzt ihn, Escape hebt ihn auf.`);
     const axis = document.getElementById('dash-axis');
     if (axis) {
-        const step = [1, 2, 5, 10, 20, 50, 100, 200].find(n => n * band >= 60) || 500;
+        const step = [1, 2, 5, 10, 20, 50, 100, 200].find(n => n * band >= 60 && (model.last - model.first) / n <= 10) || 500;
         const labels = [];
         for (let year = Math.ceil(model.first / step) * step; year < model.last; year += step) {
             const x = (year - model.first + .5) * band;
@@ -738,9 +688,8 @@ function chooseYears(a, b) {
     if (document.activeElement !== document.getElementById('dash-years')) hideTip();
 }
 
-// Languages: the shared language key over the width of the time profile, also its legend. Its
-// marks are as wide as their share of the selection and toggle their language; the rest opens
-// the list of its languages beside the rail
+// Languages: the shared language key as the legend of the time profile. The names carry their share
+// of the selection and toggle their language; the rest opens the list of its languages
 function renderLanguages(filter) {
     const box = document.getElementById('dash-languages');
     if (!box) return;
@@ -755,7 +704,7 @@ function renderLanguages(filter) {
         chosen: filter.languages,
         onToggle: key => deps.toggleLanguage(key),
         onRest: button => deps.openLanguageList?.(button),
-        others: model.hasSubjects ? [{ label: 'Thema', color: view.colors.topic }] : [],
+        sharesAsText: true,
         tip: (el, text) => {
             if (!el) return hideTip();
             const board = document.getElementById('dashboard');
@@ -782,9 +731,9 @@ function withTip(el, text) {
     }
 }
 
-// Canvas figures: the circle and the map. Both draw once per filter change on a canvas sized to
-// their box and answer pointer and keyboard through the same few lines: the marks are listed in
-// an order, the arrow keys move a cursor through it, Enter chooses, Escape releases.
+// The map draws once per filter change on a canvas sized to its box and answers pointer and
+// keyboard alike: its marks are listed in an order, the arrow keys move a cursor through it,
+// Enter chooses, Escape releases.
 
 function prepareCanvas(figure) {
     const canvas = figure.querySelector('canvas');
@@ -803,34 +752,16 @@ function prepareCanvas(figure) {
     return { ctx, width, height, size: `${width}x${height}` };
 }
 
-const PARTS = {
-    persons: {
-        draw: filter => renderPersons(filter),
-        choose: key => deps.togglePerson(key),
-        chosen: () => deps.getFilterState().person,
-        tip: mark => personTip(mark)
-    },
-    places: {
-        draw: filter => renderPlaces(filter),
-        choose: key => deps.togglePlace(key),
-        chosen: () => deps.getFilterState().place,
-        tip: mark => placeTip(mark)
-    }
-};
-
-function bindCanvas(name, figure) {
+function bindMap(figure) {
     if (!figure) return;
-    const part = view[name];
-    const spec = PARTS[name];
+    const part = view.places;
+    const chosenPlace = () => deps.getFilterState().place;
     const at = event => {
         const r = figure.getBoundingClientRect();
         const x = event.clientX - r.left;
         const y = event.clientY - r.top;
         let best = null;
         let distance = Infinity;
-        // A name stands for its mark, also where stronger marks cover it
-        const named = part.order.find(mark => mark.label && x >= mark.label[0] && x <= mark.label[2] && y >= mark.label[1] && y <= mark.label[3]);
-        if (named) return named;
         for (const mark of part.order) {
             const d = Math.hypot(mark.x - x, mark.y - y) - mark.r;
             if (d < distance && d < 6) { best = mark; distance = d; }
@@ -856,7 +787,7 @@ function bindCanvas(name, figure) {
         const mark = at(event);
         figure.classList.toggle(OVER_MARK, Boolean(mark));
         showRing(mark);
-        if (mark) showTip(figure, mark.x, mark.y - mark.r, spec.tip(mark)); else hideTip();
+        if (mark) showTip(figure, mark.x, mark.y - mark.r, placeTip(mark)); else hideTip();
     });
     figure.addEventListener('pointerleave', () => {
         showRing(null);
@@ -868,18 +799,18 @@ function bindCanvas(name, figure) {
         part.cursor = part.order.indexOf(mark);
         hideTip();
         showRing(null);
-        spec.choose(mark.key);
+        deps.togglePlace(mark.key);
     });
     const showCursor = () => {
         const mark = part.order[part.cursor];
-        spec.draw(deps.getFilterState());
+        renderPlaces(deps.getFilterState());
         if (!mark) return;
-        showTip(figure, mark.x, mark.y - mark.r, spec.tip(mark));
-        announce(spec.tip(mark));
+        showTip(figure, mark.x, mark.y - mark.r, placeTip(mark));
+        announce(placeTip(mark));
     };
     figure.addEventListener('focus', () => {
         if (part.cursor < 0) {
-            const chosen = spec.chosen();
+            const chosen = chosenPlace();
             const index = part.order.findIndex(mark => mark.key === chosen);
             part.cursor = index >= 0 ? index : 0;
         }
@@ -888,7 +819,7 @@ function bindCanvas(name, figure) {
     figure.addEventListener('blur', () => {
         part.cursor = -1;
         hideTip();
-        spec.draw(deps.getFilterState());
+        renderPlaces(deps.getFilterState());
     });
     figure.addEventListener('keydown', event => {
         const count = part.order.length;
@@ -900,221 +831,46 @@ function bindCanvas(name, figure) {
             showCursor();
         } else if ((event.key === 'Enter' || event.key === ' ') && part.order[part.cursor]) {
             event.preventDefault();
-            spec.choose(part.order[part.cursor].key);
+            deps.togglePlace(part.order[part.cursor].key);
             figure.focus();
             showCursor();
-        } else if (event.key === 'Escape' && spec.chosen()) {
+        } else if (event.key === 'Escape' && chosenPlace()) {
             event.preventDefault();
             event.stopPropagation();
-            spec.choose(spec.chosen());
+            deps.togglePlace(chosenPlace());
             figure.focus();
             showCursor();
         }
     });
 }
 
-// Persons: the correspondence circle of the network view in small. Distance from the centre by
-// letters, angle by the year of the first dated letter, both from the whole dataset, so the circle
-// keeps its shape; the selection fills each mark by its share, the chosen person stands in rust.
+// Persons: the most frequent of the selection by name, each letter counted once. A central person
+// with at least twice the letters of anyone else would press every other bar flat, so that row says
+// its number instead of drawing it.
 function renderPersons(filter) {
-    const figure = document.getElementById('dash-persons-figure');
-    if (!figure || !model.ego) return;
-    const part = view.persons;
-    const { ctx, width, height, size } = prepareCanvas(figure);
-    if (width < 40 || height < 40) return;
-    const ego = model.ego;
-    if (!part.layout || part.size !== size) {
-        const g = smallGeometry(network, width, height, ego.outer.length > 0);
-        const { pos } = network.egoLayout(ego, g);
-        const chords = new Path2D();
-        ego.chords.forEach(c => {
-            const p = pos.get(c.a);
-            const q = pos.get(c.b);
-            if (!p || !q) return;
-            chords.moveTo(p.x, p.y);
-            chords.quadraticCurveTo(g.cx, g.cy, q.x, q.y);
-        });
-        part.layout = { g, pos, chords };
-        part.size = size;
-    }
-    const { g, pos, chords } = part.layout;
+    const box = document.getElementById('dash-person-rows');
+    if (!box) return;
     const base = lettersBeside('person');
-    const { partners, centre } = partnerCounts(base, model.centre.id);
-    part.counts = partners;
-    part.centre = centre;
+    const { persons, centre, oneSided } = model;
+    const ranked = topEntries(base, letter => [letter.sender, ...letterRecipients(letter)]
+        .map(person => ({ key: personKey(person), name: person?.name })), Infinity);
+    setCount('dash-persons-count', countOf(ranked.length, persons.size, 'Personen'));
     document.getElementById('dash-persons-note').textContent =
-        ['Je näher ein Punkt der Mitte, desto mehr Briefe. Im Uhrzeigersinn folgen die Personen nach dem Jahr ihres ersten Briefs.', oneSidedNote(ego.inner, model.centre.name)].filter(Boolean).join(' ');
-    const mentions = ego.outer.length ? mentionCounts(base, model.centre.id) : null;
-    const c = view.colors;
-
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = c.pale;
-    ctx.beginPath();
-    ctx.arc(g.cx, g.cy, g.R, 0, 2 * Math.PI);
-    ctx.stroke();
-    ctx.globalAlpha = 0.14;
-    ctx.strokeStyle = c.data;
-    ctx.stroke(chords);
-    ctx.globalAlpha = 1;
-
-    // Mentioned persons outside the rim: hollow, filled where the selection names them
-    if (mentions) {
-        ego.outer.forEach(p => {
-            const at = pos.get(p.id);
-            if (!at) return;
-            ctx.beginPath();
-            ctx.arc(at.x, at.y, 1.8, 0, 2 * Math.PI);
-            if (mentions.get(p.id)) {
-                ctx.fillStyle = c.light;
-                ctx.fill();
-            } else {
-                ctx.strokeStyle = c.pale;
-                ctx.stroke();
-            }
-        });
-    }
-
-    // Weakest first, so the strong marks lie on top
-    const order = [];
-    for (let i = ego.inner.length - 1; i >= 0; i--) {
-        const p = ego.inner[i];
-        const at = pos.get(p.id);
-        if (!at) continue;
-        const r = Math.max(1.6, at.r * 0.75);
-        const n = partners.get(p.id) || 0;
-        ctx.beginPath();
-        ctx.arc(at.x, at.y, r, 0, 2 * Math.PI);
-        ctx.fillStyle = c.pale;
-        ctx.fill();
-        if (n) {
-            ctx.beginPath();
-            ctx.arc(at.x, at.y, Math.max(1.4, r * Math.sqrt(n / p.letters)), 0, 2 * Math.PI);
-            ctx.fillStyle = languageColor(model.personLanguage.get(p.id) || 'other');
-            ctx.fill();
-        }
-        order.push({ key: p.id, name: p.name, x: at.x, y: at.y, r, n, total: p.letters });
-    }
-    order.reverse();
-    const centreMark = { key: model.centre.id, name: model.centre.name, x: g.cx, y: g.cy, r: 5, n: centre, total: model.ego.centre.letters, isCentre: true };
-    order.unshift(centreMark);
-    part.order = order;
-
-    ctx.beginPath();
-    ctx.arc(g.cx, g.cy, 5, 0, 2 * Math.PI);
-    ctx.fillStyle = centre ? c.text : c.pale;
-    ctx.fill();
-    // The centre is named in the figure; it heads no ranking
-    ctx.font = `12px ${getComputedStyle(figure).fontFamily}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = c.bg;
-    nameLeading(ctx, order, width, c);
-
-    const chosen = order.find(mark => mark.key === filter.person);
-    if (chosen) markChosen(ctx, chosen, c);
-    drawCursor(ctx, order[part.cursor], c);
-
-    const shown = [...partners.values()].filter(Boolean).length;
-    // Persons as the whole page counts them: senders and recipients of the letters
-    const persons = new Set();
-    base.forEach(letter => [letter.sender, ...letterRecipients(letter)].forEach(person => {
-        const key = personKey(person);
-        if (key) persons.add(key);
-    }));
-    setCount('dash-persons-count', countOf(persons.size, model.personsTotal, 'Personen'));
-    figure.setAttribute('aria-label', `Korrespondenzkreis um ${model.centre.name}: ${number(shown)} Briefpartner in der Auswahl, ${number(ego.inner.length)} im Bestand, Abstand zur Mitte nach Briefzahl, Winkel nach dem Jahr des ersten Briefs${mentions ? ', außen die in den Briefen erwähnten Personen' : ''}. Pfeiltasten gehen die Personen nach Briefzahl durch, Eingabe wählt, Escape hebt die Wahl auf.`);
-}
-
-function personTip(mark) {
-    if (mark.isCentre) return `${mark.name}: ${ofLetters(mark.n, mark.total)}`;
-    return `${mark.name}: ${ofLetters(mark.n, mark.total)} mit ${model.centre.name}`;
-}
-
-const MOST_LEADING = 3;
-
-// The circle shows a thousand marks without a name, so the persons with most letters in the
-// selection are named at their marks. A name takes the first side where it covers no other name
-function nameLeading(ctx, order, width, c) {
-    const [centre, ...others] = order;
-    const leading = others.filter(mark => mark.n).sort((a, b) => b.n - a.n).slice(0, MOST_LEADING);
-    // The name of the centre stands above or below its mark, wherever it covers less of the others
-    const centreName = String(centre.name).split(',')[0];
-    const half = ctx.measureText(centreName).width / 2;
-    const covered = top => others.filter(mark => mark.x + mark.r > centre.x - half && mark.x - mark.r < centre.x + half
-        && mark.y + mark.r > top && mark.y - mark.r < top + 14).reduce((sum, mark) => sum + mark.r, 0);
-    const top = [centre.y + 8, centre.y - 22].sort((a, b) => covered(a) - covered(b))[0];
-    ctx.strokeText(centreName, centre.x, top);
-    ctx.fillStyle = c.light;
-    ctx.fillText(centreName, centre.x, top);
-    const taken = [[centre.x - half, top - 2, centre.x + half, top + 14], [centre.x - 6, centre.y - 6, centre.x + 6, centre.y + 6]];
-    leading.forEach(mark => taken.push([mark.x - mark.r, mark.y - mark.r, mark.x + mark.r, mark.y + mark.r]));
-    ctx.textAlign = 'left';
-    const label = mark => String(mark.name).split(',')[0];
-    const place = (mark, gap, directions, open = () => true) => {
-        const w = ctx.measureText(label(mark)).width;
-        const spot = directions
-            .map(([dx, dy]) => [mark.x + dx * gap - (dx < 0 ? w : dx ? 0 : w / 2), mark.y + dy * gap - (dy < 0 ? 13 : dy ? 0 : 7)])
-            .find(([x, y]) => x > 0 && x + w < width && open(lineTo(mark, x, y, w))
-                && !taken.some(([x0, y0, x1, y1]) => x < x1 && x + w > x0 && y < y1 && y + 14 > y0));
-        if (!spot) return null;
-        const [x, y] = spot;
-        mark.label = [x, y, x + w, y + 14];
-        taken.push([x - 4, y - 2, x + w + 4, y + 16]);
-        return lineTo(mark, x, y, w);
-    };
-    const lineTo = (mark, x, y, w) => [Math.min(Math.max(mark.x, x), x + w), Math.min(Math.max(mark.y, y), y + 14)];
-    const write = mark => {
-        ctx.strokeText(label(mark), mark.label[0], mark.label[1]);
-        ctx.fillStyle = c.text;
-        ctx.fillText(label(mark), mark.label[0], mark.label[1]);
-    };
-    // Names that fit beside their mark come first. The strongest marks crowd around the centre, so
-    // the others stand further out on a thin line that crosses no other named mark
-    const crowded = leading.filter(mark => {
-        const side = mark.x < centre.x ? -1 : 1;
-        if (!place(mark, mark.r + 4, [[side, 0], [-side, 0], [0, 1], [0, -1]])) return true;
-        write(mark);
-        return false;
-    });
-    for (const mark of crowded) {
-        // Two marks on one spot carry their names on two lines at that spot
-        const twin = leading.find(other => other !== mark && other.label && Math.hypot(other.x - mark.x, other.y - mark.y) < other.r);
-        if (twin) {
-            const [x0, y0, x1] = twin.label;
-            const w = ctx.measureText(label(mark)).width;
-            const x = x1 < twin.x ? x1 - w : x0 > twin.x ? x0 : (x0 + x1 - w) / 2;
-            const y = y0 < twin.y - 13 ? y0 - 14 : y0 + 14;
-            mark.label = [x, y, x + w, y + 14];
-            taken.push(mark.label);
-            write(mark);
-            continue;
-        }
-        const side = mark.x < centre.x ? -1 : 1;
-        const clear = end => ![centre, ...leading].some(other => other !== mark
-            && Math.hypot(other.x - mark.x, other.y - mark.y) > other.r && distanceToLine(other, mark, end) < other.r + 1);
-        let end = null;
-        for (const gap of [24, 40, 56]) {
-            end = place(mark, gap, [[side, 0.8], [side, -0.8], [0, 1], [side, 0], [-side, 0.8], [0, -1], [-side, -0.8], [-side, 0]], clear);
-            if (end) break;
-        }
-        if (!end) continue;
-        ctx.beginPath();
-        ctx.moveTo(mark.x, mark.y);
-        ctx.lineTo(...end);
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = c.light;
-        ctx.stroke();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = c.bg;
-        write(mark);
-    }
-}
-
-function distanceToLine(point, from, [x, y]) {
-    const [dx, dy] = [x - from.x, y - from.y];
-    const t = Math.min(1, Math.max(0, ((point.x - from.x) * dx + (point.y - from.y) * dy) / (dx * dx + dy * dy || 1)));
-    return Math.hypot(point.x - from.x - t * dx, point.y - from.y - t * dy);
+        ['Die häufigsten Personen, gezählt sind geschriebene und empfangene Briefe.', oneSided].filter(Boolean).join(' ');
+    const next = Math.max(0, ...[...persons].map(([key, p]) => (key === centre?.id ? 0 : p.count)));
+    const apart = persons.get(centre?.id)?.count >= 2 * next;
+    const central = apart ? ranked.find(p => p.key === centre.id) || (filter.person === centre.id ? { ...persons.get(centre.id), key: centre.id, count: 0 } : null) : null;
+    const fit = fittingRows(box, 'name') - (central ? 1 : 0);
+    const chosen = persons.has(filter.person) && filter.person !== central?.key ? filter.person : null;
+    const rows = pinChosen(ranked.filter(p => p.key !== central?.key), chosen, fit, key => ranked.find(p => p.key === key) || { ...persons.get(key), count: 0 });
+    const total = key => persons.get(key)?.count || 0;
+    const peak = Math.max(1, ...rows.map(p => total(p.key)));
+    const row = p => ({ key: p.key, label: p.name, count: p.count, total: total(p.key), peak, pressed: p.key === filter.person });
+    renderRows(box, [
+        ...(central ? [{ ...row(central), note: central.count && central.count === base.length ? 'in allen Briefen' : `in ${number(central.count)} ${central.count === 1 ? 'Brief' : 'Briefen'}` }] : []),
+        ...rows.map(row)
+    ], key => deps.togglePerson(key));
+    if (!ranked.length) box.replaceChildren(element('p', 'dash-empty', 'Keine Personen in dieser Auswahl.'));
 }
 
 function markChosen(ctx, mark, c) {
@@ -1145,7 +901,7 @@ function renderPlaces(filter) {
     const counts = placeCounts(base);
     view.places.counts = counts;
     const shown = [...counts.values()].filter(p => p.count > 0).length;
-    setCount('dash-places-count', countOf(shown, model.places.size, 'Orte', 'Orten'));
+    setCount('dash-places-count', countOf(shown, model.places.size, 'Absendeorte', 'Absendeorten'));
     if (model.asMap) drawMap(filter, counts); else placeRows(filter, counts);
 }
 
@@ -1157,11 +913,13 @@ function drawMap(filter, counts) {
     if (width < 40 || height < 40) return;
     if (!part.layout || part.size !== size) {
         const project = frameProjection(model.frame, width, height);
+        // The largest circle grows with the map, since size is its only code
+        const reach = Math.min(16, Math.max(9, height / 30));
         const points = model.located.map(p => {
             const [x, y] = project(p.lat, p.lon);
-            return { key: p.key, name: p.name, total: p.count, x, y, r: 1.2 + 9 * Math.sqrt(p.count / model.placeMax) };
+            return { key: p.key, name: p.name, total: p.count, x, y, r: 1.2 + reach * Math.sqrt(p.count / model.placeMax) };
         }).filter(p => p.x >= 0 && p.x <= width && p.y >= 0 && p.y <= height);
-        part.layout = { project, points, land: null };
+        part.layout = { project, points, reach, land: null };
         part.size = size;
         loadLand().then(features => {
             if (!features || part.layout?.project !== project) return;
@@ -1169,7 +927,7 @@ function drawMap(filter, counts) {
             drawMap(deps.getFilterState(), part.counts);
         });
     }
-    const { points, land } = part.layout;
+    const { points, reach, land } = part.layout;
     const c = view.colors;
     if (land) {
         ctx.fillStyle = c.land;
@@ -1190,19 +948,40 @@ function drawMap(filter, counts) {
         ctx.globalAlpha = 1;
         if (p.n) {
             ctx.beginPath();
-            ctx.arc(p.x, p.y, Math.max(2, 1.2 + 9 * Math.sqrt(p.n / model.placeMax)), 0, 2 * Math.PI);
-            ctx.fillStyle = languageColor(model.placeLanguage.get(p.key) || 'other');
-            ctx.globalAlpha = 0.85;
+            ctx.arc(p.x, p.y, Math.max(2, 1.2 + reach * Math.sqrt(p.n / model.placeMax)), 0, 2 * Math.PI);
+            ctx.fillStyle = c.fill;
+            ctx.globalAlpha = 0.7;
             ctx.fill();
             ctx.globalAlpha = 1;
         }
     });
     part.order = points;
+    namePlaces(ctx, points, width, c);
     const chosen = points.find(p => p.key === filter.place);
     if (chosen) markChosen(ctx, chosen, c);
     drawCursor(ctx, points[part.cursor], c);
     const outside = model.places.size - points.length;
     figure.setAttribute('aria-label', `Karte der Absendeorte: ${number(points.length)} Orte im Ausschnitt${outside > 0 ? `, ${number(outside)} ohne Koordinaten oder außerhalb` : ''}, Kreisfläche nach Briefzahl. Pfeiltasten gehen die Orte nach Briefzahl durch, Eingabe wählt, Escape hebt die Wahl auf.`);
+}
+
+// The places with most letters of the selection carry their name, so the map says where without
+// geography. A name that would leave the map or cover another is left out; the tooltip has it
+function namePlaces(ctx, points, width, c) {
+    ctx.font = `12px ${getComputedStyle(ctx.canvas).fontFamily}`;
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = c.land;
+    const taken = [];
+    points.filter(p => p.n).sort((a, b) => b.n - a.n).slice(0, NAMED_PLACES).forEach(p => {
+        const w = ctx.measureText(p.name).width;
+        const x = [p.x + p.r + 3, p.x - p.r - 3 - w].find(left => left > 0 && left + w < width
+            && !taken.some(([x0, y0, x1, y1]) => left < x1 && left + w > x0 && p.y - 8 < y1 && p.y + 8 > y0));
+        if (x === undefined) return;
+        taken.push([x, p.y - 8, x + w, p.y + 8]);
+        ctx.strokeText(p.name, x, p.y);
+        ctx.fillStyle = c.text;
+        ctx.fillText(p.name, x, p.y);
+    });
 }
 
 function placeTip(mark) {
@@ -1213,7 +992,7 @@ function placeTip(mark) {
 function placeRows(filter, counts) {
     const box = document.getElementById('dash-place-rows');
     if (!box) return;
-    const fit = Math.min(ROW_LIMIT.place, Math.max(3, Math.floor(box.clientHeight / ROW_HEIGHT.place) || ROW_LIMIT.place));
+    const fit = fittingRows(box, 'name');
     const ranked = [...counts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'de'));
     const rows = pinChosen(ranked, filter.place, fit, key => counts.get(key) || { key, name: model.places.get(key)?.name || key, count: 0 });
     const peak = Math.max(1, ...rows.map(r => model.places.get(r.key)?.count || r.count));
@@ -1223,52 +1002,90 @@ function placeRows(filter, counts) {
     if (rows.length === 0) box.replaceChildren(element('p', 'dash-empty', 'Keine Absendeorte in dieser Auswahl.'));
 }
 
+// As many rows as the box holds. Where the parts stack the box takes the height of its rows, so its height
+// says nothing and the limit counts
+function fittingRows(box, kind) {
+    if (matchMedia('(max-width: 1023px)').matches) return ROW_LIMIT[kind];
+    return Math.min(ROW_LIMIT[kind], Math.max(3, Math.floor(box.clientHeight / ROW_HEIGHT[kind])));
+}
+
 function pinChosen(ranked, chosen, fit, fallback) {
     const rows = ranked.slice(0, fit);
     if (chosen && !rows.some(r => r.key === chosen)) rows.splice(Math.max(fit - 1, 0), 1, fallback(chosen));
     return rows;
 }
 
-// Buttons with a bar: the dataset as a pale track, the selection on the same scale
+// A chosen row outside the most frequent leaves the list when it is released. The focus then goes to
+// the last row, which takes its place, or to the heading of an empty list
+function keepFocus(box, key) {
+    const target = box.querySelector(`[data-key="${CSS.escape(key)}"]`) || box.querySelector('button:last-of-type') ||
+        box.closest('.dash-part').querySelector('.dash-open');
+    target.focus();
+}
+
+function releaseByEscape(button) {
+    button.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || button.getAttribute('aria-pressed') !== 'true') return;
+        event.stopPropagation();
+        button.click();
+    });
+}
+
+// Buttons with a bar and their number: the dataset as a pale track, the selection on the same scale.
+// A row with a note says it in place of the bar
 function renderRows(box, rows, choose) {
-    const focused = document.activeElement?.closest?.('.dash-row-item')?.dataset.key;
+    const focused = box.contains(document.activeElement) && document.activeElement.dataset.key;
     box.replaceChildren(...rows.map(row => {
         const button = element('button', 'dash-row-item');
         button.type = 'button';
         button.dataset.key = row.key;
         button.setAttribute('aria-pressed', String(row.pressed));
-        const track = element('span', 'dash-row-item__track');
-        const whole = element('span', 'dash-row-item__whole');
-        whole.style.width = `${(row.total / row.peak) * 100}%`;
-        const part = element('span', 'dash-row-item__fill');
-        part.style.width = `${(row.count / row.peak) * 100}%`;
-        track.append(whole, part);
         button.setAttribute('aria-label', `${row.label}, ${ofLetters(row.count, row.total)}`);
-        button.append(element('span', 'dash-row-item__label', row.label), track);
+        button.append(element('span', 'dash-row-item__label', row.label));
+        if (row.note) {
+            button.append(element('span', 'dash-row-item__note', row.note));
+        } else {
+            const track = element('span', 'dash-row-item__track');
+            const whole = element('span', 'dash-row-item__whole');
+            whole.style.width = `${(row.total / row.peak) * 100}%`;
+            const part = element('span', 'dash-row-item__fill');
+            part.style.width = `${(row.count / row.peak) * 100}%`;
+            track.append(whole, part);
+            button.append(track, element('span', 'dash-row-item__count', number(row.count)));
+        }
         button.addEventListener('click', () => choose(row.key));
+        releaseByEscape(button);
         withTip(button, `${row.label}: ${ofLetters(row.count, row.total)}`);
         return button;
     }));
-    if (focused) box.querySelector(`.dash-row-item[data-key="${CSS.escape(focused)}"]`)?.focus();
+    if (focused) keepFocus(box, focused);
 }
 
 // Subjects: the most frequent subjects of the selection as small year profiles on one scale and
-// over the years of the time profile, the dataset pale behind them; a row toggles its subject
+// over the years of the time profile, the dataset pale behind them; a row toggles its subject. A
+// subject named like a language reads as the language of letters here, so those stand in the topics
+// view and in this list only when chosen or when the source names no other subjects
 function renderSubjects(filter) {
     const box = document.getElementById('dash-subjects');
     if (!box) return;
     const profiles = subjectProfiles(lettersBeside('subject'));
     const bySubject = new Map(profiles.subjects.map(s => [s.key, s]));
     const ranked = profiles.subjects.filter(s => s.total > 0).sort((a, b) => b.total - a.total || a.label.localeCompare(b.label, 'de'));
-    const fit = Math.min(ROW_LIMIT.subject, Math.max(3, Math.floor(box.clientHeight / ROW_HEIGHT.subject) || 6));
-    const rows = pinChosen(ranked, filter.subject, fit, key => bySubject.get(key) || { key, label: model.subjectTotals.get(key)?.label || key, total: 0, years: new Map() });
+    // Datasets outside the HSA name a language without a category that says so
+    const isLanguage = s => s.kind === 'language' || LANGUAGE_NAMES.has(s.label);
+    const topics = ranked.filter(s => !isLanguage(s));
+    // The most frequent of the omitted is the one a reader misses
+    const missing = topics.length && ranked.find(s => isLanguage(s) && s.key !== filter.subject);
+    document.getElementById('dash-topics-note').textContent = SUBJECTS_NOTE +
+        (missing ? ` Schlagwörter, die nur eine Sprache nennen, etwa „${missing.label}“, fehlen hier. Sie stehen in der Ansicht Themen.` : '');
+    const rows = pinChosen(topics.length ? topics : ranked, filter.subject, fittingRows(box, 'subject'), key => bySubject.get(key) || { key, label: model.subjectTotals.get(key)?.label || key, total: 0, years: new Map() });
     const first = model.first ?? profiles.yearMin;
     const last = model.last ?? profiles.yearMax;
     const span = Math.max(1, (last ?? 0) - (first ?? 0) + 1);
     let max = 1;
     rows.forEach(row => model.subjectTotals.get(row.key)?.years.forEach(n => { if (n > max) max = n; }));
     setCount('dash-topics-count', countOf(ranked.length, model.subjectTotals.size, 'Themen'));
-    const focused = document.activeElement?.closest?.('#dash-subjects .dash-subject')?.dataset.key;
+    const focused = box.contains(document.activeElement) && document.activeElement.dataset.key;
     box.replaceChildren(...rows.filter(Boolean).map(row => {
         const whole = model.subjectTotals.get(row.key);
         const button = element('button', 'dash-subject');
@@ -1288,30 +1105,15 @@ function renderSubjects(filter) {
             });
             return d;
         };
-        profile.append(svg('path', { d: bars(whole?.years), class: 'dash-pale' }), svg('path', { d: bars(row.years), fill: subjectColor(row.key) }));
+        profile.append(svg('path', { d: bars(whole?.years), class: 'dash-pale' }), svg('path', { d: bars(row.years), class: 'dash-fill' }));
         button.append(head, profile);
         button.addEventListener('click', () => deps.toggleSubject(row.key));
+        releaseByEscape(button);
         withTip(button, `${row.label}: ${ofLetters(row.total || 0, whole?.total || 0)}`);
         return button;
     }));
     if (rows.length === 0) box.replaceChildren(element('p', 'dash-empty', 'Keine Themen in dieser Auswahl.'));
-    if (focused) box.querySelector(`.dash-subject[data-key="${CSS.escape(focused)}"]`)?.focus();
-}
-
-/**
- * The colour of a subject (rule 5): a subject named like a language of the letters takes the
- * colour of that language, a language subject outside the coloured languages the grey of the rest,
- * every other subject the topic colour, which stands visibly outside the language coding. Colouring
- * by the most frequent language of a subject's letters was tried on the archive and gave nearly
- * every subject the colour of German, so a subject called Französisch would stand in blue.
- * @param {string} key
- * @returns {string}
- */
-function subjectColor(key) {
-    const subject = model.subjectTotals.get(key);
-    if (subject?.kind !== 'language') return view.colors.topic;
-    const code = [...model.languageTotals.keys()].find(k => languageLabel(k) === subject.label);
-    return languageColor(code ? languageCategory(code) : 'other');
+    if (focused) keepFocus(box, focused);
 }
 
 // Transmission: what the letter records carry, each as its share of the selection on a thin bar,

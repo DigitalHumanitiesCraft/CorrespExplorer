@@ -232,24 +232,28 @@
                                 <div class="dash-languages" id="dash-languages"></div>
                             </section>
                             <div class="dash-row">
-                                <section class="dash-part dash-part--persons" id="dash-persons" aria-label="Personen">
-                                    <div class="dash-head">
-                                        <button type="button" class="dash-open" data-open="network" aria-describedby="dash-open-network"><span class="dash-count" id="dash-persons-count">Personen</span></button>
-                                        <button type="button" class="dash-info" id="dash-persons-info" aria-label="Was der Kreis zeigt" aria-describedby="dash-persons-note"><i class="fas fa-circle-info" aria-hidden="true"></i></button>
-                                    </div>
-                                    <span class="visually-hidden" id="dash-open-network">öffnet das Netzwerk</span>
-                                    <p class="visually-hidden" id="dash-persons-note"></p>
-                                    <div class="dash-figure dash-canvas" id="dash-persons-figure" tabindex="0" role="group"><canvas aria-hidden="true"></canvas></div>
-                                </section>
                                 <section class="dash-part dash-part--places" id="dash-places" aria-label="Orte">
                                     <button type="button" class="dash-open" data-open="map" aria-describedby="dash-open-places"><span class="dash-count" id="dash-places-count">Orte</span></button>
                                     <span class="visually-hidden" id="dash-open-places">öffnet die Orte</span>
                                     <div class="dash-figure dash-canvas" id="dash-places-figure" tabindex="0" role="group"><canvas aria-hidden="true"></canvas></div>
                                     <div class="dash-rows hidden" id="dash-place-rows" role="group" aria-label="Häufigste Absendeorte"></div>
                                 </section>
+                                <section class="dash-part dash-part--persons" id="dash-persons" aria-label="Personen">
+                                    <div class="dash-head">
+                                        <button type="button" class="dash-open" data-open="persons" aria-describedby="dash-open-persons"><span class="dash-count" id="dash-persons-count">Personen</span></button>
+                                        <button type="button" class="dash-info" id="dash-persons-info" aria-label="Was die Liste zeigt" aria-describedby="dash-persons-note"><i class="fas fa-circle-info" aria-hidden="true"></i></button>
+                                    </div>
+                                    <span class="visually-hidden" id="dash-open-persons">öffnet die Personenliste</span>
+                                    <p class="visually-hidden" id="dash-persons-note"></p>
+                                    <div class="dash-rows" id="dash-person-rows" role="group" aria-label="Häufigste Personen"></div>
+                                </section>
                                 <div class="dash-stack" id="dash-stack">
                                     <section class="dash-part dash-part--topics" id="dash-topics" aria-label="Themen">
-                                        <button type="button" class="dash-open" data-open="topics" aria-describedby="dash-open-topics"><span class="dash-count" id="dash-topics-count">Themen</span></button>
+                                        <div class="dash-head">
+                                            <button type="button" class="dash-open" data-open="topics" aria-describedby="dash-open-topics"><span class="dash-count" id="dash-topics-count">Themen</span></button>
+                                            <button type="button" class="dash-info" id="dash-topics-info" aria-label="Was die Themen zeigen" aria-describedby="dash-topics-note"><i class="fas fa-circle-info" aria-hidden="true"></i></button>
+                                        </div>
+                                        <p class="visually-hidden" id="dash-topics-note"></p>
                                         <span class="visually-hidden" id="dash-open-topics">öffnet die Themen</span>
                                         <div class="dash-subjects" id="dash-subjects" role="group" aria-label="Häufigste Themen"></div>
                                     </section>
@@ -457,8 +461,6 @@
                             </div>
                         </div>
                     </div>
-                    <!-- The shared language key: the colours of subjects named like languages, and the language filter -->
-                    <div class="view-key" id="topics-language-key"></div>
                     <div class="tp-stage">
                         <!-- The controls of the figure stand in the figure (design.md, rule 10) -->
                         <div class="tp-bar">

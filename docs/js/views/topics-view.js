@@ -18,8 +18,6 @@ import { formatShare, topicTotals } from './persons-view.js';
 import { renderDataTable } from './view-support.js';
 import { formatNumber as fmt, plural } from '../formatters.js';
 import { findEgo } from './network-view.js';
-import { languageCategory, languageColor } from '../selection-ui.js';
-import { languageLabel } from '../constants.js';
 
 const ORDERS = ['peak', 'size', 'first'];
 const VARIANTS = ['grid', 'treemap'];
@@ -235,29 +233,9 @@ function datasetContext() {
         egoCache.letters = all;
         egoCache.ego = findEgo(all);
         egoCache.totals = new Set(all.flatMap(l => (l.mentions?.subjects || []).map(subjectKey))).size;
-        egoCache.languages = [...new Set(all.map(l => l.language?.code).filter(Boolean))];
     }
     return egoCache;
 }
-
-/**
- * The colour of a subject (rule 5), as on the start view: a subject named like a language of the
- * letters takes the colour of that language, a language subject outside the coloured languages the
- * grey of the rest. Every other subject keeps the data tone of the figure (null).
- * @param {{kind: string, label: string}} subject
- * @returns {string|null}
- */
-function subjectHue(subject) {
-    if (subject.kind !== 'language') return null;
-    const code = datasetContext().languages.find(c => languageLabel(c) === subject.label);
-    return languageColor(code ? languageCategory(code) : 'other');
-}
-
-// The four shades of a hue, mixed as the data shades --tp-step-1 to 4 in topics.css
-const hueSteps = (hue, paper, text) => [
-    `color-mix(in srgb, ${hue} 18%, ${paper})`, `color-mix(in srgb, ${hue} 40%, ${paper})`,
-    `color-mix(in srgb, ${hue} 66%, ${paper})`, `color-mix(in srgb, ${hue} 55%, ${text})`
-];
 
 /**
  * Subjects shown and in the dataset, for the title of the view; null before the first render
@@ -279,16 +257,7 @@ export function renderTopicsList() {
     readInk();
     const beside = lettersBesideSubject();
     const profiles = subjectProfiles(beside);
-    profiles.subjects.forEach(s => {
-        s.hue = subjectHue(s);
-        s.steps = s.hue ? hueSteps(s.hue, ink.paper, ink.text) : null;
-    });
     const kinds = new Set(profiles.subjects.map(s => s.kind));
-    // The shared key explains the language colours of the subjects and is the language filter;
-    // its last mark names the data tone of the other subjects
-    deps.renderLanguageKey?.(el('topics-language-key'), {
-        others: profiles.subjects.some(s => !s.hue) ? [{ label: 'Thema', color: ink.topic }] : []
-    });
     model = {
         profiles,
         letterCount: beside.length,
@@ -588,9 +557,7 @@ function renderMap() {
         const fits = w >= 46 && h >= 24;
         const inner = escapeHtml(d.s.label);
         const cls = chosen ? 'tp-area tp-area--chosen' : 'tp-area';
-        // A language takes its colour here as in the grid (rule 5)
-        const hue = d.s?.hue ? `--tp-hue:${d.s.hue};` : '';
-        return `<li role="option" class="${cls}" data-i="${i}" data-key="${escapeHtml(key)}" aria-selected="${chosen}" aria-label="${escapeHtml(label)}" tabindex="${key === current ? 0 : -1}" style="${hue}left:${n.x0.toFixed(1)}px;top:${n.y0.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px">${fits ? `<span class="tp-area__name">${inner}</span>` : ''}</li>`;
+        return `<li role="option" class="${cls}" data-i="${i}" data-key="${escapeHtml(key)}" aria-selected="${chosen}" aria-label="${escapeHtml(label)}" tabindex="${key === current ? 0 : -1}" style="left:${n.x0.toFixed(1)}px;top:${n.y0.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px">${fits ? `<span class="tp-area__name">${inner}</span>` : ''}</li>`;
     }).join('');
     if (focusedKey) list.querySelector('[tabindex="0"]')?.focus();
 }
@@ -730,7 +697,7 @@ function draw() {
                 ctx.globalAlpha = [0.3, 0.5, 0.75, 1][step - 1];
                 ctx.fillStyle = ink.chosen;
             } else {
-                ctx.fillStyle = (s.steps || ink.steps)[step - 1];
+                ctx.fillStyle = ink.steps[step - 1];
             }
             ctx.fillRect(plotX0 + (year - yearMin) * cellW + 0.5, y0, Math.max(1, cellW - 1), cellH);
             ctx.globalAlpha = 1;

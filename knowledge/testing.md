@@ -437,6 +437,19 @@ Eine unabhängige Durchsicht des Änderungssatzes in Chrome, Firefox und WebKit 
 
 Eine Leserin ohne Vorwissen (Subagent) verstand Mitte, Abstand und Ansicht, aber nicht, welches Jahr der Winkel meint. Darauf geht „erster Brief“ zurück. Offen aus ihrer Lesung sind der dichte Außenring und die Wörter „Netzwerk“ und „Gesamtnetz“ nebeneinander.
 
+### Vereinfachte Übersicht am 2026-12-23
+
+Unit-Tests und alle Browser-Suiten bestanden. Die Zahlen der zehn Personen, die Sprachanteile und die Briefe von 1913 stimmen mit einer Auszählung der HSA-Datei überein. Mit Sprache, Jahr, Person und Ort als Filter änderten sich jeweils die Zahlen aller übrigen Teile. Die Dichte liegt auf breiten Fenstern in den Grenzen, auf dem Telefon sind es weiterhin zu viele Bedienelemente, vor allem Kopfzeile, Sprachen und Personenzeilen.
+
+Eine unabhängige Durchsicht mit dreizehn hochgeladenen Beständen fand Fehler, die danach behoben wurden.
+
+- Beim Lösen einer gewählten Person außerhalb der zehn ging der Tastaturfokus verloren. Er bleibt jetzt in der Liste, Escape löst die Wahl.
+- „Baskisch“ stand in anderen Beständen weiter unter den Themen, weil die Art des Schlagworts dort fehlt. Jetzt zählt auch der Name.
+- Bei einem Briefwechsel mit nur einem Partner stand ein sinnloser Satz zur Überlieferung, und zwei Personen mit gleich vielen Briefen waren ungleich dargestellt.
+- Zwischen 768 und 1200 Pixeln waren Namen von Personen abgeschnitten.
+
+[smoke.py](../tests/browser/smoke.py) prüft Fokus und ungekürzte Namen in fünf Breiten, [explorer_rework.py](../tests/browser/explorer_rework.py) die zehn Personen gegen die Daten und die Farbe der gewählten Sprache. Zwei Leserinnen ohne Vorwissen (Subagenten) verstanden Bestand, Zeit, Personen und die Bedeutung von Farbe und Blässe. Auf ihre Hinweise gehen die Ortsnamen auf der Karte, die Grundlinien der Themen und die leeren Kästchen nicht gewählter Sprachen zurück. Offen aus ihrer Lesung: Die Größe der Kreise hat keine Legende, das Zeichen ↗ liest sich als externer Link, „CMIF öffnen“ ist ohne Vorwissen unklar. Nicht geprüft sind ein physisches Telefon und ein Screenreader.
+
 ### Bedienprüfung der Raum-Zeit-Ansicht
 
 Am 2026-11-14 bediente ein unabhängiger Agent die Raum-Zeit-Ansicht mit echtem Zeiger und echter Tastatur an zwölf festen Aufgaben, am eingecheckten Stand vor den Korrekturen. Die zwölf Aufgaben selbst sind im Repository nicht festgehalten, Befund und Korrekturen gibt diese Zusammenfassung nach dem Bericht der koordinierenden Session wieder.

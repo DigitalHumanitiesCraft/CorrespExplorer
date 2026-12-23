@@ -46,6 +46,15 @@ Ohne Entscheidung möglich:
 
 ## Einträge
 
+### 2026-12-23 Übersicht vereinfacht
+
+- Anlass: Der Operator fand die Übersicht „fast zu voll oder ?“ und stimmte der Vereinfachung zu, übermittelt von der koordinierenden Session ([Wortlaut und Herkunft des Vorschlags](design.md#2026-12-23-übersicht-zu-voll)).
+- Geändert: Personen als Liste mit Balken statt des Kreises, größere Karte mit vier Ortsnamen, fünf Themen ohne Sprachnamen, Farbe der Sprachen nur in der Zeit und bei gewählter Sprache überall, Anteile in der Legende. In der Ansicht Themen entfielen Sprachlegende und Sprachfarben.
+- Verworfen: die zentrale Person mit Balken, weil Schuchardt mit allen Briefen jeden anderen Balken zu einem Strich verkürzte.
+- Befund: Ein Leser hielt das Grau der übrigen Sprachen für das Blasse der Balken. Nicht gewählte Sprachen haben deshalb in allen Ansichten ein leeres Kästchen.
+- Belege: [testing.md](testing.md#vereinfachte-übersicht-am-2026-12-23).
+- Offen: Das Urteil des Operators.
+
 ### 2026-12-23 Darstellungen als Menü, Netzwerk mit einer Bedienzeile
 
 - Anlass: Rückmeldung des Operators zu einem Bildschirmfoto des Netzwerks, übermittelt von der koordinierenden Session ([Wortlaut](design.md#2026-12-23-menü-und-eine-zeile-im-netzwerk)).

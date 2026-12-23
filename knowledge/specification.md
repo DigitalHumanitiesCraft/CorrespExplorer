@@ -78,7 +78,7 @@ Als Forschende möchte ich beim Laden eines Datensatzes eine Übersicht sehen, u
 - Quelle aus dem teiHeader mit Publisher, Lizenz und Änderungsvermerk.
 - Grafiken, die einander filtern, statt Einstiegskacheln (Entscheidung des Operators vom 2026-11-14).
 
-Stand: bedient. Explorer, Reiter „Übersicht“: Dashboard aus Zeit mit Sprachlegende, Personen, Orten, Themen und Überlieferung ([design.md](design.md#startansicht-des-explorers)), die Beschreibung des Bestands mit den drei Angaben zur Datenlage unter „Bestand und Datenlage“ in der Filterseitenleiste. Im Stand von `b189cb5` vom Operator gesehen und gutgeheißen, der spätere Stand nicht.
+Stand: bedient. Explorer, Reiter „Übersicht“: Dashboard aus Zeit mit Sprachlegende, Personen, Orten, Themen und Überlieferung ([design.md](design.md#startansicht-des-explorers)), die Beschreibung des Bestands mit den drei Angaben zur Datenlage unter „Bestand und Datenlage“ in der Filterseitenleiste. Im Stand von `b189cb5` vom Operator gesehen und gutgeheißen, der spätere, am 23. Dezember 2026 vereinfachte Stand nicht.
 
 Aufgabe: Wie viele Briefe sind auf den Tag datiert? Antwort: Zahl der Briefe mit `datePrecision` „day“.
 
