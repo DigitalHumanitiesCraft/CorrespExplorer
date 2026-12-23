@@ -447,7 +447,11 @@ Zu einem Handybild aus einem anderen Projekt gesagt, von der koordinierenden Ses
 
 > mobiel si tnicht so wirhcti! dfaass kann gerne reduziert sein udn wir fokussieren uns auf desktop!
 
-Folge: Neue Fassungen werden am Desktop fertiggestellt und beurteilt. Auf dem Telefon genügt eine reduzierte Fassung, in der nichts abgeschnitten ist.
+Danach, als Bestätigung für alle Oberflächen:
+
+> ja schon! wobnei wir schon eine sinnvole handy anscith brauchen. aber eben reduziert
+
+Folge: Neue Fassungen werden am Desktop fertiggestellt, gemessen und beurteilt. Auf dem Telefon genügt eine reduzierte, aber sinnvolle Fassung, in der nichts abgeschnitten ist. Die Übersicht erfüllt das, Zeit, Karte, Personen und Themen stehen dort untereinander. Die Karte dürfte dort auf einen Link zu den Orten schrumpfen, die Session hat sie behalten, weil sie bedienbar ist.
 
 ### 2026-12-23, Übersicht zu voll
 
