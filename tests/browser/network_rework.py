@@ -149,6 +149,17 @@ def check(page: Page, base: str, width: int, exchanges: set[str]) -> None:
     expect(page.locator("#network-type")).to_be_visible()
     expect(scope).to_be_focused()
     expect(scope).to_contain_text("Gesamtnetz")
+    # Around Koehler stand mentioned persons with and without letters of their own. Words mark
+    # the names that cannot be chosen, colour alone does not separate them enough
+    page.goto(base + ROUTE + "&variant=mentions&person=49335637")
+    _loaded(page)
+    rows = page.locator(".ego-row--outer")
+    chosen = rows.filter(has=page.locator("button.ego-row__name"))
+    marked = rows.filter(has=page.locator(".ego-row__note"))
+    expect(chosen.first).to_be_attached()
+    expect(marked.first).to_contain_text("ohne Briefe")
+    assert chosen.count() + marked.count() == rows.count()
+    expect(chosen.locator(".ego-row__note")).to_have_count(0)
     print(
         width,
         len(exchanges),

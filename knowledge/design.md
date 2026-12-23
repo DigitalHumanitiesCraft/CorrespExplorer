@@ -94,7 +94,7 @@ Die Startansicht, Reiter „Übersicht“, ist ein Dashboard kleiner echter Dars
 - Themen: die fünf häufigsten Themen der Auswahl als kleine Jahresprofile auf einer Skala, jedes mit Grundlinie unter seinem Namen. Schlagwörter, die nur eine Sprache nennen, fehlen hier, außer sie sind gewählt oder der Bestand hat keine anderen. Das Infozeichen sagt es mit einem Beispiel, beim Archiv „Baskisch“, die Ansicht Themen zeigt alle.
 - Überlieferung: der Anteil jedes Merkmals der Briefsätze als dünner Balken, nur wo der Bestand mindestens zwei Merkmale enthält.
 
-Farbe bedeutet auch hier die Sprache, sie steht aber nur in der Zeit. Personen, Orte und Themen sind ein neutraler Ton. Die Namen stehen in der Linkfarbe, weil sich die Zeilen wählen lassen, und unterstreichen sich erst beim Zeigen und im Fokus. Dasselbe gilt für die Liste neben dem Netzwerk, deren Briefzahl zusätzlich einen Pfeil hat. Ist genau eine Sprache gewählt, erhält ihre Auswahl in allen Teilen deren Farbe.
+Farbe bedeutet auch hier die Sprache, sie steht aber nur in der Zeit. Personen, Orte und Themen sind ein neutraler Ton. Die Namen stehen in der Linkfarbe, weil sich die Zeilen wählen lassen, und unterstreichen sich erst beim Zeigen und im Fokus. Dasselbe gilt für die Liste neben dem Netzwerk, deren Briefzahl zusätzlich einen Pfeil hat. Wer dort selbst keine Briefe im Bestand hat, lässt sich nicht ins Zentrum rücken. Neben diesen Namen steht „ohne Briefe“, weil sich Linkfarbe und Textfarbe allein zu wenig unterscheiden. Ist genau eine Sprache gewählt, erhält ihre Auswahl in allen Teilen deren Farbe.
 
 Die Zahlen von Personen, Orten und Themen stehen als Überschriften in der Form „143 von 774 Absendeorten“ (`countOf()`), die Zahl der Briefe in der Auswahlzeile.
 

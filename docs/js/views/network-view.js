@@ -2370,9 +2370,10 @@ function renderEgoList(model) {
             count = plural(p.letters, 'Brief', 'Briefe');
             countLabel = `${count} zwischen ${p.name} und ${centre.name} zeigen`;
         } else {
+            // Link colour and ink differ by about 2:1 only, so words mark the names that cannot be chosen
             nameEl = p.writesLetters
                 ? `<button type="button" class="ego-row__name" data-action="centre" aria-label="${name} ins Zentrum">${name}</button>`
-                : `<span class="ego-row__name">${name}</span>`;
+                : `<span class="ego-row__name">${name} <small class="ego-row__note">ohne Briefe</small></span>`;
             count = `${formatNumber(p.mentions)}× erwähnt`;
             countLabel = `${plural(p.mentions, 'Brief', 'Briefe')} zeigen, die ${p.name} erwähnen`;
         }
