@@ -496,7 +496,7 @@ function renderComparisonResults(initialExchanges) {
     if (!resultsContainer || !comparisonA || !comparisonB) return;
 
     comparisonData = buildComparisonData(
-        comparisonMode, comparisonA, comparisonB
+        comparisonMode, comparisonA, comparisonB, getFilteredLetters()
     );
     const { metricsA, metricsB, lettersA, lettersB } = comparisonData;
 
