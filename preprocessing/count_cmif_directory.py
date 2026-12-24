@@ -29,7 +29,7 @@ UNKNOWN_PLACE = re.compile(r"^\W*$|^\[?(unbekannt|unknown|ohne ort|o\. ?o\.|s\. 
 SPAN_START = ("from", "notBefore")
 SPAN_END = ("to", "notAfter")
 GEONAMES = re.compile(r"geonames\.org/(\d+)")
-COORDINATES = Path(__file__).resolve().parent.parent / "docs" / "data" / "geonames_coordinates.json"
+COORDINATES = Path(__file__).resolve().parent.parent / "docs" / "app" / "data" / "places.json"
 GAP_YEARS = 40
 GAP_SHARE = 0.05
 
@@ -96,6 +96,7 @@ def count(folder: Path, located: set[str], item: tuple[str, dict]) -> dict:
     numbered = 0
     mapped = 0
     received_at = 0
+    received_mapped = 0
     to_the_day = 0
     undated = 0
     years: Counter = Counter()
@@ -121,6 +122,7 @@ def count(folder: Path, located: set[str], item: tuple[str, dict]) -> dict:
                 year = None
                 place = None
                 goal = False
+                goal_mapped = False
                 exact = False
                 for action in node:
                     kind = action.get("type")
@@ -140,9 +142,12 @@ def count(folder: Path, located: set[str], item: tuple[str, dict]) -> dict:
                             exact = bool(re.fullmatch(r"\d{4}-\d\d-\d\d", child.get("when") or ""))
                         elif name == "placeName" and kind == "received":
                             goal = goal or not UNKNOWN_PLACE.match(text(child))
+                            number = GEONAMES.search(child.get("ref") or "")
+                            goal_mapped = goal_mapped or (number is not None and number[1] in located)
                         elif name == "placeName" and kind == "sent" and place is None:
                             place = child
                 received_at += goal
+                received_mapped += goal_mapped
                 to_the_day += exact
                 persons.update(parties)
                 senders.update(sent)
@@ -150,10 +155,10 @@ def count(folder: Path, located: set[str], item: tuple[str, dict]) -> dict:
                     undated += 1
                 else:
                     years[year] += 1
-                if place is not None and not UNKNOWN_PLACE.match(text(place)):
+                number = GEONAMES.search(place.get("ref") or "") if place is not None else None
+                if number or (place is not None and not UNKNOWN_PLACE.match(text(place))):
                     placed += 1
                     places[text(place)] += 1
-                    number = GEONAMES.search(place.get("ref") or "")
                     numbered += number is not None
                     mapped += number is not None and number[1] in located
                 relations = {ref.get("type") or "" for ref in node.iter() if ref.get("type")}
@@ -179,6 +184,7 @@ def count(folder: Path, located: set[str], item: tuple[str, dict]) -> dict:
         "letters_with_geonames": numbered,
         "letters_with_coordinates": mapped,
         "letters_with_place_of_receipt": received_at,
+        "letters_with_mapped_receipt": received_mapped,
         "letters_dated_to_the_day": to_the_day,
         "all_persons": [[k, names[k], n, senders[k]] for k, n in ranked],
         "main_places": places.most_common(3),
@@ -208,7 +214,9 @@ def main() -> None:
     arguments = parser.parse_args()
     manifest = json.loads((arguments.folder / "manifest.json").read_text(encoding="utf-8"))
     work = [item for item in manifest.items() if item[1]["status"] == 200]
-    located = set(json.loads(COORDINATES.read_text(encoding="utf-8"))["coordinates"])
+    located = {
+        n for n, p in json.loads(COORDINATES.read_text(encoding="utf-8"))["places"].items() if len(p) == 2
+    }
     with ProcessPoolExecutor(6) as pool:
         records = list(pool.map(partial(count, arguments.folder, located), work, chunksize=4))
     arguments.output.with_name(arguments.output.stem + "-persons.json").write_text(

@@ -252,6 +252,14 @@ Rückmeldungen und Antworten zum Atlas bis zum 24. Dezember 2026 gelten einer Se
 
 Die Sätze des Operators stehen hier wörtlich und vollständig, in der Folge, in der er sie gab, damit sie jeden Umbau überleben. Die Sätze vom 2026-11-14 stammen aus diktierten Eingaben, „Fuse“ ist als „Views“ zu lesen, „Staat“ als „Start“, Namen in eckigen Klammern sind ergänzt. Jeder Satz hat eine Zeile dazu, was daraus folgte und ob es am Bildschirm steht. „Am Bildschirm“ heißt bei den Einträgen vom November im Code am Stand `65ea4b8` vorhanden. Abgenommen hat der Operator nichts davon, seine Zustimmungen sind als solche genannt.
 
+### 2026-12-24, zur Ortstabelle
+
+Auf die Frage, ob die Datei allCountries.zip von GeoNames heruntergeladen und daraus die Ortstabelle gebaut werden darf:
+
+> Ja, herunterladen
+
+Folge: Die Tabelle liegt in `docs/app/data/places.json` (data.md, Coordinates).
+
 ### 2026-12-24, zu Kopien der Editionen und zu den Entwürfen der Startseite
 
 Auf die Frage, ob die 512 gelisteten Dateien einmal heruntergeladen und ausgezählt werden dürfen:

@@ -73,7 +73,7 @@ An interval with only a start date can still look like an exact date, which is a
 
 ## What the holdings contain
 
-Counted on 24 December 2026 from the CMIF files, as shares of all letters. A place counts when the file gives a GeoNames number. CMIF holds no coordinates, so the map depends on the table `docs/data/geonames_coordinates.json`, which was made for the Schuchardt archive.
+Counted on 24 December 2026 from the CMIF files, as shares of all letters. A place counts when the file gives a GeoNames number. CMIF holds no coordinates. The column on coordinates describes the table `docs/data/geonames_coordinates.json` of the published application, which was made for the Schuchardt archive. The new application has its own table ([Coordinates](#coordinates)).
 
 | Holding | Letters | Written by the central person | Exact day | GeoNames number | Coordinates in the table | Language |
 |---|---|---|---|---|---|---|
@@ -88,7 +88,7 @@ Counted on 24 December 2026 from the CMIF files, as shares of all letters. A pla
 What follows for the application:
 
 - Time, persons and places can be shown for every one of these holdings. Languages and topics cannot be counted on. Stefan Zweig Digital, which is not in the table, has no GeoNames numbers, so the map too can be missing.
-- The missing coordinates are a gap of our table and not of the holdings. A larger table has to ship with the application, because a request to a service for every place would pass on what a user has loaded.
+- The missing coordinates were a gap of our table and not of the holdings. The new application ships a larger one, because a request to a service for every place would pass on what a user has loaded.
 - Direction separates nothing where all letters go to one person.
 - The figures describe seven holdings. For CMIF in general the count of all listed files below decides.
 
@@ -105,6 +105,18 @@ What follows for the application:
 
 Of the holdings studied, each with 600 letters or more has at least 97 percent of its letters around one person. Among all listed files this is not so general, and topics occur only in the Schuchardt archive.
 
+## Coordinates
+
+`preprocessing/build_place_table.py` looks up every GeoNames number of a place of dispatch or receipt in the listed files. These are 7,449 numbers, and 7,446 have coordinates.
+
+- Nine numbers were joined with others by GeoNames and are missing from the export, among them the one for Wittenberg with 7,913 mentions. Their successors come from the redirects of GeoNames.
+- Three numbers are unknown to GeoNames, for Brijuni, Unterhittnau and Basel, together 30 mentions.
+- 89 numbers stand for a country, a region or a sea, for example Denmark or Palestine. They get no point, because their middle is no place where a letter was written.
+- 62 numbers mean a canton, a province or a city state while the file writes the name of the town, for example Basel, Bremen or Zürich. The town is taken.
+- 683 numbers are also in the table of the published application, which comes from Wikidata. 659 agree within ten kilometres, and 21 of the other 24 are countries and regions.
+
+About 178 numbers contradict the name written beside them, on about 1,200 mentions. In one group "Berlin" stands 152 times with the number of Sztynort in Masuria, in another "Detmold" 85 times with that of Dessau. The list comes from comparing names, so it also holds harmless cases such as "St. Cloud". The application follows the number and corrects nothing, so a wrong number puts the letter at a wrong place. Whether it should warn the reader is open.
+
 ## Holdings listed by correspSearch
 
 The bundled directory `docs/data/atlas/catalog.json`, retrieved on 28 November 2026, lists 512 CMIF files with title, provider and address. With the operator's consent they were fetched once on 24 December 2026 into a folder outside the repository (`preprocessing/fetch_cmif_directory.py`) and counted (`preprocessing/count_cmif_directory.py`).
@@ -119,7 +131,7 @@ The bundled directory `docs/data/atlas/catalog.json`, retrieved on 28 November 2
 | One side only | in 131 files the main person wrote either all letters or none |
 | Exact day | 85 percent of the records. 8 percent have no year, in 306 files |
 | Place of dispatch | 88 percent of the records, with a GeoNames number 85 percent. 10 files have no number at all |
-| Coordinates in our table | 49 percent of the records. The table has 795 places, the files name 7,015. In 177 files it covers fewer than half of the numbered places of dispatch |
+| Coordinates | 85 percent of the records with the new table, 49 percent with that of the published application. In 41 files fewer than half of the letters stand on the map |
 | Place of receipt | 32 percent of the records in 266 files, in 148 of them on at least half. Nearly complete with Lavater, Wieland, Spohr and Schnitzler, absent or rare with Schuchardt, both Goethe files, Trew and Leibniz |
 | Languages | 23 percent of the records, in 155 files |
 | Topics | the Schuchardt archive only |
@@ -133,7 +145,7 @@ For the files a browser cannot read, the interface of correspSearch delivers ten
 What follows for the application:
 
 - Routes and distances can be shown for the files that name places of receipt. The assumption that this is impossible came from seven holdings and is withdrawn.
-- The map of most holdings stays incomplete until the table of coordinates is larger.
+- Where a letter is missing from the map, the file gives no number or names a country or region, with very few exceptions.
 - A holding without a central person is rare and belongs to the largest, so its view needs its own trial.
 - A letter that stands in several editions is named as such and never merged, if the operator confirms the rule.
 
@@ -143,7 +155,7 @@ What follows for the application:
 - Two correspondents have an authority without a number (letters 12206 and 11658), so the number is tested and never the authority.
 - One VIAF number (10370821) stands for two persons in the archive, Jacob Stürzinger and Eva Seifert. They count as one correspondent, and the application does not correct it.
 - Ladin is coded as `None` in the source and is a language.
-- Geneva has coordinates in the coordinate table and none in the letter file, which leaves 41 letters off the map.
+- Geneva has coordinates in both coordinate tables and none in the letter file, which leaves 41 letters off the map until the archive too passes through `places.js`.
 - Letters loaded through correspSearch are not checked for implausible years, and their persons and places carry no precision. The redesign treats both ways of loading alike.
 - German words reach the data layer today, as labels of languages, partial dates and titles. They move to the interface before a second language is added.
 - Zero is a valid coordinate. Weekdays are not named before 1700, because sources seldom state the calendar.

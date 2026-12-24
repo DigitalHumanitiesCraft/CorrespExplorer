@@ -1,6 +1,8 @@
 """Open every packed edition copy in a browser and compare its letters with the counted number.
 
-Needs a running server for docs/. Usage: python verification/app/check_edition_copies.py <address of docs/>
+With the output of count_cmif_directory.py it also compares how many places of dispatch and of receipt stand on the map.
+Needs a running server for docs/.
+Usage: python verification/app/check_edition_copies.py <address of docs/> [counts.json]
 """
 
 import asyncio
@@ -18,7 +20,9 @@ OPEN = """async source => {
     const start = performance.now();
     try {
         const data = await openCopy(source);
-        return { letters: data.letters.length, skipped: data.meta.skippedRecords || 0,
+        return { letters: data.letters.length,
+            mapped: data.letters.filter(letter => Number.isFinite(letter.place_sent?.lat)).length,
+            received: data.letters.filter(letter => letter.places_received?.some(p => Number.isFinite(p.lat))).length, skipped: data.meta.skippedRecords || 0,
             merged: data.meta.mergedRecords || 0, ms: performance.now() - start };
     } catch (error) { return { error: error.message.slice(0, 160) }; }
 }"""
@@ -43,6 +47,22 @@ async def main() -> None:
         await asyncio.gather(*(work(browser, address, queue, results) for _ in range(PAGES)))
         await browser.close()
     failed = [(c, r) for c, r in results if "error" in r]
+    counted = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8")) if len(sys.argv) > 2 else []
+    mapped = {c["source"]: (c["letters_with_coordinates"], c["letters_with_mapped_receipt"]) for c in counted}
+    off_map = [
+        (c, r)
+        for c, r in results
+        if "error" not in r
+        and mapped.get(c["source"], (r["mapped"], r["received"])) != (r["mapped"], r["received"])
+    ]
+    print(
+        sum(r.get("mapped", 0) for _, r in results),
+        "letters on the map,",
+        sum(r.get("received", 0) for _, r in results),
+        "with a place of receipt,",
+        len(off_map),
+        "copies differ",
+    )
     other = [(c, r) for c, r in results if "error" not in r and r["letters"] != c["letters"]]
     print(
         total,
@@ -54,11 +74,11 @@ async def main() -> None:
         round(time.time() - start),
         "s",
     )
-    for copy, result in failed + other:
-        print(copy["file"], copy["title"][:60], copy["letters"], result)
+    for copy, result in failed + other + off_map:
+        print(copy["file"], copy["title"][:60], copy["letters"], mapped.get(copy["source"]), result)
     slow = sorted((r["ms"], c["title"][:50]) for c, r in results if "ms" in r)[-5:]
     print("slowest while", PAGES, "run at once", slow)
-    sys.exit(bool(failed or other))
+    sys.exit(bool(failed or other or off_map))
 
 
 asyncio.run(main())

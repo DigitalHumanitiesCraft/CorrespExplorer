@@ -41,10 +41,10 @@ For Phase 5:
 
 - With two persons the one row has to fill the surface, and the strip has to go. An exchange has to be chosen as a pair, because the heading can count letters of a person that do not involve the central one (Marty 1,407 against 1,367 in the row). The name and source of the holding are still fixed.
 - Places are not found by their English names ("Geneva"), the note on letters without a year does not say who wrote them, the two year fields apply one after the other, and four persons have to be looked up one by one.
-- A table of coordinates for holdings other than Schuchardt. The download of the GeoNames export needs the operator's consent.
+- The Schuchardt archive still takes its coordinates from the old table. GeoNames has to be named on the page of sources.
+- Whether a letter whose place name contradicts its number is marked for the reader (data.md, Coordinates).
 - The Theologenbriefwechsel, a large holding without a central person, is counted and not yet tried.
 - The order by share divides by all letters of an exchange and not by those with topics (data.md, counting rule 7).
-- `copies.js` adds no coordinates, so the two numbers of Vienna stay apart in a copy.
 - Module tests for holdings other than Schuchardt, for pairs without a central person, and for the traps named in evaluation.md.
 
 Not yet asked of the sources:
@@ -65,6 +65,14 @@ Candidates for removal, not removed:
 Not read: the chapter "Chronologies of the Republic of Letters" in Hotson and Wallnig (2019), which probably uses rows on a shared time axis.
 
 ## Entries
+
+### 2026-12-24 Places of all listed editions have coordinates
+
+- Trigger: the operator's consent to the download of the GeoNames export ("Ja, herunterladen").
+- Found: the share of letters on the map rises from 49 to 85 percent. GeoNames had joined the number of Wittenberg with another. Countries had a point in the published application. Some files give a number that contradicts the name.
+- Decided: countries and regions get no point, a canton written for its town gets the town, wrong numbers of a source are listed and not corrected.
+- Changed: `preprocessing/build_place_table.py`, `docs/app/js/places.js`, `docs/app/js/copies.js`, the table `docs/app/data/places.json`, data.md, architecture.md.
+- Evidence: `verification/app/check_edition_copies.py` compares places of dispatch and receipt on the map with the independent count in all 227 copies. No copy differs, and 107 differ when the places of receipt are left out on purpose. `verification/app/places.test.mjs` uses real letters of the archive.
 
 ### 2026-12-24 Knowledge base checked against all listed holdings, reviewed and corrected
 

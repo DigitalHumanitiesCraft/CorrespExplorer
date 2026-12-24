@@ -1,6 +1,7 @@
 // Copies of editions whose own server refuses a page on another site. preprocessing/
 // build_edition_copies.py packs them unchanged, so they pass through the same import as any file.
 import { importCMIF } from '../../js/cmif-parser.js';
+import { withPlaces } from './places.js';
 
 const FOLDER = new URL('../data/editions/', import.meta.url);
 let index;
@@ -28,5 +29,5 @@ export async function openCopy(source, { signal } = {}) {
     const xml = await new Response(packed.body.pipeThrough(new DecompressionStream('gzip'))).text();
     const data = await importCMIF(xml.replace(/^\uFEFF/, ''), null, { signal });
     data.sourceInfo = { type: 'copy', source, retrieved: copy.retrieved };
-    return data;
+    return withPlaces(data);
 }

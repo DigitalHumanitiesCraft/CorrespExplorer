@@ -43,7 +43,7 @@ This document says what the redesigned application has to do, how a person can t
 |---|---|
 | Schuchardt | everything at once, most exchanges surviving from one side |
 | Letters to Goethe | letters in one direction only, no topics |
-| Brentano | no languages, coordinates for fewer than half of the letters |
+| Brentano | no languages, 594 letters without a GeoNames number |
 | Rollett | hardly any exact day, a year 9999 |
 | Gauss and Bessel | two persons, so the exchange is the page |
 | Theologenbriefwechsel | nobody on more than nine percent of the letters, so the strongest pairs take the place of persons. Counted, not yet tried |

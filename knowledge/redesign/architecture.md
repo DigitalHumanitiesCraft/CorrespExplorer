@@ -44,6 +44,7 @@ The first slice lies in `docs/app/`. Each file has one task. `copies.js` was add
 | `panel.js` | the list of chosen letters and the single letter |
 | `search.js` | persons, places, topics, languages and dates in one field |
 | `address.js` | state to address and back |
+| `places.js` | adds coordinates from the place table, none for countries and regions |
 | `copies.js` | opens the packed copy of an edition through the import of the published application |
 | `dom.js` | builds elements of the page |
 | `language.js`, `de.js`, `en.js` | formats and the two catalogues |
@@ -59,9 +60,9 @@ Marks are drawn on a canvas and found again by geometry. Names, numbers, the sen
 
 The shipped letter file has 18.8 MB, 1.63 MB after compression, and is about 70 percent of the first load. The new interface reads `docs/data/hsa-compact.json` instead, a columnar form with shared persons, places and topics of 0.94 MB, 271 KB after compression. `preprocessing/build_compact_archive.mjs` produces it and stops when a letter expanded from it differs from the original in any field. The present file stays for old addresses and as the reference of the tests.
 
-The map of other holdings needs more coordinates than the present table has ([data.md](data.md#what-the-holdings-contain)). Planned is a table of places built in advance from the GeoNames export, loaded when a map is shown, so that no place of a user's file is asked for elsewhere. Its extent and size are not settled. The files listed by correspSearch name 7,015 places, of which the present table has 680. The download of the GeoNames export needs the operator's consent.
+Coordinates come from the table `docs/app/data/places.json`, built in advance by `preprocessing/build_place_table.py` from the GeoNames export of 24 December 2026 and loaded through `docs/app/js/places.js`, so that no place of a user's file is asked for elsewhere. It holds all places of dispatch and receipt that the files listed by correspSearch name with a number, about 200 KB and 77 KB compressed. A place that occurs only in a user's own file stays without coordinates and is listed. The export itself lies outside the repository. GeoNames is licensed CC BY 4.0, so the page on sources has to name it before the release.
 
-Copies of editions lie compressed in `docs/app/data/editions/`, about 10 MB for 227 files, and are unpacked in the browser. The largest were read within three seconds while five ran at once. `copies.js` adds no coordinates yet, so the rule that joins the two numbers of Vienna does not work on them.
+Copies of editions lie compressed in `docs/app/data/editions/`, about 10 MB for 227 files, and are unpacked in the browser. The largest were read within three seconds while five ran at once. `copies.js` adds the coordinates, and the rule that joins the numbers of Vienna works on them.
 
 Letters expanded from this form share their person and place objects. The functions that add coordinates write into these objects and have to be adapted.
 

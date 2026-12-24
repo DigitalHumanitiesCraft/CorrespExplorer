@@ -33,6 +33,8 @@ const MUTATIONS = [
     ['a missing translation', 'en.js', "    noDate: ", "    noDates: "],
     ['a German text in English', 'en.js', /clear: '[^']*'/, "clear: 'Auswahl aufheben'"],
     ['plural in English', 'en.js', "n === 1 ? 'letter' : 'letters'}`,\n    title", "n < 2 ? 'letter' : 'letters'}`,\n    title"],
+    ['an area stands at no point', 'places.js', "if (area) place.area = area;\n        else if", 'if'],
+    ['located places keep their coordinates', 'places.js', 'Object.assign(place, { lat, lon })', 'Object.assign(place, { lat })'],
     ['a word outside the catalogues', 'panel.js', "const PAGE = 60;", "const PAGE = 60;\nconst note = 'Bitte warten Sie';"]
 ];
 
@@ -41,7 +43,7 @@ for (const part of ['docs/app', 'docs/js', 'verification/app']) fs.cpSync(path.j
 fs.mkdirSync(path.join(copy, 'docs/data'));
 fs.copyFileSync(path.join(root, 'docs/data/hsa-compact.json'), path.join(copy, 'docs/data/hsa-compact.json'));
 
-const run = () => spawnSync(process.execPath, ['--test', ...['domain', 'language'].map(name => path.join(copy, `verification/app/${name}.test.mjs`))], { encoding: 'utf8', cwd: copy });
+const run = () => spawnSync(process.execPath, ['--test', ...['domain', 'language', 'places'].map(name => path.join(copy, `verification/app/${name}.test.mjs`))], { encoding: 'utf8', cwd: copy });
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
 const own = MUTATIONS.filter((_, i) => i % parts === part - 1);
 let survived = 0;
