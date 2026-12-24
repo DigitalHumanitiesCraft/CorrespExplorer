@@ -1317,6 +1317,10 @@ function paramsForView(view, urlParams) {
     return newParams;
 }
 
+const FILTER_STEP_MS = 800;
+let lastFilterChange = -Infinity;
+let closedLetterQuery = null;
+
 function updateUrlState(variantNavigation = false) {
     const urlParams = routeParams();
     for (const link of document.querySelectorAll('.view-groups a')) {
@@ -1335,7 +1339,7 @@ function updateUrlState(variantNavigation = false) {
     const newUrl = window.location.pathname + '?' + visible;
 
     // A view change is a navigation step with its own history entry, so Back returns to the
-    // previous view (decision E1). Filter changes replace the entry: a slider drag would flood it.
+    // previous view (decision E1).
     const viewChanged = urlParams.get('view') !== newParams.get('view');
     const networkStep = newParams.get('view') === 'network' && (
         ['person', 'partner'].some(key => urlParams.get(key) !== newParams.get(key)) ||
@@ -1345,11 +1349,17 @@ function updateUrlState(variantNavigation = false) {
     const personStep = newParams.get('view') === 'persons' && urlParams.get('person') !== newParams.get('person');
     // The menu leads from one comparison to that of another subject without a view in between
     const comparisonStep = newParams.get('view') === 'comparison' && urlParams.get('compareMode') !== newParams.get('compareMode');
-    // The first filter is a step too, so Back undoes it instead of leaving for the page before,
-    // which after an import is another holding
-    const unfiltered = new URLSearchParams();
-    const firstFilter = sameFilterParams(urlParams, unfiltered) && !sameFilterParams(newParams, unfiltered);
-    if (historyReady && (viewChanged || firstFilter || variantNavigation || networkStep || personStep || comparisonStep)) {
+    // Every filter is a step, so Back undoes one at a time. The changes of one drag or one run of
+    // ticks follow each other quickly and stay one step
+    const filterChanged = !sameFilterParams(urlParams, newParams);
+    const filterStep = filterChanged && performance.now() - lastFilterChange > FILTER_STEP_MS;
+    if (filterChanged) lastFilterChange = performance.now();
+    // An opened letter is a step, so Back closes it. Leafing on inside the dialog is none
+    const letterStep = newParams.has('letter') && !urlParams.has('letter');
+    // Closing it otherwise leaves two equal entries; Back passes over the second one
+    closedLetterQuery = urlParams.has('letter') && !newParams.has('letter') ? newParams.toString()
+        : closedLetterQuery === newParams.toString() ? closedLetterQuery : null;
+    if (historyReady && (viewChanged || filterStep || letterStep || variantNavigation || networkStep || personStep || comparisonStep)) {
         window.history.pushState(entry, '', newUrl);
     } else {
         window.history.replaceState(entry, '', newUrl);
@@ -1359,6 +1369,13 @@ function updateUrlState(variantNavigation = false) {
 // Reuse the loaded dataset for history entries in this workspace, including partial imports.
 function handleHistoryNavigation() {
     const params = routeParams();
+    lastFilterChange = -Infinity;
+    const passOver = closedLetterQuery !== null && !window.location.hash && params.toString() === closedLetterQuery;
+    closedLetterQuery = null;
+    if (passOver) {
+        window.history.back();
+        return;
+    }
     const view = params.get('view');
     const drawer = params.get('drawer') === '1';
     restoringFromHistory = true;

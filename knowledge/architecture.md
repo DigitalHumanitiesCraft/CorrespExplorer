@@ -205,7 +205,7 @@ Die Briefe der HSA-Datei haben bei Personen und Orten kein Feld `precision`. Par
 - Live Bindings: `constants.js` exportiert die Sprachfarben als Objekt, das `computeLanguageColors()` nach dem Laden neu befüllt, damit alle Ansichten dieselbe Zuordnung lesen.
 - Zeichenfläche für große Szenen mit Trefferprüfung über die Geometrie ([design.md](design.md#zeichenflächen-für-große-szenen)).
 - Speicher: hochgeladene Datensätze in sessionStorage (etwa 5 bis 10 MB je Browser), vorprozessierte per Pfad, der Korb in localStorage.
-- Der klassische Explorer projiziert die Filter aus `state-manager.js` in seine Eingaben zurück. Beide Arbeitsbereiche schreiben bei Ansichtswechseln einen Verlaufseintrag und aktualisieren den aktuellen Eintrag bei Filteränderungen, im Explorer mit den unter „URL“ genannten weiteren Schritten. Die vorhandenen URL-Parameter beider Ansichten bleiben gültig. Im Atlas verweist der Verlauf bei Importen auf die jeweilige Zusammenstellung im Speicher des Tabs. Öffentliche correspSearch-Abfragen lassen sich erneut abrufen. Für lokale Dateien ist nach einem Neuladen ein erneuter Import nötig.
+- Der klassische Explorer projiziert die Filter aus `state-manager.js` in seine Eingaben zurück. Beide Arbeitsbereiche schreiben bei Ansichtswechseln einen Verlaufseintrag. Der Atlas aktualisiert den aktuellen Eintrag bei Filteränderungen, im Explorer ist jeder Filter ein eigener Schritt. Die vorhandenen URL-Parameter beider Ansichten bleiben gültig. Im Atlas verweist der Verlauf bei Importen auf die jeweilige Zusammenstellung im Speicher des Tabs. Öffentliche correspSearch-Abfragen lassen sich erneut abrufen. Für lokale Dateien ist nach einem Neuladen ein erneuter Import nötig.
 
 ## Jahresauswahl im Briefwechselvergleich
 

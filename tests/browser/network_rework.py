@@ -117,6 +117,8 @@ def check(page: Page, base: str, width: int, exchanges: set[str]) -> None:
     assert source.get_attribute("href") in exchanges
     page.go_back()
     expect(page.locator("#letter-modal")).to_be_hidden()
+    expect(page.locator("#letters-drawer-panel")).to_be_visible()
+    page.go_back()
     expect(page.locator("#letters-drawer-panel")).to_be_hidden()
     expect(selected).to_be_focused()
     visible(selected)

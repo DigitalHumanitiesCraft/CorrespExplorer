@@ -518,7 +518,7 @@ Als Forschende möchte ich einen Link zu meiner Auswahl teilen, um Kolleg:innen 
 
 - Ansicht, alle Filter (Zeitraum oder undatiert, Jahr, Sprachen, Person und Gegenüber, Ort, Thema, Qualität, Merkmale), der offene Briefauszug, die Suche der Briefliste (`search`) und der geöffnete Brief (`letter`) stehen in der URL, ein fehlender Parameter bedeutet keinen Filter. Bei hochgeladenen Dateien stehen Suche und Brief nur im Verlauf des Tabs, weil sie Personen nennen können. Die Sortierung der Briefliste steht nicht in der URL.
 - Bei `?json=` sehen Empfänger dieselben Briefe. Bei hochgeladenen Dateien öffnet sich das Hugo Schuchardt Archiv mit einem Hinweis im Importdialog.
-- Ein Ansichtswechsel legt einen Eintrag in der Browser-Historie an, Filteränderungen ersetzen ihn (Entscheidung E1 vom 2026-11-05). Auch die Wahl einer Darstellung, der Wechsel der Person im Profil und im Netzwerk die Wahl von Person, Partner und Briefleiste legen einen Eintrag an. Suche und geöffneter Brief ersetzen den Eintrag. `cs=` enthält eine correspSearch-Abfrage (Entscheidung E3).
+- Ein Ansichtswechsel legt einen Eintrag in der Browser-Historie an, ebenso jeder Filter. Änderungen, die einander innerhalb von 800 ms folgen, bleiben ein Schritt, damit ein gezogener Zeitraum den Verlauf nicht füllt. Bis zum 2026-12-24 ersetzten Filteränderungen den Eintrag (Entscheidung E1 vom 2026-11-05), ein „Zurück“ verwarf dadurch mehrere Filter zugleich. Auch die Wahl einer Darstellung, der Wechsel der Person im Profil und im Netzwerk die Wahl von Person, Partner und Briefleiste legen einen Eintrag an. Ein geöffneter Brief ist ein Schritt, „Zurück“ schließt ihn. Die Suche ersetzt den Eintrag. `cs=` enthält eine correspSearch-Abfrage (Entscheidung E3).
 
 Stand: bedient.
 

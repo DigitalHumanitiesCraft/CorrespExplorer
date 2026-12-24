@@ -88,6 +88,8 @@ def check(page: Page, base: str, output: Path, width: int) -> None:
         )
         letter.tap(timeout=4000)
         expect(page.locator("#letter-modal")).to_be_visible()
+        page.go_back()
+        expect(page.locator("#letters-view")).to_be_visible()
     page.go_back()
     expect(page.locator("#letter-modal")).to_be_hidden()
     expect(title).to_be_visible()

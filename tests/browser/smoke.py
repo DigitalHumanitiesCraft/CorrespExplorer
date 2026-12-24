@@ -379,6 +379,45 @@ class Smoke:
         expect(page.locator("#overview-view")).to_be_visible()
         ctx.close()
 
+    def back_undoes_one_step(self) -> None:
+        """Back undoes one filter at a time and closes an opened letter within its view."""
+        with self.context() as ctx:
+            page = ctx.new_page()
+            page.goto(f"{self.base}explore.html?json=data/hsa-letters.json&view=timeline")
+            _loaded(page)
+
+            def arrives(expected: str) -> None:
+                page.wait_for_function("query => location.search === query", arg=expected)
+
+            timeline = page.evaluate("location.search")
+            _open_view(page, "letters")
+            page.wait_for_function("location.search.includes('view=letters')")
+            letters = page.evaluate("location.search")
+            card = page.locator("#letters-list [data-id]").first
+            card.click()
+            page.wait_for_function("location.search.includes('letter=')")
+            page.go_back()
+            arrives(letters)
+            expect(page.locator("#letter-modal")).to_be_hidden()
+            card.click()
+            page.wait_for_function("location.search.includes('letter=')")
+            page.keyboard.press("Escape")
+            arrives(letters)
+            page.go_back()
+            arrives(timeline)
+
+            _open_view(page, "overview")
+            page.locator("#dash-person-rows button").nth(2).click()
+            page.wait_for_function("location.search.includes('person=')")
+            one = page.evaluate("location.search")
+            page.wait_for_timeout(1000)  # changes within 800 ms count as one step
+            page.locator("#dash-subjects button").nth(2).click()
+            page.wait_for_function("location.search.includes('subject=')")
+            page.go_back()
+            arrives(one)
+            page.go_back()
+            page.wait_for_function("!location.search.includes('person=')")
+
     def import_dialog(self) -> None:
         """Own data by address, by dropping and by file list, and the reason when none can be read."""
         drop = """async paths => {
@@ -2329,12 +2368,22 @@ class Smoke:
                     parse_qs(urlparse(page.url).query)[language_key][0].split(",")
                 ) == {"de", "es"}
 
-                page.go_back()
+                # In the explorer the language is a step of its own beside the view
+                steps = 1 if atlas else 2
+
+                def travel(move: str) -> None:
+                    for _ in range(steps):
+                        page.evaluate(
+                            "move => new Promise(done => { addEventListener('popstate', () => setTimeout(done, 50), { once: true }); history[move](); })",
+                            move,
+                        )
+
+                travel("back")
                 _expect_selection(page, len(expected), initial_view, atlas=atlas)
                 assert parse_qs(urlparse(page.url).query)[language_key] == ["de"]
-                page.go_forward()
+                travel("forward")
                 _expect_selection(page, expanded_count, next_view, atlas=atlas)
-                page.go_back()
+                travel("back")
                 _expect_selection(page, len(expected), initial_view, atlas=atlas)
 
                 json_export = json.loads(_download_export(page, "json", atlas=atlas))
@@ -3201,6 +3250,7 @@ def _checks(
             "own data by address, dropped files and file list, with the reason of a failure",
             smoke.import_dialog,
         ),
+        ("Back undoes one filter and closes an opened letter", smoke.back_undoes_one_step),
         ("Back returns to the previous view", smoke.back_returns_to_previous_view),
         ("Network and topic variants have shareable links", smoke.shared_view_variants),
         (

@@ -53,6 +53,7 @@ Ohne Entscheidung möglich:
 - Befund: 83 Dateien ließen sich öffnen, ohne Skriptfehler. Wikidata führt viele GeoNames-Nummern nicht, dadurch fehlten bei Lavater Zürich und Bern auf der Karte. Bei Beständen aus einem einzigen Jahr blieb die Zeitfigur der Übersicht leer.
 - Korrigiert: `geonames-enrichment.js` fragt für unbekannte Nummern GeoNames. Die Übersicht zeigt bei einem einzigen Jahr die Monate und nennt die Briefzahl immer.
 - Korrigiert, zweiter Schritt: Briefe ohne Jahr bestimmen nicht mehr die Skala der Jahre (Weber), ein höherer Balken ist unterbrochen gezeichnet. Der Kalender nennt vor 1700 keine Wochentage, weil Quellen den Kalenderstil selten angeben. Erwähnungen zählen Briefe statt Nennungen (Karl Hegel). Der CSV-Export hat die Spalte `senders_all`.
+- Korrigiert, dritter Schritt: Jeder Filter und jeder geöffnete Brief ist ein eigener Schritt im Verlauf. Das ersetzt die Entscheidung E1 vom 2026-11-05, weil „Zurück“ mehrere Filter zugleich verwarf und bei offenem Brief die Ansicht verließ. Test `back_undoes_one_step`.
 - Belege: Test `monthCounts` in `test-dashboard.js`, Browsersuite vollständig bestanden, Lavater im Browser mit Zürich auf der Karte.
 
 ### 2026-12-24 Import in den Explorer gezogen, frühere Startseite entfernt
