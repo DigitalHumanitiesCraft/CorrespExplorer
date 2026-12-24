@@ -516,11 +516,14 @@ input.addEventListener('keydown', event => {
     event.preventDefault();
     box.move(event.key, options.length);
 });
-root.addEventListener('submit', event => event.preventDefault());
 
-/** @param {function(string, string): void} open - takes the address of the query and a name for the holding */
-export function connectCollectionSearch(open) {
+/**
+ * @param {function(string, string): void} open - takes the address of the query and a name for the holding
+ * @param {boolean} submitted - whether Enter was pressed while this module was still loading
+ */
+export function connectCollectionSearch(open, submitted = false) {
     openQuery = open;
+    openFirst = submitted && input.value.trim().length >= 3;
     // Typed or focused while this module was still loading
     if (document.activeElement === input) input.dispatchEvent(new Event('focus'));
     if (input.value.trim()) search();

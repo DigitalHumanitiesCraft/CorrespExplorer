@@ -52,6 +52,13 @@ Ohne Entscheidung möglich:
 - Geändert: neu `comparison.css`, `enrichment.css`, `map.css`, `persons.css`, `places.css`. Gelöscht `workbench-home.css`, `project-workspace.css`, `getPersonInitials()`, `buildAuthorityLink()` und `fitBox()` mit ihren Testfällen. [css.md](context-maps/css.md) und [architecture.md](architecture.md#ungenutzt) nachgezogen.
 - Belege: Alle Seiten und Ansichten vor und nach dem Umbau in 1280 × 800 und 360 × 740 pixelgleich. Ausgenommen ist die Suche nach veröffentlichten Briefen, deren Bild von der Antwort von correspSearch abhängt. Mit abgefangener Antwort ist sie gleich, bis auf einen Sprung der Scrollposition, der auch am alten Stand gelegentlich auftritt. Der Editionsvergleich ergab über Drehen, Auswahl und Ziehen dasselbe SVG. Unit-Suiten bestanden.
 
+### 2026-12-24 Früher Druck auf Enter in der Suche nach veröffentlichten Briefen
+
+- Anlass: Der erste Testlauf auf GitHub nach der Veröffentlichung scheiterte in `explorer_rework.py`, lokal bestand er.
+- Befund: Das Suchmodul lädt erst mit dem Dialog. Enter vor dem Ende dieses Ladens schickte das Formular ab, und die Seite öffnete neu in der Übersicht. Auf einer langsamen Verbindung trifft das auch Menschen.
+- Geändert: `upload.js` fängt das Absenden von Anfang an ab und gibt es an das Suchmodul weiter, das dann den ersten Treffer öffnet.
+- Belege: Der ergänzte Fall in `names_reach_persons()` hält das Modul zurück. Er scheitert an `2c8a903` und besteht danach.
+
 ### 2026-12-24 Ortsliste, Karte und Zeit mit weniger Text, Freigabe zur Veröffentlichung
 
 - Anlass: Der Operator stimmte zu, nach dem Muster des Personenprofils nur diese drei Ansichten zu ändern und den Stand danach zu veröffentlichen ([Wortlaut](design.md#2026-12-24-textmenge-im-personenprofil)).

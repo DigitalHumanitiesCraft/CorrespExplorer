@@ -36,6 +36,8 @@ let enrichmentController = null;
 let sourceController = null;
 // The search module, loaded with the first opening of the dialog
 let collectionSearch = null;
+// Enter pressed before that module could answer it
+let searchSubmitted = false;
 
 init();
 
@@ -52,7 +54,13 @@ function init() {
         event.preventDefault();
         loadUrl(urlInput.value.trim());
     });
+    // Bound here and not in the search module, or an early Enter would send the form and leave the page
+    document.getElementById('collection-search').addEventListener('submit', event => {
+        event.preventDefault();
+        searchSubmitted = true;
+    });
     dataModal.addEventListener('close', () => {
+        searchSubmitted = false;
         sourceController?.abort();
         hideLoading();
         collectionSearch?.then(search => search?.resetCollectionSearch());
@@ -85,7 +93,7 @@ function openDataDialog() {
     hideError();
     openModal(dataModal);
     collectionSearch ??= import('./collection-search.js').then(search => {
-        search.connectCollectionSearch(loadUrl);
+        search.connectCollectionSearch(loadUrl, searchSubmitted);
         return search;
     }).catch(error => {
         console.error('Collection search not loaded:', error);

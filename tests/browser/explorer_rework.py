@@ -436,6 +436,21 @@ def names_reach_persons(page: Page, base: str) -> None:
     page.fill("#collection-search-query", "Leo Spitzer")
     page.keyboard.press("Enter")
     page.wait_for_url("**/explore.html*person=71397982*", timeout=30_000)
+
+    # On a slow connection Enter comes before the search module, which then answers it
+    held = []
+    page.route("**/collection-search.js", lambda route: held.append(route))
+    page.goto(f"{base}explore.html?{HSA}&view=overview")
+    _loaded(page)
+    page.locator("#open-data").click()
+    page.fill("#collection-search-query", "Leo Spitzer")
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(500)
+    expect(page.locator("#collection-search-query")).to_have_value("Leo Spitzer")
+    assert len(held) == 1, held
+    held[0].continue_()
+    page.wait_for_url("**/explore.html*person=71397982*", timeout=30_000)
+    page.unroute("**/collection-search.js")
     print("names reach persons", flush=True)
 
 
