@@ -107,6 +107,13 @@
     }
 }
 
+/* Just above the width at which the header takes one row, the open view name needs the room */
+@media (min-width: 1180px) and (max-width: 1239px) {
+    .dashboard-import__own {
+        display: none;
+    }
+}
+
 @media (max-width: 480px) {
     .dashboard-import__what {
         display: none;
