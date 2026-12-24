@@ -46,19 +46,6 @@
     color: white;
 }
 
-/* Map Legend */
-.map-legend {
-    position: absolute;
-    bottom: var(--space-lg);
-    left: var(--space-md);
-    background: var(--color-bg);
-    border-radius: var(--radius-md);
-    padding: var(--space-sm) var(--space-md);
-    z-index: var(--z-raised);
-    max-width: 200px;
-    font-size: var(--font-size-sm);
-}
-
 /* Map Popup Styles */
 .popup-header {
     display: flex;
@@ -193,21 +180,9 @@
     background: var(--color-primary-dark);
 }
 
-/* What size and number of a circle mean; the colours are explained by the language key above */
-.map-legend-note {
-    margin: 0;
-    font-size: var(--font-size-xs);
-    color: var(--color-text-light);
-}
-
 @media (max-width: 767px) {
     /* The view header above and the letters line below stay in view with the map */
     #map {
         height: max(20rem, calc(100dvh - var(--navbar-height) - 15.5rem));
-    }
-
-    .map-legend {
-        max-width: 200px;
-        font-size: var(--font-size-xs);
     }
 }

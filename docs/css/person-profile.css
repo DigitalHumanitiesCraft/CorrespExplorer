@@ -68,17 +68,7 @@
 
 .pp-row-name,
 .pp-pause,
-.pp-sign {
-    min-height: 24px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--color-link);
-    font: inherit;
-    cursor: pointer;
-}
-
-.pp-figure > :is(.pp-row-name, .pp-pause, .pp-sign) {
+.pp-figure > :is(.pp-row-name, .pp-pause, .info-sign) {
     position: absolute;
     white-space: nowrap;
 }
@@ -93,21 +83,17 @@
     font-size: 14px;
 }
 
-.pp-sign {
+.info-sign {
     min-width: 24px;
     color: var(--color-text-light);
     font-size: var(--font-size-sm);
-}
-
-.pp-sign:hover {
-    color: var(--color-link);
 }
 
 :is(.pp-row-name, .pp-pause):hover {
     text-decoration: underline;
 }
 
-:is(.pp-row-name, .pp-pause, .pp-sign):focus-visible {
+:is(.pp-row-name, .pp-pause):focus-visible {
     outline: var(--border-focus);
 }
 
@@ -115,11 +101,6 @@
     fill: none;
     stroke: var(--color-text-light);
     pointer-events: none;
-}
-
-.pp-info {
-    --menu-width: 24rem;
-    padding: var(--space-sm) var(--space-md);
 }
 
 .pp-figure svg {

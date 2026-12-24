@@ -28,7 +28,6 @@
     box-shadow: var(--shadow-sm);
 }
 
-.map-control-btn,
-.map-legend {
+.map-control-btn {
     box-shadow: var(--shadow-sm);
 }

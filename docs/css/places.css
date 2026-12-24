@@ -6,10 +6,6 @@
     font-size: var(--font-size-sm);
 }
 
-#places-missing-coords-banner {
-    margin-bottom: var(--space-lg);
-}
-
 /* Place rows are short, so list and detail stand side by side from the laptop width on; stacked,
    the list shrank to a few rows above an empty detail (shared breakpoint in components.css) */
 @media (min-width: 1024px) and (max-width: 1600px) {
@@ -21,7 +17,7 @@
        place far down the list stays in view */
     #places-view .entity-list-panel,
     #places-view .entity-detail-panel {
-        max-height: calc(100vh - var(--navbar-height) - 14rem);
+        max-height: calc(100vh - var(--navbar-height) - 10rem);
         overflow-y: auto;
     }
 }
@@ -42,13 +38,6 @@
 
 #place-detail-title {
     scroll-margin-block-start: calc(var(--navbar-height) + var(--space-lg));
-}
-
-/* What holds for the whole place list, said once instead of marked on every row */
-.places-note {
-    margin: 0 0 var(--space-md);
-    font-size: var(--font-size-sm);
-    color: var(--color-text);
 }
 
 /* A place the source names without coordinates says so in words */

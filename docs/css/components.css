@@ -290,47 +290,6 @@
 }
 
 /* ==========================================
- * INFO BANNER
- * ========================================== */
-
-.info-banner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-xs) var(--space-md);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-light);
-}
-
-.info-banner.hidden {
-    display: none;
-}
-
-.info-banner > i {
-    display: none;
-}
-
-.info-banner-content {
-    flex: 0 1 auto;
-}
-
-.info-banner-content strong {
-    font-weight: 600;
-    color: var(--color-text);
-}
-
-.info-banner-content p {
-    display: inline;
-    margin: 0;
-    font-size: inherit;
-    color: inherit;
-}
-
-.info-banner .btn {
-    flex-shrink: 0;
-}
-
-/* ==========================================
  * ENTITY SPLIT LAYOUT
  * Gemeinsames Layout fuer Topics, Places und aehnliche Views
  * Liste links, Detail-Panel rechts, responsive

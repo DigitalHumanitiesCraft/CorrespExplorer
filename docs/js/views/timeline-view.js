@@ -819,7 +819,7 @@ function renderDetail() {
         canvas.classList.add('hidden');
         document.getElementById('tv-axis').innerHTML = '';
         document.getElementById('tv-marks').innerHTML = '';
-        document.getElementById('tv-detail-note').classList.add('hidden');
+        for (const id of ['tv-detail-note', 'tv-unplaced']) document.getElementById(id).classList.add('hidden');
         if (caption) caption.textContent = '';
         empty.textContent = letters.length
             ? 'Kein Brief der Auswahl hat einen Platz auf der Zeitachse.'
@@ -873,10 +873,11 @@ function renderDetail() {
     // What the bins cannot place, so no letter of the selection goes unmentioned
     const note = document.getElementById('tv-detail-note');
     const unplaced = Object.entries(scene.unplaced || {}).filter(([, n]) => n > 0);
+    document.getElementById('tv-unplaced').classList.toggle('hidden', !unplaced.length);
     if (unplaced.length) {
         const parts = unplaced.map(([key, n]) => `${fmt(n)} ${n === 1 ? 'Brief' : 'Briefe'} ${PRECISION_PHRASE[key] || 'unscharf'} datiert`);
-        note.textContent = `${parts.join(', ')}, ${NO_BIN[scene.binMonths]} zuzuordnen.`;
-        note.classList.remove('hidden');
+        document.getElementById('tv-unplaced-note').textContent = `Nicht in dieser Figur: ${parts.join(', ')}, ${NO_BIN[scene.binMonths]} zuzuordnen.`;
+        note.classList.add('hidden');
     } else if (scene.level === 'letters') {
         const labels = [['month', 'nur Monat'], ['year', 'nur Jahr'], ['range', 'Zeitraum']];
         const parts = labels.flatMap(([key, text]) => {

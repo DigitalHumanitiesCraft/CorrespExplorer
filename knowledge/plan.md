@@ -31,9 +31,9 @@ CorrespExplorer soll ein Werkzeug werden, „das man wirklich verwenden kann“ 
 
 ## Nächste Schritte
 
-1. Der Operator wählt zwischen der jetzigen Startseite, die er für kein gutes UI hält ([Wortlaut](design.md#2026-12-22-startseite)), und dem [neuen Einstieg](../research-artefacts/entry-person-first/README.md). Bis dahin wird sie nicht umgebaut und er nicht zum Durchklicken der ganzen Anwendung eingeladen.
-2. Der neue Einstieg wird übernommen oder gelöscht, bevor etwas veröffentlicht wird. Danach wird der [Vorschlag für den Einstieg](../research-artefacts/ui-analysis-2026-12-22/README.md#vorschlag-für-den-einstieg) umgesetzt, soweit er ihn annimmt: Suche nach einer Person, ihre Ansicht mit ihren Briefen als Figur, von dort Orte, Zeit und Themen.
-3. Danach wird die Navigation neu geordnet, sobald er die Grundlage bestimmt hat. Gebaut wird zuerst ein Weg durch eine Situation, von der Suche bis zum Brief in der Edition, neben dem bestehenden Stand. Maßstab dabei ist auch die Textmenge: Über der Figur des Personenprofils stehen heute vier Zeilen Bedienung und Titel, der Briefdialog reiht viele gleich starke Blöcke ([design.md](design.md#2026-12-22-textmenge)).
+1. Öffentlicher Einstieg ist seit dem 24. Dezember 2026 die [Übersicht](design.md#startseite). Die frühere Startseite ist entfernt, der [Entwurf eines Einstiegs über die Person](../research-artefacts/entry-person-first/README.md) damit abgelöst und nur als Beleg erhalten.
+2. Rückmeldungen aus der Arbeit mit der veröffentlichten Seite gehen den folgenden Punkten vor.
+3. Die Navigation wird neu geordnet, sobald er die Grundlage bestimmt hat. Gebaut wird zuerst ein Weg durch eine Situation, von der Suche bis zum Brief in der Edition, neben dem bestehenden Stand. Maßstab dabei ist auch die Textmenge: Über der Figur des Personenprofils stehen heute vier Zeilen Bedienung und Titel, der Briefdialog reiht viele gleich starke Blöcke ([design.md](design.md#2026-12-22-textmenge)).
 4. Zwei bis drei Forschende erproben den Weg an eigenen Fragen, ihre Urteile stehen wörtlich im Journal. Zu beobachten ist dabei, woran sie in der Briefliste einen gesuchten Brief erkennen, ob die Herkunft bei mehreren geladenen Editionen verständlich bleibt und ob die beiden Datierungen bei Schönbach ohne Erläuterung nachvollziehbar sind. Die Abnahme verlangt, dass mindestens eine Person eine eigene Frage beantwortet und den Weg zu den Briefen nachvollzieht.
 
 Sollen dabei zwei Ansichten verglichen werden, bearbeitet jede Person dieselbe Aufgabenform in beiden, mit einem anderen Ortspaar oder Zeitfenster und wechselnder Reihenfolge, damit der Lerneffekt nicht der zweiten Ansicht zugutekommt. Festgehalten werden die genannten Jahre und Zahlen gegen eine vorab berechnete Lösung, der geöffnete Brief und die Zeit bis zur belegten Antwort.
@@ -42,9 +42,8 @@ Sollen dabei zwei Ansichten verglichen werden, bearbeitet jede Person dieselbe A
 
 Diese Entscheidungen bestimmen die Richtung:
 
-- Ist die [Übersicht ohne Filterspalte](design.md#2026-12-22-übersicht-mit-gelben-markierungen) so gemeint, wie er sie markiert hat, und gilt dasselbe für die [übrigen Ansichten](#erklärende-sätze-in-den-übrigen-ansichten)?
+- Ist die [Übersicht ohne Filterspalte](design.md#2026-12-22-übersicht-mit-gelben-markierungen) so gemeint, wie er sie markiert hat?
 - Wird eine der [Aufgaben, die mit dem Atlas entfallen sind](specification.md#mit-dem-atlas-entfallen), im Explorer gebaut? Die Session empfiehlt, erst eine Forschungssituation dafür abzuwarten.
-- Geht der Zweig `work/2026-12-22` nach `main` und damit auf die öffentliche Seite?
 - Wird der Explorer eine eigene Gattung neben den Craftern, den Werkzeugen des Hauses, die Daten erzeugen, mit einem gemeinsamen Kern für mehrere Explorer ([Wortlaut](design.md#2026-12-22-personenansicht-und-explorer-als-gattung))? Die Session schlägt vor, den Kern erst mit einem zweiten Explorer und dessen echten Daten herauszulösen.
 
 Diese Fragen betreffen Gestaltung und Daten und blockieren keinen der nächsten Schritte:
@@ -169,16 +168,13 @@ Aus der [Analyse vom 22. Dezember 2026](../research-artefacts/ui-analysis-2026-1
 
 ### Erklärende Sätze in den übrigen Ansichten
 
-Der Operator will Erklärungen aus der Fläche haben, in ein Zeichen, einen Tooltip oder das Element selbst ([Wortlaut](design.md#2026-12-22-übersicht-mit-gelben-markierungen)). In der Übersicht und im Personenprofil ist das umgesetzt. Sichtbar sind solche Sätze noch hier, geändert wird nach seinem Urteil über die Übersicht:
+Der Operator will Erklärungen aus der Fläche haben, in ein Zeichen, einen Tooltip oder das Element selbst ([Wortlaut](design.md#2026-12-22-übersicht-mit-gelben-markierungen)). Übersicht, Personenprofil, Ortsliste, Karte und Zeit sind umgebaut. Die folgenden Stellen bleiben, bis sie jemanden bei der Arbeit stören:
 
+- Vergleich: Summen in Kästen, an den Säulen und darunter. Sie kamen dazu, weil Testleser die Summen sonst einzeln zusammensuchen mussten.
+- Personenliste: zwei Zeilen und drei Bedienelemente je Person. Eine einzige Zeile machte Merken und Vergleichen schwerer auffindbar.
 - Briefe: was „von“ und „an“ bedeuten.
-- Ortsliste: zwei Hinweissätze und „Koordinaten nachladen“ über der Liste.
-- Vergleich: Summen in Kästen, an den Säulen und noch einmal darunter.
-- Personenliste: zwei Zeilen und drei Bedienelemente je Person.
-- Zeit: der Satz zu Briefen, die keinem Quartal zuzuordnen sind.
 - Themen: Länge der Legende.
 - Netzwerk: Lesart von Winkel und Abstand.
-- Karte: Kreisgröße, Zusammenfassung und Farbe.
 - Kalender: Bedeutung der untersten Zeile.
 
 Angaben, die einen Fehlschluss verhindern, bleiben auf jedem dieser Wege erreichbar.

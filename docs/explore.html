@@ -304,9 +304,12 @@
                             <button id="map-all-places" class="map-control-btn" title="Alle Orte zeigen" aria-label="Alle Orte zeigen">
                                 <i class="fas fa-expand" aria-hidden="true"></i>
                             </button>
-                        </div>
-                        <div id="map-legend" class="map-legend">
-                            <p class="map-legend-note">Kreisgröße und Zahl nach Briefen, ein Kreis mit Zahl fasst nahe Orte zusammen.<span id="map-legend-language"> Farbe nach häufigster Sprache.</span></p>
+                            <button type="button" class="map-control-btn" popovertarget="map-help" title="So liest man die Karte" aria-label="So liest man die Karte">
+                                <i class="fas fa-circle-info" aria-hidden="true"></i>
+                            </button>
+                            <div class="view-menu info-note" id="map-help" popover>
+                                <p>Je mehr Briefe, desto größer der Kreis. Ein Kreis mit Zahl fasst nahe Orte zusammen und nennt die Summe ihrer Briefe.<span id="map-legend-language"> Die Farbe zeigt die häufigste Sprache.</span></p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -461,6 +464,8 @@
                         <div class="tv-detail">
                             <div class="tv-detail__head">
                                 <span id="tv-unit" class="tv-unit"></span>
+                                <button type="button" class="info-sign hidden" id="tv-unplaced" popovertarget="tv-unplaced-note" aria-label="Briefe, die in dieser Figur fehlen" title="Briefe, die in dieser Figur fehlen"><i class="fas fa-circle-info" aria-hidden="true"></i></button>
+                                <div class="view-menu info-note" id="tv-unplaced-note" popover></div>
                                 <button type="button" id="chronik-enrich-btn" class="tv-quiet" title="Fragt Wikidata nach den Lebensdaten der Personen mit Normdaten, erst nach Ihrer Bestätigung">Lebensdaten laden</button>
                                 <span id="chronik-enrich-status" class="tv-quiet-status hidden">Lebensdaten aus Wikidata geladen</span>
                             </div>
@@ -529,6 +534,8 @@
                         <div class="view-header">
                             <h2 class="view-header__title">Absendeorte der Korrespondenz</h2>
                             <p class="view-header__description">Klicken Sie auf einen Ort, um Details zu sehen und zu filtern</p>
+                            <button type="button" id="places-without-place" class="view-header__link place-missing hidden" title="Diese Briefe zeigen"></button>
+                            <button type="button" id="places-missing-coords" class="view-header__link place-missing hidden" popovertarget="places-missing-note"><span id="places-missing-count"></span> ohne Koordinaten</button>
                             <div class="view-header__actions">
                             <div class="place-role hidden" data-place-role role="group" aria-label="Orte der Briefe">
                                 <span class="place-role__label">Briefe</span>
@@ -537,16 +544,9 @@
                             </div>
                             </div>
                         </div>
-                        <p class="places-note hidden" id="places-note"></p>
-
-                        <!-- Missing Coordinates Banner -->
-                        <div id="places-missing-coords-banner" class="info-banner hidden">
-                            <i class="fas fa-info-circle" aria-hidden="true"></i>
-                            <div class="info-banner-content">
-                                <strong><span id="places-missing-count">0</span> ohne Koordinaten</strong>
-                                <p>Diese Orte erscheinen nicht auf der Karte. Das Nachladen fragt Wikidata und GeoNames nach ihren Kennungen.</p>
-                            </div>
-                            <button id="resolve-coords-btn" class="btn btn-secondary btn-sm">
+                        <div class="view-menu info-note" id="places-missing-note" popover>
+                            <p>Diese Orte stehen nur in der Liste und nicht auf der Karte.<span id="places-missing-lookup"> Zu Orten mit einer Kennung von GeoNames lassen sich Koordinaten bei Wikidata und GeoNames abfragen.</span></p>
+                            <button type="button" id="resolve-coords-btn" class="btn btn-secondary btn-sm">
                                 <i class="fas fa-globe" aria-hidden="true"></i> Koordinaten nachladen
                             </button>
                         </div>

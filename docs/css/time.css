@@ -345,6 +345,10 @@
     font-size: var(--font-size-sm);
 }
 
+.tv-detail__head > .info-sign {
+    margin-inline-end: auto;
+}
+
 .tv-unit {
     color: var(--color-text);
     font-family: var(--font-headings);

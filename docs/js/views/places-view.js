@@ -9,6 +9,8 @@ import { elements } from '../dom-cache.js';
 import { LANGUAGE_COLORS, languageLabel } from '../constants.js';
 import { countOf } from '../selection-ui.js';
 import { renderDataTable } from './view-support.js';
+import { initViewMenu } from '../view-menu.js';
+import { openLetterEvidence } from './letters-drawer.js';
 
 // Module state
 // The index of each role over the whole holding; placesIndex is the one of the role shown
@@ -102,6 +104,11 @@ export function initPlacesView(deps) {
     if (resolveBtn) {
         resolveBtn.addEventListener('click', handleResolveCoordinates);
     }
+    initViewMenu(elements.getById('places-missing-coords'), elements.getById('places-missing-note'));
+    elements.getById('places-without-place').addEventListener('click', () => {
+        const role = getRole();
+        openLetterEvidence(`Briefe ohne bekannten ${PLACE_ROLES[role].one}`, getFilteredLetters().filter(l => letterPlaces(l, role).size === 0));
+    });
 
 }
 
@@ -224,7 +231,6 @@ export function renderPlacesList() {
 
     const role = getRole();
     placesIndex = placeIndices[role];
-    updateMissingCoordinatesBanner();
     const { counts, withoutPlace } = countLettersByPlace(getFilteredLetters(), role);
     // The other role as a second figure, only where the holding names receiving places
     const otherRole = role === 'sent' ? 'received' : 'sent';
@@ -232,7 +238,7 @@ export function renderPlacesList() {
     const hints = placeHints(getAllLetters());
     const words = role === 'sent' ? { one: 'Absender', many: 'Absender', other: 'empfangen' } : { one: 'Empfänger', many: 'Empfänger', other: 'abgesandt' };
     const coverage = coordinateCoverage(placesIndex);
-    renderPlacesNote(coverage, Object.keys(counts).length, withoutPlace);
+    renderMissing(counts, withoutPlace);
 
     let places = Object.values(placesIndex)
         .filter(place => counts[place.id]?.count > 0)
@@ -322,27 +328,6 @@ export function renderPlacesList() {
         clearPlaceDetail();
         if (invalid) onDetailChange();
     }
-}
-
-/**
- * One sentence each for what holds for the whole list instead of for single places: that no
- * place has coordinates, and how many letters name no sending place
- */
-function renderPlacesNote(coverage, placeCount, withoutPlace) {
-    const note = elements.getById('places-note');
-    if (!note) return;
-    const role = PLACE_ROLES[getRole()];
-    const sentences = [];
-    if (coverage === 'none' && placeCount > 0) {
-        sentences.push(`Der Datensatz nennt für keinen seiner ${Object.keys(placesIndex).length.toLocaleString('de-DE')} ${role.many} Koordinaten. Die Orte stehen deshalb nur in dieser Liste, nicht auf der Karte.`);
-    }
-    if (withoutPlace > 0) {
-        sentences.push(withoutPlace === 1
-            ? `1 Brief nennt keinen bekannten ${role.one} und fehlt in dieser Liste.`
-            : `${withoutPlace.toLocaleString('de-DE')} Briefe nennen keinen bekannten ${role.one} und fehlen in dieser Liste.`);
-    }
-    note.textContent = sentences.join(' ');
-    note.classList.toggle('hidden', sentences.length === 0);
 }
 
 /**
@@ -493,42 +478,37 @@ function renderPlaceDetail(placeId) {
 }
 
 /**
- * Update missing coordinates banner in Places View
+ * Beside the title, what the list leaves out and what the map leaves out: letters without a known
+ * place, which the number opens, and listed places without coordinates, whose note offers the lookup
  */
-function updateMissingCoordinatesBanner() {
-    const banner = elements.getById('places-missing-coords-banner');
-    const countSpan = elements.getById('places-missing-count');
+function renderMissing(counts, withoutPlace) {
+    const letters = elements.getById('places-without-place');
+    letters.textContent = `${plural(withoutPlace, 'Brief', 'Briefe')} ohne bekannten ${PLACE_ROLES[getRole()].one}`;
+    letters.classList.toggle('hidden', withoutPlace === 0);
 
-    if (!banner || !countSpan) return;
-
-    // All places missing on the map are counted; only those with a GeoNames id can be looked up
-    const missing = Object.values(placesIndex).filter(p => !p.hasCoordinates);
-    const missingCount = missing.length;
-    // One request serves both roles, so changing between them asks for nothing again
-    const missingIds = [...new Set(Object.values(placeIndices).flatMap(index => Object.values(index))
-        .filter(p => !p.hasCoordinates).map(p => p.geonames_id).filter(Boolean))];
-
-    if (missingCount > 0) {
-        const total = Object.keys(placesIndex).length;
-        countSpan.textContent = countOf(missingCount, total, missingCount === 1 && total === 1 ? 'Ort' : 'Orte', 'Orten');
-        banner.classList.remove('hidden');
-        banner.dataset.missingIds = JSON.stringify(missingIds);
-        elements.getById('resolve-coords-btn')?.classList.toggle('hidden', missingIds.length === 0);
-    } else {
-        banner.classList.add('hidden');
+    const missing = Object.keys(counts).filter(id => placesIndex[id] && !placesIndex[id].hasCoordinates).length;
+    elements.getById('places-missing-count').textContent = plural(missing, 'Ort', 'Orte');
+    elements.getById('places-missing-coords').classList.toggle('hidden', missing === 0);
+    for (const id of ['resolve-coords-btn', 'places-missing-lookup']) {
+        elements.getById(id).classList.toggle('hidden', missingGeonamesIds().length === 0);
     }
+}
+
+// One request serves both roles, so changing between them asks for nothing again
+function missingGeonamesIds() {
+    return [...new Set(Object.values(placeIndices).flatMap(index => Object.values(index))
+        .filter(p => !p.hasCoordinates).map(p => p.geonames_id).filter(Boolean))];
 }
 
 /**
  * Handle coordinate resolution button click
  */
 async function handleResolveCoordinates() {
-    const banner = elements.getById('places-missing-coords-banner');
     const btn = elements.getById('resolve-coords-btn');
 
-    if (!banner || !btn) return;
+    if (!btn) return;
 
-    const missingIds = JSON.parse(banner.dataset.missingIds || '[]');
+    const missingIds = missingGeonamesIds();
 
     if (missingIds.length === 0) {
         showToast('Keine Orte zum Auflösen gefunden');
@@ -576,6 +556,7 @@ async function handleResolveCoordinates() {
         showToast(`Koordinaten nicht geladen: ${error.message}`);
     } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-globe"></i> Koordinaten nachladen';
+        btn.innerHTML = '<i class="fas fa-globe" aria-hidden="true"></i> Koordinaten nachladen';
+        elements.getById('places-missing-note').hidePopover();
     }
 }

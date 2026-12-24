@@ -1,5 +1,7 @@
 # Neuer Einstieg über die Person
 
+Abgelöst am 24. Dezember 2026. Einstieg ist die [Übersicht](../../knowledge/design.md#startseite), und die Startseite, mit der dieser Entwurf verglichen wurde, gibt es nicht mehr. Der Ordner bleibt als Beleg des Vergleichs.
+
 Vorschlag vom 22. Dezember 2026 neben der jetzigen Startseite. Der Operator hielt die jetzige für kein gutes UI ([Wortlaut](../../knowledge/design.md#2026-12-22-startseite)). Übernommen wird dieser Einstieg erst nach seinem Ja, sonst wird der Ordner gelöscht. Er liegt außerhalb von `docs/` und wird deshalb nicht veröffentlicht.
 
 Starten mit `python research-artefacts/entry-person-first/serve.py`:

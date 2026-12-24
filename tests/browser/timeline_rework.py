@@ -60,11 +60,19 @@ def check(page: Page, base: str, width: int, letters: list[dict]) -> None:
         for value in page.locator(".tv-side").all_text_contents()
     ]
     assert observed == [counts["out"], counts["in"]], (observed, counts)
-    note = page.locator("#tv-detail-note")
+    sign = page.locator("#tv-unplaced")
+    note = page.locator("#tv-unplaced-note")
     if counts["excluded"]:
-        expect(note).to_contain_text(str(counts["excluded"]))
-    else:
         expect(note).to_be_hidden()
+        sign.focus()
+        page.keyboard.press("Enter")
+        expect(note).to_be_visible()
+        expect(note).to_contain_text(str(counts["excluded"]))
+        page.keyboard.press("Escape")
+        expect(note).to_be_hidden()
+        expect(sign).to_be_focused()
+    else:
+        expect(sign).to_be_hidden()
     assert page.locator(".tv-guide").count() >= 2
     for part in page.locator(".tv-side").all():
         assert part.evaluate("el => el.scrollWidth <= el.clientWidth")
@@ -77,6 +85,9 @@ def check(page: Page, base: str, width: int, letters: list[dict]) -> None:
     page.locator("#tv-year").select_option(str(source["year"]))
     expect(page.locator("#tv-unit")).to_have_text("Einzelne Briefe")
     expect(page.locator("#tv-marks button")).to_have_count(years[source["year"]])
+    # Single letters are all drawn; how the open rings are dated stands below the figure
+    expect(sign).to_be_hidden()
+    note = page.locator("#tv-detail-note")
     for precision, unit in (("month", "Monat"), ("year", "Jahr")):
         n = sum(
             item["year"] == source["year"] and item["datePrecision"] == precision

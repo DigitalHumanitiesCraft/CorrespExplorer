@@ -445,7 +445,7 @@ function draw() {
     const signs = {};
     const sign = (key, label, ...content) => {
         const note = document.createElement('div');
-        note.className = 'view-menu pp-info';
+        note.className = 'view-menu info-note';
         note.popover = 'auto';
         note.append(...content);
         if (grid) host.append(note); else notes.append(...content);
@@ -540,7 +540,7 @@ function draw() {
 
 // A note stands at a fixed place, so it closes when the page moves its sign away
 const closeNotes = event => {
-    const note = document.querySelector('.pp-info:popover-open');
+    const note = document.querySelector('.info-note:popover-open');
     if (note && !(event.target instanceof Node && note.contains(event.target))) note.hidePopover();
 };
 window.addEventListener('scroll', closeNotes, { capture: true, passive: true });
@@ -554,7 +554,7 @@ function signButton({ label, note }, text = null) {
     button.popoverTargetElement = note;
     if (text) button.textContent = text;
     else {
-        button.className = 'pp-sign';
+        button.className = 'info-sign';
         button.setAttribute('aria-label', label);
         button.innerHTML = '<i class="fas fa-circle-info" aria-hidden="true"></i>';
     }

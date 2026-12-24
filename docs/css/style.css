@@ -306,6 +306,37 @@ button {
     color: var(--color-text);
 }
 
+/* A sign beside the thing it explains, and the note it opens */
+.info-sign {
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-light);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+}
+
+.info-sign:hover {
+    color: var(--color-link);
+}
+
+.info-sign:focus-visible {
+    outline: var(--border-focus);
+}
+
+.info-note {
+    --menu-width: 24rem;
+    padding: var(--space-sm) var(--space-md);
+    font-size: var(--font-size-sm);
+}
+
+.info-note p {
+    margin: 0;
+}
+
 .view-menu__item {
     display: flex;
     align-items: center;

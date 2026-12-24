@@ -27,15 +27,12 @@ Was als Nächstes gebaut wird, was angenommen und nicht gebaut ist und welche Be
 
 Beim Operator, in dieser Reihenfolge:
 
-1. Er sieht die Übersicht mit Personen und Themen in einer Spalte an ([seine Rückmeldung](design.md#2026-12-24-übersicht-und-atlas-seite)).
-2. Er sieht den Dialog „Briefdaten öffnen“ mit der [Suche nach veröffentlichten Briefen](design.md#suche-nach-veröffentlichten-briefen) an. Danach entscheidet er, ob eine der [mit dem Atlas entfallenen Aufgaben](specification.md#mit-dem-atlas-entfallen) wiederkommt und ob die drei Dokumente zum Atlas gelöscht werden ([plan.md](plan.md#warten-auf-den-operator)).
-3. Veröffentlichung. Der Stand seit dem 22. Dezember 2026 liegt auf dem Zweig `work/2026-12-22`, weil ein Push auf `main` die umgebaute Übersicht und das Menü der Kopfzeile vor seinem Urteil öffentlich machen würde. Nach seinem Ja geht der Zweig als Fast-Forward nach `main`.
-4. Die übrigen Fragen unter [Warten auf den Operator](plan.md#warten-auf-den-operator). Sie blockieren keinen dieser Schritte.
+1. Er arbeitet mit der veröffentlichten Seite und meldet, was stört.
+2. Die Fragen unter [Warten auf den Operator](plan.md#warten-auf-den-operator). Sie blockieren keinen weiteren Schritt.
 
 Auf einem anderen Rechner weiterarbeiten:
 
-- `git fetch`, dann `git switch work/2026-12-22`. Ein Bauschritt und weitere Daten sind nicht nötig.
-- Jetzige und neue Startseite sowie die umgebaute Übersicht zeigt `python research-artefacts/entry-person-first/serve.py`. Die Adressen stehen in dessen [README](../research-artefacts/entry-person-first/README.md), die Übersicht liegt dort unter `/explore.html?json=data/hsa-letters.json`. Die frühere Übersicht zeigt die öffentliche Seite.
+- `git pull` auf `main`. Ein Bauschritt und weitere Daten sind nicht nötig.
 - Der Zwischenspeicher der Briefzählung je Person (`.claude/counts-cache.json`) ist nicht in Git. Ein Stand mit 500 Personen vom 29. November 2026 liegt nur am Stand-PC im älteren Klon `Documents/GitHub/ResearchTools/CorrespExplorer/.claude/counts-cache.json`. Vor der Fortsetzung ist er in diesen Klon zu kopieren, sonst beginnt der Lauf von vorn.
 
 Ohne Entscheidung möglich:
@@ -54,6 +51,13 @@ Ohne Entscheidung möglich:
 - Entschieden: `explore.css` enthält nur, was mehrere Ansichten teilen. Regeln einer Ansicht stehen in deren Datei, der Rest von `workbench-home.css` und `project-workspace.css` in `site-frame.css`. Eine Regel ohne Treffer in den aufgenommenen Zuständen blieb stehen, wenn ein Skript ihre Klasse bilden kann, etwa nach einer Abfrage an Wikidata.
 - Geändert: neu `comparison.css`, `enrichment.css`, `map.css`, `persons.css`, `places.css`. Gelöscht `workbench-home.css`, `project-workspace.css`, `getPersonInitials()`, `buildAuthorityLink()` und `fitBox()` mit ihren Testfällen. [css.md](context-maps/css.md) und [architecture.md](architecture.md#ungenutzt) nachgezogen.
 - Belege: Alle Seiten und Ansichten vor und nach dem Umbau in 1280 × 800 und 360 × 740 pixelgleich. Ausgenommen ist die Suche nach veröffentlichten Briefen, deren Bild von der Antwort von correspSearch abhängt. Mit abgefangener Antwort ist sie gleich, bis auf einen Sprung der Scrollposition, der auch am alten Stand gelegentlich auftritt. Der Editionsvergleich ergab über Drehen, Auswahl und Ziehen dasselbe SVG. Unit-Suiten bestanden.
+
+### 2026-12-24 Ortsliste, Karte und Zeit mit weniger Text, Freigabe zur Veröffentlichung
+
+- Anlass: Der Operator stimmte zu, nach dem Muster des Personenprofils nur diese drei Ansichten zu ändern und den Stand danach zu veröffentlichen ([Wortlaut](design.md#2026-12-24-textmenge-im-personenprofil)).
+- Geändert: In der Ortsliste stehen neben dem Titel zwei kurze Zahlen statt zweier Hinweiszeilen. Die eine öffnet die Briefe ohne bekannten Ort, die andere einen Hinweis zu Orten ohne Koordinaten mit dem Nachladen. Sie zählt jetzt die Orte der gezeigten Auswahl. Der Kasten auf der Karte und der Satz zu Briefen ohne Quartal stehen hinter einem Info-Zeichen.
+- Verworfen: Vergleich, Personenliste, Briefe und Themen im selben Zug umzubauen, Gründe in [plan.md](plan.md#erklärende-sätze-in-den-übrigen-ansichten).
+- Belege: `tests/browser/timeline_rework.py` öffnet und schließt den Hinweis per Tastatur.
 
 ### 2026-12-24 Personenprofil mit weniger Text
 

@@ -1475,6 +1475,8 @@ function handleHistoryNavigation() {
 function initViewSwitcher() {
     // Inert until here, so a dataset that fails to load offers no view
     document.querySelector('.view-groups').inert = false;
+    // The signs written in the page; views that draw their signs place the notes themselves
+    document.querySelectorAll('.info-sign[popovertarget], .map-control-btn[popovertarget]').forEach(sign => initViewMenu(sign, document.getElementById(sign.getAttribute('popovertarget'))));
     document.querySelectorAll('.view-group-btn, .view-groups .view-menu__item').forEach(button => {
         const menu = document.getElementById(button.getAttribute('popovertarget'));
         if (menu) {

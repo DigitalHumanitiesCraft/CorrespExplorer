@@ -414,9 +414,9 @@ def honest_figures(page: Page, base: str) -> None:
     )
     # The limit of the count stands behind the sign beside it, in reach of the keyboard
     page.get_by_role("button", name="Was als Erwähnung zählt").press("Enter")
-    expect(page.locator(".pp-info:popover-open")).to_contain_text("Fußnote der Edition")
+    expect(page.locator(".info-note:popover-open")).to_contain_text("Fußnote der Edition")
     page.keyboard.press("Escape")
-    expect(page.locator(".pp-info:popover-open")).to_have_count(0)
+    expect(page.locator(".info-note:popover-open")).to_have_count(0)
     page.locator('.pp-mark[aria-label^="1917: 67"]').focus()
     page.keyboard.press("Enter")
     expect(page.locator("#letters-drawer-evidence-title")).to_contain_text("1917")
@@ -480,11 +480,11 @@ def truthful_selection(page: Page, base: str) -> None:
         "view=persons&person=18030027&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus"
     )
     page.get_by_role("button", name="Längste Pause: 1 Jahr und 7 Monate").press("Enter")
-    expect(page.locator(".pp-info:popover-open")).to_contain_text(
+    expect(page.locator(".info-note:popover-open")).to_contain_text(
         "9.11.1917 bis 30.6.1919"
     )
     # A letter opened from the note returns the focus to the sign
-    page.locator(".pp-info:popover-open button").first.press("Enter")
+    page.locator(".info-note:popover-open button").first.press("Enter")
     expect(page.locator("#letter-modal")).to_be_visible()
     page.keyboard.press("Escape")
     expect(page.locator(".pp-pause")).to_be_focused()
