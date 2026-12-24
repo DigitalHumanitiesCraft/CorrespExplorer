@@ -5,7 +5,8 @@
 import { LANGUAGE_COLORS, MAP_DEFAULTS, NO_LANGUAGE, languageLabel } from '../constants.js';
 import { languageCategory, languageColor } from '../selection-ui.js';
 import { isInBasket } from '../basket.js';
-import { escapeHtml, ignoreMissingStyleImages, showToast, personKey, placeKey } from '../utils.js';
+import { axisYear, escapeHtml, ignoreMissingStyleImages, showToast, letterSenders, namedPersons, isUnnamedPerson, placeKey, isKnownPlace, placeCoordinates } from '../utils.js';
+import { unnamedNote } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { readTokens, toggleBasketButton } from './view-support.js';
 
@@ -53,29 +54,17 @@ export function aggregateLettersByPlace(letters, placesIndex) {
     const places = {};
 
     letters.forEach(letter => {
+        const at = isKnownPlace(letter.place_sent) ? placeCoordinates(letter.place_sent, placesIndex) : null;
+        if (!at) return;
         const placeId = placeKey(letter.place_sent);
-        if (!placeId) return;
-
-        let lat = letter.place_sent.lat;
-        let lon = letter.place_sent.lon;
-
-        if (!lat || !lon) {
-            const indexedPlace = placesIndex[placeId];
-            if (indexedPlace && indexedPlace.lat && indexedPlace.lon) {
-                lat = indexedPlace.lat;
-                lon = indexedPlace.lon;
-            }
-        }
-
-        if (!lat || !lon) return;
 
         if (!places[placeId]) {
             places[placeId] = {
                 id: placeId,
-                name: letter.place_sent.name,
-                lat: lat,
-                lon: lon,
+                name: letter.place_sent.name || placeId,
+                ...at,
                 letter_count: 0,
+                unnamedLetters: 0,
                 years: new Set(),
                 senderCounts: {},
                 languages: new Set(),
@@ -86,10 +75,11 @@ export function aggregateLettersByPlace(letters, placesIndex) {
 
         places[placeId].letter_count++;
         places[placeId].letterIds.push(letter.id);
-        if (letter.year) places[placeId].years.add(letter.year);
-        const senderId = personKey(letter.sender);
-        if (senderId) {
-            places[placeId].senderCounts[senderId] ??= { count: 0, name: letter.sender.name || senderId };
+        if (letterSenders(letter).some(isUnnamedPerson)) places[placeId].unnamedLetters++;
+        const year = axisYear(letter);
+        if (year !== null) places[placeId].years.add(year);
+        for (const [senderId, sender] of namedPersons(letter, letterSenders)) {
+            places[placeId].senderCounts[senderId] ??= { count: 0, name: sender.name || senderId };
             places[placeId].senderCounts[senderId].count++;
         }
         if (letter.language?.code) {
@@ -279,6 +269,7 @@ function placesToGeoJSON(places) {
                 name: place.name,
                 letter_count: place.letter_count,
                 sender_count: place.senderCount,
+                unnamed_letters: place.unnamedLetters,
                 language_count: place.languages.length,
                 year_min: place.years.length > 0 ? Math.min(...place.years) : null,
                 year_max: place.years.length > 0 ? Math.max(...place.years) : null,
@@ -518,10 +509,11 @@ function showPlacePopup(lngLat, props) {
                     return `<li>${escapeHtml(s.name)} <span class="popup-sender-count">(${s.count})</span></li>`;
                 }).join('');
                 const moreText = props.sender_count > 5 ? `<li class="popup-more">... und ${props.sender_count - 5} weitere</li>` : '';
+                const unnamed = props.unnamed_letters ? `<li class="popup-more">${unnamedNote(props.unnamed_letters, 'ungenanntem Absender')}</li>` : '';
                 topSendersHtml = `
                     <div class="popup-top-senders">
                         <p class="popup-label">Häufigste Absender:</p>
-                        <ul>${senderItems}${moreText}</ul>
+                        <ul>${senderItems}${moreText}${unnamed}</ul>
                     </div>
                 `;
             }

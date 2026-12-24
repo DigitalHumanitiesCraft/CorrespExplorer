@@ -1,6 +1,6 @@
 // The time axis and all chronicle layouts share the same correspondence index and life dates.
 
-import { escapeHtml, openModal, closeModal, personKey, letterRecipients, letterSenders } from '../utils.js';
+import { axisYear, escapeHtml, openModal, closeModal, personKey, isUnnamedPerson, letterRecipients, letterSenders } from '../utils.js';
 import { enrichPerson, formatLifeDates } from '../wikidata-enrichment.js';
 import { state } from '../state-manager.js';
 
@@ -39,7 +39,7 @@ export function initChronikView(deps) {
 // A date that can stand on the time axis; an implausible year is a slip of the source and would
 // put the letter decades away from its neighbours, so it sorts with the undated letters
 function axisDate(letter) {
-    return letter.dateImplausible ? null : letter.date || null;
+    return axisYear(letter) === null ? null : letter.date || null;
 }
 
 function compareByAxisDate(a, b) {
@@ -54,38 +54,46 @@ function pairKey(a, b) {
 // Key of a person who can stand in a correspondence. An unknown person ("Unbekannt") is not one
 // correspondent: all unknown writers would share a key and form one false correspondence.
 function correspondentKey(person) {
-    return person && person.precision !== 'unknown' ? personKey(person) : null;
+    return isUnnamedPerson(person) ? null : personKey(person);
+}
+
+function correspondenceKey(sender, recipient) {
+    const from = correspondentKey(sender);
+    const to = correspondentKey(recipient);
+    return from && to && from !== to ? pairKey(from, to) : null;
 }
 
 /**
  * Index of every correspondence: the letters between two persons, in either direction, in
- * date order. A letter to several recipients belongs to the correspondence with each of them.
+ * date order. A letter of several senders or to several recipients belongs to the correspondence
+ * of each sender with each recipient.
  * @param {Array} letters
  * @returns {Map<string, {letters: Array<{id: string, year: number|null}>, dated: number}>}
  */
-function buildCorrespondenceIndex(letters) {
+export function buildCorrespondenceIndex(letters) {
     const index = new Map();
     for (const letter of letters) {
-        const senderId = correspondentKey(letter.sender);
-        if (!senderId) continue;
-        for (const recipient of letterRecipients(letter)) {
-            const recipientId = correspondentKey(recipient);
-            if (!recipientId || recipientId === senderId) continue;
-            const key = pairKey(senderId, recipientId);
+        const keys = new Set();
+        for (const sender of letterSenders(letter)) {
+            for (const recipient of letterRecipients(letter)) keys.add(correspondenceKey(sender, recipient));
+        }
+        for (const key of keys) {
+            if (!key) continue;
             if (!index.has(key)) index.set(key, { letters: [] });
             index.get(key).letters.push(letter);
         }
     }
     for (const entry of index.values()) {
         entry.letters.sort(compareByAxisDate);
-        entry.dated = entry.letters.filter(l => axisDate(l) && l.year).length;
+        entry.dated = entry.letters.filter(axisDate).length;
         entry.letters = entry.letters.map(l => ({ id: l.id, year: axisDate(l) ? l.year : null }));
     }
     return index;
 }
 
 /**
- * Place of a letter in the correspondence with its first recipient: its number among the
+ * Place of a letter in the correspondence of its leading sender with its first recipient, the two
+ * names a label gives before it: its number among the
  * dated letters, the total, and the year of the previous letter when two or more years lie
  * between them.
  * @param {Object} letter
@@ -94,10 +102,7 @@ function buildCorrespondenceIndex(letters) {
  */
 export function correspondenceContext(letter, index = datasetIndex()) {
     if (!index) return null;
-    const senderId = correspondentKey(letter.sender);
-    const recipientId = correspondentKey(letterRecipients(letter)[0]);
-    if (!senderId || !recipientId || senderId === recipientId) return null;
-    const entry = index.get(pairKey(senderId, recipientId));
+    const entry = index.get(correspondenceKey(letter.sender, letterRecipients(letter)[0]));
     if (!entry) return null;
     const position = entry.letters.findIndex(l => l.id === letter.id);
     const total = entry.letters.length;
@@ -161,10 +166,11 @@ function lifeYear(person, field) {
  */
 export function personAge(person, letter) {
     const birth = lifeYear(person, 'birthDate');
-    if (!birth || !letter.year) return null;
+    const year = axisYear(letter);
+    if (!birth || year === null) return null;
     const death = lifeYear(person, 'deathDate');
-    if (death && letter.year > death) return null;
-    const age = letter.year - birth;
+    if (death && year > death) return null;
+    const age = year - birth;
     return age >= 0 ? age : null;
 }
 

@@ -496,6 +496,17 @@ export function searchableText(text) {
 }
 
 /**
+ * Whether a name holds every word of a query in any order, so "Clara Hegel" finds "Hegel, Clara"
+ * @param {string} name
+ * @param {string} query
+ * @returns {boolean}
+ */
+export function nameMatches(name, query) {
+    const text = searchableText(name);
+    return foldText(query).split(/[\s,]+/).every(word => text.includes(word));
+}
+
+/**
  * Key of a correspondent in the person index, filters and basket: authority id, else the id of
  * the edition's own register, else the name. A register id that is only a fragment (#P.7) is
  * unique within its edition, not across editions loaded together
@@ -520,9 +531,75 @@ export function letterRecipients(letter) {
     return letter?.recipients || (letter?.recipient ? [letter.recipient] : []);
 }
 
-// Everyone who sent or received a letter, the leading sender first
+/**
+ * Persons by personKey, each once and in the given order; an entry without id and name has no key
+ * and stays out
+ * @param {Array} persons - for example the senders of one letter
+ * @returns {Map<string, Object>}
+ */
+export function personsByKey(persons) {
+    const result = new Map();
+    for (const person of persons) {
+        const key = personKey(person);
+        if (key && !result.has(key)) result.set(key, person);
+    }
+    return result;
+}
+
+const everyoneOf = letter => [...letterSenders(letter), ...letterRecipients(letter)];
+
+/**
+ * Each person of a letter once, by personKey, the leading sender first, so someone who is sender and
+ * recipient counts once. Counts and rankings of persons leave out placeholders (namedPersons).
+ * @param {Object} letter
+ * @returns {Map<string, Object>}
+ */
 export function letterParties(letter) {
-    return [...letterSenders(letter), ...letterRecipients(letter)];
+    return personsByKey(everyoneOf(letter));
+}
+
+// What a source writes where it cannot name a person. A described unknown such as "Unbekannt
+// (Redakteur)" or "unbekannt (1)" is one certain person to the edition and stays a person.
+const UNKNOWN_PERSON_PATTERNS = [
+    /^\[?N\.?\s*N\.?\]?$/i,
+    /^\[?\?+\]?$/,
+    /^\[?(Unbekannt|Unknown|Unidentified|ukjent)\]?$/i,
+    // Bilingual placeholders such as "Unbekannt/Unidentified"
+    /^(Unbekannt|Unknown|Unidentified)\s*\/\s*(Unbekannt|Unknown|Unidentified)$/i,
+    /^Uidentifisert (person|mann|kvinne)$/i,
+    /^(einen? )?Unbekannte[nr]?( Person)?$/i
+];
+
+/**
+ * Whether an entry is a placeholder and no person. All unnamed writers of an edition can share one
+ * such entry, even one with an id, so it stands in no count, ranking or network of persons; its
+ * letters stay letters. An id without a name still means one person.
+ * @param {{name?: string}|null} person
+ * @returns {boolean}
+ */
+export function isUnnamedPerson(person) {
+    const name = (person?.name || '').trim();
+    return UNKNOWN_PERSON_PATTERNS.some(p => p.test(name));
+}
+
+/**
+ * The persons of a letter by personKey, each once and without placeholders
+ * @param {Object} letter
+ * @param {function(Object): Array} [personsOf] - letterSenders for the senders only
+ * @returns {Map<string, Object>}
+ */
+export function namedPersons(letter, personsOf = everyoneOf) {
+    return personsByKey(personsOf(letter).filter(person => !isUnnamedPerson(person)));
+}
+
+/**
+ * The letters with a placeholder among their persons, which a ranking names at its end
+ * @param {Array} letters
+ * @param {function(Object): Array} [personsOf] - letterSenders for the senders only
+ * @returns {Array}
+ */
+export function lettersWithUnnamed(letters, personsOf = everyoneOf) {
+    return letters.filter(letter => personsOf(letter).some(isUnnamedPerson));
 }
 
 /**
@@ -534,7 +611,7 @@ export function letterParties(letter) {
 export function findCorrespondent(key, letters) {
     let unnamed = null;
     for (const letter of letters) {
-        const person = [...letterSenders(letter), ...letterRecipients(letter)].find(p => personKey(p) === key);
+        const person = letterParties(letter).get(key);
         if (person?.name) return person;
         unnamed ??= person || null;
     }
@@ -589,7 +666,7 @@ export function onlyMentioned(letters) {
         const keys = new Set();
         for (const person of letter.mentions?.persons || []) {
             const key = personKey(person);
-            if (!key || keys.has(key) || own.has(key) || namedWithoutId.has(person.name)) continue;
+            if (!key || isUnnamedPerson(person) || keys.has(key) || own.has(key) || namedWithoutId.has(person.name)) continue;
             keys.add(key);
             const entry = result.get(key);
             if (entry) entry.letters++;
@@ -636,7 +713,9 @@ export function subjectsByKey(letter) {
 const UNKNOWN_PLACE_PATTERNS = [
     /^Unbekannt$/i,
     /^Unknown$/i,
-    /^ohne Ort$/i,
+    /^\[?ohne Ort\]?$/i,
+    // "o. O." and "s. l." (sine loco), as editions abbreviate it
+    /^\[?(o\.\s*O|s\.\s*l)\.\]?$/i,
     /^\[?\?\]?$/
 ];
 
@@ -651,9 +730,25 @@ export function isUnknownPlaceName(name) {
 }
 
 /**
+ * Coordinates of a place, from the letter, else from its entry in the place index. Strings count as
+ * numbers, zero is a coordinate, and a value outside the globe is none.
+ * @param {Object|null} place
+ * @param {Object} [placesIndex] - dataIndices.places, keyed with placeKey
+ * @returns {{lat: number, lon: number}|null}
+ */
+export function placeCoordinates(place, placesIndex = {}) {
+    for (const source of [place, placesIndex[placeKey(place)]]) {
+        const lat = parseFloat(source?.lat);
+        const lon = parseFloat(source?.lon);
+        if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return { lat, lon };
+    }
+    return null;
+}
+
+/**
  * Whether a sending place counts as a place: it has a GeoNames id, or a name that is no
- * placeholder for an unknown place. Place counts in the sidebar, overview and comparison use it,
- * so the HSA letters from "Unbekannt" do not add a place.
+ * placeholder for an unknown place. Every view that counts or lists places uses it, so the HSA
+ * letters from "Unbekannt" do not add a place.
  * @param {{geonames_id?: string, name?: string}|null} place
  * @returns {boolean}
  */
@@ -699,20 +794,13 @@ export function buildIndices(letters) {
 
     // letter_count is the number of letters a person is on: a letter that names the same person
     // as sender and recipient counts once, while as_sender and as_recipient count each role
-    let seenInLetter = new Set();
-    const countPerson = (person, role) => {
-        const key = personKey(person);
-        if (!key) return;
-        persons[key] ??= { name: person.name, id: person.id || null, authority: person.authority || null, letter_count: 0, as_sender: 0, as_recipient: 0, ...(person.isOrganization && { isOrganization: true }) };
-        if (!seenInLetter.has(key)) persons[key].letter_count++;
-        seenInLetter.add(key);
-        persons[key][role]++;
-    };
-
     for (const letter of letters) {
-        seenInLetter = new Set();
-        letterSenders(letter).forEach(sender => countPerson(sender, 'as_sender'));
-        letterRecipients(letter).forEach(recipient => countPerson(recipient, 'as_recipient'));
+        for (const [key, person] of letterParties(letter)) {
+            persons[key] ??= { name: person.name, id: person.id || null, authority: person.authority || null, letter_count: 0, as_sender: 0, as_recipient: 0, ...(person.isOrganization && { isOrganization: true }) };
+            persons[key].letter_count++;
+        }
+        for (const key of personsByKey(letterSenders(letter)).keys()) persons[key].as_sender++;
+        for (const key of personsByKey(letterRecipients(letter)).keys()) persons[key].as_recipient++;
 
         const placeId = placeKey(letter.place_sent);
         if (placeId) {

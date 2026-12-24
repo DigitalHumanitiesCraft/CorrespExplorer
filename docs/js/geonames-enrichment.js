@@ -1,6 +1,8 @@
 // GeoNames Coordinate Enrichment - Resolves GeoNames IDs to coordinates via Wikidata SPARQL
 // Uses Wikidata as intermediary: GeoNames ID (P1566) → Coordinates (P625)
 
+import { placeCoordinates } from './utils.js';
+
 const WIKIDATA_SPARQL_ENDPOINT = 'https://query.wikidata.org/sparql';
 const USER_AGENT = 'CorrespExplorer/1.0 (https://github.com/DigitalHumanitiesCraft/CorrespExplorer)';
 const BATCH_SIZE = 50; // Wikidata recommendation
@@ -171,7 +173,7 @@ export function applyCoordinatesToData(data, coordinates) {
     for (const letter of data.letters) {
         if (letter.place_sent?.geonames_id) {
             const coords = coordinates[letter.place_sent.geonames_id];
-            if (coords && !letter.place_sent.lat) {
+            if (coords && !placeCoordinates(letter.place_sent)) {
                 letter.place_sent.lat = coords.lat;
                 letter.place_sent.lon = coords.lon;
             }
@@ -181,7 +183,7 @@ export function applyCoordinatesToData(data, coordinates) {
     // Enrich places index
     for (const [id, place] of Object.entries(data.indices.places)) {
         const coords = coordinates[id];
-        if (coords && !place.lat) {
+        if (coords && !placeCoordinates(place)) {
             place.lat = coords.lat;
             place.lon = coords.lon;
         }
@@ -211,7 +213,7 @@ export function analyzeCoordinateNeeds(data) {
     for (const place of Object.values(data.indices.places)) {
         stats.totalPlaces++;
 
-        if (place.lat && place.lon) {
+        if (placeCoordinates(place)) {
             stats.withCoordinates++;
         } else if (place.geonames_id) {
             // The index key of a place without GeoNames reference is its name, which Wikidata cannot resolve

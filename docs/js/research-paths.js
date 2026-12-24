@@ -5,7 +5,7 @@
 // index shapes differ between the CMIF parser (letter_count, {label, letter_count}) and the
 // preprocessed HSA JSON (letters_sent/letters_received, language strings, subjects with count).
 
-import { personKey, placeKey, isKnownPlace, letterParties, subjectsByKey } from './utils.js';
+import { personKey, placeKey, isKnownPlace, placeCoordinates, isUnnamedPerson, lettersWithUnnamed, namedPersons, subjectsByKey } from './utils.js';
 import { languageLabel } from './constants.js';
 
 function bump(map, key, init) {
@@ -16,7 +16,7 @@ function bump(map, key, init) {
 }
 
 /**
- * Persons, places, subjects, languages, dates and mentions of a letter list.
+ * Persons, places, subjects, languages and mentions of a letter list.
  * A place counts as located when its letter or its index entry carries coordinates.
  * @param {Array} letters
  * @param {Object} [indices] - data indices, only read for place coordinates
@@ -28,19 +28,13 @@ export function summarizeCorpus(letters, indices = {}) {
     const subjects = new Map();
     const languages = new Map();
     const mentioned = new Map();
-    const yearCounts = new Map();
-    let datedLetters = 0;
     let lettersWithMentions = 0;
     let personMentions = 0;
 
     for (const letter of letters) {
         // A person seen once with and once without authority id stays two keys (ADR-001)
         // Once per letter, also for a person who is sender and recipient of it
-        const seen = new Set();
-        for (const person of letterParties(letter)) {
-            const key = personKey(person);
-            if (!key || seen.has(key)) continue;
-            seen.add(key);
+        for (const [key, person] of namedPersons(letter)) {
             bump(persons, key, { key, name: person.name || key, identified: Boolean(person.id) });
         }
 
@@ -48,10 +42,7 @@ export function summarizeCorpus(letters, indices = {}) {
         const placeId = isKnownPlace(letter.place_sent) ? placeKey(letter.place_sent) : null;
         if (placeId) {
             const entry = bump(places, placeId, { key: placeId, name: letter.place_sent.name || placeId, located: false });
-            const indexed = indices.places?.[placeId];
-            if ([letter.place_sent, indexed].some(p => Number.isFinite(p?.lat) && Number.isFinite(p?.lon))) {
-                entry.located = true;
-            }
+            entry.located ||= Boolean(placeCoordinates(letter.place_sent, indices.places));
         }
 
         for (const [key, subject] of subjectsByKey(letter)) {
@@ -61,23 +52,18 @@ export function summarizeCorpus(letters, indices = {}) {
         const code = letter.language?.code;
         if (code) bump(languages, code, { key: code, name: languageLabel(code) });
 
-        if (letter.year !== null && letter.year !== undefined) {
-            datedLetters++;
-            bump(yearCounts, letter.year, { key: letter.year, name: String(letter.year) });
-        }
-
         const mentionedPersons = letter.mentions?.persons || [];
         if (mentionedPersons.length > 0) {
             lettersWithMentions++;
             personMentions += mentionedPersons.length;
             for (const person of mentionedPersons) {
                 const key = personKey(person);
-                if (key) bump(mentioned, key, { key, name: person.name || key });
+                if (key && !isUnnamedPerson(person)) bump(mentioned, key, { key, name: person.name || key });
             }
         }
     }
 
-    return { total: letters.length, persons, places, subjects, languages, mentioned, yearCounts, datedLetters, lettersWithMentions, personMentions };
+    return { total: letters.length, persons, places, subjects, languages, mentioned, unnamedLetters: lettersWithUnnamed(letters).length, lettersWithMentions, personMentions };
 }
 
 /**

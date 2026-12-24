@@ -6,7 +6,7 @@
 // exchange alone. Every mark opens its letters in the drawer (US-05, US-47).
 
 import { NO_LANGUAGE } from '../constants.js';
-import { axisYear, escapeHtml, letterSenders, letterRecipients, personKey, findCorrespondent, subjectsByKey } from '../utils.js';
+import { axisYear, escapeHtml, letterSenders, letterRecipients, namedPersons, personKey, findCorrespondent, subjectsByKey } from '../utils.js';
 import { isLetterBetween, state } from '../state-manager.js';
 import { formatNumber as fmt, formatSingleDate } from '../formatters.js';
 import { languageCategory, languageColor, languageOrder } from '../selection-ui.js';
@@ -14,7 +14,7 @@ import { renderDataTable } from './view-support.js';
 import { axisInterval, binLetters, letterSide } from './timeline-view.js';
 import { openLetterEvidence } from './letters-drawer.js';
 import { showLetterDetail } from './letters-view.js';
-import { findEgo } from './network-view.js';
+import { findEgo } from '../network-model.js';
 
 const DAY_MS = 86400000;
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
@@ -160,9 +160,7 @@ export function firstDated(letters) {
 export function byWriter(letters) {
     const writers = new Map();
     for (const letter of letters) {
-        for (const sender of letterSenders(letter)) {
-            const key = personKey(sender);
-            if (!key) continue;
+        for (const [key, sender] of namedPersons(letter, letterSenders)) {
             if (!writers.has(key)) writers.set(key, { key, name: sender.name || key, letters: [] });
             writers.get(key).letters.push(letter);
         }

@@ -7,7 +7,7 @@ import { parseCMIF } from '../cmif-parser.js';
 import { personKey } from '../utils.js';
 import { offAxisReason, compareByDate, letterDirection, sortLetters, groupLetters, selectionProfile, exchangeOf, restoreLetterSearch, searchedLetters } from '../views/letters-view.js';
 import { calendarBuckets, mountCalendar } from '../views/letters-calendar.js';
-import { findEgo } from '../views/network-view.js';
+import { findEgo } from '../network-model.js';
 
 const assertEqual = (actual, expected, label) => assert(actual === expected, `${label}: ${actual} statt ${expected}`);
 

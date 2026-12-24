@@ -1,5 +1,5 @@
 import { LETTER_FEATURES, NO_LANGUAGE } from './constants.js';
-import { axisYear, isOffYearAxis, letterRecipients, letterSenders, personKey, placeKey, subjectKey as topicKey } from './utils.js';
+import { axisYear, isOffYearAxis, letterRecipients, letterSenders, letterParties, personKey, placeKey, placeCoordinates, subjectKey as topicKey } from './utils.js';
 
 export const normalizePlaceKey = key => key?.replace(/^name:/, '') || null;
 const contains = (people, key) => people?.some(person => personKey(person) === key);
@@ -35,7 +35,7 @@ export function matchesLetterFilters(letter, filters) {
 
     if (person && partner) {
         if (!isLetterBetween(letter, person, partner)) return false;
-    } else if (person && !contains(letterSenders(letter), person) && !contains(letterRecipients(letter), person)) {
+    } else if (person && !letterParties(letter).has(person)) {
         return false;
     }
     if (sender && !contains(letterSenders(letter), sender)) return false;
@@ -48,8 +48,8 @@ export function matchesLetterFilters(letter, filters) {
     if (places && !places.includes(placeKey(letter.place_sent))) return false;
     if (receiving && !letter.places_received?.some(location => placeKey(location) === receiving)) return false;
 
-    if (quality?.preciseDates && letter.datePrecision !== 'day') return false;
-    if (quality?.knownPersons && (!letter.sender?.id || !letter.recipient || !letterRecipients(letter).every(r => r.id))) return false;
-    if (quality?.locatedPlaces && (!letter.place_sent?.lat || !letter.place_sent?.lon)) return false;
+    if (quality?.preciseDates && (letter.datePrecision !== 'day' || letter.dateImplausible)) return false;
+    if (quality?.knownPersons && !(letter.sender && letter.recipient && [...letterSenders(letter), ...letterRecipients(letter)].every(p => p.id))) return false;
+    if (quality?.locatedPlaces && !placeCoordinates(letter.place_sent)) return false;
     return !features?.length || features.every(key => LETTER_FEATURES.find(feature => feature.key === key)?.test(letter));
 }

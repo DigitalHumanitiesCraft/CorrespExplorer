@@ -8,11 +8,11 @@
 // other parts are of one neutral tone and take the colour of a language only while it is chosen.
 
 import { LETTER_FEATURES, LANGUAGE_COLORS, LANGUAGE_LABELS, NO_LANGUAGE, isRestLanguage } from '../constants.js';
-import { safeUrl, datedYearRange, axisYear, personKey, placeKey, letterParties, isKnownPlace } from '../utils.js';
+import { safeUrl, datedYearRange, axisYear, placeKey, letterParties, namedPersons, lettersWithUnnamed, isKnownPlace, placeCoordinates } from '../utils.js';
 import { state } from '../state-manager.js';
-import { formatNumber as number } from '../formatters.js';
+import { formatNumber as number, unnamedNote } from '../formatters.js';
 import { readTokens } from './view-support.js';
-import { findEgo, buildEgoNetwork } from './network-view.js';
+import { findEgo, buildEgoNetwork } from '../network-model.js';
 import { subjectProfiles, topEntries } from './topics-view.js';
 import { loadLand, mapFrame, frameProjection, landPath } from '../mini-figures.js';
 import { countOf, renderLanguageKey, languageColor, languageCategory, CHOOSABLE, OVER_MARK } from '../selection-ui.js';
@@ -97,9 +97,10 @@ export function oneSidedNote(partners, name) {
 /**
  * Letters per known sending place; a placeholder such as "Unbekannt" is no place
  * @param {Array} letters
+ * @param {Object} [placesIndex] - dataIndices.places, the fallback for coordinates
  * @returns {Map<string, {key: string, name: string, count: number, lat: number|null, lon: number|null}>}
  */
-export function placeCounts(letters) {
+export function placeCounts(letters, placesIndex) {
     const places = new Map();
     for (const letter of letters) {
         const place = letter.place_sent;
@@ -107,10 +108,10 @@ export function placeCounts(letters) {
         const key = placeKey(place);
         let entry = places.get(key);
         if (!entry) {
-            const located = Number.isFinite(place.lat) && Number.isFinite(place.lon);
-            entry = { key, name: place.name || key, count: 0, lat: located ? place.lat : null, lon: located ? place.lon : null };
+            entry = { key, name: place.name || key, count: 0, lat: null, lon: null };
             places.set(key, entry);
         }
+        if (entry.lat === null) Object.assign(entry, placeCoordinates(place, placesIndex));
         entry.count++;
     }
     return places;
@@ -154,8 +155,7 @@ export function personYearCounts(letters) {
     for (const letter of letters) {
         const year = axisYear(letter);
         if (!year) continue;
-        for (const key of new Set(letterParties(letter).map(personKey))) {
-            if (!key) continue;
+        for (const key of letterParties(letter).keys()) {
             if (!persons.has(key)) persons.set(key, new Map());
             const years = persons.get(key);
             years.set(year, (years.get(year) || 0) + 1);
@@ -183,7 +183,7 @@ function buildModel(all) {
     // The person on at least half of all letters, as every view takes it
     const centre = findEgo(all);
 
-    const places = placeCounts(all);
+    const places = placeCounts(all, deps.getDataIndices().places);
     const located = [...places.values()].filter(p => p.lat !== null).sort((a, b) => b.count - a.count);
     const knownLetters = [...places.values()].reduce((sum, p) => sum + p.count, 0);
     const locatedLetters = located.reduce((sum, p) => sum + p.count, 0);
@@ -927,8 +927,9 @@ function renderPersons(filter) {
     if (!box) return;
     const base = lettersBeside('person');
     const { persons, centre, oneSided } = model;
-    const ranked = topEntries(base, letter => letterParties(letter)
-        .map(person => ({ key: personKey(person), name: person?.name })), Infinity);
+    const unnamed = lettersWithUnnamed(base).length;
+    const ranked = topEntries(base, letter => [...namedPersons(letter)]
+        .map(([key, person]) => ({ key, name: person.name })), Infinity);
     setCount('dash-persons-count', countOf(ranked.length, persons.size, 'Personen'));
     document.getElementById('dash-persons-note').textContent =
         ['Die häufigsten Personen mit ihren geschriebenen und empfangenen Briefen je Jahr und insgesamt.', oneSided].filter(Boolean).join(' ');
@@ -937,7 +938,7 @@ function renderPersons(filter) {
     const next = Math.max(0, ...[...persons].map(([key, p]) => (key === centre?.id ? 0 : p.count)));
     const apart = persons.get(centre?.id)?.count >= 2 * next;
     const central = apart ? ranked.find(p => p.key === centre.id) || (filter.person === centre.id ? { ...persons.get(centre.id), key: centre.id, count: 0 } : null) : null;
-    const fit = fittingRows(box, 'name') - (central ? 1 : 0);
+    const fit = fittingRows(box, 'name') - (central ? 1 : 0) - (unnamed ? 1 : 0);
     const chosen = persons.has(filter.person) && filter.person !== central?.key ? filter.person : null;
     const rows = pinChosen(ranked.filter(p => p.key !== central?.key), chosen, fit, key => ranked.find(p => p.key === key) || { ...persons.get(key), count: 0 });
     const total = key => persons.get(key)?.count || 0;
@@ -948,6 +949,7 @@ function renderPersons(filter) {
         ...rows.map(row)
     ], key => deps.togglePerson(key));
     if (!ranked.length) box.replaceChildren(element('p', 'dash-empty', 'Keine Personen in dieser Auswahl.'));
+    if (unnamed) box.append(element('p', 'dash-empty', unnamedNote(unnamed)));
 }
 
 function markChosen(ctx, mark, c) {

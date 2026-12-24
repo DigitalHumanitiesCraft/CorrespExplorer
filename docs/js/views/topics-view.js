@@ -12,12 +12,12 @@
 // nodes rebuilt on every scroll; the names are HTML options above it, so they keep focus, keyboard
 // and accessible names, and the pointer is matched to rows and years by geometry.
 
-import { escapeHtml, foldText, searchableText, debounce, axisYear, personKey, placeKey, letterParties, isUnknownPlaceName, subjectKey, subjectsByKey } from '../utils.js';
+import { escapeHtml, foldText, searchableText, debounce, axisYear, placeKey, namedPersons, lettersWithUnnamed, isKnownPlace, subjectKey, subjectsByKey } from '../utils.js';
 import { state } from '../state-manager.js';
 import { formatShare, topicTotals } from './persons-view.js';
 import { renderDataTable } from './view-support.js';
-import { formatNumber as fmt, plural } from '../formatters.js';
-import { findEgo } from './network-view.js';
+import { formatNumber as fmt, plural, unnamedNote } from '../formatters.js';
+import { findEgo } from '../network-model.js';
 
 const ORDERS = ['peak', 'size', 'first'];
 const VARIANTS = ['grid', 'treemap'];
@@ -453,14 +453,15 @@ function renderChoice() {
     const letters = deps.getFilteredLetters();
     const { ego } = datasetContext();
     const [nPersons, nPlaces, nRelated] = MARKS[geom?.narrow ? 'narrow' : 'wide'];
-    const persons = topEntries(letters, letter => letterParties(letter)
-        .map(p => ({ key: personKey(p), name: p?.name }))
-        .filter(p => p.key && p.key !== ego?.id), nPersons);
-    const places = topEntries(letters, letter => (letter.place_sent && !isUnknownPlaceName(letter.place_sent.name)
+    const persons = topEntries(letters, letter => [...namedPersons(letter)]
+        .map(([key, person]) => ({ key, name: person.name }))
+        .filter(p => p.key !== ego?.id), nPersons);
+    const places = topEntries(letters, letter => (isKnownPlace(letter.place_sent)
         ? [{ key: placeKey(letter.place_sent), name: letter.place_sent.name }] : []), nPlaces);
     const related = topEntries(letters, letter => (letter.mentions?.subjects || [])
         .map(s => ({ key: subjectKey(s), name: s.label }))
         .filter(s => s.key !== subject.key), nRelated);
+    const unnamed = lettersWithUnnamed(letters).length;
     const totals = topicTotals(lettersBesideSubject());
     const marks = (entries, attr, pressedKey) => {
         const max = entries[0]?.count || 1;
@@ -483,7 +484,7 @@ function renderChoice() {
     // map it carries the course of the subject, its row of the grid.
     const egoNote = ego ? ` ohne ${escapeHtml(ego.name)}` : '';
     const course = variant === 'treemap' ? courseHtml(subject) : '';
-    strip.innerHTML = `${course}${group(`Korrespondenten${egoNote}, Anteil an ihren Briefen mit Themenangabe`, marks(persons, 'person', state.filters.person))}
+    strip.innerHTML = `${course}${group(`Korrespondenten${egoNote}, Anteil an ihren Briefen mit Themenangabe`, marks(persons, 'person', state.filters.person) + (unnamed ? `<span class="tp-choice__label">${unnamedNote(unnamed)}</span>` : ''))}
         ${group('Orte', marks(places, 'place', state.filters.place))}
         ${group('Zusammen mit', marks(related, 'subject', null))}`;
     strip.classList.remove('hidden');

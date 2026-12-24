@@ -4,13 +4,13 @@
 // groups and rows (renderLetterGroups).
 
 import { isInBasket } from '../basket.js';
-import { debounce, escapeHtml, openModal, closeModal, personAuthority, personKey, mentionKeyIn, letterSenders, letterRecipients, letterParties, foldText, searchableText, isKnownPlace, findCorrespondent } from '../utils.js';
+import { debounce, escapeHtml, openModal, closeModal, personAuthority, personKey, mentionKeyIn, letterSenders, letterRecipients, foldText, searchableText, nameMatches, isKnownPlace, findCorrespondent } from '../utils.js';
 import { conflictingDay, renderLetterEvidence } from '../letter-evidence.js';
 import { dateSearchTerms, formatDateWithPrecision, formatPersonName, formatPlaceName, getDatePrecisionClass, sharedLetterLabel } from '../formatters.js';
 import { LANGUAGE_COLORS, LETTER_FEATURES, NO_LANGUAGE, isRestLanguage, languageLabel } from '../constants.js';
 import { state, isLetterBetween } from '../state-manager.js';
 import { elements } from '../dom-cache.js';
-import { findEgo } from './network-view.js';
+import { findEgo } from '../network-model.js';
 import { authorityUrl, buildCorrespSearchUrl, buildPersonLink, buildPlaceLink, correspSearchLink, detailRow, toggleBasketButton } from './view-support.js';
 import { mountCalendar } from './letters-calendar.js';
 import { countOf } from '../selection-ui.js';
@@ -293,7 +293,7 @@ function haystackOf(letter) {
     let text = haystacks.get(letter);
     if (text === undefined) {
         text = searchableText([
-            ...letterParties(letter).map(p => p.name), letter.place_sent?.name,
+            ...[...letterSenders(letter), ...letterRecipients(letter)].map(p => p.name), letter.place_sent?.name,
             ...(letter.placeAlternatives || []).map(p => p.name), ...(letter.places_received || []).map(p => p.name),
             ...(letter.addresses || [letter.address]), letter.postmark, letter.signature, ...dateSearchTerms(letter), letter.dateSupplied,
             letter.language?.label || (letter.language?.code ? languageLabel(letter.language.code) : ''),
@@ -318,7 +318,7 @@ export function mentionedMatches(letters, term, keyOf = personKey) {
     for (const letter of letters) {
         for (const [key, person] of new Map((letter.mentions?.persons || []).map(p => [keyOf(p), p]))) {
             if (!key || !person.name) continue;
-            const entry = found.get(key) || { key, name: person.name, count: 0, hit: searchableText(person.name).includes(term) };
+            const entry = found.get(key) || { key, name: person.name, count: 0, hit: nameMatches(person.name, term) };
             entry.count++;
             found.set(key, entry);
         }

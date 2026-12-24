@@ -4,7 +4,7 @@
 import { NO_LANGUAGE, VIEWS, LETTER_FEATURES, LANGUAGE_COLORS, isRestLanguage, computeLanguageColors, registerLanguageLabels, languageLabel } from './constants.js';
 import { readDataset, saveDataset } from './session-dataset.js';
 import { initBasket, datasetKey, loadBasketFromUrl } from './basket.js';
-import { debounce, escapeHtml, isAllowedJsonPath, sameFilterParams, datedYearRange, enableModalKeyboard, openModal, closeModal, showToast, downloadFile, personKey, letterRecipients } from './utils.js';
+import { debounce, escapeHtml, isAllowedJsonPath, sameFilterParams, datedYearRange, enableModalKeyboard, openModal, closeModal, showToast, downloadFile, personKey, letterSenders, letterRecipients, placeCoordinates } from './utils.js';
 import { datasetQuality, summarizeCorpus } from './research-paths.js';
 import { datasetToJson, lettersToCsv } from './export.js';
 import { initKnowledgePath } from './knowledge-path.js';
@@ -1148,10 +1148,12 @@ function showError(message) {
 
 // Places view resolved coordinates: rebuild the aggregation and redraw the markers
 function handlePlacesDataUpdated() {
+    // The map exists by what the holding locates and shows what the filters leave
     placeAggregation = aggregateLettersByPlace(allLetters, dataIndices.places || {});
-
+    mapPlacesTotal = Object.keys(placeAggregation).length;
     detectAvailableViews();
     updateViewNavigation();
+    placeAggregation = aggregateLettersByPlace(filteredLetters, dataIndices.places || {});
 
     if (availableViews.map?.available) updateMapPlaces();
 }
@@ -1193,8 +1195,8 @@ function buildFeatureFilter() {
     // A quality filter that would keep every letter or none says nothing about this dataset
     const qualityTests = {
         'filter-precise-dates': l => l.datePrecision === 'day',
-        'filter-known-persons': l => Boolean(l.sender?.id && l.recipient && letterRecipients(l).every(r => r.id)),
-        'filter-located-places': l => Boolean(l.place_sent?.lat && l.place_sent?.lon)
+        'filter-known-persons': l => Boolean(l.sender && l.recipient && [...letterSenders(l), ...letterRecipients(l)].every(p => p.id)),
+        'filter-located-places': l => Boolean(placeCoordinates(l.place_sent))
     };
     for (const [id, test] of Object.entries(qualityTests)) {
         const count = allLetters.filter(test).length;

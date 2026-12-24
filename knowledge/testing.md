@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-12-03
-updated: 2026-12-23
+updated: 2026-12-24
 authors: [Christopher Pollin]
 template:
   name: Vorlage Testing
@@ -211,7 +211,8 @@ Für jede Prüfung: ob sie gegen den Code läuft, den das Werkzeug nutzt, ob sie
 | Suite Dashboard (seit `c6185bc`) | Zählungen der Startansicht, `countOf()`, `languageOrder()` und `dominantLanguages()`, Rahmen und Projektion der kleinen Karte | ja, `overview-view.js`, `selection-ui.js`, `mini-figures.js` | Fixtures und das HSA | ja |
 | Suites Formatters, Security, Basket, correspSearch, DOM Cache | Anzeige der Unsicherheit, `sharedLetterLabel()`, Escaping, Korb, API-Antworten, DOM-Zugriff | ja | Fixtures, HSA, zwei gespeicherte API-Antworten | ja |
 | Suite Research Paths and Export | Zählungen aus `summarizeCorpus()`, Korbauswahl einer Ansicht (`basketSelectionForView()`), CSV- und JSON-Export mit den Spalten der neuen Parserfelder, Filtersatz, Personenindex mit Normdaten | ja, `research-paths.js`, `knowledge-path.js`, `export.js`, `view-support.js`, `utils.js` | Fixtures und das HSA | ja |
-| Suite Demo | Standardschwelle, Kanten, Ego und Organisationen des Netzwerks an der Testdatei `demo-showcase.xml`, escapte Tabelle der Textalternative an `test-hostile.xml` | ja, `network-view.js` und `view-support.js` | nur Testdateien, darunter die synthetische Datei des früheren Tutorials | ja |
+| Suite Counting rules | eine Zählregel je Angabe in allen Ansichten: Person je Brief, alle Absender, bekannte Orte, Koordinaten, Jahr, Platzhalter | ja, `utils.js`, `network-model.js`, `research-paths.js` und die Ansichten mit eigenen Listen | Briefnachweise des Theologenbriefwechsels, von Hand gezählt | ja, alle Fälle scheiterten vor der Änderung |
+| Suite Demo | Standardschwelle, Kanten, Ego und Organisationen des Netzwerks an der Testdatei `demo-showcase.xml`, escapte Tabelle der Textalternative an `test-hostile.xml` | ja, `network-model.js`, `network-view.js` und `view-support.js` | nur Testdateien, darunter die synthetische Datei des früheren Tutorials | ja |
 | Smoke-Test | siehe [Browser-Smoke-Test](#browser-smoke-test) | ja, die ausgelieferten Seiten | HSA, die Testdatei `demo-showcase.xml` über den Importdialog | ja, Exit-Code nur bei vollem Erfolg 0 |
 | Korpusprüfung | jeder Eintrag eines Bestands entspricht seiner Quelldatei | ja, der Parser über jsdom | ein ganzer externer Bestand | ja |
 | Fester Aufgabensatz | die Oberfläche gibt die aus den Daten berechnete Antwort | die Antworten rechnet `task_set.py` ohne Code des Werkzeugs, die Oberfläche liest es mit `--browser` oder ein Mensch von Hand | das ganze HSA | ja, sobald jemand die Antwort abliest. Eine abweichende Antwort meldet `--browser` als „nein“, der Exit-Code ist nur 1, wenn das Skript selbst eine Probe nicht ausführen kann |

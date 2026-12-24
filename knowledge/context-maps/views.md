@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2026-11-16
-updated: 2026-12-23
+updated: 2026-12-24
 related: [../architecture, ../testing, ../design]
 ---
 
@@ -71,4 +71,4 @@ Farbe bedeutet die Sprache der Briefe, die Themen stehen außerhalb dieser Kodie
 - `chronik-view.js`: Index der Briefwechsel je Personenpaar über alle Empfänger, jeder Eintrag nennt seine Stelle darin. Unbekannte Personen bilden kein Paar.
 - `comparison-view.js`: Zeiträume aus den Jahren der Briefe, frei eingebbar. Personen und Orte der Suchliste mit Briefzahl.
 - `places-view.js`: `coordinateCoverage()` liefert `all`, `none` oder `mixed`. Die Marke für fehlende Koordinaten steht nur bei `mixed`.
-- `network-view.js`: `findEgo()` liefert die Person, die an mindestens der Hälfte der Briefe beteiligt ist, `networkWithoutEgo()` blendet sie im Netzwerk aller aus. Beschriftungen stehen in einer eigenen Ebene ohne Überlappung (`placeEgoLabels()`).
+- `network-model.js` (reine Funktionen, von `network-view.js` gezeichnet): `findEgo()` liefert die Person, die an mindestens der Hälfte der Briefe beteiligt ist, `networkWithoutEgo()` blendet sie im Netzwerk aller aus. Beschriftungen stehen in einer eigenen Ebene ohne Überlappung (`placeEgoLabels()`).

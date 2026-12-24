@@ -3,13 +3,14 @@
 
 import { addEntityToBasket, isInBasket } from '../basket.js';
 import { enrichPerson, formatLifeDates, formatPlaces, buildExternalLinks } from '../wikidata-enrichment.js';
-import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, mentionKeyIn, personAuthority, letterSenders, letterRecipients, letterParties, foldText, searchableText, findCorrespondent } from '../utils.js';
-import { getPersonPrecisionClass } from '../formatters.js';
+import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, mentionKeyIn, personAuthority, letterSenders, letterRecipients, letterParties, namedPersons, lettersWithUnnamed, isUnnamedPerson, isKnownPlace, axisYear, foldText, nameMatches, findCorrespondent } from '../utils.js';
+import { getPersonPrecisionClass, unnamedNote } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { authorityUrl, buildCorrespSearchUrl, detailRow, toggleBasketButton } from './view-support.js';
 import { dominantLanguages, languageColor, languageName } from '../selection-ui.js';
 import { NO_LANGUAGE } from '../constants.js';
 import { state } from '../state-manager.js';
+import { openLetterEvidence } from './letters-drawer.js';
 import { renderPersonProfile, clearPersonProfile } from './person-profile.js';
 
 let deps = {};
@@ -86,21 +87,18 @@ export function renderPersonsList() {
             letters: 0
         };
         personsMap[key][role]++;
-        // The large figure counts letters, so a letter that names the person in both roles counts once
-        if (!seenInLetter.has(key)) personsMap[key].letters++;
-        seenInLetter.add(key);
     };
-    let seenInLetter = new Set();
     const filtered = deps.getFilteredLetters();
     filtered.forEach(letter => {
-        seenInLetter = new Set();
-        letterSenders(letter).forEach(sender => count(sender, 'sent'));
-        letterRecipients(letter).forEach(recipient => count(recipient, 'received'));
+        namedPersons(letter, letterSenders).forEach(sender => count(sender, 'sent'));
+        namedPersons(letter, letterRecipients).forEach(recipient => count(recipient, 'received'));
+        // The large figure counts letters, so a letter that names the person in both roles counts once
+        for (const key of namedPersons(letter).keys()) personsMap[key].letters++;
     });
     // Each person in the colour of the most frequent language of their letters, as in the circle,
     // explained by the shared key above the list (rules 2 and 5)
     deps.renderLanguageKey?.(document.getElementById('persons-key'));
-    const languageOf = dominantLanguages(filtered, letter => letterParties(letter).map(personKey));
+    const languageOf = dominantLanguages(filtered, letter => [...letterParties(letter).keys()]);
 
     const holding = deps.getAllLetters();
     if (comparisonHolding !== holding) {
@@ -156,7 +154,7 @@ export function renderPersonsList() {
         const found = new Map();
         for (const letter of filtered) {
             for (const [key, person] of new Map((letter.mentions?.persons || []).map(p => [keyOf(p), p]))) {
-                if (!key || personsMap[key]) continue;
+                if (!key || personsMap[key] || isUnnamedPerson(person)) continue;
                 const entry = found.get(key) || { person, mentions: 0 };
                 entry.mentions++;
                 found.set(key, entry);
@@ -199,7 +197,7 @@ export function renderPersonsList() {
     persons = persons.filter(kinds[personsKind].test);
 
     if (personsSearchTerm) {
-        persons = persons.filter(p => searchableText(p.name).includes(personsSearchTerm));
+        persons = persons.filter(p => nameMatches(p.name, personsSearchTerm));
     }
 
     persons.sort((a, b) => {
@@ -291,6 +289,17 @@ export function renderPersonsList() {
         `;
     }).join('');
 
+    // A placeholder is no person of the list; its letters are named once at the end and open there
+    const unnamed = chosen || personsSearchTerm ? [] : lettersWithUnnamed(filtered);
+    if (unnamed.length) {
+        const more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'view-header__link';
+        more.textContent = unnamedNote(unnamed.length);
+        more.addEventListener('click', () => openLetterEvidence('Briefe mit ungenannter Person', unnamed));
+        container.append(more);
+    }
+
     const action = document.createElement('button');
     action.type = 'button';
     action.className = 'comparison-quick-btn';
@@ -374,11 +383,11 @@ function notInSelection(term, filtered) {
     if (!term || filtered.length === all.length) return '';
     const found = new Map();
     for (const letter of all) {
-        for (const person of new Map(letterParties(letter).map(p => [personKey(p), p])).values()) {
-            if (!personKey(person) || !searchableText(person.name || '').includes(term)) continue;
-            const entry = found.get(personKey(person)) || { name: person.name, letters: 0 };
+        for (const [key, person] of letterParties(letter)) {
+            if (!nameMatches(person.name, term)) continue;
+            const entry = found.get(key) || { name: person.name, letters: 0 };
             entry.letters++;
-            found.set(personKey(person), entry);
+            found.set(key, entry);
         }
     }
     const first = [...found.values()].sort((a, b) => b.letters - a.letters).slice(0, 3);
@@ -390,7 +399,7 @@ export function topicTotals(letters) {
     const totals = new Map();
     for (const letter of letters) {
         const bare = !letter.mentions?.subjects?.length;
-        for (const key of new Set(letterParties(letter).map(personKey))) {
+        for (const key of letterParties(letter).keys()) {
             const entry = totals.get(key) || { all: 0, bare: 0 };
             entry.all++;
             if (bare) entry.bare++;
@@ -464,15 +473,16 @@ function personFacts(key) {
         const isSender = letterSenders(letter).some(s => personKey(s) === key);
         const isRecipient = recipients.some(r => personKey(r) === key);
         if (!isSender && !isRecipient) continue;
-        if (letter.year) years.push(letter.year); else withoutYear++;
+        const year = axisYear(letter);
+        if (year !== null) years.push(year); else withoutYear++;
         if (isSender) {
             sent++;
-            recipients.forEach(r => bump(counterparts, r.name));
-            bump(places, letter.place_sent?.name);
+            recipients.filter(r => !isUnnamedPerson(r)).forEach(r => bump(counterparts, r.name));
+            if (isKnownPlace(letter.place_sent)) bump(places, letter.place_sent.name);
         }
         if (isRecipient) {
             received++;
-            if (!isSender) letterSenders(letter).forEach(s => bump(counterparts, s.name));
+            if (!isSender) letterSenders(letter).filter(s => !isUnnamedPerson(s)).forEach(s => bump(counterparts, s.name));
         }
     }
     const top = (map, n) => [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
@@ -501,7 +511,7 @@ function showPersonDetail(personId) {
     // A person without an authority record is in no index; the letters still name it
     if (!person) {
         for (const letter of deps.getAllLetters()) {
-            person = letterParties(letter).find(p => personKey(p) === personId);
+            person = letterParties(letter).get(personId);
             if (person) break;
         }
     }

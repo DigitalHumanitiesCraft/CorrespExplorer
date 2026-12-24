@@ -1096,10 +1096,11 @@ class Smoke:
                     "cards => cards.map(card => [card.dataset.placeId,"
                     " card.querySelector('.entity-card-count').textContent])"
                 )
+                # The placeholder is no place of the list (isKnownPlace in utils.js)
                 expected = Counter(
                     _key(row["place_sent"])
                     for row in letters
-                    if (row["place_sent"] or {}).get("name")
+                    if (row["place_sent"] or {}).get("name") not in (None, "", "Unbekannt")
                 )
                 assert {key: _number(text) for key, text in cards} == expected, (
                     f"places{query}: counts differ from the file"

@@ -3,7 +3,7 @@
 
 import { assert } from './test-runner.js';
 import { licenceName, placeCounts, monthCounts, yearLanguageCounts, personYearCounts, oneSidedNote } from '../views/overview-view.js';
-import { buildEgoNetwork } from '../views/network-view.js';
+import { buildEgoNetwork } from '../network-model.js';
 import { mapFrame, frameProjection } from '../mini-figures.js';
 import { countOf, languageOrder, languageCategory, dominantLanguages, shareText } from '../selection-ui.js';
 import { LANGUAGE_COLORS, NO_LANGUAGE, computeLanguageColors } from '../constants.js';

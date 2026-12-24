@@ -43,7 +43,7 @@ Ohne Entscheidung möglich:
 - Der Ladefortschritt einer Person aus correspSearch, der erste offene Punkt unter [Aussagen der Oberflächen](plan.md#falsche-oder-irreführende-aussagen-der-oberflächen), den er nicht entscheiden muss.
 - Briefzahl je Person im Register der Bestandssuche ([plan.md](plan.md#abschluss-von-0100)). Der Lauf dauert mehrere Stunden und teilt sich das Rate-Limit von correspSearch mit dem Browser.
 - Die [ausstehenden Prüfungen](plan.md#ausstehende-prüfungen), soweit der Rechner sie zulässt.
-- Aus der Erprobung mit fremden Beständen (Eintrag 2026-12-24) offen: Platzhalter wie „?“ und „Unbekannt“ stehen in der Personenliste wie eine Person. Der Vergleich zweier Zeiträume nennt keine häufigsten Personen und sagt nicht, welche Briefe er auslässt. Empfangsorte fehlen auf Karte und Ortsliste. Wikidata-Verweise gelten nicht als Normdaten. Das Netzwerk zeigt bei Beständen um eine Person kaum mehr als die Liste.
+- Aus der Erprobung mit fremden Beständen (Eintrag 2026-12-24) offen: Der Vergleich zweier Zeiträume nennt keine häufigsten Personen. Empfangsorte fehlen auf Karte und Ortsliste. Wikidata-Verweise gelten nicht als Normdaten. Das Netzwerk zeigt bei Beständen um eine Person kaum mehr als die Liste.
 
 ## Einträge
 
@@ -65,6 +65,15 @@ Ohne Entscheidung möglich:
 - Entfallen: Startfigur mit Beispielbrief, die Jahresprofile dreier Bestände nebeneinander und die Angabe je Bestand, welche Teile des Datenmodells er füllt (US-40, US-46).
 - Geändert: `explore.html`, `upload.js`, `explore.js`, `cmif-parser.js`, `import-dialog.css`, `site-frame.css`, `mini-figures.js`, `task_set.py`, zugehörige Tests. Gelöscht sind `start-figures.js`, `start-summary.js`, `start-compose.js`, `upload.css`, `examples.json`, `build_examples.py` und `test-compose.js`.
 - Belege: `import_dialog`, `missing_dataset_notice` und `retired_start_page` in `smoke.py`, zwei neue Tests in `test-cmif-parser.js`. Beide fremden Dateien öffnen mit so vielen Briefen, wie sie `correspDesc` enthalten.
+
+### 2026-12-24 Eine Zählregel je Angabe
+
+- Anlass: Eine unabhängige Durchsicht fand, dass Ansichten dieselbe Person, denselben Ort und dasselbe Jahr verschieden zählten. Auftrag der koordinierenden Session.
+- Befund: Karte, Ortsliste, Netzwerk der Zeitgenossen, Korb und Briefwechsel im Briefdialog lasen nur den ersten Absender. Die Ortsliste führte „Unbekannt“ als Ort, die Übersicht nicht. Karte und Filter hielten die Breite 0 für eine fehlende Koordinate. Mehrjährige Spannen und einseitig begrenzte Daten hatten in Ortsliste, Netzwerk, Vergleich und Korb ein Jahr, auf der Zeitachse keines. „N. N.“ mit Leerzeichen, „?“ und „[Unbekannt]“ galten als Person.
+- Entschieden: Die Regeln stehen als [Zählregeln](data.md#zählregeln) in `data.md`. Ein Platzhalter zählt auch in der Gesamtzahl der Personen nicht, wie „Unbekannt“ bei den Orten, weil er mehrere Unbekannte zusammenfasst. „s. l.“ und „o. O.“ gelten als unbekannter Ort. Der Vergleich zweier Zeiträume zählt mit dem Filter, den „Briefe anzeigen“ setzt.
+- Korrigiert: Bei mehreren Absendern steigen die Absender je Ort und die Zeitgenossen, Beispiel Theologenbriefwechsel mit 1.669 statt 1.329 Absendern über alle Orte der Karte. Im HSA ändert sich nur die Ortsliste, 774 statt 775 Einträge, 576 Briefe stehen jetzt im Hinweis darüber.
+- Geändert: `utils.js`, `network-model.js` (aus `network-view.js` herausgelöst), `research-paths.js`, `letter-filters.js`, `cmif-parser.js`, `knowledge-path.js`, `wissenskorb.js`, die Ansichten mit Personen, Orten oder Jahren, `test-counting.xml`. Die ungenutzten häufigsten Personen des Vergleichs und die Jahreszählung in `summarizeCorpus()` sind entfernt.
+- Belege: Suite Counting rules, alle Fälle scheiterten am Stand davor. Zahlen vor und nach der Änderung für HSA, Theologenbriefwechsel, Exile Letters und Weber-Gesamtausgabe per Skript verglichen. `smoke.py` erwartet die Ortsliste jetzt ohne „Unbekannt“.
 
 ### 2026-12-24 Vier fremde CMIF-Bestände im Browser erprobt
 

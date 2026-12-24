@@ -17,10 +17,11 @@ import {
 import { conflictingDay } from './letter-evidence.js';
 import { readDataset } from './session-dataset.js';
 import { BASKET_LIMITS } from './constants.js';
-import { debounce, escapeHtml, safeUrl, downloadFile, showToast, personKey, placeKey, isAllowedJsonPath, ignoreMissingStyleImages, settleWithoutMotion, letterSenders, letterRecipients } from './utils.js';
+import { axisYear, datedYearRange, debounce, escapeHtml, safeUrl, downloadFile, showToast, placeKey, isKnownPlace, placeCoordinates, isAllowedJsonPath, ignoreMissingStyleImages, settleWithoutMotion, letterSenders, letterRecipients, letterParties, namedPersons } from './utils.js';
 import { dateSearchTerms, formatDateWithPrecision, formatSingleDate, formatPlaceName, sharedLetterLabel, plural } from './formatters.js';
 import { lettersToCsv, letterExportRow } from './export.js';
 import { readTokens } from './views/view-support.js';
+import { letterPairs } from './network-model.js';
 
 // State
 let uploadIdentity = null;
@@ -289,7 +290,7 @@ function resolvePersons(personIds) {
             person = Object.values(personIndex).find(p => p.name === id);
         }
 
-        const letters = allLetters.filter(l => personKey(l.sender) === id || letterRecipients(l).some(r => personKey(r) === id));
+        const letters = allLetters.filter(l => letterParties(l).has(id));
 
         // Always add person if found in index OR has letters
         if (person || letters.length > 0) {
@@ -299,8 +300,8 @@ function resolvePersons(personIds) {
                 authority: person?.authority,
                 letter_count: person?.letter_count || letters.length,
                 letters,
-                years: [...new Set(letters.map(l => l.year).filter(y => y))],
-                places: [...new Set(letters.map(l => l.place_sent?.name).filter(p => p))]
+                years: [...new Set(letters.map(l => axisYear(l)).filter(year => year !== null))],
+                places: [...new Set(letters.map(l => l.place_sent).filter(isKnownPlace).map(p => p.name || placeKey(p)))]
             });
         }
     }
@@ -377,15 +378,9 @@ function buildNetwork(persons, basketLetters) {
         name: p.name,
         letterCount: p.letter_count
     }]));
-    const addCorrespondent = (person) => {
-        const id = personKey(person);
-        if (!id) return;
+    basketLetters.forEach(l => namedPersons(l).forEach((person, id) => {
         if (!nodeMap.has(id)) nodeMap.set(id, { id, name: person.name || id, letterCount: 0, extra: true });
-    };
-    basketLetters.forEach(l => {
-        addCorrespondent(l.sender);
-        letterRecipients(l).forEach(addCorrespondent);
-    });
+    }));
 
     const networkLetters = new Map();
     basketLetters.forEach(l => networkLetters.set(l.id, l));
@@ -393,20 +388,16 @@ function buildNetwork(persons, basketLetters) {
 
     // Basket persons carry their index count, added correspondents only the letters seen here
     networkLetters.forEach(l => {
-        new Set([personKey(l.sender), ...letterRecipients(l).map(personKey)]).forEach(id => {
+        letterParties(l).forEach((person, id) => {
             if (nodeMap.get(id)?.extra) nodeMap.get(id).letterCount++;
         });
     });
 
-    // A letter to several recipients joins the sender with each of them, as in the explorer
+    // A letter joins each of its senders with each of its recipients, as in the explorer
     const linkMap = new Map();
     networkLetters.forEach(letter => {
-        const senderId = personKey(letter.sender);
-        letterRecipients(letter).forEach(recipient => {
-            const recipientId = personKey(recipient);
-            if (!senderId || !recipientId || senderId === recipientId) return;
-            if (!nodeMap.has(senderId) || !nodeMap.has(recipientId)) return;
-            const [source, target] = [senderId, recipientId].sort();
+        letterPairs(letter).forEach(({ a: source, b: target }) => {
+            if (!nodeMap.has(source) || !nodeMap.has(target)) return;
             const key = JSON.stringify([source, target]);
             if (!linkMap.has(key)) linkMap.set(key, { source, target, count: 0 });
             linkMap.get(key).count++;
@@ -421,14 +412,11 @@ function updateStats(analysis) {
     elements.statLetters.textContent = letters.length;
 
     // Without any dated letter the span is unknown, not zero years
-    const years = letters.map(l => l.year).filter(y => y);
-    const minYear = years.length > 0 ? Math.min(...years) : null;
-    const maxYear = years.length > 0 ? Math.max(...years) : null;
-    elements.statYears.textContent = minYear === null ? 'unbekannt'
-        : (minYear === maxYear ? String(minYear) : `${minYear}-${maxYear}`);
+    const years = datedYearRange(letters);
+    elements.statYears.textContent = !years ? 'unbekannt'
+        : (years.min === years.max ? String(years.min) : `${years.min}-${years.max}`);
 
-    const placeNames = new Set(letters.map(l => l.place_sent?.name).filter(n => n));
-    elements.statPlaces.textContent = placeNames.size;
+    elements.statPlaces.textContent = new Set(letters.map(l => l.place_sent).filter(isKnownPlace).map(placeKey)).size;
 
     elements.statConnections.textContent = network.links.length;
 }
@@ -467,8 +455,8 @@ function renderLetterList(letters) {
     elements.lettersList.innerHTML = letters.map(letter => `
         <div class="item-row" data-id="${escapeHtml(letter.id)}">
             <div class="item-row-content">
-                <div class="item-row-name" title="${escapeHtml(`${letter.sender?.name || 'Unbekannt'} an ${recipientNames(letter)}`)}">
-                    ${escapeHtml(letter.sender?.name || 'Unbekannt')}
+                <div class="item-row-name" title="${escapeHtml(`${senderNames(letter)} an ${recipientNames(letter)}`)}">
+                    ${escapeHtml(senderNames(letter))}
                     <i class="fas fa-arrow-right item-row-arrow" role="img" aria-label="an"></i>
                     ${escapeHtml(recipientNames(letter))}
                 </div>
@@ -477,7 +465,7 @@ function renderLetterList(letters) {
                 </div>
                 ${transmissionHtml(letter, 'item-row-meta')}
             </div>
-            <button type="button" class="item-remove-btn" data-type="letters" data-id="${escapeHtml(letter.id)}" title="Entfernen" aria-label="Brief ${escapeHtml(letter.sender?.name || 'Unbekannt')} an ${escapeHtml(recipientNames(letter))}, ${escapeHtml(letterDateText(letter))}, aus dem Korb entfernen">
+            <button type="button" class="item-remove-btn" data-type="letters" data-id="${escapeHtml(letter.id)}" title="Entfernen" aria-label="Brief ${escapeHtml(senderNames(letter))} an ${escapeHtml(recipientNames(letter))}, ${escapeHtml(letterDateText(letter))}, aus dem Korb entfernen">
                 <i class="fas fa-times" aria-hidden="true"></i>
             </button>
         </div>
@@ -486,10 +474,10 @@ function renderLetterList(letters) {
     setupRemoveButtons(elements.lettersList);
 }
 
-// Recipients and date as plain text, for titles and accessible names, which take no markup
-function recipientNames(letter) {
-    return letterRecipients(letter).map(r => r?.name || 'Unbekannt').join(', ') || 'Unbekannt';
-}
+// Correspondents and date as plain text, for titles and accessible names, which take no markup
+const namesOf = persons => persons.map(p => p?.name || 'Unbekannt').join(', ') || 'Unbekannt';
+const senderNames = letter => namesOf(letterSenders(letter));
+const recipientNames = letter => namesOf(letterRecipients(letter));
 
 function letterDateText(letter) {
     if (letter.date) return `${formatSingleDate(letter.date)}${letter.dateImplausible ? ', unplausibel' : ''}`;
@@ -612,9 +600,10 @@ function renderTimeline(analysis) {
     const yearData = new Map();
     series.forEach(s => {
         s.letters.forEach(l => {
-            if (!l.year) return;
-            if (!yearData.has(l.year)) yearData.set(l.year, new Map());
-            const counts = yearData.get(l.year);
+            const year = axisYear(l);
+            if (year === null) return;
+            if (!yearData.has(year)) yearData.set(year, new Map());
+            const counts = yearData.get(year);
             counts.set(s.id, (counts.get(s.id) || 0) + 1);
         });
     });
@@ -708,10 +697,10 @@ function renderTimeline(analysis) {
         .call(d3.axisLeft(y).ticks(5));
 
     // Render legend
-    renderTimelineLegend(series, colorScale);
+    renderTimelineLegend(series, colorScale, analysis.letters.filter(l => axisYear(l) === null).length);
 }
 
-function renderTimelineLegend(series, colorScale) {
+function renderTimelineLegend(series, colorScale, withoutYear) {
     const legend = elements.timelineLegend;
     if (!legend) return;
 
@@ -720,7 +709,7 @@ function renderTimelineLegend(series, colorScale) {
             <span class="legend-color" style="background: ${colorScale(i)};"></span>
             ${escapeHtml(item.name)}
         </span>
-    `).join('');
+    `).join('') + (withoutYear ? `<span class="legend-item">${plural(withoutYear, 'Brief', 'Briefe')} ohne eindeutiges Jahr, nicht im Diagramm</span>` : '');
 }
 
 // Network Visualization
@@ -850,25 +839,16 @@ function renderMap(analysis) {
     const emptyEl = elements.basketMapEmpty;
     if (!container) return;
 
-    // Letters per sending place of the analysed set, kept where the place index has coordinates
-    const counts = new Map();
-    analysis.letters.forEach(letter => {
-        const placeId = placeKey(letter.place_sent);
-        if (placeId) counts.set(placeId, (counts.get(placeId) || 0) + 1);
+    // Letters per sending place of the analysed set, kept where the letter or the place index has coordinates
+    const counted = new Map();
+    analysis.letters.forEach(({ place_sent: place }) => {
+        const at = isKnownPlace(place) ? placeCoordinates(place, dataIndices.places) : null;
+        if (!at) return;
+        const placeId = placeKey(place);
+        if (!counted.has(placeId)) counted.set(placeId, { name: place.name || placeId, ...at, count: 0 });
+        counted.get(placeId).count++;
     });
-    const placesIndex = dataIndices.places || {};
-    const validPlaces = [];
-    counts.forEach((count, placeId) => {
-        const placeData = placesIndex[placeId];
-        if (placeData?.lat && placeData?.lon) {
-            validPlaces.push({
-                name: placeData.name || placeId,
-                lat: placeData.lat,
-                lon: placeData.lon,
-                count
-            });
-        }
-    });
+    const validPlaces = [...counted.values()];
 
     // The map canvas stays in place; an empty set only swaps it for the message
     const empty = validPlaces.length === 0;
@@ -972,7 +952,7 @@ function renderDetails(analysis = currentAnalysis()) {
     if (searchTerm) {
         // The shown date form (12.5.1938) and the ISO form both match
         letters = letters.filter(l =>
-            [letterSenders(l).map(p => p.name).join('; '), recipientNames(l), l.place_sent?.name, l.signature, l.postmark, l.address,
+            [senderNames(l), recipientNames(l), l.place_sent?.name, l.signature, l.postmark, l.address,
                 ...dateSearchTerms(l)]
                 .some(value => (value || '').toLowerCase().includes(searchTerm))
         );
@@ -1003,7 +983,7 @@ function renderDetails(analysis = currentAnalysis()) {
             <div class="details-date">${formatDateWithPrecision(letter)}</div>
             <div class="details-content">
                 <div class="details-correspondents">
-                    ${escapeHtml(letter.sender?.name || 'Unbekannt')}
+                    ${escapeHtml(senderNames(letter))}
                     <i class="fas fa-arrow-right" role="img" aria-label="an"></i>
                     ${escapeHtml(recipientNames(letter))}
                 </div>

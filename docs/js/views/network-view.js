@@ -4,10 +4,13 @@
 // of who wrote to whom, of contemporaries or of topics, kept because it serves other questions.
 
 import { initViewMenu } from '../view-menu.js';
-import { debounce, foldText, searchableText, motionMs, personKey, letterSenders, letterRecipients, escapeHtml, subjectsByKey } from '../utils.js';
+import { debounce, foldText, searchableText, motionMs, personKey, letterParties, escapeHtml } from '../utils.js';
 import { NETWORK_DEFAULTS } from '../constants.js';
 import { elements } from '../dom-cache.js';
-import { formatNumber, plural } from '../formatters.js';
+import { formatNumber, plural, unnamedNote } from '../formatters.js';
+import {
+    letterPairs, buildCorrespondenceNetwork, buildContemporariesNetwork, buildTopicsNetwork, findEgo, networkWithoutEgo, EGO_GAP, mostConnectedPerson, buildEgoNetwork, egoGeometry, polar, egoLayout, labelText, placeEgoLabels, chordPaintOrder, chordHitWidth
+} from '../network-model.js';
 import { state, isLetterBetween } from '../state-manager.js';
 import { openLetterEvidence } from './letters-drawer.js';
 import { readTokens, renderDataTable } from './view-support.js';
@@ -184,7 +187,7 @@ function updateNetworkTypeOptions() {
     // "By kind" promises a distinction; without organisations in the data there is none to make,
     // so the same option is the plain single colour and says so
     hasOrganizations = allLetters.some(l =>
-        l.sender?.isOrganization || letterRecipients(l).some(r => r?.isOrganization));
+        [...letterParties(l).values()].some(person => person.isOrganization));
     const typeOption = elements.getById('network-color-mode')?.querySelector('option[value="type"]');
     if (typeOption) typeOption.textContent = hasOrganizations ? 'Person oder Organisation' : 'Einheitlich';
 
@@ -248,274 +251,6 @@ export function defaultNetworkThreshold(letters, type, ceiling) {
     return 1;
 }
 
-/**
- * Build the correspondence network (US-11): persons as nodes, an edge joins sender and recipient
- * and counts their letters in both directions. Only pairs with at least minLetters letters are
- * kept, then at most maxNodes persons by their letters in the dataset.
- * @param {Array} letters
- * @param {number} minLetters
- * @param {number} maxNodes
- */
-export function buildCorrespondenceNetwork(letters, minLetters, maxNodes) {
-    const personInfo = new Map();
-    const pairs = new Map();
-    const touch = (key, person, year) => {
-        if (!personInfo.has(key)) {
-            personInfo.set(key, { id: key, name: person.name || key, letterCount: 0, firstYear: null, isOrganization: Boolean(person.isOrganization) });
-        }
-        const info = personInfo.get(key);
-        info.letterCount++;
-        if (year && (info.firstYear === null || year < info.firstYear)) info.firstYear = year;
-    };
-
-    letters.forEach(letter => {
-        const senders = letterSenders(letter);
-        const recipients = letterRecipients(letter);
-        new Map([...senders, ...recipients].map(p => [personKey(p), p]))
-            .forEach((person, key) => { if (key) touch(key, person, letter.year); });
-        // Every sender is joined with every recipient, but not with those who sent it beside them
-        for (const [sender, recipient] of senders.flatMap(s => recipients.map(r => [s, r]))) {
-            const from = personKey(sender);
-            const to = personKey(recipient);
-            // A letter to oneself or with one side unknown is no correspondence between two persons
-            if (!from || !to || from === to) continue;
-            const [a, b] = [from, to].sort();
-            if (!pairs.has(`${a}|${b}`)) pairs.set(`${a}|${b}`, { source: a, target: b, count: 0, forward: 0, backward: 0 });
-            const pair = pairs.get(`${a}|${b}`);
-            pair.count++;
-            if (from === a) pair.forward++; else pair.backward++;
-        }
-    });
-
-    const strong = [...pairs.values()].filter(p => p.count >= minLetters);
-    const active = new Set(strong.flatMap(p => [p.source, p.target]));
-    let shown = [...personInfo.values()].filter(p => active.has(p.id));
-    if (shown.length > maxNodes) {
-        shown = shown.sort((x, y) => y.letterCount - x.letterCount).slice(0, maxNodes);
-    }
-    const shownIds = new Set(shown.map(p => p.id));
-    const links = strong
-        .filter(p => shownIds.has(p.source) && shownIds.has(p.target))
-        .sort((x, y) => y.count - x.count)
-        .map(p => ({
-            ...p,
-            sourceName: personInfo.get(p.source).name,
-            targetName: personInfo.get(p.target).name
-        }));
-
-    return {
-        nodes: shown.map(p => ({ id: p.id, name: p.name, total: p.letterCount, firstYear: p.firstYear, isOrganization: p.isOrganization })),
-        links,
-        networkType: 'correspondence',
-        stats: {
-            totalPersons: personInfo.size,
-            totalConnections: pairs.size,
-            displayedPersons: shown.length,
-            displayedConnections: links.length
-        }
-    };
-}
-
-/**
- * Build contemporaries network: persons who correspond in the same years
- */
-export function buildContemporariesNetwork(letters, minYears, maxNodes) {
-    // Years and letter counts per sender
-    const personInfo = new Map();
-
-    letters.forEach(letter => {
-        const year = letter.year;
-        const senderId = personKey(letter.sender);
-        const senderName = letter.sender?.name;
-
-        if (!year || !senderId || !senderName) return;
-
-        // Track person info
-        if (!personInfo.has(senderId)) {
-            personInfo.set(senderId, {
-                id: senderId,
-                name: senderName,
-                years: new Set(),
-                letterCount: 0,
-                firstYear: year,
-                lastYear: year,
-                isOrganization: Boolean(letter.sender.isOrganization)
-            });
-        }
-        const info = personInfo.get(senderId);
-        info.years.add(year);
-        info.letterCount++;
-        info.firstYear = Math.min(info.firstYear, year);
-        info.lastYear = Math.max(info.lastYear, year);
-    });
-
-    // Pair comparison over year bitmasks: comparing Sets pair by pair took seconds with a few
-    // thousand senders. Only persons active in at least minYears years can have an edge.
-    const persons = Array.from(personInfo.values()).filter(p => p.years.size >= minYears);
-    const firstYear = Math.min(...persons.map(p => p.firstYear));
-    const words = persons.length > 0 ? Math.ceil((Math.max(...persons.map(p => p.lastYear)) - firstYear + 1) / 32) : 0;
-    persons.forEach(p => {
-        p.mask = new Uint32Array(words);
-        p.years.forEach(y => { p.mask[(y - firstYear) >> 5] |= 1 << ((y - firstYear) & 31); });
-    });
-    const shared = (a, b) => {
-        let count = 0;
-        for (let w = 0; w < words; w++) {
-            let v = a.mask[w] & b.mask[w];
-            while (v) { v &= v - 1; count++; }
-        }
-        return count;
-    };
-
-    // First pass counts edges and marks persons with at least one edge, without building edges
-    let totalConnections = 0;
-    const active = new Set();
-    for (let i = 0; i < persons.length; i++) {
-        for (let j = i + 1; j < persons.length; j++) {
-            if (shared(persons[i], persons[j]) >= minYears) {
-                totalConnections++;
-                active.add(persons[i]);
-                active.add(persons[j]);
-            }
-        }
-    }
-
-    // Shown are the persons with an edge, at most maxNodes of them by letter count
-    // Keep the index order before the stable sort, so ties resolve as before
-    let shownPersons = persons.filter(p => active.has(p));
-    if (shownPersons.length > maxNodes) {
-        shownPersons.sort((a, b) => b.letterCount - a.letterCount);
-        shownPersons = shownPersons.slice(0, maxNodes);
-    }
-
-    const filteredEdges = [];
-    for (let i = 0; i < shownPersons.length; i++) {
-        for (let j = i + 1; j < shownPersons.length; j++) {
-            const p1 = shownPersons[i];
-            const p2 = shownPersons[j];
-            const sharedYears = [...p1.years].filter(y => p2.years.has(y));
-            if (sharedYears.length >= minYears) {
-                filteredEdges.push({
-                    source: p1.id,
-                    target: p2.id,
-                    sourceName: p1.name,
-                    targetName: p2.name,
-                    sharedYears: sharedYears.length,
-                    yearRange: [Math.min(...sharedYears), Math.max(...sharedYears)]
-                });
-            }
-        }
-    }
-    filteredEdges.sort((a, b) => b.sharedYears - a.sharedYears);
-
-    const nodes = shownPersons.map(p => ({
-        id: p.id,
-        name: p.name,
-        total: p.letterCount,
-        yearsActive: p.years.size,
-        firstYear: p.firstYear,
-        lastYear: p.lastYear,
-        isOrganization: p.isOrganization
-    }));
-
-    return {
-        nodes,
-        links: filteredEdges,
-        networkType: 'contemporaries',
-        stats: {
-            totalPersons: personInfo.size,
-            totalConnections,
-            displayedPersons: nodes.length,
-            displayedConnections: filteredEdges.length
-        }
-    };
-}
-
-/**
- * Build topic co-occurrence network
- */
-export function buildTopicsNetwork(letters, minCooccurrence, maxNodes) {
-    const topicInfo = new Map();
-    const cooccurrence = new Map();
-
-    letters.forEach(letter => {
-        if (!letter.mentions?.subjects?.length) return;
-        const subjects = subjectsByKey(letter);
-        // A single subject contributes to the node total even without a co-occurrence.
-        for (const [sid, s] of subjects) {
-            if (!topicInfo.has(sid)) {
-                topicInfo.set(sid, {
-                    id: sid,
-                    label: s.label || sid,
-                    letterCount: 0
-                });
-            }
-            topicInfo.get(sid).letterCount++;
-        }
-
-        const keys = [...subjects.keys()];
-        for (let i = 0; i < keys.length; i++) {
-            for (let j = i + 1; j < keys.length; j++) {
-                const s1 = keys[i];
-                const s2 = keys[j];
-                const edgeKey = JSON.stringify([s1, s2].sort());
-                if (!cooccurrence.has(edgeKey)) {
-                    cooccurrence.set(edgeKey, {
-                        source: s1,
-                        target: s2,
-                        sourceName: topicInfo.get(s1).label,
-                        targetName: topicInfo.get(s2).label,
-                        count: 0
-                    });
-                }
-                cooccurrence.get(edgeKey).count++;
-            }
-        }
-    });
-
-    // Filter by minimum co-occurrence
-    let filteredEdges = Array.from(cooccurrence.values())
-        .filter(e => e.count >= minCooccurrence);
-    filteredEdges.sort((a, b) => b.count - a.count);
-
-    // Get active topics
-    const activeTopicIds = new Set();
-    filteredEdges.forEach(e => {
-        activeTopicIds.add(e.source);
-        activeTopicIds.add(e.target);
-    });
-
-    let nodes = Array.from(topicInfo.values())
-        .filter(t => activeTopicIds.has(t.id))
-        .map(t => ({
-            id: t.id,
-            name: t.label,
-            total: t.letterCount
-        }));
-
-    // Limit to top nodes
-    if (nodes.length > maxNodes) {
-        nodes.sort((a, b) => b.total - a.total);
-        const topNodeIds = new Set(nodes.slice(0, maxNodes).map(n => n.id));
-        nodes = nodes.filter(n => topNodeIds.has(n.id));
-        filteredEdges = filteredEdges.filter(e =>
-            topNodeIds.has(e.source) && topNodeIds.has(e.target)
-        );
-    }
-
-    return {
-        nodes,
-        links: filteredEdges,
-        networkType: 'topics',
-        stats: {
-            totalTopics: topicInfo.size,
-            totalConnections: cooccurrence.size,
-            displayedTopics: nodes.length,
-            displayedConnections: filteredEdges.length
-        }
-    };
-}
-
 const NETWORK_BUILDERS = {
     correspondence: buildCorrespondenceNetwork,
     contemporaries: buildContemporariesNetwork,
@@ -524,63 +259,9 @@ const NETWORK_BUILDERS = {
 
 const thresholdOf = type => ({ correspondence: networkMinLetters, contemporaries: networkMinYears, topics: networkMinCooccurrence })[type];
 
-// A person on at least this share of the letters makes the dataset ego-centred: its network is a
-// star around that person, and the relations between the others need to be announced
-const EGO_SHARE = 0.5;
 // Upper bound of node labels; the placement below shows fewer where they would overlap
 const MAX_LABELS = 40;
-const LABEL_MAX_CHARS = 26;
 const LABEL_GAP = 4;
-
-/**
- * The person who takes part in most letters, if that is at least half of them
- * @param {Array} letters
- * @returns {{id: string, name: string, count: number, total: number}|null}
- */
-export function findEgo(letters) {
-    const counts = new Map();
-    letters.forEach(letter => {
-        // A person counts once per letter, also when named as sender and recipient
-        const keys = new Map();
-        [...letterSenders(letter), ...letterRecipients(letter)].forEach(person => {
-            const key = personKey(person);
-            if (key && !keys.has(key)) keys.set(key, person.name || key);
-        });
-        keys.forEach((name, key) => {
-            const entry = counts.get(key) || { id: key, name, count: 0 };
-            entry.count++;
-            counts.set(key, entry);
-        });
-    });
-    let top = null;
-    counts.forEach(entry => { if (!top || entry.count > top.count) top = entry; });
-    return top && letters.length > 0 && top.count >= letters.length * EGO_SHARE
-        ? { ...top, total: letters.length }
-        : null;
-}
-
-/**
- * The network without one person: its edges go, persons left without any edge go too, and the
- * node limit applies to the rest. Built from the unlimited network, so hiding the ego frees its
- * place for persons who are linked to someone else.
- * @param {{nodes: Array, links: Array}} data
- * @param {string} egoId
- * @param {number} maxNodes
- */
-export function networkWithoutEgo(data, egoId, maxNodes) {
-    const linkedIds = links => new Set(links.flatMap(l => [l.source, l.target]));
-    let links = data.links.filter(l => l.source !== egoId && l.target !== egoId);
-    let linked = linkedIds(links);
-    let nodes = data.nodes.filter(n => n.id !== egoId && linked.has(n.id));
-    if (nodes.length > maxNodes) {
-        nodes = [...nodes].sort((a, b) => b.total - a.total).slice(0, maxNodes);
-        const shown = new Set(nodes.map(n => n.id));
-        links = links.filter(l => shown.has(l.source) && shown.has(l.target));
-        linked = linkedIds(links);
-        nodes = nodes.filter(n => linked.has(n.id));
-    }
-    return { ...data, nodes, links };
-}
 
 // The node with most edges, the former meaning of "Ego" for datasets without a dominant person
 function mostConnectedNode(data) {
@@ -990,10 +671,6 @@ function labelMeasure(container, fontPx, weight = 400) {
     return text => context.measureText(text).width;
 }
 
-function labelText(name) {
-    return name.length > LABEL_MAX_CHARS ? `${name.slice(0, LABEL_MAX_CHARS - 1)}…` : name;
-}
-
 /**
  * Give the largest nodes a label where it fits: right, left, above or below the node, inside the
  * drawing area, over no other node and no other label. Sets node.label = {text, anchor, dx, dy}.
@@ -1109,7 +786,8 @@ function updateNetworkStats(data, minYear, maxYear, yearColorScale) {
         const shown = networkType === 'topics'
             ? `${formatNumber(data.nodes.length)} von ${formatNumber(data.stats.totalTopics)} Themen`
             : `${formatNumber(data.nodes.length)} von ${formatNumber(data.stats.totalPersons)} Personen`;
-        coverageDiv.textContent = `Sichtbar: ${shown}, ${formatNumber(data.links.length)} von ${formatNumber(data.stats.totalConnections)} Verbindungen`;
+        coverageDiv.textContent = `Sichtbar: ${shown}, ${formatNumber(data.links.length)} von ${formatNumber(data.stats.totalConnections)} Verbindungen` +
+            (data.stats.withoutYear ? `. ${plural(data.stats.withoutYear, 'Brief', 'Briefe')} ohne eindeutiges Jahr nicht berücksichtigt` : '');
     }
 }
 
@@ -1128,399 +806,15 @@ function resetNetworkZoom() {
 // when the exchange began (first dated letter, clockwise from the top). Position carries the
 // data, so no line runs from the centre; lines join only correspondents who wrote to each other.
 
-const EGO_MARGIN = 4;
-// Room outside the rim for the year ticks and their labels
-const EGO_TICK_ROOM = 34;
-// From the rim to the ring of mentioned persons, and that ring's rows
-const EGO_BAND_GAP = { wide: 28, narrow: 21 };
-const EGO_BAND_STEP = 5;
-const EGO_BAND_ROWS = { wide: 4, narrow: 2 };
-// Radians of the rim between the last and the first year; holds the correspondents without
-// any dated letter
-const EGO_GAP = 0.24;
 // Names placed at most, strongest first, where they fit without overlap
 const EGO_LABELS = { wide: 3, narrow: 2 };
 const EGO_OUTER_LABELS = { wide: 4, narrow: 1 };
-const EGO_NARROW = 600;
-
-
-// Sender and recipients of a letter, each person once
-function letterParties(letter) {
-    const parties = new Map();
-    [...letterSenders(letter), ...letterRecipients(letter)].forEach(person => {
-        const key = personKey(person);
-        if (key && !parties.has(key)) parties.set(key, person);
-    });
-    return parties;
-}
-
-// Time of a letter as a fractional year, or null without a usable year
-function letterTime(letter) {
-    if (!letter.year || letter.dateImplausible) return null;
-    const m = /^(\d{1,4})-(\d{2})(?:-(\d{2}))?/.exec(letter.date || '');
-    if (!m || Number(m[1]) !== letter.year) return letter.year;
-    return letter.year + (Number(m[2]) - 1) / 12 + (Number(m[3] || 1) - 1) / 366;
-}
-
-/**
- * The person with most correspondents, the default centre of the ego network. In an ego-centred
- * archive that is the person the archive is built around. Ties go to more letters, then the name.
- * @param {Array} letters
- * @returns {{id: string, name: string, partners: number, letters: number}|null}
- */
-export function mostConnectedPerson(letters) {
-    const people = new Map();
-    const entry = (key, person) => {
-        if (!people.has(key)) people.set(key, { id: key, name: person?.name || key, partners: new Set(), letters: 0 });
-        return people.get(key);
-    };
-    letters.forEach(letter => {
-        letterParties(letter).forEach((person, key) => { entry(key, person).letters++; });
-        letterSenders(letter).forEach(sender => letterRecipients(letter).forEach(recipient => {
-            const from = personKey(sender);
-            const to = personKey(recipient);
-            if (!from || !to || to === from) return;
-            entry(from, sender).partners.add(to);
-            entry(to, recipient).partners.add(from);
-        }));
-    });
-    let best = null;
-    people.forEach(p => {
-        if (!best || p.partners.size > best.partners.size ||
-            (p.partners.size === best.partners.size && (p.letters > best.letters ||
-                (p.letters === best.letters && p.name.localeCompare(best.name, 'de') < 0)))) best = p;
-    });
-    return best ? { id: best.id, name: best.name, partners: best.partners.size, letters: best.letters } : null;
-}
-
-/**
- * The ego network of one person in the given letters.
- * Correspondents ("correspondence"): the persons who wrote to the centre or received a letter
- * from it, with their letters, both directions, first and last date. Chords: letters between two
- * correspondents. Mentioned persons ("mentions"): persons named in the letters of the centre's
- * correspondence who are not correspondents of the centre. A mention links the letter's writer
- * to the person named, never two persons named together, which would invent a relation.
- * @param {Array} letters - letters under all filters except the person filter
- * @param {string} centreId - personKey of the centre
- */
-export function buildEgoNetwork(letters, centreId) {
-    const info = new Map();
-    const note = (key, person) => {
-        if (!info.has(key)) info.set(key, { id: key, name: person?.name || key, isOrganization: Boolean(person?.isOrganization) });
-    };
-    // Persons who send or receive a letter in these letters; the others are known only by mention
-    const correspondents = new Set();
-    const partners = new Map();
-    const centreLetters = [];
-    letters.forEach(letter => {
-        const parties = letterParties(letter);
-        parties.forEach((person, key) => { correspondents.add(key); note(key, person); });
-        if (!parties.has(centreId)) return;
-        centreLetters.push(letter);
-        // The partner is the other side of a sender-recipient pair, as in the whole network;
-        // two senders or two recipients of the same letter did not write to each other
-        const sentByCentre = letterSenders(letter).some(s => personKey(s) === centreId);
-        const others = sentByCentre
-            ? letterRecipients(letter).map(personKey).filter(k => k && k !== centreId)
-            : letterSenders(letter).map(personKey).filter(Boolean);
-        const time = letterTime(letter);
-        new Set(others).forEach(key => {
-            const p = partners.get(key) || { letters: 0, toCentre: 0, fromCentre: 0, first: null, firstYear: null, lastYear: null };
-            p.letters++;
-            if (sentByCentre) p.fromCentre++; else p.toCentre++;
-            if (time !== null) {
-                if (p.first === null || time < p.first) p.first = time;
-                const year = Math.floor(time);
-                if (p.firstYear === null || year < p.firstYear) p.firstYear = year;
-                if (p.lastYear === null || year > p.lastYear) p.lastYear = year;
-            }
-            partners.set(key, p);
-        });
-    });
-
-    // Mentions in the centre's letters: by whom (writer) and in whose exchange with the centre
-    const mentioned = new Map();
-    const links = new Map();
-    centreLetters.forEach(letter => {
-        const writer = personKey(letter.sender);
-        const partner = writer === centreId
-            ? letterRecipients(letter).map(personKey).find(k => k && k !== centreId)
-            : writer;
-        const seen = new Set();
-        (letter.mentions?.persons || []).forEach(person => {
-            const key = personKey(person);
-            if (!key || key === centreId || seen.has(key)) return;
-            seen.add(key);
-            note(key, person);
-            const m = mentioned.get(key) || { letters: 0, partners: new Map() };
-            m.letters++;
-            if (partner) m.partners.set(partner, (m.partners.get(partner) || 0) + 1);
-            mentioned.set(key, m);
-            if (writer && writer !== key) {
-                const linkKey = `${writer}>${key}`;
-                links.set(linkKey, { writer, mentioned: key, letters: (links.get(linkKey)?.letters || 0) + 1 });
-            }
-        });
-    });
-
-    const byName = (a, b) => a.name.localeCompare(b.name, 'de') || (a.id < b.id ? -1 : 1);
-    const inner = [...partners].map(([id, p]) => ({
-        ...info.get(id), ...p, ring: 'inner', writesLetters: true, mentions: mentioned.get(id)?.letters || 0
-    })).sort((a, b) => b.letters - a.letters || byName(a, b));
-    const outer = [...mentioned].filter(([id]) => !partners.has(id)).map(([id, m]) => ({
-        ...info.get(id),
-        ring: 'outer',
-        mentions: m.letters,
-        writesLetters: correspondents.has(id),
-        // The correspondents in whose exchange with the centre the person is named, which place it
-        partners: [...m.partners].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
-    })).sort((a, b) => b.mentions - a.mentions || byName(a, b));
-
-    // Letters between two correspondents, which the circle shows as chords
-    const chords = new Map();
-    letters.forEach(letter => {
-        const from = personKey(letter.sender);
-        if (!partners.has(from)) return;
-        new Set(letterRecipients(letter).map(personKey)).forEach(to => {
-            if (!to || to === from || !partners.has(to)) return;
-            const [a, b] = from < to ? [from, to] : [to, from];
-            const key = `${a}|${b}`;
-            const c = chords.get(key) || { key, a, b, letters: 0, aToB: 0, bToA: 0 };
-            c.letters++;
-            if (from === a) c.aToB++; else c.bToA++;
-            chords.set(key, c);
-        });
-    });
-
-    const secondLevel = new Set([...partners.keys(), ...mentioned.keys()]);
-    return {
-        centre: { ...(info.get(centreId) || { id: centreId, name: centreId, isOrganization: false }), ring: 'centre', letters: centreLetters.length, writesLetters: true },
-        inner,
-        outer,
-        chords: [...chords.values()].sort((x, y) => y.letters - x.letters || (x.key < y.key ? -1 : 1)),
-        mentionLinks: [...links.values()],
-        counts: {
-            correspondence: partners.size,
-            mentions: secondLevel.size,
-            // Persons of the second level who neither send nor receive a letter here
-            hollow: [...secondLevel].filter(id => !correspondents.has(id)).length,
-            onlyMentioned: outer.length
-        }
-    };
-}
-
-/**
- * Geometry of the circle: centre, rim radius R, inner radius r0 of the strongest correspondent,
- * and the ring of mentioned persons outside the year ticks. The ring is reserved whenever the
- * data have mentions, so switching the level never rescales the circle.
- * @param {number} width
- * @param {number} height
- * @param {{hasOuter: boolean}} options
- */
-export function egoGeometry(width, height, { hasOuter }) {
-    const narrow = width < EGO_NARROW;
-    const size = narrow ? 'narrow' : 'wide';
-    const cx = width / 2;
-    const cy = height / 2;
-    const room = Math.min(cx, cy) - EGO_MARGIN;
-    const bandRows = EGO_BAND_ROWS[size];
-    const outerRoom = hasOuter ? EGO_BAND_GAP[size] + EGO_BAND_STEP * bandRows + 4 : EGO_TICK_ROOM;
-    const R = Math.max(50, room - outerRoom);
-    return {
-        width, height, cx, cy, R, narrow, size, hasOuter,
-        r0: R * 0.14,
-        bandR0: R + EGO_BAND_GAP[size],
-        bandRows,
-        bandStep: EGO_BAND_STEP
-    };
-}
-
-const polar = (g, radius, angle) => ({ x: g.cx + radius * Math.sin(angle), y: g.cy - radius * Math.cos(angle) });
-
-/**
- * Scales of the circle from the correspondents: angle from the first dated letter, distance from
- * the number of letters, mark radius with an area that grows with the letters
- */
-function egoScales(model, g) {
-    const firsts = model.inner.map(p => p.first).filter(t => t !== null);
-    const t0 = firsts.length ? Math.min(...firsts) : 0;
-    const t1 = firsts.length ? Math.max(...firsts) : 1;
-    const sweep = 2 * Math.PI - EGO_GAP;
-    const span = t1 - t0;
-    const maxN = Math.max(2, ...model.inner.map(p => p.letters));
-    return {
-        t0, t1, sweep,
-        angle: t => (span > 0 ? ((t - t0) / span) * sweep : sweep / 2),
-        distance: n => g.r0 + (g.R - g.r0) * (1 - Math.log(Math.max(1, n)) / Math.log(maxN)),
-        markRadius: n => Math.max(2, (g.narrow ? 7 : 9) * Math.sqrt(n / maxN)),
-        maxN
-    };
-}
-
-/**
- * Positions of the circle. A correspondent sits at the angle of its first dated letter and at
- * the distance of its letter count; where two marks would cover each other, the later one moves
- * inwards, never past the distance of one letter more, so distance stays monotonic in letters.
- * Correspondents without a dated letter sit in the gap of the rim. Mentioned persons form rows
- * outside the rim near the correspondents in whose exchange they are named. The correspondents
- * depend only on themselves, so the second level never moves them.
- * @returns {{pos: Map<string, {x: number, y: number, r: number, angle: number, ring: string}>, scales: Object}}
- */
-export function egoLayout(model, g) {
-    const scales = egoScales(model, g);
-    const pos = new Map([[model.centre.id, { x: g.cx, y: g.cy, r: g.narrow ? 6 : 8, angle: 0, ring: 'centre' }]]);
-    const cell = 12;
-    const grid = new Map();
-    const cellKey = (i, j) => `${i},${j}`;
-    const free = (x, y, r) => {
-        const reach = Math.ceil((r + 10) / cell);
-        const ci = Math.floor(x / cell);
-        const cj = Math.floor(y / cell);
-        for (let i = ci - reach; i <= ci + reach; i++) {
-            for (let j = cj - reach; j <= cj + reach; j++) {
-                for (const q of grid.get(cellKey(i, j)) || []) {
-                    if (Math.hypot(q.x - x, q.y - y) < q.r + r + 0.8) return false;
-                }
-            }
-        }
-        return true;
-    };
-    const occupy = p => {
-        const key = cellKey(Math.floor(p.x / cell), Math.floor(p.y / cell));
-        grid.set(key, [...(grid.get(key) || []), p]);
-    };
-    occupy(pos.get(model.centre.id));
-
-    const undated = model.inner.filter(p => p.first === null);
-    const undatedAngle = new Map(undated.map((p, i) => [p.id, scales.sweep + EGO_GAP * ((i + 1) / (undated.length + 1))]));
-    // Strongest first, so the few heavy marks keep their exact place
-    model.inner.forEach(p => {
-        const angle = p.first === null ? undatedAngle.get(p.id) : scales.angle(p.first);
-        const r = scales.markRadius(p.letters);
-        const outerD = scales.distance(p.letters);
-        const innerD = p.letters >= scales.maxN ? g.r0 * 0.6 : scales.distance(p.letters + 1);
-        let placed = null;
-        const step = Math.max(1.5, r);
-        for (let d = outerD; d > innerD + 0.25; d -= step) {
-            const at = polar(g, d, angle);
-            if (free(at.x, at.y, r)) {
-                placed = at;
-                break;
-            }
-        }
-        const at = placed || polar(g, outerD, angle);
-        const entry = { x: at.x, y: at.y, r, angle, ring: 'inner' };
-        pos.set(p.id, entry);
-        occupy(entry);
-    });
-
-    // Mentioned persons: angle of the exchanges they are named in, then rows outside the rim
-    const outer = model.outer.map(p => {
-        let sx = 0;
-        let sy = 0;
-        (p.partners || []).forEach(([id, n]) => {
-            const a = pos.get(id)?.angle;
-            if (a === undefined) return;
-            sx += n * Math.sin(a);
-            sy += n * Math.cos(a);
-        });
-        let angle = Math.atan2(sx, sy);
-        if (angle < 0) angle += 2 * Math.PI;
-        return { p, angle };
-    }).sort((a, b) => a.angle - b.angle || (a.p.id < b.p.id ? -1 : 1));
-    const rowEnd = new Array(g.bandRows).fill(-Infinity);
-    outer.forEach(({ p, angle }) => {
-        const r = 2.2;
-        let row = rowEnd.findIndex((end, i) => angle - end >= (2 * r + 1.5) / (g.bandR0 + i * g.bandStep));
-        if (row < 0) row = rowEnd.indexOf(Math.min(...rowEnd));
-        rowEnd[row] = angle;
-        const at = polar(g, g.bandR0 + row * g.bandStep, angle);
-        pos.set(p.id, { x: at.x, y: at.y, r, angle, ring: 'outer' });
-    });
-    return { pos, scales };
-}
 
 // Reference rings: a few letter counts on the log scale, each named once
 function egoRings(maxN) {
     const ladder = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].filter(n => n < maxN);
     const powers = ladder.filter(n => /^10*$/.test(String(n)));
     return powers.length >= 3 ? powers : ladder.filter((n, i) => i % 2 === 0).slice(0, 4);
-}
-
-/**
- * Name labels where they fit: horizontal, beside the mark, over no mark, no other label and none
- * of the reserved boxes (centre name, ring labels, year labels), inside the figure. Correspondents
- * stay inside the year ticks, so the ring of mentioned persons never runs under a name.
- * @param {Array} people - in order of priority
- * @param {Map} pos - from egoLayout
- * @param {Object} g - from egoGeometry
- * @param {function(string): number} measure - text width in pixels
- * @param {{limit: number, reserved: Array, fontPx: number, outside?: number, inside?: number}} options
- * @returns {Map<string, {text: string, anchor: string, x: number, y: number, box: Object}>}
- */
-export function placeEgoLabels(people, pos, g, measure, { limit, reserved = [], fontPx = 12, outside = 0, inside = Infinity }) {
-    const placed = [...reserved];
-    const result = new Map();
-    const overlaps = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
-    // The many marks of one or two letters do not block a name: its halo covers them, and they
-    // stay reachable for the pointer because labels take no pointer events
-    const marks = [...pos.entries()].filter(([, m]) => m.r > 2.5 || m.ring === 'centre');
-    const hitsMark = (box, ownId) => marks.some(([id, m]) => id !== ownId &&
-        m.x + m.r > box.x0 && m.x - m.r < box.x1 && m.y + m.r > box.y0 && m.y - m.r < box.y1);
-    const corners = box => [[box.x0, box.y0], [box.x1, box.y0], [box.x0, box.y1], [box.x1, box.y1]]
-        .map(([x, y]) => Math.hypot(x - g.cx, y - g.cy));
-    let tried = 0;
-    for (const p of people) {
-        if (result.size >= limit || tried > limit * 6) break;
-        tried++;
-        const m = pos.get(p.id);
-        if (!m) continue;
-        const text = labelText(p.name);
-        const w = measure(text);
-        const gap = m.r + 3;
-        const right = m.x >= g.cx;
-        let sides;
-        if (outside > 0) {
-            // Beyond a ring the name stands further out on the same ray
-            const at = polar(g, outside + 4, m.angle);
-            const sin = Math.sin(m.angle);
-            const anchor = sin > 0.2 ? 'start' : sin < -0.2 ? 'end' : 'middle';
-            const y = at.y + (anchor === 'middle' ? (Math.cos(m.angle) > 0 ? -fontPx * 0.5 : fontPx * 0.5) : 0);
-            sides = [0, -1, 1].map(k => ({ anchor, x: at.x, y: y + k * fontPx }));
-        } else {
-            const near = right ? 'start' : 'end';
-            const far = right ? 'end' : 'start';
-            const dx = right ? gap : -gap;
-            sides = [
-                { anchor: near, x: m.x + dx, y: m.y },
-                { anchor: near, x: m.x + dx, y: m.y - fontPx * 0.8 },
-                { anchor: near, x: m.x + dx, y: m.y + fontPx * 0.8 },
-                { anchor: far, x: m.x - dx, y: m.y },
-                { anchor: 'middle', x: m.x, y: m.y - gap - fontPx * 0.45 },
-                { anchor: 'middle', x: m.x, y: m.y + gap + fontPx * 0.45 }
-            ];
-            // Where the strong marks crowd the middle, a name may stand a little away, joined to
-            // its mark by a short leader
-            for (const shift of [22, 44]) {
-                for (const k of [0, -1, 1, -2, 2]) {
-                    sides.push({ anchor: near, x: m.x + dx + (right ? shift : -shift), y: m.y + k * fontPx * 1.1, leader: true });
-                }
-            }
-        }
-        for (const c of sides) {
-            const x0 = c.anchor === 'start' ? c.x : c.anchor === 'end' ? c.x - w : c.x - w / 2;
-            const box = { x0, x1: x0 + w, y0: c.y - fontPx * 0.6, y1: c.y + fontPx * 0.6 };
-            if (box.x0 < 2 || box.x1 > g.width - 2 || box.y0 < 2 || box.y1 > g.height - 2) continue;
-            const reach = corners(box);
-            if (Math.max(...reach) > inside || Math.min(...reach) < outside) continue;
-            if (placed.some(b => overlaps(b, box)) || hitsMark(box, p.id)) continue;
-            placed.push(box);
-            const leader = c.leader ? { x1: m.x, y1: m.y, x2: c.anchor === 'start' ? box.x0 - 2 : box.x1 + 2, y2: c.y } : null;
-            result.set(p.id, { text, anchor: c.anchor, x: c.x, y: c.y, box, leader });
-            break;
-        }
-    }
-    return result;
 }
 
 // A person only mentioned has no ties of its own and cannot stand in the centre
@@ -1550,6 +844,11 @@ function filterDirectory() {
     let matches = 0;
     const ids = new Set();
     for (const row of list.children) {
+        // The line on unnamed persons closes the whole list and is no hit of a search
+        if (!row.dataset.id) {
+            row.classList.toggle('hidden', Boolean(terms.length));
+            continue;
+        }
         const person = egoDrawn?.people.get(row.dataset.id);
         const match = person && (egoLevel === 'mentions' || person.ring !== 'outer') &&
             terms.every(term => searchableText(person.name).includes(term));
@@ -1777,10 +1076,7 @@ function renderEgoNetwork() {
     // A correspondent stands in the colour of the most frequent language of its letters with the
     // centre, as on the start view and in the space-time view (design.md, rule 5)
     const languageOf = centreId ? dominantLanguages(letters, letter => {
-        const from = personKey(letter.sender);
-        const to = letterRecipients(letter).map(personKey);
-        if (from === centreId) return to.filter(k => k && k !== centreId);
-        return to.includes(centreId) && from ? [from] : [];
+        return letterPairs(letter).flatMap(({ a, b }) => (a === centreId ? [b] : b === centreId ? [a] : []));
     }) : new Map();
 
     if (!model || model.inner.length === 0) {
@@ -2233,28 +1529,6 @@ function renderEgoNetwork() {
     }
 }
 
-/**
- * The order in which the chords are drawn, from the fewest letters to the most. SVG gives the
- * pointer to the element drawn last, so where the hit strokes of a broad and a narrow chord
- * overlap, the broad chord under the pointer wins; drawn the other way round, a click on a broad
- * chord often opened the narrow one beside it.
- * @param {Array<{key: string, letters: number}>} chords
- * @returns {Array} a new array; ties keep a fixed order by key
- */
-export function chordPaintOrder(chords) {
-    return [...chords].sort((x, y) => x.letters - y.letters || (x.key < y.key ? -1 : x.key > y.key ? 1 : 0));
-}
-
-/**
- * Width of the invisible stroke that takes the pointer for a chord: at least 10px, so a thin
- * chord stays reachable, and always wider than the drawn line
- * @param {number} drawn - stroke width of the visible chord in px
- * @returns {number}
- */
-export function chordHitWidth(drawn) {
-    return Math.max(10, drawn + 6);
-}
-
 // The way back and the release of the choice, only where they apply, in the bar of the figure
 function renderCorner() {
     const corner = elements.getById('network-corner');
@@ -2379,7 +1653,7 @@ function renderEgoList(model) {
         }
         return `<li class="ego-row ego-row--${p.ring}" data-id="${escapeHtml(p.id)}">${sign}${nameEl}` +
             `<button type="button" class="ego-row__count" data-action="letters" aria-label="${escapeHtml(countLabel)}">${escapeHtml(count)} <i class="fas fa-chevron-right" aria-hidden="true"></i></button></li>`;
-    }).join('');
+    }).join('') + (model.unnamedLetters ? `<li class="ego-row ego-row--unnamed"><span class="ego-row__note">${unnamedNote(model.unnamedLetters)}</span></li>` : '');
 }
 
 // A click on a person: a correspondent becomes the centre through the person filter, so the

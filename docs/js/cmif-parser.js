@@ -3,7 +3,7 @@
 // Also handles correspSearch API responses (TEI-JSON format)
 
 import { isCorrespSearchUrl, fetchFromCorrespSearchUrl } from './correspsearch-api.js';
-import { parseAuthorityRef, parseGeoNamesRef, safeUrl, classifyDate, cleanId, buildIndices, isUnknownPlaceName, httpErrorMessage, letterRecipients } from './utils.js';
+import { parseAuthorityRef, parseGeoNamesRef, safeUrl, classifyDate, cleanId, buildIndices, isUnknownPlaceName, isUnnamedPerson, httpErrorMessage, letterRecipients } from './utils.js';
 import { LANGUAGE_LABELS } from './constants.js';
 
 const TEI_NS = 'http://www.tei-c.org/ns/1.0';
@@ -672,18 +672,6 @@ function getCorrespActions(desc, type) {
     return [...desc.getElementsByTagNameNS(TEI_NS, 'correspAction')].filter(action => action.getAttribute('type') === type);
 }
 
-// Patterns indicating unknown persons
-const UNKNOWN_PERSON_PATTERNS = [
-    /^\[NN\]$/i,
-    /^N\.?N\.?$/i,
-    /^Unbekannt$/i,
-    /^Unknown$/i,
-    /^Unidentified$/i,
-    // Bilingual placeholders such as "Unbekannt/Unidentified"
-    /^(Unbekannt|Unknown|Unidentified)\s*\/\s*(Unbekannt|Unknown|Unidentified)$/i,
-    /^\?\?\?$/
-];
-
 /**
  * Determine person precision level
  * Levels: identified (has authority), named (name only), partial ([NN] in name), unknown
@@ -694,7 +682,7 @@ function getPersonPrecision(name, authority) {
     const trimmedName = name.trim();
 
     // Check if completely unknown
-    if (UNKNOWN_PERSON_PATTERNS.some(p => p.test(trimmedName))) {
+    if (isUnnamedPerson({ name })) {
         return 'unknown';
     }
 

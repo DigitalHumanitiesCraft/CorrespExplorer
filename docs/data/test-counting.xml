@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Thirteen unchanged letter records of the CMIF file of "Theologenbriefwechsel im Suedwesten des Reichs in der
+     Fruehen Neuzeit (1550-1620)", Heidelberger Akademie der Wissenschaften, https://thbw.hadw-bw.de, CC BY 4.0.
+     Only the reference to the bibliography entry is renamed. Chosen for the counting rules of
+     docs/js/tests/test-counting.js: several senders, the placeholder "N. N.", the place "s. l.", a person who
+     is sender and recipient, spans over a new year and a date with one bound. -->
+<TEI xmlns="http://www.tei-c.org/ns/1.0">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Test Dataset: Counting rules (records of thbw.hadw-bw.de)</title>
+      </titleStmt>
+      <publicationStmt>
+        <publisher><ref target="https://thbw.hadw-bw.de">Heidelberger Akademie der Wissenschaften, Theologenbriefwechsel</ref></publisher>
+        <availability>
+          <licence target="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <bibl type="online" xml:id="thbw">Theologenbriefwechsel im Südwesten des Reichs in der Frühen Neuzeit (1550-1620). <ref target="https://thbw.hadw-bw.de">https://thbw.hadw-bw.de</ref></bibl>
+      </sourceDesc>
+    </fileDesc>
+    <profileDesc>
+        <correspDesc ref="https://thbw.hadw-bw.de/brief/10016" source="#thbw">
+          <correspAction type="sent">
+            <persName ref="https://d-nb.info/gnd/118518968">Wolfgang Capito</persName>
+            <persName ref="https://d-nb.info/gnd/118547615">Kaspar Hedio</persName>
+            <persName ref="http://d-nb.info/gnd/118808397">Matthäus Zell</persName>
+            <persName ref="https://d-nb.info/gnd/100321704">Symphorian Altbiesser</persName>
+            <persName ref="https://d-nb.info/gnd/118516507">Martin Bucer</persName>
+            <placeName evidence="conjecture" ref="http://www.geonames.org/2973783">Straßburg</placeName>
+            <date when="1524-02-27" evidence="conjecture">[27. Februar 1524]</date>
+          </correspAction>
+          <correspAction type="received">
+            <persName ref="http://d-nb.info/gnd/1087532868">Rat der Stadt Straßburg</persName>
+            <placeName ref="http://www.geonames.org/2973783">Straßburg</placeName>
+          </correspAction>
+        </correspDesc>
+        <correspDesc ref="https://thbw.hadw-bw.de/brief/10045" source="#thbw">
+          <correspAction type="sent">
+            <persName ref="https://d-nb.info/gnd/118515128">Johannes Brenz (d. Ä.)</persName>
+            <placeName evidence="conjecture" ref="http://www.geonames.org/2835481">Schwäbisch Hall</placeName>
+            <date when="1531">1531</date>
+          </correspAction>
+          <correspAction type="received">
+            <persName>N. N.</persName>
+            <placeName evidence="conjecture" ref="http://www.geonames.org/2861650">Nürnberg</placeName>
+          </correspAction>
+        </correspDesc>
+        <correspDesc ref="https://thbw.hadw-bw.de/brief/10099" source="#thbw">
+          <correspAction type="sent">
+            <persName ref="https://d-nb.info/gnd/11859382X">Philipp I. der Großmütige, Landgraf von Hessen</persName>
+            <placeName>s. l.</placeName>
+            <date notAfter="1536-05-26" evidence="conjecture">[nicht nach 26. Mai 1536]</date>
+          </correspAction>
+          <correspAction type="received">
+            <persName ref="https://d-nb.info/gnd/118515128">Johannes Brenz (d. Ä.)</persName>
+          </correspAction>
+        </correspDesc>
+        <correspDesc ref="https://thbw.hadw-bw.de/brief/10147" source="#thbw">
+          <correspAction type="sent">
+            <persName ref="https://d-nb.info/gnd/118515128">Johannes Brenz (d. Ä.)</persName>
+            <placeName>s. l.</placeName>
+            <date when="1541" evidence="conjecture">[1541]</date>
+          </correspAction>
+          <correspAction type="received">
+            <persName>N. N.</persName>
+          </correspAction>
+        </correspDesc>
+        <correspDesc ref="https://thbw.hadw-bw.de/brief/13380" source="#thbw">
+          <correspAction type="sent">
+            <persName ref="https://d-nb.info/gnd/118516507">Martin Bucer</persName>
+            <placeName>s. l.</placeName>
+            <date when="1540-03-10">10. März 1540</date>
+          </correspAction>
+          <correspAction type="received">
+            <persName ref="https://d-nb.info/gnd/118575449">Martin Luther</persName>
+            <persName ref="https://d-nb.info/gnd/118712926">Justus Jonas d. Ä.</persName>
+            <persName ref="https://d-nb.info/gnd/118517287">Johannes Bugenhagen (d. Ä.)</persName>
+            <persName ref="http://d-nb.info/gnd/118670646">Kaspar Cruciger d. Ä.</persName>
+            <persName ref="https://d-nb.info/gnd/118580485">Philipp Melanchthon</persName>
+            <persName ref="https://d-nb.info/gnd/118735454">Friedrich Myconius</persName>
+            <persName ref="https://d-nb.info/gnd/118645056">Nikolaus von Amsdorf</persName>
+            <persName ref="https://d-nb.info/gnd/122057635">Erasmus Sarcerius</persName>
+            <persName ref="http://d-nb.info/gnd/118802232">Johannes Timann</persName>
+            <persName ref="http://d-nb.info/gnd/11981885X">Nikolaus Scheubel</persName>
+            <persName ref="http://d-nb.info/gnd/102552428">Balthasar Raid</persName>
+            <persName ref="https://d-nb.info/gnd/118516507">Martin Bucer</persName>
+            <persName ref="http://d-nb.info/gnd/118670182">Antonius Corvinus</persName>
+            <persName ref="https://d-nb.info/gnd/120514613">Johannes Kymaeus</persName>
+          </correspAction>
+        </correspDesc>
+        <correspDesc ref="https://thbw.hadw-bw.de/brief/17024" source="#thbw">
+          <correspAction type="sent">
+            <persName ref="https://d-nb.info/gnd/118580485">Philipp Melanchthon</persName>
+            <persName ref="https://d-nb.info/gnd/118515128">Johannes Brenz (d. Ä.)</persName>
+            <placeName ref="http://www.geonames.org/2806142">Worms</placeName>
+            <date when="1557-11-28">28. November 1557</date>
+          </correspAction>
+          <correspAction type="received">
+            <persName ref="https://d-nb.info/gnd/100089003">Christoph, Herzog von Württemberg</persName>
+          </correspAction>
+        </correspDesc>
+        <correspDesc ref="https://thbw.hadw-bw.de/brief/17560" source="#thbw">
+          <correspAction type="sent">
+            <persName ref="https://d-nb.info/gnd/100089003">Christoph, Herzog von Württemberg</persName>
+            <persName evidence="conjecture" ref="https://d-nb.info/gnd/118515128">Johannes Brenz (d. Ä.)</persName>
+            <placeName ref="http://www.geonames.org/2825297">Stuttgart</placeName>
+            <date when="1559-11-03">3. November 1559</date>
+          </correspAction>
+          <correspAction type="received">
+            <persName ref="https://d-nb.info/gnd/118580485">Philipp Melanchthon</persName>
+          </correspAction>
+        </correspDesc>
+        <correspDesc ref="https://thbw.hadw-bw.de/brief/17702" source="#thbw">
+          <correspAction type="sent">
+            <persName ref="https://d-nb.info/gnd/118515128">Johannes Brenz (d. Ä.)</persName>
+            <persName ref="https://d-nb.info/gnd/11899669X">Jakob Andreae</persName>
+            <placeName>s. l.</placeName>
+            <date notBefore="1564-11-11" notAfter="1565-07-07" evidence="conjecture">[11. November 1564/7. Juli 1565]</date>
+          </correspAction>
+          <correspAction type="received">
+            <persName>N. N.</persName>
+          </correspAction>
+        </correspDesc>
+        <correspDesc ref="https://thbw.hadw-bw.de/brief/18027" source="#thbw">
+          <correspAction type="sent">
+            <persName ref="https://d-nb.info/gnd/118515128">Johannes Brenz (d. Ä.)</persName>
+            <persName>Württembergische Theologen</persName>
+            <placeName cert="low" evidence="conjecture" ref="http://www.geonames.org/2825297">Stuttgart?</placeName>
+            <date when="1561-07">Juli 1561</date>
+          </correspAction>
+          <correspAction type="received">
+            <persName>N. N.</persName>
+          </correspAction>
+        </correspDesc>
+        <correspDesc ref="https://thbw.hadw-bw.de/brief/18482" source="#thbw">
+          <correspAction type="sent">
+            <persName ref="https://d-nb.info/gnd/118515128">Johannes Brenz (d. Ä.)</persName>
+            <persName ref="https://d-nb.info/gnd/119108445">Ludwig Gremp von Freudenstein</persName>
+            <placeName>s. l.</placeName>
+            <date notBefore="1563" notAfter="1564" evidence="conjecture">[1563/1564]</date>
+          </correspAction>
+          <correspAction type="received">
+            <persName ref="https://d-nb.info/gnd/100089003">Christoph, Herzog von Württemberg</persName>
+          </correspAction>
+        </correspDesc>
+        <correspDesc ref="https://thbw.hadw-bw.de/brief/18725" source="#thbw">
+          <correspAction type="sent">
+            <persName ref="https://d-nb.info/gnd/118515128">Johannes Brenz (d. Ä.)</persName>
+            <persName ref="https://d-nb.info/gnd/116162171">Balthasar Bidembach</persName>
+            <placeName ref="http://www.geonames.org/2825297">Stuttgart</placeName>
+            <date when="1564-04-27">27. April 1564</date>
+          </correspAction>
+          <correspAction type="received">
+            <persName ref="https://d-nb.info/gnd/100089003">Christoph, Herzog von Württemberg</persName>
+            <date when="1564-04-28">28. April 1564</date>
+          </correspAction>
+        </correspDesc>
+        <correspDesc ref="https://thbw.hadw-bw.de/brief/18762" source="#thbw">
+          <correspAction type="sent">
+            <persName ref="https://d-nb.info/gnd/118681524">Paul Eber (d. Ä.)</persName>
+            <persName ref="https://d-nb.info/gnd/116689781">Georg Major</persName>
+            <placeName ref="http://www.geonames.org/8692920">Wittenberg</placeName>
+            <date when="1564-12-20">20. Dezember 1564</date>
+          </correspAction>
+          <correspAction type="received">
+            <persName ref="https://d-nb.info/gnd/118515128">Johannes Brenz (d. Ä.)</persName>
+            <persName ref="https://d-nb.info/gnd/11899669X">Jakob Andreae</persName>
+          </correspAction>
+        </correspDesc>
+        <correspDesc ref="https://thbw.hadw-bw.de/brief/18872" source="#thbw">
+          <correspAction type="sent">
+            <persName ref="https://d-nb.info/gnd/118515128">Johannes Brenz (d. Ä.)</persName>
+            <persName ref="https://d-nb.info/gnd/11899669X">Jakob Andreae</persName>
+            <placeName ref="http://www.geonames.org/2820860">Tübingen</placeName>
+            <date when="1564-11-13">13. November 1564</date>
+          </correspAction>
+          <correspAction type="received">
+            <persName ref="https://d-nb.info/gnd/119458446">August, Kurfürst von Sachsen</persName>
+            <placeName evidence="conjecture" ref="http://www.geonames.org/2935022">Dresden</placeName>
+          </correspAction>
+        </correspDesc>
+    </profileDesc>
+  </teiHeader>
+  <text><body><p/></body></text>
+</TEI>

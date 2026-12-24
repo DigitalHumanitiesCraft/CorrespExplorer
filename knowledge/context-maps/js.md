@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2026-11-16
-updated: 2026-12-23
+updated: 2026-12-24
 related: [../architecture, ../testing, ../design]
 ---
 
@@ -85,7 +85,8 @@ ES-Module ohne Build-Schritt. Aufbau und Datenfluss beschreibt [architecture.md]
 
 ## Zusammenfassung und Korb
 
-- research-paths.js - enthält nur `summarizeCorpus()` und `datasetQuality()`. `summarizeCorpus()` ist die Zusammenfassung einer Briefliste, aus der Sidebar, Übersicht, Export und Importdialog die Personen und Orte zählen (Orte über `isKnownPlace`), `datasetQuality()` die Datenlage für die Sidebar aus derselben Zusammenfassung. Reine Funktionen über `personKey` und `placeKey`. Der Dateiname ist historisch
+- network-model.js - reine Funktionen der Netzwerke: `letterPairs()`, `buildCorrespondenceNetwork()`, `buildContemporariesNetwork()`, `buildTopicsNetwork()`, `findEgo()`, `networkWithoutEgo()`, `mostConnectedPerson()`, `buildEgoNetwork()` und die Geometrie des Korrespondenzkreises
+- research-paths.js - enthält nur `summarizeCorpus()` und `datasetQuality()`. `summarizeCorpus()` ist die Zusammenfassung einer Briefliste, aus der Sidebar, Übersicht, Export und Importdialog die Personen und Orte zählen (Personen über `namedPersons`, Orte über `isKnownPlace`), `datasetQuality()` die Datenlage für die Sidebar aus derselben Zusammenfassung. Reine Funktionen über `personKey` und `placeKey`. Der Dateiname ist historisch
 - knowledge-path.js - enthält nur die Korbsteuerung der Sidebar: `initKnowledgePath()` bindet „Zum Wissenskorb“ und „Korb leeren“ und hält Zähler und Abzeichen aktuell, `basketSelectionForView()` wählt, was eine Ansicht in den Korb legt. Der Dateiname ist historisch
 - basket.js - Wissenskorb je Datensatz in localStorage (`initBasket(datasetKey(sourceInfo))`), `addItemsToBasket(type, ids)` mit einer Speicherung und `{added, duplicates, rejected}`, `addLettersToBasket()` mit Hinweistext zur Obergrenze, `addEntityToBasket()` für Person und Ort ohne Briefe, `onBasketChange()` mit Rückgabe zum Abmelden, Tab-Synchronisation, Teilen per URL (`basketToParams()`, `basketFromParams()`, `getSharedBasketDataset()`, `generateBasketUrl()`, `loadBasketFromUrl()` mit Zusammenführen, Format `basket_v=2` und `basket_dataset`)
 

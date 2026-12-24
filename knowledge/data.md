@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-12-22
+updated: 2026-12-24
 authors: [Christopher Pollin]
 template:
   name: Vorlage Datengrundlage
@@ -41,7 +41,7 @@ Die drei Ansichten verwenden dieselben [HSA-Briefmetadaten](../docs/data/hsa-let
 
 - [Raum und Zeit](../docs/js/views/spacetime-view.js) gruppiert nach Absendeort und zuweisbarem Jahr. Zuerst scheiden Briefe ohne eindeutiges Jahr aus, dann die übrigen ohne verwendbare Koordinaten. Ein Punkt belegt weder eine Reiseroute noch den Aufenthaltsort des Empfängers. Die Figur behält die Nachbarorte und Jahre neben der Einzelwahl im Blick.
 - [Themenmatrix](../docs/js/views/topics-view.js) zählt pro Brief jedes erschlossene Schlagwort einmal. Eine Zeile umfasst auch Briefe ohne Jahr, ihre Jahreszellen nur zeitlich zuweisbare Briefe. Mehrere Schlagwörter können denselben Brief erschließen. „Baskisch“ als Schlagwort lässt die Sprache des Briefs und den konkreten Gesprächsinhalt offen. Die Matrix behält die anderen Themen neben dem gewählten Thema sichtbar.
-- [Korrespondenzkreis mit Erwähnungen](../docs/js/views/network-view.js) zählt die Vereinigungsmenge aus Briefpartnern und in den Briefen der Bezugsperson erwähnten Personen, jeweils ohne die Bezugsperson. Ein Schlüssel mit beiden Rollen zählt einmal. Fehlt eine Kennung, verwendet der Explorer eine lokale Referenz oder den Namen. Gleichnamige Menschen können so zusammenfallen und Namensvarianten derselben Person getrennt erscheinen. Der Außenring zeigt Personen ohne eigene Korrespondenz mit dem Zentrum in diesem Ausschnitt. Eine verzeichnete Erwähnung belegt weder persönlichen Kontakt noch, wer über wen welche Aussage machte. Dafür müssen Wortlaut, Sprecherrolle und Kontext am Brief geprüft werden.
+- [Korrespondenzkreis mit Erwähnungen](../docs/js/network-model.js) zählt die Vereinigungsmenge aus Briefpartnern und in den Briefen der Bezugsperson erwähnten Personen, jeweils ohne die Bezugsperson. Ein Schlüssel mit beiden Rollen zählt einmal. Fehlt eine Kennung, verwendet der Explorer eine lokale Referenz oder den Namen. Gleichnamige Menschen können so zusammenfallen und Namensvarianten derselben Person getrennt erscheinen. Der Außenring zeigt Personen ohne eigene Korrespondenz mit dem Zentrum in diesem Ausschnitt. Eine verzeichnete Erwähnung belegt weder persönlichen Kontakt noch, wer über wen welche Aussage machte. Dafür müssen Wortlaut, Sprecherrolle und Kontext am Brief geprüft werden.
 
 Im klassischen Explorer bestimmt `subjectKey` den Schlüssel eines Schlagworts in der Reihenfolge URI, Kennung, Bezeichnung. Das Themennetz zählt für die Größe eines dargestellten Knotens auch die Briefe mit diesem einen Schlagwort. Eine Kante zählt die Briefe, in denen beide Schlagwörter vorkommen. Mindesthäufigkeit und Knotengrenze schränken die Darstellung ein. Eine gemeinsame Verschlagwortung allein belegt keinen historischen Zusammenhang zwischen den Gegenständen.
 
@@ -93,6 +93,7 @@ CMIF ist ein TEI-basiertes Format der TEI Correspondence SIG für den Austausch 
 | `docs/data/atlas/catalog.json` | Auszug aus dem CMIF-Verzeichnis von correspSearch, erzeugt mit `build_atlas_catalog.py` | Katalog der Bestandssuche |
 | `docs/data/atlas/geonames.json`, `example-profiles.json` | Koordinaten aus GeoNames, Jahresprofile der Beispielbestände aus `build_atlas_example_profiles.cjs` | Atlas |
 | `docs/data/test-uncertainty.xml` | Synthetische Unsicherheitsfälle | Testdatei, Fallliste in [uncertainty-specification.md](uncertainty-specification.md#test-cases) |
+| `docs/data/test-counting.xml` | Unveränderte Briefnachweise aus dem CMIF des Theologenbriefwechsels (`thbw.hadw-bw.de`) mit mehreren Absendern, „N. N.“, „s. l.“, einer Person als Absender und Empfänger, mehrjährigen Spannen und einem einseitig begrenzten Datum | Testdatei der Suite Counting rules |
 | `docs/data/test-hostile.xml` | Feindliche Eingaben (Markup, Skript-URLs, Tabellenformeln) | Testdatei der Suites Security und Basket |
 | `docs/data/test-correspsearch.json`, `docs/data/test-correspsearch-empty.json` | Antworten der correspSearch-API v2.0 vom 2026-11-05 auf `d=1890-01-01&x=1` und `d=1066-01-01&x=1`, unverändert gespeichert | Testdateien der Suite correspSearch |
 | `docs/data/test-letter-records.xml`, `-b.xml`, `-c.xml` | Synthetische Briefsätze in TEI (`biblFull` je Brief): Poststempel, erschlossener Ort und erschlossenes Datum, Datum nur als Text, mehrere Empfänger, interner Personenverweis, Anschrift und Signatur, eine zweite Datei derselben erfundenen Edition und die Fälle der Datenprüfung vom 2026-11-14 (Person und Körperschaft als Absender, Ortswortlaut, gelesenes neben ergänztem Datum, Sprache aus `textLang`) | Testdateien der Suite CMIF Parser, im Projekt erstellt |
@@ -122,7 +123,7 @@ Kennzahlen der gebündelten Datei aus `meta` von `hsa-letters.json`, das Erzeugu
 | Lexvo | 148 | `lexvo.org/id/iso639-3/{code}` |
 | Glottolog | 2 | `glottolog.org/…/{code}`, Kategorie `unknown` im JSON, `other` im Browserparser |
 
-Die Zählungen in `meta` und `indices` erfassen nur Personen mit Normdaten-ID und Orte mit GeoNames-ID. Die Oberfläche zählt aus den Briefen (`summarizeCorpus()` in `research-paths.js`): Personen über `personKey` als Absender oder Empfänger, Orte über `placeKey` ohne Platzhalter für unbekannte Orte (`isKnownPlace()` in `utils.js`). Für das HSA ergibt das 1.031 Personen (852 mit Normdaten-ID, 179 nur mit Namen) und 774 Absendeorte. Der Platzhalter „Unbekannt“ ohne GeoNames-ID bei 576 Briefen zählt nicht als Ort. Gezählt aus `docs/data/hsa-letters.json` am 2026-10-29 und am 2026-11-14 mit einem eigenen Skript nachgezählt ([testing.md](testing.md#feste-aufgaben)).
+Die Zählungen in `meta` und `indices` erfassen nur Personen mit Normdaten-ID und Orte mit GeoNames-ID. Die Oberfläche zählt aus den Briefen (`summarizeCorpus()` in `research-paths.js`): Personen über `personKey` als Absender oder Empfänger, Orte über `placeKey` ohne Platzhalter für unbekannte Orte (`isKnownPlace()` in `utils.js`). Die Regel je Angabe steht unter [Zählregeln](#zählregeln). Für das HSA ergibt das 1.031 Personen (852 mit Normdaten-ID, 179 nur mit Namen) und 774 Absendeorte. Der Platzhalter „Unbekannt“ ohne GeoNames-ID bei 576 Briefen zählt nicht als Ort. Gezählt aus `docs/data/hsa-letters.json` am 2026-10-29 und am 2026-11-14 mit einem eigenen Skript nachgezählt ([testing.md](testing.md#feste-aufgaben)).
 
 Die häufigsten Absender nach `letters_sent` des Personenindex sind Leo Spitzer (447 Briefe, VIAF 71397982), Julio de Urquijo Ybarra (243, VIAF 18030027), Georges Lacombe (235, VIAF 34446283), Theodor Gartner (222, VIAF 59114592) und Edward Spencer Dodgson (181, VIAF 27433725). Nach Briefen in beiden Richtungen, wie der Korrespondenzkreis um Schuchardt zählt, stehen Lacombe (524), Urquijo Ybarra (521) und Spitzer (447) vorn. Bis 2026-11-14 nannte dieses Dokument für Spitzer die VIAF-Nummer 46804188, die in keiner der beiden HSA-Dateien vorkommt. Die häufigsten Absendeorte sind Graz (2.371, GeoNames 2778067), Paris (781, 2988507), Wien, Leipzig (247, 2879139) und Berlin (237, 2950159). Graz als Schuchardts Wirkungsort stellt rund ein Fünftel aller Briefe.
 
@@ -240,7 +241,18 @@ Offen bleiben folgende Einschränkungen.
 
 Ein Wert gilt nur dann als erschlossen, wenn die Quelle ihn markiert, durch `@evidence`, durch `@type` oder `@ana` mit supplied, deduced, inferred, conjecture oder erschlossen oder durch eckige Klammern um den ganzen Wert. Ein unmarkierter Wert wird so übernommen, wie die Edition ihn gibt, mit der Präzision seines Attributs. Das Werkzeug fügt keinen eigenen Zweifel hinzu. Im HSA steht etwa bei o:hsa.letter.10232 `when="1887-04"` ohne `@cert` und ohne `@evidence`, das Werkzeug zeigt April 1887 mit Monatspräzision und nicht als erschlossen, auch wenn die Edition den Monat erschlossen haben mag. Dasselbe gilt für ein gelesenes Datum neben einem ergänzten Wortlaut im Bestand von Stefan Zweig Digital. Ob der gelesene Wert selbst eine Ergänzung ist, beurteilt die Edition, der ergänzte Wortlaut bleibt daneben in `dateSupplied` erhalten.
 
-Jahre unter 1400 und über 2100 und Zeiträume über mehrere Jahre stehen auf keiner Zeitachse (`axisYear()` in `utils.js`, dieselbe Regel in Filtern, Zeit, Raum-Zeit, Themen und Atlas), weil Erfassungsfehler wie 0 oder 20250 die Achse sonst sprengen. Bis 2026-11-14 schrieb dieses Dokument die Regel `explore.js` zu.
+Jahre unter 1400 und über 2100, als unplausibel erkannte Jahre, Daten mit nur einer Grenze und Zeiträume über mehrere Jahre stehen auf keiner Zeitachse (`axisYear()` in `utils.js`), weil Erfassungsfehler wie 0 oder 20250 die Achse sonst sprengen. Ein Zeitraumfilter über mehr als ein Jahr nimmt mehrjährige Spannen nach ihrem Anfangsjahr auf, der Vergleich zweier Zeiträume zählt mit demselben Filter. Bis 2026-11-14 schrieb dieses Dokument die Regel `explore.js` zu.
+
+### Zählregeln
+
+Jede Angabe hat eine Funktion in `utils.js`, die alle Ansichten, der Export und der Wissenskorb verwenden. Ausgenommen sind Startseite und Atlas, die teils eigene Zählungen führen.
+
+- Person: `letterParties()` nennt jede Person eines Briefs einmal, mit allen Absendern und Empfängern. Wer einen Brief sendet und empfängt, zählt für ihn einmal. Gesendet und empfangen zählen je Rolle.
+- Platzhalter für Personen: `isUnnamedPerson()` erkennt sie am Namen, auch wenn der Eintrag eine Kennung hat, etwa „N. N.“, „?“ und „Unbekannt“. Beschriebene Unbekannte wie „Unbekannt (Redakteur)“ bleiben Personen. Ein Platzhalter zählt nicht als Person und steht in keiner Rangliste, keinem Netzwerk und keiner Korbauswahl (`namedPersons()`). Seine Briefe zählen weiter, Ranglisten nennen ihre Zahl am Ende (`lettersWithUnnamed()`).
+- Briefwechsel: `letterPairs()` in `network-model.js` verbindet jeden Absender mit jedem Empfänger, jedes Paar einmal je Brief. Zwei Absender desselben Briefs verbindet er nicht.
+- Ort: `isKnownPlace()` verlangt eine GeoNames-ID oder einen Namen, der kein Platzhalter ist („Unbekannt“, „ohne Ort“, „s. l.“, „o. O.“, „?“).
+- Koordinaten: `placeCoordinates()` liest sie vom Brief, sonst aus dem Ortsindex. Null ist ein gültiger Wert, ein Wert außerhalb der Erdkugel keiner.
+- Jahr: `axisYear()` wie oben. Ansichten, die Briefe deshalb auslassen, nennen ihre Zahl.
 
 ### Rollen im Briefexport
 
@@ -319,7 +331,7 @@ Scheitert eine correspSearch-Folgeseite, zeigen beide Arbeitsbereiche die bis da
 
 ## Grenzen
 
-- Normdatenabdeckung: Personen und Orte ohne URI lassen sich nur über Name oder Registerkennung zusammenführen. Varianten derselben Person erscheinen dann getrennt, alle Einträge „Unbekannt“ eines Bestands bilden eine Person.
+- Normdatenabdeckung: Personen und Orte ohne URI lassen sich nur über Name oder Registerkennung zusammenführen. Varianten derselben Person erscheinen dann getrennt. Platzhalter wie „Unbekannt“ zählen nicht als Person ([Zählregeln](#zählregeln)), Schreibweisen, die das Muster nicht kennt, stehen weiter als Person in den Listen.
 - Eine Registerkennung, die nur aus einem Fragment besteht (`#P.7`), ist in ihrer Edition eindeutig. Werden zwei Editionen mit solchen Kennungen zusammen geladen, können zwei Personen zusammenfallen.
 - Ego-zentrierte Bestände: Ein Nachlass wie das HSA zeigt das Netzwerk aus der Perspektive einer Person. Beziehungen zwischen anderen Korrespondenten fehlen strukturell.
 - Empfangsorte nennt das HSA keine (in [hsa.xml](../docs/data/hsa.xml) steht unter `correspAction type="received"` kein `placeName`), die Schönbach-Datei bei einem Brief Graz und Humboldt–Gauß bei fast allen Briefen. Die Karte und die Raum-Zeit-Ansicht zeigen Absendeorte. Im Briefdetail und im Export stehen die ausdrücklich überlieferten Empfangsorte zusätzlich.
@@ -380,6 +392,7 @@ Code steht unter MIT (`LICENSE`), Dokumentation und Wissensdokumente unter CC BY
 | `docs/data/test-graz-cases.xml` | Synthetisch, im Projekt erstellt, seit 2026-11-15. Bis dahin zitierte die Datei drei `correspDesc` der Edition „Joseph von Hammer-Purgstall. Korrespondenz“ auf GAMS unter CC BY-NC 4.0. Dieser Auszug steht gekennzeichnet in den Commits vom 2026-11-14 | CC BY 4.0 | Kommentar im Kopf der Datei |
 | `docs/data/test-parallel-a.xml`, `test-parallel-b.xml` | Je ein Eintrag aus dem CMIF von „Ludwig Boltzmann. Leben und Briefe“ und des Franz Brentano Archivs Graz | CC BY 4.0 | `licence` der beiden CMIF-Dateien |
 | `docs/data/demo-showcase.xml`, `test-uncertainty.xml`, `test-letter-records*.xml`, `test-parser-cases.xml` | Synthetisch, im Projekt erstellt | CC BY 4.0 | teiHeader oder diese Tabelle |
+| `docs/data/test-counting.xml` | Auszug aus dem CMIF des Theologenbriefwechsels im Südwesten des Reichs, Heidelberger Akademie der Wissenschaften. Geändert ist nur der Verweis auf den Literatureintrag | CC BY 4.0 | teiHeader der Datei |
 | `docs/data/test-hostile.xml` | Synthetisch, im Projekt erstellt | CC BY 4.0 | Diese Tabelle. Das `licence`-Element der Datei bleibt absichtlich feindliche Eingabe |
 | `docs/data/test-correspsearch.json`, `test-correspsearch-empty.json` | Antworten der correspSearch-API v2.0 vom 2026-11-05, Publisher Berlin-Brandenburgische Akademie der Wissenschaften, unverändert gespeichert. Die erste Datei verzeichnet Briefe aus mehreren Editionen, die ihre `sourceDesc/bibl` nennt, die zweite ist ein leeres Ergebnis | CC BY 4.0 | `publicationStmt/availability/licence` im Kopf jeder Datei |
 | `data/geonames_coordinates.json`, `docs/data/geonames_coordinates.json` | Ausgabe von `resolve_geonames_wikidata.py`, Koordinaten (P625) aus Wikidata über die GeoNames-ID (P1566) | Wikidata CC0, der Eintrag für Genf (2660646), nur in der ausgelieferten Datei, aus GeoNames unter CC BY 4.0 | `meta.source` der ausgelieferten Datei nennt beide Quellen, das Feld `source: "geonames"` den Eintrag aus GeoNames. `meta.default_source` und `meta.source_licenses` ordnen jedem Eintrag die Quelle mit Lizenz- und Quellen-URL zu; beide Ausgabestellen des Generators erhalten diese Angaben |
