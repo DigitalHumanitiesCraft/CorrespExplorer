@@ -55,8 +55,9 @@ def check(page: Page, base: str, width: int, exchanges: set[str]) -> None:
     levels = page.locator("#network-levels")
     scope = page.locator("#network-scope")
     variants = levels.locator(".view-menu__item")
-    expect(variants).to_have_count(3)
-    expect(levels.locator("a")).to_have_count(3)
+    # Schuchardt is the centre of every exchange, so the whole network is no third scope
+    expect(variants).to_have_count(2)
+    expect(levels.locator("a")).to_have_count(2)
     expect(page.locator('#view-menu-time a[data-view="timeline"]')).to_have_count(1)
     expect(scope).to_contain_text("Briefpartner (1.030)")
     # The rim says how many letters it stands for, so distance reads without the help text
@@ -146,11 +147,10 @@ def check(page: Page, base: str, width: int, exchanges: set[str]) -> None:
     expect(page.locator(".ego-svg.ego--mentions")).to_be_visible()
     page.screenshot(path=OUTPUT / f"mentions-{width}.png")
     scope.press("ArrowDown")
-    page.keyboard.press("End")
+    page.keyboard.press("Home")
     page.keyboard.press("Enter")
-    expect(page.locator("#network-type")).to_be_visible()
     expect(scope).to_be_focused()
-    expect(scope).to_contain_text("Gesamtnetz")
+    expect(scope).to_contain_text("Briefpartner")
     # Around Koehler stand mentioned persons with and without letters of their own. Words mark
     # the names that cannot be chosen, colour alone does not separate them enough
     page.goto(base + ROUTE + "&variant=mentions&person=49335637")

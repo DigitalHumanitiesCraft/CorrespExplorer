@@ -531,23 +531,37 @@ def truthful_selection(page: Page, base: str) -> None:
     page.locator("#letter-search").fill("spitzer")
     expect(page.locator("#letters-list")).to_contain_text("keinem Brief dieser Auswahl")
 
-    # Mentions: who names a chosen correspondent, an empty selection, the end of a filter
+    # Mentions: the profile names who mentions the person and whom the person mentions, each count
+    # opens that many letters, the list puts the most mentioned person first
     view("view=mentions-flow&person=18030027")
-    note = page.locator("#mentions-flow-selected-person")
-    expect(note).to_contain_text("313 Briefe nennen Urquijo")
-    view("view=mentions-flow&person=165469190")
-    expect(page.locator("#mentions-person-search")).to_have_value("Sticotti, Pietro")
-    view("view=mentions-flow&yearMin=1859&yearMax=1859")
-    expect(page.locator("#mentions-flow-view")).to_contain_text(
-        "In dieser Auswahl nennt kein Brief eine Person."
+    writers = page.locator(".pp-mentions__list").filter(
+        has=page.get_by_role("heading", name="Urquijo Ybarra wird genannt von")
     )
-    expect(page.locator("#mentions-flow-graph svg")).to_have_count(0)
+    expect(writers.locator("li")).to_have_count(5)
+    expect(writers.locator("li").first).to_contain_text("127 Briefe, 1907–1926")
+    writers.get_by_role("button", name="29 weitere zeigen").press("Enter")
+    expect(writers.locator("li")).to_have_count(34)
+    writers.get_by_role("button", name="127 Briefe").press("Enter")
+    expect(page.locator("#letters-drawer")).to_contain_text("127 Briefe")
+    page.keyboard.press("Escape")
+    writers.get_by_role("button", name="Lacombe, Georges").press("Enter")
+    expect(page.locator("#persons-view")).to_contain_text("Lacombe wird genannt von")
+    view("view=mentions-flow&yearMin=1859&yearMax=1859")
+    expect(page.locator(".person-card")).to_have_count(2)
+    expect(page.locator("#persons-list")).not_to_contain_text("erwähnt")
     view("view=mentions-flow&mention=18030027")
-    expect(note).to_contain_text("Urquijo")
+    expect(page.locator("#persons-view")).to_contain_text("Urquijo Ybarra wird genannt von")
     page.locator("#sidebar-toggle").click()
     page.locator("#classic-filter-reset").click()
-    expect(note).to_contain_text("Am häufigsten genannt ist Meyer-Lübke")
-    expect(page.locator("#mentions-person-search")).to_have_value("")
+    view("view=mentions-flow")
+    expect(page.locator("#person-sort")).to_have_value("mentions-desc")
+    expect(page.locator(".person-card").first).to_contain_text(
+        "Meyer-Lübke, Wilhelm"
+    )
+    expect(page.locator(".person-card").first).to_contain_text(
+        "in 389 anderen Briefen erwähnt"
+    )
+    expect(page.locator(".person-count").first).to_have_text("389")
 
     # The centre of all exchanges is no third exchange
     view("view=comparison&compareA=71397982&compareB=18030027&compareC=261931943")

@@ -84,16 +84,19 @@ def check(page: Page, base: str, output: Path, width: int) -> None:
     host.locator(".ch-calendar > button").click()
     expect(host.locator(".ch-grids")).to_have_count(8)
 
+    # The chronicle is a display of the letters, reached here by its former address
     page.goto(url + "chronik&year=1859")
     _loaded(page)
+    chronicle = page.locator("#letters-chronicle")
+    expect(page.locator("#letters-view .letter-calendar")).to_be_hidden()
     earliest = min(
         (row for row in letters if row.get("year") == 1859), key=lambda row: row["date"]
     )
     for layout in ("cards", "compact", "timeline"):
-        host.locator(f'.ch-controls [data-layout="{layout}"]').click()
-        rows = host.locator(f'.ch-list[data-layout="{layout}"] .ch-entry')
+        page.locator("#chronicle-layout").select_option(layout)
+        rows = chronicle.locator(f'.ch-list[data-layout="{layout}"] .ch-entry')
         expect(rows.first).to_contain_text(earliest["sender"]["name"])
-        assert host.evaluate("el => el.scrollWidth <= el.clientWidth")
+        assert chronicle.evaluate("el => el.scrollWidth <= el.clientWidth")
         page.screenshot(path=output / f"chronik-{layout}-{width}.png")
         rows.first.press("Enter")
         expect(page.locator("#letter-modal-title")).to_contain_text(
@@ -101,17 +104,23 @@ def check(page: Page, base: str, output: Path, width: int) -> None:
         )
         page.keyboard.press("Escape")
     page.go_back()
-    expect(host.locator('.ch-list[data-layout="compact"]')).to_be_visible()
+    expect(chronicle.locator('.ch-list[data-layout="compact"]')).to_be_visible()
     page.go_forward()
-    expect(host.locator('.ch-list[data-layout="timeline"]')).to_be_visible()
-    host.locator("[data-enrich]").press("Enter")
+    expect(chronicle.locator('.ch-list[data-layout="timeline"]')).to_be_visible()
+    page.locator("#chronicle-enrich").press("Enter")
     expect(page.locator("#enrichment-modal")).to_be_visible()
     page.keyboard.press("Escape")
     page.goto(url + "chronik")
     _loaded(page)
-    expect(host.locator(".ch-entry")).to_have_count(50)
-    host.locator(".ch-records > button").click()
-    expect(host.locator(".ch-entry")).to_have_count(100)
+    expect(chronicle.locator(".ch-entry")).to_have_count(50)
+    chronicle.locator(":scope > button").click()
+    expect(chronicle.locator(".ch-entry")).to_have_count(100)
+    # The search of the letter list narrows the chronicle, the switch leads back to the list
+    page.locator("#letter-search").fill("Spitzer")
+    expect(chronicle.locator(".ch-entry").first).to_contain_text("Spitzer")
+    page.locator("#letters-display").get_by_text("Liste", exact=True).click()
+    expect(chronicle).to_be_hidden()
+    expect(page.locator("#letters-list")).to_contain_text("Spitzer")
     print(
         width,
         peak,

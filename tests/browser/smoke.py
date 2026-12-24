@@ -66,7 +66,6 @@ VIEWS = (
     "topics",
     "places",
     "network",
-    "mentions-flow",
     "comparison",
 )
 HSA = "json=data/hsa-letters.json"
@@ -98,7 +97,6 @@ GROUP_OF = {
     "letters": "letters",
     "persons": "persons",
     "network": "persons",
-    "mentions-flow": "persons",
     "comparison": "persons",
     "map": "places",
     "spacetime": "places",
@@ -320,7 +318,7 @@ class Smoke:
             assert [failure["name"] for failure in files["skipped"]] == ["broken.xml"]
 
     def retired_links(self) -> None:
-        # Legacy tutorial parameters leave the restored calendar and chronicle intact.
+        # Legacy tutorial parameters leave the calendar and the chronicle intact.
         ctx = self.context()
         page = ctx.new_page()
         errors: list[str] = []
@@ -333,9 +331,17 @@ class Smoke:
             page.goto(f"{self.base}explore.html?view={old}&{HSA}&demo=true&tour=0")
             _loaded(page)
             page.wait_for_timeout(500)
-            selector = ".ch-calendar" if old == "activity" else ".ch-records"
-            expect(page.locator("#calendar-history " + selector)).to_be_visible()
-            assert parse_qs(urlparse(page.url).query)["view"] == [old]
+            query = parse_qs(urlparse(page.url).query)
+            if old == "activity":
+                expect(page.locator("#calendar-history .ch-calendar")).to_be_visible()
+                assert query["view"] == [old]
+            else:
+                # The chronicle is a display of the letters, its old address leads there
+                expect(
+                    page.locator("#letters-chronicle .ch-entry").first
+                ).to_be_visible()
+                assert (query["view"], query["variant"]) == (["letters"], [old])
+            expect(page.locator("#view-notice")).to_be_hidden()
             views[old] = page.get_attribute(".tab-content.active", "id")
         # A fresh context, so no dataset of the visits above is left in the session
         ctx.close()
@@ -359,7 +365,7 @@ class Smoke:
             "a tutorial link shows the missing-dataset notice"
         )
         ctx.close()
-        assert all(v == "timeline-view" for v in views.values()), (
+        assert views == {"activity": "timeline-view", "chronik": "letters-view"}, (
             f"old views opened {views}"
         )
         assert not errors, f"{len(errors)} errors, first: {errors[0]}"
@@ -571,15 +577,16 @@ class Smoke:
                 network.format("mentions") + "[aria-current=true]", state="attached"
             )
             assert not page.locator('input[name="language"][value="fr"]').is_checked()
-            choose_network("whole")
-            assert "variant=whole" in page.url
+            choose_network("correspondence")
+            assert "variant=" not in page.url
             page.go_back()
             page.wait_for_selector(
                 network.format("mentions") + "[aria-current=true]", state="attached"
             )
             page.go_forward()
             page.wait_for_selector(
-                network.format("whole") + "[aria-current=true]", state="attached"
+                network.format("correspondence") + "[aria-current=true]",
+                state="attached",
             )
             _open_view(page, "topics")
             page.wait_for_selector(topics.format("grid") + "[aria-pressed=true]")
@@ -592,6 +599,73 @@ class Smoke:
             page.reload()
             _loaded(page)
             page.wait_for_selector(topics.format("treemap") + "[aria-pressed=true]")
+
+    def whole_network_without_centre(self) -> None:
+        """The whole network is offered only where no person has part in half of the letters."""
+        whole = "#network-levels [data-value='whole']"
+        with self.context() as ctx:
+            page = ctx.new_page()
+            page.goto(f"{self.base}explore.html?view=network&{HSA}&variant=whole")
+            _loaded(page)
+            expect(page.locator("#view-notice")).to_contain_text(
+                "von oder an Schuchardt, Hugo, deshalb gibt es kein Gesamtnetz"
+            )
+            expect(page.locator(whole)).to_have_count(0)
+            assert "variant=" not in page.url
+            _open_view(page, "letters")
+            expect(page.locator("#view-notice")).to_be_hidden()
+            # Four holdings of the archive together have no common centre
+            page.set_input_files(
+                "#file-input",
+                [
+                    str(DOCS / "data" / name)
+                    for name in (
+                        "test-uncertainty.xml",
+                        "test-counting.xml",
+                        "test-parser-cases.xml",
+                        "schoenbach.xml",
+                    )
+                ],
+            )
+            page.click("#config-skip-btn")
+            page.wait_for_url(lambda url: "json=" not in url)
+            _loaded(page)
+            page.goto(f"{self.base}explore.html?view=network&variant=whole")
+            _loaded(page)
+            expect(page.locator(whole)).to_have_attribute("aria-current", "true")
+            expect(page.locator("#view-notice")).to_be_hidden()
+            expect(page.locator("#network-graph g.node").first).to_be_attached()
+
+    def unavailable_views(self) -> None:
+        """An address of a view without data leads to the nearest one and says so once."""
+        with self.context() as ctx:
+            page = ctx.new_page()
+            page.goto(f"{self.base}explore.html?view=overview&{HSA}")
+            _loaded(page)
+            # Thirteen letters without subjects and without mentioned persons
+            page.set_input_files("#file-input", str(DOCS / "data" / "test-counting.xml"))
+            page.click("#config-skip-btn")
+            page.wait_for_url(lambda url: "json=" not in url)
+            _loaded(page)
+            notice = page.locator("#view-notice")
+            for query, opened, reason in (
+                ("view=topics", "overview-view", "keine Angaben zu Themen"),
+                ("view=mentions-flow", "persons-view", "zu erwähnten Personen"),
+                (
+                    "view=network&variant=mentions",
+                    "network-view",
+                    "zu erwähnten Personen",
+                ),
+            ):
+                page.goto(f"{self.base}explore.html?{query}")
+                _loaded(page)
+                expect(page.locator(".tab-content.active")).to_have_id(opened)
+                expect(notice).to_contain_text(reason)
+                expect(notice).to_contain_text("Gezeigt")
+            expect(page.locator('.view-group-btn[data-group="topics"]')).to_be_hidden()
+            _open_view(page, "persons")
+            expect(notice).to_be_hidden()
+            assert "Erwähnungen" not in page.inner_text("#persons-view")
 
     def shared_calendar_day(self) -> None:
         date = "1913-12-30"
@@ -897,7 +971,6 @@ class Smoke:
                 assert menu.locator("[data-view]").all_inner_texts() == [
                     "Liste",
                     "Netzwerk",
-                    "Erwähnungen",
                     "Vergleichen",
                 ]
                 menu.locator(f'[data-view="{view}"]').press("Enter")
@@ -1280,14 +1353,13 @@ class Smoke:
             page.goto(f"{self.base}explore.html?view=overview&{HSA}&person=2898")
             _loaded(page)
             expect(page.locator("#dash-persons-count")).to_contain_text(" von 1.031")
-            page.goto(f"{self.base}explore.html?view=mentions-flow&{HSA}")
+            page.goto(f"{self.base}explore.html?view=persons&{HSA}")
             _loaded(page)
-            _open_view(page, "persons")
             page.fill("#person-search", "Uhlenbeck")
             page.locator(".person-card", has_text="nur erwähnt").first.click()
-            _open_view(page, "mentions-flow")
-            expect(page.locator("#mentions-person-search")).to_have_value(
-                re.compile("Uhlenbeck")
+            # Who names the person stands in the profile, not in a view of its own
+            expect(page.locator(".pp-mentions")).to_contain_text(
+                re.compile("Uhlenbeck wird genannt von")
             )
 
     def span_bin_and_map_hint(self) -> None:
@@ -3273,6 +3345,14 @@ def _checks(
         ("Back undoes one filter and closes an opened letter", smoke.back_undoes_one_step),
         ("Back returns to the previous view", smoke.back_returns_to_previous_view),
         ("Network and topic variants have shareable links", smoke.shared_view_variants),
+        (
+            "the whole network is offered only without a central person",
+            smoke.whole_network_without_centre,
+        ),
+        (
+            "an address of a view without data leads to the nearest one with a notice",
+            smoke.unavailable_views,
+        ),
         (
             "A shared calendar day opens its evidence under the current filters",
             smoke.shared_calendar_day,
