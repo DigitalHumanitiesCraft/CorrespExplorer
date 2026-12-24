@@ -16,9 +16,11 @@
     --pale: #B9C5CE;
     --none: #DAD4C0;
     --label: 218px;
-    --columns: 128px;
+    --undated: 108px;
+    --columns: 168px;
     --edge: 24px;
 }
+html.parts { --columns: 100px; --undated: 0px; }
 html.days { --columns: 14px; }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -83,9 +85,12 @@ h1 .remove:hover { background: #EDE8D8; }
 .ticks > * { position: absolute; top: 2px; height: 24px; padding-inline-start: 5px; color: var(--ink-soft); white-space: nowrap; text-align: start; }
 .ticks button:hover { color: var(--rust-dark); text-decoration: underline; text-underline-offset: 3px; }
 .ticks .inside { color: var(--rust-dark); text-decoration: underline; text-underline-offset: 3px; }
-.ticks b { color: var(--rust); margin-inline-start: 4px; }
+.ticks b { display: block; font-size: 13px; line-height: 16px; color: var(--rust); }
+.ticks.counted > * { height: 40px; line-height: 20px; }
+.axis:has(.counted) { height: 44px; }
 .columns { width: var(--columns); flex: none; display: flex; color: var(--ink-soft); font-size: 13px; }
 .columns span { flex: 1; text-align: end; }
+.columns span:last-child { flex: 0 0 var(--undated); }
 .rows { position: relative; flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
 .rows canvas { position: sticky; top: 0; display: block; margin-inline-start: var(--label); cursor: pointer; }
 .rows ul { position: absolute; inset: 0 0 auto; margin: 0; padding: 0; list-style: none; pointer-events: none; }
@@ -99,14 +104,13 @@ h1 .remove:hover { background: #EDE8D8; }
 .row .add { inset-inline-start: -4px; top: -2px; width: 24px; height: 24px; text-align: center; line-height: 20px; color: var(--rust-dark); }
 .row .sub { inset-inline-start: 0; top: 17px; max-width: calc(var(--label) - 10px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; color: var(--ink-soft); pointer-events: none; }
 .row.has-add .sub { inset-inline-start: 24px; }
-.row .count { inset-inline-end: calc(var(--columns) / 2); top: 6px; line-height: 20px; }
+.row .count { inset-inline-end: var(--undated); top: 6px; line-height: 20px; }
 .row.part .count { inset-inline-end: 0; }
-.columns.one span:last-child { flex: 0; }
 .row .undated { inset-inline-end: 0; top: 4px; min-width: 24px; min-height: 24px; text-align: end; color: var(--ink-soft); padding-inline-end: 2px; }
 .row .undated:hover { color: var(--rust-dark); text-decoration: underline; }
 .group { position: absolute; inset-inline-start: 0; font-size: 13px; color: var(--ink-soft); line-height: 18px; }
-.strip { flex: none; width: 108px; display: flex; flex-direction: column; margin-inline: 14px 18px; color: var(--ink-soft); font-size: 13px; line-height: 16px; }
-.strip span { height: 34px; }
+.strip { flex: none; width: 108px; display: flex; flex-direction: column; margin-inline: 14px 18px; color: var(--ink-soft); font-size: 12px; line-height: 16px; }
+.strip span { height: 34px; margin-inline-end: -14px; }
 .strip canvas { flex: 1; min-height: 0; width: 100%; }
 .source { margin: 0; padding: 4px var(--edge) 6px; font-size: 13px; color: var(--ink-soft); }
 
@@ -135,7 +139,7 @@ p.extent { font-size: 13px; color: var(--ink-soft); }
 .tip { position: fixed; z-index: 6; pointer-events: none; background: var(--ink); color: #fff; padding: 4px 8px; font-size: 13px; max-width: 280px; border-radius: 2px; }
 
 @media (max-width: 760px) {
-    :root { --label: 0px; --columns: 0px; --edge: 14px; }
+    html:root { --label: 0px; --columns: 0px; --undated: 0px; --edge: 14px; }
     html, body { height: auto; min-height: 100%; }
     .top { flex-wrap: wrap; gap: 8px 14px; }
     .search { order: 3; width: 100%; }
@@ -147,14 +151,14 @@ p.extent { font-size: 13px; color: var(--ink-soft); }
     .line { flex-wrap: wrap; }
     .label { width: 100%; }
     .band canvas { flex-basis: 100%; height: 56px; }
-    .axis { height: auto; }
+    .axis, .axis:has(.counted) { height: auto; }
+    .ticks.counted > * { height: 24px; line-height: inherit; }
     .ticks { flex-basis: 100%; height: 26px; }
     .rows { height: 56vh; flex: none; }
     .row .name { max-width: 70vw; }
     .row .sub, .row .add, .row.part .count { inset-inline-end: 0; }
-.columns.one span:last-child { flex: 0; }
-.row .undated { display: none; }
-    .row, .row.has-add { display: flex; gap: 8px; }
+    .row .undated { display: none; }
+    .row, .row.has-add { display: flex; align-items: flex-start; gap: 8px; }
     .row > *, .row.has-add .name { position: static; max-width: 70vw; line-height: 20px; margin-top: -2px; }
     .row .count { color: var(--ink-soft); height: 20px; }
     .ticks b { display: none; }

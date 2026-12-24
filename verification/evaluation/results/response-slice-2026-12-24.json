@@ -1,0 +1,14 @@
+{
+ "address": "app/?lang=de",
+ "cpu_slowdown": 4,
+ "script": "[...document.querySelectorAll('.row .name')].find(b=>b.textContent.startsWith('Spitzer')).click()",
+ "condition": "document.querySelectorAll('[data-letter]').length > 20 && !document.getElementById('panel').hidden",
+ "median_ms": 170,
+ "runs_ms": [
+  181,
+  170,
+  152,
+  185,
+  138
+ ]
+}

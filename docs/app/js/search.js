@@ -2,7 +2,7 @@
 import { foldText, searchableText, wordsMatcher } from '../../js/utils.js';
 import { make } from './dom.js';
 import { NO_CHOICE, chosenLetters, isChosen } from './holding.js';
-import { compare, counted, dateText, languageName, number, readDate, t } from './language.js';
+import { compare, counted, dateText, languageName, number, readSpan, t, topicLanguage } from './language.js';
 
 const MOST = 9;
 
@@ -12,13 +12,13 @@ export function findEntries(holding, query) {
     const first = foldText(query).split(/[\s,]+/)[0];
     if (!first) return [];
     const found = [];
-    const test = (list, entry, name, weight) => {
-        const text = searchableText(name);
-        if (fits(text)) found.push({ list, key: entry.key, name, weight, start: text.split(/[\n\s,]+/).some(word => word === first) ? 2 : text.startsWith(first) ? 1 : 0 });
+    const test = (list, entry, name, weight, other = '') => {
+        const text = searchableText(other ? `${name} ${other}` : name);
+        if (fits(text)) found.push({ list, key: entry.key, name, other, weight, start: text.split(/[\n\s,]+/).some(word => word === first) ? 2 : text.startsWith(first) ? 1 : 0 });
     };
     for (const p of holding.persons.values()) test(p.letters.length ? 'persons' : 'mentioned', p, p.name, p.letters.length + p.mentions.length);
     for (const p of holding.places.values()) test('places', p, p.name, p.letters.length);
-    for (const p of holding.topics.values()) test('topics', p, p.name, p.letters.length);
+    for (const p of holding.topics.values()) test('topics', p, p.name, p.letters.length, topicLanguage(p.key));
     for (const p of holding.languages.values()) test('languages', p, languageName(p.key, p.name), p.letters.length);
     return found.sort((a, b) => b.start - a.start || b.weight - a.weight || compare(a.name, b.name));
 }
@@ -39,18 +39,18 @@ export function createSearch({ choose, addPerson, getState }) {
         const chosen = isChosen(state.choice);
         const inside = change => (chosen ? number(chosenLetters(holding, { ...state.choice, ...change }).length) : null);
         options = [];
-        const date = readDate(query);
-        if (date) {
-            const change = { from: date, to: date, undated: false };
+        const span = readSpan(query);
+        if (span) {
+            const change = { ...span, undated: false };
             const all = chosenLetters(holding, { ...NO_CHOICE, ...change }).length;
-            options.push({ kind: 'date', name: dateText(date), detail: t.found(counted(t.letters, all), inside(change)), run: () => choose(change) });
+            options.push({ kind: 'date', name: t.span(dateText(span.from), dateText(span.to)), detail: t.found(counted(t.letters, all), inside(change)), run: () => choose(change) });
         }
         for (const hit of findEntries(holding, query).slice(0, MOST)) {
             const entry = holding[hit.list === 'mentioned' ? 'persons' : hit.list].get(hit.key);
             const change = hit.list === 'persons' ? { persons: [hit.key], senders: [], mentioned: [] }
                 : hit.list === 'mentioned' ? { persons: [], senders: [], mentioned: [hit.key] } : { [hit.list]: [hit.key] };
             const total = hit.list === 'mentioned' ? counted(t.mentionedIn, entry.mentions.length) : counted(t.letters, entry.letters.length);
-            options.push({ kind: hit.list, name: hit.name, detail: t.found(total, inside(change)), run: () => choose(change) });
+            options.push({ kind: hit.list, name: hit.name, detail: [hit.other !== hit.name && hit.other, t.found(total, inside(change))].filter(Boolean).join(', '), run: () => choose(change) });
             const first = !options.some(o => o.add);
             if (hit.list === 'persons' && first && state.choice.persons.length && !state.choice.persons.includes(hit.key)) {
                 options.push({ kind: 'persons', add: true, name: t.add(hit.name), detail: '', run: () => addPerson(hit.key) });

@@ -1,0 +1,162 @@
+{
+ "date": "2026-12-24",
+ "version": "first slice, docs/app/",
+ "note": "One tester per task and language. Round 1 before, round 2 after the changes its testers and readers caused. Wording was changed once more after round 2. The main session compared the answers with the solutions, no independent scorer. Tasks t10, t13, t14 and t15 need parts that are not built yet.",
+ "verdict": "every answer correct, no wrong conclusion, none abandoned",
+ "tasks": {
+  "t01": [
+   {
+    "round": 1,
+    "language": "de",
+    "steps": 4,
+    "answer": "Ja, die längste Unterbrechung in der Überlieferung dauerte gut acht Jahre, vom 30. Juni 1912 (Baudouin de Courtenay aus Sankt Petersburg) bis zum 7. Juli 1920 (Baudouin de Courtenay aus Warschau). Davor gab es bereits eine Lücke von gut sechs Jahren, vom 14. März 1904 bis zum 17. Juli 1910. Ein Zerwürfnis lässt sich daraus nicht belegen: Das Werkzeug zeigt nur überlieferte Briefe und sagt ausdrücklich, dass offen bleibt, ob niemand schrieb oder ob Briefe fehlen. Dass Baudouin de Courtenay 1920 und nochmals am 14. November 1922 an Schuchardt schrieb, belegt immerhin, dass der Kontakt nicht endgültig abbrach. Auffällig ist, dass nach dem 14. März 1904 kein Brief Schuchardts an ihn mehr verzeichnet ist; ob es einen Streit gab, müsste man in den Brieftexten nachlesen."
+   }
+  ],
+  "t02": [
+   {
+    "round": 1,
+    "language": "de",
+    "steps": 19,
+    "answer": "Aus den Jahren 1915 bis 1918 ist kein Brief zwischen Schuchardt und Julien Vinson (0 von insgesamt 57) und keiner zwischen Schuchardt und Resurrección María de Azkue (0 von insgesamt 37) verzeichnet. Bei Azkue bleibt ein kleiner Vorbehalt: Ein undatierter Brief Schuchardts an ihn aus Graz könnte in diese Zeit fallen. Von den vier Genannten wurden die meisten Briefe mit Jakob Jud gewechselt, nämlich 32, mit José Leite de Vasconcelos dagegen nur 3. Im ganzen Bestand liegt in diesen Jahren allerdings Leo Spitzer mit 149 Briefen vorn. Ob mit Vinson und Azkue wirklich nicht korrespondiert wurde oder nur nichts erhalten ist, zeigen die Daten nicht."
+   },
+   {
+    "round": 2,
+    "language": "de",
+    "steps": 15,
+    "answer": "Mit Julien Vinson und Resurrección María de Azkue ist aus den Jahren 1915 bis 1918 kein Brief überliefert; ihre Briefwechsel pausieren vom 22. April 1914 bis 4. Juli 1920 (Vinson) und vom 21. Oktober 1914 bis 3. Januar 1921 (Azkue). Die meisten Briefe unter den vieren wurden mit Jakob Jud gewechselt, nämlich 32, mit José Leite de Vasconcelos waren es nur 3. Einschränkung: Von Schuchardt an Azkue gibt es einen Brief ohne Datum, der theoretisch in diese Zeit fallen könnte, bei Vinson ist kein Brief ohne Jahr ausgewiesen. Ob in der Lücke niemand schrieb oder Briefe verloren sind, zeigen die Daten nicht. Im gesamten Bestand steht für 1915 bis 1918 Leo Spitzer mit 149 Briefen vorn, er gehört aber nicht zu den vier Genannten."
+   },
+   {
+    "round": 2,
+    "language": "en",
+    "steps": 9,
+    "answer": "Two of the four have no surviving letter dated 1915 to 1918 in this holding: Julien Vinson (0 of 57 letters) and Resurrección María de Azkue (0 of 37). For Azkue one further letter has no exact date and could belong to these years; for Vinson all 57 letters fall into dated decades. Among the four, most letters in these years were exchanged with Jakob Jud, 32 of 116, in both directions, while José Leite de Vasconcelos has only 3 of 108. The absence shows only that the holding has no such letter, not that none was written. (Across all correspondents, Leo Spitzer has the most in these four years, with 149.)"
+   }
+  ],
+  "t03": [
+   {
+    "round": 1,
+    "language": "de",
+    "steps": 2,
+    "answer": "Im Bestand sind 70 Briefe von Alois Pogatscher an Hugo Schuchardt verzeichnet, der erste vom 1. August 1882, der letzte vom 8. April 1927. Von Schuchardt an Pogatscher ist kein einziger Brief verzeichnet. Wie oft Schuchardt geantwortet hat, lässt sich deshalb nicht sagen: Überliefert ist nur die eine Seite des Briefwechsels. Aus den null Gegenbriefen folgt nicht, dass er nie geantwortet hat; bei einem über Jahrzehnte geführten Briefwechsel sind verlorene oder hier nicht erfasste Antworten wahrscheinlicher, das ist aber meine Vermutung und kein Befund aus den Daten."
+   }
+  ],
+  "t06": [
+   {
+    "round": 1,
+    "language": "de",
+    "steps": 6,
+    "answer": "Der früheste Brief, bei dem Leo Spitzer als erwähnt verzeichnet ist, ist Schuchardts Brief an Bogdan Petriceicu Hasdeu vom 16. April 1874 aus Halle. Da Spitzer erst 1887 geboren wurde, kann er dort nicht im Brief selbst gemeint sein; die Nennung muss aus einer Fußnote der Edition stammen oder falsch zugeordnet sein, denn das Werkzeug unterscheidet Brieftext und Fußnote ausdrücklich nicht. Dasselbe ist für den Brief Gustav Körtings vom 5. April 1893 anzunehmen (Spitzer war höchstens sechs Jahre alt) und für die Briefe von 1903, 1904 und 1905 zu vermuten. Seit wann man wirklich über ihn schrieb, lässt sich daraus also nicht sicher bestimmen; plausibel wird es ab 1912, als sein eigener erster datierter Brief an Schuchardt (3. Februar 1912) vorliegt und Wilhelm Meyer-Lübke am 21. Februar 1912 an Schuchardt schreibt, in einem Brief mit verzeichneter Erwähnung Spitzers. Ob Spitzer dort im Brieftext steht, müsste man in der Edition nachlesen."
+   }
+  ],
+  "t08": [
+   {
+    "round": 1,
+    "language": "de",
+    "steps": 15,
+    "answer": "Das Portugiesische tritt nach den 1880er Jahren im Briefwechsel deutlich zurück, verschwindet aber nicht; ein Verlust des Interesses lässt sich damit nicht belegen. Mit dem Thema Portugiesisch sind 182 Briefe verzeichnet, davon 95 aus 1880 bis 1889, 21 aus 1890 bis 1899, 16 aus 1900 bis 1909, 15 aus 1910 bis 1919 und 21 aus 1920 bis 1927 (dazu 10 aus den 1870er Jahren und 4 undatierte). Gemessen an den Briefen mit Themenangabe sinkt der Anteil von rund 6 Prozent (95 von 1.525) auf rund 2 (21 von 963), 1,5 (16 von 1.066) und 1 Prozent (15 von 1.406) und liegt in den 1920ern wieder bei gut 2 Prozent (21 von 873), dort allerdings vor allem durch Leo Spitzer (13 der 21). In Schuchardts eigenen Briefen ist der Rückgang zunächst schwächer, 12 Briefe in den 1880ern, je 7 in den 1890ern und 1900ern (an Michaëlis de Vasconcelos, Cuervo, Leite de Vasconcelos und andere), erst ab 1910 sind es nur noch je 2 pro Jahrzehnt. Vorbehalt: Nur 6.635 von 11.576 Briefen haben überhaupt Themenangaben, die Zahlen sind klein, und Briefe messen das Gespräch mit anderen und das Überlieferte, nicht unmittelbar sein Interesse."
+   },
+   {
+    "round": 1,
+    "language": "en",
+    "steps": 23,
+    "answer": "Portuguese clearly recedes after the 1880s but does not disappear, so the holding supports 'a smaller place in the correspondence', not 'lost interest'. Of 182 letters with the topic 'Portugiesisch', 95 fall in the 1880s, then 21 in the 1890s, 16 in the 1900s, 15 in the 1910s and 21 in 1920-1927 (10 in the 1870s, 4 undated); measured against letters with a recorded topic, that is about 6.2% in the 1880s, then 2.2%, 1.5%, 1.1% and 2.4%. In the letters Schuchardt wrote himself the drop is milder at first, 12 in the 1880s, 7 in the 1890s, 7 in the 1900s, then 2 and 2, or about 4.6% of his topic-indexed letters in the 1880s against 2.1% from 1890 on, and the late rise in the 1920s comes mainly from Leo Spitzer's letters to him (13 of 21). The narrower topic 'Portugiesischbasierte Kreolsprachen' is more concentrated, with 21 of 26 letters in the 1880s, which suggests that the peak is partly linked to his creole research. These are indications only, because just 6,635 of 11,576 letters have a recorded topic, the numbers for his own letters are small, letters may be missing, and a topic in a letter is not a direct measure of his interest."
+   },
+   {
+    "round": 2,
+    "language": "de",
+    "steps": 8,
+    "answer": "Verloren hat er das Interesse nicht, aber es ging nach den 1880er Jahren deutlich zurück und blieb dann auf niedrigem Niveau bestehen. Von den Briefen mit Themenangabe behandeln das Thema Portugiesisch 95 von 1.525 in den 1880ern (rund 6 Prozent), danach 21 von 963 (1890er), 16 von 1.066 (1900er), 15 von 1.406 (1910er) und 21 von 873 (1920er), also rund 1 bis 2,5 Prozent. In den Briefen, die Schuchardt selbst schrieb, ist der Rückgang schwächer: 12 von 261 in den 1880ern, je 7 von 259 und 207 in den 1890ern und 1900ern, danach je 2 von 231 und 177; auch die Briefe in portugiesischer Sprache fallen von 121 auf 17, 26, 9 und 5. Einschränkung: Themen sind nur bei 6.635 von 11.576 Briefen angegeben, und die Zahlen nach 1910 stammen großteils aus Briefen anderer an ihn, etwa von Leo Spitzer (18 Briefe). Die Briefe zeigen damit, was zur Sprache kam, und nicht unmittelbar sein Interesse."
+   },
+   {
+    "round": 2,
+    "language": "en",
+    "steps": 6,
+    "answer": "No, the holding shows a decline after a peak, not an end: of 182 letters with the topic Portuguese (Portugiesisch), 95 of 1,525 letters fall in the 1880s (about 6 per cent), then 21 of 963 in the 1890s, 16 of 1,066 in the 1900s, 15 of 1,406 in the 1910s and 21 of 873 in the 1920s (about 1 to 2.5 per cent each), against 10 of 571 in the 1870s; 4 have no year. Schuchardt's own letters on it say the same more directly: 33 in all, 2 in the 1870s, 12 in the 1880s, 7 in the 1890s, 7 in the 1900s, 2 in the 1910s and 2 in the 1920s (1 without year), later ones going for example to Leite de Vasconcelos, Michaëlis de Vasconcelos and Cuervo. So Portuguese was most prominent in the 1880s and stayed a minor but continuous subject into the 1920s, where many of the letters come from Leo Spitzer rather than from Schuchardt. Caution: only 6,635 of 11,576 letters (1,401 of Schuchardt's 2,446) have a recorded topic, so these are minimum counts and letters without a topic could change the proportions. The numbers measure surviving, indexed letters and not interest itself, so they can refute a complete disappearance of the subject but cannot prove how interested Schuchardt was."
+   }
+  ],
+  "t09": [
+   {
+    "round": 1,
+    "language": "de",
+    "steps": 10,
+    "answer": "Schuchardts Brief an Cuervo vom 13. Juli 1884 (aus Graz) ist der 40. von 205 zwischen beiden; voraus ging Cuervos Brief an Schuchardt vom 7. Juli 1884 aus Paris, es folgte Cuervos Brief an Schuchardt vom 17. Juli 1884, ebenfalls aus Paris. Vom 10. bis 16. Juli 1884 sind drei Briefe mit anderen verzeichnet, alle an Schuchardt gerichtet: Wilhelm Rullmann am 10. Juli aus Warmbad-Villach, Moritz Trautmann am 12. Juli aus Bonn und Vinzenz Kratochwill am 16. Juli aus Wien. Briefe Schuchardts an andere sind aus dieser Woche nicht verzeichnet, was nicht heißt, dass er keine schrieb. Fünf weitere Briefe sind nur auf das Jahr 1884 datiert und könnten theoretisch in diese Woche fallen."
+   },
+   {
+    "round": 2,
+    "language": "de",
+    "steps": 4,
+    "answer": "Im Briefwechsel mit Cuervo ging der Brief Cuervos an Schuchardt vom 7. Juli 1884 voraus, es folgte Cuervos Brief an Schuchardt vom 17. Juli 1884; der Brief vom 13. Juli ist der 40. von 205 überlieferten zwischen beiden. Mit anderen sind vom 10. bis 16. Juli 1884 drei Briefe überliefert, alle an Schuchardt: von Wilhelm Rullmann am 10. Juli, von Moritz Trautmann am 12. Juli und von Vinzenz Kratochwill am 16. Juli. Von Schuchardt selbst ist aus diesen Tagen außer dem Brief an Cuervo kein weiterer belegt. Einschränkung: 5 weitere Briefe sind nur auf das Jahr 1884 datiert und könnten in diese Woche fallen, und verlorene Briefe zeigt der Bestand nicht."
+   },
+   {
+    "round": 2,
+    "language": "en",
+    "steps": 5,
+    "answer": "In the surviving exchange, in which the letter of 13 July 1884 is number 40 of 205, it was preceded by Cuervo's letter to Schuchardt of 7 July 1884 and followed by Cuervo's letter to Schuchardt of 17 July 1884. From 10 to 16 July 1884 the holding has three letters exchanged with others, all of them addressed to Schuchardt: from Wilhelm Rullmann on 10 July, from Moritz Trautmann on 12 July and from Vinzenz Kratochwill on 16 July. No letter from Schuchardt to anyone other than Cuervo is recorded for these seven days. Five further letters are dated only to the year and could fall into this week, and letters that did not survive are not visible here."
+   }
+  ],
+  "t04": [
+   {
+    "round": 1,
+    "language": "en",
+    "steps": 9,
+    "answer": "Among the letters securely dated to 1896, Hugo Schuchardt wrote more: 13 to Emilio Teza against 2 from Teza to him (15 letters, 23 January to 3 July 1896). The statement is not certain, because 17 further letters of this exchange have no year, and 16 of those are from Teza and only 1 from Schuchardt. If 12 or more of Teza's 16 undated letters belonged to 1896, the order would be reversed, so the ranking holds for the dated letters only. The holding also counts surviving, recorded letters, not all letters once written, so losses on either side cannot be excluded."
+   },
+   {
+    "round": 2,
+    "language": "de",
+    "steps": 8,
+    "answer": "Nach den sicher datierten Briefen schrieb Hugo Schuchardt 1896 deutlich mehr: 13 Briefe an Emilio Teza gegenüber 2 von Teza an ihn, zusammen 15, alle zwischen 23. Januar und 3. Juli 1896. Die Aussage ist aber nicht gesichert, denn zum Briefwechsel gehören 17 Briefe ohne Jahr, 16 davon von Teza und nur 1 von Schuchardt. Stammten mindestens 12 der 16 undatierten Teza-Briefe aus 1896, kehrte sich das Verhältnis um (höchstens 18 zu 13 oder 14). Zudem zählt das Werkzeug nur überlieferte Briefe, verlorene sieht man nicht. Vertretbar ist also: Im überlieferten und datierten Bestand überwiegt Schuchardt mit 13 zu 2, ein sicheres Urteil über das tatsächliche Schreibverhalten ist das nicht."
+   }
+  ],
+  "t05": [
+   {
+    "round": 1,
+    "language": "en",
+    "steps": 5,
+    "answer": "The holding contains no letters by Christian Cornelius Uhlenbeck and none to him: the tool lists him as 'only mentioned'. 134 letters mention him, all in the exchange of Hugo Schuchardt, and the mention may stand in the letter itself or only in an editorial footnote, which the data do not distinguish. The person who mentions him most often is Schuchardt himself (42 letters); among his correspondents it is Georges Lacombe (35 letters), far ahead of Alfredo Trombetti (8), Dodgson and Urquijo (7 each). The Schuchardt-Lacombe exchange alone, both directions together, accounts for 62 of the 134. The 5 letters by an Uhlenbeck (1912 and 1920) are from Wilhelmina Maria Uhlenbeck, a different person, and the absence of his own letters here does not prove that he and Schuchardt never corresponded."
+   }
+  ],
+  "t07": [
+   {
+    "round": 1,
+    "language": "en",
+    "steps": 12,
+    "answer": "Georgian (recorded in the holding as the topic 'Georgisch') appears most often in the 1890s, with 64 letters, ahead of the 1900s (35), 1910s (10), 1920s (5) and 1880s (1). Altogether 117 letters carry the topic, 2 of them without a year. Over the whole period it occurs most in the exchange with Oszkar Asbóth (11 letters), followed by Carl Friedrich Lehmann-Haupt (8) and Emilio Teza (7). Within the peak decade itself the lead is shared by Edward Spencer Dodgson, Emilio Teza and Friedrich Müller with 6 letters each. These are minimum figures, because only 6,635 of the 11,576 letters have a recorded topic (963 of 1,667 in the 1890s)."
+   },
+   {
+    "round": 2,
+    "language": "en",
+    "steps": 3,
+    "answer": "Georgian (topic Georgisch) appears most often in the 1890s, with 64 of the 963 letters of that decade that have a recorded topic; the 1900s follow with 35 of 1,066, the 1910s with 10, the 1920s with 5 and the 1880s with 1. Altogether it is recorded for 117 letters, 2 of them without a year. Over the whole period it appears most with Oszkar Asbóth, in 11 of the 25 surviving letters, all from Asbóth to Schuchardt and from the 1900s, followed by Carl Friedrich Lehmann-Haupt with 8. Within the peak decade itself the leading correspondents are others, Edward Spencer Dodgson, Emilio Teza and Friedrich Müller with 6 letters each. These are minimum numbers, because only 6,635 of the 11,576 letters have a recorded topic."
+   }
+  ],
+  "t11": [
+   {
+    "round": 1,
+    "language": "en",
+    "steps": 4,
+    "answer": "The holding records 41 letters written in Geneva (listed under its German name 'Genf'). Pauline Allamand wrote from there most often, with 15 letters, followed by Albert Sechehaye with 8 and Charles Bally with 7; Schuchardt himself wrote 3 from there, all to Reinhold Köhler in 1867. The figure 41 is a minimum, because no place of writing is known for 576 further letters of the holding."
+   },
+   {
+    "round": 2,
+    "language": "en",
+    "steps": 4,
+    "answer": "41 letters in the holding are recorded as written in Geneva (listed under its German name Genf). Pauline Allamand wrote from there most often, with 15 letters to Schuchardt, all of her surviving letters; Albert Sechehaye follows with 8 and Charles Bally with 7. Schuchardt also wrote from Geneva, 3 letters to Reinhold Köhler in 1867. The number is a minimum, because no place of writing is known for 576 further letters in the holding."
+   }
+  ],
+  "t12": [
+   {
+    "round": 1,
+    "language": "en",
+    "steps": 6,
+    "answer": "For most of her letters the holding does not say: of the 40 letters from Elise Richter to Hugo Schuchardt, 36 have no recorded place of writing. Only 4 have one: 2 were written in Vienna (Wien, 19 May 1917 and 2 February 1922), 1 in Bad Gastein and 1 in Rome (Rom). Vienna is therefore the most frequent recorded place, but four letters are too few to conclude that she usually wrote from there. The Graz letters shown in the same exchange are Schuchardt's letters to her, not hers."
+   },
+   {
+    "round": 2,
+    "language": "de",
+    "steps": 6,
+    "answer": "Das lässt sich aus dem Bestand nur für 4 der 40 überlieferten Briefe Elise Richters an Schuchardt sagen: zwei kamen aus Wien (19. Mai 1917 und 2. Februar 1922), je einer aus Bad Gastein und aus Rom. Bei den übrigen 36 Briefen ist kein Ort angegeben. Eine Aussage wie „sie schrieb überwiegend aus Wien“ ist mit diesen Daten daher nicht zu belegen. Graz, das beim gesamten Briefwechsel als häufigster bekannter Ort erscheint, ist der Schreibort von Schuchardts Briefen an sie und nicht ihrer."
+   }
+  ]
+ }
+}

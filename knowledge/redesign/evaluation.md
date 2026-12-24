@@ -76,6 +76,12 @@ The order of the tasks and the instruction to the testers stay the same. The sam
 
 The testers, readers and scorers are language-model agents. Passing shows that the interface can be understood and operated by them, and nothing about its value for research.
 
+### The first slice, an interim check
+
+This is no final result. One tester per task and language solved the eleven tasks the slice covers, and the main session, which knows the solutions, compared the answers. All were correct and none contained a wrong conclusion. Ten of eleven tasks took at most as many steps as the present median, in the last run of each language. Finding the letters of four persons in four years took 15 steps in German and 9 in English against 19, the Portuguese topic 8 and 6 against 34. Tasks t10, t13, t14 and t15 need parts of Phase 5.
+
+The first screen appears within the limit for loading, and scrolling and dragging keep the full frame rate. The response to choosing a person depends on what else the machine does. Measured alternately under the same load, the new version answered in less than a third of the time of the public one. The files with `slice` in their name in `verification/evaluation/results/` hold the numbers.
+
 ## Traps from earlier versions
 
 Each of these faults once reached the interface or the public page. The new version gets a test for each.

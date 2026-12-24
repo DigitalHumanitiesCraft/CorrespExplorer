@@ -1,0 +1,44 @@
+{
+ "conditions": {
+  "browser": "Chromium of Playwright, headless",
+  "window": [
+   1280,
+   800
+  ],
+  "bytes_per_second": 500000,
+  "latency_ms": 40,
+  "cpu_slowdown": 4,
+  "cache": "empty, new context per run",
+  "transfer": "gzip level 6"
+ },
+ "address": "app/index.html",
+ "ready_when": "document.documentElement.dataset.ready",
+ "median_ms": 1910,
+ "runs": [
+  {
+   "ms": 1987,
+   "kilobytes": 379,
+   "requests": 20
+  },
+  {
+   "ms": 2128,
+   "kilobytes": 477,
+   "requests": 21
+  },
+  {
+   "ms": 1821,
+   "kilobytes": 477,
+   "requests": 21
+  },
+  {
+   "ms": 1910,
+   "kilobytes": 477,
+   "requests": 21
+  },
+  {
+   "ms": 1809,
+   "kilobytes": 477,
+   "requests": 21
+  }
+ ]
+}

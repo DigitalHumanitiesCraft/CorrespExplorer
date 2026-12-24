@@ -4,7 +4,7 @@ import { button, make } from './dom.js';
 import { NONE, byDate, frequencies, neighbours, spokenName, surname } from './holding.js';
 import { counted, dateText, languageName, number, t } from './language.js';
 
-const PAGE = 120;
+const PAGE = 60;
 const TOP = { senders: 2, places: 2, topics: 2, languages: 1 };
 
 const entryName = (list, value) => (list === 'languages' ? languageName(value.key, value.name) : list === 'senders' ? surname(value.name) : value.name);
@@ -79,10 +79,12 @@ export function showLetter(panel, holding, number_, backText, { choose, open, ba
     const row = holding.rows.find(r => r.letters.includes(number_));
     const near = row && neighbours(holding, row, number_);
     const url = safeUrl(letter.url);
-    const step = (word, i) => make('p', {}, `${word} `, i === null ? t.letter.none : button(dateText(holding.letters[i].date), () => open(i), { class: 'link' }));
+    const step = (word, i) => make('p', {}, `${word} `, i === null ? t.letter.none : button(dateText(holding.letters[i].date), () => open(i), { class: 'link' }),
+        i === null ? '' : ` ${t.letter.from} ${holding.facts[i].senders.map(key => surname(holding.nameOf(key))).join(', ')}`);
     const side = list => list.map(key => person(key, holding.nameOf(key))).flatMap((node, i) => (i ? [', ', node] : [node]));
     const recipients = f.parties.filter(key => !f.senders.includes(key));
-    const imprecise = t.letter.precision[letter.datePrecision];
+    // That the whole date is unknown already stands below the heading
+    const imprecise = f.period && t.letter.precision[letter.datePrecision];
     panel.setAttribute('aria-label', t.heading.letter(spokenName(letter.sender?.name || ''), spokenName(letter.recipient?.name || ''), dateText(letter.date)));
     panel.replaceChildren(make('div', { class: 'letter' }, [
         make('p', {}, button(`← ${backText}`, back, { class: 'link', id: 'letter-back' })),

@@ -88,6 +88,57 @@ The first screen has one heading that states what is shown, one sentence with th
 
 Each text belongs to one of three groups. What is needed for reading the figure stands in the figure. A reservation that prevents a false conclusion stands one step away at the place it concerns, reachable by pointer, touch and keyboard. Everything else belongs in the help.
 
+## The first slice
+
+Built on 24 December 2026 under `docs/app/` with the full Schuchardt archive, in both languages. This section is the interface plan and says what stands on the screen. The operator has not judged it yet.
+
+| View | Question it answers | Main element |
+|---|---|---|
+| Whole holding | With whom did this person write, when, and who wrote? | the rows of exchanges |
+| Choice | In which exchanges and when do these letters lie? | the same rows, chosen letters in rust, the list on the right |
+| One letter | What surrounds this letter, and where can it be read? | the days three weeks before and after, the letter on the right |
+
+What stands on the screen, from the top:
+
+1. The name of the application, the holding with a link to its edition, one search field and the two languages. There is no menu, because the slice has nothing to put into one.
+2. A heading that names the choice in a sentence. Each part of it carries a cross that takes this part away. Below it stands one line, either the reading instruction or the reservation that applies to this choice.
+3. The year band with two years to type into. Dragging or clicking in it chooses years. The axis below it holds the decades as buttons, with the number of chosen letters under a choice. Under a choice by topic it stands beside the letters that have topics, as in "95 of 1,525", because only that shows whether a topic became rarer.
+4. The rows. A name, below it who wrote how many, the marks, the number of letters and of those without a year. Under a choice the number reads "30 of 133".
+5. The strip of all exchanges at the right edge, which shows the position in the long list. It gives way to the list of letters.
+6. The list with the most frequent writers, places, topics and languages of the choice, and then every letter with date, direction and place. Missing information stands in the ranking like a value.
+
+Decisions taken while building:
+
+- One mark is one letter in a quarter of a year. A letter dated only to a month or year is an empty frame of that width and two levels high, because a frame of one level read as a solid bar.
+- Letters from the central person are darker than letters to them, also in rust.
+- Under a choice by topic, place, language or mention single chosen marks are drawn wider than their quarter. Before that they were lost among the pale ones.
+- The time axis never changes under a choice. Only opening a letter moves to the days around it.
+- A click on a year in which nothing fits the choice chooses the whole exchange, so that no click leads to an empty list.
+- Beside a chosen person the other exchanges stay visible for comparison, and a plus sign adds one.
+- The marks need no legend row. Above and below the line is written into the first row that has room.
+- Removed after the density check: the number of letters as a second heading, the date as a second heading of a letter, noughts under decades, directions in numbers once the list shows them, a link to clear the choice while each part has its cross.
+
+### What readers and testers showed
+
+Three fresh readers saw only a picture of the first screen, first in one version, then three others in the revised one. All six named the central person, the meaning of a box, who wrote and who received, and the beginning, longest pause and end of the exchange with Lacombe within two years. Two testers solved eleven tasks, two others repeated seven of them after the changes. The answers stand in `verification/evaluation/results/tasks-slice-2026-12-24.json`.
+
+Changed because of them:
+
+- "289 von, 235 an Schuchardt" became "Schuchardt schrieb 289, erhielt 235", and "erhalten" became "überliefert", because it can also mean received.
+- The strip on the right was the least understood part. Its caption now names the exchanges and the meaning of the frame. The new wording has not been shown to a reader.
+- A topic is found by its name in the interface, so that "Portuguese" leads to "Portugiesisch". Places are not yet found by their English names.
+- The numbers by decade stand beside the letters with a recorded topic, and the line above says so. Two testers had worked these shares out by clicking every decade.
+- A chosen person whose exchange survives from one side only is named as such above the figure.
+- The letters before and after an open letter name their writer.
+- The search reads periods such as "1915 bis 1918" and "10 to 16 July 1884".
+- With an open letter the year band gives way, because readers took its bars for the days below it.
+
+Kept although readers asked about it: the years stand to the right of their line, the frame around a letter without an exact day is wider than a box, and the name of the application is not explained on the screen. These belong in the help of Phase 5.
+
+The density check of the desktop views stays within the limits for working surfaces. The view of a chosen person and of a topic is close to the limit for text elements, so nothing can be added there without removing something.
+
+Limits on this slice. The order of work puts other holdings, rows by place with the map, rows by topic, export and collecting into Phase 5. A trial with the letters of Gauss and Bessel, Brentano and Goethe showed that the rows work there and what is missing: with two persons the one row has to fill the surface and the strip has to go, and an exchange has to be chosen as a pair, because a person can also stand on letters to others.
+
 ## Visual rules
 
 - Position carries meaning first. Direction is above or below the line, and the two blues only support it.

@@ -1,0 +1,10 @@
+{
+ "scroll": {
+  "fps": 60,
+  "slowest_frame_ms": 17
+ },
+ "drag": {
+  "fps": 60,
+  "slowest_frame_ms": 17
+ }
+}

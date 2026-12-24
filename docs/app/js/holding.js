@@ -232,3 +232,10 @@ export function neighbours(holding, row, number) {
     const at = dated.indexOf(number);
     return at < 0 ? null : { position: at + 1, of: row.letters.length, before: dated[at - 1] ?? null, after: dated[at + 1] ?? null };
 }
+
+/** Whose letters alone survive between the central person and this one, 'above' for the central person, else null. */
+export function oneSide(holding, key) {
+    const row = holding.ego && holding.rows.find(r => r.above === holding.ego.key && r.below === key);
+    if (!row || row.isAbove.some(side => side !== row.isAbove[0])) return null;
+    return row.isAbove[0] ? 'above' : 'below';
+}

@@ -48,6 +48,15 @@ class Stack {
  * Chosen letters stand next to the line, so that their number can be seen as one bar.
  */
 export function rowMarks(holding, row, chosen) {
+    // Most rows hold no chosen letter and look the same after every choice, so their marks are kept
+    if (row.letters.some(letter => chosen.has(letter))) return stackMarks(holding, row, chosen);
+    if (!unchosen.has(row)) unchosen.set(row, stackMarks(holding, row, chosen));
+    return unchosen.get(row);
+}
+
+const unchosen = new WeakMap();
+
+function stackMarks(holding, row, chosen) {
     const firstYear = holding.years.min;
     const marks = [];
     row.letters.forEach((letter, n) => {

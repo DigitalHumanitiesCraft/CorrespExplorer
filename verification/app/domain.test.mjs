@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { expandArchive } from '../../docs/app/js/archive.js';
-import { NO_CHOICE, NONE, byDate, chosenLetters, countByYear, frequencies, isoDay, neighbours, openHolding } from '../../docs/app/js/holding.js';
+import { NO_CHOICE, NONE, byDate, chosenLetters, countByYear, frequencies, isoDay, neighbours, oneSide, openHolding } from '../../docs/app/js/holding.js';
 import { orderedRows, placeRows, rowMarks, daysAround, rowsOfDays, yearOnly } from '../../docs/app/js/layout.js';
 
 const file = JSON.parse(fs.readFileSync(new URL('../../docs/data/hsa-compact.json', import.meta.url), 'utf8'));
@@ -41,6 +41,16 @@ test('every letter of a row is drawn or counted as undated, and no mark hides an
     }
 });
 
+test('chosen letters are marked, also after the row was drawn without a choice', () => {
+    const r = row('Cornu, Julius');
+    rowMarks(holding, r, new Set());
+    const chosen = new Set(chosenLetters(holding, { ...NO_CHOICE, topics: topic('Portugiesisch') }));
+    const marked = rowMarks(holding, r, chosen).marks.filter(m => m.chosen).map(m => m.letter);
+    assert.deepEqual(marked.sort(), r.letters.filter(i => chosen.has(i) && holding.facts[i].period).sort());
+    assert.ok(marked.length > 20);
+    assert.ok(rowMarks(holding, r, new Set()).marks.every(m => !m.chosen));
+});
+
 test('rows do not overlap', () => {
     const { rows, chosen } = orderedRows(holding, NO_CHOICE, 'count', (a, b) => a.localeCompare(b));
     const placed = placeRows(holding, rows, chosen, 3.2);
@@ -56,6 +66,15 @@ test('t02 letters with four persons in four years', () => {
     const years = { from: '1915', to: '1918' };
     const names = ['Vinson, Julien', 'Azkue y Aberasturi, Resurrección María de', 'Jud, Jakob', 'Leite de Vasconcelos, José'];
     assert.deepEqual(names.map(name => count({ ...years, persons: [person(name)] })), [0, 0, 32, 3]);
+});
+
+test('t03 only one side survives', () => {
+    assert.equal(oneSide(holding, person('Pogatscher, Alois')), 'below');
+    assert.equal(oneSide(holding, person('Lacombe, Georges')), null);
+    for (const r of holding.rows) {
+        const wrote = new Set(r.letters.map(i => holding.letters[i].sender?.name));
+        if (r.above === holding.ego.key && wrote.size === 1) assert.equal(oneSide(holding, r.below), wrote.has(holding.ego.name) ? 'above' : 'below', r.name);
+    }
 });
 
 test('t05 a person who is only mentioned', () => {

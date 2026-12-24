@@ -15,6 +15,7 @@ import threading
 import traceback
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from itertools import pairwise
 from pathlib import Path
 
 from playwright.sync_api import Page, sync_playwright
@@ -295,6 +296,13 @@ def text_has_contrast(page: Page) -> None:
         assert not low, low
 
 
+TEXT_HEIGHT = """node => {
+    const text = document.createRange();
+    text.selectNodeContents(node);
+    return text.getBoundingClientRect().height;
+}"""
+
+
 def fits_every_window(page: Page) -> None:
     base = page.url.split("?")[0]
     # 640 x 400 is a window of 1280 x 800 at 200 percent zoom
@@ -315,12 +323,27 @@ def fits_every_window(page: Page) -> None:
             page.wait_for_timeout(100)
             wide = page.evaluate("document.documentElement.scrollWidth")
             assert wide <= width, (width, query, wide)
+            if width > 760 and not query:
+                label = page.locator("#strip-label")
+                # Two lines have room above the strip, a third would run into it
+                assert label.evaluate(TEXT_HEIGHT) <= 34, label.inner_text()
             if width > 760:
                 rows = page.evaluate("document.querySelectorAll('.row .name').length")
                 assert rows >= 3, (width, height, query, rows)
                 assert (
                     page.evaluate("document.documentElement.scrollHeight") <= height
                 ), (width, height)
+            else:
+                ticks = page.eval_on_selector_all(
+                    ".ticks > *", "all => all.map(t => t.getBoundingClientRect()).map(b => [b.left, b.right])"
+                )  # fmt: skip
+                assert all(a[1] <= b[0] + 1 for a, b in pairwise(ticks)), (width, ticks)  # fmt: skip
+            if width <= 760 and "letter" not in query:
+                # On a phone the years use the whole width, and a name stands above its marks
+                assert page.evaluate("band.getBoundingClientRect().right") > width - 20
+                assert (
+                    page.locator(".row .name").first.bounding_box()["height"] <= 26
+                ), (width, query)
 
 
 def nothing_from_elsewhere(page: Page) -> None:
@@ -345,11 +368,46 @@ def undated_letters(page: Page) -> None:
     assert page.locator(".read").count() == 1
 
 
+def search(page: Page, text: str) -> None:
+    page.fill("#search-input", text)
+    page.keyboard.press("Enter")
+    settle(page)
+
+
+def one_side_and_shares(page: Page) -> None:
+    """Letters of one side only are named as such, and a topic stands beside the letters that have topics."""
+    search(page, "Pogatscher")
+    note = page.inner_text("#note")
+    name = "Schuchardt"
+    assert any(s in note for s in (f"nur Briefe an {name}", f"Only letters to {name}"))
+    page.keyboard.press("Escape")
+    settle(page)
+    search(page, "Lacombe")
+    assert "nur Briefe" not in page.inner_text("#note")
+    assert "Only letters" not in page.inner_text("#note")
+    page.keyboard.press("Escape")
+    settle(page)
+    page.goto(page.url.split("?")[0] + PORTUGUESE)
+    page.wait_for_function(READY)
+    eighties = [
+        letter
+        for letter in LETTERS
+        if letter["date"] and "1880" <= letter["date"][:4] <= "1889" and topics(letter)
+    ]
+    some = [letter for letter in eighties if "Portugiesisch" in topics(letter)]
+    text = page.locator(".ticks button", has_text="1880").inner_text()
+    assert re.findall(r"\d+", re.sub(r"(?<=\d)[.,](?=\d)", "", text)) == [
+        "1880", str(len(some)), str(len(eighties))
+    ], text  # fmt: skip
+
+
+PORTUGUESE = "?topic=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Fpor"
+
 TESTS = [
     path_with_mouse, path_with_keyboard, many_rows_with_keyboard, topic_in_a_year, click_and_drag_in_a_row,
     drag_in_the_band, years_by_typing, an_empty_year_chooses_the_exchange, one_step_back, parts_can_be_removed,
     further_persons, language_keeps_the_choice, everything_has_a_name, text_has_contrast, fits_every_window,
-    nothing_from_elsewhere, undated_letters,
+    nothing_from_elsewhere, undated_letters, one_side_and_shares,
 ]  # fmt: skip
 
 
@@ -365,20 +423,24 @@ def first_language(browser: object, address: str) -> list[str]:
     return failed
 
 
+LOCALES = ["de-AT", "en-GB"]
+
+
 def main() -> None:
     server = ThreadingHTTPServer(
         ("127.0.0.1", 0), partial(Quiet, directory=ROOT / "docs")
     )
     threading.Thread(target=server.serve_forever, daemon=True).start()
     address = f"http://127.0.0.1:{server.server_port}/app/"
-    chosen = [
-        test for test in TESTS if not sys.argv[1:] or test.__name__ in sys.argv[1:]
-    ]
+    # Languages and names of tests can be given, so that parts can run side by side
+    locales = [a for a in sys.argv[1:] if a in LOCALES] or LOCALES
+    names = [a for a in sys.argv[1:] if a not in LOCALES]
+    chosen = [test for test in TESTS if not names or test.__name__ in names]
     failed = []
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         failed += first_language(browser, address)
-        for locale in ("de-AT", "en-GB"):
+        for locale in locales:
             for test in chosen:
                 context = browser.new_context(
                     viewport={"width": 1280, "height": 800}, locale=locale

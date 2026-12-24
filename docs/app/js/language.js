@@ -47,6 +47,12 @@ export function languageName(code, label) {
     try { return names.of(code === 'None' ? 'lld' : code) || label; } catch { return label; }
 }
 
+/** The name a language has in the interface, for topics the source names by a language number of Lexvo. */
+export function topicLanguage(key) {
+    const code = key.match(/lexvo\.org\/id\/iso639-3\/([a-z]{3})$/)?.[1];
+    return code ? languageName(code, '') : '';
+}
+
 export function length(days) {
     const years = Math.floor(days / 365.25);
     return years >= 2 ? counted(t.years, years) : counted(t.months, Math.max(1, Math.round(days / 30.44)));
@@ -68,4 +74,16 @@ export function readDate(text) {
     if (!match) return null;
     const month = LANGUAGES.map(code => CATALOGUES[code].monthInput.findIndex(m => m.startsWith(match[2]))).find(m => m >= 0);
     return month === undefined ? null : iso(match[3], month + 1, match[1]);
+}
+
+/** "1915 bis 1918", "1915-1918" or one date as first and last date. */
+export function readSpan(text) {
+    const one = readDate(text);
+    if (one) return { from: one, to: one };
+    const match = text.trim().match(/^(.+?)(?:\s+(?:bis|to|until|-)\s+|\s*[–—]\s*)(.+)$/i) || text.trim().match(/^(\d{4})\s*-\s*(\d{4})$/);
+    const to = match && readDate(match[2]);
+    // "10 to 16 July 1884" and "Juli bis September 1884" name the month or the year only once
+    const from = to && (readDate(match[1]) || (/^\d{1,2}\.?$/.test(match[1]) && to.length === 10
+        ? readDate(`${to.slice(0, 8)}${match[1].replace('.', '').padStart(2, '0')}`) : readDate(`${match[1]} ${to.slice(0, 4)}`)));
+    return from && to ? (from <= to ? { from, to } : { from: to, to: from }) : null;
 }

@@ -16,7 +16,7 @@ related: [project, data, design, evaluation, plan]
 
 # Architecture
 
-This document describes the technical approach proposed for the redesign. It turns into a description of the built application as the parts are finished.
+This document describes the technical approach of the redesign. The first slice is built and described as it stands. What belongs to later parts is written as a plan.
 
 ## Approach
 
@@ -33,13 +33,29 @@ The new interface grows in its own folder beside the present one. The present ap
 | Drawing | canvas for marks, HTML for names, numbers and controls | draws only the visible rows |
 | Language | one catalogue each for German and English, functions for date, number, plural and sorting | no visible sentence outside the catalogues |
 
+The first slice lies in `docs/app/`. Each file has one task.
+
+| File in `docs/app/js/` | Task |
+|---|---|
+| `archive.js` | turns the compact file back into letters |
+| `holding.js` | identities, exchanges, choice, counts, pauses, neighbours, without the page or a language |
+| `layout.js` | order of the rows, position of every mark, the days around a letter |
+| `figure.js` | year band, axis, rows and strip, with pointer and keyboard |
+| `panel.js` | the list of chosen letters and the single letter |
+| `search.js` | persons, places, topics, languages and dates in one field |
+| `address.js` | state to address and back |
+| `language.js`, `de.js`, `en.js` | formats and the two catalogues |
+| `main.js` | state, history, the sentence above the figure and its reservations |
+
+The source of the holding and its name are still fixed in `main.js`. They move into the import layer when other holdings can be opened.
+
 ## Drawing
 
 Marks are drawn on a canvas and found again by geometry. Names, numbers, the sentence and the controls are HTML, so that they can be read, searched and enlarged. Rows outside the window are not drawn. In this project a removed figure ran at 17 frames per second in SVG and at 60 after its marks moved to a canvas. D3 supplies scales and map projections, and MapLibre loads when the map is first shown.
 
 ## Data on the way to the browser
 
-The shipped letter file has 18.8 MB, 1.63 MB after compression, and is about 70 percent of the first load. A columnar form with shared persons, places and topics has 0.74 MB, 257 KB after compression. Expanded again, all 11,576 letters are identical to the originals. A script in `preprocessing/` will produce it, and a test will compare both files field by field. The present file stays for old addresses and as the reference of the tests.
+The shipped letter file has 18.8 MB, 1.63 MB after compression, and is about 70 percent of the first load. The new interface reads `docs/data/hsa-compact.json` instead, a columnar form with shared persons, places and topics of 0.94 MB, 271 KB after compression. `preprocessing/build_compact_archive.mjs` produces it and stops when a letter expanded from it differs from the original in any field. The present file stays for old addresses and as the reference of the tests.
 
 Letters expanded from this form share their person and place objects. The functions that add coordinates write into these objects and have to be adapted.
 
@@ -72,13 +88,13 @@ Links of the retired atlas are to regain their choice. The public version leads 
 
 ## Tests
 
-Module tests run in the browser and import the production functions. They use real files. A layout test asserts that every letter of a holding is either drawn once in its row or named in a remainder, and that both add up to the holding. Each important test is run once against deliberately broken logic. Browser tests use Playwright for Python and run in both languages.
+Module tests in `verification/app/` run with `node --test`, import the production functions and use the real archive. The expected numbers come from the script that reads the source file without application code. A layout test asserts that every letter of a holding is either drawn once in its row or named in a remainder, and that both add up to the holding. `mutations.mjs` breaks one rule after the other in a copy and expects a test to fail each time. `browser_test.py` uses Playwright and runs every path in both languages with mouse and keyboard, in five desktop sizes including 200 percent zoom and two phone sizes. Both take parts as arguments, so that they can run side by side.
 
 ## Risks
 
 | Risk | Answer |
 |---|---|
-| The rows do not suit holdings without a central person | Tested early in Phase 4 with a second holding, before the pattern is extended |
+| The rows do not suit holdings without a central person | Tried in Phase 4 with Gauss and Bessel, Brentano and Goethe. The rows work, and design.md names what these holdings still need |
 | Historians read rows more slowly than a sorted table | The task set compares both, and the list beside the figure stays sortable |
 | The figure is beautiful and still not understood | Fresh readers before every presentation, researchers in Phase 6 |
 | Marks of three pixels are hard to hit | The target is the row in a year, and single letters are chosen close up or in the list |

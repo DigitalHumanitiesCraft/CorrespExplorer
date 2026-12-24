@@ -1,6 +1,6 @@
 // Draws the band of years, the rows of exchanges and the strip of all exchanges, and turns
 // pointing, clicking, dragging and keys into choices. It keeps no choice of its own.
-import { chosenLetters, countByYear, isChosen, LISTS, spokenName, surname } from './holding.js';
+import { chosenLetters, countByYear, isChosen, LISTS, NONE, spokenName, surname } from './holding.js';
 import { DAY_MARK, daysAround, orderedRows, placeRows, rowsOfDays, yearOnly, yearStart } from './layout.js';
 import { compare, counted, dateText, dayText, length, number, t } from './language.js';
 
@@ -46,8 +46,10 @@ export function createFigure({ choose, open, addPerson }) {
         colours = Object.fromEntries(['above', 'below', 'below-text', 'bar', 'pale', 'none', 'rust', 'rust-dark', 'rust-light', 'rust-pale', 'grid', 'rule', 'ink', 'ink-soft', 'paper'].map(name => [name, css(`--${name}`)]));
         holding = newHolding;
         state = newState;
+        $('tip').hidden = true;
         window_ = state.letter === null ? null : daysAround(holding, state.letter);
         document.documentElement.classList.toggle('days', Boolean(window_));
+        document.documentElement.classList.toggle('parts', !window_ && !showsUndated());
         view = { width: plotWidth(), height: rows.clientHeight };
         view.step = Math.max(2.8, Math.min(3.4, view.width / years() / 4 * 0.86));
         if (window_) {
@@ -66,7 +68,7 @@ export function createFigure({ choose, open, addPerson }) {
         if (!keepScroll) rows.scrollTop = 0;
         cursor = null;
         hover = null;
-        band();
+        if (!window_) band();
         axis();
         const before = shown;
         names.replaceChildren();
@@ -301,7 +303,7 @@ export function createFigure({ choose, open, addPerson }) {
         }
     }
     const onlyPersons = () => LISTS.every(name => name === 'persons' || !state.choice[name].length);
-    const showsUndated = () => onlyPersons() && !state.choice.from;
+    const showsUndated = () => onlyPersons() && !state.choice.from && !state.choice.undated;
     const pairOf = row => (holding.ego ? [row.below] : [row.above, row.below]);
 
     function decades() {
@@ -312,7 +314,7 @@ export function createFigure({ choose, open, addPerson }) {
         return list;
     }
     const weeks = () => {
-        const step = window_.to - window_.from > 60 ? 30 : 7;
+        const step = (window_.to - window_.from > 60 ? 30 : 7) * (narrow() ? 2 : 1);
         const list = [];
         for (let d = window_.from + 3; d <= window_.to; d += step) list.push(d);
         return list;
@@ -321,6 +323,7 @@ export function createFigure({ choose, open, addPerson }) {
     function axis() {
         const ticks = $('ticks');
         ticks.replaceChildren();
+        ticks.className = 'ticks';
         if (window_) {
             for (const day of weeks()) {
                 const tick = document.createElement('span');
@@ -333,6 +336,11 @@ export function createFigure({ choose, open, addPerson }) {
             const onlyPeriod = LISTS.every(name => !state.choice[name].length);
             const counts = isChosen(state.choice) && !(from && onlyPeriod) ? countByYear(holding, anyTime) : null;
             const list = decades();
+            // A topic can only be counted where topics are recorded, so its number stands beside that base
+            const { topics } = state.choice;
+            const base = counts && topics.length && !topics.includes(NONE)
+                ? countByYear(holding, chosenLetters(holding, { ...state.choice, topics: [], from: null, to: null }).filter(i => holding.facts[i].topics.length)) : null;
+            ticks.classList.toggle('counted', Boolean(counts));
             const step = list.length > 1 ? list[1] - list[0] : 10;
             for (const year of list) {
                 const end = Math.min(holding.years.max, year + step - 1);
@@ -340,22 +348,21 @@ export function createFigure({ choose, open, addPerson }) {
                 tick.type = 'button';
                 tick.style.left = `${xOfYear(year)}px`;
                 tick.append(String(year));
-                let sum = 0;
+                const add = some => { let n = 0; for (let y = year; y < year + step; y++) n += some.get(y) || 0; return n; };
+                const sum = counts ? add(counts) : 0;
                 if (counts) {
-                    for (let y = year; y < year + step; y++) sum += counts.get(y) || 0;
                     const total = document.createElement('b');
-                    total.textContent = sum ? number(sum) : '';
+                    total.textContent = !sum ? '' : base ? t.partOf(number(sum), number(add(base))) : number(sum);
                     tick.append(total);
                 }
                 if (from && Number(from.slice(0, 4)) <= year && Number(to.slice(0, 4)) >= end) tick.className = 'inside';
-                tick.title = t.span(String(year), String(end));
+                tick.title = t.span(String(year), String(end)) + (base ? `, ${counted(t.topicBase, add(base))}` : '');
                 tick.setAttribute('aria-label', t.span(String(year), String(end)) + (counts ? `, ${counted(t.letters, sum)}` : ''));
                 tick.addEventListener('click', () => choose({ from: String(year), to: String(end), undated: false }));
                 ticks.append(tick);
             }
         }
         const plain = !isChosen(state.choice);
-        ticks.nextElementSibling.classList.toggle('one', !showsUndated());
         $('column-count').textContent = window_ ? '' : plain || state.choice.persons.length ? t.columnCount : '';
         $('column-undated').textContent = window_ || !showsUndated() ? '' : t.columnUndated;
     }
@@ -385,7 +392,7 @@ export function createFigure({ choose, open, addPerson }) {
         pen.fillStyle = colours['ink-soft'];
         pen.font = '12px Lato, sans-serif';
         pen.textAlign = 'center';
-        pen.fillText(number(top), xOfYear(topYear) + unit / 2, 11);
+        pen.fillText(t.peak(topYear, number(top)), Math.max(26, Math.min(width - 26, xOfYear(topYear) + unit / 2)), 11);
         const range = drag?.band ? drag : window_ ? { from: Number(dayText(window_.from, { year: 'numeric' })), to: Number(dayText(window_.to, { year: 'numeric' })) }
             : state.choice.from ? { from: Number(state.choice.from.slice(0, 4)), to: Number(state.choice.to.slice(0, 4)) } : null;
         if (range) {

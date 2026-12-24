@@ -3,12 +3,14 @@ import { expandArchive } from './archive.js';
 import { readAddress, writeAddress } from './address.js';
 import { button, make } from './dom.js';
 import { createFigure } from './figure.js';
-import { LISTS, NONE, NO_CHOICE, chosenLetters, datePeriod, frequencies, isChosen, isoDay, longestPause, openHolding, spokenName } from './holding.js';
+import { LISTS, NONE, NO_CHOICE, chosenLetters, datePeriod, frequencies, isChosen, isoDay, longestPause, oneSide, openHolding, spokenName, surname } from './holding.js';
 import { LANGUAGES, counted, dateText, firstLanguage, language, languageName, length, number, t, useLanguage } from './language.js';
 import { ORDERS, yearOnly } from './layout.js';
 import { showLetter, showList } from './panel.js';
 import { createSearch } from './search.js';
 
+// The width below which app.css shows the reduced version, without numbers by decade and labels in the rows
+const onPhone = () => matchMedia('(max-width: 760px)').matches;
 const $ = id => document.getElementById(id);
 const NATIVE = { de: 'Deutsch', en: 'English' };
 let holding = null;
@@ -51,9 +53,9 @@ function sentence(choice) {
     const person = key => spokenName(holding.nameOf(key));
     const parts = [];
     const [one] = choice.persons;
-    const oneSide = holding.ego && choice.persons.length === 1 && choice.senders.length === 1
+    const oneWay = holding.ego && choice.persons.length === 1 && choice.senders.length === 1
         && [one, holding.ego.key].includes(choice.senders[0]);
-    if (oneSide) {
+    if (oneWay) {
         const fromEgo = choice.senders[0] === holding.ego.key;
         parts.push({ text: h.from(fromEgo ? ego : person(one)), without: { senders: [] } });
         parts.push({ text: h.to(fromEgo ? person(one) : ego), without: { persons: [], senders: [] } });
@@ -96,11 +98,19 @@ function reservations(choice, chosen) {
     if (choice.topics.length && !choice.topics.includes(NONE)) {
         const base = chosenLetters(holding, { ...choice, topics: [] });
         const without = frequencies(holding, base, 'topics').without;
-        if (without) notes.push(t.topicNote(number(base.length - without), number(base.length)));
+        if (without) notes.push(t.topicNote(number(base.length - without), number(base.length), !onPhone()));
+    }
+    if (!choice.from && !choice.undated && LISTS.some(list => list !== 'persons' && choice[list].length)) {
+        const without = [...chosen].filter(i => !holding.facts[i].period).length;
+        if (without) notes.push(counted(t.withoutYear, without));
     }
     if (choice.places.length && !choice.places.includes(NONE)) {
         const without = frequencies(holding, chosenLetters(holding, { ...choice, places: [] }), 'places').without;
         if (without) notes.push(t.placeNote(number(without)));
+    }
+    if (choice.persons.length === 1 && !choice.senders.length) {
+        const side = oneSide(holding, choice.persons[0]);
+        if (side) notes.push((side === 'above' ? t.onlyFrom : t.onlyTo)(surname(holding.ego.name)));
     }
     if (choice.persons.length === 1 && !choice.from && !choice.undated) {
         const pause = longestPause([...chosen].map(i => holding.facts[i].period));
@@ -120,7 +130,8 @@ function head(chosen, window_) {
             const wide = window_.to - window_.from > 60;
             const total = window_.count;
             const rest = wide ? 0 : yearOnly(holding, window_, letter).length;
-            note.replaceChildren(counted(wide ? t.daysWide : t.days, total), rest ? ` ${counted(t.yearOnly, rest)}` : '');
+            // On a phone the boxes are too narrow for a number
+            note.replaceChildren([counted(wide ? t.daysWide : t.days, total), wide || onPhone() ? '' : t.dayNumber, rest ? counted(t.yearOnly, rest) : ''].filter(Boolean).join(' '));
         } else note.replaceChildren(t.letter.precision.unknown);
         document.title = `${text}, ${t.title.app}`;
         return;
@@ -138,7 +149,7 @@ function head(chosen, window_) {
     } else {
         const { min, max } = holding.years;
         heading.replaceChildren(total + `${t.heading.whole(holding.ego && spokenName(holding.ego.name))}, ${t.span(String(min), String(max))}`);
-        note.replaceChildren([t.read, t.imprecise, holding.unnamed.length ? t.unnamed(number(holding.unnamed.length)) : ''].join(' '));
+        note.replaceChildren([t.read, onPhone() && holding.ego ? t.legendPhone(surname(holding.ego.name)) : '', t.imprecise, holding.unnamed.length ? t.unnamed(number(holding.unnamed.length)) : ''].filter(Boolean).join(' '));
     }
     if (unknown.length) note.prepend(make('strong', { role: 'alert' }, t.unknownValue(unknown.join(', '))), ' ');
     document.title = `${heading.firstChild.textContent}${parts.map(p => p.text).join('')}, ${t.title.app}`;
@@ -152,9 +163,10 @@ function controls() {
     $('to-year').value = choice.to?.slice(0, 4) ?? holding.years.max;
     $('from-year').setAttribute('aria-label', t.fromYear);
     $('to-year').setAttribute('aria-label', t.toYear);
-    $('order-label').textContent = t.orderShort;
-    $('order').setAttribute('aria-label', t.order);
-    $('order').closest('label').style.visibility = state.letter === null ? '' : 'hidden';
+    const close = state.letter !== null && holding.facts[state.letter].period;
+    document.querySelector('.band').hidden = Boolean(close);
+    $('order-label').textContent = close ? (holding.ego ? t.legendDays(surname(holding.ego.name)) : '') : t.order;
+    $('order').hidden = Boolean(close);
     $('order').replaceChildren(...ORDERS.filter(order => order !== 'share' || isChosen(choice)).map(order => make('option', { value: order, selected: order === state.order }, t.orders[order])));
 }
 

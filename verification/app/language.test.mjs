@@ -8,7 +8,7 @@ import en from '../../docs/app/js/en.js';
 import { readAddress, writeAddress } from '../../docs/app/js/address.js';
 import { expandArchive } from '../../docs/app/js/archive.js';
 import { NO_CHOICE, NONE, openHolding } from '../../docs/app/js/holding.js';
-import { compare, counted, dateText, length, number, readDate, t, useLanguage } from '../../docs/app/js/language.js';
+import { compare, counted, dateText, length, number, readDate, readSpan, t, useLanguage } from '../../docs/app/js/language.js';
 import { findEntries } from '../../docs/app/js/search.js';
 
 const app = new URL('../../docs/app/', import.meta.url);
@@ -79,6 +79,25 @@ test('numbers, dates, plurals and spans follow the language', () => {
 test('dates are read as people write them', () => {
     const written = { '13.7.1884': '1884-07-13', '13. Juli 1884': '1884-07-13', '13 July 1884': '1884-07-13', 'Jul 1884': '1884-07', '7.1884': '1884-07', 1884: '1884', '1884-07-13': '1884-07-13', '31.2.1884': null, '13.13.1884': null, Mayer: null };
     for (const [text, iso] of Object.entries(written)) assert.equal(readDate(text), iso, text);
+});
+
+test('two years are read as a period, also in the wrong order', () => {
+    const years = { from: '1915', to: '1918' };
+    for (const text of ['1915 bis 1918', '1915 to 1918', '1915-1918', '1915–1918', '1918 bis 1915']) assert.deepEqual(readSpan(text), years, text);
+    assert.deepEqual(readSpan('13.7.1884'), { from: '1884-07-13', to: '1884-07-13' });
+    const week = { from: '1884-07-10', to: '1884-07-16' };
+    for (const text of ['10 to 16 July 1884', '10. bis 16. Juli 1884', '10. bis 16.7.1884', '10 July to 16 July 1884']) assert.deepEqual(readSpan(text), week, text);
+    assert.deepEqual(readSpan('Juli bis September 1884'), { from: '1884-07', to: '1884-09' });
+    for (const text of ['40 to 16 July 1884', 'Leite de Vasconcelos', 'Bad-Ischl', '1915 bis morgen']) assert.equal(readSpan(text), null, text);
+});
+
+test('a topic named by a language is found by its name in the interface', () => {
+    for (const [code, query] of [['en', 'Portuguese'], ['en', 'Georgian'], ['de', 'Portugiesisch']]) {
+        useLanguage(code);
+        const name = query === 'Georgian' ? 'Georgisch' : 'Portugiesisch';
+        assert.ok(findEntries(holding, query).some(e => e.list === 'topics' && e.name === name), `${code} ${query}`);
+    }
+    useLanguage('de');
 });
 
 test('the search puts the beginning of a name before its middle', () => {

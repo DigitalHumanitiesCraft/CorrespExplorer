@@ -1,5 +1,5 @@
 // Changes one rule at a time in a copy of the application and expects a test to fail for it.
-//   node verification/app/mutations.mjs
+//   node verification/app/mutations.mjs [part/parts]   for example 1/3, so that parts can run side by side
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -19,16 +19,20 @@ const MUTATIONS = [
     ['no mark hides another', 'layout.js', 'this.levels[c] = level + levels', 'this.levels[c] = level'],
     ['every dated letter is drawn', 'layout.js', "        if (!period) return;\n        const date", "        if (!period || period.end !== period.start) return;\n        const date"],
     ['rows keep their distance', 'layout.js', 'y += above + below + gap;', 'y += above;'],
+    ['kept marks only without a chosen letter', 'layout.js', 'if (row.letters.some(letter => chosen.has(letter))) return', 'if (false) return'],
     ['days around a letter', 'layout.js', 'const AROUND = 21;', 'const AROUND = 1;'],
     ['a letter in the address', 'address.js', "query.set('letter', holding.letters[letter].id)", "query.set('letter', letter)"],
     ['unknown values are named', 'address.js', 'if (!fits) unknown.push(value);', ''],
     ['end of a period in the address', 'address.js', 'to: end || start', 'to: start'],
     ['the beginning of a name first', 'search.js', 'b.start - a.start || b.weight', 'b.weight'],
     ['impossible dates', 'language.js', '!== Number(d)) return null', '=== 99) return null'],
+    ['a period in the wrong order', 'language.js', 'from <= to ? { from, to } : { from: to, to: from }', '{ from, to }'],
+    ['topics by their name in the interface', 'search.js', ', topicLanguage(p.key))', ')'],
+    ['letters of one side only', 'holding.js', 'side !== row.isAbove[0]', 'side === undefined'],
     ['a missing translation', 'en.js', "    noDate: ", "    noDates: "],
     ['a German text in English', 'en.js', /clear: '[^']*'/, "clear: 'Auswahl aufheben'"],
     ['plural in English', 'en.js', "n === 1 ? 'letter' : 'letters'}`,\n    title", "n < 2 ? 'letter' : 'letters'}`,\n    title"],
-    ['a word outside the catalogues', 'panel.js', "const PAGE = 120;", "const PAGE = 120;\nconst note = 'Bitte warten Sie';"]
+    ['a word outside the catalogues', 'panel.js', "const PAGE = 60;", "const PAGE = 60;\nconst note = 'Bitte warten Sie';"]
 ];
 
 const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'correspexplorer-mutations-'));
@@ -37,9 +41,11 @@ fs.mkdirSync(path.join(copy, 'docs/data'));
 fs.copyFileSync(path.join(root, 'docs/data/hsa-compact.json'), path.join(copy, 'docs/data/hsa-compact.json'));
 
 const run = () => spawnSync(process.execPath, ['--test', ...['domain', 'language'].map(name => path.join(copy, `verification/app/${name}.test.mjs`))], { encoding: 'utf8', cwd: copy });
+const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
+const own = MUTATIONS.filter((_, i) => i % parts === part - 1);
 let survived = 0;
 if (run().status !== 0) throw new Error('The tests fail before any change');
-for (const [name, file, from, to] of MUTATIONS) {
+for (const [name, file, from, to] of own) {
     const target = path.join(copy, 'docs/app/js', file);
     const code = fs.readFileSync(target, 'utf8');
     const changed = code.replace(from, () => to);
@@ -51,5 +57,5 @@ for (const [name, file, from, to] of MUTATIONS) {
     fs.writeFileSync(target, code);
 }
 fs.rmSync(copy, { recursive: true });
-console.log(`${MUTATIONS.length - survived} of ${MUTATIONS.length} found`);
+console.log(`${own.length - survived} of ${own.length} found`);
 process.exit(survived ? 1 : 0);
