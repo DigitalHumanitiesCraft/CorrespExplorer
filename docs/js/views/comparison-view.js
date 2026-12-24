@@ -158,7 +158,8 @@ function personIndexEntries(dataIndices) {
  * filter of the state manager compares with; parser entries carry no geonames_id field.
  */
 function placeIndexEntries(dataIndices) {
-    return Object.entries(dataIndices.places || {}).map(([key, p]) => ({
+    // The index key is the GeoNames id or the name, so an entry without id is judged by its name
+    return Object.entries(dataIndices.places || {}).filter(([key, p]) => isKnownPlace({ name: p.name, geonames_id: key === p.name ? null : key })).map(([key, p]) => ({
         id: key,
         name: p.name || key,
         count: p.letter_count || 0
@@ -238,9 +239,9 @@ function calculateComparisonMetrics(letters) {
     // Top places; a placeholder for an unknown place is no place (isKnownPlace)
     const placeCounts = new Map();
     for (const letter of letters) {
-        if (letter.place_sent?.name && isKnownPlace(letter.place_sent)) {
+        if (isKnownPlace(letter.place_sent)) {
             const key = placeKey(letter.place_sent);
-            const entry = placeCounts.get(key) || { name: letter.place_sent.name, count: 0 };
+            const entry = placeCounts.get(key) || { name: letter.place_sent.name || key, count: 0 };
             entry.count++;
             placeCounts.set(key, entry);
         }

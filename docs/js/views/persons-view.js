@@ -3,7 +3,7 @@
 
 import { addEntityToBasket, isInBasket } from '../basket.js';
 import { enrichPerson, formatLifeDates, formatPlaces, buildExternalLinks } from '../wikidata-enrichment.js';
-import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, mentionKeyIn, personAuthority, letterSenders, letterRecipients, letterParties, personsByKey, foldText, searchableText, findCorrespondent } from '../utils.js';
+import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, mentionKeyIn, personAuthority, letterSenders, letterRecipients, letterParties, personsByKey, isKnownPlace, foldText, searchableText, findCorrespondent } from '../utils.js';
 import { getPersonPrecisionClass } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { authorityUrl, buildCorrespSearchUrl, detailRow, toggleBasketButton } from './view-support.js';
@@ -465,7 +465,7 @@ function personFacts(key) {
         if (isSender) {
             sent++;
             recipients.forEach(r => bump(counterparts, r.name));
-            bump(places, letter.place_sent?.name);
+            if (isKnownPlace(letter.place_sent)) bump(places, letter.place_sent.name);
         }
         if (isRecipient) {
             received++;

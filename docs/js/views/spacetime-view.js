@@ -8,7 +8,7 @@
 // rotation slow; axis and place names stay SVG text above it, and the pointer is matched to
 // columns by geometry.
 
-import { escapeHtml, foldText, searchableText, axisYear, placeKey, prefersReducedMotion } from '../utils.js';
+import { escapeHtml, foldText, searchableText, axisYear, placeKey, isKnownPlace, placeCoordinates, prefersReducedMotion } from '../utils.js';
 import { state } from '../state-manager.js';
 import { readTokens } from './view-support.js';
 import { formatNumber as fmt, plural } from '../formatters.js';
@@ -75,23 +75,15 @@ export function aggregatePlaceYears(letters, placesIndex = {}) {
             withoutYear++;
             continue;
         }
-        const key = placeKey(letter.place_sent);
-        let lat = letter.place_sent?.lat;
-        let lon = letter.place_sent?.lon;
-        if (key && !(Number.isFinite(lat) && Number.isFinite(lon))) {
-            lat = placesIndex[key]?.lat;
-            lon = placesIndex[key]?.lon;
-        }
-        // Number(null) is 0, which would put a place without coordinates off the coast of Africa
-        lat = parseFloat(lat);
-        lon = parseFloat(lon);
-        if (!key || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+        const at = isKnownPlace(letter.place_sent) ? placeCoordinates(letter.place_sent, placesIndex) : null;
+        if (!at) {
             withoutCoords++;
             continue;
         }
+        const key = placeKey(letter.place_sent);
         let place = byPlace.get(key);
         if (!place) {
-            place = { id: key, name: letter.place_sent.name || key, lat, lon, total: 0, counts: new Map(), langs: new Map(), allLangs: new Map() };
+            place = { id: key, name: letter.place_sent.name || key, ...at, total: 0, counts: new Map(), langs: new Map(), allLangs: new Map() };
             byPlace.set(key, place);
         }
         place.total++;

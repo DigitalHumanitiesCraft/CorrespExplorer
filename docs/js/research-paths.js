@@ -5,7 +5,7 @@
 // index shapes differ between the CMIF parser (letter_count, {label, letter_count}) and the
 // preprocessed HSA JSON (letters_sent/letters_received, language strings, subjects with count).
 
-import { personKey, placeKey, isKnownPlace, letterParties, subjectsByKey } from './utils.js';
+import { personKey, placeKey, isKnownPlace, placeCoordinates, letterParties, subjectsByKey } from './utils.js';
 import { languageLabel } from './constants.js';
 
 function bump(map, key, init) {
@@ -44,10 +44,7 @@ export function summarizeCorpus(letters, indices = {}) {
         const placeId = isKnownPlace(letter.place_sent) ? placeKey(letter.place_sent) : null;
         if (placeId) {
             const entry = bump(places, placeId, { key: placeId, name: letter.place_sent.name || placeId, located: false });
-            const indexed = indices.places?.[placeId];
-            if ([letter.place_sent, indexed].some(p => Number.isFinite(p?.lat) && Number.isFinite(p?.lon))) {
-                entry.located = true;
-            }
+            entry.located ||= Boolean(placeCoordinates(letter.place_sent, indices.places));
         }
 
         for (const [key, subject] of subjectsByKey(letter)) {

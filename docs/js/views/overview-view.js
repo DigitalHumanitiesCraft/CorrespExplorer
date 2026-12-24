@@ -8,7 +8,7 @@
 // other parts are of one neutral tone and take the colour of a language only while it is chosen.
 
 import { LETTER_FEATURES, LANGUAGE_COLORS, LANGUAGE_LABELS, NO_LANGUAGE, isRestLanguage } from '../constants.js';
-import { safeUrl, datedYearRange, axisYear, placeKey, letterParties, isKnownPlace } from '../utils.js';
+import { safeUrl, datedYearRange, axisYear, placeKey, letterParties, isKnownPlace, placeCoordinates } from '../utils.js';
 import { state } from '../state-manager.js';
 import { formatNumber as number } from '../formatters.js';
 import { readTokens } from './view-support.js';
@@ -95,9 +95,10 @@ export function oneSidedNote(partners, name) {
 /**
  * Letters per known sending place; a placeholder such as "Unbekannt" is no place
  * @param {Array} letters
+ * @param {Object} [placesIndex] - dataIndices.places, the fallback for coordinates
  * @returns {Map<string, {key: string, name: string, count: number, lat: number|null, lon: number|null}>}
  */
-export function placeCounts(letters) {
+export function placeCounts(letters, placesIndex) {
     const places = new Map();
     for (const letter of letters) {
         const place = letter.place_sent;
@@ -105,10 +106,10 @@ export function placeCounts(letters) {
         const key = placeKey(place);
         let entry = places.get(key);
         if (!entry) {
-            const located = Number.isFinite(place.lat) && Number.isFinite(place.lon);
-            entry = { key, name: place.name || key, count: 0, lat: located ? place.lat : null, lon: located ? place.lon : null };
+            entry = { key, name: place.name || key, count: 0, lat: null, lon: null };
             places.set(key, entry);
         }
+        if (entry.lat === null) Object.assign(entry, placeCoordinates(place, placesIndex));
         entry.count++;
     }
     return places;
@@ -180,7 +181,7 @@ function buildModel(all) {
     // The person on at least half of all letters, as every view takes it
     const centre = findEgo(all);
 
-    const places = placeCounts(all);
+    const places = placeCounts(all, deps.getDataIndices().places);
     const located = [...places.values()].filter(p => p.lat !== null).sort((a, b) => b.count - a.count);
     const knownLetters = [...places.values()].reduce((sum, p) => sum + p.count, 0);
     const locatedLetters = located.reduce((sum, p) => sum + p.count, 0);

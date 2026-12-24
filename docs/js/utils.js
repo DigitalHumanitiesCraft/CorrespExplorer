@@ -656,7 +656,9 @@ export function subjectsByKey(letter) {
 const UNKNOWN_PLACE_PATTERNS = [
     /^Unbekannt$/i,
     /^Unknown$/i,
-    /^ohne Ort$/i,
+    /^\[?ohne Ort\]?$/i,
+    // "o. O." and "s. l." (sine loco), as editions abbreviate it
+    /^\[?(o\.\s*O|s\.\s*l)\.\]?$/i,
     /^\[?\?\]?$/
 ];
 
@@ -671,9 +673,25 @@ export function isUnknownPlaceName(name) {
 }
 
 /**
+ * Coordinates of a place, from the letter, else from its entry in the place index. Strings count as
+ * numbers, zero is a coordinate, and a value outside the globe is none.
+ * @param {Object|null} place
+ * @param {Object} [placesIndex] - dataIndices.places, keyed with placeKey
+ * @returns {{lat: number, lon: number}|null}
+ */
+export function placeCoordinates(place, placesIndex = {}) {
+    for (const source of [place, placesIndex[placeKey(place)]]) {
+        const lat = parseFloat(source?.lat);
+        const lon = parseFloat(source?.lon);
+        if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return { lat, lon };
+    }
+    return null;
+}
+
+/**
  * Whether a sending place counts as a place: it has a GeoNames id, or a name that is no
- * placeholder for an unknown place. Place counts in the sidebar, overview and comparison use it,
- * so the HSA letters from "Unbekannt" do not add a place.
+ * placeholder for an unknown place. Every view that counts or lists places uses it, so the HSA
+ * letters from "Unbekannt" do not add a place.
  * @param {{geonames_id?: string, name?: string}|null} place
  * @returns {boolean}
  */

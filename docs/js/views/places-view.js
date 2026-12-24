@@ -1,7 +1,7 @@
 // Places View
 // Place browsing, filtering and coordinate resolution
 
-import { escapeHtml, debounce, showToast, placeKey, letterSenders, personsByKey, foldText, searchableText, isKnownPlace } from '../utils.js';
+import { escapeHtml, debounce, showToast, placeKey, letterSenders, personsByKey, foldText, searchableText, isKnownPlace, placeCoordinates } from '../utils.js';
 import { addEntityToBasket } from '../basket.js';
 import { getPlacePrecisionClass } from '../formatters.js';
 import { elements } from '../dom-cache.js';
@@ -98,7 +98,7 @@ export function initPlacesView(deps) {
 }
 
 function buildPlacesIndex() {
-    placesIndex = indexPlaces(getAllLetters());
+    placesIndex = indexPlaces(getAllLetters(), getDataIndices().places);
 }
 
 /**
@@ -106,27 +106,25 @@ function buildPlacesIndex() {
  * the place filter of the state manager (ADR-001). Names stay as the source gives them: the tool
  * does not merge or normalise places (project.md, scope).
  * @param {Array} letters
+ * @param {Object} [sourceIndex] - dataIndices.places, the fallback for coordinates
  * @returns {Object<string, Object>}
  */
-export function indexPlaces(letters) {
+export function indexPlaces(letters, sourceIndex) {
     const index = {};
 
     letters.forEach(letter => {
-        if (!letter.place_sent?.name) return;
+        if (!isKnownPlace(letter.place_sent)) return;
 
         const placeId = placeKey(letter.place_sent);
-        const hasCoordinates = letter.place_sent.lat != null && letter.place_sent.lon != null;
-        const precision = letter.place_sent.precision || (hasCoordinates ? 'exact' : 'region');
+        const hasCoordinates = Boolean(placeCoordinates(letter.place_sent, sourceIndex));
 
         if (!index[placeId]) {
             index[placeId] = {
                 id: placeId,
-                name: letter.place_sent.name,
-                lat: letter.place_sent.lat,
-                lon: letter.place_sent.lon,
+                name: letter.place_sent.name || placeId,
                 geonames_id: letter.place_sent.geonames_id,
-                precision: precision,
-                hasCoordinates: hasCoordinates,
+                precision: letter.place_sent.precision || (hasCoordinates ? 'exact' : 'region'),
+                hasCoordinates: false,
                 letterCount: 0,
                 senders: new Set(),
                 years: []
@@ -135,6 +133,7 @@ export function indexPlaces(letters) {
 
         const place = index[placeId];
         place.letterCount++;
+        place.hasCoordinates ||= hasCoordinates;
         if (letter.year) place.years.push(letter.year);
         for (const senderId of personsByKey(letterSenders(letter)).keys()) place.senders.add(senderId);
     });
@@ -164,7 +163,7 @@ export function coordinateCoverage(index) {
 
 /**
  * Letters per place in a letter set, with the number whose place the edition inferred, and the
- * letters without any sending place
+ * letters without a known sending place
  * @param {Array} letters
  * Senders and years are those of the given letters, so every number of a place row counts the
  * same selection (shared rule 7)
@@ -174,7 +173,7 @@ export function countLettersByPlace(letters) {
     const counts = {};
     let withoutPlace = 0;
     letters.forEach(letter => {
-        if (!letter.place_sent?.name) {
+        if (!isKnownPlace(letter.place_sent)) {
             withoutPlace++;
             return;
         }
@@ -202,7 +201,7 @@ function showInferredLetters(placeId) {
  * Letters of the current filter sent from one place
  */
 function filteredLettersOfPlace(placeId) {
-    return getFilteredLetters().filter(l => l.place_sent?.name && placeKey(l.place_sent) === placeId);
+    return getFilteredLetters().filter(l => isKnownPlace(l.place_sent) && placeKey(l.place_sent) === placeId);
 }
 
 /**
@@ -257,7 +256,7 @@ export function renderPlacesList() {
         const yearRange = place.yearMin && place.yearMax
             ? `${place.yearMin}–${place.yearMax}`
             : '';
-        const precisionClass = markMissing || place.precision === 'unknown' ? getPlacePrecisionClass(place.precision) : '';
+        const precisionClass = markMissing ? getPlacePrecisionClass(place.precision) : '';
         const noCoordIcon = markMissing && !place.hasCoordinates ? ' <span class="place-nocoord">ohne Koordinaten</span>' : '';
         const meta = [`${place.senderCount} Absender`, yearRange,
             place.inferredCount > 0 ? `davon ${place.inferredCount} erschlossen` : ''].filter(Boolean).join(' | ');
@@ -313,8 +312,8 @@ function renderPlacesNote(coverage, placeCount, withoutPlace) {
     }
     if (withoutPlace > 0) {
         sentences.push(withoutPlace === 1
-            ? '1 Brief nennt keinen Absendeort und fehlt in dieser Liste.'
-            : `${withoutPlace.toLocaleString('de-DE')} Briefe nennen keinen Absendeort und fehlen in dieser Liste.`);
+            ? '1 Brief nennt keinen bekannten Absendeort und fehlt in dieser Liste.'
+            : `${withoutPlace.toLocaleString('de-DE')} Briefe nennen keinen bekannten Absendeort und fehlen in dieser Liste.`);
     }
     note.textContent = sentences.join(' ');
     note.classList.toggle('hidden', sentences.length === 0);
@@ -460,18 +459,12 @@ function updateMissingCoordinatesBanner() {
     if (!banner || !countSpan) return;
 
     // All places missing on the map are counted; only those with a GeoNames id can be looked up
-    const missingCount = Object.values(placesIndex).filter(p => isKnownPlace(p) && !p.lat).length;
-    const missingIds = [];
-
-    Object.values(placesIndex).forEach(place => {
-        if (!place.lat && place.geonames_id) {
-            missingIds.push(place.geonames_id);
-        }
-    });
+    const missing = Object.values(placesIndex).filter(p => !p.hasCoordinates);
+    const missingCount = missing.length;
+    const missingIds = missing.map(p => p.geonames_id).filter(Boolean);
 
     if (missingCount > 0) {
-        // Counted as the title counts places: a placeholder for an unknown place is no place (rule 7)
-        const total = Object.values(placesIndex).filter(isKnownPlace).length;
+        const total = Object.keys(placesIndex).length;
         countSpan.textContent = countOf(missingCount, total, missingCount === 1 && total === 1 ? 'Ort' : 'Orte', 'Orten');
         banner.classList.remove('hidden');
         banner.dataset.missingIds = JSON.stringify(missingIds);

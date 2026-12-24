@@ -5,7 +5,7 @@
 import { LANGUAGE_COLORS, MAP_DEFAULTS, NO_LANGUAGE, languageLabel } from '../constants.js';
 import { languageCategory, languageColor } from '../selection-ui.js';
 import { isInBasket } from '../basket.js';
-import { escapeHtml, ignoreMissingStyleImages, showToast, letterSenders, personsByKey, placeKey } from '../utils.js';
+import { escapeHtml, ignoreMissingStyleImages, showToast, letterSenders, personsByKey, placeKey, isKnownPlace, placeCoordinates } from '../utils.js';
 import { elements } from '../dom-cache.js';
 import { readTokens, toggleBasketButton } from './view-support.js';
 
@@ -53,28 +53,15 @@ export function aggregateLettersByPlace(letters, placesIndex) {
     const places = {};
 
     letters.forEach(letter => {
+        const at = isKnownPlace(letter.place_sent) ? placeCoordinates(letter.place_sent, placesIndex) : null;
+        if (!at) return;
         const placeId = placeKey(letter.place_sent);
-        if (!placeId) return;
-
-        let lat = letter.place_sent.lat;
-        let lon = letter.place_sent.lon;
-
-        if (!lat || !lon) {
-            const indexedPlace = placesIndex[placeId];
-            if (indexedPlace && indexedPlace.lat && indexedPlace.lon) {
-                lat = indexedPlace.lat;
-                lon = indexedPlace.lon;
-            }
-        }
-
-        if (!lat || !lon) return;
 
         if (!places[placeId]) {
             places[placeId] = {
                 id: placeId,
-                name: letter.place_sent.name,
-                lat: lat,
-                lon: lon,
+                name: letter.place_sent.name || placeId,
+                ...at,
                 letter_count: 0,
                 years: new Set(),
                 senderCounts: {},

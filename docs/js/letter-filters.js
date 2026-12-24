@@ -1,5 +1,5 @@
 import { LETTER_FEATURES, NO_LANGUAGE } from './constants.js';
-import { axisYear, isOffYearAxis, letterRecipients, letterSenders, letterParties, personKey, placeKey, subjectKey as topicKey } from './utils.js';
+import { axisYear, isOffYearAxis, letterRecipients, letterSenders, letterParties, personKey, placeKey, placeCoordinates, subjectKey as topicKey } from './utils.js';
 
 export const normalizePlaceKey = key => key?.replace(/^name:/, '') || null;
 const contains = (people, key) => people?.some(person => personKey(person) === key);
@@ -50,6 +50,6 @@ export function matchesLetterFilters(letter, filters) {
 
     if (quality?.preciseDates && letter.datePrecision !== 'day') return false;
     if (quality?.knownPersons && !(letter.sender && letter.recipient && [...letterSenders(letter), ...letterRecipients(letter)].every(p => p.id))) return false;
-    if (quality?.locatedPlaces && (!letter.place_sent?.lat || !letter.place_sent?.lon)) return false;
+    if (quality?.locatedPlaces && !placeCoordinates(letter.place_sent)) return false;
     return !features?.length || features.every(key => LETTER_FEATURES.find(feature => feature.key === key)?.test(letter));
 }

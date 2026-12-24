@@ -17,7 +17,7 @@ import {
 import { conflictingDay } from './letter-evidence.js';
 import { readDataset } from './session-dataset.js';
 import { BASKET_LIMITS } from './constants.js';
-import { debounce, escapeHtml, safeUrl, downloadFile, showToast, placeKey, isAllowedJsonPath, ignoreMissingStyleImages, settleWithoutMotion, letterSenders, letterRecipients, letterParties } from './utils.js';
+import { debounce, escapeHtml, safeUrl, downloadFile, showToast, placeKey, isKnownPlace, placeCoordinates, isAllowedJsonPath, ignoreMissingStyleImages, settleWithoutMotion, letterSenders, letterRecipients, letterParties } from './utils.js';
 import { dateSearchTerms, formatDateWithPrecision, formatSingleDate, formatPlaceName, sharedLetterLabel, plural } from './formatters.js';
 import { lettersToCsv, letterExportRow } from './export.js';
 import { readTokens } from './views/view-support.js';
@@ -301,7 +301,7 @@ function resolvePersons(personIds) {
                 letter_count: person?.letter_count || letters.length,
                 letters,
                 years: [...new Set(letters.map(l => l.year).filter(y => y))],
-                places: [...new Set(letters.map(l => l.place_sent?.name).filter(p => p))]
+                places: [...new Set(letters.map(l => l.place_sent).filter(isKnownPlace).map(p => p.name || placeKey(p)))]
             });
         }
     }
@@ -418,8 +418,7 @@ function updateStats(analysis) {
     elements.statYears.textContent = minYear === null ? 'unbekannt'
         : (minYear === maxYear ? String(minYear) : `${minYear}-${maxYear}`);
 
-    const placeNames = new Set(letters.map(l => l.place_sent?.name).filter(n => n));
-    elements.statPlaces.textContent = placeNames.size;
+    elements.statPlaces.textContent = new Set(letters.map(l => l.place_sent).filter(isKnownPlace).map(placeKey)).size;
 
     elements.statConnections.textContent = network.links.length;
 }
@@ -841,25 +840,16 @@ function renderMap(analysis) {
     const emptyEl = elements.basketMapEmpty;
     if (!container) return;
 
-    // Letters per sending place of the analysed set, kept where the place index has coordinates
-    const counts = new Map();
-    analysis.letters.forEach(letter => {
-        const placeId = placeKey(letter.place_sent);
-        if (placeId) counts.set(placeId, (counts.get(placeId) || 0) + 1);
+    // Letters per sending place of the analysed set, kept where the letter or the place index has coordinates
+    const counted = new Map();
+    analysis.letters.forEach(({ place_sent: place }) => {
+        const at = isKnownPlace(place) ? placeCoordinates(place, dataIndices.places) : null;
+        if (!at) return;
+        const placeId = placeKey(place);
+        if (!counted.has(placeId)) counted.set(placeId, { name: place.name || placeId, ...at, count: 0 });
+        counted.get(placeId).count++;
     });
-    const placesIndex = dataIndices.places || {};
-    const validPlaces = [];
-    counts.forEach((count, placeId) => {
-        const placeData = placesIndex[placeId];
-        if (placeData?.lat && placeData?.lon) {
-            validPlaces.push({
-                name: placeData.name || placeId,
-                lat: placeData.lat,
-                lon: placeData.lon,
-                count
-            });
-        }
-    });
+    const validPlaces = [...counted.values()];
 
     // The map canvas stays in place; an empty set only swaps it for the message
     const empty = validPlaces.length === 0;

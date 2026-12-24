@@ -2,13 +2,16 @@
 // Thirteen real letters of the Theologenbriefwechsel (data/test-counting.xml), counted by hand
 
 import { parseCMIF } from '../cmif-parser.js';
-import { letterParties, personKey } from '../utils.js';
+import { letterParties, personKey, isKnownPlace } from '../utils.js';
 import { summarizeCorpus } from '../research-paths.js';
 import { findEgo, buildCorrespondenceNetwork, buildEgoNetwork, buildContemporariesNetwork } from '../views/network-view.js';
 import { aggregateLettersByPlace } from '../views/map-view.js';
 import { indexPlaces, countLettersByPlace } from '../views/places-view.js';
 import { basketSelectionForView } from '../knowledge-path.js';
 import { buildCorrespondenceIndex, correspondenceContext } from '../views/chronik-view.js';
+import { placeCounts } from '../views/overview-view.js';
+import { aggregatePlaceYears } from '../views/spacetime-view.js';
+import { matchesLetterFilters } from '../letter-filters.js';
 import { assert } from './test-runner.js';
 
 const BRENZ = '118515128';
@@ -74,6 +77,43 @@ export const CountingTests = {
                 // Brenz signs 17024 beside Melanchthon, who leads; its exchange with the duke has two later letters
                 const shared = { ...byId(all, '17024'), sender: byId(all, '17024').senders.find(p => personKey(p) === BRENZ) };
                 assertEqual(correspondenceContext(shared, buildCorrespondenceIndex(all))?.total, 3, 'Briefe der Korrespondenz von Brenz und Herzog Christoph');
+            }
+        },
+        {
+            name: 'Ein Platzhalter ist in keiner Ansicht ein Absendeort',
+            async run() {
+                const all = await letters();
+                const places = [2973783, 2835481, 2806142, STUTTGART, 8692920, 2820860].map(String).sort().join();
+                assertEqual([...summarizeCorpus(all).places.keys()].sort().join(), places, 'Orte der Zusammenfassung');
+                assertEqual([...placeCounts(all).keys()].sort().join(), places, 'Orte der Übersicht');
+                assertEqual(Object.keys(indexPlaces(all)).sort().join(), places, 'Orte der Ortsliste');
+                assertEqual(basketSelectionForView('places', all).ids.sort().join(), places, 'Orte für den Korb');
+                const { counts, withoutPlace } = countLettersByPlace(all);
+                assertEqual(Object.keys(counts).sort().join(), places, 'Orte der Zählung');
+                assertEqual(withoutPlace, 5, 'Briefe mit „s. l.“ stehen ohne Ort');
+                for (const name of ['Unbekannt', 's. l.', 'S.l.', 'o. O.', 'o.O.', '[o. O.]', 'ohne Ort', 'Unknown', '?']) {
+                    assert(!isKnownPlace({ name }), `${name} ist kein Ort`);
+                }
+                for (const name of ['Region, Unbekannt', 'Oos', 'Stuttgart?']) assert(isKnownPlace({ name }), `${name} ist ein Ort`);
+            }
+        },
+        {
+            name: 'Koordinaten gelten überall nach derselben Regel, auch auf Äquator und Nullmeridian',
+            async run() {
+                const all = await letters();
+                const zero = { places: { [STUTTGART]: { lat: 0, lon: 9.18 } } };
+                const outside = { places: { [STUTTGART]: { lat: 948.78, lon: 9.18 } } };
+                const located = index => [
+                    summarizeCorpus(all, index).places.get(STUTTGART).located,
+                    Object.hasOwn(aggregateLettersByPlace(all, index.places), STUTTGART),
+                    aggregatePlaceYears(all, index.places).places.length === 1,
+                    placeCounts(all, index.places).get(STUTTGART).lat !== null,
+                    indexPlaces(all, index.places)[STUTTGART].hasCoordinates
+                ].join();
+                assertEqual(located(zero), 'true,true,true,true,true', 'Breite 0 ist eine Koordinate');
+                assertEqual(located(outside), 'false,false,false,false,false', 'Breite 948 ist keine');
+                const letter = { place_sent: { name: 'Stuttgart', lat: 0, lon: 9.18 } };
+                assert(matchesLetterFilters(letter, { quality: { locatedPlaces: true } }), 'Der Filter behält Breite 0');
             }
         }
     ]
