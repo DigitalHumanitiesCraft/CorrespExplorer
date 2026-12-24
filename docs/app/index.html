@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CorrespExplorer</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="../data/hsa-compact.json" as="fetch" crossorigin>
+    <link rel="stylesheet" href="css/fonts.css">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+    <a class="skip" href="#rows" id="skip"></a>
+    <header class="top">
+        <a class="brand" href="./" id="brand">CorrespExplorer</a>
+        <a class="holding" id="holding" href="https://gams.uni-graz.at/context:hsa" target="_blank" rel="noopener"></a>
+        <div class="search" id="search">
+            <input id="search-input" type="search" role="combobox" autocomplete="off" spellcheck="false" aria-expanded="false" aria-controls="search-list" aria-autocomplete="list">
+            <div class="search-list" id="search-list" role="listbox" hidden></div>
+        </div>
+        <div class="languages" id="languages" role="group"></div>
+    </header>
+    <main>
+        <div class="head">
+            <h1 id="heading" tabindex="-1"></h1>
+            <p class="note" id="note"></p>
+        </div>
+        <div class="work" id="work">
+            <section class="score" id="score">
+                <div class="line band">
+                    <div class="label">
+                        <span id="band-title"></span>
+                        <span class="years"><input id="from-year" inputmode="numeric" maxlength="4"> <span id="years-to"></span> <input id="to-year" inputmode="numeric" maxlength="4"></span>
+                    </div>
+                    <canvas id="band"></canvas>
+                </div>
+                <div class="line axis">
+                    <label class="label"><span id="order-label"></span> <select id="order"></select></label>
+                    <div class="ticks" id="ticks"></div>
+                    <div class="columns" aria-hidden="true"><span id="column-count"></span><span id="column-undated"></span></div>
+                </div>
+                <div class="rows" id="rows" tabindex="-1">
+                    <canvas id="marks" aria-hidden="true"></canvas>
+                    <ul id="names"></ul>
+                </div>
+                <p class="visually-hidden" id="keyboard"></p>
+            </section>
+            <button type="button" class="strip" id="strip"><span id="strip-label"></span><canvas id="strip-canvas"></canvas></button>
+            <aside class="panel" id="panel" hidden></aside>
+        </div>
+        <p class="source" id="source"></p>
+    </main>
+    <div class="tip" id="tip" hidden></div>
+    <p class="visually-hidden" id="live" aria-live="polite"></p>
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

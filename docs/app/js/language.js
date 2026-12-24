@@ -1,0 +1,71 @@
+// The chosen language with its text, numbers, dates and sorting.
+import de from './de.js';
+import en from './en.js';
+
+const CATALOGUES = { de, en };
+const REGIONS = { de: 'de-DE', en: 'en-GB' };
+const STORED = 'correspexplorer-language';
+export const LANGUAGES = Object.keys(CATALOGUES);
+
+export let t = de;
+export let language = 'de';
+let numbers, dates, months, names, sorter;
+
+export function firstLanguage(fromAddress) {
+    let stored = null;
+    try { stored = localStorage.getItem(STORED); } catch { /* storage can be switched off, the browser language decides then */ }
+    return [fromAddress, stored, navigator.language?.slice(0, 2)].find(code => LANGUAGES.includes(code)) || 'en';
+}
+
+export function useLanguage(code, { remember = false } = {}) {
+    language = code;
+    t = CATALOGUES[code];
+    const region = REGIONS[code];
+    numbers = new Intl.NumberFormat(region);
+    dates = new Intl.DateTimeFormat(region, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    months = new Intl.DateTimeFormat(region, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    names = new Intl.DisplayNames([region], { type: 'language', fallback: 'none' });
+    sorter = new Intl.Collator(region);
+    if (remember) try { localStorage.setItem(STORED, code); } catch { /* the address still holds the language */ }
+}
+
+export const number = n => numbers.format(n);
+export const compare = (a, b) => sorter.compare(a, b);
+export const counted = (form, n) => form(n, number(n));
+
+/** A date as exact as the source gives it, or the word for none. */
+export function dateText(iso) {
+    if (!iso) return t.noDate;
+    if (iso.length === 4) return iso;
+    const date = new Date(iso.length === 7 ? `${iso}-01` : iso);
+    return (iso.length === 7 ? months : dates).format(date);
+}
+export const dayText = (day, options) => new Intl.DateTimeFormat(REGIONS[language], { timeZone: 'UTC', ...options }).format(new Date(day * 86400000));
+
+/** Languages of letters are named by the browser. The source writes "None" for Ladin. */
+export function languageName(code, label) {
+    try { return names.of(code === 'None' ? 'lld' : code) || label; } catch { return label; }
+}
+
+export function length(days) {
+    const years = Math.floor(days / 365.25);
+    return years >= 2 ? counted(t.years, years) : counted(t.months, Math.max(1, Math.round(days / 30.44)));
+}
+
+/** "13.7.1884", "7.1884", "13 July 1884", "Juli 1884", "1884" or an ISO date as the start of an ISO date. */
+export function readDate(text) {
+    const pad = n => String(n).padStart(2, '0');
+    const iso = (y, m, d) => {
+        if (m && (m < 1 || m > 12) || d && new Date(Date.UTC(y, m - 1, d)).getUTCDate() !== Number(d)) return null;
+        return [y, m && pad(m), d && pad(d)].filter(Boolean).join('-');
+    };
+    const clean = text.trim().toLowerCase();
+    let match = clean.match(/^(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?$/);
+    if (match) return iso(match[1], match[2], match[3]);
+    match = clean.match(/^(?:(\d{1,2})[./]\s*)?(\d{1,2})[./]\s*(\d{4})$/);
+    if (match) return iso(match[3], match[2], match[1]);
+    match = clean.match(/^(?:(\d{1,2})\.?\s+)?([a-zäöü]{3,})\.?\s+(\d{4})$/);
+    if (!match) return null;
+    const month = LANGUAGES.map(code => CATALOGUES[code].monthInput.findIndex(m => m.startsWith(match[2]))).find(m => m >= 0);
+    return month === undefined ? null : iso(match[3], month + 1, match[1]);
+}
