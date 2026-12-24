@@ -90,7 +90,7 @@ Each text belongs to one of three groups. What is needed for reading the figure 
 
 ## The first slice
 
-Built on 24 December 2026 under `docs/app/` with the full Schuchardt archive, in both languages. This section is the interface plan and says what stands on the screen. The operator has not judged it yet.
+Built on 24 December 2026 under `docs/app/` with the full Schuchardt archive, in both languages. This section is the interface plan and says what stands on the screen. The operator judged it on the same day, see Rückmeldungen des Operators.
 
 | View | Question it answers | Main element |
 |---|---|---|
