@@ -85,6 +85,8 @@ Added on 24 December 2026 after the first slice. The seven criteria above ask wh
 - A draft goes to the operator only when most viewers prefer it to the published page. The operator sees both beside each other, with what became worse.
 - The viewers are language-model agents. Their preference sorts out weak drafts and does not stand for the judgement of the operator or of researchers.
 
+Result of 24 December 2026. Five viewers in different roles saw the published page and three drafts with the letters of Schuchardt, Goethe and Brentano. All five ranked draft A first and preferred it clearly to the published page. Four of five also preferred drafts B and C to the published page. For Brentano all five ranked draft B first, because its colours show the places of writing where languages are missing. The rankings stand in `verification/evaluation/results/start-page-comparison-2026-12-24.json`, the pictures in `research-artefacts/redesign-2026-12/start-page-drafts/`. The comparison judges pictures and says nothing about use.
+
 ### The first slice, an interim check
 
 This is no final result. One tester per task and language solved the eleven tasks the slice covers, and the main session, which knows the solutions, compared the answers. All were correct and none contained a wrong conclusion. Ten of eleven tasks took at most as many steps as the present median, in the last run of each language. Finding the letters of four persons in four years took 15 steps in German and 9 in English against 19, the Portuguese topic 8 and 6 against 34. Tasks t10, t13, t14 and t15 need parts of Phase 5. The readers of the first look saw the explanatory sentences that the operator then rejected, so criterion 4 has to be tested again without them.

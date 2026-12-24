@@ -87,7 +87,7 @@ Built is the first slice, described in [design.md](design.md#the-first-slice). I
 - Context: next to the published overview the slice shows no map, no languages, much empty surface and no clear centre. The agent had not made this comparison before showing the slice. The operator asked whether the new version was better.
 - Choice: the start page shows time, place and persons together. The exchange opens large after a choice and keeps the form of the rows. Three independent drafts explore how, and the comparison with the published page decides which one the operator sees.
 - Justification: every larger holding studied records time, persons and places ([data.md](data.md#what-the-holdings-contain)). The strength of the rows lies in the single exchange.
-- Effect: open. The operator has seen the plan and has not decided on it.
+- Effect: five of five blind viewers preferred draft A to the published page ([evaluation.md](evaluation.md#comparison-with-the-published-start-page)). The operator has seen the plan and has not decided on it.
 
 ### D-03 No explanatory sentence (operator, 24 December 2026)
 

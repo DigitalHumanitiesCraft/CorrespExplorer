@@ -28,7 +28,15 @@ Put beside the published overview in the same size, the first slice loses at fir
 | Time and map are large and need no explanation | Choice and letters stand together |
 | The surface is filled | Tasks take fewer steps, and the page loads faster |
 
-Proposed is a start page with time, place and persons, whose parts all answer a choice, and the exchange as the second step. Its colours, proportions and arrangement are open. Three drafts by designers who do not know of each other's work are being made with the letters of Schuchardt, Goethe, Brentano, and Gauss and Bessel. Until the operator decides, the sections from Guiding idea to The first slice describe the slice as it was conceived and built.
+Proposed is a start page with time, place and persons, whose parts all answer a choice, and the exchange as the second step. Its colours, proportions and arrangement are open. Three drafts were made by designers who did not know of each other's work, with the letters of Schuchardt, Goethe, Brentano, and Gauss and Bessel. Until the operator decides, the sections from Guiding idea to The first slice describe the slice as it was conceived and built.
+
+| Draft | Idea | Praised by the viewers | Criticised by the viewers |
+|---|---|---|---|
+| A, first in all five rankings | One time axis for the whole and for every person, the map beside it, one colour per language throughout | exact years, direction, comparison of persons, open numbers for what is missing | dense, small items under the map, triangles at its edge, no visible way to the letters, one colour for Brentano |
+| B | The map fills the page, a line leads from each person to a place. Without languages time takes the stage and colour means place | Brentano's change of places, the only picture that told viewers a story | crossing lines, read as residence or route, names of languages read as regions |
+| C | One silhouette of all letters, below it each person as a form at their time | calm and beautiful, names at the beginning of their curve | smoothed curves suggest values between years, labels cover the map |
+
+Draft A is being revised. It takes over colour by place from B, separate numbers for written and received from B and C, and more air from C. From the published page it takes the visible way to the letters, to other data and to export. A holding without languages says so, which none of the four pages did.
 
 What follows from the operator's objection for every draft:
 

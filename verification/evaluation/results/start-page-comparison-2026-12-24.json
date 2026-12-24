@@ -1,0 +1,173 @@
+{
+ "date": "2026-12-24",
+ "question": "Which start page would you work with? Four pages in the same size, neutral letters, changing order, three holdings, viewers not told which one is published.",
+ "viewers": "language-model agents in the named roles, one run each",
+ "rankings": {
+  "v1": {
+   "role": "historian of letter editions",
+   "schuchardt": [
+    "draft-a",
+    "draft-c",
+    "published",
+    "draft-b"
+   ],
+   "goethe": [
+    "draft-a",
+    "draft-c",
+    "draft-b",
+    "published"
+   ],
+   "brentano": [
+    "draft-b",
+    "draft-a",
+    "draft-c",
+    "published"
+   ],
+   "overall": [
+    "draft-a",
+    "draft-c",
+    "draft-b",
+    "published"
+   ]
+  },
+  "v2": {
+   "role": "designer of data visualisations",
+   "schuchardt": [
+    "draft-a",
+    "draft-c",
+    "draft-b",
+    "published"
+   ],
+   "goethe": [
+    "draft-a",
+    "draft-c",
+    "published",
+    "draft-b"
+   ],
+   "brentano": [
+    "draft-b",
+    "draft-a",
+    "draft-c",
+    "published"
+   ],
+   "overall": [
+    "draft-a",
+    "draft-c",
+    "draft-b",
+    "published"
+   ]
+  },
+  "v3": {
+   "role": "linguist, first contact",
+   "schuchardt": [
+    "draft-a",
+    "draft-c",
+    "draft-b",
+    "published"
+   ],
+   "goethe": [
+    "draft-a",
+    "draft-c",
+    "published",
+    "draft-b"
+   ],
+   "brentano": [
+    "draft-b",
+    "draft-a",
+    "draft-c",
+    "published"
+   ],
+   "overall": [
+    "draft-a",
+    "draft-c",
+    "draft-b",
+    "published"
+   ]
+  },
+  "v4": {
+   "role": "editor of a letter edition",
+   "schuchardt": [
+    "draft-a",
+    "published",
+    "draft-c",
+    "draft-b"
+   ],
+   "goethe": [
+    "draft-a",
+    "draft-c",
+    "published",
+    "draft-b"
+   ],
+   "brentano": [
+    "draft-b",
+    "draft-a",
+    "published",
+    "draft-c"
+   ],
+   "overall": [
+    "draft-a",
+    "published",
+    "draft-c",
+    "draft-b"
+   ]
+  },
+  "v5": {
+   "role": "history student",
+   "schuchardt": [
+    "draft-a",
+    "draft-c",
+    "published",
+    "draft-b"
+   ],
+   "goethe": [
+    "draft-a",
+    "draft-c",
+    "published",
+    "draft-b"
+   ],
+   "brentano": [
+    "draft-b",
+    "draft-a",
+    "draft-c",
+    "published"
+   ],
+   "overall": [
+    "draft-a",
+    "draft-c",
+    "draft-b",
+    "published"
+   ]
+  }
+ },
+ "mean_rank": {
+  "schuchardt": {
+   "published": 3.2,
+   "draft-a": 1.0,
+   "draft-b": 3.6,
+   "draft-c": 2.2
+  },
+  "goethe": {
+   "published": 3.2,
+   "draft-a": 1.0,
+   "draft-b": 3.8,
+   "draft-c": 2.0
+  },
+  "brentano": {
+   "published": 3.8,
+   "draft-a": 2.0,
+   "draft-b": 1.0,
+   "draft-c": 3.2
+  },
+  "overall": {
+   "published": 3.6,
+   "draft-a": 1.0,
+   "draft-b": 3.2,
+   "draft-c": 2.2
+  }
+ },
+ "preferred_to_published_overall": {
+  "draft-a": 5,
+  "draft-b": 4,
+  "draft-c": 4
+ }
+}

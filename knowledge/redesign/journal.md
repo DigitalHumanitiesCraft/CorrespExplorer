@@ -30,8 +30,10 @@ Waiting for the operator:
 
 In progress:
 
-- Three drafts of the start page, outside the repository until one is chosen. Then the comparison with the published page.
+- Draft A of the start page is revised outside the repository. Then density, counts and understanding are checked, and the operator sees it beside the published page.
 - The slice in `docs/app/` still contains the explanatory sentences.
+
+Found on the published page during the comparison, not repaired: with the letters to Goethe the small map writes "Jena" beside the large circle of Weimar, the language code "vls" appears without a name, and Leipzig is missing from the map without being named.
 
 For Phase 5:
 
@@ -50,6 +52,14 @@ Candidates for removal, not removed:
 Not read: the chapter "Chronologies of the Republic of Letters" in Hotson and Wallnig (2019), which probably uses rows on a shared time axis.
 
 ## Entries
+
+### 2026-12-24 Three drafts compared with the published start page
+
+- Trigger: Phase 4b of the plan.
+- Found: all five viewers ranked draft A first and preferred it to the published page. For Brentano all five ranked draft B first.
+- Decided: draft A is revised with colour by place from B and more air from C. Ways to the letters, to other data and to export return, because every viewer missed them.
+- Rejected: smoothed curves over years, lines from persons to places on the map.
+- Evidence: `verification/evaluation/results/start-page-comparison-2026-12-24.json`, `research-artefacts/redesign-2026-12/start-page-drafts/`.
 
 ### 2026-12-24 Knowledge core curated and distilled after the operator's objection
 
