@@ -11,7 +11,7 @@ const MISSING = {
     network: 'keine Angaben zu Personen',
     places: 'keine Angaben zu Orten',
     map: 'keine Orte mit Koordinaten',
-    spacetime: 'keine Orte mit Koordinaten',
+    'place-years': 'keine Orte aus mehreren Jahren',
     timeline: 'keine Briefe mit Jahr',
     activity: 'keine Briefe mit Jahr',
     topics: 'keine Angaben zu Themen',
@@ -23,7 +23,7 @@ const NEAREST = {
     network: ['persons', 'letters'],
     persons: ['letters'],
     map: ['places'],
-    spacetime: ['places'],
+    'place-years': ['places'],
     timeline: ['letters'],
     activity: ['letters'],
     comparison: ['letters']
@@ -46,6 +46,8 @@ export function resolveAddress(address, { has, hasMentions, centre }) {
     let notice = '';
 
     if (asked === 'questions') params.set('view', 'overview');
+    // The former space-time figure
+    if (asked === 'spacetime') params.set('view', 'place-years');
     if (asked === 'chronik') {
         params.set('view', 'letters');
         params.set('variant', 'chronik');

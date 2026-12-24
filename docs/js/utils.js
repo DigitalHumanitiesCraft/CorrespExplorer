@@ -79,7 +79,7 @@ export function ignoreMissingStyleImages(map) {
 }
 
 // Parameters that select the dataset, the shared basket or a one-time notice, not the filter state
-const NON_FILTER_PARAMS = new Set(['view', 'variant', 'compareMode', 'compareA', 'compareB', 'compareC', 'compareYear', 'day', 'dayDirection', 'search', 'letter', 'placeDetail', 'layout', 'sort', 'calendarYear', 'calendarDay', 'json', 'cs', 'notice']);
+const NON_FILTER_PARAMS = new Set(['view', 'variant', 'compareMode', 'compareA', 'compareB', 'compareC', 'compareYear', 'day', 'dayDirection', 'search', 'letter', 'placeDetail', 'placeRole', 'layout', 'sort', 'calendarYear', 'calendarDay', 'json', 'cs', 'notice']);
 
 /**
  * Whether two URLs carry the same filters, ignoring view, dataset and basket parameters. The
@@ -450,6 +450,17 @@ export function classifyDate({ when, from, to, notBefore, notAfter, cert } = {})
 
     if (!dateStr && !dateToStr) {
         return { date: null, dateTo: null, year: null, precision: 'unknown', certainty };
+    }
+
+    // "--07-29" and "--02" name a day or month of an unknown year. That is no point on the axis;
+    // the letter keeps the statement as a date in words
+    const partial = String(dateStr || '').match(/^--(\d{2})(?:-(\d{2}))?$/);
+    if (partial) {
+        const month = new Date(Date.UTC(2000, Number(partial[1]) - 1, 1)).toLocaleDateString('de-DE', { month: 'long', timeZone: 'UTC' });
+        return {
+            date: null, dateTo: null, year: null, precision: 'unknown', certainty,
+            text: `${partial[2] ? `${Number(partial[2])}. ` : ''}${month}, Jahr unbekannt`
+        };
     }
 
     const year = dateStr ? parseInt(dateStr.substring(0, 4), 10) : null;

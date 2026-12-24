@@ -179,11 +179,11 @@ async function askGeoNames(id, signal) {
 export function applyCoordinatesToData(data, coordinates) {
     // Enrich letters
     for (const letter of data.letters) {
-        if (letter.place_sent?.geonames_id) {
-            const coords = coordinates[letter.place_sent.geonames_id];
-            if (coords && !placeCoordinates(letter.place_sent)) {
-                letter.place_sent.lat = coords.lat;
-                letter.place_sent.lon = coords.lon;
+        for (const place of [letter.place_sent, ...letter.places_received || []]) {
+            const coords = coordinates[place?.geonames_id];
+            if (coords && !placeCoordinates(place)) {
+                place.lat = coords.lat;
+                place.lon = coords.lon;
             }
         }
     }
@@ -228,6 +228,22 @@ export function analyzeCoordinateNeeds(data) {
             stats.withGeoNamesId++;
             stats.needsResolution++;
             stats.geonamesIdsToResolve.push(place.geonames_id);
+        }
+    }
+
+    // The place index holds sending places only; the map shows receiving places as well
+    const known = new Set(Object.values(data.indices.places).map(place => place.geonames_id).filter(Boolean));
+    for (const place of (data.letters || []).flatMap(letter => letter.places_received || [])) {
+        const id = place.geonames_id;
+        if (!id || known.has(id)) continue;
+        known.add(id);
+        stats.totalPlaces++;
+        if (placeCoordinates(place)) {
+            stats.withCoordinates++;
+        } else {
+            stats.withGeoNamesId++;
+            stats.needsResolution++;
+            stats.geonamesIdsToResolve.push(id);
         }
     }
 

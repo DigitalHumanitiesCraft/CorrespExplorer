@@ -72,7 +72,7 @@ export const SelectionTests = {
                 const data = await loadHsa();
                 state.setData(data);
                 const { a, b } = busiestPair(data.letters);
-                state.fromURLParams(new URLSearchParams({ person: a, partner: b, year: '1900', drawer: '1', view: 'spacetime' }));
+                state.fromURLParams(new URLSearchParams({ person: a, partner: b, year: '1900', drawer: '1', view: 'place-years' }));
                 const params = state.toURLParams();
                 assert(params.get('person') === a && params.get('partner') === b, 'Person und Partner');
                 assert(params.get('year') === '1900' && state.filters.year === 1900, 'gewähltes Jahr');

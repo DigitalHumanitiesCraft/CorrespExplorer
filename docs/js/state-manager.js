@@ -39,6 +39,7 @@ class AppState {
             mention: null,               // personKey: letters that mention the person, whoever wrote them
             subject: null,               // Subject URI, else id or label
             place: null,                 // placeKey: GeoNames id, else name
+            receiving: null,             // placeKey: letters received at the place
             features: null,              // null = no filter, array of LETTER_FEATURES keys (all must hold)
             quality: {
                 preciseDates: false,
@@ -73,6 +74,9 @@ class AppState {
 
             // Map view
             mapColorMode: 'language',
+
+            // Views of places: letters sent from a place or received at it ('sent', 'received')
+            placeRole: 'sent',
 
             // General
             dateRange: { min: 1800, max: 2000 },
@@ -197,6 +201,7 @@ class AppState {
             mention: null,
             subject: null,
             place: null,
+            receiving: null,
             features: null,
             quality: {
                 preciseDates: false,
@@ -304,7 +309,7 @@ class AppState {
      * Export view and every filter to URL parameters. fromURLParams reads the same names, so
      * a shared link restores the exact letter set.
      * Names: view, undated=1 | yearMin+yearMax, langs (comma list, empty = no language selected),
-     * year, person, partner, mention, subject, place, precise=1, known=1, located=1, feat, drawer=1
+     * year, person, partner, mention, subject, place, receiving, precise=1, known=1, located=1, feat, drawer=1
      * @returns {URLSearchParams} URL params
      */
     toURLParams() {
@@ -348,6 +353,7 @@ class AppState {
         if (this.filters.place) {
             params.set('place', this.filters.place);
         }
+        if (this.filters.receiving) params.set('receiving', this.filters.receiving);
 
         // Quality filters
         if (this.filters.quality?.preciseDates) params.set('precise', '1');
@@ -404,6 +410,7 @@ class AppState {
             mention: params.get('mention') || null,
             subject: params.get('subject') || null,
             place,
+            receiving: normalizePlaceKey(params.get('receiving')),
             features,
             quality: {
                 preciseDates: params.get('precise') === '1',

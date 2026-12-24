@@ -1,11 +1,13 @@
-// Map view: the sending places of the filtered letters as clustered circles on a MapLibre map,
+// Map view: the sending or receiving places of the filtered letters as clustered circles on a MapLibre map,
 // places and clusters coloured by their dominant language, with a popup per place. The map and
 // its external basemap are created when the view is first shown.
 
 import { LANGUAGE_COLORS, MAP_DEFAULTS, NO_LANGUAGE, languageLabel } from '../constants.js';
 import { languageCategory, languageColor } from '../selection-ui.js';
 import { isInBasket } from '../basket.js';
-import { axisYear, escapeHtml, ignoreMissingStyleImages, showToast, letterSenders, namedPersons, isUnnamedPerson, placeKey, isKnownPlace, placeCoordinates } from '../utils.js';
+import { axisYear, escapeHtml, ignoreMissingStyleImages, prefersReducedMotion, showToast, namedPersons, isUnnamedPerson, placeCoordinates } from '../utils.js';
+import { PLACE_ROLES, letterPlaces, placeHints } from '../place-model.js';
+import { mapFrame } from '../mini-figures.js';
 import { unnamedNote } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { readTokens, toggleBasketButton } from './view-support.js';
@@ -21,7 +23,9 @@ let mapColorMode = 'language';
 /**
  * @param {Object} dependencies
  * @param {Function} dependencies.getPlaceAggregation - places of the filtered letters, from aggregateLettersByPlace
- * @param {Function} dependencies.applyPlaceFilter
+ * @param {Function} dependencies.getRole - 'sent' or 'received'
+ * @param {Function} dependencies.getAllLetters
+ * @param {Function} dependencies.applyPlaceFilter - in the role shown
  * @param {Function} dependencies.applyPersonFilter
  * @param {Function} dependencies.revealLetters - opens the letters of the selection below the map
  * @param {Function} dependencies.renderLanguageKey - draws the shared language key into a host
@@ -48,20 +52,65 @@ export function resizeMap() {
     if (!map) createMap(); else map.resize();
 }
 
-// Aggregate letters by place_sent for the map; places are keyed with placeKey (ADR-001), so a
-// place without GeoNames id still appears when its index entry carries coordinates
-export function aggregateLettersByPlace(letters, placesIndex) {
-    const places = {};
+/** Move the map to the places of the role shown, after a change between sent and received */
+export function fitMapPlaces() {
+    const extent = map && mapExtent(Object.values(deps.getPlaceAggregation()));
+    // Without a movement, because the heading above can change the height of the map at the same
+    // moment and MapLibre stops a movement when it is resized
+    if (extent) map.fitBounds(extent, { ...FIT, animate: false });
+}
 
-    letters.forEach(letter => {
-        const at = isKnownPlace(letter.place_sent) ? placeCoordinates(letter.place_sent, placesIndex) : null;
+// The sides leave room for the buttons that lie on the map
+const FIT = { padding: { top: 48, bottom: 48, left: 64, right: 64 }, maxZoom: 8 };
+// A far-off place gives way only with at most this share of the letters
+const FAR_SHARE = 0.2;
+
+/**
+ * The extent the map opens on, as [[west, south], [east, north]]: the places within the frame of
+ * most letters (mapFrame), and of these a single place gives way whose absence would halve the
+ * extent. The places outside stay on the map and are one button away.
+ * @param {Array<{lat: number, lon: number, letter_count: number}>} places
+ * @returns {[[number, number], [number, number]]|null}
+ */
+export function mapExtent(places) {
+    const frame = mapFrame(places.map(p => [p.lat, p.lon, p.letter_count]));
+    if (!frame) return null;
+    let inside = places.filter(p => p.lat >= frame.latMin && p.lat <= frame.latMax && p.lon >= frame.lonMin && p.lon <= frame.lonMax);
+    const total = inside.reduce((sum, p) => sum + p.letter_count, 0);
+    const ends = list => {
+        const lats = list.map(p => p.lat);
+        const lons = list.map(p => p.lon);
+        return [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]];
+    };
+    const size = list => {
+        const [[west, south], [east, north]] = ends(list);
+        return Math.max((east - west) * Math.cos((south + north) / 360 * Math.PI), north - south);
+    };
+    while (inside.length > 3) {
+        const [[west, south], [east, north]] = ends(inside);
+        const far = inside.filter(p => p.letter_count <= total * FAR_SHARE && (p.lon === west || p.lon === east || p.lat === south || p.lat === north))
+            .map(p => inside.filter(other => other !== p))
+            .find(rest => size(rest) < size(inside) / 2);
+        if (!far) break;
+        inside = far;
+    }
+    return ends(inside);
+}
+
+// Aggregate letters by their place in one role for the map; places are keyed with placeKey (ADR-001),
+// so a place without GeoNames id still appears when its index entry carries coordinates
+export function aggregateLettersByPlace(letters, placesIndex, role = 'sent') {
+    const places = {};
+    const personsHere = PLACE_ROLES[role].persons;
+
+    letters.forEach(letter => letterPlaces(letter, role).forEach((named, placeId) => {
+        const at = placeCoordinates(named, placesIndex);
         if (!at) return;
-        const placeId = placeKey(letter.place_sent);
 
         if (!places[placeId]) {
             places[placeId] = {
                 id: placeId,
-                name: letter.place_sent.name || placeId,
+                name: named.name || placeId,
                 ...at,
                 letter_count: 0,
                 unnamedLetters: 0,
@@ -75,10 +124,10 @@ export function aggregateLettersByPlace(letters, placesIndex) {
 
         places[placeId].letter_count++;
         places[placeId].letterIds.push(letter.id);
-        if (letterSenders(letter).some(isUnnamedPerson)) places[placeId].unnamedLetters++;
+        if (personsHere(letter).some(isUnnamedPerson)) places[placeId].unnamedLetters++;
         const year = axisYear(letter);
         if (year !== null) places[placeId].years.add(year);
-        for (const [senderId, sender] of namedPersons(letter, letterSenders)) {
+        for (const [senderId, sender] of namedPersons(letter, personsHere)) {
             places[placeId].senderCounts[senderId] ??= { count: 0, name: sender.name || senderId };
             places[placeId].senderCounts[senderId].count++;
         }
@@ -87,7 +136,7 @@ export function aggregateLettersByPlace(letters, placesIndex) {
             places[placeId].languages.add(langCode);
             places[placeId].languageCounts[langCode] = (places[placeId].languageCounts[langCode] || 0) + 1;
         }
-    });
+    }));
 
     // Convert Sets to arrays and calculate the top senders
     Object.values(places).forEach(place => {
@@ -115,22 +164,15 @@ const mapStyles = {
 };
 
 function createMap() {
-    // Calculate center from data or use Europe default
-    let center = [10, 50];
-    const placesWithCoords = Object.values(deps.getPlaceAggregation());
-    if (placesWithCoords.length > 0) {
-        const avgLon = placesWithCoords.reduce((sum, p) => sum + p.lon, 0) / placesWithCoords.length;
-        const avgLat = placesWithCoords.reduce((sum, p) => sum + p.lat, 0) / placesWithCoords.length;
-        center = [avgLon, avgLat];
-    }
+    const extent = mapExtent(Object.values(deps.getPlaceAggregation()));
 
     map = new maplibregl.Map({
         container: 'map',
         style: mapStyles[currentMapStyle],
-        center: center,
-        zoom: 4,
+        // Europe where the selection has no place to show
+        ...(extent ? { bounds: extent, fitBoundsOptions: FIT } : { center: [10, 50], zoom: 4 }),
         locale: {
-            'Map.Title': 'Karte der Absendeorte',
+            'Map.Title': 'Karte der Orte',
             'NavigationControl.ZoomIn': 'Hineinzoomen',
             'NavigationControl.ZoomOut': 'Herauszoomen',
             'NavigationControl.ResetBearing': 'Nach Norden ausrichten'
@@ -177,6 +219,13 @@ function bindMapControls() {
         setMapStyle(currentMapStyle);
     });
     elements.mapColorToggle?.addEventListener('click', toggleMapColorMode);
+    elements.getById('map-all-places')?.addEventListener('click', () => {
+        const places = Object.values(deps.getPlaceAggregation());
+        if (!map || !places.length) return;
+        const bounds = new maplibregl.LngLatBounds();
+        places.forEach(p => bounds.extend([p.lon, p.lat]));
+        map.fitBounds(bounds, { ...FIT, animate: !prefersReducedMotion() });
+    });
 }
 
 // Land layers of the Positron style that take the paper colour; missing layers are skipped,
@@ -489,6 +538,8 @@ function showPlacePopup(lngLat, props) {
         ? (props.year_min === props.year_max ? `${props.year_min}` : `${props.year_min}–${props.year_max}`)
         : 'unbekannt';
     const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+    const received = deps.getRole() === 'received';
+    const hint = placeHints(deps.getAllLetters()).get(props.id);
     const languageNames = (props.languages || '').split(', ').filter(Boolean).map(languageLabel).join(', ');
 
     // Basket toggle state
@@ -509,10 +560,10 @@ function showPlacePopup(lngLat, props) {
                     return `<li>${escapeHtml(s.name)} <span class="popup-sender-count">(${s.count})</span></li>`;
                 }).join('');
                 const moreText = props.sender_count > 5 ? `<li class="popup-more">... und ${props.sender_count - 5} weitere</li>` : '';
-                const unnamed = props.unnamed_letters ? `<li class="popup-more">${unnamedNote(props.unnamed_letters, 'ungenanntem Absender')}</li>` : '';
+                const unnamed = props.unnamed_letters ? `<li class="popup-more">${unnamedNote(props.unnamed_letters, received ? 'ungenanntem Empfänger' : 'ungenanntem Absender')}</li>` : '';
                 topSendersHtml = `
                     <div class="popup-top-senders">
-                        <p class="popup-label">Häufigste Absender:</p>
+                        <p class="popup-label">${received ? 'Häufigste Empfänger' : 'Häufigste Absender'}:</p>
                         <ul>${senderItems}${moreText}${unnamed}</ul>
                     </div>
                 `;
@@ -525,7 +576,7 @@ function showPlacePopup(lngLat, props) {
     const html = `
         <div class="popup popup-place" data-place-id="${escapeHtml(placeId)}">
             <div class="popup-header">
-                <h3>${escapeHtml(props.name)}</h3>
+                <h3>${escapeHtml(props.name)}${hint ? ` <span class="place-hint">${escapeHtml(hint)}</span>` : ''}</h3>
                 <button type="button" class="popup-basket-toggle ${inBasket ? 'in-basket' : ''}"
                         data-type="places" data-id="${escapeHtml(placeId)}"
                         aria-label="Ort im Wissenskorb" aria-pressed="${inBasket}"
@@ -534,7 +585,7 @@ function showPlacePopup(lngLat, props) {
                 </button>
             </div>
             <div class="popup-stats">
-                <p><strong>${props.letter_count}</strong> ${props.letter_count === 1 ? 'Brief' : 'Briefe'} von ${plural(props.sender_count, 'Absender', 'Absendern')}</p>
+                <p><strong>${props.letter_count}</strong> ${props.letter_count === 1 ? 'Brief' : 'Briefe'} ${received ? `an ${plural(props.sender_count, 'Empfänger', 'Empfänger')}` : `von ${plural(props.sender_count, 'Absender', 'Absendern')}`}</p>
                 <p class="popup-year-range">${yearRange}</p>
                 ${topSendersHtml}
                 ${languageNames ? `<p class="popup-languages"><small>Sprachen: ${escapeHtml(languageNames)}</small></p>` : ''}

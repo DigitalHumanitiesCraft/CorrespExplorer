@@ -58,6 +58,20 @@
     margin-inline-start: auto;
 }
 
+/* A long dataset title gives way; the actions beside it stay on one line */
+@media (min-width: 901px) {
+    .public-foot .public-dataset-name {
+        flex: 0 1 auto;
+        min-inline-size: 0;
+    }
+
+    .public-foot :is(.letters-drawer__toggle, .letters-drawer__all, .public-foot-actions, .public-project-links) {
+        flex: none;
+        flex-wrap: nowrap;
+        white-space: nowrap;
+    }
+}
+
 .public-foot-export {
     padding: 0;
     border: 0;

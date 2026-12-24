@@ -2,10 +2,11 @@
 // the combobox of the search fields, the star button of the basket and the links and rows of the
 // detail dialogs. Kept here so the views do not each carry their own copy.
 
-import { escapeHtml, personKey, personAuthority, placeKey, showToast, subjectKey, findCorrespondent } from '../utils.js';
+import { escapeHtml, personKey, personAuthority, showToast, subjectKey, findCorrespondent } from '../utils.js';
 import { BASKET_LIMITS, LETTER_FEATURES, NO_LANGUAGE, languageLabel } from '../constants.js';
 import { isInBasket, addToBasket, removeFromBasket } from '../basket.js';
 import { state } from '../state-manager.js';
+import { letterPlaces, placeHints } from '../place-model.js';
 
 // German enumeration: "a", "a und b", "a, b und c"
 function joinGerman(parts) {
@@ -28,8 +29,15 @@ function mentionedName(key, letters) {
 // Without own letters the filter holds the letters that mention the person, and the words say so
 const isMentionFilter = (key, letters) => !findCorrespondent(key, letters) && Boolean(mentionedName(key, letters));
 
-function placeName(key, letters) {
-    return letters.find(l => placeKey(l.place_sent) === key)?.place_sent?.name || key;
+// Of two entries with the same name the hint says which one is meant
+function placeName(key, letters, role = 'sent') {
+    let name = null;
+    for (const letter of letters) {
+        name = letterPlaces(letter, role).get(key)?.name;
+        if (name) break;
+    }
+    const hint = placeHints(letters).get(key);
+    return `${name || key}${hint ? ` (${hint})` : ''}`;
 }
 
 function subjectLabel(key, letters) {
@@ -71,7 +79,12 @@ export function selectionMarks(filters, letters) {
         if (filters.partner) add('partner', personName(filters.partner, letters), ' und ');
     }
     if (filters.mention) add('mention', `Erwähnung von ${personName(filters.mention, letters)}`);
-    if (filters.place) add('place', placeName(filters.place, letters));
+    if (filters.place) {
+        // Only where receiving places exist does a bare name leave open which one is meant
+        const name = placeName(filters.place, letters);
+        add('place', letters.some(letter => letter.places_received?.length) ? `abgesandt in ${name}` : name);
+    }
+    if (filters.receiving) add('receiving', `empfangen in ${placeName(filters.receiving, letters, 'received')}`);
     if (filters.temporal?.undated) {
         add('time', 'ohne Jahr');
     } else if (filters.temporal) {
@@ -113,6 +126,7 @@ export function describeFilters(filters, letters) {
     }
     if (filters.mention) parts.push(`Erwähnung von „${personName(filters.mention, letters)}“`);
     if (filters.place) parts.push(`Absendeort „${placeName(filters.place, letters)}“`);
+    if (filters.receiving) parts.push(`Empfangsort „${placeName(filters.receiving, letters, 'received')}“`);
     if (filters.subject) parts.push(`Thema „${subjectLabel(filters.subject, letters)}“`);
     if (filters.temporal?.undated) {
         parts.push('Briefen ohne Jahr');

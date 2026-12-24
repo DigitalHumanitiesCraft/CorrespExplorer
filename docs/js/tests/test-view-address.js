@@ -29,6 +29,7 @@ export const ViewAddressTests = {
             name: 'Frühere Adressen führen mit Filtern und Person an den neuen Ort',
             run() {
                 assert(open('view=questions').view === 'overview', 'Fragen');
+                assert(open('view=spacetime&place=2778067&year=1913').query === 'view=place-years&place=2778067&year=1913', 'Raum-Zeit');
                 assert(open('view=chronik&layout=compact&year=1900').query === 'view=letters&layout=compact&year=1900&variant=chronik', 'Chronik');
                 assert(open('view=mentions-flow&person=1&langs=fr').query === 'view=persons&person=1&langs=fr', 'Erwähnungen einer Person');
                 assert(open('view=mentions-flow&mention=1&langs=fr').query === 'view=persons&langs=fr&person=1', 'Filter Erwähnung');
@@ -44,7 +45,7 @@ export const ViewAddressTests = {
                     assert(result.view !== view && result.params.get('year') === '1900', `${view} führt zu ${result.view}`);
                     assert(/^Dieser Bestand enthält .+\. Gezeigt wird die .+\.$/.test(result.notice), result.notice);
                 }
-                assert(open('view=spacetime', { without: ['map', 'spacetime'] }).view === 'places', 'Orte ohne Koordinaten');
+                assert(open('view=spacetime', { without: ['place-years'] }).view === 'places', 'nur ein Jahr');
                 assert(open('view=map', { without: ['map', 'places'] }).view === 'overview', 'ohne Orte');
                 assert(open('view=topics', { without: ['topics'] }).notice === 'Dieser Bestand enthält keine Angaben zu Themen. Gezeigt wird die Übersicht.', 'Themen');
                 const mentions = open('view=mentions-flow&person=1', { hasMentions: false });

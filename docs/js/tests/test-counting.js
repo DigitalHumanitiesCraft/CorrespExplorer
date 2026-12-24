@@ -10,7 +10,7 @@ import { indexPlaces, countLettersByPlace } from '../views/places-view.js';
 import { basketSelectionForView } from '../knowledge-path.js';
 import { buildCorrespondenceIndex, correspondenceContext } from '../views/chronik-view.js';
 import { placeCounts } from '../views/overview-view.js';
-import { aggregatePlaceYears } from '../views/spacetime-view.js';
+import { aggregatePlaceYears, lettersOffMap } from '../place-model.js';
 import { matchesLetterFilters } from '../letter-filters.js';
 import { buildComparisonData } from '../views/comparison-view.js';
 import { assert } from './test-runner.js';
@@ -99,6 +99,9 @@ export const CountingTests = {
                 const { counts, withoutPlace } = countLettersByPlace(all);
                 assertEqual(Object.keys(counts).sort().join(), places, 'Orte der Zählung');
                 assertEqual(withoutPlace, 5, 'Briefe mit „s. l.“ stehen ohne Ort');
+                const years = aggregatePlaceYears(all);
+                assertEqual(years.places.map(place => place.key).sort().join(), places, 'Orte nach Jahren');
+                assertEqual(years.withoutPlace, 5, 'Briefe ohne Ort nach Jahren');
                 for (const name of ['Unbekannt', 's. l.', 'S.l.', 'o. O.', 'o.O.', '[o. O.]', 'ohne Ort', 'Unknown', '?']) {
                     assert(!isKnownPlace({ name }), `${name} ist kein Ort`);
                 }
@@ -114,7 +117,7 @@ export const CountingTests = {
                 const located = index => [
                     summarizeCorpus(all, index).places.get(STUTTGART).located,
                     Object.hasOwn(aggregateLettersByPlace(all, index.places), STUTTGART),
-                    aggregatePlaceYears(all, index.places).places.length === 1,
+                    !lettersOffMap(all, index.places).withoutCoordinates.some(l => l.place_sent.geonames_id === STUTTGART),
                     placeCounts(all, index.places).get(STUTTGART).lat !== null,
                     indexPlaces(all, index.places)[STUTTGART].hasCoordinates
                 ].join();

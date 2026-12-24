@@ -23,11 +23,6 @@ computed answer: yes, no, or manual where no robust selector exists. A "no" is a
 assigned to a story, the design or the data, not a failure of this script; the exit code is 1 only
 when the script itself cannot run a probe. The mode is deliberately not part of the smoke test.
 
-The twelve tasks of the operation test of the space-time view (2026-11-14) are not recorded in the
-repository (testing.md, "Bedienprüfung der Raum-Zeit-Ansicht"). Their subjects are reconstructed from
-the scripts of the testing session; they test operation, not figures, and stay manual. Where a task
-names places, a reference figure is computed.
-
 Design decisions: single-file script with inline dependencies (house style, script regime, like
 tests/browser/smoke.py); Playwright is imported only in the browser mode. Probes compare tokens of
 the computed answer with the text a view renders, after removing German thousands separators, so a
@@ -301,23 +296,30 @@ def _first_entity(selector: str, index: int = 0) -> Callable:
     )
 
 
-def _year_choice_max(page) -> str:
-    options = page.locator("#spacetime-year option").all_inner_texts()
-    counted = [o for o in options if ":" in o]
-    return (
-        max(counted, key=lambda o: _as_int(o.split(":", 1)[1]))
-        if counted
-        else "keine Jahresauswahl"
-    )
+def _place_table(page) -> list[list[str]]:
+    page.click("#py-table .chart-table__switch")
+    page.wait_for_timeout(300)
+    return _table_rows(page, "py-table")
 
 
-def _spacetime_place(name: str) -> Callable:
+def _place_row(page, name: str) -> list[str] | None:
+    return next((row for row in _place_table(page) if row and row[0] == name), None)
+
+
+def _place_peak_year(name: str) -> Callable:
     def read(page) -> str:
-        rows = page.locator("#spacetime-places .st-place").all_inner_texts()
-        return next(
-            (r.replace("\n", " ") for r in rows if r.startswith(name)),
-            f"{name} fehlt in der Liste",
-        )
+        row = _place_row(page, name)
+        if row is None:
+            return f"{name} fehlt in der Ansicht"
+        return max(row[4].split(", "), key=lambda year: _as_int(year.split(": ")[1]))
+
+    return read
+
+
+def _place_total(name: str) -> Callable:
+    def read(page) -> str:
+        row = _place_row(page, name)
+        return " | ".join(row) if row else f"{name} fehlt in der Ansicht"
 
     return read
 
@@ -543,27 +545,11 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
     )
     correspdesc = xml_text.count("<correspDesc") if xml_text is not None else None
 
-    def place_years(key: str) -> tuple[int, int, Counter[int]]:
+    def place_years(key: str) -> tuple[int, Counter[int]]:
         own = [lt for lt in letters if place_key(lt.get("place_sent")) == key]
-        return (
-            len(own),
-            sum(
-                1
-                for lt in own
-                if valid_year(lt) and lt["place_sent"].get("lat") is not None
-            ),
-            Counter(y for y in map(valid_year, own) if y),
-        )
+        return len(own), Counter(y for y in map(valid_year, own) if y)
 
     rabat = next((k for k, n in place_names.items() if n == "Rabat"), None)
-    places_1900 = {
-        place_key(lt["place_sent"])
-        for lt in letters
-        if valid_year(lt) == 1900
-        and known_place(lt.get("place_sent"))
-        and lt["place_sent"].get("lat") is not None
-    }
-
     def drawer(tokens: Iterable[str]) -> Probe:
         return Probe(_drawer, tuple(tokens))
 
@@ -679,9 +665,9 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
             "US-41",
             "In welchem Jahr kamen die meisten Briefe aus Paris, wie viele?",
             f"{paris_year} mit {num(paris_year_n)} Briefen",
-            "spacetime",
+            "place-years",
             {"place": PARIS},
-            Probe(_year_choice_max, (str(paris_year), str(paris_year_n))),
+            Probe(_place_peak_year("Paris"), (str(paris_year), str(paris_year_n))),
         )
     )
     add(
@@ -1068,82 +1054,20 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
         )
     )
 
-    # Operation test of the space-time view, 2026-11-14; subjects reconstructed, see the module docstring
-    _, paris_drawn, paris_years = place_years(PARIS)
-    _, graz_drawn, _ = place_years(GRAZ)
-    _, leipzig_drawn, _ = place_years(LEIPZIG)
-    space_time = [
-        (
-            "a",
-            "Briefe um 1900 in der schrägen Sicht und von vorn: welche Orte, Jahr an der Achse abgelesen",
-            f"Bezug: {num(len(places_1900))} Orte mit Koordinaten haben Briefe im Jahr 1900",
-            None,
-        ),
-        (
-            "b",
-            "Paris finden, seine Säule wählen und ein Jahr wählen",
-            f"Bezug: Paris {num(paris_drawn)} Briefe mit Jahr und Koordinaten in {len(paris_years)} Jahren, meiste {paris_year} ({paris_year_n})",
-            Probe(_spacetime_place("Paris"), ("Paris", str(paris_drawn))),
-        ),
-        (
-            "c",
-            "Rabat finden, in der Figur und in der Ortsliste, und wählen",
-            f"Bezug: Rabat {num(place_years(rabat)[1])} Briefe mit Jahr und Koordinaten"
-            if rabat
-            else "Rabat nicht in den Daten",
-            Probe(_spacetime_place("Rabat"), ("Rabat", str(place_years(rabat)[1])))
-            if rabat
-            else None,
-        ),
-        (
-            "d",
-            "Graz wählen und mit Leipzig vergleichen, auch von vorn",
-            f"Bezug: Graz {num(graz_drawn)}, Leipzig {num(leipzig_drawn)} Briefe mit Jahr und Koordinaten",
-            Probe(_spacetime_place("Graz"), ("Graz", str(graz_drawn))),
-        ),
-        ("e", "Sprachen umschalten und die Farben der Säulen lesen", "", None),
-        (
-            "f",
-            "Marken im dichten Mitteleuropa treffen: Ort und Jahr unter dem Zeiger",
-            "",
-            None,
-        ),
-        (
-            "g",
-            "Sich verirren und zurückfinden: Blickrichtungen und Zurücksetzen",
-            "",
-            None,
-        ),
-        ("h", "Ort und Jahr per Klick wählen und die Wahl wieder lösen", "", None),
-        (
-            "i",
-            "Den Zeitraum mit den Reglern der Seitenleiste einengen, auch auf ein Jahr",
-            "",
-            None,
-        ),
-        ("j", "Die Aufgaben b, c und h nur mit der Tastatur", "", None),
-        (
-            "k",
-            "Die Ansicht bei 360 x 740 Pixeln: Graz antippen, Rabat in der Liste erreichen",
-            "",
-            None,
-        ),
-        ("l", "Reduzierte Bewegung und 200 Prozent Zoom", "", None),
-    ]
-    for letter_id, question, answer, probe in space_time:
+    # Places by years. They replaced the space-time view, whose operation test of 2026-11-14 asked about
+    # its cameras, its language colours and its year select; those tasks went with that view.
+    rows = [("a", "Paris", PARIS), ("b", "Graz", GRAZ), ("c", "Leipzig", LEIPZIG)]
+    if rabat:
+        rows.append(("d", "Rabat", rabat))
+    for letter_id, name, key in rows:
+        total, years = place_years(key)
         add(
             Task(
-                f"ST-{letter_id}",
-                question,
-                answer or "keine berechenbare Antwort, Bedienaufgabe",
-                "spacetime",
-                probe=probe,
-                manual="Bedienaufgabe der Prüfung vom 2026-11-14, im Repository nicht festgehalten; "
-                + (
-                    "die Probe liest nur die Bezugszahl der Ortsliste."
-                    if probe
-                    else "von Hand mit Zeiger und Tastatur."
-                ),
+                f"OJ-{letter_id}",
+                f"Wie viele Briefe kamen aus {name}, und wie viele davon haben kein eindeutiges Jahr?",
+                f"{num(total)} Briefe, {num(total - sum(years.values()))} ohne Jahr",
+                "place-years",
+                probe=Probe(_place_total(name), (name, str(total))),
             )
         )
     return t

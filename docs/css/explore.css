@@ -899,7 +899,8 @@
 
     /* Map mobile */
     #map {
-        height: calc(100dvh - var(--navbar-height) - 60px);
+        /* The view header above and the letters line below stay in view with the map */
+        height: max(20rem, calc(100dvh - var(--navbar-height) - 15.5rem));
     }
 
     .map-legend {
