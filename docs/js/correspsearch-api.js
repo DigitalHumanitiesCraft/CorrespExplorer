@@ -111,7 +111,7 @@ async function fetchPage(url, signal) {
  * @returns {string|null}
  */
 export function correspSearchShareUrl(sourceInfo) {
-    // The start page marks API queries as correspsearch, other URLs as url
+    // The import dialog marks API queries as correspsearch, other URLs as url
     const source = ['correspsearch', 'url'].includes(sourceInfo?.type) ? sourceInfo.source : null;
     return source && isCorrespSearchUrl(source) ? source : null;
 }
@@ -237,7 +237,7 @@ export function datasetFromPages(pages) {
             sourceCitation: typeof letter?.source === 'string' ? byId.get(letter.source.replace(/^#/, '')) : null
         }));
     });
-    // A query without hits is no dataset; the start page reports it instead of opening an empty explorer
+    // A query without hits is no dataset; the import dialog reports it instead of opening an empty explorer
     if (csLetters.length === 0) {
         throw new Error('Die correspSearch-Abfrage liefert keine Briefe. Bitte prüfen Sie die Parameter der URL, etwa Zeitraum, Person oder Ort.');
     }

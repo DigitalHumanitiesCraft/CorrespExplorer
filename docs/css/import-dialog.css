@@ -1,3 +1,70 @@
+/* Briefdaten öffnen: the source of one's own data */
+.data-source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm) var(--space-md);
+}
+
+.data-source .btn {
+    min-block-size: 44px;
+}
+
+.data-source__drop {
+    color: var(--color-text-light);
+}
+
+@media (hover: none) {
+    .data-source__drop {
+        display: none;
+    }
+}
+
+#url-form {
+    margin-block-start: var(--space-xl);
+}
+
+#url-form label {
+    display: block;
+    margin-block-end: var(--space-xs);
+    font-weight: 600;
+}
+
+.data-source__url {
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+    min-block-size: 44px;
+    padding-inline: var(--space-md);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+}
+
+.modal-body .data-status {
+    margin: var(--space-lg) 0 0;
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+}
+
+.modal-body .data-status--error {
+    padding-inline-start: var(--space-md);
+    border-inline-start: 3px solid var(--color-error);
+}
+
+/* Files over the page: the whole window takes them */
+body.drag-over::after {
+    content: '';
+    position: fixed;
+    inset: var(--space-xs);
+    z-index: var(--z-toast);
+    border: 3px dashed var(--color-primary);
+    border-radius: var(--radius-md);
+    pointer-events: none;
+}
+
+/* Bestand öffnen: counts and additions */
 .config-summary {
     margin: 0 0 var(--space-lg);
     font-weight: 600;

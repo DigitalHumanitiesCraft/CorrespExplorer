@@ -2,7 +2,7 @@
 
 Research data that may not be bundled (see knowledge/data.md, Stefan Zweig Digital) stay where
 they are. The server answers data/local/files.json with the list of XML files in the folder,
-so http://localhost:<port>/index.html?files=data/local/files.json loads the whole corpus.
+so http://localhost:<port>/explore.html?files=data/local/files.json loads the whole corpus.
 
 Usage: python verification/serve_local_corpus.py <corpus dir> [--port 8000]
 """
@@ -76,7 +76,7 @@ def main() -> None:
     server = ThreadingHTTPServer(
         ("127.0.0.1", args.port), partial(Handler, directory=str(DOCS))
     )
-    print(f"http://localhost:{args.port}/index.html?files=data/local/files.json")
+    print(f"http://localhost:{args.port}/explore.html?files=data/local/files.json")
     server.serve_forever()
 
 

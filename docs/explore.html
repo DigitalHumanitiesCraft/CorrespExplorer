@@ -35,6 +35,7 @@
     <link rel="stylesheet" href="css/person-profile.css">
     <link rel="stylesheet" href="css/calendar-history.css">
     <link rel="stylesheet" href="css/exchange-year-chart.css">
+    <link rel="stylesheet" href="css/import-dialog.css">
     <link rel="stylesheet" href="css/site-frame.css">
     <script type="module" src="js/site-frame.js"></script>
 </head>
@@ -55,7 +56,7 @@
     <div id="load-error" class="error-message hidden" role="alert">
         <h2>Datensatz konnte nicht geladen werden</h2>
         <p id="load-error-text"></p>
-        <a href="index.html">Zur Startseite</a>
+        <a href="index.html">Hugo Schuchardt Archiv öffnen</a>
     </div>
 
     <!-- Result count after filtering, for screen readers -->
@@ -93,12 +94,10 @@
         </nav>
         <div class="nav-links">
             <button type="button" id="sidebar-toggle" class="nav-link filter-sidebar-toggle" aria-controls="explore-sidebar" aria-expanded="false" hidden>Filter</button>
-            <input id="file-input" class="visually-hidden" type="file" accept=".xml,application/xml,text/xml" multiple>
-            <label for="file-input" class="dashboard-import">CMIF öffnen</label>
+            <button type="button" id="open-data" class="dashboard-import" aria-label="Eigene Briefdaten öffnen"><span class="dashboard-import__own">Eigene </span><span class="dashboard-import__what">Briefdaten </span>öffnen</button>
             <button type="button" class="nav-link" popovertarget="dashboard-tools" aria-label="Weitere Werkzeuge">Mehr</button>
             <div id="dashboard-tools" popover>
             <a href="explore.html?json=data/hsa-letters.json&amp;view=comparison&amp;compareA=34446283&amp;compareB=18030027&amp;compareYear=1913" class="nav-link">HSA-Briefwechsel vergleichen</a>
-            <a href="index.html?dataset=hsa#classic-preview" class="nav-link">Beispielbrief und URL-Import</a>
             <a href="wissenskorb.html" class="nav-link basket-nav-link" title="Wissenskorb" id="basket-nav-link">
                 <i class="fas fa-star" aria-hidden="true"></i>
                 <span class="nav-link-text">Korb</span>
@@ -107,8 +106,6 @@
             </div>
         </div>
     </header>
-    <div id="error-message" role="alert"></div>
-    <div id="loading-state" role="status"><span id="loading-text"></span></div>
 
     <!-- Main Container -->
     <div class="container">
@@ -885,12 +882,103 @@
         </div>
     </div>
 
+    <!-- Source of one's own letter data -->
+    <div id="data-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="data-modal-title">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="data-modal-title">Briefdaten öffnen</h3>
+                <button class="modal-close" aria-label="Schließen">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>CMIF ist das Austauschformat, in dem Editionen die Metadaten ihrer Briefe veröffentlichen.</p>
+                <div class="data-source">
+                    <input id="file-input" class="hidden" type="file" accept=".xml,application/xml,text/xml" multiple>
+                    <button type="button" id="file-choose" class="btn btn-primary">Dateien auswählen</button>
+                    <span class="data-source__drop">oder auf die Seite ziehen</span>
+                </div>
+                <form id="url-form" novalidate>
+                    <label for="url-input">Adresse im Netz</label>
+                    <div class="data-source">
+                        <input type="url" id="url-input" class="data-source__url" placeholder="https://" autocomplete="off" spellcheck="false">
+                        <button type="submit" id="url-submit" class="btn btn-secondary">Laden</button>
+                    </div>
+                </form>
+                <p id="loading-state" class="data-status hidden" role="status"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i> <span id="loading-text"></span></p>
+                <p id="error-message" class="data-status data-status--error hidden" role="alert"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dataset Configuration Modal -->
+    <div id="config-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="config-modal-title">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="config-modal-title">Bestand öffnen</h3>
+                <button class="modal-close" aria-label="Schließen">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Dataset Summary -->
+                <p class="config-summary" id="config-summary"><span id="config-letters-count">0</span> Briefe, <span id="config-persons-count">0</span> Personen, <span id="config-places-count">0</span> Orte</p>
+
+                <p class="config-hint hidden" id="config-import-status" role="status"></p>
+
+                <!-- Enrichment Options -->
+                <div class="config-section">
+                    <p class="config-hint">Diese Angaben lassen sich aus Wikidata ergänzen:</p>
+
+                    <div class="config-option" id="config-option-coordinates">
+                        <label class="config-checkbox">
+                            <input type="checkbox" id="enrich-coordinates" checked>
+                            <span class="checkmark"></span>
+                            <span class="config-label">
+                                <strong>Koordinaten der Orte für die Karte</strong>
+                                <span class="config-sublabel" id="enrich-coordinates-info">0 Orte mit GeoNames-ID</span>
+                            </span>
+                        </label>
+                    </div>
+
+                    <div class="config-option">
+                        <label class="config-checkbox">
+                            <input type="checkbox" id="enrich-persons">
+                            <span class="checkmark"></span>
+                            <span class="config-label">
+                                <strong>Lebensdaten aller Personen</strong>
+                                <span class="config-sublabel" id="enrich-persons-info">0 Personen mit Normdatensatz</span>
+                            </span>
+                        </label>
+                    </div>
+
+                    <p class="config-hint hidden" id="config-duration" role="status"></p>
+                </div>
+
+                <!-- Actions -->
+                <div class="config-actions">
+                    <button id="config-skip-btn" class="btn btn-secondary">
+                        Ohne Ergänzung öffnen
+                    </button>
+                    <button id="config-start-btn" class="btn btn-primary">
+                        Ergänzen und öffnen
+                    </button>
+                </div>
+
+                <!-- Progress (hidden initially) -->
+                <div class="config-progress hidden" id="config-progress">
+                    <div class="progress-header">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p class="progress-text" id="config-progress-text">Lade Daten von Wikidata...</p>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="config-progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Scripts -->
     <script src="vendor/maplibre-gl/maplibre-gl.js"></script>
     <script src="vendor/d3/d3.v7.min.js"></script>
     <script src="vendor/d3-sankey/d3-sankey.min.js"></script>
-    <link rel="stylesheet" href="css/import-dialog.css">
     <script src="js/upload.js" type="module"></script>
     <script src="js/explore.js" type="module"></script>
 </body>

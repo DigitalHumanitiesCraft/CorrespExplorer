@@ -242,17 +242,22 @@ function getFirstAvailableView() {
 async function init() {
     initDOMCache();
 
+    // upload.js reads the file list and opens the holding from this tab
+    if (new URLSearchParams(window.location.search).has('files')) {
+        hideLoading();
+        return;
+    }
+
     try {
         const data = await loadData();
 
         if (!data) {
-            // Nothing uploaded and no ?json= path: the start page says why and offers the datasets.
-            // A link of the retired tutorial (demo=true) never named a dataset, so it gets no notice.
-            // Only a URL that carries view or filter state is a shared link; a bare call gets no notice either.
+            // Nothing opened in this tab and no ?json= path: the bundled archive opens instead.
+            // Only an address with view or filter state is a shared link whose data lay in another
+            // tab; upload.js says so over the archive. The retired tutorial (demo=true) never named any.
             const params = new URLSearchParams(window.location.search);
-            window.location.href = params.has('demo')
-                ? 'explore.html?json=data/hsa-letters.json&view=overview'
-                : window.location.search.length > 1 ? 'index.html?notice=dataset-missing' : 'index.html';
+            const missing = window.location.search.length > 1 && !params.has('demo');
+            window.location.replace(`explore.html?json=data/hsa-letters.json&view=overview${missing ? '&notice=dataset-missing' : ''}`);
             return;
         }
 
@@ -595,7 +600,7 @@ async function loadData() {
     try {
         stored = await readDataset();
     } catch {
-        throw new Error('Der hochgeladene Datensatz in diesem Tab ist nicht lesbar. Bitte laden Sie ihn auf der Startseite erneut.');
+        throw new Error('Der hochgeladene Datensatz in diesem Tab ist nicht lesbar. Bitte öffnen Sie die Datei erneut.');
     }
 
     // A shared correspSearch link names its query and loads it again, also over another dataset
@@ -1126,7 +1131,7 @@ function hideLoading() {
     }
 }
 
-// A dataset that cannot be loaded is reported on the page, with the way back to the start page
+// A dataset that cannot be loaded is reported on the page, with a way to the bundled archive
 function showError(message) {
     hideLoading();
     const box = document.getElementById('load-error');
