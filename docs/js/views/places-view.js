@@ -415,6 +415,8 @@ function renderPlaceDetail(placeId) {
     }
 
     const timelineContainer = elements.getById('place-timeline');
+    // The line on letters without a year of the place shown before
+    timelineContainer?.parentElement.querySelector(':scope > .no-data')?.remove();
     const years = Object.keys(yearCounts).map(Number);
     if (timelineContainer && years.length > 0) {
         const yearMin = Math.min(...years);
@@ -427,9 +429,10 @@ function renderPlaceDetail(placeId) {
             bars.push(`<div class="entity-mini-timeline-bar" style="height: ${height}%" title="${y}: ${count}"></div>`);
         }
         timelineContainer.innerHTML = bars.join('');
-        const dated = Object.values(yearCounts).reduce((sum, n) => sum + n, 0);
-        const withoutYear = filteredCount - dated;
-        timelineContainer.title = withoutYear ? `${plural(withoutYear, 'Brief', 'Briefe')} ohne eindeutiges Jahr` : '';
+        const withoutYear = filteredCount - Object.values(yearCounts).reduce((sum, n) => sum + n, 0);
+        if (withoutYear) {
+            timelineContainer.insertAdjacentHTML('afterend', `<p class="no-data">dazu ${plural(withoutYear, 'Brief', 'Briefe')} ohne eindeutiges Jahr</p>`);
+        }
     } else if (timelineContainer) {
         timelineContainer.innerHTML = '<p class="no-data">Keine Zeitdaten</p>';
     }
