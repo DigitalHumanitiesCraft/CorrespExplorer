@@ -4,7 +4,7 @@
 // of who wrote to whom, of contemporaries or of topics, kept because it serves other questions.
 
 import { initViewMenu } from '../view-menu.js';
-import { debounce, foldText, searchableText, motionMs, personKey, letterSenders, letterRecipients, escapeHtml, subjectsByKey } from '../utils.js';
+import { debounce, foldText, searchableText, motionMs, personKey, letterSenders, letterRecipients, letterParties, escapeHtml, subjectsByKey } from '../utils.js';
 import { NETWORK_DEFAULTS } from '../constants.js';
 import { elements } from '../dom-cache.js';
 import { formatNumber, plural } from '../formatters.js';
@@ -271,8 +271,7 @@ export function buildCorrespondenceNetwork(letters, minLetters, maxNodes) {
     letters.forEach(letter => {
         const senders = letterSenders(letter);
         const recipients = letterRecipients(letter);
-        new Map([...senders, ...recipients].map(p => [personKey(p), p]))
-            .forEach((person, key) => { if (key) touch(key, person, letter.year); });
+        letterParties(letter).forEach((person, key) => touch(key, person, letter.year));
         // Every sender is joined with every recipient, but not with those who sent it beside them
         for (const [sender, recipient] of senders.flatMap(s => recipients.map(r => [s, r]))) {
             const from = personKey(sender);
@@ -540,14 +539,8 @@ const LABEL_GAP = 4;
 export function findEgo(letters) {
     const counts = new Map();
     letters.forEach(letter => {
-        // A person counts once per letter, also when named as sender and recipient
-        const keys = new Map();
-        [...letterSenders(letter), ...letterRecipients(letter)].forEach(person => {
-            const key = personKey(person);
-            if (key && !keys.has(key)) keys.set(key, person.name || key);
-        });
-        keys.forEach((name, key) => {
-            const entry = counts.get(key) || { id: key, name, count: 0 };
+        letterParties(letter).forEach((person, key) => {
+            const entry = counts.get(key) || { id: key, name: person.name || key, count: 0 };
             entry.count++;
             counts.set(key, entry);
         });
@@ -1142,17 +1135,6 @@ const EGO_GAP = 0.24;
 const EGO_LABELS = { wide: 3, narrow: 2 };
 const EGO_OUTER_LABELS = { wide: 4, narrow: 1 };
 const EGO_NARROW = 600;
-
-
-// Sender and recipients of a letter, each person once
-function letterParties(letter) {
-    const parties = new Map();
-    [...letterSenders(letter), ...letterRecipients(letter)].forEach(person => {
-        const key = personKey(person);
-        if (key && !parties.has(key)) parties.set(key, person);
-    });
-    return parties;
-}
 
 // Time of a letter as a fractional year, or null without a usable year
 function letterTime(letter) {

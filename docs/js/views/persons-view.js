@@ -3,7 +3,7 @@
 
 import { addEntityToBasket, isInBasket } from '../basket.js';
 import { enrichPerson, formatLifeDates, formatPlaces, buildExternalLinks } from '../wikidata-enrichment.js';
-import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, mentionKeyIn, personAuthority, letterSenders, letterRecipients, letterParties, foldText, searchableText, findCorrespondent } from '../utils.js';
+import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, mentionKeyIn, personAuthority, letterSenders, letterRecipients, letterParties, personsByKey, foldText, searchableText, findCorrespondent } from '../utils.js';
 import { getPersonPrecisionClass } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { authorityUrl, buildCorrespSearchUrl, detailRow, toggleBasketButton } from './view-support.js';
@@ -86,21 +86,18 @@ export function renderPersonsList() {
             letters: 0
         };
         personsMap[key][role]++;
-        // The large figure counts letters, so a letter that names the person in both roles counts once
-        if (!seenInLetter.has(key)) personsMap[key].letters++;
-        seenInLetter.add(key);
     };
-    let seenInLetter = new Set();
     const filtered = deps.getFilteredLetters();
     filtered.forEach(letter => {
-        seenInLetter = new Set();
-        letterSenders(letter).forEach(sender => count(sender, 'sent'));
-        letterRecipients(letter).forEach(recipient => count(recipient, 'received'));
+        personsByKey(letterSenders(letter)).forEach(sender => count(sender, 'sent'));
+        personsByKey(letterRecipients(letter)).forEach(recipient => count(recipient, 'received'));
+        // The large figure counts letters, so a letter that names the person in both roles counts once
+        for (const key of letterParties(letter).keys()) personsMap[key].letters++;
     });
     // Each person in the colour of the most frequent language of their letters, as in the circle,
     // explained by the shared key above the list (rules 2 and 5)
     deps.renderLanguageKey?.(document.getElementById('persons-key'));
-    const languageOf = dominantLanguages(filtered, letter => letterParties(letter).map(personKey));
+    const languageOf = dominantLanguages(filtered, letter => [...letterParties(letter).keys()]);
 
     const holding = deps.getAllLetters();
     if (comparisonHolding !== holding) {
@@ -374,11 +371,11 @@ function notInSelection(term, filtered) {
     if (!term || filtered.length === all.length) return '';
     const found = new Map();
     for (const letter of all) {
-        for (const person of new Map(letterParties(letter).map(p => [personKey(p), p])).values()) {
-            if (!personKey(person) || !searchableText(person.name || '').includes(term)) continue;
-            const entry = found.get(personKey(person)) || { name: person.name, letters: 0 };
+        for (const [key, person] of letterParties(letter)) {
+            if (!searchableText(person.name || '').includes(term)) continue;
+            const entry = found.get(key) || { name: person.name, letters: 0 };
             entry.letters++;
-            found.set(personKey(person), entry);
+            found.set(key, entry);
         }
     }
     const first = [...found.values()].sort((a, b) => b.letters - a.letters).slice(0, 3);
@@ -390,7 +387,7 @@ export function topicTotals(letters) {
     const totals = new Map();
     for (const letter of letters) {
         const bare = !letter.mentions?.subjects?.length;
-        for (const key of new Set(letterParties(letter).map(personKey))) {
+        for (const key of letterParties(letter).keys()) {
             const entry = totals.get(key) || { all: 0, bare: 0 };
             entry.all++;
             if (bare) entry.bare++;
@@ -501,7 +498,7 @@ function showPersonDetail(personId) {
     // A person without an authority record is in no index; the letters still name it
     if (!person) {
         for (const letter of deps.getAllLetters()) {
-            person = letterParties(letter).find(p => personKey(p) === personId);
+            person = letterParties(letter).get(personId);
             if (person) break;
         }
     }

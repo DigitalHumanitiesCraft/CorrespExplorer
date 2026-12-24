@@ -5,7 +5,7 @@ import { findEgo } from './network-view.js';
 import { openLetterEvidence, setDrawerOpen, shownEvidence } from './letters-drawer.js';
 import { renderExchangeYearChart } from './exchange-year-chart.js';
 import { languageLabel } from '../constants.js';
-import { debounce, escapeHtml, isKnownPlace, letterSenders, letterRecipients, personKey, placeKey, subjectsByKey } from '../utils.js';
+import { debounce, escapeHtml, isKnownPlace, letterSenders, letterRecipients, letterParties, personKey, placeKey, subjectsByKey } from '../utils.js';
 import { plural } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { state } from '../state-manager.js';
@@ -14,7 +14,7 @@ import { bindCombobox } from './view-support.js';
 
 // A letter involves a person as sender or as any of its recipients
 function involves(letter, key) {
-    return letterSenders(letter).some(p => personKey(p) === key) || letterRecipients(letter).some(r => personKey(r) === key);
+    return letterParties(letter).has(key);
 }
 
 /**
@@ -177,7 +177,7 @@ function selectionCounts() {
         counted = new Map();
         for (const letter of letters) {
             const keys = comparisonMode === 'places' ? [placeKey(letter.place_sent)]
-                : [...letterSenders(letter), ...letterRecipients(letter)].map(personKey);
+                : letterParties(letter).keys();
             for (const key of new Set(keys)) if (key) counted.set(key, (counted.get(key) || 0) + 1);
         }
     }
@@ -225,7 +225,6 @@ function calculateComparisonMetrics(letters) {
             yearRange: null,
             topPlaces: [],
             topTopics: [],
-            topCorrespondents: [],
             languages: {}
         };
     }
@@ -263,27 +262,6 @@ function calculateComparisonMetrics(letters) {
         .sort((a, b) => b.count - a.count)
         .slice(0, 5);
 
-    // Top correspondents
-    const personCounts = new Map();
-    for (const letter of letters) {
-        if (letter.sender?.name) {
-            const key = personKey(letter.sender);
-            const entry = personCounts.get(key) || { name: letter.sender.name, count: 0 };
-            entry.count++;
-            personCounts.set(key, entry);
-        }
-        for (const recipient of letterRecipients(letter)) {
-            if (!recipient?.name) continue;
-            const key = personKey(recipient);
-            const entry = personCounts.get(key) || { name: recipient.name, count: 0 };
-            entry.count++;
-            personCounts.set(key, entry);
-        }
-    }
-    const topCorrespondents = Array.from(personCounts.values())
-        .sort((a, b) => b.count - a.count)
-        .slice(0, 5);
-
     // Languages
     const languages = {};
     for (const letter of letters) {
@@ -297,7 +275,6 @@ function calculateComparisonMetrics(letters) {
         yearRange,
         topPlaces,
         topTopics,
-        topCorrespondents,
         languages
     };
 }

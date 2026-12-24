@@ -13,7 +13,7 @@
 // period stands as chosen against the whole and can be moved or released there.
 
 import { LANGUAGE_COLORS, LETTER_FEATURES, NO_LANGUAGE, languageLabel } from '../constants.js';
-import { escapeHtml, showToast, axisYear, isOffYearAxis, isMultiYearSpan, letterRecipients, letterParties, personKey } from '../utils.js';
+import { escapeHtml, showToast, axisYear, isOffYearAxis, isMultiYearSpan, letterRecipients, letterParties } from '../utils.js';
 import { addLettersToBasket } from '../basket.js';
 import { state } from '../state-manager.js';
 import { renderDataTable, readTokens } from './view-support.js';
@@ -818,7 +818,7 @@ function sideNames(centre) {
 // The person object of the centre, for life dates and ages
 function centrePerson(centre) {
     for (const letter of deps.getAllLetters()) {
-        const person = letterParties(letter).find(p => personKey(p) === centre.key);
+        const person = letterParties(letter).get(centre.key);
         if (person) return person;
     }
     return null;

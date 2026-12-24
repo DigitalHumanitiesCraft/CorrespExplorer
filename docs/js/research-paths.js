@@ -36,11 +36,7 @@ export function summarizeCorpus(letters, indices = {}) {
     for (const letter of letters) {
         // A person seen once with and once without authority id stays two keys (ADR-001)
         // Once per letter, also for a person who is sender and recipient of it
-        const seen = new Set();
-        for (const person of letterParties(letter)) {
-            const key = personKey(person);
-            if (!key || seen.has(key)) continue;
-            seen.add(key);
+        for (const [key, person] of letterParties(letter)) {
             bump(persons, key, { key, name: person.name || key, identified: Boolean(person.id) });
         }
 

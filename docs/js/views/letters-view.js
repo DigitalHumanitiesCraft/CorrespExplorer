@@ -4,7 +4,7 @@
 // groups and rows (renderLetterGroups).
 
 import { isInBasket } from '../basket.js';
-import { debounce, escapeHtml, openModal, closeModal, personAuthority, personKey, mentionKeyIn, letterSenders, letterRecipients, letterParties, foldText, searchableText, isKnownPlace, findCorrespondent } from '../utils.js';
+import { debounce, escapeHtml, openModal, closeModal, personAuthority, personKey, mentionKeyIn, letterSenders, letterRecipients, foldText, searchableText, isKnownPlace, findCorrespondent } from '../utils.js';
 import { conflictingDay, renderLetterEvidence } from '../letter-evidence.js';
 import { dateSearchTerms, formatDateWithPrecision, formatPersonName, formatPlaceName, getDatePrecisionClass, sharedLetterLabel } from '../formatters.js';
 import { LANGUAGE_COLORS, LETTER_FEATURES, NO_LANGUAGE, isRestLanguage, languageLabel } from '../constants.js';
@@ -293,7 +293,7 @@ function haystackOf(letter) {
     let text = haystacks.get(letter);
     if (text === undefined) {
         text = searchableText([
-            ...letterParties(letter).map(p => p.name), letter.place_sent?.name,
+            ...[...letterSenders(letter), ...letterRecipients(letter)].map(p => p.name), letter.place_sent?.name,
             ...(letter.placeAlternatives || []).map(p => p.name), ...(letter.places_received || []).map(p => p.name),
             ...(letter.addresses || [letter.address]), letter.postmark, letter.signature, ...dateSearchTerms(letter), letter.dateSupplied,
             letter.language?.label || (letter.language?.code ? languageLabel(letter.language.code) : ''),

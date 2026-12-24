@@ -520,9 +520,29 @@ export function letterRecipients(letter) {
     return letter?.recipients || (letter?.recipient ? [letter.recipient] : []);
 }
 
-// Everyone who sent or received a letter, the leading sender first
+/**
+ * Persons by personKey, each once and in the given order; an entry without id and name has no key
+ * and stays out
+ * @param {Array} persons - for example the senders of one letter
+ * @returns {Map<string, Object>}
+ */
+export function personsByKey(persons) {
+    const result = new Map();
+    for (const person of persons) {
+        const key = personKey(person);
+        if (key && !result.has(key)) result.set(key, person);
+    }
+    return result;
+}
+
+/**
+ * Each person of a letter once, by personKey, the leading sender first. Every count of letters per
+ * person reads this, so someone who is sender and recipient of a letter counts once.
+ * @param {Object} letter
+ * @returns {Map<string, Object>}
+ */
 export function letterParties(letter) {
-    return [...letterSenders(letter), ...letterRecipients(letter)];
+    return personsByKey([...letterSenders(letter), ...letterRecipients(letter)]);
 }
 
 /**
@@ -534,7 +554,7 @@ export function letterParties(letter) {
 export function findCorrespondent(key, letters) {
     let unnamed = null;
     for (const letter of letters) {
-        const person = [...letterSenders(letter), ...letterRecipients(letter)].find(p => personKey(p) === key);
+        const person = letterParties(letter).get(key);
         if (person?.name) return person;
         unnamed ??= person || null;
     }
@@ -699,20 +719,13 @@ export function buildIndices(letters) {
 
     // letter_count is the number of letters a person is on: a letter that names the same person
     // as sender and recipient counts once, while as_sender and as_recipient count each role
-    let seenInLetter = new Set();
-    const countPerson = (person, role) => {
-        const key = personKey(person);
-        if (!key) return;
-        persons[key] ??= { name: person.name, id: person.id || null, authority: person.authority || null, letter_count: 0, as_sender: 0, as_recipient: 0, ...(person.isOrganization && { isOrganization: true }) };
-        if (!seenInLetter.has(key)) persons[key].letter_count++;
-        seenInLetter.add(key);
-        persons[key][role]++;
-    };
-
     for (const letter of letters) {
-        seenInLetter = new Set();
-        letterSenders(letter).forEach(sender => countPerson(sender, 'as_sender'));
-        letterRecipients(letter).forEach(recipient => countPerson(recipient, 'as_recipient'));
+        for (const [key, person] of letterParties(letter)) {
+            persons[key] ??= { name: person.name, id: person.id || null, authority: person.authority || null, letter_count: 0, as_sender: 0, as_recipient: 0, ...(person.isOrganization && { isOrganization: true }) };
+            persons[key].letter_count++;
+        }
+        for (const key of personsByKey(letterSenders(letter)).keys()) persons[key].as_sender++;
+        for (const key of personsByKey(letterRecipients(letter)).keys()) persons[key].as_recipient++;
 
         const placeId = placeKey(letter.place_sent);
         if (placeId) {

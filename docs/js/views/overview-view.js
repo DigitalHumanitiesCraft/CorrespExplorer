@@ -8,7 +8,7 @@
 // other parts are of one neutral tone and take the colour of a language only while it is chosen.
 
 import { LETTER_FEATURES, LANGUAGE_COLORS, LANGUAGE_LABELS, NO_LANGUAGE, isRestLanguage } from '../constants.js';
-import { safeUrl, datedYearRange, axisYear, personKey, placeKey, letterParties, isKnownPlace } from '../utils.js';
+import { safeUrl, datedYearRange, axisYear, placeKey, letterParties, isKnownPlace } from '../utils.js';
 import { state } from '../state-manager.js';
 import { formatNumber as number } from '../formatters.js';
 import { readTokens } from './view-support.js';
@@ -152,8 +152,7 @@ export function personYearCounts(letters) {
     for (const letter of letters) {
         const year = axisYear(letter);
         if (!year) continue;
-        for (const key of new Set(letterParties(letter).map(personKey))) {
-            if (!key) continue;
+        for (const key of letterParties(letter).keys()) {
             if (!persons.has(key)) persons.set(key, new Map());
             const years = persons.get(key);
             years.set(year, (years.get(year) || 0) + 1);
@@ -880,8 +879,8 @@ function renderPersons(filter) {
     if (!box) return;
     const base = lettersBeside('person');
     const { persons, centre, oneSided } = model;
-    const ranked = topEntries(base, letter => letterParties(letter)
-        .map(person => ({ key: personKey(person), name: person?.name })), Infinity);
+    const ranked = topEntries(base, letter => [...letterParties(letter)]
+        .map(([key, person]) => ({ key, name: person.name })), Infinity);
     setCount('dash-persons-count', countOf(ranked.length, persons.size, 'Personen'));
     document.getElementById('dash-persons-note').textContent =
         ['Die häufigsten Personen mit ihren geschriebenen und empfangenen Briefen je Jahr und insgesamt.', oneSided].filter(Boolean).join(' ');

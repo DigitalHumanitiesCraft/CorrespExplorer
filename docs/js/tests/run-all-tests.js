@@ -24,6 +24,7 @@ import { PersonProfileTests } from './test-person-profile.js';
 import { MentionsTests } from './test-mentions.js';
 import { DashboardTests } from './test-dashboard.js';
 import { ComposeTests } from './test-compose.js';
+import { CountingTests } from './test-counting.js';
 
 /**
  * Run all registered suites
@@ -36,6 +37,7 @@ export async function runAllTests() {
         CMIFParserTests,
         OverlapTests,
         AggregationTests,
+        CountingTests,
         FormattersTests,
         SecurityTests,
         ResearchPathTests,
