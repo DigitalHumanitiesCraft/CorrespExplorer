@@ -1042,6 +1042,10 @@ function renderScopeMenu(model, hasMentions) {
         const destination = href ? `href="${escapeHtml(href)}"` : 'type="button"';
         return `<${tag} ${destination} class="view-menu__item" data-value="${s.value}" title="${escapeHtml(s.title)}">${s.name}</${tag}>`;
     }).join('');
+    // One scope alone is a name with its number and nothing to choose
+    const button = elements.getById('network-scope');
+    button.disabled = scopes.length < 2;
+    button.lastElementChild.classList.toggle('hidden', button.disabled);
     syncScope();
 }
 

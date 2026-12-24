@@ -490,15 +490,15 @@ function draw() {
         const mentions = host.querySelector('.pp-mentions');
         const lists = [];
         // Around the central person there are no letters of others that could mention that person
-        if (hasMentions) lists.push(mentionList(`Wer ${name} nennt`, writers, `Kein anderer Brief ${scope}.`, writer => `${writer} nennt ${name}`, openPerson));
-        if (!person.onlyMentioned) lists.push(mentionList(`Wen ${name} nennt`, mentioned,
+        if (hasMentions) lists.push(mentionList(`${name} wird genannt von`, writers, `Kein anderer Brief ${scope}.`, writer => `${writer} nennt ${name}`, openPerson));
+        if (!person.onlyMentioned) lists.push(mentionList(`${name} nennt`, mentioned,
             around.out.length ? `In den Briefen von ${name} ist niemand verzeichnet.` : `Keine Briefe von ${name} ${scope}.`, other => `${name} nennt ${other}`, openPerson));
         // The edition does not say where a name stands, so an early mention may be a later comment
         const source = document.createElement('p');
         source.className = 'pp-note pp-note--quiet';
         const recorded = all.filter(letter => letter.mentions?.persons?.length).length;
         source.textContent = `Nennungen sind bei ${fmt(recorded)} von ${fmt(all.length)} Briefen verzeichnet und können aus dem Kommentar der Edition stammen.`;
-        mentions.append(...lists, source);
+        mentions.append(source, ...lists);
     }
     // On a scale of years only a letter without a year is missing
     const lacking = grid?.binMonths === 12 ? 'ohne Jahr' : 'ohne genaues Datum';

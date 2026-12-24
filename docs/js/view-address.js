@@ -78,7 +78,7 @@ export function resolveAddress(address, { has, hasMentions, centre }) {
         const variant = params.get('variant');
         if (variant === 'whole' && centre) {
             params.delete('variant');
-            notice = `In diesem Bestand steht ${centre.name} im Mittelpunkt, deshalb gibt es kein Gesamtnetz. Gezeigt werden die Briefpartner.`;
+            notice = `${centre.count === centre.total ? 'Alle Briefe' : `${centre.count.toLocaleString('de-DE')} von ${centre.total.toLocaleString('de-DE')} Briefen`} sind von oder an ${centre.name}, deshalb gibt es kein Gesamtnetz. Gezeigt werden die Briefpartner.`;
         } else if (variant === 'mentions' && !hasMentions) {
             params.delete('variant');
             notice = 'Dieser Bestand enthält keine Angaben zu erwähnten Personen. Gezeigt werden die Briefpartner.';

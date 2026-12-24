@@ -233,9 +233,8 @@ export function renderPersonsList() {
     // The card is no button: filtering, basket, details and correspSearch are separate controls
     container.innerHTML = persons.map(person => {
         if (person.onlyMentioned) return mentionedCard(person);
-        const total = person.letters;
         const share = person.allLetters
-            ? `<span class="person-share">${total.toLocaleString('de-DE')} von ${person.allLetters.toLocaleString('de-DE')} ${person.allLetters === 1 ? 'Brief' : 'Briefen'} zum Thema, ${formatShare(person.share)}${person.withoutTopics ? ` der ${(person.allLetters - person.withoutTopics).toLocaleString('de-DE')} mit Themenangabe` : ''}</span>` : '';
+            ? `<span class="person-share">${person.letters.toLocaleString('de-DE')} von ${person.allLetters.toLocaleString('de-DE')} ${person.allLetters === 1 ? 'Brief' : 'Briefen'} zum Thema, ${formatShare(person.share)}${person.withoutTopics ? ` der ${(person.allLetters - person.withoutTopics).toLocaleString('de-DE')} mit Themenangabe` : ''}</span>` : '';
         const inBasket = isInBasket('persons', person.key);
         const precisionClass = getPersonPrecisionClass(person.precision);
         const hasWikidataEnrichment = enrichmentData[person.key]?.source === 'wikidata';
@@ -260,7 +259,8 @@ export function renderPersonsList() {
                 <div class="person-info">
                     <div class="person-name" title="${name}">${swatch}<button type="button" class="person-filter-btn" data-id="${escapeHtml(person.key)}" title="${name} öffnen">${name}</button>${wikidataIndicator}</div>
                     <div class="person-stats">
-                        <span>${person.sent.toLocaleString('de-DE')} gesendet, ${person.received.toLocaleString('de-DE')} empfangen${countsMentions && person.mentions ? `, in ${person.mentions.toLocaleString('de-DE')} ${person.mentions === 1 ? 'anderen Brief' : 'anderen Briefen'} erwähnt` : ''}</span>
+                        <span>${person.sent.toLocaleString('de-DE')} gesendet, ${person.received.toLocaleString('de-DE')} empfangen</span>
+                        ${countsMentions && person.mentions ? `<span class="person-mentions">in ${person.mentions.toLocaleString('de-DE')} ${person.mentions === 1 ? 'anderen Brief' : 'anderen Briefen'} erwähnt</span>` : ''}
                         ${share}
                         ${person.isOrganization ? '<span class="person-kind">Körperschaft</span>' : ''}
                         ${!person.id && person.precision !== 'unknown' ? '<span class="person-kind">ohne Normdatensatz</span>' : ''}
@@ -276,7 +276,7 @@ export function renderPersonsList() {
                             title="Details anzeigen" aria-label="Details zu ${name}">
                         <i class="fas fa-info-circle" aria-hidden="true"></i>
                     </button>
-                    <div class="person-count" title="${total.toLocaleString('de-DE')} ${total === 1 ? 'Brief' : 'Briefe'}">${total.toLocaleString('de-DE')}</div>
+                    ${countFigure(person)}
                 </div>
             </div>
         `;
@@ -417,6 +417,16 @@ function offerSort(value, label, offered) {
 
 // A person without own letters: the name opens the letters that mention that person. No star, because
 // the basket resolves its persons from the correspondents
+// The large figure of a row is the number the list is ordered by, so in the order of mentions the
+// column falls from row to row
+function countFigure(person) {
+    const mentions = personsSortOrder === 'mentions-desc';
+    const count = mentions ? person.mentions : person.letters;
+    const what = `${count.toLocaleString('de-DE')} ${count === 1 ? 'Brief' : 'Briefe'}`;
+    const title = !mentions ? what : `Erwähnt in ${count.toLocaleString('de-DE')} ${count === 1 ? 'anderen Brief' : 'anderen Briefen'}`;
+    return `<div class="person-count" title="${title}">${count.toLocaleString('de-DE')}</div>`;
+}
+
 function mentionedCard(person) {
     const name = escapeHtml(person.name);
     const key = escapeHtml(person.key);
@@ -426,6 +436,7 @@ function mentionedCard(person) {
                 <div class="person-name" title="${name}"><button type="button" class="person-filter-btn" data-id="${key}" title="${name} öffnen">${name}</button></div>
                 <div class="person-stats"><span>nur erwähnt, in ${person.mentions.toLocaleString('de-DE')} ${person.mentions === 1 ? 'Brief' : 'Briefen'}${person.writesElsewhere ? ' dieser Auswahl' : ''}</span></div>
             </div>
+            ${personsSortOrder === 'mentions-desc' ? `<div class="person-actions">${countFigure(person)}</div>` : ''}
         </div>`;
 }
 

@@ -383,19 +383,19 @@
                                 <option value="place-asc">Ort (A–Z)</option>
                             </select>
                         </div>
-                        <div class="list-sort hidden" data-chronicle>
-                            <label for="chronicle-layout">Darstellung der Chronik:</label>
-                            <select id="chronicle-layout">
-                                <option value="cards">Karten</option>
-                                <option value="compact">Kompakt</option>
-                                <option value="timeline">Zweispaltig</option>
-                            </select>
-                        </div>
                         <div class="tp-variants" id="letters-display" role="group" aria-label="Darstellung der Briefe">
                             <button type="button" class="tp-btn" data-display="list" aria-pressed="true">Liste</button>
                             <button type="button" class="tp-btn" data-display="chronik" aria-pressed="false">Chronik</button>
                         </div>
-                        <button type="button" id="chronicle-enrich" class="tv-quiet hidden" data-chronicle title="Fragt Wikidata nach den Lebensdaten der Personen mit Normdaten, erst nach Ihrer Bestätigung">Lebensdaten laden</button>
+                        <div class="list-sort hidden" data-chronicle>
+                            <label for="chronicle-layout">Darstellung der Chronik:</label>
+                            <select id="chronicle-layout">
+                                <option value="cards">Ausführlich</option>
+                                <option value="compact">Kompakt</option>
+                                <option value="timeline">Zweispaltig</option>
+                            </select>
+                        </div>
+                        <button type="button" id="chronicle-enrich" class="tv-quiet hidden" data-chronicle title="Fragt Wikidata nach den Lebensdaten der Personen mit Normdaten, erst nach Ihrer Bestätigung">Lebensdaten der Personen laden</button>
                     </div>
                     <p class="list-result" id="letters-result" role="status"></p>
                     <p class="list-result lv-mentioned hidden" id="letters-mentioned"></p>

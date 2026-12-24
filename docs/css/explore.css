@@ -916,8 +916,18 @@
 
     /* A long name beside the controls would shrink to an ellipsis alone */
     .person-name {
+        display: flex;
+        align-items: baseline;
         font-size: var(--font-size-sm);
         white-space: normal;
+    }
+
+    .person-name .lang-swatch {
+        flex-shrink: 0;
+    }
+
+    .person-mentions {
+        display: block;
     }
 
 }
