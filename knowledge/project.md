@@ -40,7 +40,7 @@ Ein gemeinsamer Normdatenschlüssel in zwei Beständen macht einen Vergleich mö
 
 GOSSIP modelliert Brief, Stelle, Person und Aussage und gibt Aussagen über Dritte mit Verweis, Familie, Stimme und Prüfstand aus. Das Modell ist der Vorschlag eines KI-Agenten, auf Entscheidung des Operators gekürzt und von keiner Fachwissenschaftlerin und keinem Fachwissenschaftler geprüft ([data.md](data.md#gemeinsames-brief--und-aussagemodell)). CorrespExplorer liest heute die Briefe dieses Modells und noch keine Aussagen. Welche Lieferform es liest und welche Figuren die Aussagen zeigen, ist offen ([plan.md](plan.md#gemeinsames-briefmodell)).
 
-correspSearch der Berlin-Brandenburgischen Akademie der Wissenschaften aggregiert CMIF-Dateien vieler Editionen. CorrespExplorer liest dieses Format und Adressen der correspSearch-API und verlinkt Personen in deren Suche. Die Startfigur der klassischen Startseite zeigt an einem Beispielbrief, was Orte, Personen und Zeit eines Bestands ergeben. CorrespExplorer dient neben correspSearch der Erkundung eines Bestands und dem Vergleich von Beständen.
+correspSearch der Berlin-Brandenburgischen Akademie der Wissenschaften aggregiert CMIF-Dateien vieler Editionen. CorrespExplorer liest dieses Format und Adressen der correspSearch-API und verlinkt Personen in deren Suche. CorrespExplorer dient neben correspSearch der Erkundung eines Bestands und dem Vergleich von Beständen.
 
 ## Datengrundlage
 

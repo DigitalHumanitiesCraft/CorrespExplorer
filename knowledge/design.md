@@ -23,7 +23,7 @@ related: [specification, architecture, uncertainty-specification]
 
 CorrespExplorer ist ein Forschungswerkzeug, dessen Oberfläche aus wenigen großen Figuren über einer gemeinsamen Auswahl besteht, mit ruhigem, papiernahem Charakter aus dem Logo. Dieses Dokument beschreibt den Aufbau der Oberfläche, zuletzt am 2026-12-22 gegen Code und Bildschirm geprüft, die Gestaltungsregeln und ihre Gründe und die Rückmeldungen des Operators, aus denen er entstanden ist. Farben, Abstände, Schriftgrößen, Radien, Schatten und Ebenen stehen in `docs/css/tokens.css`. Breakpoints stehen an den Media Queries, die sie verwenden. Ladereihenfolge und Zuständigkeit der Stylesheets stehen in `knowledge/context-maps/css.md`.
 
-Abgenommen hat der Operator keinen Stand, die meisten Ansichten hat er seit ihrem Umbau im November 2026 nicht gesehen. Gesehen und gutgeheißen hat er die Startansicht des Explorers im Stand von `b189cb5`, die Startseite als Figur und das Raster als Themenansicht mit der Treemap als Anteile, jeweils im Abschnitt der Ansicht genannt. Was seit dem 2026-12-22 hinzukam, Personenprofil, Suche nach nur Erwähnten und Schritte zwischen Briefen, steht nur lokal und nicht auf der veröffentlichten Seite.
+Abgenommen hat der Operator keinen Stand, die meisten Ansichten hat er seit ihrem Umbau im November 2026 nicht gesehen. Gesehen und gutgeheißen hat er die Startansicht des Explorers im Stand von `b189cb5`, die Startseite als Figur und das Raster als Themenansicht mit der Treemap als Anteile, jeweils im Abschnitt der Ansicht genannt. Was seit dem 2026-12-22 hinzukam, Personenprofil, Suche nach nur Erwähnten und Schritte zwischen Briefen, ist seit dem 24. Dezember 2026 veröffentlicht. Die Korrekturen aus der [Durchsicht](../research-artefacts/review-2026-12-24/README.md) desselben Tages sind es noch nicht.
 
 ## Haltung
 
@@ -37,7 +37,7 @@ Abgenommen hat der Operator keinen Stand, die meisten Ansichten hat er seit ihre
 
 ### Gegenstände, Darstellungen und Auswahl
 
-Die Kopfzeile des Explorers nennt den Bestand und die Gegenstände Übersicht, Briefe, Personen, Orte, Zeit und Themen. Ein Gegenstand, für den der Datensatz nichts enthält, erscheint nicht. Ein Gegenstand mit mehreren Darstellungen öffnet sie als Menü unter seinem Eintrag, durch Klick, Tippen oder Tastatur, und nennt die offene Darstellung neben sich („Personen: Netzwerk“), auf dem Telefon darunter. Eine eigene Zeile für die Darstellungen gibt es nicht ([Rückmeldung](#2026-12-23-menü-und-eine-zeile-im-netzwerk)). Unter 1180 Pixeln Breite stehen die Gegenstände unter Titel und Werkzeugen, weil daneben der letzte abgeschnitten wäre.
+Die Kopfzeile des Explorers nennt die Gegenstände Übersicht, Briefe, Personen, Orte, Zeit und Themen. Ein Gegenstand, für den der Datensatz nichts enthält, erscheint nicht. Ein Gegenstand mit mehreren Darstellungen öffnet sie als Menü unter seinem Eintrag, durch Klick, Tippen oder Tastatur, und nennt die offene Darstellung neben sich („Personen: Netzwerk“), auf dem Telefon darunter. Eine eigene Zeile für die Darstellungen gibt es nicht ([Rückmeldung](#2026-12-23-menü-und-eine-zeile-im-netzwerk)). Unter 1180 Pixeln Breite stehen die Gegenstände unter Titel und Werkzeugen, weil daneben der letzte abgeschnitten wäre.
 
 | Gegenstand | Darstellungen |
 |---|---|
@@ -54,13 +54,13 @@ Die Kopfzeile des Explorers nennt den Bestand und die Gegenstände Übersicht, B
 
 „Filter“ im Kopf öffnet ein Menü über der Darstellung. Beim Öffnen erhält das erste verfügbare Feld den Fokus. Escape und „Filter schließen“ geben ihn zurück. Schließen, Größenwechsel und Wechsel der Ansicht ändern die Auswahl nicht.
 
-„Versandjahre“ hat die Felder „Von“ und „Bis“. Überschreitet das neu eingegebene Jahr die andere Grenze, zieht diese nach. Der Zeitraum lässt sich weiterhin in den Zeitgrafiken wählen. Briefsprachen, Datenlage und Überlieferung erscheinen, sofern der Bestand Angaben dazu enthält. Bestandsbeschreibung und Wissenskorb bleiben erreichbar. „Filter zurücksetzen“ hebt alle Filter auf.
+„Jahre“ hat die Felder „Von“ und „Bis“. Überschreitet das neu eingegebene Jahr die andere Grenze, zieht diese nach. Der Zeitraum lässt sich weiterhin in den Zeitgrafiken wählen. Briefsprachen, Datenlage und Überlieferung erscheinen, sofern der Bestand Angaben dazu enthält. Bestandsbeschreibung und Wissenskorb bleiben erreichbar. „Filter zurücksetzen“ hebt alle Filter auf.
 
 ### Auswahlzeile
 
 Am unteren Rand jeder Darstellung nennt eine Zeile die Zahl der Briefe in der Form von Regel 7 („312 von 11.576 Briefen“), mit Export und „Alle in der Liste“ als Weg in die volle Briefliste. Die Filter stehen oben im Arbeitskopf als „Gefiltert nach“ mit entfernbaren Marken in fester Folge (Person, Ort, Zeit, Sprache, Thema, Merkmale) und „Filter aufheben“, solange die Filterseitenleiste geschlossen ist. Die Zahl öffnet die Briefe der Auswahl über der Darstellung, die ihren Zustand behält (Wahl der bauenden Session, vom Operator nicht eigens entschieden), mit einem Griff für die Höhe und Escape zum Schließen. Die Zeilen und der Dialog sind die der Briefliste. In der Briefliste steht die Zeile mit derselben Zahl, die dort zur Liste selbst führt, statt einen Auszug über ihr zu öffnen (seit `7e04269`). Eine Figur, die eine Auswahl setzt und ihre Briefe zeigen will, ruft `revealLetters()` auf, das den Auszug öffnet. Eigene Knöpfe, die Briefe einer Figur zeigen, hat keine Ansicht mehr.
 
-Über oder unter jeder Figur mit Sprachfarben steht dieselbe Sprachlegende (Regel 2), die `explore.js` jeder Ansicht als `renderViewLanguageKey()` reicht. Ihre Marken zählen die Briefe unter allen Filtern außer der Sprache, damit eine abgewählte Sprache ihren Anteil behält und wieder wählbar ist. Wo eine Figur Farben außerhalb der Sprachen nutzt, nennt die Legende sie an ihrem Ende, etwa „Thema“ oder „Nur erwähnte Person“. Kalender und Chronik haben keine Sprachlegende. Ohne Sprachdaten bleibt sie leer.
+Über oder unter jeder Figur mit Sprachfarben steht dieselbe Sprachlegende (Regel 2), die `explore.js` jeder Ansicht als `renderViewLanguageKey()` reicht. Ihre Marken zählen die Briefe unter allen Filtern außer der Sprache, damit eine abgewählte Sprache ihren Anteil behält und wieder wählbar ist. Wo eine Figur Farben außerhalb der Sprachen nutzt, nennt die Legende sie an ihrem Ende, im Netzwerk „Nur erwähnte Person“. Kalender und Chronik haben keine Sprachlegende. Ohne Sprachdaten bleibt sie leer.
 
 ### Startseite
 
@@ -68,9 +68,9 @@ Der öffentliche Einstieg ist die Übersicht des Hugo Schuchardt Archivs in `exp
 
 Andere Briefe öffnet „Briefdaten öffnen“ im Kopf, auf schmalen Fenstern steht dort „Daten öffnen“. Der Dialog bietet untereinander die Dateiauswahl mit einem Satz zum Format CMIF, ein Adressfeld und die [Suche nach veröffentlichten Briefen](#suche-nach-veröffentlichten-briefen). Fortschritt und Fehlergrund stehen im selben Dialog. Dateien lassen sich an jeder Stelle der Seite ablegen. Zwei Agenten ohne Vorwissen nannten an Screenshots alle drei Wege und den Weg zu den Briefen einer Person. Vom Operator nicht gesehen.
 
-Die Wortmarke im Kopf führt zum Einstieg. Namen von Beständen und die jeweils verfügbaren Ansichten stehen im Arbeitskopf. Der Fuß verbindet Auswahl, Belegzugang und Export mit dem Projektlink. Auf schmalen Arbeitsflächen führt „Über“ direkt zur Projektseite mit Quellen, Lizenzen und Quellcode.
+Die Wortmarke im Kopf führt zum Einstieg. Die verfügbaren Ansichten stehen in der Kopfzeile, der Name des Bestands in der Zeile am unteren Rand und in der Übersicht, die gesetzten Filter über der Ansicht. Der Fuß verbindet Auswahl, Belegzugang und Export mit dem Projektlink. Auf schmalen Arbeitsflächen führt „Über“ direkt zur Projektseite mit Quellen, Lizenzen und Quellcode.
 
-`composeFigure()` setzt die Figur nach festen Regeln zusammen:
+Der Rest dieses Abschnitts beschreibt die Figur der früheren Startseite, entfernt am 24. Dezember 2026. `composeFigure()` setzte sie nach festen Regeln zusammen:
 
 1. Eine Angabe zählt als vorhanden, sobald ein Brief sie enthält.
 2. Korrespondenten erscheinen als Korrespondenzkreis, Datierungen als Zeitfigur, mit einer Marke je Brief, solange die Briefe im Browser liegen und wenige genug sind (bis 300), sonst als gestapeltes Profil.
@@ -249,7 +249,7 @@ Die Palette aus Papier, Tinte und Rostrot ist aus dem Logo abgeleitet und vom Op
 - `--color-bg` (Papier) ist der Hintergrund, `--color-bg-light` (Manila) der Grund von Steuerleisten, Feldern und der Zeile unter dem Mauszeiger.
 - `--color-text` ist Haupttext und Kontur, `--color-text-light` Nebentext.
 - `--color-border-light` dient nur für Trennlinien, `--color-border-control` ist der Rand von Eingaben und Knöpfen und erreicht den Kontrast nach WCAG 1.4.11.
-- `--color-primary` (Rostrot) ist die Interaktionsfarbe: gefüllte Knöpfe, aktiver Reiter, Auswahl, Fokusrahmen und die Marken des Beispielbriefs der Startfigur. Daten, Kennzahlen, Überschriften und Symbole ohne Funktion erhalten sie nicht, weil ein Ziel umso schwerer zu finden ist, je mehr andere Elemente seine Farbe teilen (Wolfe & Horowitz, 2017). Die Anwendung dieses Befunds aus der Suchforschung auf eine Oberfläche ist eine eigene Übertragung. `--color-link` ist die dunklere Stufe, weil Rostrot auf Manila den Kontrast für Text verfehlt.
+- `--color-primary` (Rostrot) ist die Interaktionsfarbe: gefüllte Knöpfe, aktiver Reiter, Auswahl und Fokusrahmen. Daten, Kennzahlen, Überschriften und Symbole ohne Funktion erhalten sie nicht, weil ein Ziel umso schwerer zu finden ist, je mehr andere Elemente seine Farbe teilen (Wolfe & Horowitz, 2017). Die Anwendung dieses Befunds aus der Suchforschung auf eine Oberfläche ist eine eigene Übertragung. `--color-link` ist die dunklere Stufe, weil Rostrot auf Manila den Kontrast für Text verfehlt.
 - `--color-data` (Tintenblau) ist die Farbe einzelner Datenreihen ohne Sprache: Kartenpunkte und Cluster im einheitlichen Modus, Personen im ganzen Netzwerk. Themen haben `--color-role-topic`. Die nur erwähnten Personen des Korrespondenzkreises stehen in `--color-text`, das keiner Sprache zugeordnet ist. Die Trennung von Interaktions- und Datenfarbe folgt dem Muster Functional Color Semantics des Hauswissens.
 - Farbe bedeutet in jeder Figur die Sprache (Regel 5). Der Korrespondenzkreis, Personenliste und Karte färben eine Marke nach der häufigsten Sprache ihrer Briefe (`dominantLanguages()` und `languageColor()` in `selection-ui.js`). In der Startansicht zeigt nur die Zeit alle Sprachen, die übrigen Teile allein die gewählte. Themen stehen in der Themenfarbe außerhalb dieser Kodierung.
 - `--color-success`, `--color-warning`, `--color-info`, `--color-error` sind Statusfarben und die Farben der Unsicherheit.
@@ -258,7 +258,7 @@ Grafiken nehmen ihre Farben aus Tokens. D3-Attribute und Zeichenflächen, die `v
 
 ### Sprachfarben
 
-Mit dem Farbton allein lassen sich nur wenige Kategorien unterscheiden. In einer Suchaufgabe unter kontrollierten Bedingungen waren sieben Farben die Grenze für schnelles Erkennen (Healey, 1996), und Fehler nehmen mit der Größe der Palette zu (Gramazio et al., 2017). Die häufigsten Sprachen eines Datensatzes erhalten deshalb je eine Farbe aus `LANGUAGE_PALETTE` in `docs/js/constants.js`, in der Reihenfolge ihrer Briefzahl, alle übrigen ein gemeinsames warmes Grau, Briefe ohne Sprache ein helleres. Dieselbe Zuordnung gilt in Zeit, Karte, Korrespondenzkreis, Personenliste, Erwähnungen, Themen, Briefliste, Startansicht und Startfigur, in einer Reihenfolge nach der Häufigkeit im ganzen Bestand (Regel 11, `languageOrder()`). Wo eine Ansicht nach Sprache färbt, ist die Sprachlegende dieselbe und zugleich Sprachfilter, auch im Vergleich. Kalender, Chronik, Ortsliste und „Nach Jahren“ haben keine. Ihre letzte Marke „Übrige Sprachen“ öffnet die Liste der Sprachen ohne eigene Farbe. Die Legende der Startfigur nennt drei Sprachen. Bei 360 Pixel Breite übersteigt die Legende in jeder Ansicht den Richtwert für Bedienelemente aus der [Dichtemessung](testing.md#dichtemessung-2026-11-16), ob sie auf dem Telefon kompakt wird oder Regel 2 zurücktritt, liegt beim Operator.
+Mit dem Farbton allein lassen sich nur wenige Kategorien unterscheiden. In einer Suchaufgabe unter kontrollierten Bedingungen waren sieben Farben die Grenze für schnelles Erkennen (Healey, 1996), und Fehler nehmen mit der Größe der Palette zu (Gramazio et al., 2017). Die häufigsten Sprachen eines Datensatzes erhalten deshalb je eine Farbe aus `LANGUAGE_PALETTE` in `docs/js/constants.js`, in der Reihenfolge ihrer Briefzahl, alle übrigen ein gemeinsames warmes Grau, Briefe ohne Sprache ein helleres. Dieselbe Zuordnung gilt in Zeit, Karte, Korrespondenzkreis, Personenliste, Briefliste und Startansicht, in einer Reihenfolge nach der Häufigkeit im ganzen Bestand (Regel 11, `languageOrder()`). Wo eine Ansicht nach Sprache färbt, ist die Sprachlegende dieselbe und zugleich Sprachfilter, auch im Vergleich. Kalender, Chronik, Ortsliste, „Nach Jahren“ und Themen haben keine. Ihre letzte Marke „Übrige Sprachen“ öffnet die Liste der Sprachen ohne eigene Farbe. Bei 360 Pixel Breite übersteigt die Legende in jeder Ansicht den Richtwert für Bedienelemente aus der [Dichtemessung](testing.md#dichtemessung-2026-11-16), ob sie auf dem Telefon kompakt wird oder Regel 2 zurücktritt, liegt beim Operator.
 
 Die Palette besteht aus sechs Farben der Okabe-Ito-Reihe (Okabe & Ito, 2008), die für Lesende mit Farbfehlsichtigkeit entworfen ist. Ihr Gelb fehlt, weil es auf dem Papierton verschwindet, ihr Schwarz, weil Tinte die Textfarbe ist. Nachbarn in der Reihenfolge unterscheiden sich in der Helligkeit (Szafir, 2018). Eine aus der Logofarbe abgeleitete Reihe wurde am 2026-11-14 verworfen, weil Farben einer Tonfamilie schwerer zu benennen und zu trennen sind (Heer & Stone, 2012). Die Grenze bei sechs Farben ist eine eigene Setzung, für das Zusammenfassen des Rests liegt keine Studie vor. Mehrere Farben erreichen auf dem Papierton den Kontrast von 3:1 für Grafikteile nicht, das Werkzeug stützt sich auf die Tabellen unter den Grafiken, nach dem Understanding-Dokument zu WCAG 1.4.11 genügt das.
 
@@ -287,9 +287,9 @@ Das Raster der Themen, die untere Figur der Zeit und die Karte der Startansicht 
 
 Schriftfamilien und Größenskala stehen als `--font-*` und `--font-size-*` in `tokens.css`. Überschriften stehen in Merriweather, Fließtext in der Grundschrift mit Zeilenhöhe 1.6, Zahlen in Kennzahlen und Tabellen mit gleich breiten Ziffern und Tausenderpunkt. Keine Schrift unterschreitet `--font-size-xs`. Abstände nutzen die Skala `--space-*`, Rundungen `--radius-*`.
 
-Rahmen geben Abgrenzung, Schatten erhalten nur schwebende Elemente (Dialoge, Toasts, Menüs, Tooltips, Kartenpopups, mobile Seitenleiste), gesetzt allein in `shadows.css`. Listen sind Zeilen mit Haarlinie statt Kacheln, weil Kacheln bei gleichartigen Einträgen in großer Zahl Platz kosten und den Vergleich erschweren (Laubheimer, 2016, eine Praxisempfehlung ohne Messung). Bewegung beschränkt sich auf Hover-Übergänge, das Einblenden von Dialogen und kurze Kamerafahrten. Bei `prefers-reduced-motion: reduce` setzt `base.css` Übergänge auf ihren Endzustand, `motionMs()` liefert 0ms, das Netzwerk berechnet sein Layout vor dem Zeichnen.
+Rahmen geben Abgrenzung, Schatten erhalten nur schwebende Elemente (Dialoge, Toasts, Menüs, Tooltips, Kartenpopups, mobile Seitenleiste), gesetzt in `shadows.css`, für das Filtermenü auch in `rail.css` und `filter-sidebar.css`. Listen sind Zeilen mit Haarlinie statt Kacheln, weil Kacheln bei gleichartigen Einträgen in großer Zahl Platz kosten und den Vergleich erschweren (Laubheimer, 2016, eine Praxisempfehlung ohne Messung). Bewegung beschränkt sich auf Hover-Übergänge, das Einblenden von Dialogen und kurze Kamerafahrten. Bei `prefers-reduced-motion: reduce` setzt `base.css` Übergänge auf ihren Endzustand, `motionMs()` liefert 0ms, das Netzwerk berechnet sein Layout vor dem Zeichnen.
 
-Regeln für Stylesheets: `components.css` ist die einzige Quelle für Knöpfe, Dialoggrundform und Ansichtskopf. Ebenen nur als `--z-*`, Übergänge über `--transition-*`. Sichtbarkeit schaltet die Klasse `.hidden`, Erwähnungsfluss und Ortsliste schalten einzelne Elemente noch über `style.display` ([plan.md](plan.md#aufräumen)).
+Regeln für Stylesheets: `components.css` ist die einzige Quelle für Knöpfe, Dialoggrundform und Ansichtskopf. Ebenen als `--z-*` (feste Werte stehen noch in `dashboard.css`, `filter-sidebar.css`, `person-profile.css` und `site-frame.css`), Übergänge über `--transition-*`. Sichtbarkeit schaltet die Klasse `.hidden`, die Ortsliste schaltet einzelne Elemente noch über `style.display` ([plan.md](plan.md#aufräumen)).
 
 ## Barrierefreiheit
 
@@ -313,7 +313,7 @@ Berechnet nach der WCAG-Formel am 2026-10-29, 2026-11-05 und 2026-11-14. Die Far
 ### Fokus, Tastatur, Struktur
 
 - Alle interaktiven Elemente haben einen sichtbaren Fokus, je nach Element ein Umriss von 2 oder 3px in `--color-primary`. Ziel sind Trefferflächen von mindestens 24 x 24px. Darunter liegen die Kontrollkästchen der Filterleiste, Namen in Listen, schmale Jahresbalken und bei 360 Pixel Breite die Zellen des Kalenders, die auch über die Pfeiltasten erreichbar sind (Ausnahme E6).
-- Jede Figur hat einen Tastaturweg zu denselben Daten: die Ortsliste für die Karte, Pfeiltasten durch Orte und Jahre in „Nach Jahren“, die Liste neben dem Korrespondenzkreis, die Namen als Knöpfe in Themen, die Sprachlegende als Knöpfe für den Sprachfilter, die Zeilen der Personen und Themen und Pfeiltasten in Karte und Zeitdiagramm der Startansicht und im Profil der Zeit, dort mit Umschalt auch für einen Zeitraum, die Tabelle hinter einem ruhigen Schalter unter Zeit, Netzwerk, Erwähnungsfluss, Themen und Ortsliste (`renderDataTable()`, Regel 4).
+- Jede Figur hat einen Tastaturweg zu denselben Daten: die Ortsliste für die Karte, Pfeiltasten durch Orte und Jahre in „Nach Jahren“, die Liste neben dem Korrespondenzkreis, die Namen als Knöpfe in Themen, die Sprachlegende als Knöpfe für den Sprachfilter, die Zeilen der Personen und Themen und Pfeiltasten in Karte und Zeitdiagramm der Startansicht und im Profil der Zeit, dort mit Umschalt auch für einen Zeitraum, die Tabelle hinter einem ruhigen Schalter unter Zeit, Netzwerk, „Nach Jahren“, Themen und Ortsliste (`renderDataTable()`, Regel 4).
 - Dialoge, Filterseitenleiste und Briefauszug schließen mit Escape und geben den Fokus zurück. Dialoge haben `role="dialog"`, `aria-modal` und `aria-labelledby` und halten den Fokus.
 - `explore.html` hat ein `h1` vor der Seitenleiste, die Ansichtstitel sind `h2`. Erklärende Zeilen unter den Titeln sind unsichtbar und bleiben für Screenreader im Dokument.
 - Die geschlossene Seitenleiste liegt außerhalb der Tab-Folge. Auf schmalen Fenstern brechen Reiter und Darstellungen um. Kein Dokument scrollt seitlich, breite Grafiken scrollen in ihrem eigenen Bereich.
@@ -356,6 +356,32 @@ Zwei Leser ohne Vorwissen stockten an Stellen, die geblieben sind. Dieselbe Pers
 Rückmeldungen und Antworten zum Atlas bis zum 24. Dezember 2026 gelten einer Seite, die es nicht mehr gibt. Sie bleiben im Wortlaut stehen.
 
 Die Sätze des Operators stehen hier wörtlich und vollständig, in der Folge, in der er sie gab, damit sie jeden Umbau überleben. Die Sätze vom 2026-11-14 stammen aus diktierten Eingaben, „Fuse“ ist als „Views“ zu lesen, „Staat“ als „Start“, Namen in eckigen Klammern sind ergänzt. Jeder Satz hat eine Zeile dazu, was daraus folgte und ob es am Bildschirm steht. „Am Bildschirm“ heißt bei den Einträgen vom November im Code am Stand `65ea4b8` vorhanden. Abgenommen hat der Operator nichts davon, seine Zustimmungen sind als solche genannt.
+
+### 2026-12-24 abends, das ganze Werkzeug neu
+
+Nach der Durchsicht der veröffentlichten Seite, zu Bildern einzelner Ansichten. Zum Kalender, der auf halber Höhe endete:
+
+> das kann die flcöe besser nutzen!
+
+Zur Zeitansicht mit zwei Figuren übereinander und den Links „Schreibrichtung je Quartal als Tabelle“ und „Briefe je Jahr als Tabelle“:
+
+> warum is theri text
+>
+> warm gitb es heir oben udn unten eine visualisierung wie gehören die zusammen?
+
+Zu einem Klick im Themenraster:
+
+> was bringt es heier etwas anzu klicken:
+
+Danach zum ganzen Werkzeug:
+
+> ehrlkich gesagt. ich finde corresexplorer gut. aber ist das wirklichd as beste tool! ich denken die alten visaulisierungen waren schon viel ziel führern. ich habe das gefühl, das wir das ganze tool komplett neu machen müssen und es viel innovativer udn besser gestalten sollten. es ist immer sehr überladen. benauftrage eien neuen ai operator in eien eigene session der wirklich eine exzellente aopplikation machen soll. am besten ALLES in die wissensdokuemtn ekruatieten,. dann dei wissensdokuemtne üpberarbeitne udn verbessern udn dann wirklich den echten sinnvollen schönen und extrem coolen correspexplkirer usmetzen!
+
+Zum Entwurf des Auftrags für diese Session:
+
+> ist der promtp perfekt? also wir wollebn wirklich das er das neu polan und wirklich professionell macht udn alles sauber testen udn evaluiert. udn dne promtop auf english weild as toiol auch en/de sein soll.
+
+Folge: Der Umbau des Kalenders ist abgebrochen und liegt ungetestet auf dem Zweig `wip/calendar-fill`. Ein Klick auf eine Zelle des Themenrasters setzt nur das Thema, das Jahr der Zelle bleibt ohne Wirkung. Welche früheren Darstellungen er meint, hat er nicht gesagt. Die Folgen für die Arbeit stehen im [Plan](plan.md#richtung).
 
 ### 2026-12-24, Textmenge im Personenprofil
 

@@ -34,7 +34,7 @@ Exporte und Abhängigkeiten stehen im Code: Die Importe und die Aufrufe `init*Vi
 | places-view.js | Ortsliste, teilbares Detail mit `placeDetail`, Koordinatenabdeckung, Wikidata und Tabelle. Schlüssel durchgehend `placeKey` |
 | network-view.js | Zwei Arten. Zuerst der Korrespondenzkreis um eine Person (Standard `mostConnectedPerson()`) mit ihren Korrespondenten und auf einer zweiten Ebene den Personen, die deren Briefe erwähnen, beschriftet, soweit Platz ist, Sehnen für Briefe zwischen Korrespondenten. In Beständen ohne zentrale Person das Netzwerk aller (D3-Kräftelayout) des Briefwechsels, der Zeitgenossen oder der Themen, Aufbau über `NETWORK_BUILDERS`, das Layout wird vorab berechnet. Knoten mit Roving Tabindex, Enter wählt, eine Kante öffnet die Briefe zwischen zwei Personen, breitere Sehnen liegen beim Zeigen oben (`chordPaintOrder()`). Stufenschalter, Weg zurück und „Auswahl aufheben“ stehen in einer Zeile über der Figur, darunter die Sprachlegende. Tabelle der Verbindungen als Textalternative |
 | calendar-history.js | Kalender mit Wochenzeile und Schreibrichtung, Wochentage, ungenaue Daten und die Chronik der Briefansicht, ausführlich, kompakt oder zweispaltig |
-| exchange-year-chart.js | Jahresvergleich von zwei oder drei Briefwechseln im Personenvergleich mit Summe des Zeitraums (`lettersOfPeriod()`). Die beiden Jahre des Zeitraums setzen den Filter der Seite (`onPeriod`) |
+| exchange-year-chart.js | Jahresvergleich von zwei oder drei Briefwechseln im Personenvergleich mit Summe des Zeitraums (`lettersOfPeriod()`). Ohne gewähltes Jahr öffnet er in dem Jahr, in dem der schwächste Briefwechsel am dichtesten ist (`openingYear()`). Die beiden Jahre des Zeitraums setzen den Filter der Seite (`onPeriod`) |
 | chronik-view.js | Liefert der Zeitansicht und der Chronik Kontext zu einem Brief: seine Stelle im Briefwechsel zweier Personen, Lebensdaten und Alter nach einer Wikidata-Anreicherung auf Klick |
 | comparison-view.js | Vergleich zweier Personen, Zeiträume oder Orte über die Indexschlüssel, Suchfelder als Combobox, Top-Orte ohne Platzhalter „Unbekannt“ (`isKnownPlace`) |
 | view-support.js | keine Ansicht, gemeinsame Helfer |
@@ -52,11 +52,10 @@ Exporte und Abhängigkeiten stehen im Code: Die Importe und die Aufrufe `init*Vi
 
 ## Farben der Grafiken
 
-Farbe bedeutet die Sprache der Briefe, die Themen stehen außerhalb dieser Kodierung (Regel 5). Netzwerk und Erwähnungsfluss nehmen ihre übrigen Farben aus Tokens ([design.md](https://github.com/DigitalHumanitiesCraft/CorrespExplorer/blob/main/knowledge/design.md#farben)).
+Farbe bedeutet die Sprache der Briefe, die Themen stehen außerhalb dieser Kodierung (Regel 5). Das Netzwerk nimmt seine übrigen Farben aus Tokens ([design.md](https://github.com/DigitalHumanitiesCraft/CorrespExplorer/blob/main/knowledge/design.md#farben)).
 
 - Netzwerk aller: Personen in Briefwechsel und Zeitgenossen `--color-role-sender`, Themen `--color-role-topic`, Organisationen `--color-role-organization`, Kanten `--color-text-light`, hervorgehobene Kanten und Beschriftung `--color-text`, Knotenrand `--color-bg`
 - Korrespondenzkreis: Personen und Organisationen in der Farbe der häufigsten Sprache ihrer Briefe (`languageColor()`), die nur Erwähnten auf dem äußeren Ring in `--color-text`, die Sprachlegende nennt diese Farbe, solange der Ring steht
-- Erwähnungsfluss: Mitte `--color-primary`, Flüsse und Seitenknoten in der Farbe der Sprache ihrer Briefe, Text `--color-text` und `--color-text-light`
 
 ## Einzelheiten je Modul
 

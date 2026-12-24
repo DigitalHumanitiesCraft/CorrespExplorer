@@ -27,8 +27,16 @@ Was als Nächstes gebaut wird, was angenommen und nicht gebaut ist und welche Be
 
 Beim Operator, in dieser Reihenfolge:
 
-1. Er arbeitet mit der veröffentlichten Seite und meldet, was stört.
-2. Die Fragen unter [Warten auf den Operator](plan.md#warten-auf-den-operator). Sie blockieren keinen weiteren Schritt.
+1. Er will das Werkzeug neu bauen lassen und bereitet den Auftrag dafür vor ([Wortlaut](design.md#2026-12-24-abends-das-ganze-werkzeug-neu), [Richtung](plan.md#richtung)). Der Neubau soll mit dem Verdichten dieser Wissensbasis beginnen.
+2. Er entscheidet, ob die Korrekturen in `d70b699` vorher veröffentlicht werden.
+3. Die übrigen Fragen unter [Warten auf den Operator](plan.md#warten-auf-den-operator). Sie blockieren keinen weiteren Schritt.
+
+Zum Löschen vorgeschlagen, vom Operator nicht freigegeben. Vor dem Löschen ist zu prüfen, was nirgends sonst steht:
+
+- [testing.md, Protokolle zum entfernten Atlas](testing.md#protokolle-zum-entfernten-atlas): Die Anweisungen laufen nur an einem alten Stand. Zu erhalten sind Befunde über die Daten, etwa Brief 618 und die vier Einträge ohne Paar.
+- [design.md, Startseite](design.md#startseite), ab `composeFigure()`: beschreibt eine entfernte Figur.
+- [specification.md](specification.md), die Stories der entfernten Startfigur und der Forschungspfade (US-33, US-46) und ADR-004. Ob die Regel, fehlende Angaben nicht zu zeigen, für die Übersicht weiter gilt, entscheidet der Operator.
+- [design.md, Zeichenflächen](design.md#zeichenflächen-für-große-szenen): die Punkte zu Kamera und Drehen. Zu erhalten ist die Messung der Bildrate, sie zählt für jede Figur mit allen Briefen.
 
 Auf einem anderen Rechner weiterarbeiten:
 
@@ -43,6 +51,18 @@ Ohne Entscheidung möglich:
 - Aus der Erprobung mit fremden Beständen (Eintrag 2026-12-24) offen: Der Vergleich zweier Zeiträume nennt keine häufigsten Personen. Wikidata-Verweise gelten nicht als Normdaten. Das Netzwerk zeigt bei Beständen um eine Person kaum mehr als die Liste.
 
 ## Einträge
+
+### 2026-12-24 Wissensdokumente gegen Code und Daten geprüft
+
+- Anlass: Auftrag des Operators zur Kuration, vor dem geplanten Neubau.
+- Art: Abgleich mit dem Projekt am Stand `d70b699`. Zwei prüfende Agenten ohne Kenntnis der Bauenden lasen Daten- und Strukturdokumente, ein Skript prüfte Verweise, Dateinamen und Funktionen. Die kuratierende Session hat die Belege vor dem Übernehmen am Code oder an den Daten nachgesehen.
+- Befund: Die Zahlen zum Hugo Schuchardt Archiv in [data.md](data.md) stimmen bis auf die Rangfolge der Absender, in der Schuchardt selbst fehlte. Falsch waren vor allem Sätze, die Startseite, Atlas, Erwähnungsfluss und drehbare Raum-Zeit-Figur noch als vorhanden beschrieben.
+- Befund am Werkzeug: Das Netzwerk führt 79 Namen des Archivs doppelt, weil es Genannte mit Kennung nicht mit gleichnamigen Briefpartnern ohne Kennung verbindet ([plan.md](plan.md#personen-und-netzwerk)). Nicht behoben.
+- Korrigiert: Verhalten bei unbekannten Personen im Netzwerk, Reparatur des Namensraums, gelesene Sprachkennungen und Signaturen, Datum mit nur einem Anfang, Filter in der Adresse, Aufbau von Kopf und Filtermenü, Farben der Themen, Ausnahmen bei Schatten und Ebenen, fehlende Tests und Funktionen in den Übersichten.
+- Entfernt: aus dem Plan der Punkt, ein Direktlink auf eine nicht gefüllte Darstellung lande ohne Satz in einer anderen. `resolveAddress()` liefert den Satz, der Smoke-Test prüft ihn.
+- Aufgenommen: die Rückmeldungen des Operators vom Abend im Wortlaut.
+- Nicht geprüft: Aussagen über Quellen außerhalb des Repositorys (Literatur, Lizenzen, externe Adressen), Stefan Zweig Digital und GOSSIP, testing.md im Ganzen, die Kriterien der einzelnen Stories, das ältere Journal.
+- Belege: 256 Modultests und 48 Smoke-Prüfungen ohne Fehlschlag. Die Doppelzählung ist aus `hsa-letters.json` mit einem eigenen Skript nachgerechnet (1.456 Schlüssel im Außenring, 79 davon mit dem Namen eines Briefpartners).
 
 ### 2026-12-24 Befunde der Durchsicht behoben
 

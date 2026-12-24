@@ -29,6 +29,8 @@ Die Herkunft eines Punkts steht in Klammern. Operator meint seine Aussage oder E
 
 CorrespExplorer soll ein Werkzeug werden, „das man wirklich verwenden kann“ (Operator, 29. November 2026). Hauptaufgabe ist die Erkundung eines Bestands ([ADR-013](specification.md#adr-013-erkundung-eines-bestands-vor-dem-editionsvergleich)). Maßstab für jeden weiteren Schritt sind die [Forschungssituationen](research-situations.md) und die daraus abgeleiteten [Stories](specification.md#arbeit-in-einer-forschungssituation). Die Ansichten, die der Operator entwickelt hat, sollen erhalten bleiben (Operator, 13. Dezember 2026, [Wortlaut](design.md#2026-12-13-zugang-zu-den-ansichten)). Seit dem 17. Dezember 2026 ist CorrespExplorer auch der einzige Ort für den Vergleich mehrerer Briefeditionen, weil die Meta-Edition, ein eigenes Vorhaben zum Vergleich von Editionen, beendet ist ([project.md](project.md#vorschlag-editionsvergleich)).
 
+Am 24. Dezember 2026 abends hielt der Operator das Werkzeug für überladen und will es neu bauen lassen, nachdem die Wissensbasis kuratiert ist ([Wortlaut](design.md#2026-12-24-abends-das-ganze-werkzeug-neu)). Die Oberfläche soll dann deutsch und englisch sein. Der Neubau ist nicht begonnen, sein Auftrag war beim Schreiben dieses Absatzes in Arbeit, und eine Leitidee ist nicht gewählt. Daraus folgt für diesen Plan, als Ableitung der kuratierenden Session: Befunde zu Daten, Parser und Zählung gelten weiter, Befunde zu einzelnen Ansichten nur, soweit der Neubau die Ansicht behält. Die Reihenfolge unter „Nächste Schritte“ und „Angenommen, nicht gebaut“ ruht bis zu seiner Entscheidung.
+
 ## Nächste Schritte
 
 1. Öffentlicher Einstieg ist seit dem 24. Dezember 2026 die [Übersicht](design.md#startseite). Die frühere Startseite ist entfernt, der [Entwurf eines Einstiegs über die Person](../research-artefacts/entry-person-first/README.md) damit abgelöst und nur als Beleg erhalten.
@@ -39,6 +41,9 @@ CorrespExplorer soll ein Werkzeug werden, „das man wirklich verwenden kann“ 
 Sollen dabei zwei Ansichten verglichen werden, bearbeitet jede Person dieselbe Aufgabenform in beiden, mit einem anderen Ortspaar oder Zeitfenster und wechselnder Reihenfolge, damit der Lerneffekt nicht der zweiten Ansicht zugutekommt. Festgehalten werden die genannten Jahre und Zahlen gegen eine vorab berechnete Lösung, der geöffnete Brief und die Zeit bis zur belegten Antwort.
 
 ## Warten auf den Operator
+
+- Werden die Korrekturen aus der Durchsicht vom 24. Dezember 2026 veröffentlicht? Sie liegen als `d70b699` auf dem Zweig `review-fixes-2026-12-24`, die Session, die sie gebaut hat, empfiehlt es.
+- Welche früheren Darstellungen meint er, die zielführender waren?
 
 Diese Entscheidungen bestimmen die Richtung:
 
@@ -52,7 +57,7 @@ Diese Fragen betreffen Gestaltung und Daten und blockieren keinen der nächsten 
 - Ob die Sprachlegende auf dem Telefon kompakt wird, ob die flache Zeichnung kleiner Ausschnitte vor dem ganzen Bestand in der Zeitansicht bleibt und ob die Sprachen unter den Themen einen sichtbaren Gruppennamen erhalten.
 - Form des Netzwerks, ruht bis Ende Januar 2027, bis dahin bleibt der Korrespondenzkreis ([Festlegung der Koordination](journal.md#2026-12-23-zwei-offene-fragen-geregelt-namen-in-der-linkfarbe)). Fünf Fragen in [network-figures.md](network-figures.md).
 - Raum–Zeit als Messinstrument: Sprachfarben ohne Legende, Jahresachse neben der Säule, Breite als unerklärte Wurzelskala, Draufsicht als eigene Ansicht ohne Jahr, die Grafik fängt Mausrad und Wischgeste ab (Durchsicht).
-- Ob der Dialog „Datensatz konfigurieren“ nach dem Laden eigener Daten entfällt. Er fragt vor dem ersten Blick nach der Anreicherung, und sein Schließen verwirft den Bestand.
+- Ob der Dialog „Bestand öffnen“ nach dem Laden eigener Daten entfällt. Er fragt vor dem ersten Blick nach der Anreicherung, und sein Schließen verwirft den Bestand.
 - Ob eine fünfte Tönungsstufe im Themenraster und die Anteile hinter einem Schalter seiner Vorstellung entsprechen, wo er „daneben“ sagte.
 - Ob ein geklicktes Jahr in der Zeitansicht wie in Raum–Zeit neben dem Zeitraum gilt, und ob der Zeitraum feiner als ein Jahr wählbar wird.
 - Signatur in der Briefzeile, Standardhöhe des Briefauszugs, Reiter „Briefe“ auf dem Telefon, Fuß der Startseite unter dem ersten Bildschirm.
@@ -108,7 +113,7 @@ Ein Befund ohne Datum stammt aus den Prüfungen vom 14. bis 29. November 2026 un
 
 ### Daten und Parser
 
-- Ein Intervall mit nur einem Anfangsdatum steht unmarkiert wie ein genaues Datum, und ein von der Edition erschlossener Tag zählt als tagesgenau (Prüfung, 22. Dezember 2026).
+- Ein Intervall mit nur einem Anfangsdatum steht im Stil eines unbekannten Datums, ohne Hinweis auf das fehlende Ende, und ein von der Edition erschlossener Tag zählt als tagesgenau (Prüfung, 22. Dezember 2026).
 - Die Schlüssel für Personen mit HSA-interner Kennung unterscheiden sich zwischen der JSON-Datei und dem Browserparser. Ein geteilter Filterlink auf eine solche Person gilt nur für die Form, aus der er stammt.
 - Beim Explorer-Link mit `cs=` blieb der Ladezustand in einem frischen Browser länger als 30 Sekunden stehen.
 - Für Briefsätze fehlt ein Link vom Brief in die Edition, weil die PID nur mit Wissen über das Repositorium eine Adresse ergibt.
@@ -118,6 +123,7 @@ Ein Befund ohne Datum stammt aus den Prüfungen vom 14. bis 29. November 2026 un
 
 ### Personen und Netzwerk
 
+- Im Netzwerk des Archivs stehen 79 Namen zugleich als Briefpartner und als Erwähnte im Außenring, weil es anders als Filter und Profil nur nach der Kennung zählt ([data.md](data.md#namensvorschläge-für-die-personensuche)). Die Zahl hinter „Mit Erwähnten“ ist dadurch vermutlich zu hoch (Prüfung, 24. Dezember 2026). Ob gleiche Namen dieselbe Person meinen, entscheiden Fachleute.
 - Ob die Zahlzeile „24 von 282 im Briefwechsel“ mit dem Stufenschalter so verbunden ist, wie der Operator es verlangte.
 - Nach einem Klick auf einen Knoten erhielt am 22. Dezember 2026 der Knoten den Fokus. Andere Handlungen, nach denen der Fokus auf das Dokument fiel, sind nicht nachgeprüft.
 
@@ -138,10 +144,10 @@ Ein Befund ohne Datum stammt aus den Prüfungen vom 14. bis 29. November 2026 un
 - Ist ein Zeitraum gewählt, sagt der Vergleich nicht, dass Briefe ohne eindeutiges Jahr fehlen. Dieselbe Person hat deshalb in der Suche 447 und im Vergleich 438 Briefe (Benchmark).
 - Im Jahresvergleich steht die Jahreszahl nur unter der untersten der schräg versetzten Reihen, und die Kästchen unter der Figur nennen ihr Jahr nicht (Benchmark, fünf Prüfer nacheinander).
 - Der Vergleich dreier Personen zeigt Themen, Orte und Sprachen nur für die ersten beiden.
+- Ein Klick auf eine Zelle des Themenrasters setzt nur das Thema und lässt das Jahr der Zelle außer Acht, obwohl der Hinweis beim Zeigen beide nennt (Operator, 24. Dezember 2026).
 - In den Themen steht nirgends, dass die Farbleiste die Sprache der Briefe meint und die Zeile den Gegenstand. „Anteile“ zeigt nach einer Suche eine einzige Fläche ohne Hinweis, dass man sie anklicken kann.
 - Zwei Briefe mit derselben Kennung in einer Datei: Der Sprung aus dem Briefdialog in die Liste kann beim ersten statt beim gemeinten landen (Codeprüfung, nicht nachgestellt).
 - Bei einer nur erwähnten Person ersetzt der Klick auf eine Zahl im Themenstreifen oder in der Übersicht die gewählte Person und öffnet mehr Briefe, als sie nennen.
-- Ein Direktlink auf eine Darstellung, die der Bestand nicht füllt, landet ohne Satz in einer anderen.
 - Für Tagesgenauigkeit, Normdaten und Körperschaften stehen je mehrere Wörter in der Oberfläche. „Koordinaten nachladen“ benennt die Technik.
 
 ### Durchsicht der veröffentlichten Seite, 24. Dezember 2026
@@ -212,7 +218,7 @@ Ein Leser ohne Vorwissen verstand am 22. Dezember 2026 beide Ansichten, stockte 
 
 ## Ausstehende Prüfungen
 
-- Ein Lauf mit Screenreader und prüfbarer Sprachausgabe, 200 Prozent Zoom über alle Ansichten, ein neuer Lauf mit axe-core, physische Touchgeräte.
+- Ein Lauf mit Screenreader und prüfbarer Sprachausgabe, 200 Prozent Zoom über alle Ansichten, physische Touchgeräte.
 - Aufgaben für US-49 bis US-55 im Skript `verification/task_set.py`. Die Antworten stehen als Rechenweg in den Stories.
 - Dichtemessung des Einstiegs, der am 29. November 2026 über den Grenzwerten für Textstile lag.
 - Die als „von Hand“ markierten Aufgaben des [festen Aufgabensatzes](testing.md#feste-aufgaben).

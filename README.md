@@ -12,7 +12,7 @@ The site opens the Hugo Schuchardt Archiv in the [explorer](https://dhcraft.org/
 
 The [1913 letter calendar](https://dhcraft.org/CorrespExplorer/explore.html?json=data/hsa-letters.json&view=letters&year=1913) also shows entries whose exact day is unknown. They remain accessible under **Ohne genauen Tag in 1913**. The [published HSA comparison](https://dhcraft.org/CorrespExplorer/briefwechsel.html) shows the documented exchanges with Georges Lacombe and Julio de Urquijo on the same timeline. Select a year in a row to inspect its letters.
 
-The Persons area includes a comparison of correspondences. Two marked correspondents open a comparison for the same collection and filters. A year opens the shared evidence list, and a letter opens its edition record. Open work is listed in the [plan](knowledge/plan.md).
+The Persons area includes a comparison of correspondences. Two or three marked correspondents open a comparison for the same collection and filters. A year opens the shared evidence list, and a letter opens its edition record. Open work is listed in the [plan](knowledge/plan.md).
 
 ## Data, sources and privacy
 

@@ -55,8 +55,8 @@ Die zweite Oberfläche `atlas.html`, die Zeit, Karte, Briefwechsel und Bestandss
 ## Ablagezonen
 
 - `knowledge/` enthält die Promptotyping Documents.
-- `research-artefacts/` enthält den Paper-Entwurf zur Entstehung des Werkzeugs, den Prompt für ein externes LLM-Review, unter `review-2026-11-29/` die Befundgruppen der Durchsicht mit 30 Prüfern und unter `ui-analysis-2026-12-22/` die [Analyse der drei Oberflächen](../research-artefacts/ui-analysis-2026-12-22/README.md) mit Aufnahmen und einer nicht übernommenen Startseite. Dazu kommen der zur Wahl gestellte [neue Einstieg](../research-artefacts/entry-person-first/README.md), die Einstiegsstudie mit dem Lesepfad `interface-study/check-reading.mjs` und frühere Entwürfe unter `startseite/` und `editionsvergleich/`.
-- `docs/data/` enthält Beispiel- und Testdatensätze, `preprocessing/` die Python-Skripte, die sie erzeugen.
+- `research-artefacts/` enthält den Paper-Entwurf zur Entstehung des Werkzeugs, den Prompt für ein externes LLM-Review, unter `review-2026-11-29/` die Befundgruppen der Durchsicht mit 30 Prüfern, unter `review-2026-12-24/` die [Durchsicht der veröffentlichten Seite](../research-artefacts/review-2026-12-24/README.md) und unter `ui-analysis-2026-12-22/` die [Analyse der drei Oberflächen](../research-artefacts/ui-analysis-2026-12-22/README.md) mit Aufnahmen und einer nicht übernommenen Startseite. Dazu kommen der zur Wahl gestellte [neue Einstieg](../research-artefacts/entry-person-first/README.md), die Einstiegsstudie mit dem Lesepfad `interface-study/check-reading.mjs` und frühere Entwürfe unter `startseite/` und `editionsvergleich/`.
+- `docs/data/` enthält Beispiel- und Testdatensätze, `preprocessing/` die Skripte in Python und JavaScript, die sie erzeugen.
 - `verification/` enthält Prüfwerkzeuge für Bestände außerhalb des Repositorys (`check-corpus.mjs`, `serve_local_corpus.py`) und den festen Aufgabensatz mit berechneten Antworten (`task_set.py`), dazu den Benchmark mit Forschungsaufgaben (`benchmark/`) und Prüfungen einzelner Teile. `tests/browser/` enthält den Smoke-Test und die Browsertests der Ansichten, `.github/workflows/tests.yml` startet sie außer `briefwechsel.py` bei jedem Push. Daten liegen dort nicht.
 - `docs/vendor/` enthält Bibliotheken, Schriften und die Länderumrisse mit ihren Lizenzen, `docs/assets/dhcraft/` die Bausteine von Kopf und Fuß der Projektseiten mit Herkunft und Lizenz.
 
@@ -102,7 +102,7 @@ Die Menge der Briefe unter allen gesetzten Filtern. Alle Darstellungen zeigen di
 
 ### Arbeitskopf
 
-Der Bereich über jeder Darstellung mit Bestand, Reitern, Darstellungen und den gesetzten Filtern als entfernbare Marken („Gefiltert nach“).
+Der Bereich über jeder Darstellung mit den gesetzten Filtern als entfernbare Marken („Gefiltert nach“).
 
 ### HSA-Demo
 
@@ -134,7 +134,7 @@ Jemand, den Briefe des Bestands nennen, ohne dass dort ein Brief von ihm oder an
 
 ### Sprachlegende
 
-Die eine Zeile der Sprachen mit ihren Farben, jede so breit wie ihr Anteil an der Auswahl, die zugleich erklärt, was die Farben bedeuten, und als Sprachfilter dient (`renderLanguageKey()` in `selection-ui.js`). Sie steht in jeder Darstellung mit Sprachfarben, außerhalb der Startansicht über `renderViewLanguageKey()` in `explore.js`.
+Die eine Zeile der Sprachen mit ihren Farben, jede so breit wie ihr Anteil an der Auswahl (in der Startansicht steht der Anteil als Zahl), die zugleich erklärt, was die Farben bedeuten, und als Sprachfilter dient (`renderLanguageKey()` in `selection-ui.js`). Sie steht in jeder Darstellung mit Sprachfarben, außerhalb der Startansicht über `renderViewLanguageKey()` in `explore.js`.
 
 ### Korrespondenzkreis
 

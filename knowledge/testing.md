@@ -301,7 +301,7 @@ Keine berechnete Antwort haben US-29 und US-30 (Wikidata), US-38 (geprüft mit d
 
 `--online` prüft zusätzlich einen geteilten correspSearch-Link gegen die API, über das Adressfeld des Importdialogs. `--axe <Pfad>` führt axe-core über alle Seiten und die Startansicht bei 390px.
 
-Lücke: axe-core ist seit der Aufnahme von Raum-Zeit in `VIEWS` nicht gelaufen. Kopf und Fuß von Startseite und Projektseite, die Filterseitenleiste, die Sprachlegende der einzelnen Ansichten und die neuen Angaben im Briefdialog haben keine eigene Prüfung.
+axe-core lief zuletzt am 24. Dezember 2026 über die Ansichten der veröffentlichten Seite, die Befunde nennt die [Durchsicht](../research-artefacts/review-2026-12-24/README.md). Lücke: Kopf und Fuß der Projektseite, die Filterseitenleiste, die Sprachlegende der einzelnen Ansichten und die neuen Angaben im Briefdialog haben keine eigene Prüfung.
 
 ## Korpusprüfung
 
@@ -422,8 +422,7 @@ Die zwölf Aufgaben stehen als ST-a bis ST-l in `verification/task_set.py`, ihre
 
 Die folgenden älteren Grenzen werden durch den Prüfstand vom 2026-11-16 ergänzt. Die dort genannten Bildschirm- und Bedienprüfungen sind erfolgt, eine fachliche Validierung bleibt aus.
 
-- Das gezeichnete Bild von Karte, Netzwerk, Raum-Zeit, Themen und Startfigur. Gedeckt durch Bildschirmfotos der bauenden Sessions und die Aufgabenprüfung.
-- Die Raum-Zeit-Ansicht unter axe-core.
+- Das gezeichnete Bild von Karte, Netzwerk, „Nach Jahren“ und Themen. Gedeckt durch Bildschirmfotos der bauenden Sessions und die Aufgabenprüfung.
 - Raster und Anteile, Briefliste, Zeitansicht, Startansicht und Startseite über ihre Modultests und Smoke-Prüfungen hinaus. Gedeckt durch Lesetests frischer Leser an Startseite und Raster und Gegenzählungen der Bau-Agenten an `hsa-letters.json`, je in deren Berichten, nicht unabhängig wiederholt.
 - Alles vom 2026-11-14 und 2026-11-15 bei 200 Prozent Zoom und mit einem Screenreader, darunter die Sprachlegende in jeder Ansicht bei 360 Pixel.
 - Der klassische Explorer bei 200 Prozent Zoom und in Firefox und WebKit, Excel mit dem BOM.
@@ -479,7 +478,7 @@ Der unabhängige Prüfer bewertete die vorgelegten Befunde zu Einstieg, About un
 
 ## Stand
 
-Welche Suites laufen, steht in `run-all-tests.js`. Am 2026-11-15 waren es achtzehn: CMIF Parser, Aggregation, Formatters, Security, Research Paths and Export, Demo, correspSearch, Spacetime, Network, Topics, Selection, Letters, Time, Dashboard, Compose, State Manager, DOM Cache, Basket. Neu seit dem Stand von `34fedd9` sind Letters, Time und Dashboard (`c6185bc`) und Compose (`b189cb5`), Topics ist mit dem Raster neu gefasst (`7cbe3c3`). Das Refactoring hat mit der Tagesansicht und den Forschungspfaden deren Tests entfernt, die Zahl der Modultests sank von 191 auf 181. Parserprüfung und Durchgang über die Ansichten (`f856e11` bis `65ea4b8`) haben Tests in den Suites CMIF Parser, Aggregation, Formatters, Network, Topics und Research Paths and Export ergänzt. Suites und Smoke-Prüfungen sind aus den Dateien gezählt.
+Welche Suites laufen, steht in `run-all-tests.js`. Am Code von `d70b699` bestanden am 24. Dezember 2026 alle 256 Modultests und alle 48 Smoke-Prüfungen (kuratierende Session, Chrome, ohne `--online` und `--axe`). Das Folgende hält ältere Stände fest. Am 2026-11-15 waren es achtzehn Suites: CMIF Parser, Aggregation, Formatters, Security, Research Paths and Export, Demo, correspSearch, Spacetime, Network, Topics, Selection, Letters, Time, Dashboard, Compose, State Manager, DOM Cache, Basket. Neu seit dem Stand von `34fedd9` sind Letters, Time und Dashboard (`c6185bc`) und Compose (`b189cb5`), Topics ist mit dem Raster neu gefasst (`7cbe3c3`). Das Refactoring hat mit der Tagesansicht und den Forschungspfaden deren Tests entfernt, die Zahl der Modultests sank von 191 auf 181. Parserprüfung und Durchgang über die Ansichten (`f856e11` bis `65ea4b8`) haben Tests in den Suites CMIF Parser, Aggregation, Formatters, Network, Topics und Research Paths and Export ergänzt. Suites und Smoke-Prüfungen sind aus den Dateien gezählt.
 
 Läufe:
 

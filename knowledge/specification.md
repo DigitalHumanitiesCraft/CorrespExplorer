@@ -65,7 +65,7 @@ Als Forschende möchte ich auf einen Blick sehen, wie viele Briefe, Personen und
 
 - Kernzahlen für Briefe, Personen und Orte, der Zeitraum.
 
-Stand: geändert. Auf der Startansicht stehen die Zahlen der Personen, Orte und Themen als Überschriften ihrer kleinen Darstellungen, die Zahl der Briefe in der Zeile am unteren Rand, die Beschreibung des Bestands unter „Bestand und Datenlage“ in der Filterseitenleiste. Dazu die Titelzeilen der Ansichten und die Titel der Startfigur.
+Stand: geändert. Auf der Startansicht stehen die Zahlen der Personen, Orte und Themen als Überschriften ihrer kleinen Darstellungen, die Zahl der Briefe in der Zeile am unteren Rand, die Beschreibung des Bestands unter „Bestand und Datenlage“ in der Filterseitenleiste. Dazu die Titelzeilen der Ansichten.
 
 Aufgabe: Wie viele Personen und wie viele Orte nennt die Startansicht? Antwort: Zahl der verschiedenen `personKey` über Absender und Empfänger aller Briefe, Zahl der verschiedenen `placeKey` der bekannten Absendeorte.
 
@@ -248,7 +248,7 @@ Als Forschende möchte ich sehen, wann Themen in der Korrespondenz aufkommen und
 - Jedes Thema ist eine Zeile mit seinen Briefen je Jahr auf gemeinsamer Achse, die häufigsten oben, geordnet nach Umfang oder nach ihrem Höhepunkt.
 - Sprachen als Themen stehen getrennt von den übrigen Themen.
 
-Stand: geändert, nicht abgenommen. Themen, Darstellung „Raster“, `topics-view.js`, gebaut in `7cbe3c3` nach der Wahl des Operators („Raster als Hauptfigur, Treemap als Anteile daneben“). Die Zeile ist eine Folge von Zellen je Jahr auf einer festen Skala statt eines Kamms, die Ordnung lässt sich auf Umfang und erstes Auftreten umstellen. Die Treemap „Anteile“ gruppiert nach der Art des Themas, Sprachen eingeschlossen. Seit `7e04269` folgen im Raster die Themen, die Sprachen sind, den übrigen als eigene Gruppe unter einer Linie in Tinte, in derselben Ordnung (`orderSubjects()` mit `languagesApart`), und ein Thema, das wie eine Sprache der Briefe heißt, steht in Raster und Treemap in deren Farbe. Damit erfüllt das Raster das zweite Kriterium. Einen sichtbaren Namen hat die Gruppe nicht, nur der zugängliche Name nennt „(Sprache)“. Diese Form liegt dem Operator als Frage vor ([Journal](journal.md#open)). Den Endstand hat der Operator nicht gesehen.
+Stand: geändert, nicht abgenommen. Themen, Darstellung „Raster“, `topics-view.js`, gebaut in `7cbe3c3` nach der Wahl des Operators („Raster als Hauptfigur, Treemap als Anteile daneben“). Die Zeile ist eine Folge von Zellen je Jahr auf einer festen Skala statt eines Kamms, die Ordnung lässt sich auf Umfang und erstes Auftreten umstellen. Die Treemap „Anteile“ gruppiert nach der Art des Themas, Sprachen eingeschlossen. Seit `7e04269` folgen im Raster die Themen, die Sprachen sind, den übrigen als eigene Gruppe unter einer Linie in Tinte, in derselben Ordnung (`orderSubjects()` mit `languagesApart`), alle Themen stehen in einer Farbe. Damit erfüllt das Raster das zweite Kriterium. Einen sichtbaren Namen hat die Gruppe nicht, nur der zugängliche Name nennt „(Sprache)“. Diese Form liegt dem Operator als Frage vor ([Journal](journal.md#open)). Den Endstand hat der Operator nicht gesehen.
 
 Aufgabe: In welchem Jahr erreicht „Publikationsversand“ seinen Höhepunkt? Antwort: Briefe des Themas je gültigem Jahr, das Jahr mit der größten Zahl.
 
@@ -372,7 +372,7 @@ Aufgabe: Wie viele französische Briefe kamen zwischen 1880 und 1900 aus Paris? 
 
 Als Forschende möchte ich alle Filter mit einem Klick zurücksetzen, um zur Gesamtansicht zurückzukehren.
 
-Stand: bedient. „Filter zurücksetzen“ in der Seitenleiste leert in beiden Arbeitsbereichen die Auswahlfilter. Im klassischen Explorer lassen sich die Filter auch einzeln im Arbeitskopf aufheben.
+Stand: bedient. „Filter zurücksetzen“ in der Seitenleiste leert die Auswahlfilter. Sie lassen sich auch einzeln im Arbeitskopf aufheben.
 
 Aufgabe: Nach dem Aufheben aller Filter, wie viele Briefe nennt die Zeile unter der Ansicht? Antwort: Zahl aller Briefe.
 
@@ -409,7 +409,7 @@ Als Forschende möchte ich die zeitliche Verteilung der Korrespondenz sehen, um 
 - Balken je Jahr, gestapelt nach Sprache, undatierte Briefe in einem eigenen Balken, Zeiträume über mehrere Jahre im Balken „Spanne“ (Entscheidung E5 vom 2026-11-05).
 - Aufklappbare Tabelle als Textalternative.
 
-Stand: bedient. Zeit, oberes Profil, verkleinert in der Startansicht und in der Startfigur. Die Tabelle steht hinter einem ruhigen Schalter statt in einem Aufklapper (Regel 4 in [design.md](design.md#gemeinsame-regeln-aller-ansichten)).
+Stand: bedient. Zeit, oberes Profil, verkleinert in der Startansicht. Die Tabelle steht hinter einem ruhigen Schalter statt in einem Aufklapper (Regel 4 in [design.md](design.md#gemeinsame-regeln-aller-ansichten)).
 
 Aufgabe: Welches Jahr hat die meisten Briefe, wie viele, und wie viele Briefe stehen ohne Datum? Antwort: Briefe je gültigem Jahr, Maximum, und Briefe ohne `date` und ohne `dateText`.
 
@@ -522,7 +522,7 @@ Aufgabe: keine am HSA, das eine Datei ist. Geprüft wird die Story mit `verifica
 Als Forschende möchte ich einen Link zu meiner Auswahl teilen, um Kolleg:innen eine bestimmte Auswahl zu zeigen.
 
 - Nennt eine Adresse eine Person, einen Ort, ein Thema, einen Brief oder eine Seite des Vergleichs, die der Bestand nicht hat, sagt ein Satz über der Ansicht das (`unknownInAddress()`).
-- Ansicht, alle Filter (Zeitraum oder undatiert, Jahr, Sprachen, Person und Gegenüber, Ort, Thema, Qualität, Merkmale), der offene Briefauszug, die Suche der Briefliste (`search`) und der geöffnete Brief (`letter`) stehen in der URL, ein fehlender Parameter bedeutet keinen Filter. Bei hochgeladenen Dateien stehen Suche und Brief nur im Verlauf des Tabs, weil sie Personen nennen können. Die Sortierung der Briefliste steht nicht in der URL.
+- Ansicht, alle Filter (Zeitraum oder undatiert, Jahr, Sprachen, Person und Gegenüber, erwähnte Person, Absende- und Empfangsort, Thema, Qualität, Merkmale), der offene Briefauszug, die Suche der Briefliste (`search`) und der geöffnete Brief (`letter`) stehen in der URL, ein fehlender Parameter bedeutet keinen Filter. Bei hochgeladenen Dateien stehen Suche und Brief nur im Verlauf des Tabs, weil sie Personen nennen können. Die Sortierung der Briefliste steht nicht in der URL.
 - Bei `?json=` sehen Empfänger dieselben Briefe. Bei hochgeladenen Dateien öffnet sich das Hugo Schuchardt Archiv mit einem Hinweis im Importdialog.
 - Ein Ansichtswechsel legt einen Eintrag in der Browser-Historie an, ebenso jeder Filter. Änderungen, die einander innerhalb von 800 ms folgen, bleiben ein Schritt, damit ein gezogener Zeitraum den Verlauf nicht füllt. Bis zum 2026-12-24 ersetzten Filteränderungen den Eintrag (Entscheidung E1 vom 2026-11-05), ein „Zurück“ verwarf dadurch mehrere Filter zugleich. Auch die Wahl einer Darstellung, der Wechsel der Person im Profil und im Netzwerk die Wahl von Person, Partner und Briefleiste legen einen Eintrag an. Ein geöffneter Brief ist ein Schritt, „Zurück“ schließt ihn. Die Suche ersetzt den Eintrag. `cs=` enthält eine correspSearch-Abfrage (Entscheidung E3).
 
@@ -589,7 +589,7 @@ Als Forschende möchte ich sehen, was die Edition erschlossen hat und was auf de
 - Erschlossene Daten und Orte in eckigen Klammern mit Legende. Poststempel, Anschrift und Signatur benannt, nie als Absendeort. Alle Empfänger genannt und gezählt.
 - Die Seitenleiste bietet je vorhandenem Merkmal einen Filter mit Zahl, der Zustand steht in der URL.
 
-Stand: bedient. Gruppe „Überlieferung“ der Filterseitenleiste, Briefzeile und Dialog, Feld „Überlieferung“ der Startansicht, auf der klassischen Startseite nennt sie nur die Textalternative.
+Stand: bedient. Gruppe „Überlieferung“ der Filterseitenleiste, Briefzeile und Dialog, Feld „Überlieferung“ der Startansicht.
 
 Aufgabe: Wie viele Briefe nennt das Merkmal „Ohne Datum“? Antwort: Briefe ohne `date` und ohne `dateText`. Die übrigen Merkmale enthält das HSA nicht, ihre Zahl ist null.
 
@@ -745,14 +745,14 @@ Ansichten und Funktionen von `explore.html` mit den Stories, denen sie dienen. A
 | Themen | Raster und Anteile | US-24, US-25, US-26, US-44 |
 | Arbeitskopf | Filter als entfernbare Marken | US-10, US-19, US-48 |
 | unterer Rand | Zahl der Briefe, Briefauszug, Export | US-21, US-22, US-43, US-48 |
-| Filterseitenleiste | Versandjahre, Briefsprachen, Datenlage, Überlieferung, Bestand | US-15, US-16, US-18, US-27, US-39 |
-| Menü „Mehr“ | Korb | US-35 |
+| Filterseitenleiste | Jahre, Briefsprachen, Datenlage, Überlieferung, Bestand | US-15, US-16, US-18, US-27, US-39 |
+| Menü „Mehr“ | Korb, Verweis „HSA-Briefwechsel vergleichen“ | US-35 |
 | nicht gebaut | Register aus Briefen, Personen und Orten, viele Briefwechsel auf einer Achse, Briefe derselben Tage | US-47, US-52, US-53 |
 | `wissenskorb.html` | Analyseseite des Korbs | US-35, US-36 |
 
 Ohne Story und damit Kandidaten zur Streichung, die der Operator entscheidet:
 
-- Der Dialog „Datensatz konfigurieren“ nach dem Laden eigener Daten dient mit der Personenanreicherung US-29, mit der Georeferenzierung keiner Story. Ob er bleibt, fragt [plan.md](plan.md#warten-auf-den-operator).
+- Der Dialog „Bestand öffnen“ (früher „Datensatz konfigurieren“) nach dem Laden eigener Daten dient mit der Personenanreicherung US-29, mit der Georeferenzierung keiner Story. Ob er bleibt, fragt [plan.md](plan.md#warten-auf-den-operator).
 
 Forschungspfade und Tour des Tutorials hat das Refactoring vom 2026-11-15 entfernt. Die Ansicht „Erwähnungen“ ist am 24. Dezember 2026 im Personenprofil aufgegangen. Kalender und Chronik sind seit dem 13. Dezember 2026 neu gebaut ([architecture.md](architecture.md#ungenutzt)).
 

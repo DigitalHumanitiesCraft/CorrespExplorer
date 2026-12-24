@@ -20,7 +20,7 @@ How CorrespExplorer handles incomplete or uncertain research data.
 
 Related: [specification.md](specification.md#adr-002-unsicherheit-sichtbar-machen), [data.md](data.md), [design.md](design.md#unsicherheit), [architecture.md](architecture.md)
 
-User documentation: [about.html](../docs/about.html) (section "Umgang mit Unsicherheit")
+User documentation: [about.html](../docs/about.html), section "Wie werden die Nachweise ausgewertet?" (`#auswertung`), one sentence on dates given to the month or year. The page has no section on uncertainty of its own
 
 Test file: [data/test-uncertainty.xml](../docs/data/test-uncertainty.xml) (synthetic test cases 001 to 025)
 
@@ -86,7 +86,7 @@ The bundled HSA and the XML upload classify the precision of the sender, recipie
 | range | `from` and `to`, `notBefore` and `notAfter`, or a single bound (then without year) | 0 |
 | unknown | No date attribute, or an interval with only `from` or only `to` | 304 |
 
-An interval with only `from` keeps its date and year and is shown without a mark, like an exact date. With only `to` the year stays empty. This is a known gap, no bundled dataset has the case ([plan.md](plan.md#daten-und-parser)).
+An interval with only `from` keeps its date and year and gets the precision `unknown`. The letter row shows the date in the style of an unknown date, without an icon or a note that an end is missing. With only `to` the year stays empty. This is a known gap, no bundled dataset has the case ([plan.md](plan.md#daten-und-parser)).
 
 Certainty records the explicit `cert` attribute independently of date precision. The HSA gives no `cert` on dates, so its JSON records `null` and its CSV leaves the field empty.
 
@@ -176,7 +176,7 @@ A value counts as inferred only where the source marks it, by `@evidence`, by a 
 | Id in the register of the edition | `persName/@corresp`, or a `@ref` that is no authority record | `localRef` | key of the person where no authority record exists, so name variants of one register entry stay one person |
 | Same identified sender, recipients and day in two files | letters of different files after merging by shelfmark (`markParallels()`) | `parallels` with id and file of the others, `file` on every letter of a dataset from several files | section "Möglicherweise derselbe Brief in einer anderen Datei", filter "Auch in anderer Datei"; nothing is merged, both count |
 
-An inferred value is never shown as secured, a postmark and an address never as a place, and the tool decides nothing between differing records: the first record with a date leads, the others fill only what it lacks. A merged letter shows a date or place as inferred exactly when the record that value comes from marks it (since 2026-11-15; before, one marked record made the date of the merged letter inferred). The sidebar group "Überlieferung" (`LETTER_FEATURES` in `constants.js`, URL parameter `feat`) offers one filter per property the loaded dataset has, so each group can be listed. Plain CMIF with undated letters, such as the HSA, shows only "Ohne Datum". The group is hidden where no property occurs.
+An inferred value is never shown as secured, a postmark and an address never as a place, and the tool decides nothing between differing records: the first record with a date leads, the others fill only what it lacks. A merged letter shows a date or place as inferred exactly when the record that value comes from marks it (since 2026-11-15; before, one marked record made the date of the merged letter inferred). The sidebar group "Überlieferung" (`LETTER_FEATURES` in `constants.js`, URL parameter `feat`) offers one filter per property in that list which the loaded dataset has. Supplied date wordings, alternative places and shared signatures have none. Plain CMIF with undated letters, such as the HSA, shows only "Ohne Datum". The group is hidden where no property occurs.
 
 ---
 
@@ -224,12 +224,12 @@ The file `data/test-uncertainty.xml` contains the cases 001 to 025 in four secti
 
 | Case | Description | Expected Display |
 |------|-------------|------------------|
-| 008 | Unknown sender [NN] | Avatar "?", .person-unknown |
-| 009 | Unknown sender "Unbekannt" | Avatar "?", .person-unknown |
-| 010 | Partial name "Rozario, [NN] de" | Avatar "R?", .person-partial |
-| 011 | Unknown recipient | Recipient Avatar "?", .person-unknown |
-| 012 | Person without authority | Name shown, .person-named, no badge |
-| 013 | Person with GND (not VIAF) | Normal display with GND badge |
+| 008 | Unknown sender [NN] | "[[NN]]", .person-unknown |
+| 009 | Unknown sender "Unbekannt" | "[Unbekannt]", .person-unknown |
+| 010 | Partial name "Rozario, [NN] de" | "Rozario, [NN] de", .person-partial |
+| 011 | Unknown recipient | Recipient in brackets, .person-unknown |
+| 012 | Person without authority | Name shown, .person-named, no link to an authority record |
+| 013 | Person with GND (not VIAF) | Normal display, the letter dialog links "GND" |
 
 ### Section C: Place Uncertainty (Cases 014-018)
 
@@ -260,7 +260,7 @@ The file `data/test-uncertainty.xml` contains the cases 001 to 025 in four secti
 | Question | Decision | Rationale |
 |----------|----------|-----------|
 | Timeline with year-only dates? | Count normally, show in tooltip | Few entries, no distortion |
-| Unknown persons in network? | Merge into single node | Shows attribution gaps |
+| Unknown persons in network? | Leave out (`namedPersons()`), the letters stay countable (`lettersWithUnnamed()`) | One node would join different unknown persons |
 | Regions on map? | Separate list | No fake precision |
 | Default filter state? | Show all | Researchers decide |
 | cert="low" display? | Question mark icon before the date | Clear visual marker |
