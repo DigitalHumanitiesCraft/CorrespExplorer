@@ -734,11 +734,11 @@ Anlass war die getrennte Darstellung von Korrespondenzpartnern und Briefaufkomme
 
 ### 2026-11-28 Gemeinsamer Raum-Zeit-Renderer
 
-Der Auftrag fasst die drei Kartenimplementierungen zusammen und erhält die vorhandenen Belegwege. Atlas und Editionsvergleich teilen die Punktzeichnung. Der klassische Explorer zeichnet seine Jahresprofile über denselben Renderer. Die Browserprüfung verfolgt Graz 1913 bis zum Originalbrief und überprüft den Editionsvergleich mit dem Ortskonflikt in Habrovan, zwei gleichdatierten Nachweisen und dem unkartierten Brief. Die unabhängige Durchsicht fand einen mobilen Überhang in der Kopfzeile des Atlas. Bestand, Import und Filter sind in der korrigierten Kopfzeile auch bei 360 Pixeln erreichbar. Einzelheiten stehen in [atlas.md](atlas.md), [edition-cube.md](atlas.md#schönbach-in-zwei-editionen) und im Test `spacetime_evidence`.
+Der Auftrag fasst die drei Kartenimplementierungen zusammen und erhält die vorhandenen Belegwege. Atlas und Editionsvergleich teilen die Punktzeichnung. Der klassische Explorer zeichnet seine Jahresprofile über denselben Renderer. Die Browserprüfung verfolgt Graz 1913 bis zum Originalbrief und überprüft den Editionsvergleich mit dem Ortskonflikt in Habrovan, zwei gleichdatierten Nachweisen und dem unkartierten Brief. Die unabhängige Durchsicht fand einen mobilen Überhang in der Kopfzeile des Atlas. Bestand, Import und Filter sind in der korrigierten Kopfzeile auch bei 360 Pixeln erreichbar. Einzelheiten stehen in `atlas.md`, edition-cube.md (`atlas.md`) und im Test `spacetime_evidence`.
 
 ### 2026-11-28 Gemeinsame Arbeitsfläche für Raum und Zeit
 
-Die nächste lokale Fassung verbindet den Start mit mehreren Beispielen, den Bestandsimport und eine Arbeitsfläche mit den Ansichten Raum und Zeit. Beide nutzen dieselbe Auswahl, ihre Darstellungen lassen unterschiedliche Nachweise zu. Die unabhängige Prüfung fand überlagerte Zählungen in der 2D-Karte. Die Karte priorisiert seither die Zahlen ausgewählter und großer Marken. Der Katalog stammt aus dem offiziellen CMIF-Verzeichnis, die Briefdaten aus der gewählten Quelle. Der Einstiegs- und Prüfpfad steht in [atlas.md](atlas.md). Der neue Stand steht zur Rückmeldung bereit.
+Die nächste lokale Fassung verbindet den Start mit mehreren Beispielen, den Bestandsimport und eine Arbeitsfläche mit den Ansichten Raum und Zeit. Beide nutzen dieselbe Auswahl, ihre Darstellungen lassen unterschiedliche Nachweise zu. Die unabhängige Prüfung fand überlagerte Zählungen in der 2D-Karte. Die Karte priorisiert seither die Zahlen ausgewählter und großer Marken. Der Katalog stammt aus dem offiziellen CMIF-Verzeichnis, die Briefdaten aus der gewählten Quelle. Der Einstiegs- und Prüfpfad steht in `atlas.md`. Der neue Stand steht zur Rückmeldung bereit.
 
 ### 2026-11-28 Verknüpfte Auswahl als Entwurfsreferenz
 
@@ -746,15 +746,15 @@ Anlass: Rückmeldung zur klassischen Explorer-Übersicht mit gewähltem Zeitraum
 
 ### 2026-11-28 Darstellung nach Bestandsprofil
 
-Anlass: Die Fassung soll mit Zeit beginnen und Karte sowie Raum–Zeit nach Bestand anbieten. Befund: Die Briefliste allein verdeckt bei Schönbach Zeitabstände und Unterschiede zwischen den zwei Briefwechseln. Die lineare Achse zeigt die fünf Briefnachweise als einzeln anwählbare Marken. Bei Bullinger 1545 verteilen sich die zuweisbaren Nachweise auf Monate, bei Schuchardt auf Jahre. Ein Umschalter verbindet die Darstellungen und erhält die Auswahl. Die Bullinger-Live-Abfrage lieferte 310 Nachweise, davon 247 mit Monatszuweisung. Wiederholte API-Aufrufe stießen auf Ratenbegrenzung. Das fertige Monatsprofil wurde unabhängig davon mit einem temporären XML-Auszug aus dem Originalexport und dessen 247 auf 1545 datierten Nachweisen geprüft. [Bestandsregeln und Prüffälle](atlas.md#prüffälle-für-die-wahl-der-darstellung).
+Anlass: Die Fassung soll mit Zeit beginnen und Karte sowie Raum–Zeit nach Bestand anbieten. Befund: Die Briefliste allein verdeckt bei Schönbach Zeitabstände und Unterschiede zwischen den zwei Briefwechseln. Die lineare Achse zeigt die fünf Briefnachweise als einzeln anwählbare Marken. Bei Bullinger 1545 verteilen sich die zuweisbaren Nachweise auf Monate, bei Schuchardt auf Jahre. Ein Umschalter verbindet die Darstellungen und erhält die Auswahl. Die Bullinger-Live-Abfrage lieferte 310 Nachweise, davon 247 mit Monatszuweisung. Wiederholte API-Aufrufe stießen auf Ratenbegrenzung. Das fertige Monatsprofil wurde unabhängig davon mit einem temporären XML-Auszug aus dem Originalexport und dessen 247 auf 1545 datierten Nachweisen geprüft. Bestandsregeln und Prüffälle (`atlas.md`).
 
 ### 2026-11-28 Kartenfläche und Zählung im Atlas
 
-Anlass war die Rückmeldung zur Kartenfläche und zu den Bedienebenen. Befund der Kuration gegen das Projekt: In 2D sind die Ortskreise einfarbig. Die Kartenabdeckung bezieht sich auf den voreingestellten geografischen Rahmen. Ein lesender Agent hat den Unterschied zwischen Koordinatenabdeckung und geografischem Rahmen am Hugo Schuchardt Archiv nachgezählt. Geändert wurden die Beschreibung des laufenden Atlas und der [Kartenentwurf samt Abnahmeaufgaben](atlas.md#2d-karte-im-lokalen-atlas). Belege im Stand `9295148` sind `docs/js/atlas.js`, `docs/js/atlas-data.js` und `docs/js/spacetime-renderer.js`. Die Anwendungssuite bestand.
+Anlass war die Rückmeldung zur Kartenfläche und zu den Bedienebenen. Befund der Kuration gegen das Projekt: In 2D sind die Ortskreise einfarbig. Die Kartenabdeckung bezieht sich auf den voreingestellten geografischen Rahmen. Ein lesender Agent hat den Unterschied zwischen Koordinatenabdeckung und geografischem Rahmen am Hugo Schuchardt Archiv nachgezählt. Geändert wurden die Beschreibung des laufenden Atlas und der Kartenentwurf samt Abnahmeaufgaben (`atlas.md`). Belege im Stand `9295148` sind `docs/js/atlas.js`, `docs/js/atlas-data.js` und `docs/js/spacetime-renderer.js`. Die Anwendungssuite bestand.
 
 ### 2026-11-28 Flächige 2D-Karte und nachprüfbare Abdeckung
 
-Der lokale Atlas verwendet die vendorte MapLibre-Bibliothek für die 2D-Karte. Die Oberfläche unterscheidet Auswahl, weltweit kartierbare Nachweise und Nachweise im Kartenfenster. Im HSA ergeben sich 11.576 Nachweise, davon 10.333 mit Koordinate und 1.243 ohne. 420 der kartierbaren Nachweise lagen außerhalb der früheren festen Geografie. Dieser Wert ist eine Referenz für den alten Rahmen. Der sichtbare Bestand der neuen Karte ändert sich mit dem Bildfenster. Der Erstlesetest führte zur Beschriftung der Gruppenringe und zur Bezeichnung „Bestand laden“. Die Funktionsprüfung verfolgte Graz 1913 aus der Karte bis zum Editionslink und zur Koordinatenquelle, auch bei schmaler Ansicht. Die gemeinsamen Atlas-Prüfungen und die automatisierten Aufgaben des bestehenden Explorers bestanden. Die Prüffälle für Grundkartenwechsel und Fallback stehen in `tests/browser/smoke.py`. [Arbeitsfläche und Prüfkriterien](atlas.md#2d-karte-im-lokalen-atlas).
+Der lokale Atlas verwendet die vendorte MapLibre-Bibliothek für die 2D-Karte. Die Oberfläche unterscheidet Auswahl, weltweit kartierbare Nachweise und Nachweise im Kartenfenster. Im HSA ergeben sich 11.576 Nachweise, davon 10.333 mit Koordinate und 1.243 ohne. 420 der kartierbaren Nachweise lagen außerhalb der früheren festen Geografie. Dieser Wert ist eine Referenz für den alten Rahmen. Der sichtbare Bestand der neuen Karte ändert sich mit dem Bildfenster. Der Erstlesetest führte zur Beschriftung der Gruppenringe und zur Bezeichnung „Bestand laden“. Die Funktionsprüfung verfolgte Graz 1913 aus der Karte bis zum Editionslink und zur Koordinatenquelle, auch bei schmaler Ansicht. Die gemeinsamen Atlas-Prüfungen und die automatisierten Aufgaben des bestehenden Explorers bestanden. Die Prüffälle für Grundkartenwechsel und Fallback stehen in `tests/browser/smoke.py`. Arbeitsfläche und Prüfkriterien (`atlas.md`).
 
 ### 2026-11-28 Zwei Absendeorte in einem räumlichen Arbeitsbereich
 
@@ -762,7 +762,7 @@ Die Schrägansicht und die Draufsicht nutzen jetzt einen Eintrag im Arbeitskopf.
 
 ### 2026-11-28 Bestandssuche, Atlas-Auswahl und gemeinsames Vergleichsjahr
 
-Die Kuration glich die Beschreibung des Atlas mit dem Jahresprofil und den getrennten Auswahl- und Punktexporten in `fce9bfb` ab. Die [Atlas-Fassung](atlas.md#bestandssuche-und-weitere-ansichten) dokumentiert den Katalogbefund aus dem Browser und die Voraussetzungen aus der CMIF- und API-Dokumentation. Die Spezifikation führt Autocomplete und das Briefwechselregister als Vorschläge mit Abnahmekriterien. Der Plan berücksichtigt die tatsächlichen Verbraucher der Favicon- und Korpusdateien.
+Die Kuration glich die Beschreibung des Atlas mit dem Jahresprofil und den getrennten Auswahl- und Punktexporten in `fce9bfb` ab. Die Atlas-Fassung (`atlas.md`) dokumentiert den Katalogbefund aus dem Browser und die Voraussetzungen aus der CMIF- und API-Dokumentation. Die Spezifikation führt Autocomplete und das Briefwechselregister als Vorschläge mit Abnahmekriterien. Der Plan berücksichtigt die tatsächlichen Verbraucher der Favicon- und Korpusdateien.
 
 Der separat gesicherte Briefwechselvergleich `a9a666a` hält das Vergleichsjahr für beide Paare fest. Zwei Browserläufe prüften die Editionslinks, Schreibrichtungen und Bedienwege an der mitgelieferten Quellenfassung. Die [Testdokumentation](testing.md#atlas-und-briefwechselvergleich-2026-11-28) hält den Prüfstand und die Grenzen fest.
 
@@ -820,19 +820,19 @@ Die Startseite bündelt die Such- und Importwege. Die drei gleich aufgebauten Ja
 
 ### 2026-11-29 Lokaler Vergleich der Einstiege
 
-Jahresprofil, Briefwechsel und Briefregister wurden mit denselben Beispieldaten an drei Breiten geprüft. Der unabhängige Erstgebrauch erreichte einen Editionsbrief aus der HSA-Jahresauswahl. Das Exportmenü nennt nach der Durchsicht die tatsächliche Ausgabemenge. [Prüfung und Quellen](interface-study.md).
+Jahresprofil, Briefwechsel und Briefregister wurden mit denselben Beispieldaten an drei Breiten geprüft. Der unabhängige Erstgebrauch erreichte einen Editionsbrief aus der HSA-Jahresauswahl. Das Exportmenü nennt nach der Durchsicht die tatsächliche Ausgabemenge. Prüfung und Quellen (`interface-study.md`).
 
 ### 2026-11-29 Historischer Einstieg für eigene Daten
 
-Auf Wunsch des Operators nimmt die lokale Vorschau die Startseite aus Commit `3bd0c28` als Vorlage. Der Dateiimport läuft im aktuellen Atlas. [Umsetzung und Prüfung](interface-study.md#entscheidung-zur-startseite-am-29-november-2026).
+Auf Wunsch des Operators nimmt die lokale Vorschau die Startseite aus Commit `3bd0c28` als Vorlage. Der Dateiimport läuft im aktuellen Atlas. Umsetzung und Prüfung (`interface-study.md`).
 
 ### 2026-11-29 Gemeinsame Navigation der lokalen Vorschau
 
-Start, Atlas und Projektinformation nutzen einen gemeinsamen Projektrahmen nach DoCTA und den DHCraft-Brand-Assets. Die drei Beispielbestände öffnen konkrete Forschungsperspektiven. [Umsetzung und Prüfung](interface-study.md#projektkopf-fußzeile-und-beispielzugänge).
+Start, Atlas und Projektinformation nutzen einen gemeinsamen Projektrahmen nach DoCTA und den DHCraft-Brand-Assets. Die drei Beispielbestände öffnen konkrete Forschungsperspektiven. Umsetzung und Prüfung (`interface-study.md`).
 
 ### 2026-11-29 Briefliste und mengengetreuer Export
 
-Die lokale Vorschau öffnet den Graz-Nachweisweg und exportiert die Treffer der jeweils geöffneten Liste. Die [Prüfung des Lesepfads](interface-study.md#lesepfad-und-export-der-auswahl) gleicht beide Exportformate mit den IDs der Oberfläche ab.
+Die lokale Vorschau öffnet den Graz-Nachweisweg und exportiert die Treffer der jeweils geöffneten Liste. Die Prüfung des Lesepfads (`interface-study.md`) gleicht beide Exportformate mit den IDs der Oberfläche ab.
 
 ### 2026-11-29, kuratierte Bestandszugänge und Briefliste
 
@@ -854,7 +854,7 @@ Die lokale Vorschau öffnet den Graz-Nachweisweg und exportiert die Treffer der 
 
 ### 2026-11-29, Wissensstand der statischen Webfassung
 
-[CorrespExplorer als Forschungswerkzeug](research-workspace.md) ordnet Datenbasis, Lesepfade und Prüfergebnisse dem Code-Stand `7c7acc8` zu und benennt die offenen fachlichen Fragen.
+CorrespExplorer als Forschungswerkzeug (`research-workspace.md`) ordnet Datenbasis, Lesepfade und Prüfergebnisse dem Code-Stand `7c7acc8` zu und benennt die offenen fachlichen Fragen.
 
 ### 2026-11-29, Briefliste neben der Raum-Zeit-Karte
 
@@ -904,7 +904,7 @@ Der Arbeitsstand des Einstiegs unter `index.html` wurde separat geprüft. Die Be
 
 Anlass war die Übertragung des Symbolmusters im Katalog auf Zeit, Raum–Zeit und Briefwechsel. Die Ansichten verwenden kompakte Nebenaktionen mit Tooltips. Die Jahresgrafik und das Filterpanel übernehmen die frühere zusätzliche Jahreswahl. Der Briefwechsel setzt die Grafik direkt nach der Jahreswahl und lässt sich über ein Symbol wieder auf eine Reihe reduzieren. In WebKit blieb die Auswahl mit langen Korrespondenznamen nach Korrektur innerhalb der mobilen Seite.
 
-Die unabhängigen Durchsichten bestätigten die Schritte in den Beispielen und benannten unklare Beschriftungen und die Unterschiede im Auswahlumfang. Diese Unterschiede stehen beim [Ortsvergleich](research-workspace.md#graz-und-wien-1913). Kuration gegen Daten, Code und gerenderte Oberfläche. Der [Prüfabschnitt](testing.md#symbolaktionen-und-dichte-im-atlas) hält die Browserbelege und offenen Prüfungen fest, der [Wiedereinstieg](research-workspace.md#wiedereinstieg) führt zur nächsten Sitzung.
+Die unabhängigen Durchsichten bestätigten die Schritte in den Beispielen und benannten unklare Beschriftungen und die Unterschiede im Auswahlumfang. Diese Unterschiede stehen beim Ortsvergleich (`research-workspace.md`). Kuration gegen Daten, Code und gerenderte Oberfläche. Der [Prüfabschnitt](testing.md#symbolaktionen-und-dichte-im-atlas) hält die Browserbelege und offenen Prüfungen fest, der Wiedereinstieg (`research-workspace.md`) führt zur nächsten Sitzung.
 
 ### 2026-11-29, Bildschirmprüfung bei 200 Prozent Zoom und Veröffentlichung
 

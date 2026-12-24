@@ -36,6 +36,8 @@ CorrespExplorer soll ein Werkzeug werden, „das man wirklich verwenden kann“ 
 3. Danach wird die Navigation neu geordnet, sobald er die Grundlage bestimmt hat. Gebaut wird zuerst ein Weg durch eine Situation, von der Suche bis zum Brief in der Edition, neben dem bestehenden Stand. Maßstab dabei ist auch die Textmenge: Über der Figur des Personenprofils stehen heute vier Zeilen Bedienung und Titel, der Briefdialog reiht viele gleich starke Blöcke ([design.md](design.md#2026-12-22-textmenge)).
 4. Zwei bis drei Forschende erproben den Weg an eigenen Fragen, ihre Urteile stehen wörtlich im Journal. Zu beobachten ist dabei, woran sie in der Briefliste einen gesuchten Brief erkennen, ob die Herkunft bei mehreren geladenen Editionen verständlich bleibt und ob die beiden Datierungen bei Schönbach ohne Erläuterung nachvollziehbar sind. Die Abnahme verlangt, dass mindestens eine Person eine eigene Frage beantwortet und den Weg zu den Briefen nachvollzieht.
 
+Sollen dabei zwei Ansichten verglichen werden, bearbeitet jede Person dieselbe Aufgabenform in beiden, mit einem anderen Ortspaar oder Zeitfenster und wechselnder Reihenfolge, damit der Lerneffekt nicht der zweiten Ansicht zugutekommt. Festgehalten werden die genannten Jahre und Zahlen gegen eine vorab berechnete Lösung, der geöffnete Brief und die Zeit bis zur belegten Antwort.
+
 ## Warten auf den Operator
 
 Diese Entscheidungen bestimmen die Richtung:
@@ -43,7 +45,6 @@ Diese Entscheidungen bestimmen die Richtung:
 - Ist die [Übersicht ohne Filterspalte](design.md#2026-12-22-übersicht-mit-gelben-markierungen) so gemeint, wie er sie markiert hat, und gilt dasselbe für die [übrigen Ansichten](#erklärende-sätze-in-den-übrigen-ansichten)?
 - Wird eine der [Aufgaben, die mit dem Atlas entfallen sind](specification.md#mit-dem-atlas-entfallen), im Explorer gebaut? Die Session empfiehlt, erst eine Forschungssituation dafür abzuwarten.
 - Geht der Zweig `work/2026-12-22` nach `main` und damit auf die öffentliche Seite?
-- Dürfen [research-workspace.md](research-workspace.md), [atlas.md](atlas.md) und [interface-study.md](interface-study.md) gelöscht werden? Alle drei beschreiben den entfernten Atlas. Der Verlustabgleich steht im Journal ([22. Dezember](journal.md#2026-12-22-verlustabgleich-für-research-workspacemd), [24. Dezember](journal.md#2026-12-24-atlas-seite-entfernt-suche-in-den-dialog-gezogen)), was dort als nicht übernommen steht, ist vorher zu übertragen oder aufzugeben.
 - Wird der Explorer eine eigene Gattung neben den Craftern, den Werkzeugen des Hauses, die Daten erzeugen, mit einem gemeinsamen Kern für mehrere Explorer ([Wortlaut](design.md#2026-12-22-personenansicht-und-explorer-als-gattung))? Die Session schlägt vor, den Kern erst mit einem zweiten Explorer und dessen echten Daten herauszulösen.
 
 Diese Fragen betreffen Gestaltung und Daten und blockieren keinen der nächsten Schritte:

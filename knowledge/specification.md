@@ -718,6 +718,8 @@ Die Seite `atlas.html` ist am 24. Dezember 2026 entfernt. Diese Aufgaben haben s
 - Belegte Paare aus Absende- und Empfangsort auflisten („Ortsverbindungen“).
 - Beim Import dieselbe Quelle in zwei Fassungen erkennen.
 
+Der Atlas bot eine Darstellung erst ab einer Mindestmenge an, die Karte ab zehn kartierbaren Briefen an zwei Absendeorten, Raum–Zeit ab zehn Briefen mit Ort und Jahr und zwei Orten, die in mehr als einem Jahr vorkommen. Die Schwellen waren gesetzt und nie an Beständen geprüft.
+
 ## Lücken, Unsicherheit und Prüfstand
 
 - Unsichere Werte haben Farbe und Symbol, exakte bleiben unmarkiert ([ADR-002](#adr-002-unsicherheit-sichtbar-machen), [uncertainty-specification.md](uncertainty-specification.md)).

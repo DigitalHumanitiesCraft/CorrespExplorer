@@ -307,6 +307,10 @@ Lücke: axe-core ist seit der Aufnahme von Raum-Zeit in `VIEWS` nicht gelaufen. 
 
 `verification/check-corpus.mjs` lässt den Parser über einen Ordner mit TEI- oder CMIF-Dateien laufen und vergleicht jeden Eintrag mit seiner Quelldatei: jeder `correspDesc` wird ein Eintrag, IDs sind eindeutig, kein Poststempel und keine Anschrift steht als Absendeort, jede als ergänzt ausgezeichnete Angabe ist als erschlossen markiert, jeder Empfänger und jede Adresszeile bleibt erhalten, kein interner Verweis gilt als identifiziert. Danach prüft es den zusammengeführten Bestand: jeder Eintrag gehört zu genau einem Brief, zusammengeführte Einträge teilen eine Signatur ohne widersprechende Datierung, kein unplausibles Jahr steht auf der Zeitachse, der Personenindex zählt jeden Empfänger. Seit `f856e11` prüft es außerdem, dass ein Datum genau dort als erschlossen gilt, wo das gezeigte Datumselement markiert ist, dass kein markiertes Datumselement spurlos verloren geht, dass jeder ungetypte Absendeort Ort oder weiterer Absendeort ist, dass die Briefe der Zusammenführungsregel entsprechen und dass jeder Brief einer Signatur mit abweichenden Daten die anderen nennt. Am Ende gibt es die Kennzahlen des Laufs aus. Es ist der Beleg für Bestände, deren Daten nicht gebündelt werden dürfen. Am 2026-11-15 bestand es am Bestand von Stefan Zweig Digital (Klon des Repositorys, Ordner der Konvolute unverändert seit `74e08d03`) alle 24 Prüfungen mit 2.135 Einträgen, 1.636 Briefen aus 1.633 Signaturen, zwei davon mit abweichenden Daten.
 
+## Editionsvergleich Schönbach
+
+`node verification/check-edition-cube.cjs http://127.0.0.1:<Port>/edition-cube.html` prüft im installierten Chrome gegen einen lokalen Server über `docs/` den Kartenpunkt und seinen Brief, die Herkunft der Angaben, den Hinweis auf den Ortskonflikt von Habrovan, zwei gleichdatierte Grazer Briefe, den Brief ohne kartierbaren Ort und das Drehen per Tastatur. Der Lauf vom 24. Dezember 2026 bestand.
+
 ## Messungen
 
 - Dichtemessung des ersten Bildschirms: zählt Rahmen, Flächen, Schachtelung, Textstile, Überschriften und Bedienelemente über den ganzen ersten Bildschirm einschließlich Kopf und Seitenleiste, nach dem Maßstab „UI-Praxis für agentisch erzeugte Frontends“ des Hauswissens. Die Skripte lagen in den Arbeitsordnern der Sessions und sind nicht Teil des Repositorys. Bis zur Stufe „Gliederung nach Gegenstand“ zählte die Messung nur den Inhaltsbereich und übersah so die Gliederung. Die Listenansichten liegen über dem Arbeitsprofil des Maßstabs ([plan.md](plan.md#listen-und-vergleich)).
@@ -695,7 +699,7 @@ Der Smoke-Lauf bestand sämtliche Prüfungen. Der feste Aufgabensatz bestätigte
 
 ### Lokale Briefliste und Export
 
-Der [Lesepfad in der lokalen Vorschau](interface-study.md#lesepfad-und-export-der-auswahl) wird mit `research-artefacts/interface-study/check-reading.mjs` geprüft. Der Check lädt CSV und JSON über die Oberfläche herunter und vergleicht die Kennungen mit den geöffneten Briefzeilen. Er unterscheidet die Jahresauswahl einer Edition vom gesamten Vergleichszeitraum, prüft die Suche innerhalb der Liste sowie Herkunft und fehlende Angaben bei lokalen Importen. Die Argumente sind der Playwright-Modulpfad, das Ausgabeverzeichnis für Screenshots und optional die Vorschauadresse.
+Der Lesepfad in der lokalen Vorschau (`interface-study.md`) wird mit `research-artefacts/interface-study/check-reading.mjs` geprüft. Der Check lädt CSV und JSON über die Oberfläche herunter und vergleicht die Kennungen mit den geöffneten Briefzeilen. Er unterscheidet die Jahresauswahl einer Edition vom gesamten Vergleichszeitraum, prüft die Suche innerhalb der Liste sowie Herkunft und fehlende Angaben bei lokalen Importen. Die Argumente sind der Playwright-Modulpfad, das Ausgabeverzeichnis für Screenshots und optional die Vorschauadresse.
 
 ### Symbolaktionen und Dichte im Atlas
 
