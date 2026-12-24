@@ -13,6 +13,11 @@ const count = n => plural(n, 'Brief', 'Briefe');
 const dateLabel = new Intl.DateTimeFormat('de', { dateStyle: 'full', timeZone: 'UTC' });
 const months = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+// Until 1700 a source may count by the Julian or the Gregorian calendar and seldom says which, so
+// an older day gets no weekday
+const WEEKDAYS_FROM = 1700;
+const longDate = new Intl.DateTimeFormat('de', { dateStyle: 'long', timeZone: 'UTC' });
+export const dayLabel = date => (date.getUTCFullYear() < WEEKDAYS_FROM ? longDate : dateLabel).format(date);
 const weekday = date => (date.getUTCDay() + 6) % 7;
 const DAY_MS = 86400000;
 
@@ -153,7 +158,7 @@ function chronicle({ host, letters, params, onChange, showLetterDetail, publicSo
 function quarter(year, first, days, whole, weeks) {
     const start = new Date(Date.UTC(year, first, 1));
     const offset = weekday(start);
-    const parts = [0, 6].map(i => `<text x="0" y="${38 + i * 21}">${weekdays[i].slice(0, 2)}</text>`);
+    const parts = (year < WEEKDAYS_FROM ? [] : [0, 6]).map(i => `<text x="0" y="${38 + i * 21}">${weekdays[i].slice(0, 2)}</text>`);
     parts.push('<text x="0" y="187" class="ch-week-name"><title>Briefe je Woche</title>Wo</text>');
     for (let date = start, i = offset; date.getUTCMonth() < first + 3 && date.getUTCFullYear() === year; i++) {
         const x = 26 + Math.floor(i / 7) * 21;
@@ -162,7 +167,7 @@ function quarter(year, first, days, whole, weeks) {
         if (date.getUTCDate() === 1) parts.push(`<text x="${x}" y="15">${months[date.getUTCMonth()]}</text>`);
         const n = days.get(key)?.length || 0;
         const level = Math.min(4, n);
-        const label = dateLabel.format(date) + ', ' + count(n);
+        const label = dayLabel(date) + ', ' + count(n);
         const action = n ? `role="button" tabindex="-1" data-date="${key}" data-count="${n}" aria-label="${label}"` : 'aria-hidden="true"';
         const background = whole?.has(key) && !n ? 'excluded' : level;
         parts.push(`<rect x="${x}" y="${y}" width="19" height="19" class="ch-level-${background}" ${action}><title>${label}</title></rect>`);
@@ -287,19 +292,21 @@ function calendar({host, letters, allLetters, params, onChange, showLetterDetail
         const displayed = year === 'all' ? ordered : year ? [year] : [];
         const byDay = weekdays.map(() => []);
         const partial = [];
+        let precise = 0;
         for (const y of displayed) {
             partial.push(...years.get(y).partial);
             for (const [iso, hits] of years.get(y).days) {
                 const date = new Date(iso);
-                groups.set(iso, {label: dateLabel.format(date), letters: hits});
-                for (const letter of hits) byDay[weekday(date)].push(letter);
+                groups.set(iso, {label: dayLabel(date), letters: hits});
+                precise += hits.length;
+                if (y >= WEEKDAYS_FROM) for (const letter of hits) byDay[weekday(date)].push(letter);
             }
         }
         for (const [monday, hits] of weeks) groups.set('week-' + monday, { label: weekLabel(monday), letters: hits });
         const shownPeak = year === 'all' ? peak : yearPeaks.get(year);
         const peakHost = host.querySelector('.ch-peak');
         if (peakHost) peakHost.innerHTML = shownPeak
-            ? buttonFor(shownPeak, 'Meiste Briefe am ' + dateLabel.format(new Date(shownPeak)) + ' (' + days.get(shownPeak).length + ')') : '';
+            ? buttonFor(shownPeak, 'Meiste Briefe am ' + dayLabel(new Date(shownPeak)) + ' (' + days.get(shownPeak).length + ')') : '';
         if (select) select.value = String(year);
         host.querySelectorAll('[data-step]').forEach(btn => {
             const i = ordered.indexOf(year);
@@ -328,7 +335,6 @@ function calendar({host, letters, allLetters, params, onChange, showLetterDetail
         }
         next.onclick = appendYears;
         appendYears();
-        const precise = byDay.reduce((n, bucket) => n + bucket.length, 0);
         const maximum = Math.max(...byDay.map(bucket => bucket.length));
         const distribution = byDay.map((hits, i) => {
             const key = 'weekday-' + i;
@@ -346,7 +352,8 @@ function calendar({host, letters, allLetters, params, onChange, showLetterDetail
             (busiestMonth ? ', aller Monate: ' + busiestMonth.label + ' (' + formatNumber(busiestMonth.n) + ')' : '') : '';
         details.innerHTML = `${precise ? `<div class="ch-legend">${count(precise)} mit genauem Tag
             ${whole !== years ? '<span><i class="ch-level-excluded"></i>außerhalb der Auswahl</span>' : ''}</div>
-            <div class="ch-weekdays" role="group" aria-label="Briefe nach Wochentag">${distribution.join('')}</div>` : ''}
+            ${maximum ? `<div class="ch-weekdays" role="group" aria-label="Briefe nach Wochentag">${distribution.join('')}</div>`
+                : '<p>Vor 1700 ohne Wochentage, weil die Quellen julianisch oder gregorianisch datieren.</p>'}` : ''}
             <div class="ch-links">${loose.join('')}</div>
             ${peaks ? '<p>' + peaks + '</p>' : ''}`;
         host.querySelectorAll('[data-hit], [data-date]').forEach(node => node.setAttribute('aria-pressed','false'));

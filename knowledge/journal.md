@@ -52,6 +52,7 @@ Ohne Entscheidung möglich:
 - Anlass: Auftrag des Operators, alle Unterseiten mit mehr CMIF-Beständen zu prüfen. Ein Skript öffnete jede Datei in allen 13 Ansichten, drei Subagents beurteilten Personen, Orte und Zeit im Browser.
 - Befund: 83 Dateien ließen sich öffnen, ohne Skriptfehler. Wikidata führt viele GeoNames-Nummern nicht, dadurch fehlten bei Lavater Zürich und Bern auf der Karte. Bei Beständen aus einem einzigen Jahr blieb die Zeitfigur der Übersicht leer.
 - Korrigiert: `geonames-enrichment.js` fragt für unbekannte Nummern GeoNames. Die Übersicht zeigt bei einem einzigen Jahr die Monate und nennt die Briefzahl immer.
+- Korrigiert, zweiter Schritt: Briefe ohne Jahr bestimmen nicht mehr die Skala der Jahre (Weber), ein höherer Balken ist unterbrochen gezeichnet. Der Kalender nennt vor 1700 keine Wochentage, weil Quellen den Kalenderstil selten angeben. Erwähnungen zählen Briefe statt Nennungen (Karl Hegel). Der CSV-Export hat die Spalte `senders_all`.
 - Belege: Test `monthCounts` in `test-dashboard.js`, Browsersuite vollständig bestanden, Lavater im Browser mit Zürich auf der Karte.
 
 ### 2026-12-24 Vier fremde CMIF-Bestände im Browser erprobt

@@ -21,11 +21,11 @@ const BASE_COLUMNS = [
 
 // Keep the existing Atlas columns at their original offsets as well.
 export function letterColumns(extra = [], afterDates = []) {
-    return [...BASE_COLUMNS, ...extra, 'date_wording', 'date_elements', ...afterDates, 'further_actions_json', 'received_dates', 'field_certainties', 'person_roles_json'];
+    return [...BASE_COLUMNS, ...extra, 'date_wording', 'date_elements', ...afterDates, 'further_actions_json', 'received_dates', 'field_certainties', 'person_roles_json', 'senders_all'];
 }
 export const LETTER_EXPORT_COLUMNS = letterColumns();
 
-// Several recipients in one cell; a semicolon, because names are written "Surname, Forename"
+// Several persons in one cell; a semicolon, because names are written "Surname, Forename"
 const RECIPIENT_SEPARATOR = '; ';
 
 /**
@@ -69,6 +69,7 @@ export function letterExportRow(letter) {
         // The year is withheld as a slip of the source; date keeps what the source wrote
         date_implausible: Boolean(letter.dateImplausible),
         place_inferred: Boolean(letter.place_sent?.inferred),
+        senders_all: letterSenders(letter).map(s => s?.name || '').join(RECIPIENT_SEPARATOR),
         recipients_all: letterRecipients(letter).map(r => r?.name || '').join(RECIPIENT_SEPARATOR),
         signature: letter.signature || '',
         postmark: letter.postmark || '',

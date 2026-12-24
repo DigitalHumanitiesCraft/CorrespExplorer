@@ -57,11 +57,15 @@ function initMentionsPersonAutocomplete() {
 
     // Build persons list for autocomplete
     function getPersonsWithMentions() {
+        // Letters that name a person, however often one letter does
         const personsMap = new Map();
+        const keyOf = mentionKeyIn(state.getAllLetters());
         getFilteredLetters().forEach(letter => {
+            const counted = new Set();
             (letter.mentions?.persons || []).forEach(person => {
-                const id = mentionKeyIn(state.getAllLetters())(person);
-                if (!id) return;
+                const id = keyOf(person);
+                if (!id || counted.has(id)) return;
+                counted.add(id);
                 if (!personsMap.has(id)) {
                     personsMap.set(id, { id, name: person.name || id, mentionCount: 0 });
                 }
@@ -194,11 +198,14 @@ export function renderMentionsFlow() {
     // If no person selected, auto-select the most mentioned person
     if (!selectedMentionsPerson) {
         const personsMap = new Map();
+        const keyOf = mentionKeyIn(state.getAllLetters());
         filteredLetters.forEach(letter => {
             const mentions = letter.mentions?.persons || [];
+            const counted = new Set();
             mentions.forEach(person => {
-                const id = mentionKeyIn(state.getAllLetters())(person);
-                if (!id) return;
+                const id = keyOf(person);
+                if (!id || counted.has(id)) return;
+                counted.add(id);
                 const name = person.name || id;
                 if (!personsMap.has(id)) {
                     personsMap.set(id, { id, name, mentionCount: 0 });

@@ -385,7 +385,9 @@ function renderProfile() {
 
     // The whole dataset per year stands pale behind the selection, on the same scale (rule 6)
     const whole = wholeYears(allLetters);
-    let maxCount = Math.max(1, undatedLetters.length, spanLetters.length);
+    // The letters beside the axis do not set the scale: a holding with many undated letters would
+    // press its years flat. A bin above the scale is drawn broken and carries its number.
+    let maxCount = 1;
     for (let y = minYear; y <= maxYear; y++) maxCount = Math.max(maxCount, yearData[y].total, whole.get(y) || 0);
     container.style.setProperty('--tv-pale', `var(${PALE_TOKEN})`);
     container.style.setProperty('--tv-outside', String(OUTSIDE_OPACITY));
@@ -501,6 +503,11 @@ function gridStep(raw) {
     return Math.max(1, (normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10) * magnitude);
 }
 
+function setBinHeight(bar, count, maxCount) {
+    bar.style.height = `${Math.min(100, Math.max(3, (count / maxCount) * 100))}%`;
+    bar.classList.toggle('is-broken', count > maxCount);
+}
+
 function renderUndatedBin(undated, byLang, order, maxCount, offAxis, chosen) {
     const bin = document.getElementById('timeline-undated-bin');
     if (!bin) return;
@@ -525,7 +532,7 @@ function renderUndatedBin(undated, byLang, order, maxCount, offAxis, chosen) {
         bottom += share;
         return segment;
     }).join('');
-    bin.querySelector('.tv-bin__bar').style.height = `${Math.max(3, (undated.length / maxCount) * 100)}%`;
+    setBinHeight(bin.querySelector('.tv-bin__bar'), undated.length, maxCount);
     bin.querySelector('.tv-bin__count').textContent = fmt(undated.length);
     bin.querySelector('.tv-bin__label').textContent = offAxis.mixed ? 'ohne Jahr' : label;
 }
@@ -547,7 +554,7 @@ function renderSpanBin(spans, maxCount) {
     bin.querySelector('.tv-bin__count').textContent = fmt(spans.length);
     bin.querySelector('.tv-bin__label').textContent = 'Spanne';
     const bar = bin.querySelector('.tv-bin__bar');
-    bar.style.height = `${Math.max(3, (spans.length / maxCount) * 100)}%`;
+    setBinHeight(bar, spans.length, maxCount);
     bar.innerHTML = '<span class="tv-seg tv-seg--span" style="height: 100%; bottom: 0"></span>';
     const text = `${fmt(spans.length)} Briefe über mehrere Jahre datiert, zwischen ${first} und ${last}. Sie stehen in keinem Jahr.`;
     bin.dataset.tip = text;

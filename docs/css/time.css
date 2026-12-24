@@ -243,6 +243,10 @@
     border-bottom: 1px solid var(--color-text);
 }
 
+.tv-bin__bar.is-broken {
+    mask-image: linear-gradient(to bottom, #000 12%, transparent 12% 15%, #000 15% 18%, transparent 18% 21%, #000 21%);
+}
+
 .tv-bin__label {
     margin-top: 4px;
     font-size: var(--font-size-xs);
