@@ -61,7 +61,7 @@ Alle Bibliotheken liegen versioniert in `docs/vendor/` mit ihrer Lizenzdatei, da
 | `about.html` | `site-frame.js` | Projektinformation, Quellen und Lizenzen |
 | `test.html` | `tests/run-all-tests.js` | Test-Runner, einziger Auslöser eines Laufs |
 
-Explorer und Projektseite verwenden die gemeinsame Wortmarke und `site-frame.css`. Die Projektlinks setzt `site-frame.js` im Explorer ein. Die Projektseite und der Quellennachweis `data/atlas/SOURCES.html` haben eigenes Markup mit `workbench-home.css` und `project-workspace.css`. Die Auswahlleiste am unteren Rand enthält den Export und die Briefbelege der jeweils aktiven Auswahl.
+Explorer und Projektseite verwenden die gemeinsame Wortmarke und `site-frame.css`. Die Projektlinks setzt `site-frame.js` im Explorer ein. Die Projektseite und der Quellennachweis `data/atlas/SOURCES.html` haben eigenes Markup, dessen Regeln ebenfalls in `site-frame.css` stehen. Die Auswahlleiste am unteren Rand enthält den Export und die Briefbelege der jeweils aktiven Auswahl.
 
 ## Module
 
@@ -119,10 +119,12 @@ Ladereihenfolge und Zuständigkeit führt `knowledge/context-maps/css.md`. Dazu 
 
 - `filter-sidebar.css`: Aufbau und Eingabefelder der gemeinsamen Filterseitenleiste. `rail.css`: der Satz der Filter, die Sprachlegende und die Filterstile des klassischen Explorers.
 - `dashboard.css`: Block des Bestands und Dashboard der Startansicht.
-- `letters.css`: Briefliste und Liste des Briefauszugs.
+- `explore.css`: was mehrere Ansichten teilen.
+- `letters.css`: Briefliste, Liste des Briefauszugs und Briefdialog.
+- `persons.css`, `places.css`, `map.css`, `network.css`, `comparison.css`: je die gleichnamige Ansicht. `enrichment.css`: der Dialog für Lebensdaten aus Wikidata.
 - `time.css`: die Zeitansicht.
 - `topics.css`: Raster und Anteile.
-- `site-frame.css`: gestaltet Kopf und Fuß von Explorer und Projektseite. Die kopierten Stylesheets aus `assets/dhcraft/` bindet keine Seite ein.
+- `site-frame.css`: gestaltet Kopf und Fuß von Explorer und Projektseite und den Aufbau von Projektseite und Quellennachweis. Die kopierten Stylesheets aus `assets/dhcraft/` bindet keine Seite ein.
 
 `docs/assets/dhcraft/` enthält die unverändert kopierten Bausteine der Projektseiten aus dem Repository `brand-assets` mit Herkunft und Lizenz ([data.md](data.md#gemeinsame-bausteine-der-projektseiten)). Eine neuere Fassung wird durch erneutes Kopieren des Ordners übernommen, angepasst wird nur in `site-frame.css`.
 
@@ -136,6 +138,7 @@ Das Refactoring vom 2026-11-15 (Schritt „refactoren“ der Promptotyping-Folge
 - Die Maschinerie der Forschungspfade mit Pfadleiste, Fragekarten und `analyzeResearchQuestions()`. `knowledge-path.js` enthält nur noch den Korb, `research-paths.js` nur noch `summarizeCorpus()` und `datasetQuality()`.
 - Die alte Seitenleiste berechnet keine verborgenen Kennzahlen mehr. Die sichtbare Übersicht nutzt weiter `datasetQuality()`. Der klassische Vergleich erhält den Modus direkt vor dem Ansichtswechsel.
 - Tote Regeln, ungenutzte Exporte, ungenutzte Getter in `dom-cache.js` und `renderFilterNotice()`. Einige Exporte sind modulintern geworden. `PALE_TOKEN` und `OUTSIDE_OPACITY` exportiert `selection-ui.js` seit `7e04269` wieder.
+- Am 24. Dezember 2026 Regeln, zu denen keine Seite ein Element bildet, die Stylesheets `workbench-home.css` und `project-workspace.css`, deren Rest in `site-frame.css` steht, und in `spacetime-renderer.js` die Zweige für den Blick von oben, hervorgehobene Orte und wiederverwendete Marken. `getPersonInitials()`, `buildAuthorityLink()` und `fitBox()` riefen nur noch Tests auf.
 
 Was ungenutzt bleibt oder doppelt besteht ([Aufräumen](plan.md#aufräumen)):
 

@@ -48,6 +48,14 @@ Ohne Entscheidung möglich:
 
 ## Einträge
 
+### 2026-12-24 Stylesheets nach Ansichten getrennt, tote Regeln und toter Code entfernt
+
+- Anlass: Auftrag, das CSS ohne sichtbare Änderung zu bereinigen.
+- Befund: `explore.css` enthielt die Regeln von Personenliste, Ortsliste, Karte, Netzwerk, Vergleich und Briefdialog. Mehrere Regeln trafen kein Element, das eine Seite bildet. `drawSpacetimeScene()` hatte Zweige für den entfernten Atlas, die der Editionsvergleich nie aufruft.
+- Entschieden: `explore.css` enthält nur, was mehrere Ansichten teilen. Regeln einer Ansicht stehen in deren Datei, der Rest von `workbench-home.css` und `project-workspace.css` in `site-frame.css`. Eine Regel ohne Treffer in den aufgenommenen Zuständen blieb stehen, wenn ein Skript ihre Klasse bilden kann, etwa nach einer Abfrage an Wikidata.
+- Geändert: neu `comparison.css`, `enrichment.css`, `map.css`, `persons.css`, `places.css`. Gelöscht `workbench-home.css`, `project-workspace.css`, `getPersonInitials()`, `buildAuthorityLink()` und `fitBox()` mit ihren Testfällen. [css.md](context-maps/css.md) und [architecture.md](architecture.md#ungenutzt) nachgezogen.
+- Belege: Alle Seiten und Ansichten vor und nach dem Umbau in 1280 × 800 und 360 × 740 pixelgleich. Ausgenommen ist die Suche nach veröffentlichten Briefen, deren Bild von der Antwort von correspSearch abhängt. Mit abgefangener Antwort ist sie gleich, bis auf einen Sprung der Scrollposition, der auch am alten Stand gelegentlich auftritt. Der Editionsvergleich ergab über Drehen, Auswahl und Ziehen dasselbe SVG. Unit-Suiten bestanden.
+
 ### 2026-12-24 Orte nach Jahren statt Raum-Zeit, Empfangsorte auf der Karte
 
 - Anlass: Auftrag des Operators, die Raum-Zeit-Ansicht durch eine lesbare Darstellung zu ersetzen und auf der Karte auch Empfangsorte zu zeigen.

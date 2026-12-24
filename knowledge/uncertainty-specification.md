@@ -130,7 +130,7 @@ Of the 774 HSA places with GeoNames ID, 635 carry coordinates and 139 do not (`m
 | uncertain (`cert="low"`) | date as for its precision, e.g. "15.6.1900" | `fa-question-circle` ("Unsichere Datierung (cert=low)"), replaces the other icons, plus the visible word "unsicher" (`.date-flag`) | `.date-uncertain` |
 | unknown | "unbekannt" | `fa-question` ("Datum unbekannt") | `.date-unknown` |
 
-A range without `dateTo` shows the single date without icon. Colours of icons and classes come from tokens, see [design.md](design.md#unsicherheit); the classes are defined in `tokens.css` and `explore.css`.
+A range without `dateTo` shows the single date without icon. Colours of icons and classes come from tokens, see [design.md](design.md#unsicherheit); the classes are defined in `tokens.css`, `explore.css` and `letters.css`.
 
 In open letter details, the Explorer and the HSA demo share the same date rendering. Text next to the date names partial precision, editorial inference and explicitly stated uncertainty independently. The date is left unmarked when its precision is a day and the edition gives no qualifier.
 
@@ -140,14 +140,14 @@ Do not fake coordinates. Places without coordinates appear in the places view, n
 
 ### Person Display
 
-`formatPersonName()` and `getPersonInitials()` in `formatters.js`. Since 2026-11-14 the list of correspondents shows no initials. No view shows initials, the present chronicle in `calendar-history.js` included. Only `test-formatters.js` still imports `getPersonInitials()`.
+`formatPersonName()` in `formatters.js`. No view shows initials. Their function `getPersonInitials()` was removed on 2026-12-24.
 
-| Precision | Display | Avatar |
-|-----------|---------|--------|
-| identified | "Hugo Schuchardt" | "HS" |
-| named | "Max Mustermann" in `.person-named` | "MM" (no badge) |
-| partial | "Rozario, [NN] de" in `.person-partial` | "R?" |
-| unknown | name in brackets, e.g. "[[NN]]" or "[Unbekannt]", in `.person-unknown`; without name "[Unbekannt]" | "?" |
+| Precision | Display |
+|-----------|---------|
+| identified | "Hugo Schuchardt" |
+| named | "Max Mustermann" in `.person-named` |
+| partial | "Rozario, [NN] de" in `.person-partial` |
+| unknown | name in brackets, e.g. "[[NN]]" or "[Unbekannt]", in `.person-unknown`; without name "[Unbekannt]" |
 
 `formatPlaceName()` adds a question mark icon ("Unbekannter Ort") to unknown places. A region place, meaning a name without GeoNames ID, is shown unmarked since 2026-11-14, with the title "Ohne GeoNames-ID, nicht auf der Karte": for editions that record no GeoNames IDs it is the normal case, and the earlier hint "(Region)" claimed an imprecision the source does not state.
 

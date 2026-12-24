@@ -22,27 +22,34 @@ Border-basiertes Design mit Design-Tokens. Werte und Begründungen stehen in [de
 Die Seiten laden zuerst die Bibliotheks-Stylesheets aus `../vendor/`. `explore.html`, `wissenskorb.html` und `test.html` laden danach die Schritte 1 bis 5 vollständig und ihre Seiten-Stylesheets. `about.html`, `briefwechsel.html` und `edition-cube.html` laden nur `tokens.css` und eigene Dateien. Die Reihenfolge je Seite steht in deren `<head>`:
 
 1. tokens.css - Design-Tokens (`--color-*` mit Tönungen, Zählskala und Backdrops, `--space-*`, `--font-*`, `--radius-*`, `--shadow-*`, Layoutmaße, Übergänge)
-2. base.css - Reset, globale Elemente, `:focus-visible`, `.hidden`, `.visually-hidden`, `.skip-link`, Farbklassen der Präzisionssymbole
+2. base.css - Reset, globale Elemente, `:focus-visible`, `.hidden`, `.visually-hidden`, `.skip-link`
 3. components.css - wiederverwendbare Komponenten, einzige Quelle für `.btn`, `.btn-primary`, `.btn-secondary`, die Dialoggrundform und den Ansichtskopf `.view-header`, dazu Karten, Toast aller Seiten, Sidebar-Abschnitte, Textalternative `.chart-table`
 4. shadows.css - alle Schatten, nur für schwebende Elemente
 5. style.css - Navigation, Sidebar, Layout, Responsive-Regeln, importiert nur `../vendor/fonts/fonts.css`
 6. Seiten-CSS
 
+Eine Regel für eine einzelne Ansicht steht im Stylesheet dieser Ansicht. explore.css lädt vor ihnen, deshalb gewinnt bei gleicher Spezifität die Ansicht.
+
 Kein Stylesheet importiert `tokens.css` oder `components.css` erneut, sonst würden Komponentenregeln nach `shadows.css` wiederholt und dessen Regeln überschreiben.
 
 ## Seiten-CSS
 
-- explore.css - Grundregeln aller Ansichten des Explorers, Kartenfläche `.map-stage`, Wissenskorb in der Sidebar, Kartensteuerung, die Art „Gesamt“ des Netzwerks
+- explore.css - was mehrere Ansichten des Explorers teilen: Listenkopf und Liste, Abschnitte der Sidebar mit dem Wissenskorb, Datumszeichen, Export, Ladefehler, Hinweise und die Gegenstände der Kopfzeile
+- enrichment.css - Dialog, der Lebensdaten aus Wikidata lädt. Seinen Fortschrittsbalken nutzt auch „Bestand öffnen“
+- comparison.css - Vergleich von Personen, Orten und Zeiträumen
+- map.css - Kartenfläche `.map-stage`, Kartensteuerung, Legende und Popup eines Orts
+- persons.css - Personenliste und ihr Dialog
+- places.css - Ortsliste mit dem Detail eines Orts
 - dashboard.css - Startansicht: Block des Datensatzes in der Sidebar und das Dashboard kleiner Ansichten über der Briefleiste, auf dem Telefon untereinander
-- network.css - Korrespondenzkreis der Netzwerkansicht, nach explore.css geladen, damit er bei gleicher Spezifität gewinnt
+- network.css - Netzwerkansicht. Die gemeinsamen Regeln und die der Art „Gesamt“ stehen vor denen des Korrespondenzkreises, damit er bei gleicher Spezifität gewinnt
 - place-years.css - Orte nach Jahren und die Wahl zwischen abgesandt und empfangen
 - topics.css - Themenansicht: Raster der Themen nach Jahren und Treemap der Anteile
 - drawer.css - Briefleiste am unteren Rand des Hauptbereichs und der Auswahlsatz der Sidebar
-- letters.css - Briefliste und die Liste der Briefleiste mit denselben Gruppen und Zeilen
+- letters.css - Briefliste und die Liste der Briefleiste mit denselben Gruppen und Zeilen, am Ende der Briefdialog
 - filter-sidebar.css - Filterseitenleiste des Explorers mit Eingabefeldern
 - rail.css - Filtersatz, Sprachlegende und Filtergruppen des klassischen Explorers
 - time.css - Zeitansicht: Jahresprofil und der gewählte Zeitraum in seiner feinsten lesbaren Auflösung
-- site-frame.css - Kopf und Fuß in der gemeinsamen Form der DHCraft-Projektseiten. Geladen von Explorer und Projektseite. Die kopierten Bausteine `assets/dhcraft/dhcraft-tokens.css` und `dhcraft-components.css` bindet keine Seite mehr ein
+- site-frame.css - Kopf und Fuß in der gemeinsamen Form der DHCraft-Projektseiten. Geladen vom Explorer (`.public-*`), von der Projektseite `about.html` und dem Quellennachweis `data/atlas/SOURCES.html`, für deren Aufbau die Datei ebenfalls zuständig ist (`.workbench-*`, `.project-*`, `.study-head`). Die kopierten Bausteine `assets/dhcraft/dhcraft-tokens.css` und `dhcraft-components.css` bindet keine Seite mehr ein
 - person-profile.css - Profil einer Person auf der Zeitachse
 - calendar-history.css - Kalender der Zeitansicht und Chronik der Briefansicht
 - exchange-year-chart.css - Jahresvergleich zweier Briefwechsel
@@ -50,7 +57,6 @@ Kein Stylesheet importiert `tokens.css` oder `components.css` erneut, sonst wür
 - wissenskorb.css - Analyseseite des Wissenskorbs
 - test.css - Test-Runner
 - briefwechsel.css und edition-cube.css - je die gleichnamige eigenständige Seite
-- workbench-home.css und project-workspace.css - Aufbau, Kopf und Fuß der Projektseite `about.html` und des Quellennachweises `data/atlas/SOURCES.html`
 - import-dialog.css - die Dialoge „Briefdaten öffnen“ und „Bestand öffnen“ in `explore.html`
 - collection-search.css - Suche nach veröffentlichten Briefen im Dialog „Briefdaten öffnen“
 
@@ -63,9 +69,9 @@ Diese Regeln gelten für den Explorer und seine Seiten. Die Briefwechselseite we
 - z-index nur über die Skala `--z-*` aus tokens.css, Übergänge mit `--transition-properties` statt `all` und Dauern nur über `--transition-fast`, `--transition-base`, `--transition-slow`, Ränder von Bedienelementen mit `--color-border-control` (Werte und Gründe in [design.md](https://github.com/DigitalHumanitiesCraft/CorrespExplorer/blob/main/knowledge/design.md#typografie-abstände-bewegung)).
 - Textalternativen der Grafiken stehen als `.chart-table` in components.css: ein unauffälliger Schalter `.chart-table__switch` blendet die Tabelle ohne umgebenden Kasten ein, der Scrollbereich `.chart-table__scroll` ist fokussierbar.
 - Dialoge haben eine Form in components.css: `.modal` als Hintergrund, `.modal-content` als Kasten, `.modal-lg` für Listen.
-- Eine Komponente mit eigenen Breakpoints führt sie direkt hinter ihren Grundregeln (Umschaltung der Darstellungen in style.css, Netzwerksteuerung in explore.css), sonst überschreibt eine spätere Grundregel die Media Query.
+- Eine Komponente mit eigenen Breakpoints führt sie direkt hinter ihren Grundregeln (Umschaltung der Darstellungen in style.css, Netzwerksteuerung in network.css), sonst überschreibt eine spätere Grundregel die Media Query.
 - `prefers-reduced-motion` behandelt base.css für alle Seiten.
 - Media Queries für Telefone lauten `max-width: 767px`, so erhält genau 768px das Tablet-Layout. Unter 768px liegt die Sidebar außerhalb des Bildschirms (`.sidebar.open` blendet sie ein, Breite höchstens 85vw), die Gegenstände der Ansichten stehen in einer zweiten Zeile unter Titel und Aktionen, und die Umschaltung der Darstellungen bricht um.
-- Jede Ansicht von `explore.html` beginnt mit `.view-header` (BEM: `__title` als `h2`, `__description`, `__actions`, Modifikator `--inset` für Ansichten ohne gepolsterten Container). Die Seiten-CSS ändern Ansichtsköpfe nur, wo eine Ansicht es braucht: explore.css blendet den Titel von Briefliste, Netzwerk, Erwähnungsfluss und Startansicht visuell aus, für Screenreader bleibt er, time.css und network.css passen Abstand und Aktionen an. Dazu kommen Regeln für die Elemente in den Aktionen (`.mentions-autocomplete`). Werte und Verhalten in [design.md](https://github.com/DigitalHumanitiesCraft/CorrespExplorer/blob/main/knowledge/design.md#aufbau).
+- Jede Ansicht von `explore.html` beginnt mit `.view-header` (BEM: `__title` als `h2`, `__description`, `__actions`, Modifikator `--inset` für Ansichten ohne gepolsterten Container). Die Seiten-CSS ändern Ansichtsköpfe nur, wo eine Ansicht es braucht: explore.css blendet den Titel von Briefliste und Netzwerk visuell aus, für Screenreader bleibt er, time.css und network.css passen Abstand und Aktionen an. Dazu kommen Regeln für die Elemente in den Aktionen (`.mentions-autocomplete`). Werte und Verhalten in [design.md](https://github.com/DigitalHumanitiesCraft/CorrespExplorer/blob/main/knowledge/design.md#aufbau).
 - Knöpfe, die als Text erscheinen (Namen in Listen, Themen in der Sidebar), setzen Rahmen und Hintergrund zurück und übernehmen Schrift und Farbe (`font: inherit`, `color: inherit`).
 - `.hidden` in base.css blendet mit `!important` aus und überstimmt Anzeigeregeln der Seiten-CSS. Sie schaltet Ansichten, Dialoge und Hinweise. Filterseitenleiste, ihr Knopf und die Netzwerkoptionen verwenden das Attribut `hidden`. Dialoge öffnen und schließen deshalb nur über diese Klasse (`openModal`, `closeModal` in utils.js), nie über `style.display`.
