@@ -388,6 +388,38 @@ export const CMIFParserTests = {
         },
 
         {
+            name: 'Abweichender TEI-Namensraum wie bei Bullinger Digital und Spohr Briefe liest dieselben Briefe',
+            async run() {
+                const xml = await (await fetch('data/schoenbach.xml')).text();
+                const root = '<TEI xmlns="http://www.tei-c.org/ns/1.0">';
+                assert(xml.includes(root), 'Die Testdatei beginnt mit dem erwarteten Wurzelelement');
+                const expected = JSON.stringify((await parseCMIF(xml)).letters);
+                for (const variant of ['<TEI xmlns:tei="http://www.tei-c.org/ns/1.0">', '<TEI xmlns="https://www.tei-c.org/ns/1.0">', '<TEI xmlns:tei="https://www.tei-c.org/ns/1.0">']) {
+                    assert(JSON.stringify((await parseCMIF(xml.replace(root, variant))).letters) === expected, `Gleiche Briefe mit ${variant}`);
+                }
+            }
+        },
+
+        {
+            name: 'Unlesbare Quellen nennen den Grund',
+            async run() {
+                const reason = source => parseCMIF(source).then(() => '', error => error.message);
+                const xml = await (await fetch('data/schoenbach.xml')).text();
+                const cases = [
+                    [xml.replace('</correspAction>', ''), /kein gültiges XML, der Fehler steht in Zeile \d+/],
+                    ['<!DOCTYPE html><html><body><br></body></html>', /Webseite und keine CMIF-Datei/],
+                    ['<mods xmlns="http://www.loc.gov/mods/v3"/>', /gefunden wurde mods\./],
+                    ['<TEI><teiHeader/></TEI>', /gefunden wurde TEI ohne Namensraum\./],
+                    ['<TEI xmlns="http://www.tei-c.org/ns/1.0"/>', /fehlt das Element correspDesc/]
+                ];
+                for (const [source, expected] of cases) {
+                    const message = await reason(source);
+                    assert(expected.test(message), `${expected} erwartet, erhalten „${message}“`);
+                }
+            }
+        },
+
+        {
             name: 'Ein einzelnes Jahr weit außerhalb eines größeren Bestands verliert seine Stelle auf der Zeitachse',
             async run() {
                 const cmif = years => `<TEI xmlns="http://www.tei-c.org/ns/1.0"><teiHeader><profileDesc>${years.map((year, i) =>

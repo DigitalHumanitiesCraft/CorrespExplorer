@@ -9,6 +9,20 @@ import { LANGUAGE_LABELS } from './constants.js';
 const TEI_NS = 'http://www.tei-c.org/ns/1.0';
 
 /**
+ * Two slips of published files leave every element outside the TEI namespace: the namespace written
+ * with https (Spohr Briefe), and a root that binds it only to a prefix no element uses (Bullinger
+ * Digital). Both state TEI, so they are read as TEI.
+ * @param {string} xml
+ * @returns {string}
+ */
+function normalizeTeiNamespace(xml) {
+    return xml
+        .replace(/(\sxmlns(?::[\w.-]+)?\s*=\s*["'])https:\/\/www\.tei-c\.org\/ns\/1\.0(?=["'])/g, `$1${TEI_NS}`)
+        .replace(/<TEI(\s[^>]*)>/, (tag, attributes) =>
+            attributes.includes(TEI_NS) && !/\sxmlns\s*=/.test(attributes) ? `<TEI xmlns="${TEI_NS}"${attributes}>` : tag);
+}
+
+/**
  * Parse a CMIF source (File, URL, or XML string)
  * @param {File|string} source - File object, URL string, or XML string
  * @param {Function} [onProgress] - Progress callback for correspSearch API
@@ -42,7 +56,7 @@ export async function parseCMIF(source, onProgress = null, { merge = true, sourc
             // the browser does not tell them apart, so the message names all three
             if (fetchError.name === 'TypeError') {
                 const hostname = new URL(source).hostname;
-                throw new Error(`${hostname} ist nicht erreichbar: Die Adresse existiert nicht, die Netzwerkverbindung fehlt oder der Server erlaubt keine Anfragen aus dem Browser (CORS). Prüfen Sie die URL, sonst laden Sie die Datei herunter und verwenden den Datei-Upload.`);
+                throw new Error(`${hostname} ist nicht erreichbar: Die Adresse existiert nicht, die Netzwerkverbindung fehlt oder der Server erlaubt keine Anfragen aus dem Browser (CORS). Prüfen Sie die URL, sonst laden Sie die Datei herunter und öffnen sie von Ihrem Rechner.`);
             }
             throw fetchError;
         }
@@ -68,13 +82,18 @@ export async function parseCMIF(source, onProgress = null, { merge = true, sourc
     }
 
     const parser = new DOMParser();
-    const doc = parser.parseFromString(xmlString, 'application/xml');
+    const doc = parser.parseFromString(normalizeTeiNamespace(xmlString), 'application/xml');
 
     const parseError = doc.querySelector('parsererror');
     if (parseError) {
         // The browser's parser text is English and technical; it stays in the console for debugging
         console.error('CMIF XML parser error:', parseError.textContent);
-        throw new Error('Die Datei ist kein gültiges XML und kann nicht als CMIF gelesen werden. Bitte prüfen Sie, ob es sich um eine wohlgeformte CMIF-XML-Datei handelt.');
+        if (/^\s*(<!doctype html|<html[\s>])/i.test(xmlString)) {
+            throw new Error('Das ist eine Webseite und keine CMIF-Datei. Gebraucht wird die Adresse der XML-Datei selbst.');
+        }
+        // Chrome and Safari write "line 3", Firefox "Line Number 3"
+        const line = parseError.textContent.match(/line (?:number )?(\d+)/i)?.[1];
+        throw new Error(`Die Datei ist kein gültiges XML${line ? `, der Fehler steht in Zeile ${line}` : ''}. Sie lässt sich erst lesen, wenn er in der Quelle behoben ist.`);
     }
 
     const records = extractLetters(doc);
@@ -280,7 +299,7 @@ function flagImplausibleYears(letters) {
  */
 export async function importCMIF(source, onProgress = null, { merge = true, signal } = {}) {
     if (source instanceof File && !/\.xml$/i.test(source.name) && !source.type.includes('xml')) {
-        throw new Error('Die Datei hat kein XML-Format.');
+        throw new Error(`„${source.name}“ ist keine XML-Datei. CMIF-Dateien enden auf .xml.`);
     }
     const data = await parseCMIF(source, onProgress, { merge, sourceReferences: true, signal });
     signal?.throwIfAborted();
@@ -448,7 +467,10 @@ function mergeDatasets(parts, files, merge) {
 function extractLetters(doc) {
     const correspDescs = doc.getElementsByTagNameNS(TEI_NS, 'correspDesc');
     if (correspDescs.length === 0) {
-        throw new Error('Keine Briefe gefunden: Die Datei enthält kein correspDesc-Element im TEI-Namensraum. Ist es eine CMIF-Datei?');
+        const root = doc.documentElement;
+        throw new Error(root.namespaceURI === TEI_NS
+            ? 'Die Datei ist TEI, beschreibt aber keine Briefe: Es fehlt das Element correspDesc.'
+            : `Die Datei ist XML, aber kein CMIF: Gebraucht wird das Wurzelelement TEI im TEI-Namensraum, gefunden wurde ${root.nodeName}${root.namespaceURI ? '' : ' ohne Namensraum'}.`);
     }
     const letters = [];
 
@@ -1315,8 +1337,8 @@ export async function addTableCoordinates(data) {
 }
 
 /**
- * A dataset from a URL as the start page prepares it, coordinates from the table and no Wikidata
- * enrichment (ADR-006). The sourceInfo matches the start page, so the basket key stays the same.
+ * A dataset from a URL as the import dialog prepares it, coordinates from the table and no Wikidata
+ * enrichment (ADR-006). The sourceInfo matches the import dialog, so the basket key stays the same.
  * @param {string} url - Bundled CMIF path or correspSearch API URL
  * @param {{type?: string, signal?: AbortSignal}} [options] - source type and cancellation
  * @returns {Promise<Object>}
