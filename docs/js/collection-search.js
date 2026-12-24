@@ -397,7 +397,7 @@ function renderDetail(loading) {
         const group = element('div', { className: 'collection-search__roles' });
         group.setAttribute('role', 'group');
         group.setAttribute('aria-label', 'Rolle');
-        for (const [value, label] of [['', 'alle Briefe'], ['sent', 'geschriebene'], ['received', 'erhaltene']]) {
+        for (const [value, label] of [['', 'alle Briefe'], ['sent', 'von der Person'], ['received', 'an die Person']]) {
             const button = element('button', { type: 'button' }, label);
             button.setAttribute('aria-pressed', String(role === value));
             button.addEventListener('click', () => {
