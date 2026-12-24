@@ -347,29 +347,6 @@ export function enableModalKeyboard() {
 }
 
 /**
- * Build authority link (GND, VIAF, GeoNames)
- * @param {string} authorityUri - Full URI
- * @returns {string} - HTML link
- */
-export function buildAuthorityLink(authorityUri) {
-    authorityUri = safeUrl(authorityUri);
-    if (!authorityUri) return '';
-
-    let label = 'Link';
-    if (authorityUri.includes('d-nb.info/gnd')) {
-        label = 'GND';
-    } else if (authorityUri.includes('viaf.org')) {
-        label = 'VIAF';
-    } else if (authorityUri.includes('geonames.org')) {
-        label = 'GeoNames';
-    } else if (authorityUri.includes('wikidata.org')) {
-        label = 'Wikidata';
-    }
-
-    return `<a href="${escapeHtml(authorityUri)}" target="_blank" rel="noopener noreferrer" class="authority-link" title="${label}">${label}</a>`;
-}
-
-/**
  * Parse authority reference URL (VIAF, GND, LC, BNF)
  * @param {string} url - Authority URL
  * @returns {Object|null} - { type, id } or null
@@ -548,7 +525,7 @@ export function letterRecipients(letter) {
  * @param {Array} persons - for example the senders of one letter
  * @returns {Map<string, Object>}
  */
-export function personsByKey(persons) {
+function personsByKey(persons) {
     const result = new Map();
     for (const person of persons) {
         const key = personKey(person);

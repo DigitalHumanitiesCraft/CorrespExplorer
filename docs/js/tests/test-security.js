@@ -2,7 +2,7 @@
 // Escaping and URL-scheme checks against the hostile CMIF fixture data/test-hostile.xml
 
 import { parseCMIF } from '../cmif-parser.js';
-import { escapeHtml, safeUrl, buildAuthorityLink, isAllowedJsonPath } from '../utils.js';
+import { escapeHtml, safeUrl, isAllowedJsonPath } from '../utils.js';
 import { formatPersonName, formatPlaceName, formatDateWithPrecision } from '../formatters.js';
 import { assert } from './test-runner.js';
 
@@ -57,14 +57,6 @@ export const SecurityTests = {
                 for (const bad of ['javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,x', 'vbscript:x', '//evil.example', 'data/x.json', '', null, undefined, 42]) {
                     assert(safeUrl(bad) === '', `Should reject ${String(bad)}`);
                 }
-            }
-        },
-
-        {
-            name: 'buildAuthorityLink: Kein Link für javascript: URI',
-            run() {
-                assert(buildAuthorityLink('javascript:alert(1)') === '', 'javascript: URI must not become a link');
-                assert(buildAuthorityLink('https://d-nb.info/gnd/118540238').includes('href="https://d-nb.info/gnd/118540238"'), 'GND link should be built');
             }
         },
 

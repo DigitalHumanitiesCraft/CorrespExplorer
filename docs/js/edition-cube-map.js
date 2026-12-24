@@ -2,7 +2,7 @@ import { countryRings, drawSpacetimeScene, groupSpaceTimeRows } from './spacetim
 
 const REGIONAL = [8.5, 19, 45.7, 52];
 const SERIES = [['HSA', 'Hugo Schuchardt Archiv', '#2c5282'], ['Nachlass', 'Nachlass Schönbach', '#ad5135']];
-const DEFAULT_CAMERA = { yaw: -0.25, pitch: 0.31, zoom: 1, dx: 0, dy: 0, top: false };
+const DEFAULT_CAMERA = { yaw: -0.25, pitch: 0.31, zoom: 1, dx: 0, dy: 0 };
 
 function fitExtent(records) {
     const xs = records.map(row => row.lon);

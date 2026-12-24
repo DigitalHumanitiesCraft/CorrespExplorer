@@ -26,7 +26,7 @@ const el = id => document.getElementById(id);
 const letters = n => plural(n, 'Brief', 'Briefe');
 
 /** @param {number} count @returns {number} 1 to 5, 0 without letters */
-export function placeShade(count) {
+function placeShade(count) {
     return SHADE_BOUNDS.filter(bound => count >= bound).length;
 }
 

@@ -310,7 +310,7 @@ const countOf = (n, one, many) => `${n.toLocaleString('de-DE')} ${n === 1 ? one 
 
 // Wikidata answers places in batches of 50 with a pause between them, persons one by one,
 // measured at about a second each with the archive of Constance de Salm
-export function estimateSeconds(places, persons) {
+function estimateSeconds(places, persons) {
     return Math.ceil(places / 50) * 3 + persons;
 }
 

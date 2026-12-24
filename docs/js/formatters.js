@@ -223,34 +223,3 @@ export function formatDateWithPrecision(letter) {
     }
     return text;
 }
-
-// Initials
-
-/**
- * Get initials for person, handling unknown persons
- * @param {string} name - Person name
- * @param {string} precision - identified, named, partial, unknown
- * @returns {string} Initials (1-2 characters)
- */
-export function getPersonInitials(name, precision) {
-    if (precision === 'unknown' || !name) return '?';
-
-    // Handle partial names like "Rozario, [NN] de"
-    const cleanName = name.replace(/\[NN\]|\[N\.N\.\]|\[\?\]/gi, '').trim();
-    const parts = cleanName.split(/[\s,]+/).filter(p => p.length > 0);
-
-    if (parts.length === 0) return '?';
-
-    const initials = parts
-        .map(n => n[0])
-        .slice(0, 2)
-        .join('')
-        .toUpperCase();
-
-    // Add ? for partial names
-    if (precision === 'partial') {
-        return initials.length === 1 ? initials + '?' : initials[0] + '?';
-    }
-
-    return initials || '?';
-}

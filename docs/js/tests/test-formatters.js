@@ -8,7 +8,6 @@ import {
     formatDateWithPrecision,
     formatPersonName,
     formatPlaceName,
-    getPersonInitials,
     getDatePrecisionClass,
     getPersonPrecisionClass,
     getPlacePrecisionClass,
@@ -212,20 +211,6 @@ export const FormattersTests = {
                 } else {
                     console.warn('No unknown places in test data - skipping test');
                 }
-            }
-        },
-
-        {
-            name: 'getPersonInitials: Extrahiert Initialen aus echten Personennamen',
-            async run() {
-                const data = await parseCMIF('data/test-uncertainty.xml');
-                const letter = data.letters.find(l => l.sender?.name);
-
-                assert(letter, 'Should find letter with sender name');
-
-                const result = getPersonInitials(letter.sender.name, letter.sender.precision);
-                assert(result.length >= 1, `Should return at least 1 initial, got ${result}`);
-                assert(result.length <= 2, `Should return at most 2 initials, got ${result}`);
             }
         },
 

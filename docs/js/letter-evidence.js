@@ -80,7 +80,7 @@ export function conflictingDay(value, text) {
 }
 
 // A wording in the old calendar names another day than the converted date beside it
-export function namesCalendar(text) {
+function namesCalendar(text) {
     return /julian|old style|alten stils/i.test(text || '');
 }
 

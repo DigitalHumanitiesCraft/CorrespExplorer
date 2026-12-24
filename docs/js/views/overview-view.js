@@ -1240,7 +1240,7 @@ function renderFeatures(filter) {
 }
 
 // Letters a figure cannot show, said beside it once they are more than one in twenty
-export function gapText(missing, all, reason) {
+function gapText(missing, all, reason) {
     return missing > all * 0.05 ? `${countOf(missing, all, 'Briefe', 'Briefen')} ${reason}` : '';
 }
 

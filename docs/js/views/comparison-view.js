@@ -7,7 +7,6 @@ import { renderExchangeYearChart } from './exchange-year-chart.js';
 import { languageLabel } from '../constants.js';
 import { axisYear, datedYearRange, debounce, escapeHtml, isKnownPlace, letterSenders, letterRecipients, letterParties, namedPersons, isUnnamedPerson, placeKey, subjectsByKey } from '../utils.js';
 import { plural } from '../formatters.js';
-import { elements } from '../dom-cache.js';
 import { state } from '../state-manager.js';
 import { matchesLetterFilters } from '../letter-filters.js';
 import { exchangeYears, indexExchanges } from '../exchange-analysis.js';

@@ -136,7 +136,7 @@ export function longestPause(letters) {
 }
 
 /** The side of a pause in the precision of its letter: a letter dated to a year has no day to show */
-export function pauseEdge(letter, side) {
+function pauseEdge(letter, side) {
     return formatSingleDate((side === 'before' && letter.dateTo) || letter.date);
 }
 
