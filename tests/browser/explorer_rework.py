@@ -412,7 +412,11 @@ def honest_figures(page: Page, base: str) -> None:
     page.goto(
         f"{base}explore.html?json=data/hsa-letters.json&view=persons&person=71397982"
     )
-    expect(page.locator(".pp-label").first).to_contain_text("Fußnoten der Edition")
+    # The limit of the count stands behind the sign beside it, in reach of the keyboard
+    page.get_by_role("button", name="Was als Erwähnung zählt").press("Enter")
+    expect(page.locator(".pp-info:popover-open")).to_contain_text("Fußnote der Edition")
+    page.keyboard.press("Escape")
+    expect(page.locator(".pp-info:popover-open")).to_have_count(0)
     page.locator('.pp-mark[aria-label^="1917: 67"]').focus()
     page.keyboard.press("Enter")
     expect(page.locator("#letters-drawer-evidence-title")).to_contain_text("1917")
@@ -463,25 +467,34 @@ def truthful_selection(page: Page, base: str) -> None:
         _loaded(page)
 
     count = page.locator("#letters-drawer-count")
-    notes = page.locator(".pp-notes")
+    # The notes behind the signs of the figure included
+    profile = page.locator("#person-profile-figure")
     select = page.locator("#letters-drawer-evidence-select")
 
     # 235 letters by Lacombe are held, none of them in German
     view("view=persons&person=34446283&langs=de")
     expect(page.locator("#person-profile-table")).to_be_attached()
-    assert "heißt nicht, dass es keine gab" not in notes.inner_text()
+    assert "heißt nicht, dass es keine gab" not in profile.text_content()
     # The pause is the one of the exchange, whatever subject is chosen beside it
     view(
         "view=persons&person=18030027&subject=http%3A%2F%2Flexvo.org%2Fid%2Fiso639-3%2Feus"
     )
-    expect(notes).to_contain_text("9.11.1917 bis 30.6.1919")
+    page.get_by_role("button", name="Längste Pause: 1 Jahr und 7 Monate").press("Enter")
+    expect(page.locator(".pp-info:popover-open")).to_contain_text(
+        "9.11.1917 bis 30.6.1919"
+    )
+    # A letter opened from the note returns the focus to the sign
+    page.locator(".pp-info:popover-open button").first.press("Enter")
+    expect(page.locator("#letter-modal")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page.locator(".pp-pause")).to_be_focused()
     # A letter dated to a year has no day
     view("view=persons&person=29660379")
-    expect(notes).to_contain_text("8.6.1885 bis 1900, mindestens 14 Jahre")
+    expect(profile).to_contain_text("mindestens 14 Jahre und 6 Monate: 8.6.1885 bis 1900")
 
     # The selection holds the letters the list showed, and the keyboard stays in the view
     view("view=persons&person=18030027")
-    page.get_by_role("button", name="Alle 313 Briefe, die").press("Enter")
+    page.get_by_role("button", name="In 313 anderen Briefen erwähnt").press("Enter")
     page.locator("#export-btn").click()
     with page.expect_download() as download:
         page.locator('.export-option[data-format="json"]').click()
@@ -504,7 +517,7 @@ def truthful_selection(page: Page, base: str) -> None:
     # opens that many letters, the list puts the most mentioned person first
     view("view=mentions-flow&person=18030027")
     writers = page.locator(".pp-mentions__list").filter(
-        has=page.get_by_role("heading", name="Urquijo Ybarra wird genannt von")
+        has=page.get_by_role("heading", name="Urquijo Ybarra wird erwähnt von")
     )
     expect(writers.locator("li")).to_have_count(5)
     expect(writers.locator("li").first).to_contain_text("127 Briefe, 1907–1926")
@@ -514,12 +527,12 @@ def truthful_selection(page: Page, base: str) -> None:
     expect(page.locator("#letters-drawer")).to_contain_text("127 Briefe")
     page.keyboard.press("Escape")
     writers.get_by_role("button", name="Lacombe, Georges").press("Enter")
-    expect(page.locator("#persons-view")).to_contain_text("Lacombe wird genannt von")
+    expect(page.locator("#persons-view")).to_contain_text("Lacombe wird erwähnt von")
     view("view=mentions-flow&yearMin=1859&yearMax=1859")
     expect(page.locator(".person-card")).to_have_count(2)
     expect(page.locator("#persons-list")).not_to_contain_text("erwähnt")
     view("view=mentions-flow&mention=18030027")
-    expect(page.locator("#persons-view")).to_contain_text("Urquijo Ybarra wird genannt von")
+    expect(page.locator("#persons-view")).to_contain_text("Urquijo Ybarra wird erwähnt von")
     page.locator("#sidebar-toggle").click()
     page.locator("#classic-filter-reset").click()
     view("view=mentions-flow")

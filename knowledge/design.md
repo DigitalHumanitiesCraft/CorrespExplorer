@@ -148,11 +148,14 @@ Ein Klick auf einen Namen der Liste öffnet die Person als Profil in derselben A
 - Bei gewähltem Zeitraum ist dieser die Achse, auch wo niemand schrieb.
 - Eine Aussage über das Fehlen stützt sich immer auf den ganzen Bestand oder nennt die Auswahl als Grenze.
 - Eine Seite ohne Briefe wird als Satz genannt („Keine Briefe an Meringer in diesem Bestand“). Die Ansicht nennt keinen Grund, weil der Bestand ihn nicht kennt.
-- Unter der Figur stehen zwei Listen nebeneinander, „… wird genannt von“ und „… nennt“, je Zeile ein Name und die Zahl der Briefe mit ihren Jahren. Der Name öffnet das Profil dieser Person, die Zahl ihre Briefe. Zuerst stehen fünf Zeilen, weitere folgen auf Klick. Ein Satz darüber nennt, bei wie vielen Briefen Nennungen verzeichnet sind und dass sie aus dem Kommentar der Edition stammen können.
+- Unter der Figur stehen zwei Listen nebeneinander, „… wird erwähnt von“ und „… erwähnt“, je Zeile ein Name und die Zahl der Briefe mit ihren Jahren. Der Name öffnet das Profil dieser Person, die Zahl ihre Briefe. Zuerst stehen fünf Zeilen, weitere folgen auf Klick. Bei wie vielen Briefen Nennungen verzeichnet sind, steht mit dem Vorbehalt zu den Fußnoten hinter dem Info-Zeichen der Reihe.
 - Bestände ohne Erwähnungen zeigen nur den Briefwechsel (Regel 9). Eine Person, die an jedem Brief beteiligt ist, hat keine Reihe der Nennungen, darunter steht die Liste ihrer Korrespondenten.
 - Eine Nennung kann im Brief stehen oder nur im Kommentar der Edition, die Daten unterscheiden das nicht. Leo Spitzer, geboren 1887, ist bei einem Brief von 1874 genannt.
-- Fehlt eine Seite des Briefwechsels, sagt ein Satz unter der Figur, dass daraus nicht folgt, dass es keine Briefe gab. Er steht nur, wenn der ganze Bestand die Seite nicht enthält, nie wegen eines Sprach- oder Themenfilters. Prüfer suchten diesen Hinweis genau dort. Die Überschrift der Nennungen nennt, wie viele davon von der zentralen Person des Bestands stammen („97 andere Briefe nennen Meringer, 22 davon von Schuchardt“).
-- Unter der Figur stehen Befunde als Sätze mit anklickbaren Stellen: alle Briefe, die die Person nennen, die früheste datierte Nennung, wer sie nennt, und bei mindestens einem Jahr Abstand die längste Pause des Briefwechsels mit beiden Daten und Dauer. Der Satz zur Pause sagt, dass der Bestand Schweigen und Verlust nicht unterscheidet. Ein nur auf Monat oder Jahr datierter Brief füllt seinen ganzen Zeitraum, die Pause wird also nie länger angegeben, als die Daten erlauben (`longestPause()`). Seine Seite nennt nur Monat oder Jahr, die Dauer heißt dann „mindestens“. Berechnet wird die Pause aus allen Briefen des Briefwechsels, allein ein Zeitraum grenzt sie ein. Die häufigsten Themen zählen nur Briefe mit Themenangabe.
+- Fehlt eine Seite des Briefwechsels, steht neben „Keine Briefe an …“ ein Info-Zeichen. Es öffnet den Hinweis, dass daraus nicht folgt, dass es keine Briefe gab. Es steht nur, wenn der ganze Bestand die Seite nicht enthält, nie wegen eines Sprach- oder Themenfilters. Prüfer suchten diesen Hinweis genau dort.
+- „In 313 anderen Briefen erwähnt“ öffnet diese Briefe. Das Info-Zeichen daneben nennt den Vorbehalt, die früheste datierte Nennung, die Nennungen vor dem ersten eigenen Brief und wie viele der Briefe die zentrale Person schrieb.
+- Die längste Pause des Briefwechsels steht ab einem Jahr Abstand als Klammer mit ihrer Dauer über der Lücke. Antippen zeigt beide Daten und den Hinweis, dass der Bestand Schweigen und Verlust nicht unterscheidet. Ein nur auf Monat oder Jahr datierter Brief füllt seinen ganzen Zeitraum, die Pause wird also nie länger angegeben, als die Daten erlauben (`longestPause()`), die Dauer heißt dann „mindestens“. Berechnet wird sie aus allen Briefen des Briefwechsels, allein ein Zeitraum grenzt sie ein.
+- Unter der Figur stehen nur die häufigsten Themen und die Zahl der Briefe außerhalb der Zeitachse. Eine Erklärung, wie man Säulen liest und anklickt, gibt es nicht. Die höchste Säule jeder Reihe nennt ihre Zahl und ersetzt damit eine Skala, die ein Leser ohne Vorwissen vermisste. Jede Säule nennt beim Darüberfahren und bei Tastaturfokus Zeit und Zahl an Ort und Stelle.
+- Die Filterzeile entfällt, solange die Person der einzige Filter ist, weil ihr Name im Titel steht. „Alle Personen“ hebt die Wahl auf.
 - Jede Marke öffnet ihre Briefe in der Briefleiste, mit Zeiger, Eingabetaste und Pfeiltasten. Zurück führt zur Liste.
 - Die Legende führt hier nur Sprachen, in denen die Person Briefe hat, wie die Sprachliste der Seitenleiste.
 
@@ -353,6 +356,14 @@ Zwei Leser ohne Vorwissen stockten an Stellen, die geblieben sind. Dieselbe Pers
 Rückmeldungen und Antworten zum Atlas bis zum 24. Dezember 2026 gelten einer Seite, die es nicht mehr gibt. Sie bleiben im Wortlaut stehen.
 
 Die Sätze des Operators stehen hier wörtlich und vollständig, in der Folge, in der er sie gab, damit sie jeden Umbau überleben. Die Sätze vom 2026-11-14 stammen aus diktierten Eingaben, „Fuse“ ist als „Views“ zu lesen, „Staat“ als „Start“, Namen in eckigen Klammern sind ergänzt. Jeder Satz hat eine Zeile dazu, was daraus folgte und ob es am Bildschirm steht. „Am Bildschirm“ heißt bei den Einträgen vom November im Code am Stand `65ea4b8` vorhanden. Abgenommen hat der Operator nichts davon, seine Zustimmungen sind als solche genannt.
+
+### 2026-12-24, Textmenge im Personenprofil
+
+> heir sit zu viel text? wo noch überall? wi elegeant udn sehr gut in das UI integrieren diese informationen oder funktionalitätenß wie macht man das professionell?
+
+Dazu ein Bild des Personenprofils, gelb markiert waren die Filterzeile, die Lesehilfe über den Säulen, der Zusatz zu den Fußnoten, „höchste Säule 510“, der Satz zur Pause, die Themenzeile und die Briefzahl im Fuß. Dem Vorschlag, das Profil als Muster umzubauen, stimmte er am selben Tag zu.
+
+Folge: Sichtbar bleibt, was man zum Lesen der Figur braucht. Vorbehalte, die vor einem Fehlschluss schützen, stehen einen Klick entfernt an der Stelle, die sie betreffen, auch per Tastatur und am Handy. Gebaut ist das im Personenprofil. Die übrigen Ansichten folgen erst nach seinem Urteil über dieses Muster, die Stellen nennt [plan.md](plan.md#erklärende-sätze-in-den-übrigen-ansichten).
 
 ### 2026-12-24, Erwähnungen, Chronik und Gesamtnetz
 

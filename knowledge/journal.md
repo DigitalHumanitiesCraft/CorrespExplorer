@@ -47,6 +47,13 @@ Ohne Entscheidung möglich:
 
 ## Einträge
 
+### 2026-12-24 Personenprofil mit weniger Text
+
+- Anlass: Der Operator markierte im Personenprofil Erklärungen und Wiederholungen als zu viel Text ([Rückmeldung](design.md#2026-12-24-textmenge-im-personenprofil)).
+- Entschieden: Erklärungen zur Bedienung entfallen. Vorbehalte und Einzelbefunde stehen hinter einem Info-Zeichen an ihrer Reihe, die längste Pause als Klammer in der Figur. Die Filterzeile entfällt, solange die Person der einzige Filter ist.
+- Befund: Ein Leser ohne Vorwissen verstand Reihen, Klammer und Info-Zeichen, vermisste aber eine Skala. Seither nennt die höchste Säule jeder Reihe ihre Zahl. Offen blieb für ihn, dass Säulen anklickbar sind, was erst beim Darüberfahren sichtbar wird, und ob die Sprachen unter „Themen“ Gegenstand oder Briefsprache sind.
+- Belege: Dichtecheck bei 1280 Pixeln innerhalb der Grenzen, `tests/browser/explorer_rework.py` prüft Info-Zeichen, Pause und Fokusrückkehr per Tastatur.
+
 ### 2026-12-24 Drei Dokumente zum Atlas gelöscht
 
 - Anlass: Der Operator hat der Löschung von `atlas.md`, `interface-study.md` und `research-workspace.md` nach dem Übertragen zugestimmt.
