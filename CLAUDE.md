@@ -4,6 +4,10 @@
 
 CorrespExplorer is a browser tool that shows letter metadata as a few large figures over one shared selection. Its interface is the Explorer (`explore.html`), whose start view links small views that filter one another. The dialog "Briefdaten öffnen" loads files and web addresses and searches correspSearch. Views, modules and the rules every view follows are described in the documents of the table below, the rules in `knowledge/design.md`, section "Gemeinsame Regeln aller Ansichten". New work is measured against the research situations in `knowledge/research-situations.md`. Since 2026-11-14 it is being developed into the viewing tool for the shared letter model of the project GOSSIP. It is built with Promptotyping: the documents in `knowledge/` hold the domain knowledge and the specification from which the code is implemented, and the operator (Christopher Pollin) decides on scope, acceptance and anything that leaves the repository.
 
+## Redesign in progress
+
+On the branch `redesign/2026-12` the application is being rebuilt. For this work the knowledge core in `knowledge/redesign/` is authoritative and is written in English. Start with the section `## Open` of `knowledge/redesign/journal.md`, then `plan.md`, which holds phases and gates, and `design.md`, which holds the guiding idea and the operator's statements. The documents directly under `knowledge/` describe the present application, which stays runnable as the baseline of the evaluation until Phase 5. Nothing is pushed, merged, published or deleted from the knowledge base without the operator's explicit yes.
+
 ## Knowledge base
 
 The knowledge base lives in `knowledge/` at the repository root, outside `docs/`, because GitHub Pages publishes everything under `docs/` and the knowledge base, internal notes and drafts are not served. At every session start, after this file, read the `## Open` section at the beginning of `knowledge/journal.md` first, then `knowledge/INDEX.md`, `knowledge/plan.md` and the documents the task needs. Consult the entries of the journal when the origin or rationale of a change is needed.
@@ -34,7 +38,7 @@ The knowledge base lives in `knowledge/` at the repository root, outside `docs/`
 
 ## Writing rules
 
-- Knowledge documents are German with English technical terms unless their frontmatter says otherwise, user stories in the form "Als Forschende möchte ich ..., um ...". This file and `README.md` are English.
+- Knowledge documents of the redesign core are English and quote the operator verbatim in German. The older documents are German with English technical terms unless their frontmatter says otherwise, user stories in the form "Als Forschende möchte ich ..., um ...". This file and `README.md` are English.
 - No bold, no emojis, no box drawings, no middle dot as separator. Lists for parallel items, tables where items are parallel, prose where points build on each other.
 - Code only where necessary, such as signatures or key constants.
 - Every knowledge document carries the frontmatter core (`title`, `project`, `method`, `status`, `created`, `updated`) and, where a template exists, the `template` block. `updated` changes only with content.

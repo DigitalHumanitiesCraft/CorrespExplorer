@@ -1,0 +1,41 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#FBFAF5"><canvas id=c width=2560 height=1600 style="width:1280px;height:800px"></canvas><script>
+const g=c.getContext('2d');g.scale(2,2);const F='"Segoe UI",sans-serif',INK='#1f2a37',BL='#2C5282',RU='#A64B3F',MU='#7F7A69';
+const T=(s,x,y,o={})=>{g.font=`${o.w||400} ${o.z||12}px ${o.f||F}`;g.fillStyle=o.c||INK;g.textAlign=o.a||'left';g.fillText(s,x,y)};
+const short=n=>{const[a,b]=n.split(', ');return b?b+' '+a:a};
+function parts(L){const m=new Map;for(const l of L){if(!m.has(l[0]))m.set(l[0],[]);m.get(l[0]).push(l)}return[...m].map(([n,v])=>{const t=v.map(l=>l[2]).filter(Boolean).sort((a,b)=>a-b);return{n,v,a:t[0],b:t.at(-1),t}})}
+const X0=230,X1=1130,x=t=>X0+(t-1859)/(1928-1859)*(X1-X0);
+function axis(y0,y1){for(let y=1860;y<=1925;y+=5){g.strokeStyle=y%10?'#eeeae0':'#ddd8ca';g.lineWidth=1;g.beginPath();g.moveTo(x(y),y0);g.lineTo(x(y),y1);g.stroke();if(!(y%10))T(y,x(y),y1+15,{c:MU,a:'center'})}}
+const M={
+all(L){ // every correspondence a line, sorted by first letter
+ const P=parts(L).filter(p=>p.a).sort((a,b)=>a.a-b.a),y0=78,y1=750,h=(y1-y0)/P.length;
+ T('Hugo Schuchardt Archiv',40,40,{z:22,w:600});T('11 576 Briefe, 1 030 Korrespondenzpartner, geordnet nach dem ersten Brief',330,40,{z:14,c:MU});axis(y0,y1);
+ P.forEach((p,i)=>{const y=y0+(i+.5)*h;g.strokeStyle='rgba(44,82,130,.16)';g.lineWidth=.6;g.beginPath();g.moveTo(x(p.a),y);g.lineTo(x(p.b),y);g.stroke();
+  for(const l of p.v)if(l[2]){g.fillStyle=l[1]?'rgba(166,75,63,.75)':'rgba(44,82,130,.6)';g.fillRect(x(l[2])-.6,y-.75,1.2,1.5)}});
+ const lab=[...P].sort((a,b)=>b.v.length-a.v.length).slice(0,60);let last=-20;P.forEach((p,i)=>{if(!lab.includes(p))return;const y=y0+(i+.5)*h;if(y-last<13)return;last=y;T(short(p.n),X0-14,y+4,{z:11,a:'right'});g.strokeStyle='#cfc9b8';g.lineWidth=.6;g.beginPath();g.moveTo(X0-11,y);g.lineTo(x(p.a)-3,y);g.stroke()});
+ T('Briefe an Schuchardt',1010,40,{z:12,c:BL,w:600});T('Briefe von ihm',1150,40,{z:12,c:RU,w:600});},
+rows(L,hl){const P=parts(L).sort((a,b)=>b.v.length-a.v.length).slice(0,24).sort((a,b)=>a.a-b.a),y0=84,y1=752,h=(y1-y0)/P.length;
+ T(hl?'Wo „'+hl+'“ in den Briefwechseln vorkommt':'Die 24 größten Briefwechsel',40,40,{z:22,w:600});axis(y0,y1);const B=4;
+ P.forEach((p,i)=>{const y=y0+(i+.52)*h;T(short(p.n).slice(0,26),X0-14,y+4,{z:12,a:'right'});g.strokeStyle='#bdb7a5';g.lineWidth=.8;g.beginPath();g.moveTo(x(p.a),y);g.lineTo(x(p.b),y);g.stroke();
+  const st={};for(const l of [...p.v].sort((a,b)=>(b[8].includes(hl))-(a[8].includes(hl)))){if(!l[2])continue;const q=Math.floor(l[2]*4)/4,k=q+'|'+l[1];const n=st[k]=(st[k]||0)+1;const u=Math.min(1.7,1.7);const on=!hl||l[8].includes(hl);if(n*u>h/2-1)continue;g.fillStyle=!on?'#d6d1c2':l[1]?RU:BL;g.fillRect(x(q)+.2,l[1]?y+(n-1)*u+.6:y-n*u,2.9,u-.35)}
+  const u=p.v.filter(l=>!l[2]).length;T(p.v.length,1168,y+4,{z:12,w:600,a:'right'});if(u)T(u+' ohne Jahr',1178,y+4,{z:11,c:MU})});
+ T('oben: an Schuchardt',900,40,{z:12,c:BL,w:600});T('unten: von ihm',1050,40,{z:12,c:RU,w:600})},
+topics(L){const S={};for(const l of L)for(const t of new Set(l[8]))(S[t]??=[]).push(l);const P=Object.entries(S).sort((a,b)=>b[1].length-a[1].length).slice(0,24).map(([n,v])=>{const t=v.map(l=>l[2]).filter(Boolean).sort((a,b)=>a-b);return{n,v,a:t[0],b:t.at(-1)}}).sort((a,b)=>a.a-b.a),y0=84,y1=752,h=(y1-y0)/P.length;T('Dieselben Briefe, Zeilen nach Thema',40,40,{z:22,w:600});axis(y0,y1);
+ P.forEach((p,i)=>{const y=y0+(i+.52)*h;T(p.n.length>31?p.n.slice(0,30)+'…':p.n,X0-14,y+4,{z:12,a:'right'});g.strokeStyle='#bdb7a5';g.lineWidth=.8;g.beginPath();g.moveTo(x(p.a),y);g.lineTo(x(p.b),y);g.stroke();const st={};for(const l of p.v){if(!l[2])continue;const q=Math.floor(l[2]*4)/4,k=q+'|'+l[1],n=st[k]=(st[k]||0)+1,u=.9;if(n*u>h/2-1)continue;g.fillStyle=l[1]?RU:BL;g.fillRect(x(q)+.2,l[1]?y+(n-1)*u+.6:y-n*u,2.9,u)}T(p.v.length,1168,y+4,{z:12,w:600,a:'right'})});T('oben: an Schuchardt',900,40,{z:12,c:BL,w:600});T('unten: von ihm',1050,40,{z:12,c:RU,w:600})},
+field(L){ // four arrangements of the same marks
+ T('Dieselben Briefe, vier Ordnungen',40,40,{z:22,w:600});const W=590,H=335,O=[[40,60],[650,60],[40,425],[650,425]];const D=(l,x,y,s=1.5)=>{g.fillStyle=l[1]?RU:BL;g.fillRect(x,y,s,s)};
+ const tl=(i,s)=>T(s,O[i][0],O[i][1]+14,{z:13,w:600});tl(0,'nach Zeit');tl(1,'nach Ort');tl(2,'nach Person');tl(3,'nach Thema');
+ {const n={};for(const l of L){if(!l[2])continue;const y=Math.floor(l[2]),k=n[y]=(n[y]||0)+1;const cx=O[0][0]+(y-1859)*8.3,j=(k-1);D(l,cx+(j%4)*1.9,O[0][1]+H-8-Math.floor(j/4)*2)}}
+ {const C={};for(const l of L){if(l[5]==null)continue;const k=l[4];(C[k]??={la:l[5],lo:l[6],v:[]}).v.push(l)}for(const q of Object.values(C)){const px=O[1][0]+(q.lo+12)/52*W,py=O[1][1]+H-(q.la-35)/26*H;if(px<O[1][0]||px>O[1][0]+W||py<O[1][1]+20||py>O[1][1]+H)continue;q.v.forEach((l,i)=>{const r=Math.sqrt(i)*1.02,a=i*2.399963;D(l,px+r*Math.cos(a),py+r*Math.sin(a),1.4)})}}
+ {const P=parts(L).sort((a,b)=>b.v.length-a.v.length);let X=O[2][0],Y=O[2][1]+50;let rh=0;for(const p of P.slice(0,400)){const r=Math.sqrt(p.v.length)*1.05+1;if(X+2*r>O[2][0]+W){X=O[2][0];Y+=rh*2+3;rh=0}rh=Math.max(rh,r);if(Y+2*r>O[2][1]+H)break;p.v.forEach((l,i)=>{const q=Math.sqrt(i)*1.02,a=i*2.399963;D(l,X+r+q*Math.cos(a),Y+r+q*Math.sin(a)-10,1.4)});X+=2*r+3}}
+ {const S={};for(const l of L)for(const s of l[8])(S[s]??=[]).push(l);const top=Object.entries(S).sort((a,b)=>b[1].length-a[1].length).slice(0,14);top.forEach(([s,v],i)=>{const y=O[3][1]+36+i*21.5;T(s.slice(0,30),O[3][0]+190,y+4,{z:11,a:'right'});v.forEach((l,j)=>D(l,O[3][0]+200+Math.floor(j/7)*2,y-7+(j%7)*2))})}},
+letter(L){ // from one letter outward
+ const P=parts(L),me=L.filter(l=>l[0].startsWith('D´Ovidio')&&l[2]).sort((a,b)=>a[2]-b[2]),i=me.findIndex(l=>l[2]>1914.9),A=me[i];const t=A[2];T('Ein Brief und was ihn umgibt',40,40,{z:22,w:600});
+ const d=v=>{const y=Math.floor(v),dt=new Date(Date.UTC(y,0,1)+(v-y)*365.25*864e5);return dt.toLocaleDateString('de',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})};
+ const cx=640,sc=u=>cx+Math.sign(u)*Math.pow(Math.abs(u),.5)*230;
+ const band=(y,name,V,hh)=>{T(name,40,y-hh-8,{z:13,w:600});g.strokeStyle='#cfc9b8';g.beginPath();g.moveTo(40,y);g.lineTo(1240,y);g.stroke();const st={};V.forEach(l=>{const px=Math.round(sc(l[2]-t)/4)*4;if(px<40||px>1240)return;const k=px+'|'+l[1],n=st[k]=(st[k]||0)+1;if(n*4>hh)return;g.fillStyle=l[1]?RU:BL;g.fillRect(px-1.7,l[1]?y+n*4-3:y-n*4,3.4,3.4)});T(V.length+' Briefe',1240,y-hh-8,{z:12,c:MU,a:'right'})};
+ const S=A[8];band(215,'derselbe Briefwechsel: '+short(A[0]),me,60);band(390,'an denselben Tagen: alle anderen Briefe',L.filter(l=>l[2]&&l[0]!==A[0]),110);band(540,'vom selben Ort: '+A[4],L.filter(l=>l[2]&&l[4]===A[4]&&l[0]!==A[0]),50);const th=S[0]||'';band(690,'zum selben Thema: '+(th||'keines verzeichnet'),th?L.filter(l=>l[2]&&l[8].includes(th)&&l[0]!==A[0]):[],50);
+ g.strokeStyle=RU;g.lineWidth=1.5;g.beginPath();g.moveTo(cx,112);g.lineTo(cx,752);g.stroke();T(short(A[0])+' an Hugo Schuchardt, '+d(t)+', '+A[4],cx,98,{z:15,w:600,a:'center'});
+ for(const u of[-10,-5,-1,1,5]){T((u<0?'−':'+')+Math.abs(u)+(Math.abs(u)==1?' Jahr':' Jahre'),sc(u),775,{c:MU,a:'center'})}}
+};
+fetch('l.json').then(r=>r.json()).then(L=>{const q=location.hash.slice(1).split('=');M[q[0]](L,q[1]&&decodeURIComponent(q[1]));document.title='ok'});
+</script>

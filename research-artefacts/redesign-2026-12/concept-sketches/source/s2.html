@@ -1,0 +1,93 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Skizze</title>
+<link rel="stylesheet" href="/docs/vendor/fonts/fonts.css"><script src="/docs/vendor/d3/d3.v7.min.js"></script>
+<style>
+body{margin:0;width:1280px;height:800px;background:#F5F3E8;color:#222;font:14px Lato,sans-serif;position:relative;overflow:hidden}
+header{height:48px;display:flex;align-items:center;gap:20px;padding:0 24px}
+header b{font:700 19px Merriweather,serif;color:#A64B3F}
+header .q{margin-left:auto;width:330px;border-bottom:1px solid #8a8778;padding:5px 2px;color:#666}
+h1{font:700 21px Merriweather,serif;margin:4px 24px 0}
+.sub{margin:5px 24px 0;color:#444;height:22px}.sub u,.lk{color:#A64B3F;text-decoration:underline;text-underline-offset:3px}
+svg{position:absolute;left:0;top:112px}
+aside{position:absolute;right:0;top:48px;bottom:0;width:312px;background:#FBFAF4;padding:14px 20px;box-sizing:border-box;overflow:hidden}
+aside h2{font:700 16px Merriweather,serif;margin:0 0 8px}aside p{margin:0 0 9px;line-height:1.35}aside small{color:#555;font-size:13px}
+</style><header><b>CorrespExplorer</b><span>Hugo Schuchardt Archiv</span><span class="q">Person, Ort, Thema oder Brief suchen</span><span>Deutsch / <u class="lk">English</u></span><span>Mehr</span></header>
+<h1></h1><div class="sub"></div><svg width="1280" height="688"></svg><aside hidden></aside>
+<script type="module">
+const st=new URLSearchParams(location.search).get('s')||'a';
+const L=await(await fetch('l2.json')).json(),nf=new Intl.NumberFormat('de-DE').format;
+const C={out:'#1F4570',inn:'#6E9BC4',sel:'#B8432F',pale:'#C3CCD0',none:'#D8D3BE',ink:'#222',mut:'#5c5a50'};
+const svg=d3.select('svg'),$=s=>document.querySelector(s);
+const T=d=>{const[y,m=7,a=15]=d.split('-').map(Number);return new Date(y,m-1,a)};
+const T0=new Date(1859,0,1),T1=new Date(1928,0,1);
+const text=(x,y,s,o={})=>svg.append('text').attr('x',x).attr('y',y).attr('font-size',o.z||13).attr('fill',o.c||C.ink).attr('font-weight',o.w||400).attr('text-anchor',o.a||'start').attr('paint-order','stroke').attr('stroke','#F5F3E8').attr('stroke-width',3).attr('stroke-linejoin','round').text(s);
+const rect=(x,y,w,h,c,s)=>svg.append('rect').attr('x',x).attr('y',y).attr('width',w).attr('height',h).attr('fill',c).attr('stroke',s||'none').attr('stroke-width',.8);
+const line=(x1,y1,x2,y2,c,w=1)=>svg.append('line').attr('x1',x1).attr('x2',x2).attr('y1',y1).attr('y2',y2).attr('stroke',c).attr('stroke-width',w);
+const quarter=l=>l.y*4+Math.floor((+l.d.slice(5,7)-1)/3);
+function band(X,y,h,hit,sel){const by=d3.rollup(L.filter(l=>l.y),v=>v.length,l=>l.y),m=d3.max(by.values());const w=X(new Date(1901,0,1))-X(new Date(1900,0,1));
+ for(const[k,v]of by)rect(X(new Date(k,0,1))+.5,y+h-h*v/m,w-1,h*v/m,hit||sel?C.pale:'#9DB4C8');
+ if(hit)for(const[k,v]of d3.rollup(L.filter(l=>l.y&&hit(l)),v=>v.length,l=>l.y))rect(X(new Date(k,0,1))+.5,y+h-h*v/m,w-1,h*v/m,C.sel);
+ return m}
+function axis(X,y,y2){for(let k=1860;k<=1925;k+=10){const x=X(new Date(k,0,1));line(x,y,x,y2,'#DDD9C8');text(x+3,y+11,k,{c:C.mut,z:12})}}
+function rowsView({X,y0,yMax,rows,colour,u=2,w=3,nameX=24,totX,note,sub}){let y=y0;const drawn=[];
+ for(const r of rows){const st={},up=d3.max(d3.rollups(r.v.filter(l=>l.o&&l.p=='day'),v=>v.length,quarter),d=>d[1])||0,dn=d3.max(d3.rollups(r.v.filter(l=>!l.o&&l.p=='day'),v=>v.length,quarter),d=>d[1])||0;
+  const ex=o=>d3.max(d3.rollups(r.v.filter(l=>l.o==o&&l.y),v=>{const q=d3.max(d3.rollups(v.filter(l=>l.p=='day'),w=>w.length,quarter),d=>d[1])||0;return q*u+v.filter(l=>l.p!='day').length*3},l=>l.y),d=>d[1])||0;const U=Math.max(ex(1)+4,14),D=Math.max(ex(0)+4,14);if(y+U+D>yMax)break;const b=y+U;
+  line(X.range()[0],b,X.range()[1],b,'#B9B5A3',.7);
+  for(const l of [...r.v].filter(l=>l.p=='day').sort((a,z)=>(colour(z)==C.sel)-(colour(a)==C.sel)||(colour(z)==C.pale)-(colour(a)==C.pale))){const k=quarter(l)+(l.o?'o':'i'),n=st[k]=(st[k]||0)+1;const x=X(new Date(Math.floor(quarter(l)/4),quarter(l)%4*3,1));rect(x+.2,l.o?b-n*u:b+(n-1)*u,w-.3,u-.35,colour(l))}
+  const yr={};for(const l of r.v.filter(l=>l.p=='year'||l.p=='month')){const k=l.y+(l.o?'o':'i'),n=yr[k]=(yr[k]||0)+1;const a=l.p=='year'?X(new Date(l.y,0,1)):X(T(l.d+'-01'))-1.5,ww=l.p=='year'?X(new Date(l.y+1,0,1))-a:4;const qs=l.p=='year'?[0,1,2,3]:[Math.floor((+l.d.slice(5,7)-1)/3)];const off=Math.max(...qs.map(q=>st[(l.y*4+q)+(l.o?'o':'i')]||0))*u+n*3;rect(a+.4,l.o?b-off-1:b+off-1,ww-.8,1.8,'#F5F3E8',colour(l))}
+  text(nameX,b-1,r.n,{w:700}).attr('text-decoration','underline').style('text-decoration-color','#A64B3F').style('text-decoration-thickness','1px').style('text-underline-offset','3px');text(nameX,b+13,sub(r),{c:C.mut,z:12});
+  text(totX,b+4,nf(r.count??r.v.length),{a:'end'});const un=r.v.filter(l=>!l.y).length;if(note)text(totX+64,b+4,un||'',{a:'end',c:C.mut});
+  drawn.push(r);y+=U+D+3}return drawn}
+const group=f=>d3.groups(L.filter(f),l=>l.k).map(([k,v])=>({k,n:v[0].n,v}));
+const all=group(()=>1).sort((a,b)=>b.v.length-a.v.length);
+const side=r=>{const o=r.v.filter(l=>l.o).length;return o==0?'nur Briefe an Schuchardt':o==r.v.length?'nur Briefe von Schuchardt':`${o} von Schuchardt, ${r.v.length-o} an ihn`};
+function mini(x,y,h,rows,n,c=()=>'#8FA6BA'){const Y=i=>y+i*h/rows.length,X=d3.scaleTime([T0,T1],[x,x+86]);rows.forEach((r,i)=>{const e=d3.extent(r.v.filter(l=>l.y),l=>T(l.d));if(e[0])line(X(e[0]),Y(i)+.3,Math.max(X(e[1]),X(e[0])+1),Y(i)+.3,c(r),.7)});svg.append('rect').attr('x',x-3).attr('y',y-2).attr('width',92).attr('height',Math.max(Y(n)-y+3,10)).attr('fill','none').attr('stroke',C.sel).attr('stroke-width',1.6)}
+if(st=='a'){
+ $('h1').textContent='11.576 Briefe von und an Hugo Schuchardt, 1859 bis 1927';
+ $('.sub').innerHTML='Zeilen <u>Personen</u>, geordnet nach <u>Zahl der Briefe</u>. Jedes Kästchen ist ein Brief, hohl, wenn nur Monat oder Jahr bekannt ist.';
+ const X=d3.scaleTime([T0,T1],[214,1034]);axis(X,58,688);band(X,2,54);
+ text(24,24,'Alle Briefe je Jahr',{w:700});text(24,40,'höchstens 510 im Jahr 1912',{c:C.mut,z:12});
+ text(1080,66,'Briefe',{a:'end',c:C.mut,z:12});text(1144,66,'ohne Jahr',{a:'end',c:C.mut,z:12});
+ const d=rowsView({X,y0:74,yMax:688,rows:all,colour:l=>l.o?C.out:C.inn,totX:1080,note:1,sub:side});
+ text(1164,34,`${d.length} von 1.030`,{w:700});text(1164,50,'Briefwechseln',{c:C.mut,z:12});mini(1168,76,596,all,d.length);
+ text(X(new Date(1860,3,1)),110,'über der Linie von Schuchardt',{c:C.out,z:12});text(X(new Date(1860,3,1)),134,'unter der Linie an Schuchardt',{c:'#3F6F9C',z:12});
+}
+const asideL=(ls)=>ls.map(l=>`<p>${l.p=='day'?T(l.d).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}):l.d||'ohne Datum'}<br><small>${l.o?'an '+l.n:'von '+l.n}${l.pl&&l.pl!='Unbekannt'?', geschrieben in '+l.pl:''}</small></p>`).join('');
+if(st=='b'){
+ const h=l=>l.s.includes('Baskisch'),B=L.filter(h);const rows=all.filter(r=>r.v.some(h)).map(r=>({...r,count:r.v.filter(h).length})).sort((a,b)=>b.count-a.count);
+ $('h1').textContent=`${nf(B.length)} Briefe zum Thema Baskisch`;$('.sub').innerHTML=`Zeilen <u>Personen</u>, geordnet nach <u>Briefen zum Thema</u>. <u>Auswahl aufheben</u>. Blasse Briefe haben keine Themenangabe.`;
+ const X=d3.scaleTime([T0,T1],[214,900]);axis(X,58,688);band(X,2,54,h);text(24,24,'Briefe je Jahr',{w:700});text(24,40,'rot zum Thema Baskisch',{c:C.sel,z:12});
+ text(950,66,'zum Thema',{a:'end',c:C.mut,z:12});
+ const d=rowsView({X,y0:74,yMax:664,rows,colour:l=>h(l)?C.sel:l.s.length?'#A9B7C0':C.none,totX:945,sub:r=>`von ${r.v.length} Briefen`});
+ rect(214,674,9,6,C.sel);text(227,681,'Baskisch',{z:12});rect(290,674,9,6,'#A9B7C0');text(303,681,'andere Themen',{z:12});rect(398,674,9,6,C.none);text(411,681,'ohne Themenangabe, 4.941 der 11.576 Briefe',{z:12});
+ text(24,681,`${d.length} von ${rows.length} Personen`,{w:700});
+ const a=$('aside');a.hidden=false;a.innerHTML=`<h2>${nf(B.length)} Briefe</h2><p><small>nach Datum, ${B.filter(l=>!l.y).length} ohne Jahr am Ende</small></p>`+asideL(B.filter(l=>l.y).sort((x,y)=>x.d<y.d?-1:1).slice(0,14));
+}
+if(st=='c'){
+ const f=L.find(l=>l.i=='654'),t=T(f.d),a0=d3.timeDay.offset(t,-28),a1=d3.timeDay.offset(t,28);const W=L.filter(l=>l.p=='day'&&T(l.d)>=a0&&T(l.d)<=a1);
+ $('h1').textContent='Urquijo Ybarra an Schuchardt, 13. Juni 1913';$('.sub').innerHTML=`${W.length} Briefe in den vier Wochen davor und danach. <u>Zurück zum ganzen Zeitraum</u>`;
+ const X=d3.scaleTime([a0,d3.timeDay.offset(a1,1)],[214,920]);
+ const XB=d3.scaleTime([T0,T1],[214,920]);band(XB,2,40,0,1);const bx=XB(a0);svg.append('rect').attr('x',bx-3).attr('y',0).attr('width',9).attr('height',44).attr('fill','none').attr('stroke',C.sel).attr('stroke-width',1.6);text(24,30,'Briefe je Jahr',{w:700});text(214,14,'1859',{c:C.mut,z:12});text(917,14,'1927',{c:C.mut,z:12,a:'end'});text(bx+12,14,'',{});text(24,64,'Tage um den Brief',{w:700});
+ for(const d of d3.timeMonday.range(a0,a1)){line(X(d),52,X(d),688,'#DDD9C8');text(X(d)+3,64,d.toLocaleDateString('de-DE',{day:'numeric',month:'short'}),{c:C.mut,z:12})}
+ const rs=d3.groups(W,l=>l.k).map(([k,v])=>({k,n:v[0].n,v,m:d3.min(v,l=>Math.abs(T(l.d)-t))})).sort((a,b)=>(b.k==f.k)-(a.k==f.k)||a.m-b.m);
+ line(X(t)+5,70,X(t)+5,688,C.sel,.8);let y=76,n=0;
+ for(const r of rs){const big=r.k==f.k,h=big?58:27;if(y+h>680)break;const b=y+h/2;line(214,b,920,b,'#B9B5A3',.7);text(24,b+4,r.n.length>27?r.n.slice(0,26)+'…':r.n,{w:big?700:400});const s={};
+  for(const l of r.v){const k=l.d+l.o,q=s[k]=(s[k]||0)+1;const mh=big?16:10;rect(X(T(l.d))+(q-1)*4,l.o?b-mh-1:b+1,10,mh,l==f?C.sel:l.o?C.out:C.inn)}y+=h;n++}
+ text(24,684,`${n} von ${rs.length} Personen in diesen Wochen`,{w:700,z:12});
+ const ex=L.filter(l=>l.k==f.k&&l.p=='day').sort((a,b)=>a.d<b.d?-1:1),i=ex.indexOf(f),dt=l=>T(l.d).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
+ const A=$('aside');A.hidden=false;A.innerHTML=`<h2>Brief 654</h2><p>Julio de Urquijo Ybarra<br>an Hugo Schuchardt</p><p>${dt(f)}<br>${f.pl}<br>${f.g}</p><p><span class="lk">Brief in der Edition lesen</span></p><p><small>Themen</small><br>${f.s.map(x=>`<span class="lk">${x}</span>`).join('<br>')}</p><p><small>Erwähnte Personen</small><br>${f.m.map(x=>`<span class="lk">${x}</span>`).join('<br>')||'keine'}</p><p><small>Im selben Briefwechsel</small><br>davor <span class="lk">${dt(ex[i-1])}</span><br>danach <span class="lk">${dt(ex[i+1])}</span></p>`;
+}
+if(st=='d'){
+ const P=d3.groups(L.filter(l=>l.pl&&l.pl!='Unbekannt'),l=>l.pi||l.pl).map(([k,v])=>({k,n:v[0].pl,v})).sort((a,b)=>b.v.length-a.v.length);
+ $('h1').textContent=`${nf(P.length)} Orte, an denen Briefe geschrieben wurden`;$('.sub').innerHTML='Zeilen <u>Orte</u>, geordnet nach <u>Zahl der Briefe</u>. Jedes Kästchen ist ein Brief, hohl, wenn nur Monat oder Jahr bekannt ist.';
+ const X=d3.scaleTime([T0,T1],[158,690]);axis(X,58,688);band(X,2,54);text(24,24,'Alle Briefe',{w:700});text(24,40,'je Jahr',{c:C.mut,z:12});
+ const d=rowsView({X,y0:74,yMax:660,rows:P,colour:l=>l.o?C.out:C.inn,totX:738,u:1.15,w:2.4,sub:r=>{const o=r.v.filter(l=>l.o).length;return o?nf(o)+' von Schuchardt':'nur an Schuchardt'}});
+ text(24,681,`${d.length} von ${nf(P.length)} Orten`,{w:700});text(158,681,`576 Briefe ohne bekannten Ort`,{c:C.mut,z:12});
+ const g=await(await fetch('/docs/vendor/natural-earth/'+new URLSearchParams(location.search).get('m'))).json();const gj=g.type=='Topology'?null:g;
+ const pr=d3.geoConicConformal().rotate([-9,0]).center([0,47.5]).parallels([38,58]).scale(1500).translate([985,330]).clipExtent([[760,0],[1262,650]]);
+ svg.append('path').attr('d',d3.geoPath(pr)(gj)).attr('fill','#E6E1CF').attr('stroke','#F5F3E8');
+ const pts=d3.rollups(L.filter(l=>l.la!=null),v=>v.length,l=>l.pl,l=>l.la,l=>l.lo).flatMap(([n,a])=>a.flatMap(([la,b])=>b.map(([lo,c])=>({n,la,lo,c})))).sort((a,b)=>b.c-a.c);const R=d3.scaleSqrt([0,2371],[0,24]);let shown=0;
+ for(const p of pts){const q=pr([p.lo,p.la]);if(!q||q[0]<760||q[0]>1262||q[1]<0||q[1]>650)continue;shown+=p.c;svg.append('circle').attr('cx',q[0]).attr('cy',q[1]).attr('r',Math.max(1.5,R(p.c))).attr('fill',C.out).attr('fill-opacity',.45).attr('stroke',C.out).attr('stroke-width',.7);if(false)text(p.n=='Graz'?q[0]-R(p.c)-3:q[0]+R(p.c)+3,q[1]+4,p.n,{z:12,a:p.n=='Graz'?'end':'start'})}
+ for(const[n,dx,dy,a]of[['Graz',28,16,'start'],['Wien',18,-6,'start'],['Paris',-20,4,'end'],['Berlin',12,-4,'start'],['Budapest',11,4,'start'],['Leipzig',-10,16,'end'],['Bonn',-11,-2,'end'],['Mailand',-10,14,'end'],['Straßburg',-10,4,'end'],['Saint-Jean-de-Luz',9,-9,'start'],['Prag',9,4,'start']]){const p=pts.find(p=>p.n==n),q=p&&pr([p.lo,p.la]);if(q)text(q[0]+dx,q[1]+dy,n,{z:12,a,w:700})}const no=L.filter(l=>l.la==null).length;text(760,668,`${nf(shown)} Briefe auf diesem Ausschnitt, ${nf(11576-shown-no)} außerhalb,`,{z:12,c:C.mut});text(760,683,`bei ${nf(no)} fehlen Ort oder Koordinaten`,{z:12,c:C.mut});
+}
+document.title='ok';
+</script></html>
