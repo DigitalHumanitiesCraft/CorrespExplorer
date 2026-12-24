@@ -99,7 +99,7 @@ Einer der Reiter des Explorers: Übersicht, Briefe, Personen, Orte, Zeit, Themen
 
 ### Darstellung
 
-Eine Figur oder Liste zu einem Gegenstand, etwa Karte, Raum-Zeit und Liste unter Orte. Ihre Adresse ist der URL-Parameter `view`.
+Eine Figur oder Liste zu einem Gegenstand, etwa Karte, Nach Jahren und Liste unter Orte. Ihre Adresse ist der URL-Parameter `view`.
 
 ### Auswahl
 
@@ -147,7 +147,7 @@ Die Darstellung Netzwerk in ihrer Grundform: eine Person in der Mitte, ihre Korr
 
 ### Raum-Zeit
 
-Die Darstellung, die die Absendeorte nach ihren Koordinaten auf eine Grundfläche und die Jahre als Höhe darüber stellt.
+Die frühere Darstellung, die die Absendeorte auf eine Grundfläche und die Jahre als Höhe darüber stellte. Im Explorer ersetzt sie „Nach Jahren“ mit einer Zeile je Ort, im Editionsvergleich besteht sie weiter.
 
 ### Startfigur
 

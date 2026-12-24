@@ -123,7 +123,7 @@ export function languageLabel(code) {
 
 // The views of explore.html in navigation order; URL parameter view= accepts only these
 export const VIEWS = [
-    'overview', 'map', 'spacetime', 'persons', 'letters', 'timeline', 'topics', 'places',
+    'overview', 'map', 'place-years', 'persons', 'letters', 'timeline', 'topics', 'places',
     'network', 'mentions-flow', 'chronik', 'activity', 'comparison'
 ];
 

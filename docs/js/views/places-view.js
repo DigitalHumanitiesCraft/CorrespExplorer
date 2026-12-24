@@ -1,7 +1,8 @@
 // Places View
 // Place browsing, filtering and coordinate resolution
 
-import { axisYear, escapeHtml, debounce, showToast, placeKey, letterSenders, namedPersons, lettersWithUnnamed, foldText, searchableText, isKnownPlace, placeCoordinates } from '../utils.js';
+import { axisYear, escapeHtml, debounce, showToast, namedPersons, lettersWithUnnamed, foldText, searchableText, placeCoordinates } from '../utils.js';
+import { PLACE_ROLES, letterPlaces, placeHints } from '../place-model.js';
 import { addEntityToBasket } from '../basket.js';
 import { getPlacePrecisionClass, plural, unnamedNote } from '../formatters.js';
 import { elements } from '../dom-cache.js';
@@ -10,6 +11,8 @@ import { countOf } from '../selection-ui.js';
 import { renderDataTable } from './view-support.js';
 
 // Module state
+// The index of each role over the whole holding; placesIndex is the one of the role shown
+let placeIndices = { sent: {}, received: {} };
 let placesIndex = {};
 let selectedPlaceId = null;
 let placesSearchTerm = '';
@@ -19,6 +22,7 @@ let placesSortOrder = 'count-desc';
 let getFilteredLetters = null;
 let getAllLetters = null;
 let getDataIndices = null;
+let getRole = () => 'sent';
 let openPlaceLetters = null;
 let onDetailChange = null;
 
@@ -28,6 +32,11 @@ export function placeDetail() {
 
 export function restorePlaceDetail(params) {
     selectedPlaceId = params.get('placeDetail') || null;
+}
+
+/** The place whose detail the list opens with */
+export function setPlaceDetail(key) {
+    selectedPlaceId = key;
 }
 
 export function focusPlaceDetail() {
@@ -47,6 +56,7 @@ export function initPlacesView(deps) {
     getFilteredLetters = deps.getFilteredLetters;
     getAllLetters = deps.getAllLetters;
     getDataIndices = deps.getDataIndices;
+    getRole = deps.getRole;
     openPlaceLetters = deps.openPlaceLetters;
     onDetailChange = deps.onDetailChange;
     onDataUpdated = deps.onDataUpdated;
@@ -93,37 +103,35 @@ export function initPlacesView(deps) {
         resolveBtn.addEventListener('click', handleResolveCoordinates);
     }
 
-    // Update missing coordinates banner
-    updateMissingCoordinatesBanner();
 }
 
 function buildPlacesIndex() {
-    placesIndex = indexPlaces(getAllLetters(), getDataIndices().places);
+    for (const role of Object.keys(PLACE_ROLES)) placeIndices[role] = indexPlaces(getAllLetters(), getDataIndices().places, role);
 }
 
 /**
- * Index of the sending places of the given letters, keyed with placeKey like the parser index and
+ * Index of the places of the given letters in one role, keyed with placeKey like the parser index and
  * the place filter of the state manager (ADR-001). Names stay as the source gives them: the tool
  * does not merge or normalise places (project.md, scope).
  * @param {Array} letters
+ * `senders` are the named persons at the place: who sent from it, or in the role of receiving who
+ * received there.
  * @param {Object} [sourceIndex] - dataIndices.places, the fallback for coordinates
+ * @param {'sent'|'received'} [role]
  * @returns {Object<string, Object>}
  */
-export function indexPlaces(letters, sourceIndex) {
+export function indexPlaces(letters, sourceIndex, role = 'sent') {
     const index = {};
 
-    letters.forEach(letter => {
-        if (!isKnownPlace(letter.place_sent)) return;
-
-        const placeId = placeKey(letter.place_sent);
-        const hasCoordinates = Boolean(placeCoordinates(letter.place_sent, sourceIndex));
+    letters.forEach(letter => letterPlaces(letter, role).forEach((named, placeId) => {
+        const hasCoordinates = Boolean(placeCoordinates(named, sourceIndex));
 
         if (!index[placeId]) {
             index[placeId] = {
                 id: placeId,
-                name: letter.place_sent.name || placeId,
-                geonames_id: letter.place_sent.geonames_id,
-                precision: letter.place_sent.precision || (hasCoordinates ? 'exact' : 'region'),
+                name: named.name || placeId,
+                geonames_id: named.geonames_id,
+                precision: named.precision || (hasCoordinates ? 'exact' : 'region'),
                 hasCoordinates: false,
                 letterCount: 0,
                 senders: new Set(),
@@ -136,8 +144,8 @@ export function indexPlaces(letters, sourceIndex) {
         place.hasCoordinates ||= hasCoordinates;
         const year = axisYear(letter);
         if (year !== null) place.years.push(year);
-        for (const senderId of namedPersons(letter, letterSenders).keys()) place.senders.add(senderId);
-    });
+        for (const senderId of namedPersons(letter, PLACE_ROLES[role].persons).keys()) place.senders.add(senderId);
+    }));
 
     // Sender count and year range over all letters describe the place itself in the list
     Object.values(index).forEach(place => {
@@ -164,29 +172,30 @@ export function coordinateCoverage(index) {
 
 /**
  * Letters per place in a letter set, with the number whose place the edition inferred, and the
- * letters without a known sending place
+ * letters without a known place in this role
  * @param {Array} letters
+ * @param {'sent'|'received'} [role]
  * Senders and years are those of the given letters, so every number of a place row counts the
  * same selection (shared rule 7)
  * @returns {{counts: Object<string, {count: number, inferred: number, senders: Set<string>, yearMin: ?number, yearMax: ?number}>, withoutPlace: number}}
  */
-export function countLettersByPlace(letters) {
+export function countLettersByPlace(letters, role = 'sent') {
     const counts = {};
     let withoutPlace = 0;
     letters.forEach(letter => {
-        if (!isKnownPlace(letter.place_sent)) {
-            withoutPlace++;
-            return;
-        }
-        const entry = counts[placeKey(letter.place_sent)] ||= { count: 0, inferred: 0, senders: new Set(), yearMin: null, yearMax: null };
-        entry.count++;
-        if (letter.place_sent.inferred) entry.inferred++;
-        for (const senderId of namedPersons(letter, letterSenders).keys()) entry.senders.add(senderId);
-        const year = axisYear(letter);
-        if (year !== null) {
-            entry.yearMin = entry.yearMin === null ? year : Math.min(entry.yearMin, year);
-            entry.yearMax = entry.yearMax === null ? year : Math.max(entry.yearMax, year);
-        }
+        const named = letterPlaces(letter, role);
+        if (named.size === 0) withoutPlace++;
+        named.forEach((place, key) => {
+            const entry = counts[key] ||= { count: 0, inferred: 0, senders: new Set(), yearMin: null, yearMax: null };
+            entry.count++;
+            if (place.inferred) entry.inferred++;
+            for (const senderId of namedPersons(letter, PLACE_ROLES[role].persons).keys()) entry.senders.add(senderId);
+            const year = axisYear(letter);
+            if (year !== null) {
+                entry.yearMin = entry.yearMin === null ? year : Math.min(entry.yearMin, year);
+                entry.yearMax = entry.yearMax === null ? year : Math.max(entry.yearMax, year);
+            }
+        });
     });
     return { counts, withoutPlace };
 }
@@ -200,10 +209,10 @@ function showInferredLetters(placeId) {
 }
 
 /**
- * Letters of the current filter sent from one place
+ * Letters of the current filter sent from one place or received there
  */
 function filteredLettersOfPlace(placeId) {
-    return getFilteredLetters().filter(l => isKnownPlace(l.place_sent) && placeKey(l.place_sent) === placeId);
+    return getFilteredLetters().filter(l => letterPlaces(l, getRole()).has(placeId));
 }
 
 /**
@@ -213,7 +222,15 @@ export function renderPlacesList() {
     const container = elements.placesList;
     if (!container) return;
 
-    const { counts, withoutPlace } = countLettersByPlace(getFilteredLetters());
+    const role = getRole();
+    placesIndex = placeIndices[role];
+    updateMissingCoordinatesBanner();
+    const { counts, withoutPlace } = countLettersByPlace(getFilteredLetters(), role);
+    // The other role as a second figure, only where the holding names receiving places
+    const otherRole = role === 'sent' ? 'received' : 'sent';
+    const others = Object.keys(placeIndices.received).length ? countLettersByPlace(getFilteredLetters(), otherRole).counts : null;
+    const hints = placeHints(getAllLetters());
+    const words = role === 'sent' ? { one: 'Absender', many: 'Absender', other: 'empfangen' } : { one: 'Empfänger', many: 'Empfänger', other: 'abgesandt' };
     const coverage = coordinateCoverage(placesIndex);
     renderPlacesNote(coverage, Object.keys(counts).length, withoutPlace);
 
@@ -222,6 +239,8 @@ export function renderPlacesList() {
         .map(place => ({
             ...place,
             filteredCount: counts[place.id].count,
+            otherCount: others?.[place.id]?.count || 0,
+            hint: hints.get(place.id) || '',
             inferredCount: counts[place.id].inferred,
             senderCount: counts[place.id].senders.size,
             yearMin: counts[place.id].yearMin,
@@ -231,7 +250,7 @@ export function renderPlacesList() {
     // Apply search filter
     if (placesSearchTerm) {
         places = places.filter(place =>
-            searchableText(place.name).includes(placesSearchTerm)
+            searchableText(`${place.name} ${place.hint}`).includes(placesSearchTerm)
         );
     }
 
@@ -260,12 +279,14 @@ export function renderPlacesList() {
             : '';
         const precisionClass = markMissing ? getPlacePrecisionClass(place.precision) : '';
         const noCoordIcon = markMissing && !place.hasCoordinates ? ' <span class="place-nocoord">ohne Koordinaten</span>' : '';
-        const meta = [`${place.senderCount} Absender`, yearRange,
-            place.inferredCount > 0 ? `davon ${place.inferredCount} erschlossen` : ''].filter(Boolean).join(' | ');
+        const meta = [plural(place.senderCount, words.one, words.many), yearRange,
+            place.inferredCount > 0 ? `davon ${place.inferredCount} erschlossen` : '',
+            place.otherCount > 0 ? `${place.otherCount.toLocaleString('de-DE')} ${words.other}` : ''].filter(Boolean).join(' | ');
+        const hint = place.hint ? ` <span class="place-hint">${escapeHtml(place.hint)}</span>` : '';
         return `
             <div class="entity-card ${isActive ? 'active' : ''} ${precisionClass}" role="button" tabindex="0" aria-pressed="${isActive}" data-place-id="${escapeHtml(place.id)}">
                 <div class="entity-card-info">
-                    <div class="entity-card-name ${precisionClass}" title="${escapeHtml(place.name)}">${escapeHtml(place.name)}${noCoordIcon}</div>
+                    <div class="entity-card-name ${precisionClass}" title="${escapeHtml(place.name)}">${escapeHtml(place.name)}${hint}${noCoordIcon}</div>
                     <div class="entity-card-meta">${meta}</div>
                 </div>
                 <div class="entity-card-count">${place.filteredCount.toLocaleString('de-DE')}</div>
@@ -275,12 +296,14 @@ export function renderPlacesList() {
 
     // The table of the places at the place of every view's table, under one quiet link (rule 4)
     renderDataTable(elements.getById('places-table'), {
-        caption: 'Absendeorte der Auswahl',
+        caption: `${PLACE_ROLES[role].many} der Auswahl`,
         label: 'Orte als Tabelle',
-        columns: ['Ort', 'Briefe', 'Absender', 'Erstes Jahr', 'Letztes Jahr', 'Koordinaten'],
+        columns: ['Ort', role === 'sent' ? 'Briefe' : 'Empfangene Briefe', words.many, 'Erstes Jahr', 'Letztes Jahr', 'Koordinaten',
+            ...(others ? [role === 'sent' ? 'Empfangene Briefe' : 'Abgesandte Briefe'] : [])],
         rawColumns: ['Erstes Jahr', 'Letztes Jahr'],
-        rows: places.map(place => [place.name, place.filteredCount, place.senderCount,
-            place.yearMin ?? '', place.yearMax ?? '', place.hasCoordinates ? 'ja' : 'nein'])
+        rows: places.map(place => [`${place.name}${place.hint ? ` (${place.hint})` : ''}`, place.filteredCount, place.senderCount,
+            place.yearMin ?? '', place.yearMax ?? '', place.hasCoordinates ? 'ja' : 'nein',
+            ...(others ? [place.otherCount] : [])])
     });
 
     // Add click handlers
@@ -308,14 +331,15 @@ export function renderPlacesList() {
 function renderPlacesNote(coverage, placeCount, withoutPlace) {
     const note = elements.getById('places-note');
     if (!note) return;
+    const role = PLACE_ROLES[getRole()];
     const sentences = [];
     if (coverage === 'none' && placeCount > 0) {
-        sentences.push(`Der Datensatz nennt für keinen seiner ${Object.keys(placesIndex).length.toLocaleString('de-DE')} Absendeorte Koordinaten. Die Orte stehen deshalb nur in dieser Liste, nicht auf der Karte.`);
+        sentences.push(`Der Datensatz nennt für keinen seiner ${Object.keys(placesIndex).length.toLocaleString('de-DE')} ${role.many} Koordinaten. Die Orte stehen deshalb nur in dieser Liste, nicht auf der Karte.`);
     }
     if (withoutPlace > 0) {
         sentences.push(withoutPlace === 1
-            ? '1 Brief nennt keinen bekannten Absendeort und fehlt in dieser Liste.'
-            : `${withoutPlace.toLocaleString('de-DE')} Briefe nennen keinen bekannten Absendeort und fehlen in dieser Liste.`);
+            ? `1 Brief nennt keinen bekannten ${role.one} und fehlt in dieser Liste.`
+            : `${withoutPlace.toLocaleString('de-DE')} Briefe nennen keinen bekannten ${role.one} und fehlen in dieser Liste.`);
     }
     note.textContent = sentences.join(' ');
     note.classList.toggle('hidden', sentences.length === 0);
@@ -359,12 +383,14 @@ function renderPlaceDetail(placeId) {
 
     const placeLetters = filteredLettersOfPlace(placeId);
     const filteredCount = placeLetters.length;
+    const role = getRole();
+    const personsHere = PLACE_ROLES[role].persons;
 
     const senders = new Map();
     const yearCounts = {};
     const languages = {};
     placeLetters.forEach(letter => {
-        for (const [senderId, sender] of namedPersons(letter, letterSenders)) {
+        for (const [senderId, sender] of namedPersons(letter, personsHere)) {
             const entry = senders.get(senderId) || { name: sender.name || senderId, count: 0 };
             entry.count++;
             senders.set(senderId, entry);
@@ -384,14 +410,18 @@ function renderPlaceDetail(placeId) {
 
     const titleEl = elements.getById('place-detail-title');
     const countEl = elements.getById('place-detail-count');
-    if (titleEl) titleEl.textContent = place.name;
+    const hint = placeHints(getAllLetters()).get(placeId);
+    if (titleEl) titleEl.innerHTML = `${escapeHtml(place.name)}${hint ? ` <span class="place-hint">${escapeHtml(hint)}</span>` : ''}`;
+    elements.getById('place-top-title').textContent = role === 'sent' ? 'Häufigste Absender' : 'Häufigste Empfänger';
+    // The basket analyses the letters sent from its places, so a place that only receives stays out
+    elements.getById('place-add-basket-btn')?.classList.toggle('hidden', !Object.hasOwn(placeIndices.sent, placeId));
     if (countEl) {
         // The inferred number leads to exactly those letters, through the existing feature filter
-        const inferredCount = placeLetters.filter(l => l.place_sent.inferred).length;
-        const canShow = inferredCount > 0 && document.querySelector('input[name="feature"][value="placeInferred"]');
+        const inferredCount = placeLetters.filter(l => letterPlaces(l, role).get(placeId).inferred).length;
+        const canShow = inferredCount > 0 && role === 'sent' && document.querySelector('input[name="feature"][value="placeInferred"]');
         // The one count form of the page: the letters of the place under the filter of all its letters
         const ofAll = countOf(filteredCount, place.letterCount, place.letterCount === 1 ? 'Brief' : 'Briefe', 'Briefen');
-        countEl.innerHTML = escapeHtml(ofAll) + (inferredCount === 0 ? ''
+        countEl.innerHTML = escapeHtml(role === 'sent' ? ofAll : `${ofAll} empfangen`) + (inferredCount === 0 ? ''
             : canShow ? `, davon <button type="button" class="view-header__link place-inferred-btn" title="Briefe dieses Orts zeigen, deren Ort die Edition erschlossen hat">${inferredCount} erschlossen</button>`
             : `, davon ${inferredCount} erschlossen`);
         // The button is rebuilt with the count, so it is found in its container, not via the id cache
@@ -401,7 +431,7 @@ function renderPlaceDetail(placeId) {
     const sendersContainer = elements.getById('place-top-senders');
     if (sendersContainer) {
         const maxCount = topSenders.length > 0 ? topSenders[0].count : 1;
-        const unnamed = lettersWithUnnamed(placeLetters, letterSenders).length;
+        const unnamed = lettersWithUnnamed(placeLetters, personsHere).length;
         sendersContainer.innerHTML = topSenders.map(s => {
             const barWidth = (s.count / maxCount) * 100;
             return `<div class="entity-stat-row">
@@ -411,12 +441,13 @@ function renderPlaceDetail(placeId) {
                     <div class="entity-stat-bar-fill" style="width: ${barWidth}%"></div>
                 </div>
             </div>`;
-        }).join('') + (unnamed ? `<p class="no-data">${unnamedNote(unnamed, 'ungenanntem Absender')}</p>` : '');
+        }).join('') + (unnamed ? `<p class="no-data">${unnamedNote(unnamed, role === 'sent' ? 'ungenanntem Absender' : 'ungenanntem Empfänger')}</p>` : '');
     }
 
     const timelineContainer = elements.getById('place-timeline');
     // The line on letters without a year of the place shown before
-    timelineContainer?.parentElement.querySelector(':scope > .no-data')?.remove();
+    timelineContainer?.parentElement.querySelectorAll(':scope > :is(.no-data, .entity-mini-timeline__ends)').forEach(line => line.remove());
+    timelineContainer?.classList.remove('entity-mini-timeline--apart');
     const years = Object.keys(yearCounts).map(Number);
     if (timelineContainer && years.length > 0) {
         const yearMin = Math.min(...years);
@@ -429,10 +460,12 @@ function renderPlaceDetail(placeId) {
             bars.push(`<div class="entity-mini-timeline-bar" style="height: ${height}%" title="${y}: ${count}"></div>`);
         }
         timelineContainer.innerHTML = bars.join('');
+        timelineContainer.classList.toggle('entity-mini-timeline--apart', bars.length <= 40);
         const withoutYear = filteredCount - Object.values(yearCounts).reduce((sum, n) => sum + n, 0);
         if (withoutYear) {
             timelineContainer.insertAdjacentHTML('afterend', `<p class="no-data">dazu ${plural(withoutYear, 'Brief', 'Briefe')} ohne eindeutiges Jahr</p>`);
         }
+        timelineContainer.insertAdjacentHTML('afterend', `<div class="entity-mini-timeline__ends"><span>${yearMin}</span>${yearMax > yearMin ? `<span>${yearMax}</span>` : ''}</div>`);
     } else if (timelineContainer) {
         timelineContainer.innerHTML = '<p class="no-data">Keine Zeitdaten</p>';
     }
@@ -471,7 +504,9 @@ function updateMissingCoordinatesBanner() {
     // All places missing on the map are counted; only those with a GeoNames id can be looked up
     const missing = Object.values(placesIndex).filter(p => !p.hasCoordinates);
     const missingCount = missing.length;
-    const missingIds = missing.map(p => p.geonames_id).filter(Boolean);
+    // One request serves both roles, so changing between them asks for nothing again
+    const missingIds = [...new Set(Object.values(placeIndices).flatMap(index => Object.values(index))
+        .filter(p => !p.hasCoordinates).map(p => p.geonames_id).filter(Boolean))];
 
     if (missingCount > 0) {
         const total = Object.keys(placesIndex).length;
@@ -535,9 +570,6 @@ async function handleResolveCoordinates() {
         const resolvedCount = Object.keys(coordinates).length;
         showToast(resolvedCount === missingIds.length ? `Alle ${resolvedCount} Orte haben jetzt Koordinaten`
             : `Koordinaten gefunden für ${resolvedCount} von ${missingIds.length} Orten`);
-
-        // Update banner
-        updateMissingCoordinatesBanner();
 
     } catch (error) {
         console.error('Failed to resolve coordinates:', error);

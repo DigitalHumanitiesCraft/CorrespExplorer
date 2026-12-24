@@ -466,16 +466,26 @@
 .entity-mini-timeline {
     display: flex;
     align-items: flex-end;
-    gap: 2px;
     height: 60px;
-    padding: var(--space-sm) 0;
+    padding-top: var(--space-sm);
+}
+
+/* Few years stand apart; the bars of a long period share the width without a gap */
+.entity-mini-timeline--apart {
+    gap: 2px;
+}
+
+.entity-mini-timeline__ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-light);
 }
 
 .entity-mini-timeline-bar {
     flex: 1;
     background: var(--color-data);
-    border-radius: 2px 2px 0 0;
-    min-width: 4px;
+    min-width: 0;
     opacity: 0.8;
 }
 

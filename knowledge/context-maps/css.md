@@ -35,7 +35,7 @@ Kein Stylesheet importiert `tokens.css` oder `components.css` erneut, sonst wür
 - explore.css - Grundregeln aller Ansichten des Explorers, Kartenfläche `.map-stage`, Wissenskorb in der Sidebar, Kartensteuerung, die Art „Gesamt“ des Netzwerks
 - dashboard.css - Startansicht: Block des Datensatzes in der Sidebar und das Dashboard kleiner Ansichten über der Briefleiste, auf dem Telefon untereinander
 - network.css - Korrespondenzkreis der Netzwerkansicht, nach explore.css geladen, damit er bei gleicher Spezifität gewinnt
-- spacetime.css - Raum-Zeit-Figur mit ihrer Steuerung
+- place-years.css - Orte nach Jahren und die Wahl zwischen abgesandt und empfangen
 - topics.css - Themenansicht: Raster der Themen nach Jahren und Treemap der Anteile
 - drawer.css - Briefleiste am unteren Rand des Hauptbereichs und der Auswahlsatz der Sidebar
 - letters.css - Briefliste und die Liste der Briefleiste mit denselben Gruppen und Zeilen

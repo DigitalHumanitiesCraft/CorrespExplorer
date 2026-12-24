@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="css/explore.css">
     <link rel="stylesheet" href="css/dashboard.css">
     <link rel="stylesheet" href="css/network.css">
-    <link rel="stylesheet" href="css/spacetime.css">
+    <link rel="stylesheet" href="css/place-years.css">
     <link rel="stylesheet" href="css/topics.css">
     <link rel="stylesheet" href="css/drawer.css">
     <link rel="stylesheet" href="css/letters.css">
@@ -78,8 +78,8 @@
             </div>
             <button type="button" class="view-group-btn" data-group="places" popovertarget="view-menu-places">Orte<span class="view-group-btn__view"></span> <span class="view-group-btn__caret" aria-hidden="true">▾</span></button>
             <div class="view-menu" id="view-menu-places" popover role="group" aria-label="Orte">
-                <button type="button" class="view-menu__item" data-view="map" title="Briefe nach Absendeort auf der Karte">Karte</button>
-                <button type="button" class="view-menu__item" data-view="spacetime" title="Orte nach Koordinaten, die Jahre als Höhe">Raum-Zeit</button>
+                <button type="button" class="view-menu__item" data-view="map" title="Briefe nach Ort auf der Karte">Karte</button>
+                <button type="button" class="view-menu__item" data-view="place-years" title="Briefe je Ort und Jahr">Nach Jahren</button>
                 <button type="button" class="view-menu__item" data-view="places" title="Alle Orte mit ihren Briefen">Liste</button>
                 <button type="button" class="view-menu__item view-menu__item--apart" data-view="comparison" data-group="places" title="Zwei Orte vergleichen">Vergleichen</button>
             </div>
@@ -274,7 +274,15 @@
                 <div id="map-view" class="tab-content">
                     <div class="view-header view-header--inset">
                         <h2 class="view-header__title">Karte der Korrespondenz</h2>
-                        <p class="view-header__description">Briefe nach Absendeort, die Kreisgröße zeigt die Zahl der Briefe</p>
+                        <p class="view-header__description">Briefe nach Ort, die Kreisgröße zeigt die Zahl der Briefe</p>
+                        <button type="button" id="map-missing" class="view-header__link place-missing hidden" title="Diese Briefe zeigen"></button>
+                        <div class="view-header__actions">
+                            <div class="place-role hidden" data-place-role role="group" aria-label="Orte der Briefe">
+                                <span class="place-role__label">Briefe</span>
+                                <button type="button" class="tp-btn" data-role="sent" aria-pressed="true" title="Orte, an denen die Briefe geschrieben wurden">abgesandt</button>
+                                <button type="button" class="tp-btn" data-role="received" aria-pressed="false" title="Orte, an denen die Briefe ankamen">empfangen</button>
+                            </div>
+                        </div>
                     </div>
                     <!-- The shared language key: the colour of places and clusters, and the language filter -->
                     <div class="view-key" id="map-key"></div>
@@ -287,49 +295,50 @@
                             <button id="map-color-toggle" class="map-control-btn" title="Einheitliche Farbe verwenden" aria-label="Nach Sprache einfärben" aria-pressed="true">
                                 <i class="fas fa-palette" aria-hidden="true"></i>
                             </button>
+                            <button id="map-all-places" class="map-control-btn" title="Alle Orte zeigen" aria-label="Alle Orte zeigen">
+                                <i class="fas fa-expand" aria-hidden="true"></i>
+                            </button>
                         </div>
                         <div id="map-legend" class="map-legend">
-                            <p class="map-legend-note">Kreisgröße und Zahl nach Briefen, ein Kreis mit Zahl fasst nahe Orte zusammen. Farbe nach häufigster Sprache.</p>
+                            <p class="map-legend-note">Kreisgröße und Zahl nach Briefen, ein Kreis mit Zahl fasst nahe Orte zusammen.<span id="map-legend-language"> Farbe nach häufigster Sprache.</span></p>
                         </div>
                     </div>
                 </div>
 
-                <!-- Space-time View -->
-                <div id="spacetime-view" class="tab-content">
+                <!-- Places by years -->
+                <div id="place-years-view" class="tab-content">
                     <div class="view-header view-header--inset">
-                        <h2 class="view-header__title">Raum-Zeit</h2>
-                        <p class="view-header__description">Die Absendeorte nach ihren Koordinaten, darüber die Jahre als Höhe. Pfeiltasten drehen die Figur, Plus und Minus zoomen, die Orte stehen auch als Liste unter der Figur.</p>
+                        <h2 class="view-header__title">Orte nach Jahren</h2>
+                        <p class="view-header__description">Je Ort eine Zeile mit seinen Briefen je Jahr, die Orte mit den meisten Briefen zuerst. Ein Klick auf Ort oder Jahr zeigt die Briefe. Pfeiltasten gehen durch Orte und Jahre, Enter wählt, Escape gibt die Wahl frei.</p>
+                        <button type="button" id="py-without-place" class="view-header__link place-missing hidden" title="Diese Briefe zeigen"></button>
                         <div class="view-header__actions">
-                            <a id="spacetime-editions" href="edition-cube.html?record=schoenbach001">Schönbach in zwei Editionen</a>
-                            <div class="st-controls" id="spacetime-controls">
-                                <div class="st-segment" id="spacetime-cams" role="group" aria-label="Blickrichtung">
-                                    <button type="button" class="st-btn" data-cam="schraeg" aria-pressed="true">Schräg</button>
-                                    <button type="button" class="st-btn" data-cam="front" aria-pressed="false">Zeit von vorn</button>
-                                    <button type="button" class="st-btn" data-cam="oben" aria-pressed="false"><i class="fas fa-map" aria-hidden="true"></i> Karte von oben</button>
-                                </div>
-                                <div class="st-segment" role="group" aria-label="Zoom">
-                                    <button type="button" class="st-btn" data-zoom="0.8" aria-label="Herauszoomen"><i class="fas fa-minus" aria-hidden="true"></i></button>
-                                    <button type="button" class="st-btn" data-zoom="1.25" aria-label="Hineinzoomen"><i class="fas fa-plus" aria-hidden="true"></i></button>
-                                    <button type="button" class="st-btn" data-action="reset" aria-label="Zurücksetzen" title="Zurücksetzen"><i class="fas fa-undo" aria-hidden="true"></i></button>
-                                </div>
+                            <div class="place-role hidden" data-place-role role="group" aria-label="Orte der Briefe">
+                                <span class="place-role__label">Briefe</span>
+                                <button type="button" class="tp-btn" data-role="sent" aria-pressed="true" title="Orte, an denen die Briefe geschrieben wurden">abgesandt</button>
+                                <button type="button" class="tp-btn" data-role="received" aria-pressed="false" title="Orte, an denen die Briefe ankamen">empfangen</button>
                             </div>
                         </div>
                     </div>
-                    <!-- The shared language key: the colour of every year of a column, and the language filter -->
-                    <div class="view-key" id="spacetime-key"></div>
-                    <div class="st-stage">
-                        <div class="st-figure-wrap">
-                            <svg id="spacetime-figure" tabindex="0" role="application" aria-label="Raum-Zeit-Figur der Absendeorte" aria-describedby="spacetime-keys"></svg>
-                            <p id="spacetime-keys" class="visually-hidden">Pfeiltasten drehen die Figur, mit Umschalt verschieben sie sie, Plus und Minus zoomen. Die Orte mit ihren Briefzahlen stehen in der Liste nach der Figur.</p>
-                            <div id="spacetime-tooltip" class="st-tooltip hidden" role="status"></div>
+                    <div class="py-stage">
+                        <div class="py-bar">
+                            <input type="search" id="py-search" class="py-search" placeholder="Ort suchen" aria-label="Ort suchen" aria-controls="py-rows">
+                            <span id="py-several" class="py-several"></span>
+                            <div id="py-key" class="py-key"></div>
                         </div>
-                        <div class="st-foot-row">
-                            <div id="spacetime-legend" class="st-legend"></div>
-                            <p id="spacetime-note" class="st-note hidden"></p>
+                        <div class="py-figure" id="py-figure">
+                            <div class="py-scroll">
+                                <div class="py-head" aria-hidden="true"><span id="py-head-place">Absendeort</span><div class="py-axis" id="py-axis"></div><span>ohne Jahr</span><span title="Datierung über mehrere Jahre, keinem einzelnen zugeordnet">mehrjährig</span><span>gesamt</span></div>
+                                <div class="py-body">
+                                    <div class="py-lines" aria-hidden="true"><div id="py-lines"></div></div>
+                                    <ul class="py-rows" id="py-rows" aria-label="Orte nach Zahl der Briefe"></ul>
+                                </div>
+                                <p id="py-empty" class="py-empty hidden"></p>
+                            </div>
+                            <div id="py-tooltip" class="py-tooltip hidden" aria-hidden="true"></div>
                         </div>
-                        <div class="st-side">
-                            <h3 class="visually-hidden" id="spacetime-places-title">Orte nach Zahl der Briefe</h3>
-                            <ul id="spacetime-places" class="st-places" aria-labelledby="spacetime-places-title"></ul>
+                        <div class="py-foot">
+                            <div id="py-table"></div>
+                            <a id="place-years-editions" href="edition-cube.html?record=schoenbach001">Schönbach in zwei Editionen</a>
                         </div>
                     </div>
                 </div>
@@ -499,6 +508,13 @@
                         <div class="view-header">
                             <h2 class="view-header__title">Absendeorte der Korrespondenz</h2>
                             <p class="view-header__description">Klicken Sie auf einen Ort, um Details zu sehen und zu filtern</p>
+                            <div class="view-header__actions">
+                            <div class="place-role hidden" data-place-role role="group" aria-label="Orte der Briefe">
+                                <span class="place-role__label">Briefe</span>
+                                <button type="button" class="tp-btn" data-role="sent" aria-pressed="true" title="Orte, an denen die Briefe geschrieben wurden">abgesandt</button>
+                                <button type="button" class="tp-btn" data-role="received" aria-pressed="false" title="Orte, an denen die Briefe ankamen">empfangen</button>
+                            </div>
+                            </div>
                         </div>
                         <p class="places-note hidden" id="places-note"></p>
 
@@ -554,7 +570,7 @@
                                         </a>
                                     </div>
                                     <div class="entity-detail-section">
-                                        <h4>Häufigste Absender</h4>
+                                        <h4 id="place-top-title">Häufigste Absender</h4>
                                         <div id="place-top-senders"></div>
                                     </div>
                                     <div class="entity-detail-section">

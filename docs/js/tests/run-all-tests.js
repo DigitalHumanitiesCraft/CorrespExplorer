@@ -13,6 +13,7 @@ import { BasketTests } from './test-basket.js';
 import { ResearchPathTests } from './test-research-paths.js';
 import { DemoTests } from './test-demo.js';
 import { CorrespSearchTests } from './test-correspsearch.js';
+import { PlaceModelTests } from './test-place-model.js';
 import { SpacetimeTests } from './test-spacetime.js';
 import { ExchangeYearTests } from './test-exchange-years.js';
 import { NetworkTests } from './test-network.js';
@@ -42,6 +43,7 @@ export async function runAllTests() {
         ResearchPathTests,
         DemoTests,
         CorrespSearchTests,
+        PlaceModelTests,
         SpacetimeTests,
         NetworkTests,
         ExchangeYearTests,

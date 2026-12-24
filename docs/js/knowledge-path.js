@@ -47,7 +47,7 @@ export function basketSelectionForView(view, letters) {
     if (view === 'persons') {
         return { type: 'persons', ids: [...new Set(letters.flatMap(l => [...namedPersons(l).keys()]))] };
     }
-    if (view === 'places' || view === 'map') {
+    if (['places', 'map', 'place-years'].includes(view)) {
         return { type: 'places', ids: [...new Set(letters.map(l => l.place_sent).filter(isKnownPlace).map(placeKey))] };
     }
     return { type: 'letters', ids: [...new Set(letters.map(l => l.id).filter(Boolean))] };

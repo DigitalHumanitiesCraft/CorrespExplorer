@@ -59,7 +59,7 @@ DOCS = Path(__file__).resolve().parents[2] / "docs"
 VIEWS = (
     "overview",
     "map",
-    "spacetime",
+    "place-years",
     "persons",
     "letters",
     "timeline",
@@ -101,7 +101,7 @@ GROUP_OF = {
     "mentions-flow": "persons",
     "comparison": "persons",
     "map": "places",
-    "spacetime": "places",
+    "place-years": "places",
     "places": "places",
     "timeline": "time",
     "topics": "topics",
@@ -117,6 +117,16 @@ def _open_view(page, view: str) -> None:
 
 def _loaded(page: Page) -> None:
     page.wait_for_selector("#loading-overlay.hidden", state="attached", timeout=30_000)
+
+
+def _place_years(key: str) -> Counter[int]:
+    """Letters per year sent from one place of the HSA, for places whose letters all have clear dates"""
+    data = json.loads((DOCS / "data" / "hsa-letters.json").read_text(encoding="utf-8"))
+    return Counter(
+        letter["year"]
+        for letter in data["letters"]
+        if (letter.get("place_sent") or {}).get("geonames_id") == key and letter["year"]
+    )
 
 
 def _hsa_letters_between(first: int, last: int) -> int:
@@ -1689,58 +1699,104 @@ class Smoke:
         fresh.close()
         assert received == letters, f"receiver sees {received}, sender {letters}"
 
-    def place_keyboard(self) -> None:
+    def place_roles(self) -> None:
+        """schoenbach.xml names one receiving place, Graz, so the role shows in all three views"""
         with self.context() as ctx:
             page = ctx.new_page()
-            page.goto(f"{self.base}explore.html?{HSA}&view=spacetime&tour=0")
+            page.goto(f"{self.base}explore.html")
+            page.set_input_files("#file-input", str(DOCS / "data" / "schoenbach.xml"))
+            page.click("#config-skip-btn")
+            page.wait_for_url("**/explore.html?**", timeout=30_000)
             _loaded(page)
-            search = page.locator("#spacetime-search")
-            buttons = page.locator("#spacetime-places li:not(.hidden) .st-place")
+            _open_view(page, "places")
+            view = page.locator("#places-view")
+            expect(view.locator('[data-role="sent"]')).to_have_attribute(
+                "aria-pressed", "true"
+            )
+            assert "placeRole" not in page.url
+            view.locator('[data-role="received"]').click()
+            page.wait_for_url("**/*placeRole=received*")
+            expect(view.locator(".view-header__title")).to_have_text("1 Empfangsort")
+            _open_view(page, "place-years")
+            page.wait_for_url("**/*view=place-years*placeRole=received*")
+            expect(page.locator(".py-row")).to_have_count(1)
+            page.locator(".py-row .py-name").click()
+            expect(page.locator(".py-row.is-chosen")).to_have_count(1)
+            # The place of a local file stays out of the address
+            assert "2778067" not in page.url
+            expect(page.locator("#letters-drawer-count")).to_contain_text("1 von")
+            page.go_back()
+            expect(page.locator(".py-row.is-chosen")).to_have_count(0)
+            page.go_back()
+            expect(view.locator(".view-header__title")).to_have_text("1 Empfangsort")
+            page.go_back()
+            expect(view.locator('[data-role="sent"]')).to_have_attribute(
+                "aria-pressed", "true"
+            )
+            # A holding without receiving places offers no choice and ignores the address
+            page.goto(f"{self.base}explore.html?{HSA}&view=map&placeRole=received")
+            _loaded(page)
+            expect(page.locator("#map-view [data-place-role]")).to_be_hidden()
+            assert "placeRole" not in page.url
+
+    def place_years_keyboard(self) -> None:
+        with self.context() as ctx:
+            page = ctx.new_page()
+            page.goto(f"{self.base}explore.html?{HSA}&view=place-years&tour=0")
+            _loaded(page)
+            search = page.locator("#py-search")
+            names = page.locator("#py-rows .py-row:not(.hidden) .py-name")
             search.fill("Paris Rabat")
-            expect(buttons).to_have_count(0)
+            expect(names).to_have_count(0)
+            expect(page.locator("#py-empty")).to_be_visible()
             search.fill("Par")
             search.press("Tab")
-            expect(buttons.first).to_be_focused()
+            expect(names.first).to_be_focused()
             page.keyboard.press("ArrowDown")
-            expect(buttons.nth(1)).to_be_focused()
-            page.keyboard.press("ArrowUp")
-            expect(buttons.first).to_be_focused()
+            expect(names.nth(1)).to_be_focused()
             page.keyboard.press("End")
-            expect(buttons.last).to_be_focused()
+            expect(names.last).to_be_focused()
             page.keyboard.press("Home")
-            expect(buttons.first).to_be_focused()
-            for query in ("Paris", "Rabat"):
-                search.fill(query)
-                search.press("Tab")
-                expect(buttons.first).to_be_focused()
-                page.keyboard.press("Enter")
-                expect(buttons.first).to_have_attribute("aria-pressed", "true")
-                page.keyboard.press("Tab")
-                year = page.locator("#spacetime-year")
-                expect(year).to_be_focused()
-                year.press("ArrowDown")
-                expect(year).not_to_have_value("")
-                year.press("Home")
-                expect(year).to_have_value("")
-                page.keyboard.press("Shift+Tab")
-                expect(buttons.first).to_be_focused()
-                page.keyboard.press("Space")
-                expect(buttons.first).to_have_attribute("aria-pressed", "false")
+            expect(names.first).to_be_focused()
+            # Right goes through the years with letters, Enter chooses the year, Escape releases it
+            paris = page.locator('#py-rows [data-key="2988507"] .py-name')
+            years = _place_years("2988507")
+            for year in sorted(years)[:3]:
+                page.keyboard.press("ArrowRight")
+                expect(paris).to_have_attribute(
+                    "aria-label", re.compile(rf"^Paris, {year}: {years[year]} Brief")
+                )
+            page.keyboard.press("Enter")
+            page.wait_for_url(re.compile(rf"(?=.*place=2988507).*year={year}"))
+            # The choice opens the letters and leads there; back in the row Escape releases it
+            expect(page.locator("#letters-drawer-list .letter-toggle").first).to_be_focused()
+            paris.focus()
+            page.keyboard.press("Escape")
+            expect(page.locator(".py-row.is-chosen")).to_have_count(0)
+            assert "place=" not in page.url
 
-    def spacetime_evidence(self) -> None:
+    def place_years_evidence(self) -> None:
+        """An address of the former space-time view opens the places by years with its filters, down
+        to the source of a letter."""
         context = self.context()
         try:
             page = context.new_page()
-            page.goto(f"{self.base}explore.html?{HSA}&view=spacetime")
+            page.goto(
+                f"{self.base}explore.html?{HSA}&view=spacetime&place=2778067&year=1913&drawer=1"
+            )
             _loaded(page)
-            page.locator('#spacetime-places [data-place="2778067"]').click()
-            page.locator("#spacetime-year").select_option("1913")
-            page.locator("#letters-drawer-toggle").click()
-            page.wait_for_url("**/*drawer=1*")
+            page.wait_for_url("**/*view=place-years*")
             page.reload()
             _loaded(page)
-            assert page.locator("#spacetime-year").input_value() == "1913"
-            assert page.locator("#spacetime-canvas").is_visible()
+            assert page.locator("#place-years-view").is_visible()
+            row = page.locator(".py-row.is-chosen")
+            expect(row).to_have_attribute("data-key", "2778067")
+            expect(row.locator(".py-mark--chosen")).to_be_visible()
+            # The other places stay beside the chosen one
+            assert page.locator(".py-row").count() > 700
+            expect(page.locator("#letters-drawer-count")).to_contain_text(
+                str(_place_years("2778067")[1913])
+            )
             letter = page.locator('#letters-drawer-list [data-id="o:hsa.letter.5744"]')
             letter.locator(".letter-toggle").press("Enter")
             link = page.locator(
@@ -3245,10 +3301,14 @@ def _checks(
         ),
         ("Atlas map: coverage, camera, offline basemap and evidence", smoke.atlas_map),
         ("Atlas map: SVG fallback with keyboard evidence", smoke.atlas_map_fallback),
-        ("space-time keyboard follows filtered places", smoke.place_keyboard),
+        ("places by years with the keyboard alone", smoke.place_years_keyboard),
         (
-            "classic space-time permalink restores map selection and letter evidence",
-            smoke.spacetime_evidence,
+            "sent and received places agree in map, years and list, also after Back",
+            smoke.place_roles,
+        ),
+        (
+            "space-time address opens the places by years with letter evidence",
+            smoke.place_years_evidence,
         ),
         (
             f"all views without errors, HSA under {args.load_limit} s",

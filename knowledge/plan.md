@@ -85,7 +85,7 @@ Der Operator hat den Ausbau bis 0.12.0 am 29. November 2026 angenommen („ja, a
 - Native `<dialog>`-Elemente statt der vier Dialoge mit eigener Fokusfalle im Explorer und des einen auf der Startseite.
 - Abnahme: Der feste Aufgabensatz und der Weg von der Auswahl eines Vergleichsfalls über einen einzelnen Brief (HSA 654) zur Edition laufen ohne die alten Seiten, und die [Dichtemessung](testing.md#dichtemessung-2026-11-16) hält ihre Grenzen in allen Ansichten.
 
-- Fachliche Grenzen, die der Umbau erhält: Erwähnungen bleiben von nachgewiesener Korrespondenz unterscheidbar, Absendeorte von erwähnten Orten, Korrespondenten von erwähnten Personen. Raum-Zeit behält ihre eigene Frage nach Absendeorten und Jahren.
+- Fachliche Grenzen, die der Umbau erhält: Erwähnungen bleiben von nachgewiesener Korrespondenz unterscheidbar, Absendeorte von erwähnten Orten, Korrespondenten von erwähnten Personen. „Nach Jahren“ behält die Frage der Raum-Zeit-Ansicht nach Orten und Jahren.
 - Öffentliche Links in Folien und Skripten werden erst nach der Prüfung der neuen Adressen ausgetauscht.
 - Brieftexte, Faksimiles, Anmerkungen am Text und ein TEI-Export je Brief gehören nicht zum Umfang, das Werkzeug führt zur Edition.
 
@@ -128,10 +128,10 @@ Ein Befund ohne Datum stammt aus den Prüfungen vom 14. bis 29. November 2026 un
 
 ### Orte und Raum-Zeit
 
-- Erwähnte Orte ließen sich am Hugo Schuchardt Archiv als zweite Schicht in Karte und Raum–Zeit zeigen (Vorschlag der Bauenden).
+- „Nach Jahren“, die Empfangsorte und der Ausschnitt der Karte sind gebaut und vom Operator nicht gesehen.
+- Erwähnte Orte ließen sich am Hugo Schuchardt Archiv als zweite Schicht in Karte und „Nach Jahren“ zeigen (Vorschlag der Bauenden).
 - Für Bestände ohne Koordinaten ergänzt entweder die Quelle Ortskennungen, oder der Bestand bekommt eine geprüfte Ortstabelle.
 - Raum–Zeit im Atlas enthält ohne Ortsfilter mehrere hundert Tab-Stopps. Eine aktive Marke steht in der Folge zuletzt, weil sie obenauf gezeichnet wird.
-- Ein Klick ins Leere der Raum–Zeit-Figur löste die Wahl beim Nachspielen des Fehlers nicht. Die Kontraste der stärkeren Abblendung sind nicht gemessen.
 - Bei 360 px können sich dicht liegende Marken der Atlaskarte ohne Filter überdecken.
 
 ### Zeit
@@ -185,7 +185,6 @@ Der Operator will Erklärungen aus der Fläche haben, in ein Zeichen, einen Tool
 - Personenprofil: Bedienung der Säulen, fehlende Gegenbriefe, Fußnoten in der Zeile der Erwähnungen.
 - Netzwerk: Lesart von Winkel und Abstand.
 - Karte: Kreisgröße, Zusammenfassung und Farbe.
-- Raum-Zeit: drei Zeilen Bedienung und Lesart, dazu die Angabe, wie viele Briefe in der Figur fehlen.
 - Kalender: Bedeutung der untersten Zeile. Erwähnungen: Klick auf ein Band.
 - Atlas: Import auf der Startseite, „Jahresmarke wählen, um ihre Briefe zu öffnen“ in der Raum-Zeit-Ansicht.
 

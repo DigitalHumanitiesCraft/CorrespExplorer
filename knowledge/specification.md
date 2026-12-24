@@ -116,7 +116,7 @@ Aufgabe: entfällt mit der Startseite.
 
 ### Die vier großen Ansichten
 
-Netzwerk, Karte, Raum-Zeit und Themen sind die vier großen Ansichten über einer gemeinsamen Auswahl (Entscheidung des Operators vom 2026-11-14).
+Netzwerk, Karte, Raum-Zeit und Themen sind die vier großen Ansichten über einer gemeinsamen Auswahl (Entscheidung des Operators vom 2026-11-14). An die Stelle von Raum-Zeit tritt seit dem 2026-12-24 „Nach Jahren“.
 
 #### US-11 Korrespondenznetzwerk visualisieren
 
@@ -149,8 +149,11 @@ Aufgabe: Wie viele Korrespondenten hat Schuchardt im Kreis? Antwort: Zahl der ve
 Als Forschende möchte ich die Absendeorte auf einer Karte sehen, um die räumliche Verteilung zu verstehen.
 
 - Zoom und Pan, Clustering bei vielen Punkten, Kreisgröße und Zahl nach Briefen.
+- Nennt der Bestand Empfangsorte, zeigt die Karte wahlweise diese. Adresse, Überschrift, Klick und Ortsliste folgen der Wahl.
+- Der erste Ausschnitt passt zu den Orten des Bestands, ein einzelner entfernter Ort verkleinert ihn nicht.
+- Die Karte nennt, wie viele Briefe auf ihr fehlen und warum.
 
-Stand: bedient. Orte, Darstellung „Karte“.
+Stand: bedient. Empfangsorte, Ausschnitt und Zahl der fehlenden Briefe sind gebaut und vom Operator nicht gesehen. Orte, Darstellung „Karte“.
 
 Aufgabe: Von welchem Ort kommen die meisten Briefe, wie viele? Antwort: der `placeKey` mit den meisten Briefen unter den bekannten Absendeorten.
 
@@ -172,21 +175,23 @@ Als Forschende möchte ich wissen, welche Orte keine Koordinaten haben, um die D
 
 - Die Orte ohne Koordinaten sind genannt und als Liste abrufbar.
 
-Stand: bedient. Orte, Darstellung „Liste“, Kennzeichnung „ohne Koordinaten“. Raum-Zeit nennt die Briefe ohne Koordinaten in ihrer Notiz.
+Stand: bedient. Orte, Darstellung „Liste“, Kennzeichnung „ohne Koordinaten“. Die Karte nennt die Briefe an Orten ohne Koordinaten neben ihrer Überschrift.
 
 Aufgabe: Wie viele Orte mit GeoNames-ID haben keine Koordinaten? Antwort: verschiedene GeoNames-IDs der Absendeorte mit leerem `lat`.
 
 #### US-41 Orte über die Zeit lesen
 
-Vorschlag, Agent, 2026-11-14. Grundlage ist die Rückmeldung des Operators zur Raum-Zeit-Ansicht.
+Fassung vom 2026-12-24, vom Operator beauftragt. Sie ersetzt die Raum-Zeit-Ansicht.
 
-Als Forschende möchte ich die Absendeorte und die Jahre in einer Figur sehen, um zu erkennen, wann von wo geschrieben wurde und wie sich der Raum einer Korrespondenz verschiebt.
+Als Forschende möchte ich je Ort seine Briefe über die Jahre sehen, um zu erkennen, wann von wo geschrieben wurde und wann wo Briefe ankamen.
 
-- Von oben liest sich die Figur als Karte, von vorn als Zeitleiste je Ort. Ein Knopf führt in jede der drei Blickrichtungen zurück.
-- Erster Klick wählt einen Ort, zweiter Klick ein Jahr dieses Orts, Escape löst die Wahl schrittweise.
-- Ein Ort ist über eine Suche über der Ortsliste zu finden, jede Ortszeile bietet ihre Jahre als Auswahl.
+- Je Ort eine Zeile auf einer gemeinsamen Jahresachse, die Orte mit den meisten Briefen zuerst.
+- Jede Zeile führt zum Ort und zu seinen Briefen, ein Feld zu den Briefen eines Jahres.
+- Briefe ohne Jahr und mit einer Datierung über mehrere Jahre stehen als Zahl an ihrem Ort, Briefe ohne bekannten Ort neben der Überschrift.
+- Ein Ort ist über eine Suche zu finden, alle Wege gehen auch mit der Tastatur.
+- Adressen der früheren Ansicht (`view=spacetime`) führen mit ihren Filtern hierher.
 
-Stand: bedient, nicht abgenommen. Orte, Darstellung „Raum-Zeit“, `spacetime-view.js`.
+Stand: gebaut, vom Operator nicht gesehen. Orte, Darstellung „Nach Jahren“, `place-years-view.js`.
 
 Aufgabe: In welchem Jahr kamen die meisten Briefe aus Paris, wie viele? Antwort: Briefe mit GeoNames-ID 2988507 je gültigem Jahr, das Jahr mit der größten Zahl.
 
@@ -414,7 +419,7 @@ Als Forschende möchte ich die Korrespondenz auf einen Zeitraum einschränken, u
 
 - Start- und Endjahr in der Seitenleiste wählbar, alle Ansichten folgen.
 
-Stand: bedient. Die Eingabefelder heißen „Von“ und „Bis“ und stehen in der Übersicht an den Griffen der Zeitfigur, sonst im Filter. Im klassischen Explorer setzen die Jahresfelder, das Profil der Zeitansicht und das Zeitdiagramm der Startansicht denselben Zeitraum. Ein Klick auf ein Jahr der Zeitansicht setzt den Zeitraum auf dieses Jahr, die Raum-Zeit-Ansicht setzt stattdessen ein gewähltes Jahr neben dem Zeitraum. Ob beide gleich arbeiten sollen, fragt [plan.md](plan.md#warten-auf-den-operator).
+Stand: bedient. Die Eingabefelder heißen „Von“ und „Bis“ und stehen in der Übersicht an den Griffen der Zeitfigur, sonst im Filter. Im klassischen Explorer setzen die Jahresfelder, das Profil der Zeitansicht und das Zeitdiagramm der Startansicht denselben Zeitraum. Ein Klick auf ein Jahr der Zeitansicht setzt den Zeitraum auf dieses Jahr, „Nach Jahren“ setzt stattdessen ein gewähltes Jahr neben dem Zeitraum. Ob beide gleich arbeiten sollen, fragt [plan.md](plan.md#warten-auf-den-operator).
 
 Aufgabe: Wie viele Briefe liegen zwischen 1900 und 1910? Antwort: Briefe mit gültigem Jahr von 1900 bis 1910.
 
@@ -755,7 +760,7 @@ Diese Funktionen sind im Atlas implementiert. Der [Befund zur Bestandsfindung](a
 ## Lücken, Unsicherheit und Prüfstand
 
 - Unsichere Werte haben Farbe und Symbol, exakte bleiben unmarkiert ([ADR-002](#adr-002-unsicherheit-sichtbar-machen), [uncertainty-specification.md](uncertainty-specification.md)).
-- Briefe ohne Jahr, mit einer einzelnen Datumsgrenze, mit unplausiblem Jahr oder einem Zeitraum über mehrere Jahre stehen neben der Zeitachse in eigenen Balken und werden in jeder Figur gezählt, die sie nicht zeichnet. Raum-Zeit nennt die Briefe ohne Jahr und ohne Koordinaten in einer Notiz.
+- Briefe ohne Jahr, mit einer einzelnen Datumsgrenze, mit unplausiblem Jahr oder einem Zeitraum über mehrere Jahre stehen neben der Zeitachse in eigenen Balken und werden in jeder Figur gezählt, die sie nicht zeichnet. „Nach Jahren“ nennt sie je Ort in eigenen Spalten.
 - Eine Angabe des Datenmodells, die ein Bestand nicht enthält, erhält auf der Startseite keinen Platz. Ein Satz in der Textalternative nennt, was fehlt. Den sichtbaren Satz hat der Operator am 2026-11-14 entfernen lassen, Regel 9 der gemeinsamen Regeln sieht ihn einmal als ruhigen Satz vor.
 - Lücken in fremden Daten werden sachlich benannt, etwa „ohne Koordinaten“ ([ADR-005](#adr-005-nicht-wertende-sprache-für-partnerdaten)).
 - Einen Prüfstand von Aussagen zeigt das Werkzeug nicht, weil es keine Aussagen liest. Alles, was es zeigt, ist die Angabe der Edition, wie die Quelle sie gibt. Eine Unterscheidung von bestätigten und vorgeschlagenen Aussagen kommt erst mit [US-45](#us-45-aussagen-über-dritte-mit-ihrem-prüfstand-sehen).
@@ -771,7 +776,7 @@ Ansichten und Funktionen von `explore.html` und `atlas.html` mit den Stories, de
 | Übersicht | Dashboard, Sprachlegende | US-04, US-16, US-27 |
 | Briefe | Briefliste mit Kalender, Briefdialog | US-12, US-13, US-14, US-39, US-50 |
 | Personen | Liste mit Profil, Netzwerk (Kreis und Gesamtnetz), Erwähnungen, Vergleich | US-09, US-10, US-11, US-23, US-37, US-42, US-49, US-51, US-54 |
-| Orte | Karte, Raum-Zeit, Liste, Vergleich | US-06, US-07, US-08, US-37, US-41 |
+| Orte | Karte, Nach Jahren, Liste, Vergleich | US-06, US-07, US-08, US-37, US-41 |
 | Zeit | Jahre, Kalender, Chronik, Vergleich | US-05, US-15, US-28 bis US-32, US-34, US-37 |
 | Themen | Raster und Anteile | US-24, US-25, US-26, US-44 |
 | Arbeitskopf | Filter als entfernbare Marken | US-10, US-19, US-48 |
@@ -824,7 +829,7 @@ Wahl. Der Filterzustand liegt zentral in `state-manager.js`, keine Ansicht hält
 
 Begründung. Doppelte Zustände führen zu Synchronisationsfehlern zwischen Ansichten.
 
-Effekt. Zeitraum, gewähltes Jahr, Sprachen, Person und Gegenüber, Ort, Thema, Qualität und Merkmale laufen über den state-manager. `explore.js` leitet die Eingaben und die Briefauswahl aus dem State Manager ab. Der Atlas verwendet dieselbe Auswertung aus `letter-filters.js` mit eigener Darstellungsauswahl. Auf beiden Oberflächen stellt Browser-Zurück die Filter des früheren Ansichtseintrags wieder her ([architecture.md](architecture.md#entwurfsmuster)). Raum-Zeit, Themen, Netzwerk, das Profil der Zeitansicht und jede kleine Darstellung der Startansicht zeichnen die Briefe aller Filter außer dem, der in ihnen selbst gewählt ist, damit eine Wahl unter den übrigen hervortritt.
+Effekt. Zeitraum, gewähltes Jahr, Sprachen, Person und Gegenüber, Ort, Thema, Qualität und Merkmale laufen über den state-manager. `explore.js` leitet die Eingaben und die Briefauswahl aus dem State Manager ab. Der Atlas verwendet dieselbe Auswertung aus `letter-filters.js` mit eigener Darstellungsauswahl. Auf beiden Oberflächen stellt Browser-Zurück die Filter des früheren Ansichtseintrags wieder her ([architecture.md](architecture.md#entwurfsmuster)). „Nach Jahren“, Themen, Netzwerk, das Profil der Zeitansicht und jede kleine Darstellung der Startansicht zeichnen die Briefe aller Filter außer dem, der in ihnen selbst gewählt ist, damit eine Wahl unter den übrigen hervortritt.
 
 ### ADR-004 Epistemische Kategorien für Forschungsfragen
 
@@ -854,7 +859,7 @@ Wahl. Jede Anfrage an Wikidata oder GeoNames startet erst auf eine ausdrücklich
 
 Begründung. Nutzende sollen sehen und bestimmen, wann Daten das Werkzeug verlassen.
 
-Effekt. Gilt für Personen-Dialog, Zeitansicht, Orte und den Dialog nach dem Laden. Das Laden des Datensatzes selbst fällt nicht darunter: Ein Link mit `cs=` lädt die genannte correspSearch-Abfrage beim Öffnen (Entscheidung E3 vom 2026-11-05). Die Grundkarte von OpenFreeMap ist kein Dienst mit Personenbezug. Seit 2026-11-15 wird sie erst angefragt, wenn die Kartenansicht zum ersten Mal erscheint, vorher bei jedem Öffnen des Explorers. Die kleine Karte der Startansicht und die Raum-Zeit-Ansicht zeichnen mitgelieferte Länderumrisse und fragen nichts an.
+Effekt. Gilt für Personen-Dialog, Zeitansicht, Orte und den Dialog nach dem Laden. Das Laden des Datensatzes selbst fällt nicht darunter: Ein Link mit `cs=` lädt die genannte correspSearch-Abfrage beim Öffnen (Entscheidung E3 vom 2026-11-05). Die Grundkarte von OpenFreeMap ist kein Dienst mit Personenbezug. Seit 2026-11-15 wird sie erst angefragt, wenn die Kartenansicht zum ersten Mal erscheint, vorher bei jedem Öffnen des Explorers. Die kleine Karte der Startansicht zeichnet mitgelieferte Länderumrisse und fragt nichts an.
 
 ### ADR-007 Umfang der Stories nach dem Abgleich mit dem Code
 

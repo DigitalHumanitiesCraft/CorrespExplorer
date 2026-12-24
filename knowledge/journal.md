@@ -43,9 +43,19 @@ Ohne Entscheidung möglich:
 - Der Ladefortschritt einer Person aus correspSearch, der erste offene Punkt unter [Aussagen der Oberflächen](plan.md#falsche-oder-irreführende-aussagen-der-oberflächen), den er nicht entscheiden muss.
 - Briefzahl je Person im Register der Bestandssuche ([plan.md](plan.md#abschluss-von-0100)). Der Lauf dauert mehrere Stunden und teilt sich das Rate-Limit von correspSearch mit dem Browser.
 - Die [ausstehenden Prüfungen](plan.md#ausstehende-prüfungen), soweit der Rechner sie zulässt.
-- Aus der Erprobung mit fremden Beständen (Eintrag 2026-12-24) offen: Der Vergleich zweier Zeiträume nennt keine häufigsten Personen. Empfangsorte fehlen auf Karte und Ortsliste. Wikidata-Verweise gelten nicht als Normdaten. Das Netzwerk zeigt bei Beständen um eine Person kaum mehr als die Liste.
+- Aus der Erprobung mit fremden Beständen (Eintrag 2026-12-24) offen: Der Vergleich zweier Zeiträume nennt keine häufigsten Personen. Wikidata-Verweise gelten nicht als Normdaten. Das Netzwerk zeigt bei Beständen um eine Person kaum mehr als die Liste.
 
 ## Einträge
+
+### 2026-12-24 Orte nach Jahren statt Raum-Zeit, Empfangsorte auf der Karte
+
+- Anlass: Auftrag des Operators, die Raum-Zeit-Ansicht durch eine lesbare Darstellung zu ersetzen und auf der Karte auch Empfangsorte zu zeigen.
+- Befund: Die Karte öffnete am Mittelwert aller Orte in fester Vergrößerung. Zwei Einträge gleichen Namens waren in der Ortsliste nicht zu unterscheiden. Die Zeitfigur im Ortsdetail lief bei langen Zeiträumen über den Rand (Heidelberg im Theologenbriefwechsel). `applyCoordinatesToData()` füllte nur Absendeorte. Die Karte war auf dem Telefon höher als der sichtbare Bereich.
+- Entschieden: „Nach Jahren“ ist eine eigene Darstellung unter Orte mit einer Zeile je Ort. Alte Adressen führen mit ihren Filtern dorthin. Die Wahl „abgesandt“ oder „empfangen“ gilt in allen drei Darstellungen und steht als `placeRole` in der Adresse. Der erste Ausschnitt der Karte lässt einen einzelnen entfernten Ort beiseite.
+- Verworfen: Verweise in jeder Zeile (zu viele Bedienelemente, zwei Leser verwechselten ihre Ziele) und eine Form der Ortsliste, weil dort die halbe Breite fehlt.
+- Entfallen: drehbare Grundfläche, Blickrichtungen und die Sprachfarbe je Jahr. Der Aufgabensatz fragt statt der zwölf Bedienaufgaben jener Ansicht nach Briefen je Ort.
+- Geändert: neu `place-model.js`, `place-years-view.js`, `place-years.css`, `test-place-model.js`. Gelöscht `spacetime-view.js`, `spacetime.css`, `spacetime_motion.py` und die Atlasteile in `spacetime-renderer.js`, der nur noch den Editionsvergleich zeichnet.
+- Belege: `place_years_keyboard`, `place_years_evidence` und `place_roles` in `smoke.py`, `test-place-model.js`. Je Ort und in der Summe gegen die Dateien geprüft an HSA, Theologenbriefwechsel, Lavater, Katharina II., Exile Letters, Bahr und den Missiven aus St. Gallen. Koordinaten kamen dabei aus einem lokalen Zwischenspeicher, die Grundkarte war gesperrt. Textelemente im ersten Bildschirm liegen über dem Maßstab der Dichtemessung, wie bei der Briefliste. Vom Operator nicht gesehen.
 
 ### 2026-12-24 Durchgang mit 88 CMIF-Dateien, je eine pro Anbieter
 

@@ -14,11 +14,12 @@ import { state } from './state-manager.js';
 import { mountFilterSidebar, readFilterYears } from './filter-sidebar.js';
 import { elements, initDOMCache } from './dom-cache.js';
 import { filterSentence, focusViewHeading, selectionMarks } from './views/view-support.js';
-import { initLettersDrawer, updateLettersDrawer, setDrawerOpen, shownEvidence } from './views/letters-drawer.js';
+import { initLettersDrawer, openLetterEvidence, updateLettersDrawer, setDrawerOpen, shownEvidence } from './views/letters-drawer.js';
 import { initOverviewView, renderOverview, renderDatasetFacts } from './views/overview-view.js';
 import { countOf, renderLanguageKey, languageCategory } from './selection-ui.js';
-import { initMapView, updateMapPlaces, resizeMap, aggregateLettersByPlace } from './views/map-view.js';
-import { initSpacetimeView, renderSpacetime, spacetimeCounts } from './views/spacetime-view.js';
+import { initMapView, updateMapPlaces, resizeMap, fitMapPlaces, aggregateLettersByPlace } from './views/map-view.js';
+import { initPlaceYearsView, renderPlaceYears, placeYearsCount } from './views/place-years-view.js';
+import { PLACE_ROLES, letterPlaces, lettersOffMap } from './place-model.js';
 import { initPersonsView, renderPersonsList, mentionedCount } from './views/persons-view.js';
 import { letterEvidenceSource } from './letter-evidence.js';
 import { initLettersView, renderLettersList, showLetterDetail, clearLetterSearch, restoreLetterSearch, letterSearch, searchedLetters, openLetterId, restoreCalendarDay, calendarDay, calendarDayDirection, rowCentre, showInList } from './views/letters-view.js';
@@ -28,14 +29,14 @@ import { initComparisonView, takePersonFromFilter, getComparisonCentre, setCompa
 import { initNetworkView as initNetworkViewModule, renderNetwork as renderNetworkView, networkVariant, setNetworkVariant } from './views/network-view.js';
 import { initMentionsView, renderMentionsFlow as renderMentionsFlowView } from './views/mentions-view.js';
 import { initTopicsView, renderTopicsList as renderTopicsListView, topicCounts, topicVariant, setTopicVariant } from './views/topics-view.js';
-import { initPlacesView, renderPlacesList as renderPlacesListView, placeDetail, restorePlaceDetail, focusPlaceDetail } from './views/places-view.js';
+import { initPlacesView, renderPlacesList as renderPlacesListView, placeDetail, setPlaceDetail, restorePlaceDetail, focusPlaceDetail } from './views/places-view.js';
 
 // The state manager owns all filters. These references are the data shown by the views.
 let allLetters = [];
 let filteredLetters = [];
 let placeAggregation = {};
-// Places of the whole dataset that the map can draw, the total of its title
-let mapPlacesTotal = 0;
+// Places of the whole dataset per role: all known ones, and those the map can draw
+let placeTotals = { sent: { known: 0, located: 0 }, received: { known: 0, located: 0 } };
 let dataIndices = {};
 let dateRange = { min: 1800, max: 2000 };
 // Letters, persons and places of the whole dataset, set once in updateUI
@@ -83,7 +84,7 @@ const VIEW_GROUPS = {
     overview: ['overview'],
     letters: ['letters'],
     persons: ['persons', 'network'],
-    places: ['map', 'spacetime', 'places'],
+    places: ['map', 'place-years', 'places'],
     time: ['timeline', 'activity', 'chronik'],
     topics: ['topics']
 };
@@ -97,12 +98,13 @@ const groupOf = view => (view === 'comparison'
 
 // Detect which views are available based on data
 function detectAvailableViews() {
-    const hasCoordinates = Object.keys(placeAggregation).length > 0;
+    const hasCoordinates = Object.values(placeTotals).some(total => total.located > 0);
     const hasPersons = Object.keys(dataIndices.persons || {}).length > 0;
     const hasLetters = allLetters.length > 0;
     const hasYears = allLetters.some(l => l.year !== null && l.year !== undefined);
     const hasSubjects = allLetters.some(l => l.mentions?.subjects?.length > 0);
-    const hasPlaces = Object.keys(dataIndices.places || {}).length > 0;
+    const hasPlaces = Object.keys(dataIndices.places || {}).length > 0 || placeTotals.received.known > 0;
+    const years = datedYearRange(allLetters);
 
     availableViews = {
         overview: {
@@ -111,8 +113,9 @@ function detectAvailableViews() {
         map: {
             available: hasCoordinates
         },
-        spacetime: {
-            available: hasCoordinates
+        'place-years': {
+            // In a holding of one year every row would be a single mark, which the place list says better
+            available: Object.values(placeTotals).some(total => total.known > 0) && Boolean(years && years.min < years.max)
         },
         persons: {
             available: hasPersons
@@ -191,14 +194,11 @@ function updateViewTitle() {
     const group = groupOf(currentView);
     const selectedCorpus = () => hasActiveFilter() ? summarizeCorpus(filteredLetters, dataIndices) : corpusSummary;
     if (currentView === 'map') {
-        const unlocated = [...selectedCorpus().places.values()].filter(p => !p.located).length;
         // The map draws the places that have coordinates; the same count form as every title (rule 7)
-        title.textContent = `${countOf(Object.keys(placeAggregation).length, mapPlacesTotal, 'Orte', 'Orten')} auf der Karte${unlocated ? `, ${unlocated.toLocaleString('de-DE')} ohne Koordinaten` : ''}`;
-    } else if (currentView === 'spacetime') {
-        const places = spacetimeCounts();
-        title.textContent = places
-            ? `${countOf(places.shown, places.total, 'Orte', 'Orten')} mit Koordinaten und Jahr`
-            : 'Orte mit Koordinaten und Jahr';
+        title.textContent = `${countPlaceTitle(Object.keys(placeAggregation).length, 'located')} auf der Karte`;
+        updateMapMissing();
+    } else if (currentView === 'place-years') {
+        title.textContent = `${countPlaceTitle(placeYearsCount() ?? 0, 'known')} nach Jahren`;
     } else if (currentView === 'network' || currentView === 'mentions-flow') {
         // Not visible: both name what they show in their own line under the header
         title.textContent = currentView === 'network' ? 'Netzwerk der Personen' : 'Erwähnungen';
@@ -211,7 +211,8 @@ function updateViewTitle() {
         title.textContent = countOf(selectedCorpus().persons.size, corpusSummary.persons.size, 'Personen')
             + (mentioned ? ` mit Briefen, ${mentioned.toLocaleString('de-DE')} ${hasActiveFilter() ? 'in dieser Auswahl ' : ''}nur erwähnt` : '');
     } else if (group === 'places') {
-        title.textContent = countOf(selectedCorpus().places.size, corpusSummary.places.size, 'Orte', 'Orten');
+        const shown = hasActiveFilter() ? countPlaces(filteredLetters).known : placeTotals[state.ui.placeRole].known;
+        title.textContent = countPlaceTitle(shown, 'known');
     } else if (group === 'time') {
         // Count and period of the selection stand once, in the line at the lower edge (rule 1)
         title.textContent = 'Briefe je Jahr';
@@ -226,6 +227,73 @@ function updateViewTitle() {
         title.textContent = elements.getById('dataset-title')?.textContent?.trim() || 'Datensatz';
     }
 }
+
+const roleWords = () => PLACE_ROLES[state.ui.placeRole];
+
+/** @param {number} shown @param {'known'|'located'} kind - what the total of the title counts */
+function countPlaceTitle(shown, kind) {
+    const total = placeTotals[state.ui.placeRole][kind];
+    const { one, many, dative } = roleWords();
+    return countOf(shown, total, total === 1 ? one : many, dative);
+}
+
+function countPlaces(letters, role = state.ui.placeRole) {
+    const places = new Map();
+    for (const letter of letters) {
+        for (const [key, place] of letterPlaces(letter, role)) {
+            places.set(key, places.get(key) || Boolean(placeCoordinates(place, dataIndices.places)));
+        }
+    }
+    return { known: places.size, located: [...places.values()].filter(Boolean).length };
+}
+
+function countAllPlaces() {
+    for (const role of Object.keys(PLACE_ROLES)) placeTotals[role] = countPlaces(allLetters, role);
+}
+
+// How many letters the map leaves out and why; the number opens them
+function updateMapMissing() {
+    const button = document.getElementById('map-missing');
+    const { withoutPlace, withoutCoordinates } = lettersOffMap(filteredLetters, dataIndices.places || {}, state.ui.placeRole);
+    const missing = withoutPlace.length + withoutCoordinates.length;
+    const reasons = [
+        withoutPlace.length ? `${withoutPlace.length.toLocaleString('de-DE')} ohne bekannten ${roleWords().one}` : '',
+        withoutCoordinates.length ? `${withoutCoordinates.length.toLocaleString('de-DE')} an Orten ohne Koordinaten` : ''
+    ].filter(Boolean);
+    // With one reason alone its number is the number of all
+    button.textContent = `${missing === 1 ? '1 Brief fehlt' : `${missing.toLocaleString('de-DE')} Briefe fehlen`}${reasons.length > 1 ? `: ${reasons.join(', ')}` : `, ${reasons.join('').replace(/^\S+ /, '')}`}`;
+    button.classList.toggle('hidden', missing === 0);
+    button.onclick = () => openLetterEvidence('Briefe, die auf der Karte fehlen', filteredLetters.filter(letter => withoutPlace.includes(letter) || withoutCoordinates.includes(letter)));
+}
+
+/**
+ * Whether the views of places show where letters were sent from or where they were received. The
+ * choice stands in the address of these views and holds across them.
+ */
+function setPlaceRole(role) {
+    const next = role === 'received' && placeTotals.received.known > 0 ? 'received' : 'sent';
+    const changed = next !== state.ui.placeRole;
+    state.ui.placeRole = next;
+    document.querySelectorAll('[data-place-role]').forEach(group => {
+        group.classList.toggle('hidden', placeTotals.received.known === 0);
+        group.querySelectorAll('[data-role]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.role === next)));
+    });
+    if (!changed) return;
+    placeAggregation = aggregateLettersByPlace(filteredLetters, dataIndices.places || {}, next);
+    state.data.placeAggregation = placeAggregation;
+    updateMapPlaces();
+    fitMapPlaces();
+}
+
+document.querySelectorAll('[data-place-role]').forEach(group => group.addEventListener('click', event => {
+    const { role } = event.target.closest('[data-role]')?.dataset || {};
+    if (!role || role === state.ui.placeRole) return;
+    setPlaceRole(role);
+    // The figure stands still while a choice in it is open, so a new role is a step of its own
+    updateUrlState(true);
+    renderView(currentView);
+    updateViewTitle();
+}));
 
 // Get first available view
 function getFirstAvailableView() {
@@ -272,7 +340,10 @@ async function init() {
         allLetters = data.letters || [];
         datasetSource = data.sourceInfo || null;
         // The two editions belong to the bundled holdings, not to a file of one's own
-        document.getElementById('spacetime-editions')?.classList.toggle('hidden', datasetSource?.type !== 'preprocessed');
+        // Without languages in the holding the map has neither their colours nor a choice of colour
+        const hasLanguages = allLetters.some(letter => letter.language?.code);
+        for (const id of ['map-legend-language', 'map-color-toggle']) document.getElementById(id)?.classList.toggle('hidden', !hasLanguages);
+        document.getElementById('place-years-editions')?.classList.toggle('hidden', datasetSource?.type !== 'preprocessed');
         filteredLetters = allLetters;
         dataIndices = data.indices || {};
 
@@ -288,8 +359,8 @@ async function init() {
             state.updateUI({ dateRange: { min: dateRange.min, max: dateRange.max } });
         }
 
+        countAllPlaces();
         placeAggregation = aggregateLettersByPlace(allLetters, dataIndices.places || {});
-        mapPlacesTotal = Object.keys(placeAggregation).length;
 
         // Update state with placeAggregation
         state.data.placeAggregation = placeAggregation;
@@ -304,7 +375,7 @@ async function init() {
 
         // Check if URL-requested view is available, otherwise use first available
         if (!availableViews[currentView]?.available) {
-            currentView = currentView === 'map' && availableViews.places?.available ? 'places' : getFirstAvailableView();
+            currentView = ['map', 'place-years'].includes(currentView) && availableViews.places?.available ? 'places' : getFirstAvailableView();
         }
 
         updateUI(data);
@@ -351,25 +422,32 @@ async function init() {
         renderDatasetFacts();
         initMapView({
             getPlaceAggregation: () => placeAggregation,
-            applyPlaceFilter,
+            getRole: () => state.ui.placeRole,
+            getAllLetters: () => allLetters,
+            applyPlaceFilter: key => applyPlaceFilter(key, state.ui.placeRole),
             applyPersonFilter,
             revealLetters,
             renderLanguageKey: renderViewLanguageKey
         });
-        initSpacetimeView({
-            getDataIndices: () => dataIndices,
-            togglePlace: key => (state.filters.place === key ? clearPlaceFilter() : applyPlaceFilter(key)),
-            // The letters of one place in one year, the other filters stay as they are. The
-            // year is picked, not set as the period, so the figure keeps its time axis
-            showLettersOfPlaceYear: (key, year) => {
+        initPlaceYearsView({
+            getRole: () => state.ui.placeRole,
+            choosePlace: (key, year) => {
                 clearLetterSearch();
-                applyFilters({ place: key, year });
+                applyFilters({ [PLACE_ROLES[state.ui.placeRole].filter]: key, year });
                 revealLetters();
             },
-            // A year chosen in the place list narrows the selection without opening the letters,
-            // because a keyboard walks through the years of a select one by one
-            pickYear: year => applyFilters({ year }),
-            renderLanguageKey: renderViewLanguageKey
+            releasePlace: () => applyFilters({ [PLACE_ROLES[state.ui.placeRole].filter]: null, year: null }),
+            openPlace: key => {
+                // Another chosen place would leave the opened one without letters
+                const { filter } = PLACE_ROLES[state.ui.placeRole];
+                if (state.filters[filter] && state.filters[filter] !== key) {
+                    state.updateFilters({ [filter]: null, year: null });
+                    renderFilters({ render: false, writeUrl: false });
+                }
+                setPlaceDetail(key);
+                switchView('places');
+                focusPlaceDetail();
+            }
         });
         initPersonsView({
             getComparisonCentre,
@@ -437,11 +515,12 @@ async function init() {
             getFilteredLetters: () => filteredLetters,
             getAllLetters: () => allLetters,
             getDataIndices: () => dataIndices,
+            getRole: () => state.ui.placeRole,
             onDetailChange: updateUrlState,
             openPlaceLetters: (place, inferred = false) => {
                 // Commit the new filters with the destination so Back keeps the place list intact.
                 clearLetterSearch();
-                const updates = { place };
+                const updates = { [PLACE_ROLES[state.ui.placeRole].filter]: place };
                 if (inferred) updates.features = [...new Set([...(state.filters.features || []), 'placeInferred'])];
                 state.updateFilters(updates);
                 renderFilters({ render: false, writeUrl: false });
@@ -511,7 +590,8 @@ async function init() {
         loadBasketFromUrl();
 
         initKnowledgePath({
-            getCurrentView: () => currentView,
+            // The basket analyses the letters sent from its places, so receiving places give their letters
+            getCurrentView: () => (VIEW_GROUPS.places.includes(currentView) && state.ui.placeRole === 'received' ? 'letters' : currentView),
             getFilteredLetters: () => filteredLetters
         });
 
@@ -834,7 +914,7 @@ function renderFilters({ render = true, writeUrl = true } = {}) {
     filterSidebar.showCount(filteredLetters.length);
     allLetters = state.getAllLetters();
 
-    placeAggregation = aggregateLettersByPlace(filteredLetters, dataIndices.places || {});
+    placeAggregation = aggregateLettersByPlace(filteredLetters, dataIndices.places || {}, state.ui.placeRole);
     state.data.placeAggregation = placeAggregation;
 
     updateMapPlaces();
@@ -997,9 +1077,9 @@ function showExchange(personId, partnerId, letter = null) {
 }
 
 // Goes through the state manager like the other filters, so every view and the reset button see it
-function applyPlaceFilter(placeId) {
+function applyPlaceFilter(placeId, role = 'sent') {
     clearLetterSearch();
-    applyFilters({ place: placeId });
+    applyFilters({ [PLACE_ROLES[role].filter]: placeId });
 }
 
 function clearPlaceFilter() {
@@ -1017,7 +1097,7 @@ function clearSubjectFilter() {
 
 function hasActiveFilter() {
     const f = state.filters;
-    return Boolean(f.temporal || f.languages || f.person || f.partner || f.mention || f.year != null || f.place || f.subject || f.features?.length ||
+    return Boolean(f.temporal || f.languages || f.person || f.partner || f.mention || f.year != null || f.place || f.receiving || f.subject || f.features?.length ||
         f.quality?.preciseDates || f.quality?.knownPersons || f.quality?.locatedPlaces);
 }
 
@@ -1043,6 +1123,8 @@ function releaseMark(key) {
         applyFilters({ mention: null });
     } else if (key === 'place') {
         clearPlaceFilter();
+    } else if (key === 'receiving') {
+        applyFilters({ receiving: null });
     } else if (key === 'time') {
         applyFilters({ temporal: null });
     } else if (key === 'year') {
@@ -1149,11 +1231,10 @@ function showError(message) {
 // Places view resolved coordinates: rebuild the aggregation and redraw the markers
 function handlePlacesDataUpdated() {
     // The map exists by what the holding locates and shows what the filters leave
-    placeAggregation = aggregateLettersByPlace(allLetters, dataIndices.places || {});
-    mapPlacesTotal = Object.keys(placeAggregation).length;
+    countAllPlaces();
     detectAvailableViews();
     updateViewNavigation();
-    placeAggregation = aggregateLettersByPlace(filteredLetters, dataIndices.places || {});
+    placeAggregation = aggregateLettersByPlace(filteredLetters, dataIndices.places || {}, state.ui.placeRole);
 
     if (availableViews.map?.available) updateMapPlaces();
 }
@@ -1178,6 +1259,9 @@ function initUrlState() {
     const view = urlParams.get('view');
     if (view === 'questions') {
         currentView = 'overview';
+    } else if (view === 'spacetime') {
+        // The former space-time figure; its addresses keep their filters
+        currentView = 'place-years';
     } else if (VIEWS.includes(view)) {
         currentView = view;
     }
@@ -1273,6 +1357,9 @@ function restoreViewVariant(params) {
         comparisonGroup = mode === 'periods' ? 'time' : mode;
     }
     restorePlaceDetail(params);
+    // Only the views of places name the role; in the others it rests
+    if (VIEW_GROUPS.places.includes(view)) setPlaceRole(params.get('placeRole'));
+    else setPlaceRole(state.ui.placeRole);
     if (view === 'network') setNetworkVariant(params.get('variant'));
     if (view === 'topics') setTopicVariant(params.get('variant'));
     if (view === 'letters') {
@@ -1302,6 +1389,7 @@ function paramsForView(view, urlParams) {
         if (value) newParams.set(key, value);
     }
     if (view === 'places' && placeDetail()) newParams.set('placeDetail', placeDetail());
+    if (VIEW_GROUPS.places.includes(view) && state.ui.placeRole === 'received') newParams.set('placeRole', 'received');
     for (const key of historyKeys[view] || []) {
         const value = historyParams.get(key);
         if (value) newParams.set(key, value);
@@ -1338,7 +1426,7 @@ function updateUrlState(variantNavigation = false) {
     const local = datasetSource?.type === 'file';
     const entry = local ? { localView: { identity: datasetSource.identity, query: newParams.toString() } } : {};
     const visible = local ? new URLSearchParams([...newParams].filter(([key]) =>
-        ['view', 'variant', 'layout', 'selection'].includes(key))) : newParams;
+        ['view', 'variant', 'layout', 'placeRole', 'selection'].includes(key))) : newParams;
     const newUrl = window.location.pathname + '?' + visible;
 
     // A view change is a navigation step with its own history entry, so Back returns to the
@@ -1484,7 +1572,7 @@ function renderView(view) {
         case 'mentions-flow': renderMentionsFlowView(); break;
         case 'comparison': renderComparisonView(); break;
         case 'map': resizeMap(); break;
-        case 'spacetime': renderSpacetime(); break;
+        case 'place-years': renderPlaceYears(); break;
     }
 }
 
