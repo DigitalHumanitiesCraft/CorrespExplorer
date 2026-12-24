@@ -18,13 +18,20 @@ related: [plan]
 
 ## Open
 
-- Gate 1 waits for the operator: which earlier visualizations they valued, the guiding idea, and the consent to the deletions listed in `research-artefacts/redesign-2026-12/loss-list.md`.
+- The consent to the deletions listed in `research-artefacts/redesign-2026-12/loss-list.md` is not given. No old knowledge document is deleted until it is.
+- The operator has not judged the guiding idea at the screen. That happens with the first finished slice at gate 2.
 - Open since the harvest: whether small built letters may be used in tests, although the project rule forbids them. Until a decision only real files are used.
 - Open since the harvest: the rule that equal letters in different files are named and never merged was decided by a session and never confirmed.
 - Whether the page on five letters in two Schönbach editions stays.
 - Not opened during the research: the chapter "Chronologies of the Republic of Letters" in Hotson and Wallnig (2019), which probably uses rows on a shared time axis.
 
 ## Entries
+
+### 2026-12-24 Guiding idea chosen
+
+- Trigger: asked at gate 1 to choose, the operator answered that this is the agent's task (verbatim in design.md).
+- Decided: the rows of exchanges as the basis, the surroundings of one letter as their closest distance. By the agent's judgement it covers the core questions in one picture, while A loses letters without a topic and C has no first picture. Both critics recommended it independently.
+- Rejected: asking again which earlier views were valued. What they did better stands in design.md and enters the new version.
 
 ### 2026-12-24 Knowledge core and concept
 

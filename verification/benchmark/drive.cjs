@@ -1,6 +1,6 @@
 // Browser for a tester without knowledge of the tool. One server keeps the pages open, each call is
 // one step a person could take with eyes, pointer and keyboard. Every step goes to a log.
-//   node drive.cjs serve <port> <log directory> <start address>
+//   node drive.cjs serve <port> <log directory> <start address, or a JSON file with one address per session ending>
 //   node drive.cjs <port> <session> look | click <n> | at <x> <y> | hover <n|x y> | type <n> <text>
 //        | key <Key> | choose <n> <option> | scroll up|down [n] [x y] | drag <x1> <y1> <x2> <y2> | back | answer <text>
 // Address bar and page source are out of reach on purpose. Needs playwright on NODE_PATH.
@@ -51,13 +51,21 @@ function listVisible() {
     return out;
 }
 
-async function serve(port, dir, start) {
+async function serve(port, dir, given) {
     const { chromium } = require('playwright');
     const browser = await chromium.launch();
     const sessions = new Map();
+    // Tasks on different holdings start at different addresses: session "a-t13" opens starts["t13"]
+    const starts = given.endsWith('.json') && fs.existsSync(given) ? JSON.parse(fs.readFileSync(given, 'utf8')) : null;
+    const startOf = name => {
+        const start = starts ? starts[name.split('-').pop()] : given;
+        if (!start) throw new Error('Keine Aufgabe zu dieser Sitzung: ' + name);
+        return start;
+    };
     fs.mkdirSync(dir, { recursive: true });
 
     async function open(name) {
+        const start = startOf(name);
         const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'de-AT', acceptDownloads: true });
         const s = { context, step: 0, notes: [], began: Date.now(), log: path.join(dir, name + '.jsonl') };
         const watch = page => {
@@ -143,7 +151,7 @@ async function serve(port, dir, start) {
             const lines = command === 'answer' ? [] : await s.page.evaluate(listVisible);
             if (command !== 'answer') await s.page.screenshot({ path: shot, type: 'jpeg', quality: 80 });
             const notes = s.notes.splice(0);
-            fs.appendFileSync(s.log, JSON.stringify({ step: s.step, seconds: Math.round((Date.now() - s.began) / 1000), command, args, target: s.target, url: s.page.url().replace(new URL(start).origin, ''), notes, error }) + '\n');
+            fs.appendFileSync(s.log, JSON.stringify({ step: s.step, seconds: Math.round((Date.now() - s.began) / 1000), command, args, target: s.target, url: s.page.url().replace(new URL(startOf(name)).origin, ''), notes, error }) + '\n');
             res.end([error && 'FEHLER: ' + error, ...notes, command === 'answer' ? 'Antwort gespeichert' : `Bild: ${shot}`, ...lines].filter(Boolean).join('\n'));
         } catch (e) { res.end('FEHLER: ' + e.message); }
     }).listen(Number(port), '127.0.0.1', () => console.log('ready ' + port));

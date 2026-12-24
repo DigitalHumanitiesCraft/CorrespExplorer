@@ -33,16 +33,20 @@ An earlier benchmark in this project was solved in 77 of 78 runs, while the oper
 
 ## Task set
 
-Phase 3 writes 12 to 15 tasks. They cover all seven core questions and include uncertain dates, missing places and misleading readings whose right answer is that the data cannot tell. Eighteen research tasks with computed answers exist in `verification/benchmark/research_tasks.py` and serve as a source. The new set differs in these points.
+Fifteen tasks stand in `verification/evaluation/tasks.py`, in German and English. They cover all seven core questions. None repeats a person, topic or period of the earlier benchmark except Leo Spitzer, whose mention before his birth is a known trap.
 
-- The wording is checked for ambiguity. An earlier task was solved in two ways and counted as solved both times, because it did not say whose letters to export.
-- Answers are computed from the source XML by authority identifier and topic key. A second agent recomputes a sample by another route.
-- At least four tasks use a holding other than the Schuchardt archive, among them one without topics, one without coordinates and one dated mostly to the month.
-- The sessions that build the application do not score the runs. A separate scorer sees answer and solution without knowing the version.
+- The answers are computed from the source XML by authority identifier and topic address, with no code of the application. A second agent recomputed them by its own route.
+- Four tasks use other holdings. The letters to Goethe have no topics, Rollett is dated almost only to the month, Gauß and Bessel is an exchange of two persons, and Brentano has 594 letters without a GeoNames number. A holding without any coordinates is missing, because the only one at hand has an unsettled licence. The module tests cover that case.
+- In nine tasks a part of the right answer is that the data cannot tell.
+- The question never hints that an answer may be impossible.
 
 ### Conditions of a run
 
-A fresh agent receives only the question and the browser. It has no source code, data, documentation or address bar. The window is 1280 by 800 pixels, and a control without a visible label is reported as such. Every step is logged. Each task is run by three agents in each version. Correct answer, wrong conclusion, detour, abandoned run and number of steps are recorded separately, and abandoned runs stay in the denominator.
+A fresh agent receives only the questions and the browser. It has no source code, data, documentation or address bar. The window is 1280 by 800 pixels, and a control without a visible label is reported as such. Every step is logged. The full instruction stands in `verification/evaluation/tester-brief.md`.
+
+Nine testers solve five tasks each, so that every task is solved by three testers. The three who share a set receive it in different orders, because a tester learns the tool while working. Holdings other than the Schuchardt archive open from a file list. In the public version this first shows a dialog about adding data, whose click counts as a step.
+
+A separate scorer sees question, solution and answer without the version. Recorded are the answer (correct, partly correct, wrong), any wrong conclusion of the kind named in the task, abandonment and the number of steps. Abandoned runs stay in the denominator.
 
 ### Pass criteria
 

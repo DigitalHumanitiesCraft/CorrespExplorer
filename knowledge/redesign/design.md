@@ -16,7 +16,7 @@ related: [project, research-questions, data, architecture, evaluation, plan]
 
 # Design
 
-This document holds the proposed guiding idea, the way people operate the application, the visual rules and the operator's feedback in his own words. The guiding idea is a proposal by the agent and waits for the operator's decision at gate 1. The sketches named here are in `research-artefacts/redesign-2026-12/concept-sketches/`.
+This document holds the guiding idea, the way people operate the application, the visual rules and the operator's feedback in their own words. The agent chose the guiding idea on 24 December 2026, after the operator had handed the choice back. The operator has not yet accepted it at the screen. The sketches named here are in `research-artefacts/redesign-2026-12/concept-sketches/`.
 
 ## Guiding idea
 
@@ -135,7 +135,7 @@ Rows are a list that can be walked with the arrow keys, up and down between rows
 
 The images and the notes on every view stand in `research-artefacts/redesign-2026-12/earlier-views/`. Two faults seen there must not return. The basket stacked groups that overlap, so that 1912 showed almost 700 letters where the archive has 510. The comparison in the explorer shifted its rows against each other, so that equal years did not stand below each other.
 
-Which of these the operator valued is the first question at gate 1.
+The operator was asked which of these they valued and left the judgement to the agent.
 
 ## Sources
 
@@ -151,6 +151,14 @@ Read in full by research agents on 24 December 2026 according to their own state
 Rückmeldungen und Antworten zum Atlas bis zum 24. Dezember 2026 gelten einer Seite, die es nicht mehr gibt. Sie bleiben im Wortlaut stehen.
 
 Die Sätze des Operators stehen hier wörtlich und vollständig, in der Folge, in der er sie gab, damit sie jeden Umbau überleben. Die Sätze vom 2026-11-14 stammen aus diktierten Eingaben, „Fuse“ ist als „Views“ zu lesen, „Staat“ als „Start“, Namen in eckigen Klammern sind ergänzt. Jeder Satz hat eine Zeile dazu, was daraus folgte und ob es am Bildschirm steht. „Am Bildschirm“ heißt bei den Einträgen vom November im Code am Stand `65ea4b8` vorhanden. Abgenommen hat der Operator nichts davon, seine Zustimmungen sind als solche genannt.
+
+### 2026-12-24, Antwort am ersten Halt
+
+Auf die Fragen, welche der früheren Darstellungen etwas wert waren und ob B mit C die Grundlage wird:
+
+> aber wieso muss ich das entscheiden. hast du nicht das exzellent begrpndete ui und tool geplabnt?
+
+Daraus folgte die Entscheidung des Agenten für die Zeilen je Briefwechsel mit der Umgebung des einzelnen Briefs als nächster Stufe. Eine Abnahme der Entwürfe ist das nicht.
 
 ### 2026-12-24 abends, das ganze Werkzeug neu
 

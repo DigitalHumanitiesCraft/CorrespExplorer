@@ -1,0 +1,37 @@
+{
+ "schuchardt": {
+  "file": "docs/data/hsa.xml",
+  "title": "Hugo Schuchardt Archiv",
+  "source": "https://gams.uni-graz.at/context:hsa/CMIF",
+  "licence": "CC BY 4.0",
+  "sha256": "e4edf1950272dec1e3f34d00f40a0ad894cf216e7c9a67dbb19dab2b7c5c12e8"
+ },
+ "rollett": {
+  "file": "rollett.xml",
+  "title": "Alexander Rollett",
+  "source": "https://gams.uni-graz.at/context:rollett/CMI",
+  "licence": "CC BY 4.0",
+  "sha256": "9b029e4b59fac399c536efc35261e44591966893c096f3ace6ef6ac949f02a5d"
+ },
+ "goethe": {
+  "file": "goethe.xml",
+  "title": "Briefe an Goethe",
+  "source": "https://zenodo.org/record/14998880/files/ra-cmif.xml",
+  "licence": "CC BY 4.0",
+  "sha256": "c407c195c690cf5cb0db64b7a741a9d389bcbd2f158ac34a194aaf29fd41a480"
+ },
+ "brentano": {
+  "file": "brentano.xml",
+  "title": "Franz Brentano",
+  "source": "https://gams.uni-graz.at/context:bag/CMI",
+  "licence": "CC BY 4.0",
+  "sha256": "0c92cad80e5be71c985346b37b4ac1ec71cbee33d9b6f361d5c908786337facb"
+ },
+ "gauss-bessel": {
+  "file": "gauss-bessel.xml",
+  "title": "Gauß und Bessel",
+  "source": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0019",
+  "licence": "CC0 1.0",
+  "sha256": "dc2b3d8b740ecf145df47f781e43b98ffb2c3aeb8b82c1a8ea0de4c77b29b700"
+ }
+}
