@@ -48,9 +48,33 @@ Nine testers solve five tasks each, so that every task is solved by three tester
 
 A separate scorer sees question, solution and answer without the version. Recorded are the answer (correct, partly correct, wrong), any wrong conclusion of the kind named in the task, abandonment and the number of steps. Abandoned runs stay in the denominator.
 
+### Result of the public version
+
+The runs, verdicts and measurements stand in `verification/evaluation/results/`.
+
+- 44 of 45 answers are correct and one is partly correct. No tester drew a wrong conclusion and none gave up.
+- The scorer first rated two more answers to the Portuguese topic as partly correct, because the solution demanded the number for the 1890s alone, which the question does not ask for. The solution now accepts the sum from 1890 as well. The correction was made before the criteria and before anything was built, and it raises the result of the public version.
+- The medians of the fifteen tasks add up to 171 steps. The comparison of two periods for one topic costs 34, the other tasks between 4 and 19.
+- Three readers who saw only a picture of the overview recognised the holding, the years and the languages. None could say who wrote and who received, and all three only guessed the dates of the largest exchange from a tiny figure. All three expected the coloured languages to be less prominent than the persons.
+- The overview appears after 9.9 seconds under the conditions below. Choosing a person in it takes 0.28 seconds and opening the list of letters 0.72 seconds with the processor slowed four times.
+
+Correctness is therefore close to its ceiling. The tasks can show that the new version loses nothing, while the gain has to appear in steps, in the first look and in time.
+
 ### Pass criteria
 
-Phase 3 sets the numbers after the baseline and commits them. Two conditions are already given by the brief. The new version is clearly better than the public one, and on no task does it cause more wrong conclusions.
+Fixed on 24 December 2026, before the first line of the new application. The new version passes when all of them hold.
+
+1. Correctness. At least 44 of 45 answers are correct, none is wrong, none is abandoned, and no answer contains a wrong conclusion.
+2. Steps. The medians of the fifteen tasks add up to at most 114, two thirds of the public version. No task needs more than two steps above its present median, and the task on the Portuguese topic needs at most 12.
+3. Unknown tasks. Six further tasks were written by an agent that reported neither their subject nor their answers to the builders. Their checksums stand in `verification/evaluation/results/holdout.sha256`, and the files join the repository after the final run. Three fresh testers per version solve all six. The new version has at least as many correct answers, no more wrong conclusions on any task and fewer steps in sum.
+4. First look. Three fresh readers see one picture of the first screen and answer the five questions put to the public version. All three name the central person, the meaning of a mark, who wrote and who received, and beginning, longest pause and end of the largest exchange within two years. All three name a click that leads to a letter.
+5. Loading. The first screen with all letters appears in less than 4.9 seconds, half of the public version, under the same conditions.
+6. Response. Choosing a person shows figure and list within 0.28 seconds with the processor slowed four times. Scrolling and dragging keep at least 50 frames per second without slowing.
+7. Both languages. Each task is solved by at least one tester in English with a correct answer.
+
+The order of the tasks and the instruction to the testers stay the same. The same scorer instruction is used, and the scorer does not learn the version. If a criterion fails, the report says so and names the cause. The criteria are not adapted afterwards.
+
+The testers, readers and scorers are language-model agents. Passing shows that the interface can be understood and operated by them, and nothing about its value for research.
 
 ## Traps from earlier versions
 

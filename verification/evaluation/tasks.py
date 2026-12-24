@@ -259,7 +259,7 @@ def tasks(folder: Path) -> list[dict]:
             "de": "Hat Hugo Schuchardt nach den 1880er Jahren das Interesse am Portugiesischen verloren? Belegen Sie Ihre Antwort mit Zahlen aus dem Bestand.",
             "en": "Did Hugo Schuchardt lose interest in Portuguese after the 1880s? Support your answer with numbers from the holding.",
             "must": [
-                f"Briefe mit dem Thema: {portuguese[1880]} in den 1880er, {portuguese[1890]} in den 1890er Jahren",
+                f"Briefe mit dem Thema: {portuguese[1880]} in den 1880er Jahren, danach weniger, belegt mit einer richtigen Zahl (1890er {portuguese[1890]}, oder 1890 bis 1927 zusammen {sum(n for y, n in portuguese.items() if y >= 1890)})",
                 (
                     "ein nachlassendes Interesse folgt daraus nicht, denn Themen vergibt die Edition und viele Briefe haben keine Angabe "
                     f"(mit Thema 1880er {described[1880]} von {everything[1880]}, 1890er {described[1890]} von {everything[1890]})"

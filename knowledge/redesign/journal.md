@@ -27,6 +27,14 @@ related: [plan]
 
 ## Entries
 
+### 2026-12-24 Baseline measured, pass criteria fixed
+
+- Trigger: Phase 3 of the plan.
+- Found: nine testers answered 44 of 45 tasks correctly in the public version, without a wrong conclusion. Comparing two periods for one topic costs 34 steps. No first reader could say who wrote and who received.
+- Decided: correctness has to be kept, and the gain is measured in steps, first look, loading time and six tasks unknown to the builders. The numbers stand in evaluation.md.
+- Corrected: the solution on the Portuguese topic demanded a number the question does not ask for. It was widened before the criteria were fixed.
+- Evidence: `verification/evaluation/results/`.
+
 ### 2026-12-24 Guiding idea chosen
 
 - Trigger: asked at gate 1 to choose, the operator answered that this is the agent's task (verbatim in design.md).

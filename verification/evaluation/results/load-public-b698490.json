@@ -1,0 +1,44 @@
+{
+ "conditions": {
+  "browser": "Chromium of Playwright, headless",
+  "window": [
+   1280,
+   800
+  ],
+  "bytes_per_second": 500000,
+  "latency_ms": 40,
+  "cpu_slowdown": 4,
+  "cache": "empty, new context per run",
+  "transfer": "gzip level 6"
+ },
+ "address": "explore.html?json=data/hsa-letters.json&view=overview",
+ "ready_when": "document.querySelector('.loading-overlay.hidden, #loading-overlay.hidden') && document.getElementById('dash-letters-count').textContent.startsWith('11.576') && document.querySelector('#dash-years svg path, #dash-years svg rect')",
+ "median_ms": 9876,
+ "runs": [
+  {
+   "ms": 10433,
+   "kilobytes": 2643,
+   "requests": 83
+  },
+  {
+   "ms": 9615,
+   "kilobytes": 2643,
+   "requests": 83
+  },
+  {
+   "ms": 10117,
+   "kilobytes": 2643,
+   "requests": 83
+  },
+  {
+   "ms": 9771,
+   "kilobytes": 2643,
+   "requests": 83
+  },
+  {
+   "ms": 9876,
+   "kilobytes": 2643,
+   "requests": 83
+  }
+ ]
+}

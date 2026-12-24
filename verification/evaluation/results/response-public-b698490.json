@@ -1,0 +1,30 @@
+{
+ "person": {
+  "address": "explore.html?json=data/hsa-letters.json&view=overview",
+  "cpu_slowdown": 4,
+  "script": "[...document.querySelectorAll('#dash-person-rows button')].find(b => b.textContent.includes('Spitzer')).click()",
+  "condition": "document.getElementById('dash-letters-count').textContent.startsWith('447')",
+  "median_ms": 280,
+  "runs_ms": [
+   265,
+   331,
+   280,
+   298,
+   270
+  ]
+ },
+ "list": {
+  "address": "explore.html?json=data/hsa-letters.json&view=overview",
+  "cpu_slowdown": 4,
+  "script": "document.querySelector('.dash-open[data-open=letters]').click()",
+  "condition": "document.querySelector('[id*=letters] [role=listitem], .letter-row, [data-letter-id]')?.getClientRects().length",
+  "median_ms": 717,
+  "runs_ms": [
+   638,
+   717,
+   706,
+   740,
+   724
+  ]
+ }
+}
