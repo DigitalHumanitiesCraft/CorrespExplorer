@@ -35,7 +35,8 @@ ES-Module ohne Build-Schritt. Aufbau und Datenfluss beschreibt [architecture.md]
 ## Einstiegspunkte
 
 - upload-entry.js - Dateiauswahl, Ablegen und Verzeichnis der Ansichten im Einstieg `atlas.html` ohne Bestand
-- upload.js - klassische Startseite `index.html`: Upload, URL-Feld, Beispieldatensätze, die Startgrafik über `initStartFigure()` und `showOwnDataset()` aus `start-figures.js`, Konfigurationsdialog mit Anreicherung und Abbruch über `AbortController`, `?notice=dataset-missing` meldet einen Link ohne seinen Datensatz, mehrere Dateien und eine Dateiliste `?files=data/….json` über `fetchListedFiles()` und `parseCMIFFiles()`
+- upload.js - Import eigener Briefdaten in `explore.html`: Dialog „Briefdaten öffnen“ mit Dateien und Adresse, Ablegen auf der Seite, `?files=`, Hinweis `notice=dataset-missing`, danach der Dialog „Bestand öffnen“ mit Ergänzungen
+- entry-redirect.js - Weiterleitung von `index.html` und `start.html` in den Explorer mit den Parametern, die er liest
 - explore.js - Explorer `explore.html`: Laden mit sichtbarer Fehlermeldung (`#load-error`), URL-State über `state.fromURLParams()`, die Filterseitenleiste mit Versandjahren, Briefsprachen, Datenlage, „Überlieferung“ (`buildFeatureFilter()`) und dem aufklappbaren Bereich „Bestand und Datenlage“, `syncWorkspaceHeader()` für den gemeinsamen Arbeitskopf mit den Filtermarken, Briefzahl und Export in der Zeile am unteren Rand, Ansichtswechsel, Export, Escape schließt die mobile Sidebar, Initialisierung der Ansichtsmodule, der Briefleiste und des Korbabschnitts der Sidebar. `view=activity` öffnet den Kalender, `view=chronik` die Chronik. Ein Link des entfernten Tutorials (`demo=true`) ohne Datensatz öffnet die Übersicht des Archivs. Die Ansichten selbst liegen in `views/`. `VIEW_GROUPS` gliedert die Darstellungen nach Gegenstand, `updateViewTitle()` schreibt deren Titel aus dem gefilterten Bestand
 - wissenskorb.js - Analyseseite `wissenskorb.html` des Wissenskorbs, lädt bei einem geteilten Link auf einen vorprozessierten Datensatz dessen Datei selbst, verlinkt nach einem `data/*.json`-Datensatz mit `?json=` zurück in den Explorer, exportiert über `lettersToCsv()` und `letterExportRow()` aus `export.js`, Farben über `readTokens()` aus `views/view-support.js`
 
@@ -43,17 +44,14 @@ ES-Module ohne Build-Schritt. Aufbau und Datenfluss beschreibt [architecture.md]
 
 `atlas.js` wählt über die Kartenmarke die Briefzeilen eines Absendeorts. `atlas-person-network.js` nutzt `atlasExchangePairs()` aus `atlas-exchanges.js` und übergibt die ursprünglichen Belegzeilen an die gemeinsame Briefansicht. Der [Ansichtenindex](views.md#karte-mit-personennetz-im-atlas) nennt den Einstieg.
 
-## Startgrafik
+## Einstieg und kleine Figuren
 
-- corpus-list.js - Gemeinsamer Import lokaler XML-Dateilisten für Upload und Startfigur. Er lädt die benannten Dateien relativ zum Manifest und meldet ungültige Einträge und HTTP-Lesefehler.
+- corpus-list.js - Gemeinsamer Import lokaler XML-Dateilisten für `upload.js`. Er lädt die benannten Dateien relativ zum Manifest und meldet ungültige Einträge und HTTP-Lesefehler.
 - atlas-menus.js - `initDisclosureMenus()` für die Menüs der Atlas-Werkzeugleiste: nur eines offen, Schließen bei Außenklick, bei Wegtabben und mit Escape, Fokus zurück zum Menüknopf
 - combobox.js - `createListbox()`, gemeinsamer Tastaturzustand von Suchfeld und Vorschlagsliste für `start-catalog.js` und `collection-search.js`
 - `loading-slow` in `explore.html` und `style.css`: Hinweis „Seite neu laden“ nach zwölf Sekunden Laden, allein über CSS, weil eine ausgefallene Skriptdatei sich nicht selbst melden kann
 - collection-search.js - Bestandssuche auf dem Atlas-Einstieg: zuerst Personen des Hugo Schuchardt Archivs aus `data/atlas/archive-persons.json` mit Sprung ins Profil, dann Personen aus `data/atlas/correspsearch-persons.json` (GND-Register aus BEACON und lobid, `preprocessing/build_correspsearch_persons.py`) und `data/atlas/people.json` (HSA, VIAF), Bestände aus dem Katalog, Zählabfragen und Jahrzehntprofil über die correspSearch-API, Rolle und Jahrzehnt als Parameter `s` und `d`, Öffnen über `atlas.html?source=`
-- start-figures.js - Grafik der Startseite: ein Dashboard der Visualisierungen des Explorers im Kleinen, zusammengesetzt aus dem, was der gewählte Datensatz enthält, links ein Beispielbrief, dessen Zeilen und Marken nummerierte Zeichen teilen. Exporte für `upload.js`: `initStartFigure()`, `showOwnDataset()` für eigene Daten im Browser. Zahlen aus `summarizeLetters()` oder aus `data/examples.json`
-- start-compose.js - `composeFigure()` setzt die Startgrafik nach festen Regeln aus den Aussagen zusammen, die ein Bestand enthält, `missingSentence()` nennt in einem Satz, was ihm fehlt. Rein und für jeden Datensatz gleich
-- start-summary.js - Zusammenfassung eines Datensatzes für die Startgrafik: `STATEMENTS` mit den Aussagen des Datenmodells, `summarizeLetters()` mit den kleinen Aggregaten je Aussage, `recordOf()` für den Beispielbrief, `letterTime()` für die Zeit eines Briefs als Bruchteil eines Jahres. `preprocessing/build_examples.py` bildet dieselben Regeln für das Hugo Schuchardt Archiv nach
-- mini-figures.js - Zeichenteile der kleinen Figuren von Startseite und Startansicht des Explorers: `loadLand()` lädt die Ländergrenzen einmal je Seite, `mapFrame()`, `frameProjection()` und `landPath()` für die kleine Karte, `smallGeometry()` für den kleinen Korrespondenzkreis der Startseite. Auch die Raum-Zeit-Figur nutzt `loadLand()`
+- mini-figures.js - Zeichenteile der kleinen Figuren in der Übersicht: `loadLand()` lädt die Ländergrenzen einmal je Seite, `mapFrame()`, `frameProjection()` und `landPath()` für die kleine Karte. Auch die Raum-Zeit-Figur nutzt `loadLand()`
 
 ## Daten
 
@@ -68,8 +66,8 @@ ES-Module ohne Build-Schritt. Aufbau und Datenfluss beschreibt [architecture.md]
 - letter-filters.js - Prüfung eines Briefs gegen die Filter, gemeinsam für Atlas und `state-manager.js`. `mentionKey` legt fest, unter welchem Schlüssel eine erwähnte Person gezählt wird
 - filter-sidebar.js - Öffnen, Schließen und Briefzahl der Filterseitenleiste in Atlas und Explorer. `follow()` passt sie beim Wechsel der Ansicht an, solange niemand sie bedient hat
 - catalogue-index.js - Wortindex der Personen und Bestände für die Bestandssuche
-- site-frame.js - Projektlinks im Kopf von Startseite und Explorer
-- start-profiles.js - Jahresprofile der Beispielbestände in `index.html` und `atlas.html`
+- site-frame.js - Projektlinks im Fuß des Explorers
+- start-profiles.js - Jahresprofile der Beispielbestände in `atlas.html`
 - briefwechsel.js - die eigenständige Seite `briefwechsel.html`
 - spacetime-renderer.js - Projektion, Länderumrisse und Größenberechnung der drei Raum-Zeit-Ansichten. Zeichnet die Atlasmarken und den Editionsvergleich als SVG und die Bewegung im Atlas als Canvas. Die kontinuierlichen Jahresprofile des Explorers liegen im selben Modul. Die jeweiligen Seiten halten Kamera, Filter und Zugang zu Briefbelegen.
 - utils.js - Escaping (`escapeHtml`, `safeUrl`, `isAllowedJsonPath`), `csvCell`, `downloadFile`, `showToast`, Dialoge (`openModal`, `closeModal`, `enableModalKeyboard` mit Fokusfalle, die nur bei Änderungen an Dialogen prüft), Normdaten (`parseAuthorityRef` mit VIAF in beiden URI-Formen, `parseGeoNamesRef`, `buildAuthorityLink`, `personAuthority`), `classifyDate` (`from` gleich `to` gilt als genaues Datum), `httpErrorMessage` (deutscher Grund, auch ohne Statustext unter HTTP/2), `sameFilterParams` (Zurück-Navigation), `isMultiYearSpan` und `datedYearRange` (Spannen über mehrere Jahre), `ignoreMissingStyleImages` für Symbole, die der Grundkarte fehlen, `personKey`, `placeKey`, `isUnknownPlaceName`, `isKnownPlace` (Platzhalter wie „Unbekannt“ zählen nicht als Ort), `cleanId`, `buildIndices`, `debounce`, reduzierte Bewegung (`prefersReducedMotion`, `motionMs` für D3-Übergänge, `settleWithoutMotion` für Kräftelayouts), `letterRecipients()` für jede Stelle, die Empfänger zählt oder zeigt, `foldText()` als Suchform ohne Diakritika
@@ -87,7 +85,7 @@ ES-Module ohne Build-Schritt. Aufbau und Datenfluss beschreibt [architecture.md]
 
 ## Zusammenfassung und Korb
 
-- research-paths.js - enthält nur `summarizeCorpus()` und `datasetQuality()`. `summarizeCorpus()` ist die Zusammenfassung einer Briefliste, aus der Sidebar, Übersicht, Export und Startseite die Personen und Orte zählen (Orte über `isKnownPlace`), `datasetQuality()` die Datenlage für die Sidebar aus derselben Zusammenfassung. Reine Funktionen über `personKey` und `placeKey`. Der Dateiname ist historisch
+- research-paths.js - enthält nur `summarizeCorpus()` und `datasetQuality()`. `summarizeCorpus()` ist die Zusammenfassung einer Briefliste, aus der Sidebar, Übersicht, Export und Importdialog die Personen und Orte zählen (Orte über `isKnownPlace`), `datasetQuality()` die Datenlage für die Sidebar aus derselben Zusammenfassung. Reine Funktionen über `personKey` und `placeKey`. Der Dateiname ist historisch
 - knowledge-path.js - enthält nur die Korbsteuerung der Sidebar: `initKnowledgePath()` bindet „Zum Wissenskorb“ und „Korb leeren“ und hält Zähler und Abzeichen aktuell, `basketSelectionForView()` wählt, was eine Ansicht in den Korb legt. Der Dateiname ist historisch
 - basket.js - Wissenskorb je Datensatz in localStorage (`initBasket(datasetKey(sourceInfo))`), `addItemsToBasket(type, ids)` mit einer Speicherung und `{added, duplicates, rejected}`, `addLettersToBasket()` mit Hinweistext zur Obergrenze, `addEntityToBasket()` für Person und Ort ohne Briefe, `onBasketChange()` mit Rückgabe zum Abmelden, Tab-Synchronisation, Teilen per URL (`basketToParams()`, `basketFromParams()`, `getSharedBasketDataset()`, `generateBasketUrl()`, `loadBasketFromUrl()` mit Zusammenführen, Format `basket_v=2` und `basket_dataset`)
 

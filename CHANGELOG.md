@@ -6,6 +6,9 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Open one's own letter data from the explorer in one dialog, by file, web address or dropping files on the page. An unreadable source is named with its reason, such as the line of the XML error.
+- Read CMIF files that write the TEI namespace with https or bind it only to an unused prefix, as Spohr Briefe and Bullinger Digital do.
+- Remove the start page. Its addresses lead into the explorer and keep the parameters the explorer reads.
 - Share the search of the letter list and the opened letter by address, and restore both on reload and Back. For an uploaded file they stay out of the visible address, because they can name persons.
 - Export the letters the search of the letter list leaves, and name the search term in the dialog and in the JSON. The export used to hold every letter of the filter.
 - Leave the web address of a letter out of the letter search. Words of the address such as "Graz" or "http" used to match every letter of the Hugo Schuchardt Archiv. A pasted address still finds its letter.

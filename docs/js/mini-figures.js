@@ -1,7 +1,5 @@
-// Drawing parts shared by the small figures of the start page (start-figures.js) and the dashboard
-// of the explorer's start view (views/overview-view.js): the frame and projection of the small
-// map with its country outlines, and the geometry of the small correspondence circle. Both pages
-// draw the same views in small, so they keep one rule for each.
+// Drawing parts of the small figures in the overview (views/overview-view.js): the frame and
+// projection of the small map with its country outlines.
 
 // Country outlines of Natural Earth (public domain), see vendor/natural-earth/PROVENANCE.md
 const LAND_URL = 'vendor/natural-earth/countries-110m.geo.json';
@@ -89,22 +87,4 @@ export function landPath(features, frame, project) {
         });
     });
     return rings.join('');
-}
-
-/**
- * The geometry of the explorer's correspondence circle (egoGeometry() of views/network-view.js),
- * sized to a small figure: the rim fills it, and with an outer ring the rows of mentioned persons
- * sit just outside the rim
- * @param {{egoGeometry: Function}} network - the module views/network-view.js
- * @param {number} width
- * @param {number} height
- * @param {boolean} hasOuter
- */
-export function smallGeometry(network, width, height, hasOuter) {
-    const g = network.egoGeometry(width, height, { hasOuter });
-    const rows = hasOuter ? g.bandRows : 0;
-    const step = 3;
-    const gap = hasOuter ? 8 : 0;
-    const R = Math.max(20, Math.min(width, height) / 2 - 6 - gap - rows * step);
-    return { ...g, R, r0: R * 0.14, bandR0: R + gap, bandStep: step };
 }

@@ -92,7 +92,7 @@ Als Forschende möchte ich auf der Startseite sehen, welche Angaben des Datenmod
 - Jede Angabe führt in die Ansicht, die sie zeigt.
 - Ein Beispielbrief ist in jeder Figur markiert, eigene Daten füllen die Figur ebenso.
 
-Stand: geändert. Startseite, `start-figures.js`. Seit `d38b4c8` erhält eine Angabe, die der Bestand nicht enthält, keinen Platz, und die Teile des Modells stehen ohne sichtbaren Namen ([US-46](#us-46-startseite-aus-dem-zusammengesetzt-was-ein-bestand-enthält)). Was fehlt, nennt ein Satz nur in der Textalternative. Damit erfüllt das Werkzeug das Kriterium „leer und benannt“ nicht mehr, auf Auftrag des Operators. Die Startseite als Figur hat er gutgeheißen, den gebauten Stand nicht gesehen.
+Stand: nicht mehr bedient seit dem 24. Dezember 2026. Die Startseite mit ihrer Figur ist beim Refactoring entfernt worden, ihr Code steht in der Git-Geschichte vor diesem Tag. Ob die Story entfällt oder in der Übersicht aufgeht, ist nicht entschieden. Bis dahin galt: Startseite, `start-figures.js`. Seit `d38b4c8` erhält eine Angabe, die der Bestand nicht enthält, keinen Platz, und die Teile des Modells stehen ohne sichtbaren Namen ([US-46](#us-46-startseite-aus-dem-zusammengesetzt-was-ein-bestand-enthält)). Was fehlt, nennt ein Satz nur in der Textalternative. Damit erfüllt das Werkzeug das Kriterium „leer und benannt“ nicht mehr, auf Auftrag des Operators. Die Startseite als Figur hat er gutgeheißen, den gebauten Stand nicht gesehen.
 
 Aufgabe: Wie viele Briefe des Archivs nennen erwähnte Personen? Antwort: Zahl der Briefe mit mindestens einem Eintrag in `mentions.persons`.
 
@@ -110,9 +110,9 @@ Als Forschende möchte ich auf der Startseite nur die Figuren sehen, die mein Be
 - Das Hugo Schuchardt Archiv ist die Vorgabe. Beispielbestände und eigene Daten stehen in einem Element, eigene Daten werden nach denselben Regeln zusammengesetzt.
 - Jede Zeile des Beispielbriefs und ihre Marke in einer Figur zeigen dieselbe Nummer.
 
-Stand: bedient, nicht abgenommen. Startseite, `start-compose.js` mit `composeFigure()`, `start-figures.js`, gebaut in `d38b4c8`, vom Operator nicht gesehen. Sichtbar sind je ein Reiter für Orte, Personen und Zeit. Sprache, Erwähnungen und Themen nennt nur die Textalternative.
+Stand: nicht mehr bedient seit dem 24. Dezember 2026. Die Startseite mit ihrer Figur ist beim Refactoring entfernt worden, ihr Code steht in der Git-Geschichte vor diesem Tag. Ob die Story entfällt oder in der Übersicht aufgeht, ist nicht entschieden. Bis dahin galt: Startseite, `start-compose.js` mit `composeFigure()`, `start-figures.js`, gebaut in `d38b4c8`, vom Operator nicht gesehen. Sichtbar sind je ein Reiter für Orte, Personen und Zeit. Sprache, Erwähnungen und Themen nennt nur die Textalternative.
 
-Aufgabe: Zeigt die Startseite des Archivs eine Figur zu Poststempeln? Antwort: nein, wenn kein Brief in `hsa-letters.json` ein Feld `postmark` hat.
+Aufgabe: entfällt mit der Startseite.
 
 ### Die vier großen Ansichten
 
@@ -486,7 +486,7 @@ Als Forschende möchte ich eine lokale CMIF-XML-Datei laden, um meine eigenen Ko
 
 - Dateidialog oder Ziehen auf die Seite, Meldung bei ungültigem Format.
 
-Stand: geändert. Im Einstieg des Atlas über „Dateien auswählen“ oder Ziehen auf die Seite, danach öffnet der Atlas den Bestand. Auf der klassischen Startseite über „Eigene CMIF-Datei öffnen“, danach folgt der Konfigurationsdialog.
+Stand: geändert. Im Einstieg des Atlas über „Dateien auswählen“ oder Ziehen auf die Seite, danach öffnet der Atlas den Bestand. Im Explorer über „Eigene Briefdaten öffnen“ oder Ziehen auf die Seite, danach folgt der Dialog mit Umfang und Ergänzungen.
 
 Aufgabe: Laden Sie `docs/data/hsa.xml` als eigene Datei. Erwartet ist entweder der Explorer mit der Zahl aller Briefe oder eine Meldung, die diese Zahl nennt, weil die Datei das Kontingent von sessionStorage überschreiten kann. Antwort: Zahl der `correspDesc` in `hsa.xml`, gleich der Zahl der Briefe in `hsa-letters.json`.
 
@@ -496,7 +496,7 @@ Als Forschende möchte ich eine CMIF-Datei von einer URL laden, um Daten aus Onl
 
 - URL-Feld mit Hinweis bei CORS-Fehlern. URLs der correspSearch-API v2.0 laden alle Trefferseiten bis zu einer Obergrenze, eine Abfrage ohne Treffer öffnet keinen leeren Explorer.
 
-Stand: geändert. Klassische Startseite, „Über eine URL laden“.
+Stand: geändert. Explorer, „Eigene Briefdaten öffnen“, Feld „Adresse im Netz“.
 
 Aufgabe: Laden Sie bei lokalem Server die Adresse `http://localhost:8000/data/hsa.xml`. Antwort wie US-01.
 
@@ -506,7 +506,7 @@ Als Forschende möchte ich eine Edition laden, die je Korrespondenz eine TEI-Dat
 
 - Mehrere Dateien oder eine Dateiliste `?files=`, Briefsätze ohne Umwandlung, übersprungene Dateien gezählt, Einträge gleicher Signatur zusammengeführt ([ADR-009](#adr-009-einträge-gleicher-signatur-sind-ein-brief)).
 
-Stand: bedient. Startseite.
+Stand: bedient. Explorer, „Eigene Briefdaten öffnen“ und `explore.html?files=`.
 
 Aufgabe: keine am HSA, das eine Datei ist. Geprüft wird die Story mit `verification/check-corpus.mjs` am Bestand von Stefan Zweig Digital und mit den Testdateien `test-letter-records*.xml`.
 
@@ -517,7 +517,7 @@ Aufgabe: keine am HSA, das eine Datei ist. Geprüft wird die Story mit `verifica
 Als Forschende möchte ich einen Link zu meiner Auswahl teilen, um Kolleg:innen eine bestimmte Auswahl zu zeigen.
 
 - Ansicht, alle Filter (Zeitraum oder undatiert, Jahr, Sprachen, Person und Gegenüber, Ort, Thema, Qualität, Merkmale), der offene Briefauszug, die Suche der Briefliste (`search`) und der geöffnete Brief (`letter`) stehen in der URL, ein fehlender Parameter bedeutet keinen Filter. Bei hochgeladenen Dateien stehen Suche und Brief nur im Verlauf des Tabs, weil sie Personen nennen können. Die Sortierung der Briefliste steht nicht in der URL.
-- Bei `?json=` sehen Empfänger dieselben Briefe. Bei hochgeladenen Dateien landen sie auf der Startseite mit einem Hinweis.
+- Bei `?json=` sehen Empfänger dieselben Briefe. Bei hochgeladenen Dateien öffnet sich das Hugo Schuchardt Archiv mit einem Hinweis im Importdialog.
 - Ein Ansichtswechsel legt einen Eintrag in der Browser-Historie an, Filteränderungen ersetzen ihn (Entscheidung E1 vom 2026-11-05). Auch die Wahl einer Darstellung, der Wechsel der Person im Profil und im Netzwerk die Wahl von Person, Partner und Briefleiste legen einen Eintrag an. Suche und geöffneter Brief ersetzen den Eintrag. `cs=` enthält eine correspSearch-Abfrage (Entscheidung E3).
 
 Stand: bedient.
@@ -762,12 +762,12 @@ Diese Funktionen sind im Atlas implementiert. Der [Befund zur Bestandsfindung](a
 
 ## Funktionsumfang
 
-Ansichten und Funktionen von `explore.html` und `index.html` mit den Stories, denen sie dienen. Aufbau und Gestaltung beschreiben [architecture.md](architecture.md#module) und [design.md](design.md).
+Ansichten und Funktionen von `explore.html` und `atlas.html` mit den Stories, denen sie dienen. Aufbau und Gestaltung beschreiben [architecture.md](architecture.md#module) und [design.md](design.md).
 
 | Ort | Ansicht oder Funktion | Stories |
 |---|---|---|
 | Einstieg `atlas.html` | Bestandssuche, Jahresprofil des Archivs, Verzeichnis der Ansichten, Import | US-01, US-03, US-38 |
-| klassische Startseite | Startfigur aus dem Bestand, eigene Daten, Adresse | US-01, US-02, US-03, US-38, US-40, US-46 |
+| „Eigene Briefdaten öffnen“ im Explorer | Dateien, Adresse, Ablegen, Dateiliste | US-01, US-02, US-38 |
 | Übersicht | Dashboard, Sprachlegende | US-04, US-16, US-27 |
 | Briefe | Briefliste mit Kalender, Briefdialog | US-12, US-13, US-14, US-39, US-50 |
 | Personen | Liste mit Profil, Netzwerk (Kreis und Gesamtnetz), Erwähnungen, Vergleich | US-09, US-10, US-11, US-23, US-37, US-42, US-49, US-51, US-54 |

@@ -19,7 +19,7 @@ Border-basiertes Design mit Design-Tokens. Werte und Begründungen stehen in [de
 
 ## Ladereihenfolge
 
-Die Seiten laden zuerst die Bibliotheks-Stylesheets aus `../vendor/`. `explore.html`, `index.html`, `wissenskorb.html` und `test.html` laden danach die Schritte 1 bis 5 vollständig und ihre Seiten-Stylesheets. `atlas.html`, `about.html`, `briefwechsel.html` und `edition-cube.html` laden nur `tokens.css` und eigene Dateien. Die Reihenfolge je Seite steht in deren `<head>`:
+Die Seiten laden zuerst die Bibliotheks-Stylesheets aus `../vendor/`. `explore.html`, `wissenskorb.html` und `test.html` laden danach die Schritte 1 bis 5 vollständig und ihre Seiten-Stylesheets. `atlas.html`, `about.html`, `briefwechsel.html` und `edition-cube.html` laden nur `tokens.css` und eigene Dateien. Die Reihenfolge je Seite steht in deren `<head>`:
 
 1. tokens.css - Design-Tokens (`--color-*` mit Tönungen, Zählskala und Backdrops, `--space-*`, `--font-*`, `--radius-*`, `--shadow-*`, Layoutmaße, Übergänge)
 2. base.css - Reset, globale Elemente, `:focus-visible`, `.hidden`, `.visually-hidden`, `.skip-link`, Farbklassen der Präzisionssymbole
@@ -42,7 +42,6 @@ Kein Stylesheet importiert `tokens.css` oder `components.css` erneut, sonst wür
 - filter-sidebar.css - gemeinsame Filterseitenleiste in Atlas und klassischem Explorer, mit Eingabefeldern und mobilem Overlay
 - rail.css - Filtersatz, Sprachlegende und Filtergruppen des klassischen Explorers
 - time.css - Zeitansicht: Jahresprofil und der gewählte Zeitraum in seiner feinsten lesbaren Auflösung
-- upload.css - Startseite, Upload-Zone, Datensatzkarten, Konfigurationsdialog
 - site-frame.css - Kopf und Fuß in der gemeinsamen Form der DHCraft-Projektseiten. Geladen von Einstieg, Explorer, Atlas und Projektseite. Die kopierten Bausteine `assets/dhcraft/dhcraft-tokens.css` und `dhcraft-components.css` bindet keine Seite mehr ein
 - person-profile.css - Profil einer Person auf der Zeitachse
 - calendar-history.css - Kalender und Chronik
@@ -51,8 +50,8 @@ Kein Stylesheet importiert `tokens.css` oder `components.css` erneut, sonst wür
 - wissenskorb.css - Analyseseite des Wissenskorbs
 - test.css - Test-Runner
 - briefwechsel.css und edition-cube.css - je die gleichnamige eigenständige Seite
-- start-catalogue.css und workbench-home.css - Aufbau von Einstieg, klassischer Startseite und Projektseite
-- import-dialog.css - Konfigurationsdialog nach dem Laden eigener Daten in `index.html` und `explore.html`
+- start-catalogue.css und workbench-home.css - Kopfsuche des Atlas und Aufbau von Atlas-Einstieg und Projektseite
+- import-dialog.css - die Dialoge „Briefdaten öffnen“ und „Bestand öffnen“ in `explore.html`
 - spacetime-preview.css - Raum-Zeit-Vorschau im Atlas
 - atlas.css und die Dateien `atlas-*.css` - nur `atlas.html`, je Datei der Teil, den ihr Name nennt
 

@@ -281,7 +281,7 @@ def check_workspace(
 
 def check_import_provenance(page: Page, base: str) -> None:
     docs = ROOT / "docs"
-    page.goto(base.rstrip("/") + "/index.html?dataset=hsa")
+    page.goto(base.rstrip("/") + "/explore.html?json=data/hsa-letters.json&view=overview")
     page.locator("#file-input").set_input_files(
         [docs / "data/atlas/humboldt-bessel.xml", docs / "data/schoenbach.xml"]
     )

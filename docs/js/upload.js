@@ -1,24 +1,30 @@
-import { fetchListedFiles } from './corpus-list.js';
-// Upload Component - Handles CMIF file upload and URL loading
-// Parses CMIF-XML and stores data for visualization
+// Import of one's own letter data in the explorer: files, a web address, files dropped on the page
+// and a file list (?files=). The dialog "Briefdaten öffnen" takes the source and says what went
+// wrong, the dialog "Bestand öffnen" shows the counts and offers additions before the data open.
 
+import { fetchListedFiles } from './corpus-list.js';
 import { addTableCoordinates, datasetImportNotices, importCMIF, parseCMIFFiles } from './cmif-parser.js';
 import { saveDataset } from './session-dataset.js';
 import { isCorrespSearchUrl } from './correspsearch-api.js';
 import { summarizeCorpus } from './research-paths.js';
 import { enrichPersonsBatch } from './wikidata-enrichment.js';
 import { resolveGeoNamesCoordinates, applyCoordinatesToData, analyzeCoordinateNeeds } from './geonames-enrichment.js';
-import { openModal, closeModal, enableModalKeyboard, isAllowedJsonPath, letterParties } from './utils.js';
+import { openModal, closeModal, isAllowedJsonPath, letterParties } from './utils.js';
 import { VIEWS, LETTER_FEATURES } from './constants.js';
-import { initStartFigure, showOwnDataset } from './start-figures.js';
 
-// DOM Elements
-let uploadZone, fileInput, urlInput, urlSubmit;
-let errorMessage, loadingState, loadingText;
-let datasetCards;
+const DEFAULT_PAGE = 'explore.html?json=data/hsa-letters.json&view=overview';
 
-// Config modal elements
-let configModal;
+const dataModal = document.getElementById('data-modal');
+const configModal = document.getElementById('config-modal');
+const fileInput = document.getElementById('file-input');
+const urlInput = document.getElementById('url-input');
+const errorMessage = document.getElementById('error-message');
+const loadingState = document.getElementById('loading-state');
+
+// Read before explore.js writes the address anew
+const startParams = new URLSearchParams(location.search);
+// A file list is the dataset of the page itself, so without it there is nothing behind the dialog
+const fileList = startParams.get('files');
 
 // Pending data for configuration
 let pendingData = null;
@@ -28,232 +34,91 @@ let pendingSourceInfo = null;
 let enrichmentController = null;
 let sourceController = null;
 
-// The element that started loading; it is hidden while loading, so focus returns to it explicitly
-let lastTrigger = null;
+init();
 
-// verification/serve_local_corpus.py mounts a corpus under data/local and binds to the loopback
-// interface only, so the file list can exist only on a loopback host
-const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+function init() {
+    document.getElementById('open-data').addEventListener('click', openDataDialog);
+    document.getElementById('file-choose').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+        const files = [...fileInput.files];
+        // Without the reset, choosing the same file again fires no change event
+        fileInput.value = '';
+        if (files.length) processFiles(files);
+    });
+    document.getElementById('url-form').addEventListener('submit', event => {
+        event.preventDefault();
+        loadUrl(urlInput.value.trim());
+    });
+    dataModal.addEventListener('close', () => {
+        sourceController?.abort();
+        hideLoading();
+        leaveWithoutDataset();
+    });
 
-// Initialize on DOM ready
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-} else {
-    init();
+    document.getElementById('config-skip-btn').addEventListener('click', handleConfigSkip);
+    document.getElementById('config-start-btn').addEventListener('click', handleConfigStart);
+    configModal.addEventListener('close', () => {
+        discardPending();
+        leaveWithoutDataset();
+    });
+    acceptDroppedFiles();
+    // After explore.js has set up the keyboard of the dialogs, which only notices what opens later
+    document.addEventListener('DOMContentLoaded', openFromAddress, { once: true });
 }
 
-async function init() {
-    // Cache DOM elements
-    uploadZone = document.getElementById('upload-zone');
-    fileInput = document.getElementById('file-input');
-    urlInput = document.getElementById('url-input');
-    urlSubmit = document.getElementById('url-submit');
-    errorMessage = document.getElementById('error-message');
-    loadingState = document.getElementById('loading-state');
-    loadingText = document.getElementById('loading-text');
-    datasetCards = document.querySelectorAll('.dataset-card');
-    if (!uploadZone) {
-        fileInput.addEventListener('change', async () => {
-            const files = [...fileInput.files];
-            fileInput.value = '';
-            if (!files.length) return;
-            lastTrigger = fileInput;
-            fileInput.disabled = true;
-            try {
-                if (!configModal) {
-                    const response = await fetch('index.html');
-                    if (!response.ok) throw new Error('Importdialog konnte nicht geladen werden.');
-                    const template = new DOMParser().parseFromString(await response.text(), 'text/html');
-                    configModal = document.importNode(template.getElementById('config-modal'), true);
-                    document.body.append(configModal);
-                    bindConfigModal();
-                }
-                await processFiles(files);
-            } catch (error) {
-                showError(error.message);
-            } finally {
-                fileInput.disabled = false;
-            }
-        });
-        return;
-    }
-    const preview = document.getElementById('classic-preview');
-    const startParams = new URLSearchParams(location.search);
-    let figureReady = false;
-    function openPreview() {
-        if (figureReady || !preview.open) return;
-        figureReady = true;
-        showLocalDataset();
-        initStartFigure({ openOwn: (view, feat) => openOwnData(view, feat) });
-    }
-    preview.addEventListener('toggle', openPreview);
-    const previewLink = location.hash === '#classic-preview' ||
-        ['dataset', 'letter', 'demo'].some(key => startParams.has(key));
-    preview.open = previewLink || startParams.has('files') || startParams.has('notice');
-    openPreview();
-    if (previewLink && !startParams.has('files')) {
-        requestAnimationFrame(() => preview.scrollIntoView({ block: 'start' }));
-    }
-    document.getElementById('own-open').addEventListener('click', () => openOwnData());
-
-    // Config modal
-    configModal = document.getElementById('config-modal');
-
-    setupEventListeners();
-    enableModalKeyboard();
-
-    if (startParams.get('files')) {
-        // The figure links a view of a local edition through here, so view and feat pass on
-        loadFileList(startParams.get('files'), { view: startParams.get('view'), feat: startParams.get('feat') });
+// ?files= names a holding of many files, ?notice= says why a shared link did not open
+function openFromAddress() {
+    if (fileList !== null) {
+        loadFileList(fileList, { view: startParams.get('view'), feat: startParams.get('feat') });
     } else if (startParams.get('notice') === 'dataset-missing') {
-        // explore.html sends links here whose dataset lay only in the sender's tab
-        showError('Der Link gehört zu einem Datensatz, der nur im Browser der teilenden Person geladen war (eigene Datei oder correspSearch-Abfrage). Laden Sie den Datensatz hier erneut.');
+        // explore.js sends links here whose dataset lay only in the sender's tab
+        openDataDialog();
+        showError('Der Link gehört zu Briefdaten, die nur im Browser der teilenden Person geöffnet waren. Öffnen Sie dieselbe Datei hier, um sie zu sehen.');
     }
 }
 
-function setupEventListeners() {
-    // File input change
-    fileInput.addEventListener('change', handleFileSelect);
+function openDataDialog() {
+    hideError();
+    openModal(dataModal);
+}
 
-    // Drag and drop
-    uploadZone.addEventListener('dragover', handleDragOver);
-    uploadZone.addEventListener('dragleave', handleDragLeave);
-    uploadZone.addEventListener('drop', handleDrop);
+function leaveWithoutDataset() {
+    if (fileList !== null) location.replace(DEFAULT_PAGE);
+}
 
-    // The drop zone is the <label> of the file input, so a click opens the picker without a handler
-
-    // URL submit
-    urlSubmit.addEventListener('click', handleUrlSubmit);
-    urlInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') {
-            handleUrlSubmit();
-        }
+// Files dropped anywhere on the page. A dragged text or link keeps the behaviour of the browser.
+function acceptDroppedFiles() {
+    const mark = on => document.body.classList.toggle('drag-over', on);
+    const carriesFiles = event => event.dataTransfer?.types.includes('Files');
+    document.addEventListener('dragover', event => {
+        if (!carriesFiles(event)) return;
+        event.preventDefault();
+        mark(true);
     });
-
-    // Dataset cards
-    datasetCards.forEach(card => {
-        card.addEventListener('click', () => handleDatasetSelect(card));
-        // A native button activates on Enter and Space by itself; a role="button" element needs it
-        if (card.tagName !== 'BUTTON') {
-            card.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleDatasetSelect(card);
-                }
-            });
-        }
+    document.addEventListener('dragleave', event => {
+        if (!event.relatedTarget) mark(false);
     });
-
-    bindConfigModal();
+    document.addEventListener('drop', event => {
+        if (!carriesFiles(event)) return;
+        event.preventDefault();
+        mark(false);
+        if (event.dataTransfer.files.length) processFiles([...event.dataTransfer.files]);
+    });
 }
 
-function bindConfigModal() {
-    if (configModal) {
-        const closeBtn = configModal.querySelector('.modal-close');
-        const skipBtn = document.getElementById('config-skip-btn');
-        const startBtn = document.getElementById('config-start-btn');
-
-        if (closeBtn) closeBtn.addEventListener('click', hideConfigModal);
-        if (skipBtn) skipBtn.addEventListener('click', handleConfigSkip);
-        if (startBtn) startBtn.addEventListener('click', handleConfigStart);
-
-        configModal.addEventListener('click', (e) => {
-            if (e.target === configModal) hideConfigModal();
-        });
-    }
-}
-
-// Drag and drop handlers
-function handleDragOver(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    uploadZone.classList.add('drag-over');
-}
-
-function handleDragLeave(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    uploadZone.classList.remove('drag-over');
-}
-
-function handleDrop(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    uploadZone.classList.remove('drag-over');
-
-    const files = e.dataTransfer.files;
-    if (files.length > 0) {
-        lastTrigger = fileInput;
-        processFiles([...files]);
-    }
-}
-
-// File select handler
-function handleFileSelect(e) {
-    const files = e.target.files;
-    if (files.length > 0) {
-        lastTrigger = fileInput;
-        processFiles([...files]);
-    }
-    // Without the reset, choosing the same file again fires no change event
-    e.target.value = '';
-}
-
-// URL submit handler
-async function handleUrlSubmit() {
-    const url = urlInput.value.trim();
-    lastTrigger = urlInput;
-
-    if (!url) {
-        showError('Bitte geben Sie eine URL ein.');
-        return;
-    }
-
-    if (!isValidUrl(url)) {
-        showError('Bitte geben Sie eine gültige URL ein.');
+async function loadUrl(url) {
+    if (!isWebAddress(url)) {
+        showError('Bitte geben Sie eine vollständige Webadresse ein, die mit https:// beginnt.');
+        urlInput.focus();
         return;
     }
 
     const isApi = isCorrespSearchUrl(url);
-    await runSourceImport(isApi ? 'Lade von correspSearch API...' : 'Lade CMIF von URL...',
+    await runSourceImport(isApi ? 'Briefe werden von correspSearch geladen' : 'Die Datei wird geladen',
         signal => importCMIF(url, (loaded, total) => {
-            if (!signal.aborted) updateLoadingText(total ? `Lade Briefe... ${loaded} von ${total}` : `Lade Briefe... ${loaded}`);
+            if (!signal.aborted) updateLoadingText(total ? `Briefe werden geladen, ${loaded} von ${total}` : `Briefe werden geladen, bisher ${loaded}`);
         }, { signal }),
-        (data, signal) => presentDataset(data, { type: isApi ? 'correspsearch' : 'url', source: url }, signal));
-}
-
-// A corpus mounted under data/local appears as a choice of the figure where its file list
-// exists. The published site carries no such list and is never served from a loopback host, so
-// it does not ask for the list and the choice stays hidden there.
-async function showLocalDataset() {
-    const card = document.getElementById('local-dataset');
-    const choice = document.getElementById('local-dataset-choice');
-    if (!card || !choice || !LOOPBACK_HOSTS.has(window.location.hostname)) return;
-    try {
-        const response = await fetch(card.dataset.files);
-        if (!response.ok) return;
-        const files = (await response.json())?.files;
-        if (!Array.isArray(files) || files.length === 0) return;
-        choice.classList.remove('hidden');
-    } catch {
-        // No local corpus: the choice stays hidden
-    }
-}
-
-// Dataset card handler: a card names either a file list (data-files) or pre-processed JSON (data-json)
-async function handleDatasetSelect(card) {
-    lastTrigger = card;
-    hideError();
-    // An edition published as many files, named by a file list
-    if (card.dataset.files) return loadFileList(card.dataset.files);
-    const jsonUrl = card.dataset.json;
-    if (jsonUrl) {
-        // Pre-processed JSON goes to explore.html by path, which bypasses the sessionStorage size limit
-        const params = new URLSearchParams();
-        params.set('json', jsonUrl);
-        params.set('view', 'overview');
-        window.location.href = `explore.html?${params.toString()}`;
-    }
+        (data, signal) => showConfigDialog(data, { type: isApi ? 'correspsearch' : 'url', source: url }, signal));
 }
 
 /**
@@ -263,13 +128,14 @@ async function handleDatasetSelect(card) {
  */
 async function loadFileList(listPath, { view = null, feat = null } = {}) {
     if (!isAllowedJsonPath(listPath)) {
+        openDataDialog();
         showError('Die Dateiliste muss ein relativer Pfad unter data/ mit der Endung .json sein.');
         return;
     }
-    await runSourceImport('Lade Dateiliste...', async signal => {
+    await runSourceImport('Die Dateiliste wird geladen', async signal => {
         const hashes = [];
         const { texts, names, skipped } = await fetchListedFiles(listPath, (done, total) => {
-            if (!signal.aborted) updateLoadingText(`Lade Dateien... ${done} von ${total}`);
+            if (!signal.aborted) updateLoadingText(`Dateien werden geladen, ${done} von ${total}`);
         }, { signal, keepPartial: true, onBytes: async bytes => {
             if (crypto.subtle) hashes.push(await digestHex(bytes));
         } });
@@ -285,7 +151,12 @@ async function runSourceImport(label, load, show) {
     sourceController?.abort();
     const request = new AbortController();
     sourceController = request;
-    hideError();
+    // A second source replaces one that waits in the dialog with the counts
+    if (pendingData) {
+        discardPending();
+        configModal.classList.add('hidden');
+    }
+    openDataDialog();
     showLoading(label);
     try {
         const data = await load(request.signal);
@@ -293,8 +164,9 @@ async function runSourceImport(label, load, show) {
         await show(data, request.signal);
     } catch (error) {
         if (request.signal.aborted) return;
-        showError(`Fehler beim Laden: ${error.message}`);
         hideLoading();
+        // A bare status from the server gets the sentence it lacks
+        showError(error.message.startsWith('HTTP') ? `Der Server antwortet mit ${error.message}.` : error.message);
     } finally {
         if (sourceController === request) sourceController = null;
     }
@@ -315,9 +187,9 @@ async function fileIdentity(hashes, partial) {
 async function processFiles(files) {
     files = Array.from(files);
     const singleFile = files.length === 1;
-    await runSourceImport(singleFile ? `Verarbeite ${files[0].name}...` : `Verarbeite ${files.length} Dateien...`,
+    await runSourceImport(singleFile ? `${files[0].name} wird gelesen` : `${files.length} Dateien werden gelesen`,
         signal => singleFile ? importCMIF(files[0], null, { signal }) : parseCMIFFiles(files, (done, total) => {
-            if (done % 10 === 0 || done === total) updateLoadingText(`Verarbeite Dateien... ${done} von ${total}`);
+            if (!signal.aborted && (done % 10 === 0 || done === total)) updateLoadingText(`Dateien werden gelesen, ${done} von ${total}`);
         }, null, { signal, forImport: true }),
         async (data, signal) => {
             const hashes = [];
@@ -329,39 +201,10 @@ async function processFiles(files) {
             }
             const identity = await fileIdentity(hashes, data.meta.files?.skipped?.length);
             signal.throwIfAborted();
-            return presentDataset(data, {
+            return showConfigDialog(data, {
                 type: 'file', identity, source: singleFile ? files[0].name : `${data.meta.title} (${data.meta.files.loaded} Dateien)`
             }, signal);
         });
-}
-
-// One's own data, once read: the figure takes them as a further choice and shows which parts of
-// the model they fill; the dialog that leads into the explorer opens at once as before, and
-// "Im Explorer öffnen" brings it back after it was closed
-let ownData = null;
-
-async function presentDataset(data, sourceInfo, signal) {
-    await showConfigDialog(data, sourceInfo, signal);
-    signal?.throwIfAborted();
-    ownData = { data, sourceInfo };
-    try {
-        if (uploadZone) showOwnDataset(data, ownName(data, sourceInfo));
-    } catch (error) {
-        // The figure is an addition; the way into the explorer must not depend on it.
-        console.error('Start figure could not show the loaded data:', error);
-    }
-}
-
-// The name of one's own holding in the choice: the title of the file, else its name or address
-function ownName(data, sourceInfo) {
-    const name = (data.meta?.title || sourceInfo?.source || 'Eigene Daten').trim();
-    return name.length > 40 ? `${name.slice(0, 39)}…` : name;
-}
-
-function openOwnData(view = null, feat = null) {
-    if (!ownData) return;
-    lastTrigger = document.activeElement;
-    showConfigDialog(ownData.data, { ...ownData.sourceInfo, view, feat });
 }
 
 // Show configuration dialog
@@ -369,6 +212,8 @@ async function showConfigDialog(data, sourceInfo, signal) {
     await addTableCoordinates(data);
     signal?.throwIfAborted();
     hideLoading();
+    // Without the close event, which would abort this very import
+    dataModal.classList.add('hidden');
     pendingData = data;
     pendingSourceInfo = sourceInfo;
 
@@ -463,17 +308,12 @@ function resetConfigProgress() {
 }
 
 // Closing also cancels a running enrichment; its results are discarded
-function hideConfigModal() {
+function discardPending() {
     enrichmentController?.abort();
     enrichmentController = null;
-
-    closeModal(configModal);
     resetConfigProgress();
-
     pendingData = null;
     pendingSourceInfo = null;
-
-    if (lastTrigger?.isConnected) lastTrigger.focus();
 }
 
 // Skip enrichment and go directly to visualization
@@ -488,7 +328,7 @@ function handleConfigSkip() {
 async function handleConfigStart() {
     if (!pendingData) return;
 
-    // Local copies: hideConfigModal clears the pending state while the requests below await
+    // Local copies: closing the dialog clears the pending state while the requests below await
     const data = pendingData;
     const sourceInfo = pendingSourceInfo;
     enrichmentController?.abort();
@@ -601,12 +441,14 @@ async function finalizeAndRedirect(data, sourceInfo, signal) {
     } catch (e) {
         if (signal.aborted) return;
         console.error('Could not store dataset in sessionStorage:', e);
-        showError(`Datensatz zu groß für Browser-Speicher (${data.letters?.length || 0} Briefe). Bitte verwenden Sie einen kleineren Datensatz oder das vorprozessierte HSA.`);
-        hideConfigModal();
+        discardPending();
+        configModal.classList.add('hidden');
+        openDataDialog();
+        showError(`Der Bestand ist mit ${(data.letters?.length || 0).toLocaleString('de-DE')} Briefen zu groß für den Speicher dieses Browsers. Öffnen Sie einen kleineren Ausschnitt.`);
         return;
     }
 
-    // The overview unless a link of the start figure asked for a view (and a feature filter); both
+    // The overview unless the address of a file list asked for a view (and a feature filter); both
     // values are checked against the known lists
     const params = new URLSearchParams();
     params.set('view', VIEWS.includes(sourceInfo?.view) ? sourceInfo.view : 'overview');
@@ -634,42 +476,32 @@ function extractEnrichablePersons(letters) {
     return Array.from(persons.values());
 }
 
-// UI helpers: the entries give way to the loading state, switched by the hidden class
-function setInputSectionsHidden(hidden) {
-    document.querySelectorAll('.figure-bar, .model').forEach(el => el.classList.toggle('hidden', hidden));
-}
-
 function showLoading(text) {
-    loadingState.classList.add('active');
-    setInputSectionsHidden(true);
-    if (text) {
-        loadingText.textContent = text;
-    }
+    updateLoadingText(text);
+    loadingState.classList.remove('hidden');
 }
 
 function hideLoading() {
-    loadingState.classList.remove('active');
-    setInputSectionsHidden(false);
+    loadingState.classList.add('hidden');
 }
 
 function updateLoadingText(text) {
-    loadingText.textContent = text;
+    document.getElementById('loading-text').textContent = text;
 }
 
 function showError(message) {
     errorMessage.textContent = message;
-    errorMessage.classList.add('active');
+    errorMessage.classList.remove('hidden');
 }
 
 function hideError() {
-    errorMessage.classList.remove('active');
+    errorMessage.classList.add('hidden');
     errorMessage.textContent = '';
 }
 
-function isValidUrl(string) {
+function isWebAddress(string) {
     try {
-        const url = new URL(string);
-        return url.protocol === 'http:' || url.protocol === 'https:';
+        return /^https?:$/.test(new URL(string).protocol);
     } catch {
         return false;
     }

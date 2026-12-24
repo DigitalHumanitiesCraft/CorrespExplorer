@@ -202,7 +202,7 @@ class Smoke:
         return context
 
     def release_ui_regressions(self) -> None:
-        """Keep filters reachable and preserve the same language colours across pages."""
+        """Keep filters reachable and the focus where the network was left."""
         ctx = self.context()
         page = ctx.new_page()
         for width in (360, 768, 1280):
@@ -214,25 +214,6 @@ class Smoke:
                 "e => e.scrollWidth <= e.clientWidth + 1"
             )
             assert fits, f"language filter overflows at {width}px"
-
-        explorer_colours = page.locator(".language-key__mark").evaluate_all(
-            "els => Object.fromEntries(els.map(e => [e.dataset.key, "
-            "getComputedStyle(e).getPropertyValue('--language').trim()]))"
-        )
-        page.goto(self.base + "index.html?dataset=hsa")
-        page.get_by_role("button", name="Zeit", exact=True).click()
-        page.wait_for_selector(".stmt-key .record-swatch", timeout=30_000)
-        start_colours = page.locator(".stmt-key .record-swatch").evaluate_all(
-            "els => els.map(e => e.style.backgroundColor)"
-        )
-        for colour in explorer_colours.values():
-            rgb = page.evaluate(
-                "colour => { const e = document.createElement('span'); "
-                "e.style.color = colour; document.body.append(e); "
-                "const value = getComputedStyle(e).color; e.remove(); return value; }",
-                colour,
-            )
-            assert rgb in start_colours, f"start figure lacks language colour {colour}"
 
         page.goto(f"{self.base}explore.html?view=network&{HSA}")
         _loaded(page)
@@ -303,7 +284,7 @@ class Smoke:
         fixture = DOCS / "data" / "demo-showcase.xml"
         with self.context() as context:
             page = context.new_page()
-            page.goto(self.base + "index.html?dataset=hsa")
+            page.goto(self.base + "explore.html?view=overview&" + HSA)
             page.set_input_files(
                 "#file-input",
                 [
@@ -356,10 +337,6 @@ class Smoke:
             expect(page.locator("#calendar-history " + selector)).to_be_visible()
             assert parse_qs(urlparse(page.url).query)["view"] == [old]
             views[old] = page.get_attribute(".tab-content.active", "id")
-        # The start page asks for the file list of a local edition, which the published site
-        # lacks (a 404 by design), so from here on only script errors count
-        explorer_errors = list(errors)
-        errors.clear()
         # A fresh context, so no dataset of the visits above is left in the session
         ctx.close()
         ctx = self.context()
@@ -378,36 +355,113 @@ class Smoke:
         )
         shown = page.inner_text("#letters-drawer-count").split(" ")[0].replace(".", "")
         assert shown == str(count), f"tutorial loaded {shown} of {count} letters"
-        notice = page.locator("#error-message").is_visible()
-        page.goto(self.base + "index.html?demo=true")
-        page.wait_for_selector("#model .stmt")
-        start = page.url
+        assert not page.locator("#data-modal").is_visible(), (
+            "a tutorial link shows the missing-dataset notice"
+        )
         ctx.close()
         assert all(v == "timeline-view" for v in views.values()), (
             f"old views opened {views}"
         )
-        assert not notice, "a tutorial link shows the missing-dataset notice"
-        assert "index.html" in start, (
-            f"index.html?demo=true left the start page: {start}"
-        )
-        assert not explorer_errors, (
-            f"{len(explorer_errors)} errors, first: {explorer_errors[0]}"
-        )
-        script_errors = [
-            e for e in errors if not e.startswith("Failed to load resource")
-        ]
-        assert not script_errors, (
-            f"{len(script_errors)} errors, first: {script_errors[0]}"
-        )
+        assert not errors, f"{len(errors)} errors, first: {errors[0]}"
 
     def missing_dataset_notice(self) -> None:
         ctx = self.context()
         page = ctx.new_page()
         page.goto(self.base + "explore.html?view=letters")
-        page.wait_for_url("**/index.html?notice=dataset-missing", timeout=15_000)
-        visible = page.locator("#error-message").is_visible()
+        # The archive opens and the dialog above it says why the shared letters are not there
+        page.wait_for_url(re.compile("json="), timeout=15_000)
+        _loaded(page)
+        dialog = page.locator("#data-modal")
+        expect(dialog.get_by_role("alert")).to_contain_text("Browser der teilenden")
+        assert "notice" not in page.url, page.url
+        page.keyboard.press("Escape")
+        expect(dialog).to_be_hidden()
+        expect(page.locator("#overview-view")).to_be_visible()
         ctx.close()
-        assert visible, "start page shows no notice"
+
+    def import_dialog(self) -> None:
+        """Own data by address, by dropping and by file list, and the reason when none can be read."""
+        drop = """async paths => {
+            const transfer = new DataTransfer();
+            for (const path of paths) {
+                transfer.items.add(new File([await (await fetch(path)).blob()], path.split('/').pop(), { type: 'text/xml' }));
+            }
+            for (const type of ['dragover', 'drop']) {
+                document.body.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer }));
+            }
+        }"""
+        with self.context() as ctx:
+            page = ctx.new_page()
+            dialog = page.locator("#data-modal")
+            counts = page.locator("#config-modal")
+            opener = page.get_by_role("button", name="Eigene Briefdaten öffnen")
+
+            def entry() -> None:
+                page.goto(f"{self.base}explore.html?view=overview&{HSA}")
+                _loaded(page)
+
+            entry()
+            # By keyboard in and out, the focus returns to the entry
+            opener.press("Enter")
+            expect(dialog).to_be_visible()
+            page.keyboard.press("Escape")
+            expect(dialog).to_be_hidden()
+            expect(opener).to_be_focused()
+
+            opener.click()
+            address = dialog.get_by_label("Adresse im Netz")
+            address.fill("schoenbach")
+            address.press("Enter")
+            expect(dialog.get_by_role("alert")).to_contain_text("vollständige Webadresse")
+            address.fill(self.base + "about.html")
+            address.press("Enter")
+            expect(dialog.get_by_role("alert")).to_contain_text("ist eine Webseite")
+            address.fill(self.base + "data/schoenbach.xml")
+            address.press("Enter")
+            expect(counts).to_be_visible()
+            expect(dialog).to_be_hidden()
+            expect(page.locator("#config-letters-count")).to_have_text("5")
+            page.keyboard.press("Escape")
+            expect(counts).to_be_hidden()
+            assert "json=" in page.url
+
+            page.evaluate(drop, ["data/schoenbach.xml", "data/demo-showcase.xml"])
+            expect(counts).to_be_visible()
+            both = page.locator("#config-letters-count").inner_text()
+            # A second drop replaces the one that waits
+            page.evaluate(drop, ["data/schoenbach.xml"])
+            expect(page.locator("#config-letters-count")).to_have_text("5")
+            assert _number(both) > 5
+            page.locator("#config-skip-btn").click()
+            page.wait_for_url(re.compile(r"explore\.html\?view=overview$"))
+            _loaded(page)
+            expect(page.locator("#letters-drawer-count")).to_contain_text("5 ")
+
+            # An edition of many files, as verification/serve_local_corpus.py offers it
+            page.route(
+                "**/data/local/files.json",
+                lambda route: route.fulfill(
+                    json={"files": ["schoenbach.xml", "demo-showcase.xml"]}
+                ),
+            )
+            page.route(
+                "**/data/local/*.xml",
+                lambda route: route.fulfill(
+                    path=DOCS / "data" / urlparse(route.request.url).path.split("/")[-1]
+                ),
+            )
+            listed = "explore.html?files=data/local/files.json&view=letters"
+            page.goto(self.base + listed)
+            expect(page.locator("#config-letters-count")).to_have_text(both)
+            page.locator("#config-skip-btn").click()
+            page.wait_for_url(re.compile(r"explore\.html\?view=letters$"))
+            _loaded(page)
+            # Without the list there is nothing behind the dialog, so closing opens the archive
+            page.goto(self.base + listed.replace("files.json", "missing.json"))
+            expect(dialog.get_by_role("alert")).to_contain_text("404")
+            page.keyboard.press("Escape")
+            page.wait_for_url(re.compile("json="))
+            _loaded(page)
 
     def back_returns_to_previous_view(self) -> None:
         ctx = self.context()
@@ -602,7 +656,7 @@ class Smoke:
             assert parameter(page, "letter") is None
 
             # A search in a local file names persons, so it stays out of the visible address
-            page.goto(self.base + "index.html?dataset=hsa")
+            page.goto(self.base + "explore.html?view=overview&" + HSA)
             page.set_input_files(
                 "#file-input", DOCS / "data" / "test-letter-records.xml"
             )
@@ -668,7 +722,7 @@ class Smoke:
             page = ctx.new_page()
             field = page.locator("#letter-search")
             for name in ("test-letter-records.xml", "demo-showcase.xml"):
-                page.goto(self.base + "index.html?dataset=hsa")
+                page.goto(self.base + "explore.html?view=overview&" + HSA)
                 page.set_input_files("#file-input", DOCS / "data" / name)
                 page.locator("#config-skip-btn").click()
                 page.wait_for_url("**/explore.html*")
@@ -679,10 +733,10 @@ class Smoke:
                     expect(page.locator("#letters-result")).to_contain_text(
                         "Suchbegriff"
                     )
-            while "explore.html" in page.url:
+            while "json=" not in page.url:
                 page.go_back()
             page.go_back()
-            page.wait_for_url("**/explore.html*")
+            page.wait_for_url(lambda url: "json=" not in url)
             _loaded(page)
             page.wait_for_timeout(500)
             expect(page.locator("#letters-view.active")).to_be_visible()
@@ -1180,7 +1234,7 @@ class Smoke:
     def span_bin_and_map_hint(self) -> None:
         ctx = self.context()
         page = ctx.new_page()
-        page.goto(self.base + "index.html?dataset=hsa")
+        page.goto(self.base + "explore.html?view=overview&" + HSA)
         page.set_input_files("#file-input", str(DOCS / "data" / "test-uncertainty.xml"))
         page.click("#config-skip-btn")
         page.wait_for_url("**/explore.html*")
@@ -1557,22 +1611,22 @@ class Smoke:
     def correspsearch_share_link(self) -> None:
         ctx = self.context()
         page = ctx.new_page()
-        page.goto(self.base + "index.html?dataset=hsa")
-        page.locator("#own-data-panel summary").click()
+        page.goto(self.base + "explore.html?view=overview&" + HSA)
+        page.click("#open-data")
         page.fill("#url-input", CS_QUERY)
         page.click("#url-submit")
         page.click("#config-skip-btn", timeout=60_000)
         page.wait_for_url("**/explore.html*")
         _loaded(page)
         link = page.url
-        letters = page.inner_text("#total-letters-count")
+        letters = page.inner_text("#letters-drawer-count")
         ctx.close()
         assert "cs=" in link, f"shared link carries no query: {link}"
         fresh = self.context()
         receiver = fresh.new_page()
         receiver.goto(link)
         _loaded(receiver)
-        received = receiver.inner_text("#total-letters-count")
+        received = receiver.inner_text("#letters-drawer-count")
         fresh.close()
         assert received == letters, f"receiver sees {received}, sender {letters}"
 
@@ -1994,69 +2048,13 @@ class Smoke:
         finally:
             context.close()
 
-    def start_profiles_and_import(self) -> None:
-        """Follow the start page to real year counts and both CMIF import modes."""
-        cases = (
-            ("hsa", "1912", "510"),
-            ("triangle", "1844", "22"),
-            ("schoenbach", "1888", "2"),
-        )
+    def atlas_entry_import(self) -> None:
+        """Open a file and an address from the entry of the Atlas."""
         fixture = DOCS / "data/schoenbach.xml"
         for width, height in ((1280, 800), (360, 740)):
             with self.context() as context:
                 page = context.new_page()
                 page.set_viewport_size({"width": width, "height": height})
-                page.goto(self.base + "index.html#main-content")
-                expect(page.locator("[data-start-example]")).to_have_count(3)
-                expect(page.locator("header #start-catalogue")).to_be_visible()
-                assert page.evaluate(
-                    "document.documentElement.scrollWidth <= innerWidth"
-                )
-                for dataset, year, count in cases:
-                    example = page.locator(f'[data-start-example="{dataset}"]')
-                    expect(example.locator(".start-example__name")).to_have_attribute(
-                        "href", f"atlas.html?dataset={dataset}"
-                    )
-                    chart = example.locator(".start-example__track")
-                    mark = chart.locator(f'[data-year="{year}"]')
-                    expect(mark).to_be_visible()
-                    expect(mark).to_have_attribute("data-count", count)
-                    if dataset == "hsa":
-                        expect(
-                            example.get_by_text("304 ohne eindeutiges Jahr")
-                        ).to_be_visible()
-                    if dataset == "triangle":
-                        expect(
-                            example.get_by_text("10 ohne eindeutiges Jahr")
-                        ).to_be_visible()
-                    if width == 360 and dataset == "hsa":
-                        example.get_by_role("combobox").select_option(
-                            mark.get_attribute("href")
-                        )
-                    elif width == 360:
-                        mark.click()
-                    else:
-                        mark.focus()
-                        mark.press("ArrowRight")
-                        if dataset == "hsa":
-                            expect(chart.locator('[data-year="1913"]')).to_be_focused()
-                        mark.press("Enter")
-                    expect(page.locator("#summary-count")).to_have_attribute(
-                        "data-count", count, timeout=20_000
-                    )
-                    query = parse_qs(urlparse(page.url).query)
-                    assert query.get("dataset") == [dataset]
-                    assert query.get("from") == query.get("to") == [year]
-                    page.go_back()
-                    expect(example.locator(".start-example__track")).to_be_visible()
-
-                catalog = page.get_by_role("combobox", name="Briefbestände suchen")
-                catalog.fill("Hugo Schuchardt")
-                expect(page.get_by_role("option").first).to_be_visible()
-                catalog.press("ArrowDown")
-                catalog.press("Enter")
-                expect(page.locator("#atlas-import-catalog")).to_be_visible()
-
                 page.goto(self.base + "atlas.html#upload-home")
                 with page.expect_file_chooser() as choosing:
                     page.get_by_role("button", name="Dateien auswählen").press("Enter")
@@ -2074,15 +2072,6 @@ class Smoke:
                 expect(page.locator("#summary-count")).to_have_attribute(
                     "data-count", "5"
                 )
-
-        with self.context() as context:
-            page = context.new_page()
-            page.route(
-                "**/data/atlas/example-profiles.json", lambda route: route.abort()
-            )
-            page.goto(self.base + "index.html#main-content")
-            expect(page.locator(".start-example__name:visible")).to_have_count(3)
-            expect(page.locator(".start-example__profile:visible")).to_have_count(0)
 
     def partial_api_imports(self) -> None:
         """Compare both remote imports and exports after page two fails."""
@@ -3059,19 +3048,29 @@ class Smoke:
         finally:
             context.close()
 
-    def start_figure(self) -> None:
-        # The archive's summary is generated in Python (preprocessing/build_examples.py) and
-        # defined in JavaScript (start-summary.js); both must give the same figure
+    def retired_start_page(self) -> None:
+        """The addresses of the start page lead into the explorer and keep what it understands."""
+        letter = _hsa_letters()[5]["id"]
         ctx = self.context()
         page = ctx.new_page()
-        # The plain addresses open the overview, neither of them the retired Atlas entry
-        for entry in ("index.html", "atlas.html", "start.html"):
+        for entry in (
+            "index.html",
+            "atlas.html",
+            "start.html",
+            "index.html?demo=true",
+            "start.html?dataset=hsa#classic-preview",
+        ):
             page.goto(self.base + entry)
             page.wait_for_url("**/explore.html?*view=overview*", timeout=15_000)
             _loaded(page)
             expect(page.locator("#overview-view")).to_be_visible()
+            assert parse_qs(urlparse(page.url).query).keys() == {"json", "view"}, page.url
+        for entry in ("index.html", "start.html"):
+            page.goto(f"{self.base}{entry}?dataset=hsa&view=letters&letter={letter}")
+            page.wait_for_url("**/explore.html?*view=letters*")
+            _loaded(page)
+            expect(page.locator("#letter-modal")).to_be_visible()
         page.goto(self.base + "atlas.html#upload-home")
-        expect(page.locator("#model .stmt")).to_have_count(0)
         expect(page.locator("#upload-home")).to_be_visible()
         # The entry offers the collection search instead of example figures (design.md).
         expect(page.locator("#collection-search-query")).to_be_visible()
@@ -3085,80 +3084,13 @@ class Smoke:
         assert {"118540238", "118510215", "104234644"} <= gnd, (
             "known correspondents missing in the person index"
         )
-        page.goto(self.base + "start.html?dataset=hsa#classic-preview")
-        page.wait_for_selector("#model .stmt")
-        reopened = urlparse(page.url)
-        assert (
-            reopened.path.endswith("/index.html")
-            and reopened.fragment == "classic-preview"
-        )
-        assert parse_qs(reopened.query)["dataset"] == ["hsa"]
-        differs = page.evaluate(
-            "async () => { const { summarizeLetters } = await import('./js/start-summary.js');"
-            " const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x)"
-            " ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x);"
-            " const letters = (await (await fetch('data/hsa-letters.json')).json()).letters;"
-            " const file = (await (await fetch('data/examples.json')).json()).datasets['data/hsa-letters.json'];"
-            " const mine = summarizeLetters(letters);"
-            " return Object.keys(mine).filter(k => canon(mine[k]) !== canon(file[k])); }"
-        )
-        # The archive is the default holding; a statement it does not carry takes no place
-        page.wait_for_function(
-            "document.getElementById('model').dataset.dataset === 'hsa'"
-        )
-        assert page.locator(".stmt--place svg").is_visible()
-        initial_letter = page.url
-        for label, key in (
-            ("Personen", "persons"),
-            ("Zeit", "date"),
-            ("Orte", "place"),
-        ):
-            page.get_by_role("button", name=label, exact=True).click()
-            assert page.locator(f".stmt--{key} svg").is_visible()
-            assert page.locator("#model .stmt").count() == 1
-            assert page.url == initial_letter
-        page.get_by_role("button", name="Personen", exact=True).click()
-        network = page.get_attribute(".stmt--persons a.stmt-label", "href")
-        absent = page.locator(".stmt--postmark").count()
-        # "anderer Brief" steps to the next prepared letter and writes it into the address
-        first = page.inner_text(".record-sender")
-        page.click(".record-other")
-        page.wait_for_url("**letter=*")
-        stepped = page.inner_text(".record-sender")
-        linked = page.url
-        # The address restores dataset and letter; an unknown letter falls back to the first
-        page.goto(linked)
-        page.wait_for_function(
-            "document.getElementById('model').dataset.dataset === 'hsa'"
-        )
-        restored = page.inner_text(".record-sender")
-        page.goto(self.base + "index.html?dataset=hsa&letter=unknown")
-        page.wait_for_function(
-            "document.getElementById('model').dataset.dataset === 'hsa'"
-        )
-        fallback = page.inner_text(".record-sender")
-        # The tutorial left the start page; its address falls back to the archive
-        page.goto(self.base + "index.html?dataset=demo")
-        page.wait_for_function(
-            "document.getElementById('model').dataset.dataset === 'hsa'"
-        )
         ctx.close()
-        assert not differs, f"examples.json differs from start-summary.js in {differs}"
-        assert network == "explore.html?json=data/hsa-letters.json&view=network", (
-            network
-        )
-        assert absent == 0, "the archive shows a postmark statement it does not carry"
-        assert stepped != first and restored == stepped, (
-            f"letter {first} -> {stepped} -> {restored}"
-        )
-        assert fallback == first, f"unknown letter shows {fallback}"
 
     def axe(self, script: str) -> None:
         ctx = self.context()
         page = ctx.new_page()
         violations: list[str] = []
         for url in [
-            "index.html",
             "about.html",
             *(f"explore.html?view={v}&{HSA}" for v in VIEWS),
         ]:
@@ -3217,8 +3149,8 @@ def _checks(
         ),
         ("Atlas catalogue and authority-ID entry points", smoke.atlas_discovery),
         (
-            "Start page: real year profiles, search and CMIF import",
-            smoke.start_profiles_and_import,
+            "Atlas entry: CMIF import by file and address",
+            smoke.atlas_entry_import,
         ),
         (
             "Partial API imports preserve records and provenance in both views",
@@ -3262,8 +3194,12 @@ def _checks(
             smoke.retired_links,
         ),
         (
-            "link without its dataset reaches the start page with a notice",
+            "link without its dataset opens the archive with a notice",
             smoke.missing_dataset_notice,
+        ),
+        (
+            "own data by address, dropped files and file list, with the reason of a failure",
+            smoke.import_dialog,
         ),
         ("Back returns to the previous view", smoke.back_returns_to_previous_view),
         ("Network and topic variants have shareable links", smoke.shared_view_variants),
@@ -3355,7 +3291,7 @@ def _checks(
             smoke.dashboard_time_scale,
         ),
         (
-            "release UI: wrapping language key, shared colours, Escape",
+            "release UI: wrapping language key, Escape",
             smoke.release_ui_regressions,
         ),
         (
@@ -3368,8 +3304,8 @@ def _checks(
             smoke.decision_e8_and_tables,
         ),
         (
-            "start figure: archive summary equals start-summary.js, links and absences",
-            smoke.start_figure,
+            "addresses of the retired start page open the explorer with their parameters",
+            smoke.retired_start_page,
         ),
     ]
     if args.online:

@@ -70,32 +70,6 @@
     text-decoration: underline;
 }
 
-.classic-preview {
-    margin-block-start: var(--space-xl);
-}
-
-.classic-preview > summary {
-    padding-block: var(--space-sm);
-    color: var(--color-link);
-    cursor: pointer;
-}
-
-.classic-preview__workarea {
-    --preview-width: min(calc(100vw - 2 * var(--workbench-gutter)), 105rem);
-    inline-size: var(--preview-width);
-    margin-inline-start: calc((100% - var(--preview-width)) / 2);
-    padding-block-start: var(--space-sm);
-}
-
-.classic-preview__workarea.drag-over {
-    outline: 2px dashed var(--color-link);
-    outline-offset: var(--space-sm);
-}
-
-.classic-preview__workarea .file-entry {
-    margin-block-end: var(--space-lg);
-}
-
 @media (max-width: 900px) {
     .public-foot--workspace :is(.public-project-links a:not(:first-child), .public-link-name) {
         display: none;
@@ -118,12 +92,30 @@
         display: inline-flex;
         align-items: center;
         min-block-size: 44px;
+        text-transform: capitalize;
     }
 
+    /* The button keeps its full name for assistive technology */
+    .dashboard-import__own {
+        display: none;
+    }
 
     .public-foot-actions,
     .public-foot .letters-drawer__line {
         flex-wrap: wrap;
         gap: 0 var(--space-sm);
+    }
+}
+
+/* Just above the width at which the header takes one row, the open view name needs the room */
+@media (min-width: 1180px) and (max-width: 1239px) {
+    .dashboard-import__own {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard-import__what {
+        display: none;
     }
 }

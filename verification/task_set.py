@@ -424,10 +424,6 @@ def _french_overview_selection(page) -> str:
     return _drawer(page)
 
 
-def _postmark_figures(page) -> str:
-    return f"{page.locator('.stmt--postmark').count()} Figuren zu Poststempeln"
-
-
 def _text_contains(needle: str) -> Callable:
     def read(page) -> str:
         found = page.evaluate("n => document.body.textContent.includes(n)", needle)
@@ -546,7 +542,6 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
         )
     )
     correspdesc = xml_text.count("<correspDesc") if xml_text is not None else None
-    postmarks = count(lambda lt: bool(lt.get("postmark")))
 
     def place_years(key: str) -> tuple[int, int, Counter[int]]:
         own = [lt for lt in letters if place_key(lt.get("place_sent")) == key]
@@ -579,7 +574,7 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
     add(
         Task(
             "US-03",
-            "Öffnen Sie das Archiv von der Startseite. Wie viele Briefe nennt der Explorer?",
+            "Öffnen Sie das Archiv. Wie viele Briefe nennt der Explorer?",
             f"{num(total)} Briefe",
             "overview",
             probe=drawer([str(total)]),
@@ -616,28 +611,9 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
             "US-40",
             "Wie viele Briefe des Archivs nennen erwähnte Personen?",
             f"{num(count(lambda lt: bool(lt['mentions']['persons'])))} Briefe",
-            page="index.html",
-            params={"dataset": "hsa"},
-            probe=Probe(
-                _text_contains(num(count(lambda lt: bool(lt["mentions"]["persons"])))),
-                (f"{num(count(lambda lt: bool(lt['mentions']['persons'])))} im Text",),
-            ),
-            manual="Startseite; die Probe sucht die Zahl nur im Text der Seite.",
+            manual="Seit dem Wegfall der Startseite nennt keine Ansicht diese Zahl.",
         )
     )
-    add(
-        Task(
-            "US-46",
-            "Zeigt die Startseite des Archivs eine Figur zu Poststempeln?",
-            "nein" if postmarks == 0 else f"ja, {num(postmarks)} Briefe haben postmark",
-            page="index.html",
-            params={"dataset": "hsa"},
-            probe=Probe(
-                _postmark_figures, ("0 Figuren",) if postmarks == 0 else ("1 Figuren",)
-            ),
-        )
-    )
-
     # Die vier großen Ansichten
     add(
         Task(
@@ -977,9 +953,7 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
             "US-01",
             "Laden Sie docs/data/hsa.xml als eigene Datei. Wie viele Briefe nennt der Explorer oder die Meldung?",
             xml_answer,
-            page="index.html",
-            params={"dataset": "hsa"},
-            manual="Datei-Upload über die Startseite.",
+            manual="Im Explorer über „Eigene Briefdaten öffnen“.",
         )
     )
     add(
@@ -987,9 +961,7 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
             "US-02",
             "Laden Sie bei lokalem Server die Adresse der Datei hsa.xml. Wie viele Briefe?",
             xml_answer,
-            page="index.html",
-            params={"dataset": "hsa"},
-            manual="Im Adressfeld die lokale URL von data/hsa.xml verwenden.",
+            manual="Im Explorer über „Eigene Briefdaten öffnen“, im Adressfeld die lokale URL von data/hsa.xml verwenden.",
         )
     )
     add(
@@ -1186,15 +1158,7 @@ def _normalise(text: str) -> str:
 
 
 def _wait_loaded(page, task: Task) -> None:
-    if task.page == "index.html":
-        page.wait_for_selector("#model .stmt", timeout=60_000)
-        page.wait_for_function(
-            "document.getElementById('model').dataset.dataset === 'hsa'", timeout=60_000
-        )
-    else:
-        page.wait_for_selector(
-            "#loading-overlay.hidden", state="attached", timeout=60_000
-        )
+    page.wait_for_selector("#loading-overlay.hidden", state="attached", timeout=60_000)
     page.wait_for_timeout(800)
 
 

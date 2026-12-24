@@ -2,7 +2,7 @@ import { httpErrorMessage } from './utils.js';
 
 /**
  * Fetch every file a file list names: a JSON document {"files": ["a.xml", …]} with names relative
- * to the list. Shared by the figure and by upload.js, which opens the same edition.
+ * to the list. Used by upload.js and verification/check_local_corpus.py.
  * @param {string} listPath
  * @param {function(number, number): void} [onProgress]
  * @param {{signal?: AbortSignal, keepPartial?: boolean, onBytes?: function(ArrayBuffer): Promise<void>}} [options]
