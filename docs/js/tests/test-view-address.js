@@ -5,7 +5,7 @@ import { assert } from './test-runner.js';
 import { resolveAddress } from '../view-address.js';
 import { VIEWS } from '../constants.js';
 
-const CENTRE = { name: 'Weber, Carl Maria von', count: 6338, total: 10623 };
+const CENTRE = { name: 'Weber, Carl Maria von', count: 6337, total: 10623 };
 const holding = ({ without = [], hasMentions = true, centre = null } = {}) => ({ has: view => !without.includes(view), hasMentions, centre });
 const open = (query, options) => {
     const { params, notice } = resolveAddress(new URLSearchParams(query), holding(options));
@@ -56,7 +56,7 @@ export const ViewAddressTests = {
             run() {
                 assert(open('view=network&variant=whole').params.get('variant') === 'whole', 'ohne zentrale Person');
                 const central = open('view=network&variant=whole&person=1', { centre: CENTRE });
-                assert(central.query === 'view=network&person=1' && central.notice.startsWith('6.338 von 10.623 Briefen sind von oder an Weber, Carl Maria von, '), central.notice);
+                assert(central.query === 'view=network&person=1' && central.notice.startsWith('6.337 von 10.623 Briefen sind von oder an Weber, Carl Maria von, '), central.notice);
                 assert(open('view=network&variant=mentions').params.get('variant') === 'mentions', 'mit Erwähnungen');
                 assert(open('view=network&variant=mentions', { hasMentions: false }).notice, 'ohne Erwähnungen mit Hinweis');
             }
