@@ -203,6 +203,22 @@ Rückmeldungen und Antworten zum Atlas bis zum 24. Dezember 2026 gelten einer Se
 
 Die Sätze des Operators stehen hier wörtlich und vollständig, in der Folge, in der er sie gab, damit sie jeden Umbau überleben. Die Sätze vom 2026-11-14 stammen aus diktierten Eingaben, „Fuse“ ist als „Views“ zu lesen, „Staat“ als „Start“, Namen in eckigen Klammern sind ergänzt. Jeder Satz hat eine Zeile dazu, was daraus folgte und ob es am Bildschirm steht. „Am Bildschirm“ heißt bei den Einträgen vom November im Code am Stand `65ea4b8` vorhanden. Abgenommen hat der Operator nichts davon, seine Zustimmungen sind als solche genannt.
 
+### 2026-12-24, zum ersten fertigen Ausschnitt
+
+Vorgelegt waren fünf Bilder (Start, Thema, einzelner Brief, Start auf Englisch, Handy) und die lokale Adresse, mit der Frage, ob der Rest nach dieser Darstellung gebaut werden soll:
+
+> Ja, so weiterbauen
+
+Kurz danach, noch bevor weitergebaut war:
+
+> also in einem prof ui ist so viel text udn es muss erklärt werdne was die seit emacht?
+
+> aber warum ist das immer der fall? ich sag das die ganze zeit. hast du nicht den ui skill verwendet?
+
+> aber wi ekönne wir das in den skilsl udn claude.md und global wirklich verbessern. udn das ziel sidn wirklichs exzellente ui und design
+
+Stand: offen. Die Zustimmung gilt seit dem Einwand nicht mehr für die Texte der Oberfläche. Der Erklärsatz unter dem Titel, die Zeile „Schuchardt schrieb 289, erhielt 235“ an jedem Namen, „Alle Briefe je Jahr“, „Sortiert nach“ und die Beschriftung der schmalen Übersicht stehen noch am Bildschirm. Ihre Streichung ist vorgeschlagen, ebenso Änderungen an den globalen UI-Regeln und eine Neugestaltung danach. Beides wartet auf seine Antwort.
+
 ### 2026-12-24, Antwort am ersten Halt
 
 Auf die Fragen, welche der früheren Darstellungen etwas wert waren und ob B mit C die Grundlage wird:

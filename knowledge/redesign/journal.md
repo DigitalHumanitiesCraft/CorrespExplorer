@@ -19,7 +19,8 @@ related: [plan]
 ## Open
 
 - The consent to the deletions listed in `research-artefacts/redesign-2026-12/loss-list.md` is not given. No old knowledge document is deleted until it is.
-- The operator has not judged the first slice at the screen. Gate 2 waits for the confirmation of the pattern, and no further view is built before it.
+- The operator first confirmed the pattern of the first slice and then objected to the amount of explanatory text (design.md, Rückmeldungen des Operators). No further view is built before the texts are settled. The proposal to change the interface rules and to redesign the slice with them waits for their answer.
+- The first readers saw pictures with the explanatory sentences. Whether the figure is understood without them is untested.
 - Open since the harvest: whether small built letters may be used in tests, although the project rule forbids them. Until a decision only real files are used.
 - Open since the harvest: the rule that equal letters in different files are named and never merged was decided by a session and never confirmed.
 - Whether the page on five letters in two Schönbach editions stays.
