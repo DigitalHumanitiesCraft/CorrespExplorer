@@ -3,7 +3,7 @@
 
 import { loadUrlDataset, parseCMIF, parseCMIFFiles } from '../cmif-parser.js';
 import { assert } from './test-runner.js';
-import { classifyDate, httpErrorMessage } from '../utils.js';
+import { classifyDate, httpErrorMessage, parseAuthorityRef } from '../utils.js';
 import { letterExportRow } from '../export.js';
 
 export const CMIFParserTests = {
@@ -14,6 +14,29 @@ export const CMIFParserTests = {
     },
 
     tests: [
+        {
+            name: 'Objektkennung eines Briefs bleibt vom Konvolut getrennt und wird keine Adresse',
+            async run() {
+                const { letters: [letter] } = await parseCMIF(`<TEI xmlns="http://www.tei-c.org/ns/1.0">
+                    <teiHeader><fileDesc><publicationStmt><idno type="PID">o:szd.korrespondenzen.alberts-margot</idno></publicationStmt></fileDesc></teiHeader>
+                    <text><body><listBibl><biblFull xml:id="SZDKOR.alberts-margot.1">
+                    <fileDesc><sourceDesc><msDesc><msIdentifier><idno type="signature">SZ-SAM/AK.1</idno>
+                    <altIdentifier><idno type="PID">o:szd.377</idno></altIdentifier>
+                    </msIdentifier></msDesc></sourceDesc></fileDesc>
+                    <profileDesc><correspDesc type="toZweig"/></profileDesc>
+                    </biblFull></listBibl></body></text></TEI>`, null, { sourceReferences: true });
+                assert(letter.objectPids?.join() === 'o:szd.377' && !letter.url, 'Objektverweis ohne Brief-URL');
+            }
+        },
+        {
+            name: 'Leerzeichen am GND-Ziel und abweichender Endbuchstabe der Jean-Paul-Edition',
+            run() {
+                const padded = parseAuthorityRef(' https://d-nb.info/gnd/118534416 ');
+                assert(padded.type === 'gnd' && padded.id === '118534416', 'Verweis auf Forster');
+                const suffix = parseAuthorityRef('https://d-nb.info/gnd/118755544b');
+                assert(suffix.type === 'unknown', 'Endbuchstabe nicht abschneiden');
+            }
+        },
         {
             name: 'Quellenangabe trennt Zitat und eingebetteten Link durch ein Leerzeichen',
             async run() {

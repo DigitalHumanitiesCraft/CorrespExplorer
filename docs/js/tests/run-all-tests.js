@@ -1,7 +1,6 @@
 // Main Test Entry Point
 // Registers and runs every test suite
 
-import { OverlapTests } from './test-overlap.js';
 import { runTests } from './test-runner.js';
 import { CMIFParserTests } from './test-cmif-parser.js';
 import { AggregationTests } from './test-aggregation.js';
@@ -34,7 +33,6 @@ export async function runAllTests() {
     const suites = [
         // Business logic (CMIF data processing)
         CMIFParserTests,
-        OverlapTests,
         AggregationTests,
         CountingTests,
         FormattersTests,

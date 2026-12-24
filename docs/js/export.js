@@ -19,11 +19,7 @@ const BASE_COLUMNS = [
     'topics'
 ];
 
-// Keep the existing Atlas columns at their original offsets as well.
-export function letterColumns(extra = [], afterDates = []) {
-    return [...BASE_COLUMNS, ...extra, 'date_wording', 'date_elements', ...afterDates, 'further_actions_json', 'received_dates', 'field_certainties', 'person_roles_json', 'senders_all'];
-}
-export const LETTER_EXPORT_COLUMNS = letterColumns();
+export const LETTER_EXPORT_COLUMNS = [...BASE_COLUMNS, 'date_wording', 'date_elements', 'further_actions_json', 'received_dates', 'field_certainties', 'person_roles_json', 'senders_all'];
 
 // Several persons in one cell; a semicolon, because names are written "Surname, Forename"
 const RECIPIENT_SEPARATOR = '; ';

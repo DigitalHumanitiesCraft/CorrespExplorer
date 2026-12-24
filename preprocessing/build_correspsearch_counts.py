@@ -1,6 +1,6 @@
 """Add the correspSearch letter count to every person of the collection-search register.
 
-The Atlas collection search ranks persons before it can ask correspSearch for counts. Without a
+The search for published letters ranks persons before it can ask correspSearch for counts. Without a
 count per person it guessed by name match and GND description, so a given name such as "Hugo"
 missed well documented persons. This script asks correspSearch once per person for the number of
 letters (sent and received) and stores it as fourth column of
