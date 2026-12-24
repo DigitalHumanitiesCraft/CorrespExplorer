@@ -245,7 +245,7 @@ Jahre unter 1400 und über 2100, als unplausibel erkannte Jahre, Daten mit nur e
 
 ### Zählregeln
 
-Jede Angabe hat eine Funktion in `utils.js`, die alle Ansichten, der Export und der Wissenskorb verwenden. Ausgenommen sind Startseite und Atlas, die teils eigene Zählungen führen.
+Jede Angabe hat eine Funktion in `utils.js`, die alle Ansichten, der Export und der Wissenskorb verwenden. Ausgenommen ist der Atlas, der teils eigene Zählungen führt.
 
 - Person: `letterParties()` nennt jede Person eines Briefs einmal, mit allen Absendern und Empfängern. Wer einen Brief sendet und empfängt, zählt für ihn einmal. Gesendet und empfangen zählen je Rolle.
 - Platzhalter für Personen: `isUnnamedPerson()` erkennt sie am Namen, auch wenn der Eintrag eine Kennung hat, etwa „N. N.“, „?“ und „Unbekannt“. Beschriebene Unbekannte wie „Unbekannt (Redakteur)“ bleiben Personen. Ein Platzhalter zählt nicht als Person und steht in keiner Rangliste, keinem Netzwerk und keiner Korbauswahl (`namedPersons()`). Seine Briefe zählen weiter, Ranglisten nennen ihre Zahl am Ende (`lettersWithUnnamed()`).
@@ -317,7 +317,7 @@ Das Werkzeug zeigt deshalb keinen Prüfstand von Aussagen, weder bestätigt noch
 
 `preprocessing/build_atlas_people.mjs` erzeugt `docs/data/atlas/people.json` aus den Beteiligten im mitgelieferten HSA-JSON. Pro expliziter Normdaten-URI steht ein Vorschlag. Der [Quellennachweis](../docs/data/atlas/SOURCES.html) nennt Herausgeber und Lizenz. Der Suchmodus kann weitere Normdaten-URIs direkt übernehmen. Eine Namensübereinstimmung setzt keine Übereinstimmung der Personen voraus. Bei einem Ausfall nach der ersten API-Seite bleiben die erfolgreich geladenen Nachweise als Teilbestand mit Abdeckungsangabe in der Datenlage zugänglich.
 
-`preprocessing/build_archive_persons.mjs` erzeugt `docs/data/atlas/archive-persons.json`, das Personenverzeichnis des Hugo Schuchardt Archivs für die Suche auf der Startseite: je Person Name, Schlüssel, Zahl der Briefe von ihr oder an sie und Zahl der Briefe anderer, die sie nennen. Der Bestand selbst ist für die Startseite zu groß. Nach jeder Neuerzeugung von `hsa-letters.json` ist `node preprocessing/build_archive_persons.mjs` zu wiederholen, `test-mentions.js` prüft Stichproben gegen den Bestand.
+`preprocessing/build_archive_persons.mjs` erzeugt `docs/data/atlas/archive-persons.json`, das Personenverzeichnis des Hugo Schuchardt Archivs für die Suche auf der Atlas-Seite: je Person Name, Schlüssel, Zahl der Briefe von ihr oder an sie und Zahl der Briefe anderer, die sie nennen. Der Bestand selbst ist dafür zu groß. Nach jeder Neuerzeugung von `hsa-letters.json` ist `node preprocessing/build_archive_persons.mjs` zu wiederholen, `test-mentions.js` prüft Stichproben gegen den Bestand.
 
 Im Archiv stehen einige Personen als Schreibende ohne Kennung und als Genannte mit einer Kennung der Edition (`hsa_person`), zum Beispiel Elisabeth Gröber. `mentionKeyIn()` in `utils.js` verbindet sie über den gleichen Namen innerhalb eines Bestands.
 

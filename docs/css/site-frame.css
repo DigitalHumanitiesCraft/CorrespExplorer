@@ -92,7 +92,6 @@
         display: inline-flex;
         align-items: center;
         min-block-size: 44px;
-        text-transform: capitalize;
     }
 
     /* The button keeps its full name for assistive technology */
@@ -117,5 +116,9 @@
 @media (max-width: 480px) {
     .dashboard-import__what {
         display: none;
+    }
+
+    .dashboard-import__data {
+        text-transform: capitalize;
     }
 }

@@ -9,7 +9,7 @@ import { isCorrespSearchUrl } from './correspsearch-api.js';
 import { summarizeCorpus } from './research-paths.js';
 import { enrichPersonsBatch } from './wikidata-enrichment.js';
 import { resolveGeoNamesCoordinates, applyCoordinatesToData, analyzeCoordinateNeeds } from './geonames-enrichment.js';
-import { openModal, closeModal, isAllowedJsonPath, letterParties } from './utils.js';
+import { openModal, isAllowedJsonPath, letterParties } from './utils.js';
 import { VIEWS, LETTER_FEATURES } from './constants.js';
 
 const DEFAULT_PAGE = 'explore.html?json=data/hsa-letters.json&view=overview';
@@ -228,6 +228,7 @@ async function showConfigDialog(data, sourceInfo, signal) {
     const enrichableCount = extractEnrichablePersons(data.letters || []).length;
 
     // Update modal content
+    document.getElementById('config-source').textContent = sourceInfo?.source || data.meta?.title || '';
     // A correspSearch query above the letter cap loads only its first pages
     document.getElementById('config-letters-count').textContent = data.meta?.truncated && data.meta.total_hits
         ? `${letterCount.toLocaleString('de-DE')} von ${data.meta.total_hits.toLocaleString('de-DE')}`

@@ -6,7 +6,7 @@
 // exchange alone. Every mark opens its letters in the drawer (US-05, US-47).
 
 import { NO_LANGUAGE } from '../constants.js';
-import { axisYear, escapeHtml, letterSenders, letterRecipients, namedPersons, personKey, findCorrespondent, subjectsByKey } from '../utils.js';
+import { axisYear, escapeHtml, letterSenders, namedPersons, personKey, findCorrespondent, subjectsByKey } from '../utils.js';
 import { isLetterBetween, state } from '../state-manager.js';
 import { formatNumber as fmt, formatSingleDate } from '../formatters.js';
 import { languageCategory, languageColor, languageOrder } from '../selection-ui.js';

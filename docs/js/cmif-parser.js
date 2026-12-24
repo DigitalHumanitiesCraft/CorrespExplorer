@@ -82,7 +82,12 @@ export async function parseCMIF(source, onProgress = null, { merge = true, sourc
     }
 
     const parser = new DOMParser();
-    const doc = parser.parseFromString(normalizeTeiNamespace(xmlString), 'application/xml');
+    let doc = parser.parseFromString(xmlString, 'application/xml');
+    // Only a file without a single letter in the TEI namespace is repaired, so a valid one stays as is
+    if (!doc.querySelector('parsererror') && !doc.getElementsByTagNameNS(TEI_NS, 'correspDesc').length) {
+        const repaired = normalizeTeiNamespace(xmlString);
+        if (repaired !== xmlString) doc = parser.parseFromString(repaired, 'application/xml');
+    }
 
     const parseError = doc.querySelector('parsererror');
     if (parseError) {

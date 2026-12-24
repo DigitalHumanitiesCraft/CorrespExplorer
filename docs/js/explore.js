@@ -1194,7 +1194,7 @@ function buildFeatureFilter() {
     if (!group || !container) return;
     // A quality filter that would keep every letter or none says nothing about this dataset
     const qualityTests = {
-        'filter-precise-dates': l => l.datePrecision === 'day',
+        'filter-precise-dates': l => l.datePrecision === 'day' && !l.dateImplausible,
         'filter-known-persons': l => Boolean(l.sender && l.recipient && [...letterSenders(l), ...letterRecipients(l)].every(p => p.id)),
         'filter-located-places': l => Boolean(placeCoordinates(l.place_sent))
     };
@@ -1321,7 +1321,8 @@ function paramsForView(view, urlParams) {
 
 const FILTER_STEP_MS = 800;
 let lastFilterChange = -Infinity;
-let closedLetterQuery = null;
+// The entry the reader stands on, to compare it with the one a popstate arrives at
+let currentEntry = { query: '', closedLetter: false };
 
 function updateUrlState(variantNavigation = false) {
     const urlParams = routeParams();
@@ -1353,29 +1354,41 @@ function updateUrlState(variantNavigation = false) {
     const comparisonStep = newParams.get('view') === 'comparison' && urlParams.get('compareMode') !== newParams.get('compareMode');
     // Every filter is a step, so Back undoes one at a time. The changes of one drag or one run of
     // ticks follow each other quickly and stay one step
-    const filterChanged = !sameFilterParams(urlParams, newParams);
+    const filterChanged = !sameFilterParams(withoutDrawer(urlParams), withoutDrawer(newParams));
     const filterStep = filterChanged && performance.now() - lastFilterChange > FILTER_STEP_MS;
     if (filterChanged) lastFilterChange = performance.now();
     // An opened letter is a step, so Back closes it. Leafing on inside the dialog is none
     const letterStep = newParams.has('letter') && !urlParams.has('letter');
-    // Closing it otherwise leaves two equal entries; Back passes over the second one
-    closedLetterQuery = urlParams.has('letter') && !newParams.has('letter') ? newParams.toString()
-        : closedLetterQuery === newParams.toString() ? closedLetterQuery : null;
+    // Closing it otherwise leaves its entry equal to the one before; Back and Forward pass over it
+    const closing = urlParams.has('letter') && !newParams.has('letter');
     if (historyReady && (viewChanged || filterStep || letterStep || variantNavigation || networkStep || personStep || comparisonStep)) {
         window.history.pushState(entry, '', newUrl);
     } else {
+        if (closing || window.history.state?.closedLetter) entry.closedLetter = true;
         window.history.replaceState(entry, '', newUrl);
     }
+    rememberEntry(newParams);
+}
+
+function withoutDrawer(params) {
+    const copy = new URLSearchParams(params);
+    copy.delete('drawer');
+    return copy;
+}
+
+function rememberEntry(params) {
+    currentEntry = { query: params.toString(), closedLetter: Boolean(window.history.state?.closedLetter) };
 }
 
 // Reuse the loaded dataset for history entries in this workspace, including partial imports.
 function handleHistoryNavigation() {
     const params = routeParams();
     lastFilterChange = -Infinity;
-    const passOver = closedLetterQuery !== null && !window.location.hash && params.toString() === closedLetterQuery;
-    closedLetterQuery = null;
-    if (passOver) {
-        window.history.back();
+    const left = currentEntry;
+    rememberEntry(params);
+    if (!window.location.hash && params.toString() === left.query && left.closedLetter !== currentEntry.closedLetter) {
+        if (left.closedLetter) window.history.back();
+        else window.history.forward();
         return;
     }
     const view = params.get('view');

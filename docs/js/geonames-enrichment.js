@@ -41,6 +41,7 @@ async function sparqlQuery(query) {
 export async function resolveGeoNamesCoordinates(geonamesIds, onProgress = null, signal = null) {
     const results = {};
     const total = geonamesIds.length;
+    const failures = { wikidata: 0, geonames: 0 };
     let processed = 0;
 
     // Check cache first
@@ -65,22 +66,35 @@ export async function resolveGeoNamesCoordinates(geonamesIds, onProgress = null,
         if (signal?.aborted) break;
         const batch = uncachedIds.slice(i, i + BATCH_SIZE);
 
-        const batchResults = await resolveBatch(batch);
+        const batchResults = await resolveBatch(batch).catch(error => {
+            console.error('Error resolving GeoNames batch:', error);
+            return null;
+        });
+        // Two failures in a row: the service is away, and the rest would only wait for it
+        failures.wikidata = batchResults ? 0 : failures.wikidata + 1;
+        if (failures.wikidata >= 2) break;
 
-        for (const [id, coords] of Object.entries(batchResults)) {
+        for (const [id, coords] of Object.entries(batchResults || {})) {
             results[id] = coords;
             cache[id] = coords; // Update cache
         }
 
         // Wikidata often keeps only one of several GeoNames numbers of a town, so Zurich or Bern can
         // be missing there; GeoNames knows every number of its own
-        const unknown = batch.filter(id => !batchResults[id]);
+        const unknown = batchResults ? batch.filter(id => !batchResults[id]) : [];
+        const known = batch.length - unknown.length;
+        let done = 0;
         let asked = 0;
         await Promise.all(Array.from({ length: 4 }, async () => {
-            while (asked < unknown.length && !signal?.aborted) {
+            while (asked < unknown.length && !signal?.aborted && failures.geonames < MAX_GEONAMES_FAILURES) {
                 const id = unknown[asked++];
-                const coords = await askGeoNames(id, signal);
-                if (coords) results[id] = cache[id] = coords;
+                try {
+                    const coords = await askGeoNames(id, signal);
+                    if (coords) results[id] = cache[id] = coords;
+                } catch {
+                    failures.geonames++;
+                }
+                onProgress?.(processed + known + ++done, total);
             }
         }));
 
@@ -98,6 +112,9 @@ export async function resolveGeoNamesCoordinates(geonamesIds, onProgress = null,
     // Save updated cache
     saveCache(cache);
 
+    if (!Object.keys(results).length && (failures.wikidata || failures.geonames) && !signal?.aborted) {
+        throw new Error('Wikidata und GeoNames antworten nicht');
+    }
     return results;
 }
 
@@ -125,41 +142,32 @@ async function resolveBatch(geonamesIds) {
         }
     `;
 
-    try {
-        const response = await sparqlQuery(query);
-
-        if (response.results && response.results.bindings) {
-            for (const binding of response.results.bindings) {
-                const id = binding.geonamesId.value;
-                results[id] = {
-                    lat: parseFloat(binding.lat.value),
-                    lon: parseFloat(binding.lon.value),
-                    name: binding.labelDe?.value || binding.label?.value || null
-                };
-            }
-        }
-    } catch (error) {
-        console.error('Error resolving GeoNames batch:', error);
-        // Don't throw - return partial results
+    const response = await sparqlQuery(query);
+    for (const binding of response.results?.bindings || []) {
+        results[binding.geonamesId.value] = {
+            lat: parseFloat(binding.lat.value),
+            lon: parseFloat(binding.lon.value),
+            name: binding.labelDe?.value || binding.label?.value || null
+        };
     }
-
     return results;
 }
 
+// GeoNames is asked for one place at a time; after this many failures it counts as away
+const MAX_GEONAMES_FAILURES = 4;
+
+// The coordinates of one place, null where GeoNames has none; throws when the service fails
 async function askGeoNames(id, signal) {
-    try {
-        const limit = AbortSignal.timeout(10_000);
-        const response = await fetch(`https://sws.geonames.org/${encodeURIComponent(id)}/about.rdf`,
-            { signal: signal ? AbortSignal.any([signal, limit]) : limit });
-        if (!response.ok) return null;
-        const rdf = new DOMParser().parseFromString(await response.text(), 'application/xml');
-        const value = tag => rdf.getElementsByTagNameNS('*', tag)[0]?.textContent;
-        const lat = parseFloat(value('lat'));
-        const lon = parseFloat(value('long'));
-        return Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon, name: value('name') || null } : null;
-    } catch {
-        return null;
-    }
+    const limit = AbortSignal.timeout(10_000);
+    const response = await fetch(`https://sws.geonames.org/${encodeURIComponent(id)}/about.rdf`,
+        { signal: signal ? AbortSignal.any([signal, limit]) : limit });
+    if (response.status === 429 || response.status >= 500) throw new Error(`GeoNames: ${response.status}`);
+    if (!response.ok) return null;
+    const rdf = new DOMParser().parseFromString(await response.text(), 'application/xml');
+    const value = tag => rdf.getElementsByTagNameNS('*', tag)[0]?.textContent;
+    const lat = parseFloat(value('lat'));
+    const lon = parseFloat(value('long'));
+    return Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon, name: value('name') || null } : null;
 }
 
 /**

@@ -22,7 +22,7 @@ The classic Explorer integrates correspondence comparison into the Persons area.
 
 CorrespExplorer reads [CMIF](https://github.com/TEI-Correspondence-SIG/CMIF), the TEI-based Correspondence Metadata Interchange Format, and TEI letter records containing `correspDesc`. Several files can be loaded as one collection. Source URLs and [correspSearch](https://correspsearch.net) results are additional entry points.
 
-Local files are processed in the browser. A shared link reconstructs a selection when the recipient can access the data. Source URLs, correspSearch queries, optional Wikidata enrichment and the OpenFreeMap basemap contact external services. Dependencies and fonts ship with the application.
+Local files are processed in the browser. A shared link reconstructs a selection when the recipient can access the data. Source URLs, correspSearch queries, optional enrichment from Wikidata and GeoNames and the OpenFreeMap basemap contact external services. Dependencies and fonts ship with the application.
 
 A chart describes the records available in the collection. For example, two people may exchange letters or one may be mentioned in a letter to someone else. The application preserves that distinction and makes records without a uniquely assignable year separately accessible. See the [data and rights inventory](knowledge/data.md) and the [uncertainty rules](knowledge/uncertainty-specification.md).
 

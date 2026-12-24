@@ -94,7 +94,7 @@
         </nav>
         <div class="nav-links">
             <button type="button" id="sidebar-toggle" class="nav-link filter-sidebar-toggle" aria-controls="explore-sidebar" aria-expanded="false" hidden>Filter</button>
-            <button type="button" id="open-data" class="dashboard-import" aria-label="Eigene Briefdaten öffnen"><span class="dashboard-import__own">Eigene </span><span class="dashboard-import__what">Briefdaten </span>öffnen</button>
+            <button type="button" id="open-data" class="dashboard-import" aria-label="Eigene Briefdaten öffnen"><span class="dashboard-import__own">Eigene </span><span class="dashboard-import__what">Brief</span><span class="dashboard-import__data">daten </span>öffnen</button>
             <button type="button" class="nav-link" popovertarget="dashboard-tools" aria-label="Weitere Werkzeuge">Mehr</button>
             <div id="dashboard-tools" popover>
             <a href="explore.html?json=data/hsa-letters.json&amp;view=comparison&amp;compareA=34446283&amp;compareB=18030027&amp;compareYear=1913" class="nav-link">HSA-Briefwechsel vergleichen</a>
@@ -507,7 +507,7 @@
                             <i class="fas fa-info-circle" aria-hidden="true"></i>
                             <div class="info-banner-content">
                                 <strong><span id="places-missing-count">0</span> ohne Koordinaten</strong>
-                                <p>Diese Orte erscheinen nicht auf der Karte.</p>
+                                <p>Diese Orte erscheinen nicht auf der Karte. Das Nachladen fragt Wikidata und GeoNames nach ihren Kennungen.</p>
                             </div>
                             <button id="resolve-coords-btn" class="btn btn-secondary btn-sm">
                                 <i class="fas fa-globe" aria-hidden="true"></i> Koordinaten nachladen
@@ -890,14 +890,14 @@
                 <button class="modal-close" aria-label="Schließen">&times;</button>
             </div>
             <div class="modal-body">
-                <p>CMIF ist das Austauschformat, in dem Editionen die Metadaten ihrer Briefe veröffentlichen.</p>
+                <p>Wählen Sie eine CMIF-Datei (.xml). In diesem Format veröffentlichen Editionen, wer wem wann und von wo geschrieben hat. Ihre Datei bleibt im Browser.</p>
                 <div class="data-source">
                     <input id="file-input" class="hidden" type="file" accept=".xml,application/xml,text/xml" multiple>
                     <button type="button" id="file-choose" class="btn btn-primary">Dateien auswählen</button>
                     <span class="data-source__drop">oder auf die Seite ziehen</span>
                 </div>
                 <form id="url-form" novalidate>
-                    <label for="url-input">Adresse im Netz</label>
+                    <label for="url-input">Oder Webadresse einer CMIF-Datei</label>
                     <div class="data-source">
                         <input type="url" id="url-input" class="data-source__url" placeholder="https://" autocomplete="off" spellcheck="false">
                         <button type="submit" id="url-submit" class="btn btn-secondary">Laden</button>
@@ -918,20 +918,21 @@
             </div>
             <div class="modal-body">
                 <!-- Dataset Summary -->
+                <p class="config-source" id="config-source"></p>
                 <p class="config-summary" id="config-summary"><span id="config-letters-count">0</span> Briefe, <span id="config-persons-count">0</span> Personen, <span id="config-places-count">0</span> Orte</p>
 
                 <p class="config-hint hidden" id="config-import-status" role="status"></p>
 
                 <!-- Enrichment Options -->
                 <div class="config-section">
-                    <p class="config-hint">Diese Angaben lassen sich aus Wikidata und GeoNames ergänzen:</p>
+                    <p class="config-hint">Diese Angaben lassen sich ergänzen. Dafür gehen nur die Kennungen der Orte und Personen an Wikidata und GeoNames, nicht Ihre Datei:</p>
 
                     <div class="config-option" id="config-option-coordinates">
                         <label class="config-checkbox">
                             <input type="checkbox" id="enrich-coordinates" checked>
                             <span class="checkmark"></span>
                             <span class="config-label">
-                                <strong>Koordinaten der Orte für die Karte</strong>
+                                <strong>Koordinaten für Orte, die sonst auf der Karte fehlen</strong>
                                 <span class="config-sublabel" id="enrich-coordinates-info">0 Orte mit GeoNames-ID</span>
                             </span>
                         </label>

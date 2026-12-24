@@ -59,9 +59,9 @@ Das Werkzeug wird am Briefbestand des Hugo Schuchardt Archivs der Universität G
 
 - Datenformat: CMIF der TEI Correspondence SIG und TEI mit `correspDesc` in Briefsätzen
 - Personen: VIAF, GND, Library of Congress und Bibliothèque nationale de France als Normdaten-URIs, sonst die Registerkennung der Edition
-- Orte: GeoNames, Koordinaten aus Wikidata
+- Orte: GeoNames, Koordinaten aus Wikidata und GeoNames
 - Sprachen: ISO 639 und Lexvo-URIs
-- Anreicherung auf ausdrückliche Aktion: Wikidata für Lebensdaten, Berufe, Porträts und Koordinaten
+- Anreicherung auf ausdrückliche Aktion: Wikidata für Lebensdaten, Berufe, Porträts und Koordinaten, GeoNames für Koordinaten, die Wikidata nicht führt
 
 ## Technische Umsetzung
 

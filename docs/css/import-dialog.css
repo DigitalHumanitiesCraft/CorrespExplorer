@@ -83,6 +83,12 @@ body.drag-over::after {
 }
 
 /* Config Checkbox */
+.config-source {
+    margin-bottom: var(--space-xs);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
 .config-option {
     margin-bottom: var(--space-md);
 }

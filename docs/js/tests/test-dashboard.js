@@ -33,7 +33,7 @@ export const DashboardTests = {
         {
             name: 'monthCounts: Bestand aus einem Jahr, nur ein Jahr genannt zählt in keinem Monat',
             run() {
-                const counts = monthCounts([{ date: '1649-05-10', year: 1649 }, { date: '1649-05-21', year: 1649 }, { date: '1649-09-17', year: 1649 }, { date: '1649', year: 1649 }, { date: null, year: null }]);
+                const counts = monthCounts([{ date: '1649-05-10', year: 1649 }, { date: '1649-05-21', year: 1649 }, { date: '1649-09-17', year: 1649 }, { date: '1649', year: 1649 }, { date: '1649-01-01', dateTo: '1649-12-31', datePrecision: 'range', year: 1649 }, { date: null, year: null }]);
                 assertEqual(counts.join(','), '0,0,0,0,2,0,0,0,1,0,0,0', 'Mai und September 1649');
             }
         },

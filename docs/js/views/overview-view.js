@@ -482,16 +482,23 @@ function yearGeometry(box) {
 function renderLetterCount() {
     const selected = deps.getFilteredLetters();
     setCount('dash-letters-count', ofLetters(selected.length, model.letters.length));
+    if (model.years.size === 1) {
+        const missing = selected.length - monthCounts(selected).reduce((sum, n) => sum + n, 0);
+        setCount('dash-undated', missing ? `${countOf(missing, selected.length, 'Briefe', 'Briefen')} ohne genauen Monat` : '');
+        return;
+    }
     setCount('dash-undated', gapText(selected.filter(l => axisYear(l) === null).length, selected.length, 'ohne genaues Jahr'));
 }
 
 /**
- * Letters per month, index 0 for January; a letter dated only to its year is in no month
+ * Letters per month, index 0 for January; a letter dated only to its year or to a span over
+ * several months is in no month
  */
 export function monthCounts(letters) {
     const counts = new Array(12).fill(0);
     letters.forEach(letter => {
-        const month = axisYear(letter) === null ? NaN : Number(/^-?\d{4}-(\d{2})/.exec(letter.date || '')?.[1]);
+        const span = letter.dateTo && String(letter.dateTo).slice(0, 7) !== String(letter.date).slice(0, 7);
+        const month = span || axisYear(letter) === null ? NaN : Number(/^-?\d{4}-(\d{2})/.exec(letter.date || '')?.[1]);
         if (month >= 1 && month <= 12) counts[month - 1]++;
     });
     return counts;

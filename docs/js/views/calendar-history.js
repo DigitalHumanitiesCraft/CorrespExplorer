@@ -293,13 +293,15 @@ function calendar({host, letters, allLetters, params, onChange, showLetterDetail
         const byDay = weekdays.map(() => []);
         const partial = [];
         let precise = 0;
+        let early = 0;
         for (const y of displayed) {
             partial.push(...years.get(y).partial);
             for (const [iso, hits] of years.get(y).days) {
                 const date = new Date(iso);
                 groups.set(iso, {label: dayLabel(date), letters: hits});
                 precise += hits.length;
-                if (y >= WEEKDAYS_FROM) for (const letter of hits) byDay[weekday(date)].push(letter);
+                if (y < WEEKDAYS_FROM) early += hits.length;
+                else for (const letter of hits) byDay[weekday(date)].push(letter);
             }
         }
         for (const [monday, hits] of weeks) groups.set('week-' + monday, { label: weekLabel(monday), letters: hits });
@@ -352,8 +354,8 @@ function calendar({host, letters, allLetters, params, onChange, showLetterDetail
             (busiestMonth ? ', aller Monate: ' + busiestMonth.label + ' (' + formatNumber(busiestMonth.n) + ')' : '') : '';
         details.innerHTML = `${precise ? `<div class="ch-legend">${count(precise)} mit genauem Tag
             ${whole !== years ? '<span><i class="ch-level-excluded"></i>außerhalb der Auswahl</span>' : ''}</div>
-            ${maximum ? `<div class="ch-weekdays" role="group" aria-label="Briefe nach Wochentag">${distribution.join('')}</div>`
-                : '<p>Vor 1700 ohne Wochentage, weil die Quellen julianisch oder gregorianisch datieren.</p>'}` : ''}
+            ${maximum ? `<div class="ch-weekdays" role="group" aria-label="Briefe nach Wochentag">${distribution.join('')}</div>` : ''}
+            ${early ? `<p>${count(early)} vor 1700 ohne Wochentag, weil die Quellen julianisch oder gregorianisch datieren.</p>` : ''}` : ''}
             <div class="ch-links">${loose.join('')}</div>
             ${peaks ? '<p>' + peaks + '</p>' : ''}`;
         host.querySelectorAll('[data-hit], [data-date]').forEach(node => node.setAttribute('aria-pressed','false'));

@@ -56,6 +56,13 @@ Ohne Entscheidung möglich:
 - Korrigiert, dritter Schritt: Jeder Filter und jeder geöffnete Brief ist ein eigener Schritt im Verlauf. Das ersetzt die Entscheidung E1 vom 2026-11-05, weil „Zurück“ mehrere Filter zugleich verwarf und bei offenem Brief die Ansicht verließ. Test `back_undoes_one_step`.
 - Belege: Test `monthCounts` in `test-dashboard.js`, Browsersuite vollständig bestanden, Lavater im Browser mit Zürich auf der Karte.
 
+### 2026-12-24 Unabhängige Durchsicht des zusammengeführten Stands
+
+- Anlass: Ein Subagent ohne Vorwissen prüfte die Commits 2baac57 bis ba62a3a im Code und im Browser.
+- Befund: Kein Datenverlust und kein Abfluss lokaler Daten. Die Monatsfigur zählte Zeiträume im Anfangsmonat, der Eintrag eines geschlossenen Briefs hinterließ ein wirkungsloses „Zurück“, ein Ausfall von Wikidata oder GeoNames wurde nicht gemeldet und konnte lange dauern, die Namensraum-Reparatur konnte eine gültige Datei treffen.
+- Korrigiert: Alle diese Punkte, dazu der Hinweis auf Briefe vor 1700 im Kalender über mehrere Jahre und überholte Angaben in README, `CLAUDE.md` und Wissensdokumenten. Die Briefleiste ist außerhalb des Netzwerks kein Schritt im Verlauf. Die Dialoge nennen Dateityp, Dateiname und was an fremde Dienste geht.
+- Belege: `back_undoes_one_step` mit dem gefundenen Ablauf, `monthCounts` mit einem Zeitraum, beide Ausfälle im Browser mit abgefangenen Anfragen nachgestellt.
+
 ### 2026-12-24 Import in den Explorer gezogen, frühere Startseite entfernt
 
 - Anlass: Auftrag des Operators, das ganze Repository zu überarbeiten. Dies sind die ersten zwei Schritte.
