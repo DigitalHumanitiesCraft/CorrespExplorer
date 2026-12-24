@@ -12,6 +12,7 @@ import { buildCorrespondenceIndex, correspondenceContext } from '../views/chroni
 import { placeCounts } from '../views/overview-view.js';
 import { aggregatePlaceYears } from '../views/spacetime-view.js';
 import { matchesLetterFilters } from '../letter-filters.js';
+import { buildComparisonData } from '../views/comparison-view.js';
 import { assert } from './test-runner.js';
 
 const BRENZ = '118515128';
@@ -114,6 +115,40 @@ export const CountingTests = {
                 assertEqual(located(outside), 'false,false,false,false,false', 'Breite 948 ist keine');
                 const letter = { place_sent: { name: 'Stuttgart', lat: 0, lon: 9.18 } };
                 assert(matchesLetterFilters(letter, { quality: { locatedPlaces: true } }), 'Der Filter behält Breite 0');
+            }
+        },
+        {
+            name: 'Zeitraum über einen Jahreswechsel und einseitig begrenztes Datum haben in keiner Ansicht ein Jahr',
+            async run() {
+                const all = await letters();
+                // Brief 18482 is dated 1563/1564, brief 10099 not after 1536
+                const span = [byId(all, '18482')];
+                const bound = [byId(all, '10099')];
+                const inStuttgart = list => list.map(l => ({ ...l, place_sent: byId(all, '17560').place_sent }));
+                for (const list of [span, bound]) {
+                    const placed = inStuttgart(list);
+                    assertEqual(aggregateLettersByPlace(placed, COORDINATES)[STUTTGART].years.length, 0, 'Jahre auf der Karte');
+                    assertEqual(indexPlaces(placed)[STUTTGART].yearMin, null, 'Jahre im Ortsindex');
+                    assertEqual(countLettersByPlace(placed).counts[STUTTGART].yearMin, null, 'Jahre in der Ortsliste');
+                    assert(buildCorrespondenceNetwork(list, 1, 10).nodes.every(p => p.firstYear === null), 'Erstes Jahr im Netz');
+                    assert(buildEgoNetwork(list, BRENZ).inner.every(p => p.first === null), 'Erster Brief im Kreis');
+                    const contemporaries = buildContemporariesNetwork(list, 1, 10);
+                    assertEqual(contemporaries.stats.totalPersons, 0, 'Zeitgenossen');
+                    assertEqual(contemporaries.stats.withoutYear, 1, 'Ausgelassene Briefe der Zeitgenossen');
+                }
+            }
+        },
+        {
+            name: 'Der Vergleich nennt die Briefe, die in keinem Zeitraum stehen können',
+            async run() {
+                const all = await letters();
+                const { metricsA, metricsB, withoutYear } = buildComparisonData('periods',
+                    { from: 1524, to: 1559 }, { from: 1560, to: 1569 }, all);
+                // The spans 17702 and 18482 begin in the second period, as in the letter list of that period
+                assertEqual(`${metricsA.count},${metricsB.count},${withoutYear}`, '6,6,1', 'Briefe je Zeitraum und ohne Jahr');
+                const persons = buildComparisonData('persons', { id: BRENZ }, { id: BUCER }, all);
+                assertEqual(persons.metricsA.withoutYear, 3, 'Briefe von Brenz ohne eindeutiges Jahr');
+                assertEqual(persons.metricsA.yearRange.min, 1531, 'Erstes Jahr von Brenz');
             }
         }
     ]

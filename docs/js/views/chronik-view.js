@@ -1,6 +1,6 @@
 // The time axis and all chronicle layouts share the same correspondence index and life dates.
 
-import { escapeHtml, openModal, closeModal, personKey, letterRecipients, letterSenders } from '../utils.js';
+import { axisYear, escapeHtml, openModal, closeModal, personKey, letterRecipients, letterSenders } from '../utils.js';
 import { enrichPerson, formatLifeDates } from '../wikidata-enrichment.js';
 import { state } from '../state-manager.js';
 
@@ -39,7 +39,7 @@ export function initChronikView(deps) {
 // A date that can stand on the time axis; an implausible year is a slip of the source and would
 // put the letter decades away from its neighbours, so it sorts with the undated letters
 function axisDate(letter) {
-    return letter.dateImplausible ? null : letter.date || null;
+    return axisYear(letter) === null ? null : letter.date || null;
 }
 
 function compareByAxisDate(a, b) {
@@ -85,7 +85,7 @@ export function buildCorrespondenceIndex(letters) {
     }
     for (const entry of index.values()) {
         entry.letters.sort(compareByAxisDate);
-        entry.dated = entry.letters.filter(l => axisDate(l) && l.year).length;
+        entry.dated = entry.letters.filter(axisDate).length;
         entry.letters = entry.letters.map(l => ({ id: l.id, year: axisDate(l) ? l.year : null }));
     }
     return index;
@@ -166,10 +166,11 @@ function lifeYear(person, field) {
  */
 export function personAge(person, letter) {
     const birth = lifeYear(person, 'birthDate');
-    if (!birth || !letter.year) return null;
+    const year = axisYear(letter);
+    if (!birth || year === null) return null;
     const death = lifeYear(person, 'deathDate');
-    if (death && letter.year > death) return null;
-    const age = letter.year - birth;
+    if (death && year > death) return null;
+    const age = year - birth;
     return age >= 0 ? age : null;
 }
 

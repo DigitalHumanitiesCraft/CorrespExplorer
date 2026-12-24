@@ -16,7 +16,7 @@ function bump(map, key, init) {
 }
 
 /**
- * Persons, places, subjects, languages, dates and mentions of a letter list.
+ * Persons, places, subjects, languages and mentions of a letter list.
  * A place counts as located when its letter or its index entry carries coordinates.
  * @param {Array} letters
  * @param {Object} [indices] - data indices, only read for place coordinates
@@ -28,8 +28,6 @@ export function summarizeCorpus(letters, indices = {}) {
     const subjects = new Map();
     const languages = new Map();
     const mentioned = new Map();
-    const yearCounts = new Map();
-    let datedLetters = 0;
     let lettersWithMentions = 0;
     let personMentions = 0;
 
@@ -54,11 +52,6 @@ export function summarizeCorpus(letters, indices = {}) {
         const code = letter.language?.code;
         if (code) bump(languages, code, { key: code, name: languageLabel(code) });
 
-        if (letter.year !== null && letter.year !== undefined) {
-            datedLetters++;
-            bump(yearCounts, letter.year, { key: letter.year, name: String(letter.year) });
-        }
-
         const mentionedPersons = letter.mentions?.persons || [];
         if (mentionedPersons.length > 0) {
             lettersWithMentions++;
@@ -70,7 +63,7 @@ export function summarizeCorpus(letters, indices = {}) {
         }
     }
 
-    return { total: letters.length, persons, places, subjects, languages, mentioned, yearCounts, datedLetters, lettersWithMentions, personMentions };
+    return { total: letters.length, persons, places, subjects, languages, mentioned, lettersWithMentions, personMentions };
 }
 
 /**

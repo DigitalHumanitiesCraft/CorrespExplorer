@@ -4,7 +4,7 @@
 // of who wrote to whom, of contemporaries or of topics, kept because it serves other questions.
 
 import { initViewMenu } from '../view-menu.js';
-import { debounce, foldText, searchableText, motionMs, personKey, letterSenders, letterRecipients, letterParties, personsByKey, escapeHtml, subjectsByKey } from '../utils.js';
+import { axisYear, debounce, foldText, searchableText, motionMs, personKey, letterSenders, letterRecipients, letterParties, personsByKey, escapeHtml, subjectsByKey } from '../utils.js';
 import { NETWORK_DEFAULTS } from '../constants.js';
 import { elements } from '../dom-cache.js';
 import { formatNumber, plural } from '../formatters.js';
@@ -290,7 +290,7 @@ export function buildCorrespondenceNetwork(letters, minLetters, maxNodes) {
     };
 
     letters.forEach(letter => {
-        letterParties(letter).forEach((person, key) => touch(key, person, letter.year));
+        letterParties(letter).forEach((person, key) => touch(key, person, axisYear(letter)));
         // Every sender is joined with every recipient, but not with those who sent it beside them
         for (const { a, b, forward, backward } of letterPairs(letter)) {
             if (!pairs.has(`${a}|${b}`)) pairs.set(`${a}|${b}`, { source: a, target: b, count: 0, forward: 0, backward: 0 });
@@ -336,10 +336,14 @@ export function buildCorrespondenceNetwork(letters, minLetters, maxNodes) {
 export function buildContemporariesNetwork(letters, minYears, maxNodes) {
     // Years and letter counts per sender
     const personInfo = new Map();
+    let withoutYear = 0;
 
     letters.forEach(letter => {
-        const year = letter.year;
-        if (!year) return;
+        const year = axisYear(letter);
+        if (year === null) {
+            withoutYear++;
+            return;
+        }
         personsByKey(letterSenders(letter)).forEach((sender, senderId) => {
             if (!sender.name) return;
             if (!personInfo.has(senderId)) {
@@ -438,7 +442,8 @@ export function buildContemporariesNetwork(letters, minYears, maxNodes) {
             totalPersons: personInfo.size,
             totalConnections,
             displayedPersons: nodes.length,
-            displayedConnections: filteredEdges.length
+            displayedConnections: filteredEdges.length,
+            withoutYear
         }
     };
 }
@@ -1115,7 +1120,8 @@ function updateNetworkStats(data, minYear, maxYear, yearColorScale) {
         const shown = networkType === 'topics'
             ? `${formatNumber(data.nodes.length)} von ${formatNumber(data.stats.totalTopics)} Themen`
             : `${formatNumber(data.nodes.length)} von ${formatNumber(data.stats.totalPersons)} Personen`;
-        coverageDiv.textContent = `Sichtbar: ${shown}, ${formatNumber(data.links.length)} von ${formatNumber(data.stats.totalConnections)} Verbindungen`;
+        coverageDiv.textContent = `Sichtbar: ${shown}, ${formatNumber(data.links.length)} von ${formatNumber(data.stats.totalConnections)} Verbindungen` +
+            (data.stats.withoutYear ? `. ${plural(data.stats.withoutYear, 'Brief', 'Briefe')} ohne eindeutiges Jahr nicht berücksichtigt` : '');
     }
 }
 
@@ -1151,10 +1157,11 @@ const EGO_NARROW = 600;
 
 // Time of a letter as a fractional year, or null without a usable year
 function letterTime(letter) {
-    if (!letter.year || letter.dateImplausible) return null;
+    const year = axisYear(letter);
+    if (year === null) return null;
     const m = /^(\d{1,4})-(\d{2})(?:-(\d{2}))?/.exec(letter.date || '');
-    if (!m || Number(m[1]) !== letter.year) return letter.year;
-    return letter.year + (Number(m[2]) - 1) / 12 + (Number(m[3] || 1) - 1) / 366;
+    if (!m || Number(m[1]) !== year) return year;
+    return year + (Number(m[2]) - 1) / 12 + (Number(m[3] || 1) - 1) / 366;
 }
 
 /**

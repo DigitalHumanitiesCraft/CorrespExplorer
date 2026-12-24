@@ -17,7 +17,7 @@ import {
 import { conflictingDay } from './letter-evidence.js';
 import { readDataset } from './session-dataset.js';
 import { BASKET_LIMITS } from './constants.js';
-import { debounce, escapeHtml, safeUrl, downloadFile, showToast, placeKey, isKnownPlace, placeCoordinates, isAllowedJsonPath, ignoreMissingStyleImages, settleWithoutMotion, letterSenders, letterRecipients, letterParties } from './utils.js';
+import { axisYear, datedYearRange, debounce, escapeHtml, safeUrl, downloadFile, showToast, placeKey, isKnownPlace, placeCoordinates, isAllowedJsonPath, ignoreMissingStyleImages, settleWithoutMotion, letterSenders, letterRecipients, letterParties } from './utils.js';
 import { dateSearchTerms, formatDateWithPrecision, formatSingleDate, formatPlaceName, sharedLetterLabel, plural } from './formatters.js';
 import { lettersToCsv, letterExportRow } from './export.js';
 import { readTokens } from './views/view-support.js';
@@ -300,7 +300,7 @@ function resolvePersons(personIds) {
                 authority: person?.authority,
                 letter_count: person?.letter_count || letters.length,
                 letters,
-                years: [...new Set(letters.map(l => l.year).filter(y => y))],
+                years: [...new Set(letters.map(l => axisYear(l)).filter(year => year !== null))],
                 places: [...new Set(letters.map(l => l.place_sent).filter(isKnownPlace).map(p => p.name || placeKey(p)))]
             });
         }
@@ -412,11 +412,9 @@ function updateStats(analysis) {
     elements.statLetters.textContent = letters.length;
 
     // Without any dated letter the span is unknown, not zero years
-    const years = letters.map(l => l.year).filter(y => y);
-    const minYear = years.length > 0 ? Math.min(...years) : null;
-    const maxYear = years.length > 0 ? Math.max(...years) : null;
-    elements.statYears.textContent = minYear === null ? 'unbekannt'
-        : (minYear === maxYear ? String(minYear) : `${minYear}-${maxYear}`);
+    const years = datedYearRange(letters);
+    elements.statYears.textContent = !years ? 'unbekannt'
+        : (years.min === years.max ? String(years.min) : `${years.min}-${years.max}`);
 
     elements.statPlaces.textContent = new Set(letters.map(l => l.place_sent).filter(isKnownPlace).map(placeKey)).size;
 
@@ -602,9 +600,10 @@ function renderTimeline(analysis) {
     const yearData = new Map();
     series.forEach(s => {
         s.letters.forEach(l => {
-            if (!l.year) return;
-            if (!yearData.has(l.year)) yearData.set(l.year, new Map());
-            const counts = yearData.get(l.year);
+            const year = axisYear(l);
+            if (year === null) return;
+            if (!yearData.has(year)) yearData.set(year, new Map());
+            const counts = yearData.get(year);
             counts.set(s.id, (counts.get(s.id) || 0) + 1);
         });
     });
@@ -698,10 +697,10 @@ function renderTimeline(analysis) {
         .call(d3.axisLeft(y).ticks(5));
 
     // Render legend
-    renderTimelineLegend(series, colorScale);
+    renderTimelineLegend(series, colorScale, analysis.letters.filter(l => axisYear(l) === null).length);
 }
 
-function renderTimelineLegend(series, colorScale) {
+function renderTimelineLegend(series, colorScale, withoutYear) {
     const legend = elements.timelineLegend;
     if (!legend) return;
 
@@ -710,7 +709,7 @@ function renderTimelineLegend(series, colorScale) {
             <span class="legend-color" style="background: ${colorScale(i)};"></span>
             ${escapeHtml(item.name)}
         </span>
-    `).join('');
+    `).join('') + (withoutYear ? `<span class="legend-item">${plural(withoutYear, 'Brief', 'Briefe')} ohne eindeutiges Jahr, nicht im Diagramm</span>` : '');
 }
 
 // Network Visualization

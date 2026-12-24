@@ -48,7 +48,7 @@ export function matchesLetterFilters(letter, filters) {
     if (places && !places.includes(placeKey(letter.place_sent))) return false;
     if (receiving && !letter.places_received?.some(location => placeKey(location) === receiving)) return false;
 
-    if (quality?.preciseDates && letter.datePrecision !== 'day') return false;
+    if (quality?.preciseDates && (letter.datePrecision !== 'day' || letter.dateImplausible)) return false;
     if (quality?.knownPersons && !(letter.sender && letter.recipient && [...letterSenders(letter), ...letterRecipients(letter)].every(p => p.id))) return false;
     if (quality?.locatedPlaces && !placeCoordinates(letter.place_sent)) return false;
     return !features?.length || features.every(key => LETTER_FEATURES.find(feature => feature.key === key)?.test(letter));

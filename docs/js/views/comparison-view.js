@@ -5,10 +5,11 @@ import { findEgo } from './network-view.js';
 import { openLetterEvidence, setDrawerOpen, shownEvidence } from './letters-drawer.js';
 import { renderExchangeYearChart } from './exchange-year-chart.js';
 import { languageLabel } from '../constants.js';
-import { debounce, escapeHtml, isKnownPlace, letterSenders, letterRecipients, letterParties, personKey, placeKey, subjectsByKey } from '../utils.js';
+import { axisYear, datedYearRange, debounce, escapeHtml, isKnownPlace, letterSenders, letterRecipients, letterParties, personKey, placeKey, subjectsByKey } from '../utils.js';
 import { plural } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { state } from '../state-manager.js';
+import { matchesLetterFilters } from '../letter-filters.js';
 import { exchangeYears, indexExchanges } from '../exchange-analysis.js';
 import { bindCombobox } from './view-support.js';
 
@@ -18,14 +19,10 @@ function involves(letter, key) {
 }
 
 /**
- * First and last year of the dataset, from the letters themselves. Years the parser withheld as
- * implausible are null and stay out, so a slip of the source does not stretch the periods.
+ * First and last year of the dataset by the year rule of every axis, so a slip of the source does
+ * not stretch the periods
  */
-function datasetYears() {
-    const years = state.getAllLetters().map(l => l.year).filter(Number.isInteger);
-    if (years.length === 0) return null;
-    return { min: Math.min(...years), max: Math.max(...years) };
-}
+const datasetYears = () => datedYearRange(state.getAllLetters());
 
 // "1919-1933" or "1919 bis 1933" typed into a period field
 function parsePeriod(text) {
@@ -187,10 +184,15 @@ function selectionCounts() {
 
 /**
  * Builds comparison data for two elements
+ * @param {string} mode - 'persons', 'periods' or 'places'
+ * @param {Object} itemA
+ * @param {Object} itemB
+ * @param {Array} letters - the letters of the selection
+ * @returns {Object} metrics and letters of both sides, their overlap, and withoutYear: the letters no
+ *   period can hold, because their date gives no usable year (only for periods)
  */
-function buildComparisonData(mode, itemA, itemB) {
-    const letters = getFilteredLetters();
-
+export function buildComparisonData(mode, itemA, itemB, letters) {
+    let withoutYear = 0;
     let lettersA = [];
     let lettersB = [];
 
@@ -198,12 +200,11 @@ function buildComparisonData(mode, itemA, itemB) {
         lettersA = letters.filter(l => involves(l, itemA.id));
         lettersB = letters.filter(l => involves(l, itemB.id));
     } else if (mode === 'periods') {
-        lettersA = letters.filter(l =>
-            l.year >= itemA.from && l.year <= itemA.to
-        );
-        lettersB = letters.filter(l =>
-            l.year >= itemB.from && l.year <= itemB.to
-        );
+        // The filter behind "Briefe anzeigen", so its list holds the letters counted here
+        const within = ({ from, to }) => letters.filter(l => matchesLetterFilters(l, { temporal: { min: from, max: to } }));
+        lettersA = within(itemA);
+        lettersB = within(itemB);
+        withoutYear = letters.filter(l => axisYear(l, { includeSpans: true }) === null).length;
     } else if (mode === 'places') {
         lettersA = letters.filter(l => placeKey(l.place_sent) === itemA.id);
         lettersB = letters.filter(l => placeKey(l.place_sent) === itemB.id);
@@ -213,7 +214,7 @@ function buildComparisonData(mode, itemA, itemB) {
     const metricsB = calculateComparisonMetrics(lettersB);
     const overlap = findComparisonOverlap(lettersA, lettersB, mode === 'persons' ? [itemA.id, itemB.id] : []);
 
-    return { metricsA, metricsB, overlap, lettersA, lettersB };
+    return { metricsA, metricsB, overlap, lettersA, lettersB, withoutYear };
 }
 
 /**
@@ -224,6 +225,7 @@ function calculateComparisonMetrics(letters) {
         return {
             count: 0,
             yearRange: null,
+            withoutYear: 0,
             topPlaces: [],
             topTopics: [],
             languages: {}
@@ -231,10 +233,8 @@ function calculateComparisonMetrics(letters) {
     }
 
     // Time range
-    const years = letters.map(l => l.year).filter(y => y);
-    const yearRange = years.length > 0
-        ? { min: Math.min(...years), max: Math.max(...years) }
-        : null;
+    const yearRange = datedYearRange(letters);
+    const withoutYear = letters.filter(l => axisYear(l) === null).length;
 
     // Top places; a placeholder for an unknown place is no place (isKnownPlace)
     const placeCounts = new Map();
@@ -274,6 +274,7 @@ function calculateComparisonMetrics(letters) {
     return {
         count: letters.length,
         yearRange,
+        withoutYear,
         topPlaces,
         topTopics,
         languages
@@ -311,12 +312,12 @@ function findComparisonOverlap(lettersA, lettersB, compared) {
         .filter(id => id && !compared.includes(id) && personsB.has(id));
 
     // Time overlap
-    const yearsA = lettersA.map(l => l.year).filter(y => y);
-    const yearsB = lettersB.map(l => l.year).filter(y => y);
+    const yearsA = datedYearRange(lettersA);
+    const yearsB = datedYearRange(lettersB);
     let timeOverlap = null;
-    if (yearsA.length > 0 && yearsB.length > 0) {
-        const overlapStart = Math.max(Math.min(...yearsA), Math.min(...yearsB));
-        const overlapEnd = Math.min(Math.max(...yearsA), Math.max(...yearsB));
+    if (yearsA && yearsB) {
+        const overlapStart = Math.max(yearsA.min, yearsB.min);
+        const overlapEnd = Math.min(yearsA.max, yearsB.max);
         if (overlapStart <= overlapEnd) {
             timeOverlap = { from: overlapStart, to: overlapEnd };
         }
@@ -497,14 +498,14 @@ function renderComparisonResults(initialExchanges) {
     comparisonData = buildComparisonData(
         comparisonMode, comparisonA, comparisonB
     );
-    const { metricsA, metricsB, overlap, lettersA, lettersB } = comparisonData;
+    const { metricsA, metricsB, lettersA, lettersB } = comparisonData;
 
     document.getElementById('comparison-title-a').textContent = comparisonA.name;
     document.getElementById('comparison-title-b').textContent = comparisonB.name;
 
     renderComparisonMetrics('a', metricsA, lettersA.length);
     renderComparisonMetrics('b', metricsB, lettersB.length);
-    renderComparisonOverlap(overlap, lettersA, lettersB);
+    renderComparisonOverlap(comparisonData);
 
     const focal = comparisonMode === 'persons' && getComparisonCentre();
     const showExchanges = focal && comparisonA.id !== comparisonB.id &&
@@ -597,11 +598,12 @@ function renderComparisonMetrics(side, metrics, letterCount) {
         `;
     }
 
-    if (metrics.yearRange) {
+    const undated = metrics.withoutYear ? `${plural(metrics.withoutYear, 'Brief', 'Briefe')} ohne eindeutiges Jahr` : '';
+    if (metrics.yearRange || undated) {
         html += `
             <div class="comparison-metric">
-                <span class="metric-value">${metrics.yearRange.min}–${metrics.yearRange.max}</span>
-                <span class="metric-label">Zeitraum</span>
+                ${metrics.yearRange ? `<span class="metric-value">${metrics.yearRange.min}–${metrics.yearRange.max}</span>` : ''}
+                <span class="metric-label">${metrics.yearRange ? ['Zeitraum', undated].filter(Boolean).join(', dazu ') : undated}</span>
             </div>
         `;
     }
@@ -685,7 +687,7 @@ function showComparisonLetters(side) {
 /**
  * Renders overlap section
  */
-function renderComparisonOverlap(overlap, lettersA, lettersB) {
+function renderComparisonOverlap({ overlap, lettersA, lettersB, withoutYear }) {
     const container = document.getElementById('comparison-overlap-content');
     if (!container) return;
 
@@ -745,6 +747,9 @@ function renderComparisonOverlap(overlap, lettersA, lettersB) {
 
     if (!html) {
         html = '<p class="overlap-none">Keine direkten Überschneidungen gefunden</p>';
+    }
+    if (withoutYear) {
+        html += `<p class="metric-label">${withoutYear === 1 ? '1 Brief ohne eindeutiges Jahr steht' : `${plural(withoutYear, 'Brief', 'Briefe')} ohne eindeutiges Jahr stehen`} in keinem der beiden Zeiträume.</p>`;
     }
 
     container.innerHTML = html;

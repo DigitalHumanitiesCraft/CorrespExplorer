@@ -3,7 +3,7 @@
 
 import { addEntityToBasket, isInBasket } from '../basket.js';
 import { enrichPerson, formatLifeDates, formatPlaces, buildExternalLinks } from '../wikidata-enrichment.js';
-import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, mentionKeyIn, personAuthority, letterSenders, letterRecipients, letterParties, personsByKey, isKnownPlace, foldText, searchableText, findCorrespondent } from '../utils.js';
+import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, mentionKeyIn, personAuthority, letterSenders, letterRecipients, letterParties, personsByKey, isKnownPlace, axisYear, foldText, searchableText, findCorrespondent } from '../utils.js';
 import { getPersonPrecisionClass } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { authorityUrl, buildCorrespSearchUrl, detailRow, toggleBasketButton } from './view-support.js';
@@ -461,7 +461,8 @@ function personFacts(key) {
         const isSender = letterSenders(letter).some(s => personKey(s) === key);
         const isRecipient = recipients.some(r => personKey(r) === key);
         if (!isSender && !isRecipient) continue;
-        if (letter.year) years.push(letter.year); else withoutYear++;
+        const year = axisYear(letter);
+        if (year !== null) years.push(year); else withoutYear++;
         if (isSender) {
             sent++;
             recipients.forEach(r => bump(counterparts, r.name));

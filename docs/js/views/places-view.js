@@ -1,9 +1,9 @@
 // Places View
 // Place browsing, filtering and coordinate resolution
 
-import { escapeHtml, debounce, showToast, placeKey, letterSenders, personsByKey, foldText, searchableText, isKnownPlace, placeCoordinates } from '../utils.js';
+import { axisYear, escapeHtml, debounce, showToast, placeKey, letterSenders, personsByKey, foldText, searchableText, isKnownPlace, placeCoordinates } from '../utils.js';
 import { addEntityToBasket } from '../basket.js';
-import { getPlacePrecisionClass } from '../formatters.js';
+import { getPlacePrecisionClass, plural } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { LANGUAGE_COLORS, languageLabel } from '../constants.js';
 import { countOf } from '../selection-ui.js';
@@ -134,7 +134,8 @@ export function indexPlaces(letters, sourceIndex) {
         const place = index[placeId];
         place.letterCount++;
         place.hasCoordinates ||= hasCoordinates;
-        if (letter.year) place.years.push(letter.year);
+        const year = axisYear(letter);
+        if (year !== null) place.years.push(year);
         for (const senderId of personsByKey(letterSenders(letter)).keys()) place.senders.add(senderId);
     });
 
@@ -181,9 +182,10 @@ export function countLettersByPlace(letters) {
         entry.count++;
         if (letter.place_sent.inferred) entry.inferred++;
         for (const senderId of personsByKey(letterSenders(letter)).keys()) entry.senders.add(senderId);
-        if (letter.year) {
-            entry.yearMin = entry.yearMin === null ? letter.year : Math.min(entry.yearMin, letter.year);
-            entry.yearMax = entry.yearMax === null ? letter.year : Math.max(entry.yearMax, letter.year);
+        const year = axisYear(letter);
+        if (year !== null) {
+            entry.yearMin = entry.yearMin === null ? year : Math.min(entry.yearMin, year);
+            entry.yearMax = entry.yearMax === null ? year : Math.max(entry.yearMax, year);
         }
     });
     return { counts, withoutPlace };
@@ -367,7 +369,8 @@ function renderPlaceDetail(placeId) {
             entry.count++;
             senders.set(senderId, entry);
         }
-        if (letter.year) yearCounts[letter.year] = (yearCounts[letter.year] || 0) + 1;
+        const year = axisYear(letter);
+        if (year !== null) yearCounts[year] = (yearCounts[year] || 0) + 1;
         if (letter.language?.code) {
             languages[letter.language.code] = (languages[letter.language.code] || 0) + 1;
         }
@@ -423,6 +426,9 @@ function renderPlaceDetail(placeId) {
             bars.push(`<div class="entity-mini-timeline-bar" style="height: ${height}%" title="${y}: ${count}"></div>`);
         }
         timelineContainer.innerHTML = bars.join('');
+        const dated = Object.values(yearCounts).reduce((sum, n) => sum + n, 0);
+        const withoutYear = filteredCount - dated;
+        timelineContainer.title = withoutYear ? `${plural(withoutYear, 'Brief', 'Briefe')} ohne eindeutiges Jahr` : '';
     } else if (timelineContainer) {
         timelineContainer.innerHTML = '<p class="no-data">Keine Zeitdaten</p>';
     }
