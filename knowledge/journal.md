@@ -47,6 +47,13 @@ Ohne Entscheidung möglich:
 
 ## Einträge
 
+### 2026-12-24 Durchgang mit 88 CMIF-Dateien, je eine pro Anbieter
+
+- Anlass: Auftrag des Operators, alle Unterseiten mit mehr CMIF-Beständen zu prüfen. Ein Skript öffnete jede Datei in allen 13 Ansichten, drei Subagents beurteilten Personen, Orte und Zeit im Browser.
+- Befund: 83 Dateien ließen sich öffnen, ohne Skriptfehler. Wikidata führt viele GeoNames-Nummern nicht, dadurch fehlten bei Lavater Zürich und Bern auf der Karte. Bei Beständen aus einem einzigen Jahr blieb die Zeitfigur der Übersicht leer.
+- Korrigiert: `geonames-enrichment.js` fragt für unbekannte Nummern GeoNames. Die Übersicht zeigt bei einem einzigen Jahr die Monate und nennt die Briefzahl immer.
+- Belege: Test `monthCounts` in `test-dashboard.js`, Browsersuite vollständig bestanden, Lavater im Browser mit Zürich auf der Karte.
+
 ### 2026-12-24 Vier fremde CMIF-Bestände im Browser erprobt
 
 - Anlass: Frage des Operators, ob der Explorer mit echten CMIF-Daten sinnvoll ist. Vier Subagents bearbeiteten im Browser Forschungsfragen zu Katharina II. (CatCor), Edvard Munch (eMunch), den Exile Letters und der Grazer Nuntiatur und verglichen die Antworten mit dem XML.

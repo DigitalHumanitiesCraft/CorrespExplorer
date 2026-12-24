@@ -375,6 +375,40 @@
     position: absolute;
     transform: translateX(-50%);
 }
+.dash-months {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--space-1, 4px);
+    flex: 1;
+    min-height: 120px;
+}
+
+.dash-month,
+.dash-month__plot {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    font-size: var(--font-size-xs);
+}
+
+.dash-month__plot {
+    flex: 1;
+    justify-content: flex-end;
+    border-bottom: 1px solid var(--color-border-control);
+}
+
+.dash-month__bar {
+    flex-shrink: 1;
+    background: var(--color-data);
+}
+
+.dash-month__name {
+    height: 24px;
+    line-height: 24px;
+    white-space: nowrap;
+    color: var(--color-text-light);
+}
+
 .dash-axis {
     position: relative;
     display: flex;

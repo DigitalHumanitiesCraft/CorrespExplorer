@@ -21,6 +21,8 @@ let deps = {};
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const ofLetters = (n, total) => countOf(n, total, total === 1 ? 'Brief' : 'Briefe', 'Briefen');
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+
 // A map is drawn where at least this share of the letters with a known place can stand on it;
 // below that, the most frequent places stand by name
 const MAP_SHARE = 0.5;
@@ -250,6 +252,7 @@ export function renderOverview() {
     const all = deps.getAllLetters();
     if (!model || model.letters !== all) {
         model = buildModel(all);
+        document.getElementById('dash-months')?.remove();
         view.places.layout = null;
         bindDashboard();
     }
@@ -378,7 +381,7 @@ function bindDashboard() {
         subjects: model.hasSubjects,
         features: model.features.length >= 2
     };
-    toggle('dash-time', !has.time && !has.languages);
+    toggle('dash-time', false);
     toggle('dash-years-box', !has.time);
     toggle('dash-languages', !has.languages);
     toggle('dash-persons', !has.persons);
@@ -429,7 +432,9 @@ function renderDashboard() {
     const chosen = new Set((filter.languages || []).map(code => (code === NO_LANGUAGE ? code : languageCategory(code))));
     view.colors.fill = chosen.size === 1 ? languageColor([...chosen][0]) : view.colors.light;
     document.getElementById('dashboard').style.setProperty('--dash-fill', view.colors.fill);
+    renderLetterCount();
     if (model.years.size >= 2) renderYears(filter);
+    else renderMonths();
     if (model.hasLanguages) renderLanguages(filter);
     if (model.persons.size) renderPersons(filter);
     if (model.places.size) renderPlaces(filter);
@@ -472,6 +477,51 @@ function yearGeometry(box) {
     // The plot never claims more height than the box has, so a short window scales the bars down
     // instead of cutting every bar at the top edge, where only its lowest colour would remain
     return { width, height, band: width / span, plot: height - 5 };
+}
+
+function renderLetterCount() {
+    const selected = deps.getFilteredLetters();
+    setCount('dash-letters-count', ofLetters(selected.length, model.letters.length));
+    setCount('dash-undated', gapText(selected.filter(l => axisYear(l) === null).length, selected.length, 'ohne genaues Jahr'));
+}
+
+/**
+ * Letters per month, index 0 for January; a letter dated only to its year is in no month
+ */
+export function monthCounts(letters) {
+    const counts = new Array(12).fill(0);
+    letters.forEach(letter => {
+        const month = axisYear(letter) === null ? NaN : Number(/^-?\d{4}-(\d{2})/.exec(letter.date || '')?.[1]);
+        if (month >= 1 && month <= 12) counts[month - 1]++;
+    });
+    return counts;
+}
+
+// A holding from a single year has no course over years, so its months stand there instead
+function renderMonths() {
+    let box = document.getElementById('dash-months');
+    const counts = model.years.size === 1 ? monthCounts(deps.getFilteredLetters()) : [];
+    const peak = Math.max(0, ...(model.years.size === 1 ? monthCounts(model.letters) : []));
+    if (!peak) {
+        box?.remove();
+        return;
+    }
+    if (!box) {
+        box = element('div', 'dash-months');
+        box.id = 'dash-months';
+        document.querySelector('#dash-time .dash-head').after(box);
+    }
+    box.setAttribute('role', 'img');
+    box.setAttribute('aria-label', `Briefe je Monat ${model.first}: ${counts.map((n, i) => (n ? `${MONTHS_SHORT[i]} ${n}` : '')).filter(Boolean).join(', ')}`);
+    box.replaceChildren(...counts.map((n, i) => {
+        const column = element('span', 'dash-month');
+        const bar = element('span', 'dash-month__bar');
+        bar.style.height = `${100 * n / peak}%`;
+        const plot = element('span', 'dash-month__plot');
+        plot.append(element('span', 'dash-month__count', n ? number(n) : ''), bar);
+        column.append(plot, element('span', 'dash-month__name', `${MONTHS_SHORT[i]}${i === 0 ? ` ${model.first}` : ''}`));
+        return column;
+    }));
 }
 
 function renderYears(filter) {
@@ -538,9 +588,6 @@ function renderYears(filter) {
     figure.replaceChildren(...parts);
 
     const all = model.letters.length;
-    setCount('dash-letters-count', ofLetters(deps.getFilteredLetters().length, all));
-    const selected = deps.getFilteredLetters();
-    setCount('dash-undated', gapText(selected.filter(l => axisYear(l) === null).length, selected.length, 'ohne genaues Jahr'));
     const dated = [...counts.values()].reduce((sum, stack) => sum + [...stack.values()].reduce((a, b) => a + b, 0), 0);
     // The chosen period stands once, as a mark in the line of the selection (rule 1)
     box.setAttribute('aria-label', `Briefe pro Jahr von ${model.first} bis ${model.last}, ${number(dated)} datierte von ${number(all)} Briefen, höchstens ${number(model.peak)} in einem Jahr. Pfeiltasten wählen ein Jahr, mit Umschalt einen Zeitraum, Eingabe setzt ihn, Escape hebt ihn auf.`);

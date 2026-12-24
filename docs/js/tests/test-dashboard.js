@@ -2,7 +2,7 @@
 // views draw) and the shared drawing parts of mini-figures.js
 
 import { assert } from './test-runner.js';
-import { licenceName, placeCounts, yearLanguageCounts, personYearCounts, oneSidedNote } from '../views/overview-view.js';
+import { licenceName, placeCounts, monthCounts, yearLanguageCounts, personYearCounts, oneSidedNote } from '../views/overview-view.js';
 import { buildEgoNetwork } from '../views/network-view.js';
 import { mapFrame, frameProjection } from '../mini-figures.js';
 import { countOf, languageOrder, languageCategory, dominantLanguages, shareText } from '../selection-ui.js';
@@ -28,6 +28,13 @@ export const DashboardTests = {
                 assertEqual(licenceName('https://creativecommons.org/publicdomain/zero/1.0/', 'CC0'), 'CC0', 'CC0');
                 assertEqual(licenceName('https://example.org/licence', ' Eigene Lizenz '), 'Eigene Lizenz', 'fremde Adresse');
                 assertEqual(licenceName(null, null), null, 'ohne Lizenz');
+            }
+        },
+        {
+            name: 'monthCounts: Bestand aus einem Jahr, nur ein Jahr genannt zählt in keinem Monat',
+            run() {
+                const counts = monthCounts([{ date: '1649-05-10', year: 1649 }, { date: '1649-05-21', year: 1649 }, { date: '1649-09-17', year: 1649 }, { date: '1649', year: 1649 }, { date: null, year: null }]);
+                assertEqual(counts.join(','), '0,0,0,0,2,0,0,0,1,0,0,0', 'Mai und September 1649');
             }
         },
         {
