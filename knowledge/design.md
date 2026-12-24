@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-12-23
+updated: 2026-12-24
 authors: [Christopher Pollin]
 template:
   name: Vorlage Design
@@ -89,9 +89,10 @@ Die Startansicht, Reiter „Übersicht“, ist ein Dashboard kleiner echter Dars
 
 - Zeit über die volle Breite: die Briefe je Jahr, gestapelt nach Sprache, der Bestand blass dahinter. Ziehen setzt den Zeitraum, ein gesetzter Zeitraum hat Griffe an beiden Enden, unter jedem Griff steht auf breiten Fenstern sein Jahr als Eingabefeld, ein Klick wählt ein Jahr, Pfeiltasten gehen durch die Jahre.
 - Darunter die Sprachlegende (`renderLanguageKey()`), die Namen der Sprachen mit Farbfeld und Anteil an der Auswahl, zugleich Erklärung der Farben und Sprachfilter. Ein Anteil unter einem Prozent heißt „< 1 %“. Eine Sprache ohne Brief in der Auswahl entfällt. Die übrigen Sprachen sind eine Marke, die ihre Liste neben der Marke öffnet. Der Anteilsbalken steht nur noch in den Ansichten Briefe, Personen, Orte und Zeit.
-- Personen: die zehn Personen mit den meisten Briefen der Auswahl als Zeilen mit Name, Balken und Zahl, auf niedrigen Fenstern so viele, wie Platz haben. Hat die zentrale Person mindestens doppelt so viele Briefe wie jede andere, steht sie zuoberst mit „in allen Briefen“ ohne Balken, weil ihr Balken alle anderen zu Strichen verkürzte. Der Kreis steht in der Ansicht Netzwerk.
-- Orte: die Absendeorte auf Länderumrissen, ab 1280 Pixeln doppelt so breit wie Personen und Themen, unter 1024 Pixeln über deren Breite, der Bestand als blasse Ringe, die Auswahl als gefüllte Kreise auf derselben Skala. Die vier Orte mit den meisten Briefen der Auswahl sind mit Namen beschriftet, soweit die Namen einander nicht verdecken. Stehen weniger als die Hälfte der Briefe mit bekanntem Ort auf der Karte, erscheinen die häufigsten Orte als Rangfolge.
-- Themen: die fünf häufigsten Themen der Auswahl als kleine Jahresprofile auf einer Skala, jedes mit Grundlinie unter seinem Namen. Schlagwörter, die nur eine Sprache nennen, fehlen hier, außer sie sind gewählt oder der Bestand hat keine anderen. Das Infozeichen sagt es mit einem Beispiel, beim Archiv „Baskisch“, die Ansicht Themen zeigt alle.
+- Personen und Themen stehen untereinander in einer Spalte rechts der Karte und haben dieselbe Zeile aus Name, Briefen je Jahr und Zahl. Über den Spalten steht einmal „Briefe je Jahr“ zwischen erstem und letztem Jahr und „gesamt“. Jede der beiden Listen hat ihre eigene Höhenskala.
+- Personen: die zehn Personen mit den meisten Briefen der Auswahl, auf niedrigen Fenstern so viele, wie Platz haben. Hat die zentrale Person mindestens doppelt so viele Briefe wie jede andere, steht sie zuoberst mit „in allen Briefen“ ohne Jahresprofil, weil ihr Profil alle anderen flach drückte. Der Kreis steht in der Ansicht Netzwerk.
+- Orte: die Absendeorte auf Länderumrissen, neben der Spalte mit Personen und Themen über die ganze übrige Breite, unter 1024 Pixeln darüber. Ist die Fläche breiter als der Rahmen der Orte, liegt der Überschuss auf der Seite mit mehr Orten. Gezeigt sind der Bestand als blasse Ringe, die Auswahl als gefüllte Kreise auf derselben Skala. Die vier Orte mit den meisten Briefen der Auswahl sind mit Namen beschriftet, soweit die Namen einander nicht verdecken. Stehen weniger als die Hälfte der Briefe mit bekanntem Ort auf der Karte, erscheinen die häufigsten Orte als Rangfolge.
+- Themen: die fünf häufigsten Themen der Auswahl. Schlagwörter, die nur eine Sprache nennen, fehlen hier, außer sie sind gewählt oder der Bestand hat keine anderen. Das Infozeichen sagt es mit einem Beispiel, beim Archiv „Baskisch“, die Ansicht Themen zeigt alle.
 - Überlieferung: der Anteil jedes Merkmals der Briefsätze als dünner Balken, nur wo der Bestand mindestens zwei Merkmale enthält.
 
 Farbe bedeutet auch hier die Sprache, sie steht aber nur in der Zeit. Personen, Orte und Themen sind ein neutraler Ton. Die Namen stehen in der Linkfarbe, weil sich die Zeilen wählen lassen, und unterstreichen sich erst beim Zeigen und im Fokus. Dasselbe gilt für die Liste neben dem Netzwerk, deren Briefzahl zusätzlich einen Pfeil hat. Wer dort selbst keine Briefe im Bestand hat, lässt sich nicht ins Zentrum rücken. Neben diesen Namen steht „ohne Briefe“, weil sich Linkfarbe und Textfarbe allein zu wenig unterscheiden. Ist genau eine Sprache gewählt, erhält ihre Auswahl in allen Teilen deren Farbe.
@@ -392,6 +393,20 @@ Katalog, Personensuche, Datenlage und Briefliste verwenden eine Schließen-Schal
 ## Rückmeldungen des Operators
 
 Die Sätze des Operators stehen hier wörtlich und vollständig, in der Folge, in der er sie gab, damit sie jeden Umbau überleben. Die Sätze vom 2026-11-14 stammen aus diktierten Eingaben, „Fuse“ ist als „Views“ zu lesen, „Staat“ als „Start“, Namen in eckigen Klammern sind ergänzt. Jeder Satz hat eine Zeile dazu, was daraus folgte und ob es am Bildschirm steht. „Am Bildschirm“ heißt bei den Einträgen vom November im Code am Stand `65ea4b8` vorhanden. Abgenommen hat der Operator nichts davon, seine Zustimmungen sind als solche genannt.
+
+### 2026-12-24, Übersicht und Atlas-Seite
+
+Zu einem Bild der vereinfachten Übersicht, markiert die leere Fläche zwischen Karte und Personen, und zu einem Bild der Startseite `atlas.html`:
+
+> warum ist hero etwas frei. und kann man personen udn themen vl kompakter machen udn elegant zsuammen führen?
+
+> https://dhcraft.org/CorrespExplorer/atlas.html  --> kann ganz weg. das gefällt mri gar nicht
+
+Die Karte behielt ihre alte Breite, wenn sich nur ihr Anteil an der Zeile änderte, sie zeichnet sich jetzt dann neu. Personen und Themen sind eine Spalte mit gleichen Zeilen. `index.html` und `atlas.html` ohne Angaben führen in die Übersicht. Was nur der Atlas kann, steht mit der offenen Frage in [plan.md](plan.md#warten-auf-den-operator). Zum Bild der neuen Jahresprofile fragte er:
+
+> aber was zeigt das an?
+
+Ein unabhängiger Leser verstand die Zahlen ebenfalls nicht. Seitdem stehen „Briefe je Jahr“ und „gesamt“ über den Spalten.
 
 ### 2026-12-22, Übersicht mit gelben Markierungen
 

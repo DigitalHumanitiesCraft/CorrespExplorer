@@ -2,7 +2,7 @@
 // views draw) and the shared drawing parts of mini-figures.js
 
 import { assert } from './test-runner.js';
-import { licenceName, placeCounts, yearLanguageCounts, oneSidedNote } from '../views/overview-view.js';
+import { licenceName, placeCounts, yearLanguageCounts, personYearCounts, oneSidedNote } from '../views/overview-view.js';
 import { buildEgoNetwork } from '../views/network-view.js';
 import { mapFrame, frameProjection } from '../mini-figures.js';
 import { countOf, languageOrder, languageCategory, dominantLanguages, shareText } from '../selection-ui.js';
@@ -120,6 +120,28 @@ export const DashboardTests = {
                     assert(x >= 0 && x <= 200 && y >= 0 && y <= 100, `${lat}/${lon} liegt in der Fläche`);
                 });
                 assertEqual(mapFrame([]), null, 'ohne Orte kein Rahmen');
+            }
+        },
+        {
+            name: 'frameProjection: überschüssige Breite liegt mittig oder auf der gewählten Seite',
+            run() {
+                const frame = mapFrame([[47.07, 15.44, 10], [48.2, 16.37, 5], [52.52, 13.4, 1]]);
+                const left = west => frameProjection(frame, 900, 100, west)(frame.latMin, frame.lonMin)[0];
+                assertEqual(left(0), 0, 'Rahmen am linken Rand');
+                assert(left(0.5) > 0 && Math.abs(left(1) - 2 * left(0.5)) < 1e-6, 'Mitte und rechter Rand');
+                assertEqual(frameProjection(frame, 900, 100)(50, 14)[0], frameProjection(frame, 900, 100, 0.5)(50, 14)[0], 'ohne Angabe mittig');
+            }
+        },
+        {
+            name: 'personYearCounts: jeder datierte Brief zählt je Person einmal in seinem Jahr',
+            async run() {
+                const { letters } = await (await fetch('data/hsa-letters.json')).json();
+                const lacombe = letters.find(l => l.sender?.name === 'Lacombe, Georges').sender.id;
+                const own = letters.filter(l => l.year && [l.sender, l.recipient, ...(l.recipients || [])].some(p => p?.id === lacombe));
+                const years = personYearCounts(letters).get(lacombe);
+                assertEqual([...years.values()].reduce((a, b) => a + b, 0), own.length, 'Summe der Jahre');
+                const [year, n] = [...years].sort((a, b) => b[1] - a[1])[0];
+                assertEqual(n, own.filter(l => l.year === year).length, `Briefe im Jahr ${year}`);
             }
         },
         {

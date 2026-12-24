@@ -97,8 +97,6 @@
             <label for="file-input" class="dashboard-import">CMIF öffnen</label>
             <button type="button" class="nav-link" popovertarget="dashboard-tools" aria-label="Weitere Werkzeuge">Mehr</button>
             <div id="dashboard-tools" popover>
-            <a class="nav-link" href="index.html">Bestand wechseln</a>
-            <a class="nav-link" href="atlas.html?dataset=triangle&amp;view=overlap">Bestände vergleichen</a>
             <a href="explore.html?json=data/hsa-letters.json&amp;view=comparison&amp;compareA=34446283&amp;compareB=18030027&amp;compareYear=1913" class="nav-link">HSA-Briefwechsel vergleichen</a>
             <a href="index.html?dataset=hsa#classic-preview" class="nav-link">Beispielbrief und URL-Import</a>
             <a href="wissenskorb.html" class="nav-link basket-nav-link" title="Wissenskorb" id="basket-nav-link">
@@ -238,16 +236,17 @@
                                     <div class="dash-figure dash-canvas" id="dash-places-figure" tabindex="0" role="group"><canvas aria-hidden="true"></canvas></div>
                                     <div class="dash-rows hidden" id="dash-place-rows" role="group" aria-label="Häufigste Absendeorte"></div>
                                 </section>
-                                <section class="dash-part dash-part--persons" id="dash-persons" aria-label="Personen">
-                                    <div class="dash-head">
-                                        <button type="button" class="dash-open" data-open="persons" aria-describedby="dash-open-persons"><span class="dash-count" id="dash-persons-count">Personen</span></button>
-                                        <button type="button" class="dash-info" id="dash-persons-info" aria-label="Was die Liste zeigt" aria-describedby="dash-persons-note"><i class="fas fa-circle-info" aria-hidden="true"></i></button>
-                                    </div>
-                                    <span class="visually-hidden" id="dash-open-persons">öffnet die Personenliste</span>
-                                    <p class="visually-hidden" id="dash-persons-note"></p>
-                                    <div class="dash-rows" id="dash-person-rows" role="group" aria-label="Häufigste Personen"></div>
-                                </section>
                                 <div class="dash-stack" id="dash-stack">
+                                    <section class="dash-part dash-part--persons" id="dash-persons" aria-label="Personen">
+                                        <div class="dash-head">
+                                            <button type="button" class="dash-open" data-open="persons" aria-describedby="dash-open-persons"><span class="dash-count" id="dash-persons-count">Personen</span></button>
+                                            <button type="button" class="dash-info" id="dash-persons-info" aria-label="Was die Liste zeigt" aria-describedby="dash-persons-note"><i class="fas fa-circle-info" aria-hidden="true"></i></button>
+                                            <span class="dash-span" id="dash-span" aria-hidden="true"></span>
+                                        </div>
+                                        <span class="visually-hidden" id="dash-open-persons">öffnet die Personenliste</span>
+                                        <p class="visually-hidden" id="dash-persons-note"></p>
+                                        <div class="dash-rows" id="dash-person-rows" role="group" aria-label="Häufigste Personen"></div>
+                                    </section>
                                     <section class="dash-part dash-part--topics" id="dash-topics" aria-label="Themen">
                                         <div class="dash-head">
                                             <button type="button" class="dash-open" data-open="topics" aria-describedby="dash-open-topics"><span class="dash-count" id="dash-topics-count">Themen</span></button>
@@ -255,7 +254,7 @@
                                         </div>
                                         <p class="visually-hidden" id="dash-topics-note"></p>
                                         <span class="visually-hidden" id="dash-open-topics">öffnet die Themen</span>
-                                        <div class="dash-subjects" id="dash-subjects" role="group" aria-label="Häufigste Themen"></div>
+                                        <div class="dash-rows" id="dash-subjects" role="group" aria-label="Häufigste Themen"></div>
                                     </section>
                                     <section class="dash-part dash-part--features" id="dash-features" aria-label="Überlieferung">
                                         <button type="button" class="dash-open" data-open="letters" aria-describedby="dash-open-letters"><span class="dash-name">Überlieferung</span></button>

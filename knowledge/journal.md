@@ -9,7 +9,7 @@ method:
 status: active
 language: de
 created: 2025-11-26
-updated: 2026-12-23
+updated: 2026-12-24
 authors: [Christopher Pollin]
 template:
   name: Vorlage Journal
@@ -27,8 +27,8 @@ Was als Nächstes gebaut wird, was angenommen und nicht gebaut ist und welche Be
 
 Beim Operator, in dieser Reihenfolge:
 
-1. Er vergleicht den [neuen Einstieg](../research-artefacts/entry-person-first/README.md) mit der jetzigen Startseite und die Übersicht ohne Filterspalte mit der alten ([seine Markierungen](design.md#2026-12-22-übersicht-mit-gelben-markierungen)). Vorher wird die Startseite nicht ersetzt.
-2. Welche Oberfläche ist die Grundlage der Neuordnung, der Atlas nach [ADR-012](specification.md#adr-012-der-atlas-ist-die-einzige-arbeitsfläche) oder die Übersicht des klassischen Explorers?
+1. Er sieht die Übersicht mit Personen und Themen in einer Spalte an ([seine Rückmeldung](design.md#2026-12-24-übersicht-und-atlas-seite)).
+2. Zieht die Suche in correspSearch in den Explorer um? Danach entfällt der Atlas ganz ([plan.md](plan.md#warten-auf-den-operator)).
 3. Veröffentlichung. Der Stand seit dem 22. Dezember 2026 liegt auf dem Zweig `work/2026-12-22`, weil ein Push auf `main` die umgebaute Übersicht und das Menü der Kopfzeile vor seinem Urteil öffentlich machen würde. Nach seinem Ja geht der Zweig als Fast-Forward nach `main`.
 4. Die übrigen Fragen unter [Warten auf den Operator](plan.md#warten-auf-den-operator). Sie blockieren keinen dieser Schritte.
 
@@ -45,6 +45,14 @@ Ohne Entscheidung möglich:
 - Die [ausstehenden Prüfungen](plan.md#ausstehende-prüfungen), soweit der Rechner sie zulässt.
 
 ## Einträge
+
+### 2026-12-24 Übersicht verdichtet, Atlas-Seite als Einstieg abgelöst
+
+- Anlass: Rückmeldung des Operators zu Übersicht und Startseite ([Wortlaut](design.md#2026-12-24-übersicht-und-atlas-seite)).
+- Befund: Die Karte zeichnete sich nur neu, wenn sich die Größe der ganzen Übersicht änderte. Änderte sich nur ihr Anteil an der Zeile, blieb neben ihr ein leerer Streifen. Wie es auf seinem Rechner dazu kam, ist nicht nachgestellt.
+- Entschieden: Personen und Themen haben eine Zeilenform aus Name, Briefen je Jahr und Zahl. `index.html` und `atlas.html` ohne Angaben führen in die Übersicht. Die Module des Atlas bleiben, bis über die Suche in correspSearch entschieden ist.
+- Geändert: `overview-view.js`, `mini-figures.js`, `dashboard.css`, `explore.html`, `index.html`, `atlas.html`, `about.html`, zugehörige Tests.
+- Belege: `overview_without_column` in `explorer_rework.py`, `start_figure` und `dashboard_filters` in `smoke.py`, `personYearCounts` in `test-dashboard.js`. Ein unabhängiger Leser verstand die Zahlen ohne Spaltentitel nicht, danach kamen die Titel dazu. Mit den Titeln hat ihn niemand neu gelesen.
 
 ### 2026-12-23 Dokumentation gegen den Code geprüft
 

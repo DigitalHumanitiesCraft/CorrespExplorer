@@ -52,18 +52,19 @@ export function mapFrame(places) {
 
 /**
  * Equirectangular projection of a frame into a box, longitudes shortened by the cosine of the
- * middle latitude, centred in the box
+ * middle latitude
  * @param {Object} frame - from mapFrame()
  * @param {number} width
  * @param {number} height
+ * @param {number} [west=0.5] - share of a spare width that lies west of the frame, 0.5 centres it
  * @returns {function(number, number): [number, number]} (lat, lon) to (x, y)
  */
-export function frameProjection(frame, width, height) {
+export function frameProjection(frame, width, height, west = 0.5) {
     const k = Math.cos((((frame.latMin + frame.latMax) / 2) * Math.PI) / 180);
     const spanX = (frame.lonMax - frame.lonMin) * k;
     const spanY = frame.latMax - frame.latMin;
     const scale = Math.min(width / spanX, height / spanY);
-    const offsetX = (width - spanX * scale) / 2;
+    const offsetX = (width - spanX * scale) * west;
     const offsetY = (height - spanY * scale) / 2;
     return (lat, lon) => [offsetX + (lon - frame.lonMin) * k * scale, offsetY + (frame.latMax - lat) * scale];
 }

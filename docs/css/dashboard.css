@@ -103,8 +103,9 @@
     flex: 1 1 0;
 }
 
-.dash-row > .dash-part--map {
-    flex-grow: 2;
+/* The map takes what the list of persons and subjects leaves */
+.dash-row > .dash-part--map + .dash-stack {
+    flex: 0 0 clamp(500px, 36%, 600px);
 }
 
 .dash-stack {
@@ -122,8 +123,13 @@
     min-height: 0;
 }
 
+/* Twice as many persons as subjects, whatever the height */
+.dash-part--persons {
+    flex: 2 1 0;
+}
+
 .dash-part--topics {
-    flex: 1;
+    flex: 1 1 0;
 }
 
 /* The head of a part: its label, and beside it the holding or the sign that explains the figure */
@@ -381,8 +387,7 @@
     margin-top: var(--space-sm);
 }
 
-/* Rows: subjects as small year profiles, places by name and the transmission as shares */
-.dash-subjects,
+/* Rows: persons and subjects with their years, places by name and the transmission as shares */
 .dash-rows {
     display: flex;
     flex: 1;
@@ -395,60 +400,96 @@
 
 /* The names are links in a list: link colour at rest, the line only under the pointer or focus. All
    text of a row belongs to the link, so the colour has no other text to stand out from */
-.dash-subject__label,
+.dash-profile__label,
 .dash-row-item__label {
     color: var(--color-link);
 }
 
-:is(.dash-subject, .dash-row-item):is(:hover, :focus-visible) :is(.dash-subject__label, .dash-row-item__label) {
+:is(.dash-profile, .dash-row-item):is(:hover, :focus-visible) :is(.dash-profile__label, .dash-row-item__label) {
     text-decoration: underline;
     text-underline-offset: 3px;
-}
-
-/* A baseline closes each profile, so a name belongs to the bars below it */
-.dash-subjects {
-    gap: var(--space-sm);
 }
 
 .dash-part--features .dash-rows {
     flex: none;
 }
 
-.dash-subject {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    flex: 1 1 40px;
-    min-height: 40px;
-    max-height: 110px;
-    padding: 2px var(--space-xs);
+.dash-profile,
+.dash-span {
+    --profile-width: 158px;
+    --count-width: 42px;
+}
+
+.dash-profile {
+    display: grid;
+    flex: 1 0 24px;
+    grid-template-columns: minmax(0, 1fr) var(--profile-width) var(--count-width);
+    align-items: center;
+    column-gap: var(--space-sm);
+    max-height: 34px;
+    padding: 0 var(--space-xs);
     border: none;
     border-radius: var(--radius-sm);
     background: none;
     font: inherit;
     font-size: var(--font-size-sm);
+    line-height: var(--line-height-tight);
     color: var(--color-text);
     text-align: left;
     cursor: pointer;
 }
 
-.dash-subject__head {
-    display: flex;
-    line-height: var(--line-height-tight);
-}
-
-.dash-subject__label {
+.dash-profile__label {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
 }
 
-.dash-subject__profile {
+/* A baseline closes each profile, so the bars belong to the name beside them */
+.dash-profile__years {
     display: block;
-    flex: 1;
     width: 100%;
-    min-height: 10px;
-    border-bottom: 1px solid var(--color-border-control);
+    height: 20px;
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+.dash-profile__count {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.dash-profile__note {
+    grid-column: 2 / -1;
+    font-size: var(--font-size-xs);
+    text-align: right;
+    color: var(--color-text-light);
+}
+
+/* What the two columns show, once above persons and subjects: letters per year between the first
+   and the last year, and all letters */
+.dash-part--persons .dash-head {
+    position: relative;
+}
+
+.dash-span span:nth-child(2) {
+    text-align: center;
+}
+
+.dash-span span:last-child {
+    margin-inline-start: var(--space-sm);
+    text-align: right;
+}
+
+.dash-span {
+    position: absolute;
+    inset-inline-end: 0;
+    bottom: 2px;
+    display: grid;
+    grid-template-columns: auto 1fr auto calc(var(--count-width) + var(--space-sm));
+    width: calc(var(--profile-width) + var(--space-sm) + var(--count-width));
+    font-size: var(--font-size-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-light);
 }
 
 .dash-row-item {
@@ -478,13 +519,6 @@
 .dash-row-item__count {
     font-variant-numeric: tabular-nums;
     text-align: right;
-}
-
-.dash-row-item__note {
-    grid-column: 2 / -1;
-    font-size: var(--font-size-xs);
-    text-align: right;
-    color: var(--color-text-light);
 }
 
 /* The dataset as the pale track, the selection on the same scale. --dash-fill is neutral, or the
@@ -547,20 +581,20 @@
     background: var(--dash-fill);
 }
 
-.dash-subject:hover,
+.dash-profile:hover,
 .dash-row-item:hover,
 .dash-feature:hover {
     background: var(--color-bg-light);
 }
 
-.dash-subject[aria-pressed="true"],
+.dash-profile[aria-pressed="true"],
 .dash-row-item[aria-pressed="true"],
 .dash-feature[aria-pressed="true"] {
     background: var(--color-primary-light);
     box-shadow: inset 3px 0 0 var(--color-primary);
 }
 
-.dash-subject[aria-pressed="true"] .dash-subject__label,
+.dash-profile[aria-pressed="true"] .dash-profile__label,
 .dash-row-item[aria-pressed="true"] .dash-row-item__label,
 .dash-feature[aria-pressed="true"] .dash-feature__label {
     font-weight: 700;
@@ -587,10 +621,10 @@
 }
 
 /* A phone: the parts stack and the page scrolls, every figure with a height of its own */
-/* Three parts beside each other would cut the names of persons */
-@media (max-width: 1279px) {
-    .dash-row > .dash-part--map {
-        flex-grow: 1;
+@media (min-width: 1440px) {
+    .dash-profile,
+    .dash-span {
+        --profile-width: 190px;
     }
 }
 
@@ -613,13 +647,19 @@
         gap: var(--space-xl);
     }
 
-    /* The map takes the width, persons and subjects stand beside each other below it */
+    /* The map takes the width, the list of persons and subjects stands below it */
     .dash-row {
         flex-wrap: wrap;
     }
 
-    .dash-row > .dash-part--places {
+    .dash-row > .dash-part--places,
+    .dash-row > .dash-part--map + .dash-stack {
         flex: 1 0 100%;
+    }
+
+    .dash-part--persons,
+    .dash-part--topics {
+        flex: none;
     }
 
     .dash-years-box {
@@ -633,24 +673,23 @@
     }
 
     /* The rows take their own height here */
-    .dash-subjects,
     .dash-rows {
         flex: none;
     }
 
     /* Long names wrap, there is no pointer to ask for the rest */
-    .dash-subject {
+    .dash-profile {
         flex: none;
+        min-height: 32px;
         max-height: none;
     }
 
-    .dash-subject__label {
+    .dash-profile__label {
         white-space: normal;
     }
 
-    .dash-subject__profile {
-        flex: none;
-        height: 28px;
+    .dash-profile__years {
+        height: 24px;
     }
 
     .dash-head {
@@ -669,13 +708,28 @@
 }
 
 @media (max-width: 767px) {
+    /* The names need the width, so the column says what it shows and leaves its years to the time figure */
+    .dash-profile,
+    .dash-span {
+        --profile-width: 100px;
+    }
+
+    .dash-span {
+        grid-template-columns: 1fr auto;
+    }
+
+    .dash-span span:is(:first-child, :nth-child(3)) {
+        display: none;
+    }
+
     .dash-row {
         flex-direction: column;
         gap: var(--space-xl);
     }
 
     .dash-row > *,
-    .dash-row > .dash-part--places {
+    .dash-row > .dash-part--places,
+    .dash-row > .dash-part--map + .dash-stack {
         flex: none;
     }
 }

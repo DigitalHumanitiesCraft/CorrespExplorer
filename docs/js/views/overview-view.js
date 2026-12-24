@@ -27,13 +27,13 @@ const MAP_SHARE = 0.5;
 // The transmission statements of a letter record, as the start page names them; shown only where
 // the dataset carries at least two, since a single share is no figure
 const DASH_FEATURES = ['postmark', 'address', 'records', 'dateInferred', 'placeInferred'];
-const ROW_HEIGHT = { subject: 50, name: 26 };
+const ROW_HEIGHT = 24;
 // Width of a handle of the period, and the reach within which the pointer grabs it
 const HANDLE = 8;
 // At most this many rows of subjects, and of persons or places by name, so a tall screen gives them
 // room, not number
 const NAMED_PLACES = 4;
-const SUBJECTS_NOTE = 'Die häufigsten Themen, jeder Balken ein Jahr, die Höhe im Vergleich der gezeigten Themen.';
+const SUBJECTS_NOTE = 'Die häufigsten Themen mit ihren Briefen je Jahr und insgesamt.';
 const LANGUAGE_NAMES = new Set(Object.values(LANGUAGE_LABELS));
 const ROW_LIMIT = { subject: 5, name: 10 };
 
@@ -142,6 +142,26 @@ export function yearLanguageCounts(letters) {
     return years;
 }
 
+/**
+ * Letters per person and year, each letter once per person
+ * @param {Array} letters
+ * @returns {Map<string, Map<number, number>>}
+ */
+export function personYearCounts(letters) {
+    const persons = new Map();
+    for (const letter of letters) {
+        const year = axisYear(letter);
+        if (!year) continue;
+        for (const key of new Set([letter.sender, ...letterRecipients(letter)].map(personKey))) {
+            if (!key) continue;
+            if (!persons.has(key)) persons.set(key, new Map());
+            const years = persons.get(key);
+            years.set(year, (years.get(year) || 0) + 1);
+        }
+    }
+    return persons;
+}
+
 // The dataset-level model of the dashboard, built once per dataset
 let model = null;
 
@@ -190,6 +210,7 @@ function buildModel(all) {
         frame: asMap ? mapFrame(located.map(p => [p.lat, p.lon, p.count])) : null,
         asMap,
         persons: deps.getCorpusSummary().persons,
+        personYears: personYearCounts(all),
         subjectTotals: new Map(subjects.subjects.map(s => [s.key, s])),
         hasSubjects: subjects.subjects.length > 0,
         features
@@ -367,7 +388,7 @@ function bindDashboard() {
     document.getElementById('dash-places')?.classList.toggle('dash-part--map', model.asMap);
     toggle('dash-topics', !has.subjects);
     toggle('dash-features', !has.features);
-    toggle('dash-stack', !has.subjects && !has.features);
+    toggle('dash-stack', !has.persons && !has.subjects && !has.features);
 
     const placesOpen = document.querySelector('#dash-places .dash-open');
     if (placesOpen) placesOpen.dataset.open = model.asMap && deps.isViewAvailable?.('map') ? 'map' : 'places';
@@ -381,12 +402,16 @@ function bindDashboard() {
         bindMap(document.getElementById('dash-places-figure'));
         const board = document.getElementById('dashboard');
         let frame = 0;
-        new ResizeObserver(() => {
+        const observer = new ResizeObserver(() => {
             cancelAnimationFrame(frame);
             frame = requestAnimationFrame(() => {
                 if (model && document.getElementById('overview-view')?.classList.contains('active')) renderDashboard();
             });
-        }).observe(board);
+        });
+        // The map as well: its share of the row can change while the dashboard keeps its size, and
+        // the canvas then kept its old width beside an empty strip
+        observer.observe(board);
+        observer.observe(document.getElementById('dash-places-figure'));
     }
 }
 
@@ -743,9 +768,10 @@ function prepareCanvas(figure) {
     if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
         canvas.width = Math.round(width * ratio);
         canvas.height = Math.round(height * ratio);
-        canvas.style.width = `${width}px`;
-        canvas.style.height = `${height}px`;
     }
+    // Outside the condition: zooming changes the size in CSS pixels while the device pixels stay
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
     const ctx = canvas.getContext('2d');
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
@@ -856,7 +882,9 @@ function renderPersons(filter) {
         .map(person => ({ key: personKey(person), name: person?.name })), Infinity);
     setCount('dash-persons-count', countOf(ranked.length, persons.size, 'Personen'));
     document.getElementById('dash-persons-note').textContent =
-        ['Die häufigsten Personen, gezählt sind geschriebene und empfangene Briefe.', oneSided].filter(Boolean).join(' ');
+        ['Die häufigsten Personen mit ihren geschriebenen und empfangenen Briefen je Jahr und insgesamt.', oneSided].filter(Boolean).join(' ');
+    document.getElementById('dash-span').replaceChildren(...(model.years.size >= 2
+        ? [String(model.first), 'Briefe je Jahr', String(model.last), 'gesamt'].map(text => element('span', '', text)) : []));
     const next = Math.max(0, ...[...persons].map(([key, p]) => (key === centre?.id ? 0 : p.count)));
     const apart = persons.get(centre?.id)?.count >= 2 * next;
     const central = apart ? ranked.find(p => p.key === centre.id) || (filter.person === centre.id ? { ...persons.get(centre.id), key: centre.id, count: 0 } : null) : null;
@@ -864,9 +892,9 @@ function renderPersons(filter) {
     const chosen = persons.has(filter.person) && filter.person !== central?.key ? filter.person : null;
     const rows = pinChosen(ranked.filter(p => p.key !== central?.key), chosen, fit, key => ranked.find(p => p.key === key) || { ...persons.get(key), count: 0 });
     const total = key => persons.get(key)?.count || 0;
-    const peak = Math.max(1, ...rows.map(p => total(p.key)));
-    const row = p => ({ key: p.key, label: p.name, count: p.count, total: total(p.key), peak, pressed: p.key === filter.person });
-    renderRows(box, [
+    const years = personYearCounts(base);
+    const row = p => ({ key: p.key, label: p.name, count: p.count, total: total(p.key), whole: model.personYears.get(p.key), years: years.get(p.key), pressed: p.key === filter.person });
+    renderProfiles(box, [
         ...(central ? [{ ...row(central), note: central.count && central.count === base.length ? 'in allen Briefen' : `in ${number(central.count)} ${central.count === 1 ? 'Brief' : 'Briefen'}` }] : []),
         ...rows.map(row)
     ], key => deps.togglePerson(key));
@@ -912,7 +940,16 @@ function drawMap(filter, counts) {
     const { ctx, width, height, size } = prepareCanvas(figure);
     if (width < 40 || height < 40) return;
     if (!part.layout || part.size !== size) {
-        const project = frameProjection(model.frame, width, height);
+        // A box wider than the frame shows more to the side that holds more places, so no empty sea
+        // stands beside the map; the centre wins a tie
+        const project = [0.5, 0.05, 0.95].map(west => {
+            const candidate = frameProjection(model.frame, width, height, west);
+            const shown = model.located.filter(p => {
+                const [x, y] = candidate(p.lat, p.lon);
+                return x >= 0 && x <= width && y >= 0 && y <= height;
+            }).length;
+            return { candidate, shown };
+        }).reduce((best, next) => (next.shown > best.shown ? next : best)).candidate;
         // The largest circle grows with the map, since size is its only code
         const reach = Math.min(16, Math.max(9, height / 30));
         const points = model.located.map(p => {
@@ -1006,7 +1043,7 @@ function placeRows(filter, counts) {
 // says nothing and the limit counts
 function fittingRows(box, kind) {
     if (matchMedia('(max-width: 1023px)').matches) return ROW_LIMIT[kind];
-    return Math.min(ROW_LIMIT[kind], Math.max(3, Math.floor(box.clientHeight / ROW_HEIGHT[kind])));
+    return Math.min(ROW_LIMIT[kind], Math.max(3, Math.floor(box.clientHeight / ROW_HEIGHT)));
 }
 
 function pinChosen(ranked, chosen, fit, fallback) {
@@ -1031,8 +1068,7 @@ function releaseByEscape(button) {
     });
 }
 
-// Buttons with a bar and their number: the dataset as a pale track, the selection on the same scale.
-// A row with a note says it in place of the bar
+// Buttons with a bar and their number: the dataset as a pale track, the selection on the same scale
 function renderRows(box, rows, choose) {
     const focused = box.contains(document.activeElement) && document.activeElement.dataset.key;
     box.replaceChildren(...rows.map(row => {
@@ -1041,17 +1077,46 @@ function renderRows(box, rows, choose) {
         button.dataset.key = row.key;
         button.setAttribute('aria-pressed', String(row.pressed));
         button.setAttribute('aria-label', `${row.label}, ${ofLetters(row.count, row.total)}`);
-        button.append(element('span', 'dash-row-item__label', row.label));
+        const track = element('span', 'dash-row-item__track');
+        const whole = element('span', 'dash-row-item__whole');
+        whole.style.width = `${(row.total / row.peak) * 100}%`;
+        const part = element('span', 'dash-row-item__fill');
+        part.style.width = `${(row.count / row.peak) * 100}%`;
+        track.append(whole, part);
+        button.append(element('span', 'dash-row-item__label', row.label), track, element('span', 'dash-row-item__count', number(row.count)));
+        button.addEventListener('click', () => choose(row.key));
+        releaseByEscape(button);
+        withTip(button, `${row.label}: ${ofLetters(row.count, row.total)}`);
+        return button;
+    }));
+    if (focused) keepFocus(box, focused);
+}
+
+// Persons and subjects share one form, so they read as one list: the name, the letters per year over
+// the years of the time profile, the number. The profiles of a list have one scale, the dataset pale
+// behind the selection. A row with a note says it in place of profile and number
+function renderProfiles(box, rows, choose) {
+    const { first, last } = model;
+    const span = Math.max(1, (last ?? 0) - (first ?? 0) + 1);
+    const max = Math.max(1, ...rows.filter(row => !row.note).flatMap(row => [...(row.whole?.values() || [])]));
+    const bars = years => [...(years || [])].filter(([year]) => year >= first && year <= last).map(([year, n]) => {
+        const h = Math.max((n / max) * 10, 0.6);
+        return `M${year - first} ${(10 - h).toFixed(2)}h0.86v${h.toFixed(2)}h-0.86Z`;
+    }).join('');
+    const focused = box.contains(document.activeElement) && document.activeElement.dataset.key;
+    box.replaceChildren(...rows.map(row => {
+        const button = element('button', 'dash-profile');
+        button.type = 'button';
+        button.dataset.key = row.key;
+        button.setAttribute('aria-pressed', String(row.pressed));
+        button.setAttribute('aria-label', `${row.label}, ${ofLetters(row.count, row.total)}`);
+        button.append(element('span', 'dash-profile__label', row.label));
         if (row.note) {
-            button.append(element('span', 'dash-row-item__note', row.note));
+            button.append(element('span', 'dash-profile__note', row.note));
         } else {
-            const track = element('span', 'dash-row-item__track');
-            const whole = element('span', 'dash-row-item__whole');
-            whole.style.width = `${(row.total / row.peak) * 100}%`;
-            const part = element('span', 'dash-row-item__fill');
-            part.style.width = `${(row.count / row.peak) * 100}%`;
-            track.append(whole, part);
-            button.append(track, element('span', 'dash-row-item__count', number(row.count)));
+            const figure = svg('svg', { class: 'dash-profile__years', viewBox: `0 0 ${span} 10`, preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' });
+            figure.append(svg('path', { d: bars(row.whole), class: 'dash-pale' }), svg('path', { d: bars(row.years), class: 'dash-fill' }));
+            button.append(figure, element('span', 'dash-profile__count', number(row.count)));
         }
         button.addEventListener('click', () => choose(row.key));
         releaseByEscape(button);
@@ -1061,8 +1126,7 @@ function renderRows(box, rows, choose) {
     if (focused) keepFocus(box, focused);
 }
 
-// Subjects: the most frequent subjects of the selection as small year profiles on one scale and
-// over the years of the time profile, the dataset pale behind them; a row toggles its subject. A
+// Subjects: the most frequent subjects of the selection; a row toggles its subject. A
 // subject named like a language reads as the language of letters here, so those stand in the topics
 // view and in this list only when chosen or when the source names no other subjects
 function renderSubjects(filter) {
@@ -1079,41 +1143,12 @@ function renderSubjects(filter) {
     document.getElementById('dash-topics-note').textContent = SUBJECTS_NOTE +
         (missing ? ` Schlagwörter, die nur eine Sprache nennen, etwa „${missing.label}“, fehlen hier. Sie stehen in der Ansicht Themen.` : '');
     const rows = pinChosen(topics.length ? topics : ranked, filter.subject, fittingRows(box, 'subject'), key => bySubject.get(key) || { key, label: model.subjectTotals.get(key)?.label || key, total: 0, years: new Map() });
-    const first = model.first ?? profiles.yearMin;
-    const last = model.last ?? profiles.yearMax;
-    const span = Math.max(1, (last ?? 0) - (first ?? 0) + 1);
-    let max = 1;
-    rows.forEach(row => model.subjectTotals.get(row.key)?.years.forEach(n => { if (n > max) max = n; }));
     setCount('dash-topics-count', countOf(ranked.length, model.subjectTotals.size, 'Themen'));
-    const focused = box.contains(document.activeElement) && document.activeElement.dataset.key;
-    box.replaceChildren(...rows.filter(Boolean).map(row => {
-        const whole = model.subjectTotals.get(row.key);
-        const button = element('button', 'dash-subject');
-        button.type = 'button';
-        button.dataset.key = row.key;
-        button.setAttribute('aria-pressed', String(row.key === filter.subject));
-        button.setAttribute('aria-label', `${row.label}, ${ofLetters(row.total || 0, whole?.total || 0)}`);
-        const head = element('span', 'dash-subject__head');
-        head.append(element('span', 'dash-subject__label', row.label));
-        const profile = svg('svg', { class: 'dash-subject__profile', viewBox: `0 0 ${span} 10`, preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' });
-        const bars = years => {
-            let d = '';
-            years?.forEach((n, year) => {
-                if (year < first || year > last) return;
-                const h = Math.max((n / max) * 10, 0.6);
-                d += `M${year - first} ${(10 - h).toFixed(2)}h0.86v${h.toFixed(2)}h-0.86Z`;
-            });
-            return d;
-        };
-        profile.append(svg('path', { d: bars(whole?.years), class: 'dash-pale' }), svg('path', { d: bars(row.years), class: 'dash-fill' }));
-        button.append(head, profile);
-        button.addEventListener('click', () => deps.toggleSubject(row.key));
-        releaseByEscape(button);
-        withTip(button, `${row.label}: ${ofLetters(row.total || 0, whole?.total || 0)}`);
-        return button;
-    }));
+    renderProfiles(box, rows.map(row => ({
+        key: row.key, label: row.label, count: row.total || 0, total: model.subjectTotals.get(row.key)?.total || 0,
+        whole: model.subjectTotals.get(row.key)?.years, years: row.years, pressed: row.key === filter.subject
+    })), key => deps.toggleSubject(key));
     if (rows.length === 0) box.replaceChildren(element('p', 'dash-empty', 'Keine Themen in dieser Auswahl.'));
-    if (focused) keepFocus(box, focused);
 }
 
 // Transmission: what the letter records carry, each as its share of the selection on a thin bar,

@@ -1412,10 +1412,10 @@ class Smoke:
         page = ctx.new_page()
         page.goto(f"{self.base}explore.html?view=overview&{HSA}")
         _loaded(page)
-        page.wait_for_selector("#dash-subjects .dash-subject")
+        page.wait_for_selector("#dash-subjects .dash-profile")
         persons = page.inner_text("#dash-persons-count")
         places = page.inner_text("#dash-places-count")
-        row = page.locator("#dash-subjects .dash-subject").first
+        row = page.locator("#dash-subjects .dash-profile").first
         key = row.get_attribute("data-key")
         expected = sum(
             1
@@ -1433,10 +1433,10 @@ class Smoke:
             page.inner_text("#dash-persons-count") != persons
             and page.inner_text("#dash-places-count") != places
         )
-        page.locator("#dash-subjects .dash-subject[aria-pressed='true']").click()
+        page.locator("#dash-subjects .dash-profile[aria-pressed='true']").click()
         page.wait_for_timeout(300)
         released = page.evaluate("new URLSearchParams(location.search).get('subject')")
-        page.locator("#dash-person-rows .dash-row-item").nth(1).focus()
+        page.locator("#dash-person-rows .dash-profile").nth(1).focus()
         page.keyboard.press("Enter")
         page.wait_for_timeout(300)
         person = page.evaluate("new URLSearchParams(location.search).get('person')")
@@ -1451,7 +1451,7 @@ class Smoke:
             page.set_viewport_size({"width": width, "height": 800})
             page.wait_for_timeout(400)
             cut = page.evaluate(
-                "[...document.querySelectorAll('.dash-row-item__label, .dash-subject__label')]"
+                "[...document.querySelectorAll('.dash-row-item__label, .dash-profile__label')]"
                 ".filter(e => e.scrollWidth > e.clientWidth).map(e => e.innerText)"
             )
             assert not cut, f"names cut at {width}: {cut}"
@@ -1646,7 +1646,6 @@ class Smoke:
                 page = context.new_page()
                 page.set_viewport_size({"width": width, "height": 850})
                 for route in (
-                    "index.html",
                     "about.html",
                     f"explore.html?{HSA}",
                     "atlas.html?dataset=hsa&view=spacetime",
@@ -1662,7 +1661,7 @@ class Smoke:
                     )
                     expect(brand).to_have_text("CorrespExplorer")
                     expect(brand).to_have_attribute(
-                        "href", "index.html" if classic else "atlas.html"
+                        "href", "atlas.html" if route.startswith("atlas") else "index.html"
                     )
                     assert brand.evaluate(
                         "link => link.scrollWidth <= link.clientWidth"
@@ -2058,7 +2057,7 @@ class Smoke:
                 catalog.press("Enter")
                 expect(page.locator("#atlas-import-catalog")).to_be_visible()
 
-                page.goto(self.base + "index.html")
+                page.goto(self.base + "atlas.html#upload-home")
                 with page.expect_file_chooser() as choosing:
                     page.get_by_role("button", name="Dateien auswählen").press("Enter")
                 choosing.value.set_files(fixture)
@@ -2066,7 +2065,7 @@ class Smoke:
                     "data-count", "5"
                 )
 
-                page.goto(self.base + "index.html")
+                page.goto(self.base + "atlas.html#upload-home")
                 page.get_by_role("link", name="CMIF-Datei aus dem Netz laden").click()
                 page.locator("#atlas-import-address").fill(
                     self.base + "data/schoenbach.xml"
@@ -3065,7 +3064,13 @@ class Smoke:
         # defined in JavaScript (start-summary.js); both must give the same figure
         ctx = self.context()
         page = ctx.new_page()
-        page.goto(self.base + "index.html")
+        # The plain addresses open the overview, neither of them the retired Atlas entry
+        for entry in ("index.html", "atlas.html", "start.html"):
+            page.goto(self.base + entry)
+            page.wait_for_url("**/explore.html?*view=overview*", timeout=15_000)
+            _loaded(page)
+            expect(page.locator("#overview-view")).to_be_visible()
+        page.goto(self.base + "atlas.html#upload-home")
         expect(page.locator("#model .stmt")).to_have_count(0)
         expect(page.locator("#upload-home")).to_be_visible()
         # The entry offers the collection search instead of example figures (design.md).

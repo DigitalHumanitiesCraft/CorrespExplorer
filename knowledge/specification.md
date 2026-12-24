@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-12-23
+updated: 2026-12-24
 authors: [Christopher Pollin]
 template:
   name: Vorlage Specification
@@ -917,6 +917,8 @@ Begründung. Ein Weg vom Bestand zur Auswahl und zu den Briefen ist leichter zu 
 Effekt. Bis zum Umzug bleiben beide Oberflächen erreichbar. Entschieden vom Operator am 2026-11-29.
 
 Angezweifelt am 2026-12-22 (Session). Am 2026-12-13 verlangte der Operator, die entwickelten Ansichten zu behalten, und seither entstehen neue Funktionen im klassischen Explorer. Der Entwurf der Neuordnung vom 2026-12-22 geht von dessen Übersicht aus. Ob der Explorer weiterhin entfällt, entscheidet der Operator ([plan.md](plan.md#warten-auf-den-operator)).
+
+Aufgehoben am 2026-12-24 (Operator): Die Seite `atlas.html` „kann ganz weg“. Die Übersicht des Explorers ist der Einstieg. Ob die Suche in correspSearch in sein Menü umzieht, ist offen.
 
 ### ADR-013 Erkundung eines Bestands vor dem Editionsvergleich
 

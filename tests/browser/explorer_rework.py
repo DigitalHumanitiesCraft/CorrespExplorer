@@ -131,7 +131,7 @@ def open_overview(page: Page) -> None:
 def workspace(page: Page, base: str, output: Path, width: int) -> None:
     """Check public records, local provenance and isolation between tabs."""
     page.set_default_timeout(8000)
-    page.goto(base + "index.html")
+    page.goto(base + "atlas.html#upload-home")
     raw = json.loads((DOCS / "data/hsa-letters.json").read_bytes())["letters"]
     years = Counter(r["year"] for r in raw if r.get("year"))
     head = page.locator(".research-entry")
@@ -182,7 +182,7 @@ def workspace(page: Page, base: str, output: Path, width: int) -> None:
     page.reload()
     _loaded(page)
     expect(target).to_contain_text(str(count))
-    page.goto(base + "atlas.html")
+    page.goto(base + "atlas.html#upload-home")
     page.locator("#cmif").set_input_files(DOCS / "data/schoenbach.xml")
     expect(page.locator("#summary-count")).to_have_attribute("data-count", "5")
     open_overview(page)
@@ -340,7 +340,7 @@ def overview_without_column(page: Page, base: str) -> None:
     # The ten most frequent persons stand by name with their number from the data; the person on
     # every letter says so instead of a bar that would press the others flat
     page.locator("#reset-filters").click()
-    rows = page.locator("#dash-person-rows .dash-row-item")
+    rows = page.locator("#dash-person-rows .dash-profile")
     expect(rows).to_have_count(10)
     expect(rows.first).to_have_text("Schuchardt, Hugoin allen Briefen")
     counts: Counter[str] = Counter()
@@ -356,8 +356,8 @@ def overview_without_column(page: Page, base: str) -> None:
     ], leading
     # A language chosen in the key ranks them anew and colours every part; without it all are neutral
     fill = (
-        "() => [getComputedStyle(document.querySelector('.dash-row-item__fill')).backgroundColor,"
-        " getComputedStyle(document.querySelector('.dash-fill')).fill]"
+        "() => ['#dash-person-rows', '#dash-subjects'].map(list =>"
+        " getComputedStyle(document.querySelector(`${list} .dash-fill`)).fill)"
     )
     neutral = page.evaluate(fill)
     french = page.locator('#dash-languages [data-key="fr"]')
@@ -378,6 +378,19 @@ def overview_without_column(page: Page, base: str) -> None:
     expect(count).to_have_text("11.576 Briefe")
     first.fill("1890")
     first.press("Tab")
+
+    # The map redraws when its share of the row changes while the dashboard keeps its size; it once
+    # kept its old width beside an empty strip
+    filled = (
+        "() => { const map = document.querySelector('#dash-places-figure');"
+        " return Math.abs(map.clientWidth - map.querySelector('canvas').clientWidth) < 1; }"
+    )
+    width = page.locator("#dash-places-figure").bounding_box()["width"]
+    page.evaluate("document.querySelector('#dash-stack').style.flexBasis = '700px'")
+    page.wait_for_function(filled)
+    assert page.locator("#dash-places-figure").bounding_box()["width"] < width - 100
+    page.evaluate("document.querySelector('#dash-stack').style.flexBasis = ''")
+    page.wait_for_function(filled)
 
     # The sign beside the persons says what is counted and what the holding lacks
     page.locator("#dash-persons-info").focus()
@@ -431,7 +444,7 @@ def honest_figures(page: Page, base: str) -> None:
 
 def names_reach_persons(page: Page, base: str) -> None:
     """A name typed anywhere leads to the person, and a picker never contradicts its figure."""
-    page.goto(f"{base}atlas.html")
+    page.goto(f"{base}atlas.html#upload-home")
     page.fill("#collection-search-query", "Leo Spitzer")
     page.keyboard.press("Enter")
     page.wait_for_url("**/explore.html*person=71397982*", timeout=30_000)
