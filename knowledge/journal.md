@@ -50,7 +50,7 @@ Ohne Entscheidung möglich:
 ### 2026-12-24 Orte nach Jahren statt Raum-Zeit, Empfangsorte auf der Karte
 
 - Anlass: Auftrag des Operators, die Raum-Zeit-Ansicht durch eine lesbare Darstellung zu ersetzen und auf der Karte auch Empfangsorte zu zeigen.
-- Befund: Die Karte öffnete am Mittelwert aller Orte in fester Vergrößerung. Zwei Einträge gleichen Namens waren in der Ortsliste nicht zu unterscheiden. Die Zeitfigur im Ortsdetail lief bei langen Zeiträumen über den Rand (Heidelberg im Theologenbriefwechsel). `applyCoordinatesToData()` füllte nur Absendeorte. Die Karte war auf dem Telefon höher als der sichtbare Bereich.
+- Befund: Die Karte öffnete am Mittelwert aller Orte in fester Vergrößerung. Zwei Einträge gleichen Namens waren in der Ortsliste nicht zu unterscheiden. Die Zeitfigur im Ortsdetail lief bei langen Zeiträumen über den Rand (Heidelberg im Theologenbriefwechsel). Die Koordinatentabelle und `applyCoordinatesToData()` füllten nur Absendeorte. Die Karte war auf dem Telefon höher als der sichtbare Bereich.
 - Entschieden: „Nach Jahren“ ist eine eigene Darstellung unter Orte mit einer Zeile je Ort. Alte Adressen führen mit ihren Filtern dorthin. Die Wahl „abgesandt“ oder „empfangen“ gilt in allen drei Darstellungen und steht als `placeRole` in der Adresse. Der erste Ausschnitt der Karte lässt einen einzelnen entfernten Ort beiseite.
 - Verworfen: Verweise in jeder Zeile (zu viele Bedienelemente, zwei Leser verwechselten ihre Ziele) und eine Form der Ortsliste, weil dort die halbe Breite fehlt.
 - Entfallen: drehbare Grundfläche, Blickrichtungen und die Sprachfarbe je Jahr. Der Aufgabensatz fragt statt der zwölf Bedienaufgaben jener Ansicht nach Briefen je Ort.

@@ -55,7 +55,9 @@ export function resizeMap() {
 /** Move the map to the places of the role shown, after a change between sent and received */
 export function fitMapPlaces() {
     const extent = map && mapExtent(Object.values(deps.getPlaceAggregation()));
-    if (extent) map.fitBounds(extent, { ...FIT, animate: !prefersReducedMotion() });
+    // Without a movement, because the heading above can change the height of the map at the same
+    // moment and MapLibre stops a movement when it is resized
+    if (extent) map.fitBounds(extent, { ...FIT, animate: false });
 }
 
 // The sides leave room for the buttons that lie on the map

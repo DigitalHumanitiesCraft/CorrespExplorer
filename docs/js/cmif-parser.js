@@ -1290,11 +1290,11 @@ function extractMeta(doc, letters) {
  */
 function enrichWithCoordinates(data, coordsCache) {
     for (const letter of data.letters) {
-        if (letter.place_sent?.geonames_id) {
-            const coords = coordsCache[letter.place_sent.geonames_id];
+        for (const place of [letter.place_sent, ...letter.places_received || []]) {
+            const coords = coordsCache[place?.geonames_id];
             if (coords) {
-                letter.place_sent.lat = coords.lat;
-                letter.place_sent.lon = coords.lon;
+                place.lat = coords.lat;
+                place.lon = coords.lon;
             }
         }
     }

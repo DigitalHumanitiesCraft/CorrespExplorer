@@ -1733,6 +1733,30 @@ class Smoke:
             expect(view.locator('[data-role="sent"]')).to_have_attribute(
                 "aria-pressed", "true"
             )
+            # A place of the map opens the letters received there, not those sent from it
+            _open_view(page, "map")
+            role = page.locator("#map-view [data-place-role]")
+            role.locator('[data-role="received"]').click()
+            expect(page.locator("#map-view .view-header__title")).to_have_text(
+                "1 Empfangsort auf der Karte"
+            )
+            expect(page.locator("#map-missing")).to_contain_text(
+                "ohne bekannten Empfangsort"
+            )
+            show = page.locator(".maplibregl-popup button", has_text="Briefe anzeigen")
+            box = page.locator("#map").bounding_box()
+            assert box
+            # The only place stands in the middle once the map has moved there
+            for _ in range(20):
+                page.mouse.click(
+                    box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+                )
+                page.wait_for_timeout(500)
+                if show.count():
+                    break
+            show.click()
+            expect(page.locator(".selection-mark")).to_contain_text("empfangen in Graz")
+            expect(page.locator("#letters-drawer-count")).to_contain_text("1 von")
             # A holding without receiving places offers no choice and ignores the address
             page.goto(f"{self.base}explore.html?{HSA}&view=map&placeRole=received")
             _loaded(page)
