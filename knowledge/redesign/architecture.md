@@ -61,6 +61,8 @@ A shared link holds the source of the holding, the selection, the rows, their or
 
 Old addresses keep working. One tested function translates them. `person` and `partner` lead to the exchange, `subject`, `place`, `langs` and the year parameters to the corresponding choice, `letter` to the open letter, `view=map` and the place views to rows by place, `view=topics` to rows by topic, the comparison to its persons as rows, and removed views to the whole holding with the same choice. The pages `compare.html`, `briefwechsel.html`, `wissenskorb.html`, `atlas.html` and `start.html` lead to their successors. An unknown value is reported.
 
+Links of the retired atlas are to regain their choice. The public version leads them to the overview and drops `from`, `to`, `place`, `day` and `year`, which have direct equivalents. The full list of parameters and redirects stands in `research-artefacts/redesign-2026-12/earlier-views/notes-late.md`. It comes from reading the code, and only the main redirects were followed in the browser.
+
 ## Security and privacy
 
 - Every value from data or from a service is escaped before it reaches the page, and links are limited to `http` and `https`.

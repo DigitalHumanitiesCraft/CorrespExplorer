@@ -47,7 +47,7 @@ Evidence: images and notes in `research-artefacts/redesign-2026-12/`, the core d
 3. Develop three guiding ideas, sketch each with the real letters of the Hugo Schuchardt Archive, and let independent subagents argue against them.
 4. Fix guiding idea, information architecture, interactions, module reuse, technical approach, build order and risks.
 
-Gate 1, operator: which earlier visualizations he valued, choice of the guiding idea, consent to the deletions.
+Gate 1, operator: which earlier visualizations they valued, choice of the guiding idea, consent to the deletions.
 
 ### Phase 3, evaluation before building
 

@@ -126,7 +126,12 @@ Rows are a list that can be walked with the arrow keys, up and down between rows
 | Single letters above and below the line in v0.9.0 | Each letter visible with its direction | the basic form of the whole application |
 | Person profile | Letters from, to and about a person on one axis | an opened row with a third lane for mentions |
 | Topic grid and places by years | Many rows on one time axis | rows by topic and by place |
+| Start figure of v0.9.0 with one letter numbered through all figures | It shows what a single letter contributes to each part | an open letter is marked in every visible part at once |
+| Space and time seen from the front | Places in geographic order, each with its years | rows by place can be ordered by longitude |
+| Letter calendar with a row for letters without an exact day | Missing dates can be chosen like dates | the number at the end of a row opens the undated letters |
 | Circle around the central person | One picture of the whole holding | the strip of all exchanges, to be tested against the circle |
+
+The images and the notes on every view stand in `research-artefacts/redesign-2026-12/earlier-views/`. Two faults seen there must not return. The basket stacked groups that overlap, so that 1912 showed almost 700 letters where the archive has 510. The comparison in the explorer shifted its rows against each other, so that equal years did not stand below each other.
 
 Which of these the operator valued is the first question at gate 1.
 
