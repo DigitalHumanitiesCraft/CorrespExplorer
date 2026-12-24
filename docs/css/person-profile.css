@@ -146,6 +146,57 @@
     cursor: pointer;
 }
 
+/* Who mentions the person and whom the person mentions, side by side where there is room */
+.pp-mentions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-sm) var(--space-xl);
+    max-width: 64rem;
+    margin-top: var(--space-md);
+}
+
+.pp-mentions:empty {
+    display: none;
+}
+
+.pp-mentions > .pp-note {
+    grid-column: 1 / -1;
+}
+
+.pp-mentions__list h3 {
+    margin: 0 0 var(--space-xs);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+}
+
+.pp-mentions__list ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pp-mentions__list li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding-block: 3px;
+    font-size: var(--font-size-sm);
+}
+
+.pp-mentions__list li > :first-child {
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
+.pp-mentions__list li > :last-child {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+}
+
+.pp-mentions__list > .pp-link {
+    font-size: var(--font-size-sm);
+}
+
 /* With a profile the view scrolls as one page: name, language key, figure, then the correspondents
    with their search, which here looks among them alone */
 #persons-view.has-profile > .view-header {

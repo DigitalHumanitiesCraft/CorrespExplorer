@@ -23,11 +23,6 @@
     box-shadow: var(--shadow-md);
 }
 
-/* Tooltips */
-.sankey-tooltip {
-    box-shadow: var(--shadow-md);
-}
-
 /* Map popups and map controls */
 .maplibregl-popup-content {
     box-shadow: var(--shadow-sm);

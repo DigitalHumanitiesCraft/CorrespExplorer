@@ -79,7 +79,7 @@ export function ignoreMissingStyleImages(map) {
 }
 
 // Parameters that select the dataset, the shared basket or a one-time notice, not the filter state
-const NON_FILTER_PARAMS = new Set(['view', 'variant', 'compareMode', 'compareA', 'compareB', 'compareC', 'compareYear', 'day', 'dayDirection', 'search', 'letter', 'placeDetail', 'layout', 'calendarYear', 'calendarDay', 'dataset', 'json', 'cs', 'notice']);
+const NON_FILTER_PARAMS = new Set(['view', 'variant', 'compareMode', 'compareA', 'compareB', 'compareC', 'compareYear', 'day', 'dayDirection', 'search', 'letter', 'placeDetail', 'layout', 'sort', 'calendarYear', 'calendarDay', 'dataset', 'json', 'cs', 'notice']);
 
 /**
  * Whether two URLs carry the same filters, ignoring view, dataset and basket parameters. The
@@ -643,6 +643,36 @@ export function mentionKeyIn(letters) {
         });
     }
     return mentionKeys.get(letters);
+}
+
+/**
+ * The counts of every list of persons, by personKey and without placeholders: letters sent, letters
+ * received, letters in all, and the letters of others that mention the person. Each letter counts
+ * once, whatever roles and however many entries name the person in it.
+ * @param {Array} letters
+ * @param {function(Object): string} [keyOf] - key of a mention within the holding (mentionKeyIn)
+ * @returns {Map<string, {key: string, person: Object, sent: number, received: number, letters: number, mentions: number}>}
+ */
+export function personCounts(letters, keyOf = personKey) {
+    const counts = new Map();
+    const entryOf = (key, person) => {
+        if (!counts.has(key)) counts.set(key, { key, person, sent: 0, received: 0, letters: 0, mentions: 0 });
+        return counts.get(key);
+    };
+    // Correspondents first, so an entry holds the person as the letter names it and not the mention
+    for (const letter of letters) {
+        for (const [key, person] of namedPersons(letter, letterSenders)) entryOf(key, person).sent++;
+        for (const [key, person] of namedPersons(letter, letterRecipients)) entryOf(key, person).received++;
+        for (const [key, person] of namedPersons(letter)) entryOf(key, person).letters++;
+    }
+    for (const letter of letters) {
+        const mentions = letter.mentions?.persons || [];
+        if (!mentions.length) continue;
+        const parties = letterParties(letter);
+        const named = new Map(mentions.filter(p => !isUnnamedPerson(p)).map(p => [keyOf(p), p]));
+        for (const [key, person] of named) if (key && !parties.has(key)) entryOf(key, person).mentions++;
+    }
+    return counts;
 }
 
 /**

@@ -74,7 +74,6 @@ export const elements = {
 
     get networkResetZoom() { return cache.byId('network-reset-zoom'); },
 
-    get mentionsFlowPlaceholder() { return cache.byId('mentions-flow-placeholder'); },
 
     // Modals
     get exportModal() { return cache.byId('export-modal'); },

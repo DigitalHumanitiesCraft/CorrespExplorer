@@ -1,10 +1,10 @@
 // Explorer page: loads a dataset (?json= path or the upload in sessionStorage), keeps the filter
 // inputs and the URL state, switches between the views and wires the view modules.
 
-import { NO_LANGUAGE, VIEWS, LETTER_FEATURES, LANGUAGE_COLORS, isRestLanguage, computeLanguageColors, registerLanguageLabels, languageLabel } from './constants.js';
+import { NO_LANGUAGE, LETTER_FEATURES, LANGUAGE_COLORS, isRestLanguage, computeLanguageColors, registerLanguageLabels, languageLabel } from './constants.js';
 import { readDataset, saveDataset } from './session-dataset.js';
 import { initBasket, datasetKey, loadBasketFromUrl } from './basket.js';
-import { debounce, escapeHtml, isAllowedJsonPath, sameFilterParams, datedYearRange, enableModalKeyboard, openModal, closeModal, showToast, downloadFile, personKey, letterSenders, letterRecipients, placeCoordinates } from './utils.js';
+import { debounce, escapeHtml, isAllowedJsonPath, sameFilterParams, datedYearRange, enableModalKeyboard, openModal, closeModal, showToast, downloadFile, letterSenders, letterRecipients, placeCoordinates } from './utils.js';
 import { datasetQuality, summarizeCorpus } from './research-paths.js';
 import { datasetToJson, lettersToCsv } from './export.js';
 import { initKnowledgePath } from './knowledge-path.js';
@@ -13,20 +13,21 @@ import { isCorrespSearchUrl, correspSearchShareUrl } from './correspsearch-api.j
 import { state } from './state-manager.js';
 import { mountFilterSidebar, readFilterYears } from './filter-sidebar.js';
 import { elements, initDOMCache } from './dom-cache.js';
+import { resolveAddress } from './view-address.js';
+import { findEgo } from './network-model.js';
 import { filterSentence, focusViewHeading, selectionMarks } from './views/view-support.js';
 import { initLettersDrawer, updateLettersDrawer, setDrawerOpen, shownEvidence } from './views/letters-drawer.js';
 import { initOverviewView, renderOverview, renderDatasetFacts } from './views/overview-view.js';
 import { countOf, renderLanguageKey, languageCategory } from './selection-ui.js';
 import { initMapView, updateMapPlaces, resizeMap, aggregateLettersByPlace } from './views/map-view.js';
 import { initSpacetimeView, renderSpacetime, spacetimeCounts } from './views/spacetime-view.js';
-import { initPersonsView, renderPersonsList, mentionedCount } from './views/persons-view.js';
+import { initPersonsView, renderPersonsList, mentionedCount, personSort, restorePersonSort } from './views/persons-view.js';
 import { letterEvidenceSource } from './letter-evidence.js';
-import { initLettersView, renderLettersList, showLetterDetail, clearLetterSearch, restoreLetterSearch, letterSearch, searchedLetters, openLetterId, restoreCalendarDay, calendarDay, calendarDayDirection, rowCentre, showInList } from './views/letters-view.js';
+import { initLettersView, renderLettersList, showLetterDetail, clearLetterSearch, restoreLetterSearch, letterSearch, searchedLetters, openLetterId, restoreCalendarDay, calendarDay, calendarDayDirection, letterDisplay, restoreLetterDisplay, rowCentre, showInList } from './views/letters-view.js';
 import { initTimelineView, renderTimeline as renderTimelineView } from './views/timeline-view.js';
 import { initViewMenu } from './view-menu.js';
 import { initComparisonView, takePersonFromFilter, getComparisonCentre, setComparisonMode, setComparisonPersons, restoreComparison, writeComparisonParams, renderComparison as renderComparisonView } from './views/comparison-view.js';
 import { initNetworkView as initNetworkViewModule, renderNetwork as renderNetworkView, networkVariant, setNetworkVariant } from './views/network-view.js';
-import { initMentionsView, renderMentionsFlow as renderMentionsFlowView } from './views/mentions-view.js';
 import { initTopicsView, renderTopicsList as renderTopicsListView, topicCounts, topicVariant, setTopicVariant } from './views/topics-view.js';
 import { initPlacesView, renderPlacesList as renderPlacesListView, placeDetail, restorePlaceDetail, focusPlaceDetail } from './views/places-view.js';
 
@@ -72,8 +73,8 @@ function placeYearFields() {
     else document.querySelector('.filter-sidebar__fields').prepend(fields);
 }
 
-// Mentions Flow view state
-let mentionedPersonsIndex = new Map();  // Used for detectAvailableViews
+// Whether any letter of the holding records mentioned persons; nothing on mentions stands elsewhere
+let hasMentions = false;
 
 // Available views tracking
 let availableViews = {};
@@ -84,7 +85,7 @@ const VIEW_GROUPS = {
     letters: ['letters'],
     persons: ['persons', 'network'],
     places: ['map', 'spacetime', 'places'],
-    time: ['timeline', 'activity', 'chronik'],
+    time: ['timeline', 'activity'],
     topics: ['topics']
 };
 // The comparison is an action on persons, places or periods and stays with the subject it was
@@ -93,7 +94,7 @@ const COMPARISON_MODE = { persons: 'persons', places: 'places', time: 'periods' 
 let comparisonGroup = 'persons';
 const groupOf = view => (view === 'comparison'
     ? comparisonGroup
-    : view === 'mentions-flow' ? 'persons' : Object.keys(VIEW_GROUPS).find(group => VIEW_GROUPS[group].includes(view)));
+    : Object.keys(VIEW_GROUPS).find(group => VIEW_GROUPS[group].includes(view)));
 
 // Detect which views are available based on data
 function detectAvailableViews() {
@@ -132,12 +133,6 @@ function detectAvailableViews() {
         network: {
             available: hasPersons && hasLetters
         },
-        'mentions-flow': {
-            available: mentionedPersonsIndex.size > 0
-        },
-        chronik: {
-            available: hasLetters
-        },
         activity: {
             available: hasYears
         },
@@ -160,12 +155,14 @@ function updateViewNavigation() {
     syncViewNavigation();
 }
 
+const listedPersons = () => (hasMentions ? 'Absender, Empfänger und erwähnte Personen' : 'Absender und Empfänger');
+
 // The header says which subject is open and, where a subject has several views, which one of them
 function syncViewNavigation() {
     // With a person chosen the list leads to that person's profile and says so
     const list = document.querySelector('.view-menu__item[data-view="persons"]');
     list.textContent = state.filters.person ? 'Profil' : 'Liste';
-    list.title = state.filters.person ? 'Profil der gewählten Person' : 'Absender, Empfänger und erwähnte Personen';
+    list.title = state.filters.person ? 'Profil der gewählten Person' : listedPersons();
 
     const group = groupOf(currentView);
     document.querySelectorAll('.view-group-btn').forEach(btn => {
@@ -199,9 +196,9 @@ function updateViewTitle() {
         title.textContent = places
             ? `${countOf(places.shown, places.total, 'Orte', 'Orten')} mit Koordinaten und Jahr`
             : 'Orte mit Koordinaten und Jahr';
-    } else if (currentView === 'network' || currentView === 'mentions-flow') {
-        // Not visible: both name what they show in their own line under the header
-        title.textContent = currentView === 'network' ? 'Netzwerk der Personen' : 'Erwähnungen';
+    } else if (currentView === 'network') {
+        // Not visible: the bar of the figure names what it shows
+        title.textContent = 'Netzwerk der Personen';
     } else if (currentView === 'persons' && state.filters.person) {
         // The profile of a chosen person carries the name; its letters are counted at the lower edge
         title.textContent = state.getOnlyMentioned().get(state.filters.person)?.person.name
@@ -225,17 +222,6 @@ function updateViewTitle() {
         // Not visible: the header carries the name of the dataset, the page starts with its figures
         title.textContent = elements.getById('dataset-title')?.textContent?.trim() || 'Datensatz';
     }
-}
-
-// Get first available view
-function getFirstAvailableView() {
-    const viewOrder = ['letters', 'persons', 'timeline', 'places', 'network', 'map', 'topics'];
-    for (const view of viewOrder) {
-        if (availableViews[view]?.available) {
-            return view;
-        }
-    }
-    return 'letters'; // Fallback
 }
 
 // Initialize application
@@ -294,18 +280,14 @@ async function init() {
         // Update state with placeAggregation
         state.data.placeAggregation = placeAggregation;
 
-        mentionedPersonsIndex = buildMentionedPersonsIndex(allLetters);
+        hasMentions = allLetters.some(letter => letter.mentions?.persons?.length);
 
         // Detect available views based on data
         detectAvailableViews();
 
         // Read URL state before UI init
-        initUrlState();
-
-        // Check if URL-requested view is available, otherwise use first available
-        if (!availableViews[currentView]?.available) {
-            currentView = currentView === 'map' && availableViews.places?.available ? 'places' : getFirstAvailableView();
-        }
+        const address = openAddress(routeParams());
+        currentView = address.params.get('view');
 
         updateUI(data);
 
@@ -371,7 +353,11 @@ async function init() {
             pickYear: year => applyFilters({ year }),
             renderLanguageKey: renderViewLanguageKey
         });
+        document.getElementById('persons-description').textContent =
+            `${listedPersons()}, ein Klick auf einen Namen öffnet diese Person auf der Zeitachse`;
         initPersonsView({
+            hasMentions: () => hasMentions,
+            onSortChange: () => updateUrlState(),
             getComparisonCentre,
             comparePersons: (a, b, c = null) => {
                 comparisonGroup = 'persons';
@@ -398,6 +384,8 @@ async function init() {
         initLettersView({
             onCalendarDayChange: updateUrlState,
             onAddressChange: () => updateUrlState(),
+            onDisplayChange: () => updateUrlState(true),
+            renderChronicle: letters => renderHistoricalTime('chronik', letters),
             getFilteredLetters: () => filteredLetters,
             getAllLetters: () => allLetters,
             getLetterEvidenceContext: letter => letter.atlas ? {
@@ -473,11 +461,6 @@ async function init() {
             revealLetters,
             renderLanguageKey: renderViewLanguageKey
         });
-        initMentionsView({
-            getFilteredLetters: () => state.getFilteredLetters(),
-            mentionSelection,
-            renderLanguageKey: renderViewLanguageKey
-        });
         initComparisonView({
             onVariantChange: updateUrlState,
             getFilteredLetters: () => state.getFilteredLetters(),
@@ -522,6 +505,7 @@ async function init() {
         // Every filter read from the URL applies before the first view renders
         renderFilters({ render: false });
         switchView(currentView);
+        showViewNotice(address.notice);
         // A shared link may carry the open drawer; it opens without taking the focus
         if (state.ui.drawerOpen) setDrawerOpen(true);
 
@@ -725,40 +709,6 @@ function buildLanguageFilter() {
             applyFilters({ languages: selected.length === languageKeys.length ? null : selected });
         });
     });
-}
-
-// Mentioned persons, used to decide whether the mentions flow view is available
-function buildMentionedPersonsIndex(letters) {
-    const mentioned = new Map();
-
-    for (const letter of letters) {
-        if (!letter.mentions?.persons) continue;
-        // Parser and correspSearch loader may leave sender or recipient null
-        const senderKey = personKey(letter.sender);
-
-        for (const person of letter.mentions.persons) {
-            const key = personKey(person);
-            if (!key) continue;
-
-            if (!mentioned.has(key)) {
-                mentioned.set(key, {
-                    id: key,
-                    name: person.name,
-                    authority: person.authority,
-                    mentionCount: 0,
-                    mentionedBy: new Set(),
-                    mentionedInLetters: []
-                });
-            }
-
-            const entry = mentioned.get(key);
-            entry.mentionCount++;
-            if (senderKey) entry.mentionedBy.add(senderKey);
-            entry.mentionedInLetters.push(letter.id);
-        }
-    }
-
-    return mentioned;
 }
 
 const qualityControls = () => ({
@@ -992,8 +942,14 @@ function showLettersBetween(personId, partnerId) {
 function showExchange(personId, partnerId, letter = null) {
     if (hasActiveFilter()) state.resetFilters();
     showLettersBetween(personId, partnerId);
+    if (letter) showInShownList(letter);
+}
+
+// The row of a letter in the list on screen; the chronicle has no list to jump in
+function showInShownList(letter) {
+    if (currentView === 'letters' && letterDisplay !== 'list') return;
     const list = document.getElementById(currentView === 'letters' ? 'letters-list' : 'letters-drawer-list');
-    if (letter && list) showInList(list, letter);
+    if (list) showInList(list, letter);
 }
 
 // Goes through the state manager like the other filters, so every view and the reset button see it
@@ -1170,17 +1126,23 @@ function routeParams() {
     return new URLSearchParams(location.search);
 }
 
-function initUrlState() {
-    const urlParams = routeParams();
-    state.fromURLParams(urlParams);
-    restoreViewVariant(urlParams);
+// Filters and variant of an address as this holding can show it; the caller switches to its view
+function openAddress(address) {
+    const resolved = resolveAddress(address, {
+        has: view => Boolean(availableViews[view]?.available),
+        hasMentions,
+        centre: findEgo(allLetters)
+    });
+    state.fromURLParams(resolved.params);
+    restoreViewVariant(resolved.params);
+    return resolved;
+}
 
-    const view = urlParams.get('view');
-    if (view === 'questions') {
-        currentView = 'overview';
-    } else if (VIEWS.includes(view)) {
-        currentView = view;
-    }
+// One sentence where an address shows something else than it names; it goes with the next view
+function showViewNotice(text) {
+    const notice = document.getElementById('view-notice');
+    notice.textContent = text;
+    notice.classList.toggle('hidden', !text);
 }
 
 /**
@@ -1262,7 +1224,7 @@ const FEATURE_ICONS = {
     forwarded: 'fa-share'
 };
 
-const historyKeys = { activity: ['calendarYear', 'calendarDay'], chronik: ['layout'] };
+const historyKeys = { activity: ['calendarYear', 'calendarDay'], letters: ['layout'] };
 let historyParams = new URLSearchParams();
 
 function restoreViewVariant(params) {
@@ -1275,7 +1237,9 @@ function restoreViewVariant(params) {
     restorePlaceDetail(params);
     if (view === 'network') setNetworkVariant(params.get('variant'));
     if (view === 'topics') setTopicVariant(params.get('variant'));
+    if (view === 'persons') restorePersonSort(params.get('sort'));
     if (view === 'letters') {
+        restoreLetterDisplay(params.get('variant'));
         restoreCalendarDay(params.get('day'), params.get('dayDirection'));
         restoreLetterSearch(params.get('search'));
     }
@@ -1287,7 +1251,7 @@ function restoreOpenLetter(params) {
     if (!letter) return;
     // Closing returns the focus to where it was, so it stands at the row or, without one, at the title
     focusViewHeading(currentView);
-    showInList(document.getElementById(currentView === 'letters' ? 'letters-list' : 'letters-drawer-list'), letter);
+    showInShownList(letter);
     showLetterDetail(letter);
 }
 
@@ -1302,14 +1266,17 @@ function paramsForView(view, urlParams) {
         if (value) newParams.set(key, value);
     }
     if (view === 'places' && placeDetail()) newParams.set('placeDetail', placeDetail());
-    for (const key of historyKeys[view] || []) {
+    const chronicle = view === 'letters' && letterDisplay === 'chronik';
+    if (chronicle) newParams.set('variant', letterDisplay);
+    if (view === 'persons' && personSort() !== 'letters-desc') newParams.set('sort', personSort());
+    for (const key of view === 'letters' && !chronicle ? [] : historyKeys[view] || []) {
         const value = historyParams.get(key);
         if (value) newParams.set(key, value);
     }
     if (view === 'comparison') writeComparisonParams(newParams);
     if (view === 'network' && networkVariant() !== 'correspondence') newParams.set('variant', networkVariant());
     if (view === 'topics' && topicVariant === 'treemap') newParams.set('variant', topicVariant);
-    if (view === 'letters' && calendarDay) {
+    if (view === 'letters' && !chronicle && calendarDay) {
         newParams.set('day', calendarDay);
         if (calendarDayDirection) newParams.set('dayDirection', calendarDayDirection);
     }
@@ -1382,7 +1349,7 @@ function rememberEntry(params) {
 
 // Reuse the loaded dataset for history entries in this workspace, including partial imports.
 function handleHistoryNavigation() {
-    const params = routeParams();
+    let params = routeParams();
     lastFilterChange = -Infinity;
     const left = currentEntry;
     rememberEntry(params);
@@ -1391,18 +1358,17 @@ function handleHistoryNavigation() {
         else window.history.forward();
         return;
     }
-    const view = params.get('view');
-    const drawer = params.get('drawer') === '1';
     restoringFromHistory = true;
     try {
         const letterDialog = document.querySelector('#letter-modal:not(.hidden)');
         if (letterDialog) closeModal(letterDialog);
-        if (!sameFilterParams(params, state.toURLParams())) {
-            state.fromURLParams(params);
-            renderFilters({ render: false });
-        }
-        restoreViewVariant(params);
-        switchView(VIEWS.includes(view) ? view : 'overview');
+        const before = state.toURLParams();
+        const address = openAddress(params);
+        params = address.params;
+        if (!sameFilterParams(params, before)) renderFilters({ render: false });
+        switchView(params.get('view'));
+        showViewNotice(address.notice);
+        const drawer = params.get('drawer') === '1';
         setDrawerOpen(drawer && currentView !== 'letters');
         restoreOpenLetter(params);
         // Browser scroll restoration follows popstate. Reposition the restored detail after it.
@@ -1476,29 +1442,31 @@ function renderView(view) {
         case 'persons': renderPersonsList(); break;
         case 'letters': renderLettersList(); break;
         case 'timeline': renderTimelineView(); break;
-        case 'activity':
-        case 'chronik': renderHistoricalTime(view); break;
+        case 'activity': renderHistoricalTime('activity', filteredLetters); break;
         case 'topics': renderTopicsListView(); break;
         case 'places': renderPlacesListView(); break;
         case 'network': renderNetworkView(); break;
-        case 'mentions-flow': renderMentionsFlowView(); break;
         case 'comparison': renderComparisonView(); break;
         case 'map': resizeMap(); break;
         case 'spacetime': renderSpacetime(); break;
     }
 }
 
-async function renderHistoricalTime(mode) {
-    const host = document.getElementById('calendar-history');
+// The calendar of the time view and the chronicle of the letter view, loaded with their first use
+async function renderHistoricalTime(mode, letters) {
+    const view = mode === 'chronik' ? 'letters' : mode;
+    const host = document.getElementById(mode === 'chronik' ? 'letters-chronicle' : 'calendar-history');
+    const shown = () => currentView === view && (mode !== 'chronik' || letterDisplay === mode);
     try {
         const { renderHistory } = await import('./views/calendar-history.js');
-        if (currentView !== mode) return;
+        if (!shown()) return;
         renderHistory({
-            host, mode, letters: filteredLetters, allLetters, indices: dataIndices,
-            showLetterDetail, params: historyParams, publicSource: datasetSource?.type === 'preprocessed',
+            host, mode, letters, allLetters, indices: dataIndices,
+            tools: { layout: document.getElementById('chronicle-layout'), enrich: document.getElementById('chronicle-enrich') },
+            showLetterDetail, params: historyParams,
             onChange(patch) {
-                if (currentView !== mode) return;
-                for (const key of historyKeys[mode]) {
+                if (!shown()) return;
+                for (const key of historyKeys[view]) {
                     if (!Object.hasOwn(patch, key)) continue;
                     if (patch[key]) historyParams.set(key, patch[key]);
                     else historyParams.delete(key);
@@ -1508,18 +1476,17 @@ async function renderHistoricalTime(mode) {
         });
     } catch (error) {
         console.error(error);
-        host.textContent = 'Die Zeitdarstellung konnte nicht geladen werden. Die Briefliste bleibt zugänglich.';
+        host.textContent = 'Die Darstellung konnte nicht geladen werden. Die Briefliste bleibt zugänglich.';
     }
 }
 
 function switchView(view) {
-    // The former questions view is part of the overview
-    if (view === 'questions') view = 'overview';
     if (view === 'comparison' && takePersonFromFilter()) {
         state.updateFilters({ person: null, partner: null });
         renderFilters({ render: false, writeUrl: false });
     }
-    const historicalTime = Object.hasOwn(historyKeys, view);
+    showViewNotice('');
+    const historicalTime = view === 'activity';
     document.querySelector('#timeline-view .tv').classList.toggle('hidden', historicalTime);
     document.getElementById('calendar-history').classList.toggle('hidden', !historicalTime);
 

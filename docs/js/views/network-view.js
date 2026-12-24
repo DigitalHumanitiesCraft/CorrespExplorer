@@ -1033,8 +1033,8 @@ function renderScopeMenu(model, hasMentions) {
                 (counts.hollow ? `, davon ${formatNumber(counts.hollow)} ohne eigenen Brief` : '')
         });
     }
-    // The whole network of the dataset, the default before the ego network, stays one step away
-    scopes.push({ value: 'whole', name: 'Gesamtnetz', title: 'Das Netzwerk des ganzen Datensatzes' });
+    // Around a central person the whole network is a star that says no more than the circle
+    if (!findEgo(getAllLetters())) scopes.push({ value: 'whole', name: 'Gesamtnetz', title: 'Das Netzwerk des ganzen Datensatzes' });
     elements.getById('network-levels').innerHTML = scopes.map(s => {
         // A public view can be opened in its own tab. Private imports stay in this document.
         const href = variantHref?.(s.value);

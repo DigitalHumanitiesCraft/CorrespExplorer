@@ -422,8 +422,8 @@
 .lc-loose { color: var(--color-link); background: none; border: 0; padding: .2rem 0; text-decoration: underline; cursor: pointer; font: inherit; font-size: .85rem; }
 .lc-evidence h3 { margin: .7rem 0 .3rem; font-size: 1rem; }
 .lc-evidence-list { max-height: 18rem; overflow: auto; }
-#letters-view:has(.letter-calendar[open]) { overflow-y: auto; }
-#letters-view:has(.letter-calendar[open]) > .entity-list { min-height: 14rem; }
+#letters-view:has(.letter-calendar[open]:not(.hidden)) { overflow-y: auto; }
+#letters-view:has(.letter-calendar[open]:not(.hidden)) > .entity-list { min-height: 14rem; }
 @container (max-width: 52rem) {
     .lc-plot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .65rem 1rem; }
     .lc-axis { display: none; }

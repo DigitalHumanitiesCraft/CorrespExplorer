@@ -3,7 +3,7 @@
 
 import { assert } from './test-runner.js';
 import { parseCMIF } from '../cmif-parser.js';
-import { lettersAround, profileGrid, namedBefore, byWriter, shortName } from '../views/person-profile.js';
+import { lettersAround, profileGrid, namedBefore, mentionFlows, shortName } from '../views/person-profile.js';
 
 let hsa = null;
 async function hsaLetters() {
@@ -69,13 +69,13 @@ export const PersonProfileTests = {
             }
         },
         {
-            name: 'namedBefore und byWriter: frühere Nennungen und Schreibende nach Häufigkeit',
+            name: 'namedBefore und mentionFlows: frühere Nennungen und Schreibende nach Häufigkeit',
             run() {
                 const around = lettersAround([
                     day('1899-05-01', C, A, [B]), day('1901-05-01', C, A, [B]), day('1901-06-01', A, C, [B]), day('1900-01-01', B, A)
                 ], { key: B.name, name: B.name, hasId: false });
                 assert(namedBefore(around.named, [...around.out, ...around.in]).length === 1, 'eine Nennung vor dem ersten Brief');
-                const writers = byWriter(around.named);
+                const { writers } = mentionFlows(around.named, B.name);
                 assert(writers[0].name === 'C' && writers[0].letters.length === 2, 'C nennt zweimal und steht vorn');
                 assert(shortName('Meringer, Rudolf') === 'Meringer' && shortName('Gauß') === 'Gauß', 'Kurzname');
             }

@@ -112,45 +112,21 @@ function letterList(container, letters, showLetterDetail, layout) {
     append();
 }
 
-function chronicle({ host, letters, params, onChange, showLetterDetail, publicSource }, events) {
-    const modes = new Map([['cards', 'Karten'], ['compact', 'Kompakt'], ['timeline', 'Zweispaltig']]);
-    let layout = modes.has(params.get('layout')) ? params.get('layout') : 'cards';
-    host.innerHTML = `<div class="ch-toolbar">
-        <h2 class="visually-hidden">Chronik</h2>
-        <div class="ch-controls" role="group" aria-label="Darstellung der Chronik">
-        ${[...modes].map(([key, label]) => publicSource
-            ? `<a data-layout="${key}">${label}</a>`
-            : `<button type="button" data-layout="${key}">${label}</button>`).join('')}
-        </div>
-        <button type="button" class="ch-action" data-enrich>Lebensdaten aus Wikidata</button>
-    </div><div class="ch-records"></div>`;
-    const links = host.querySelectorAll('.ch-controls [data-layout]');
-    const render = () => {
-        links.forEach(link => {
-            if (!publicSource) {
-                link.setAttribute('aria-pressed', String(link.dataset.layout === layout));
-                return;
-            }
-            const url = new URL(location.href);
-            url.searchParams.set('layout', link.dataset.layout);
-            link.href = url.href;
-            if (link.dataset.layout === layout) link.setAttribute('aria-current', 'page');
-            else link.removeAttribute('aria-current');
-        });
-        letterList(host.querySelector('.ch-records'), letters, showLetterDetail, layout);
+const LAYOUTS = ['cards', 'compact', 'timeline'];
+
+// The chronicle of the letter view: its controls stand in the bar of that view (tools), beside the
+// search and the switch between list and chronicle
+function chronicle({ host, tools, letters, params, onChange, showLetterDetail }, events) {
+    let layout = LAYOUTS.includes(params.get('layout')) ? params.get('layout') : LAYOUTS[0];
+    const render = () => letterList(host, letters, showLetterDetail, layout);
+    tools.layout.value = layout;
+    tools.layout.onchange = () => {
+        layout = tools.layout.value;
+        onChange({ layout });
+        render();
     };
-    links.forEach(link => {
-        link.onclick = event => {
-            if (publicSource && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button)) return;
-            event.preventDefault();
-            if (layout === link.dataset.layout) return;
-            layout = link.dataset.layout;
-            onChange({ layout });
-            render();
-        };
-    });
-    host.querySelector('[data-enrich]').onclick = openEnrichmentModal;
-    host.addEventListener('lifedates', render, events);
+    tools.enrich.onclick = openEnrichmentModal;
+    document.addEventListener('lifedates', render, events);
     render();
 }
 

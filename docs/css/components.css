@@ -590,7 +590,7 @@
     margin-top: var(--space-sm);
 }
 
-/* Views without a padded container (map, lists, mentions flow) carry the padding themselves */
+/* Views without a padded container (map, lists) carry the padding themselves */
 .view-header--inset {
     padding: var(--space-sm) var(--space-lg);
     margin-bottom: 0;
@@ -763,26 +763,6 @@
     font-size: var(--font-size-sm);
 }
 
-/* ==========================================
- * Sankey Zoom Controls
- * ========================================== */
-
-.sankey-zoom-controls {
-    position: absolute;
-    top: var(--space-md);
-    right: var(--space-md);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xs);
-    z-index: var(--z-raised);
-}
-
-.sankey-zoom-controls .map-control-btn {
-    width: 32px;
-    height: 32px;
-    font-size: var(--font-size-sm);
-}
-
 /* ============================================
    TOAST NOTIFICATIONS
    ============================================ */
@@ -830,12 +810,6 @@
 
 .toast-close:hover {
     color: white;
-}
-
-/* Mentions search sits in the view header actions, narrower than the comparison selectors */
-.mentions-autocomplete {
-    width: 400px;
-    max-width: 100%;
 }
 
 /* Letter list: result line, legend, labelled values of a row, paging */

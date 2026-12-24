@@ -24,6 +24,7 @@ import { PersonProfileTests } from './test-person-profile.js';
 import { MentionsTests } from './test-mentions.js';
 import { DashboardTests } from './test-dashboard.js';
 import { CountingTests } from './test-counting.js';
+import { ViewAddressTests } from './test-view-address.js';
 
 /**
  * Run all registered suites
@@ -55,6 +56,7 @@ export async function runAllTests() {
 
         // Infrastructure (State Management)
         StateManagerTests,
+        ViewAddressTests,
         DOMCacheTests,
         BasketTests
     ];

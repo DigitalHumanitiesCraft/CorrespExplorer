@@ -914,8 +914,10 @@
         padding: var(--space-sm);
     }
 
+    /* A long name beside the controls would shrink to an ellipsis alone */
     .person-name {
         font-size: var(--font-size-sm);
+        white-space: normal;
     }
 
 }
@@ -1043,7 +1045,7 @@
     stroke-width: 3px;
 }
 
-/* SVG nodes and Sankey nodes: outline does not follow SVG shapes reliably, so focus is a stroke */
+/* SVG nodes: outline does not follow SVG shapes reliably, so focus is a stroke */
 .network-graph .node:focus-visible circle,
 #network-graph .node:focus-visible circle {
     stroke: var(--color-text);
@@ -1051,28 +1053,8 @@
 }
 
 .network-graph .node:focus-visible,
-#network-graph .node:focus-visible,
-.sankey-node:focus-visible {
+#network-graph .node:focus-visible {
     outline: none;
-}
-
-.sankey-node:focus-visible rect {
-    stroke: var(--color-text);
-    stroke-width: 3px;
-}
-
-/* Floating tooltip of the mentions Sankey */
-.sankey-tooltip {
-    position: fixed;
-    z-index: var(--z-tooltip);
-    max-width: 300px;
-    padding: var(--space-sm) var(--space-md);
-    background: var(--color-bg);
-    border: 2px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    font-size: var(--font-size-sm);
-    color: var(--color-text);
-    pointer-events: none;
 }
 
 .network-empty {
@@ -1289,34 +1271,6 @@
     color: var(--color-error);
 }
 
-/* ===================
-   MENTIONS FLOW VIEW
-   =================== */
-
-.mentions-flow-container {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    position: relative;
-}
-
-/* The controls of the flow, at the top of the figure: the person and how often the selection
-   mentions it */
-.mf-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-xs) var(--space-md);
-    padding: var(--space-sm) var(--space-lg) 0;
-}
-
-.mf-bar__note {
-    margin: 0;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-light);
-}
-
-.mf-bar__open,
 .lv-mentioned button {
     padding: 0;
     border: 0;
@@ -1326,67 +1280,9 @@
     cursor: pointer;
 }
 
-.mf-bar__open:focus-visible,
 .lv-mentioned button:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
-}
-
-.mf-bar__note:empty {
-    display: none;
-}
-
-@media (max-width: 767px) {
-    .mf-bar {
-        padding: var(--space-sm) var(--space-sm) 0;
-    }
-}
-
-.mentions-flow-graph {
-    flex: 1;
-    position: relative;
-    overflow: hidden;
-    background: var(--color-bg);
-}
-
-.mentions-flow-graph svg {
-    display: block;
-}
-
-/* Sankey nodes and links */
-.mentions-flow-graph .links path {
-    stroke-opacity: 0.5;
-    transition: stroke-opacity var(--transition-fast);
-}
-
-.mentions-flow-graph .links path:hover {
-    stroke-opacity: 1;
-    cursor: pointer;
-}
-
-.mentions-flow-graph .nodes rect {
-    transition: var(--transition-fast);
-    transition-property: var(--transition-properties);
-    cursor: pointer;
-}
-
-.mentions-flow-graph .nodes rect:hover {
-    filter: brightness(1.1);
-}
-
-.mentions-flow-graph .nodes text {
-    pointer-events: none;
-    user-select: none;
-    transition: font-weight var(--transition-fast);
-}
-
-.mentions-flow-graph .links path {
-    transition: var(--transition-fast);
-    transition-property: var(--transition-properties);
-}
-
-.mentions-flow-graph .links path:hover {
-    filter: brightness(1.2);
 }
 
 /* Enrichment Modal (life dates for the time view, chronik-view.js) */
@@ -2038,7 +1934,6 @@
 #letters-view .view-header__title,
 .workspace__meta .view-header__title,
 #network-view .view-header__title,
-#mentions-flow-view .view-header__title,
 #overview-view .view-header__title {
     position: absolute;
     width: 1px;
@@ -2049,8 +1944,7 @@
     white-space: nowrap;
 }
 
-#letters-view .view-header,
-#mentions-flow-view .view-header {
+#letters-view .view-header {
     padding: 0;
     border: none;
 }
@@ -2077,7 +1971,8 @@
 #dashboard-tools .nav-link { justify-content: start; }
 #dashboard-tools .nav-link-text { display: inline; }
 
-.import-notice {
+.import-notice,
+.view-notice {
     margin: var(--space-sm) var(--space-lg);
     padding-inline-start: var(--space-sm);
     border-inline-start: 2px solid var(--color-primary);

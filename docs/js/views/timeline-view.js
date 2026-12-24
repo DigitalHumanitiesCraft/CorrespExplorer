@@ -173,30 +173,6 @@ export function periodLetters(letters, { start, end }) {
     });
 }
 
-/**
- * The first stretch of the selection that the single letters fit into, from its first year on,
- * the place where the former chronicle began; at least one year
- * @param {Array} letters
- * @param {number} [limit]
- * @returns {{start: number, end: number}|null}
- */
-export function chronicleStart(letters, limit = LETTER_LIMIT) {
-    const perYear = new Map();
-    letters.forEach(letter => {
-        if (axisInterval(letter)) perYear.set(letter.year, (perYear.get(letter.year) || 0) + 1);
-    });
-    const years = [...perYear.keys()].sort((a, b) => a - b);
-    if (!years.length) return null;
-    let sum = 0;
-    let end = years[0];
-    for (const year of years) {
-        if (year !== years[0] && sum + perYear.get(year) > limit) break;
-        sum += perYear.get(year);
-        end = year;
-    }
-    return { start: years[0], end };
-}
-
 function monthOfDay(day) {
     const date = new Date(day * DAY_MS);
     return { y: date.getUTCFullYear(), m: date.getUTCMonth() + 1 };
@@ -273,20 +249,8 @@ function profileLetters() {
     return profileCache.letters;
 }
 
-/**
- * Render the time view: the profile, then the lower figure. The entry names the representation
- * an older link asked for: 'chronik' opens the single letters from the beginning of the selection.
- * @param {{entry?: string|null}} [options]
- */
-export function renderTimeline({ entry = null } = {}) {
-    if (entry === 'chronik' && !chosenPeriod()) {
-        const start = chronicleStart(deps.getFilteredLetters());
-        if (start) {
-            // setPeriod applies the filters, which renders this view again
-            deps.setPeriod(start.start, start.end);
-            return;
-        }
-    }
+/** Render the time view: the profile, then the lower figure */
+export function renderTimeline() {
     const started = performance.now();
     renderProfile();
     renderDetail();

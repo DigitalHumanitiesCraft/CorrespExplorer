@@ -10,7 +10,7 @@ import { summarizeCorpus } from './research-paths.js';
 import { enrichPersonsBatch } from './wikidata-enrichment.js';
 import { resolveGeoNamesCoordinates, applyCoordinatesToData, analyzeCoordinateNeeds } from './geonames-enrichment.js';
 import { openModal, isAllowedJsonPath, letterParties } from './utils.js';
-import { VIEWS, LETTER_FEATURES } from './constants.js';
+import { LETTER_FEATURES } from './constants.js';
 
 const DEFAULT_PAGE = 'explore.html?json=data/hsa-letters.json&view=overview';
 
@@ -449,10 +449,10 @@ async function finalizeAndRedirect(data, sourceInfo, signal) {
         return;
     }
 
-    // The overview unless the address of a file list asked for a view (and a feature filter); both
-    // values are checked against the known lists
+    // The overview unless the address of a file list asked for a view (and a feature filter). The
+    // explorer checks the view against the holding (view-address.js)
     const params = new URLSearchParams();
-    params.set('view', VIEWS.includes(sourceInfo?.view) ? sourceInfo.view : 'overview');
+    params.set('view', sourceInfo?.view || 'overview');
     const features = (sourceInfo?.feat || '').split(',').filter(key => LETTER_FEATURES.some(f => f.key === key));
     if (features.length) params.set('feat', features.join(','));
     window.location.href = `explore.html?${params.toString()}`;

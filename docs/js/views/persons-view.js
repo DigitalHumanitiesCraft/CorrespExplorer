@@ -3,7 +3,7 @@
 
 import { addEntityToBasket, isInBasket } from '../basket.js';
 import { enrichPerson, formatLifeDates, formatPlaces, buildExternalLinks } from '../wikidata-enrichment.js';
-import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, mentionKeyIn, personAuthority, letterSenders, letterRecipients, letterParties, namedPersons, lettersWithUnnamed, isUnnamedPerson, isKnownPlace, axisYear, foldText, nameMatches, findCorrespondent } from '../utils.js';
+import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, mentionKeyIn, personCounts, personAuthority, letterSenders, letterRecipients, letterParties, lettersWithUnnamed, isUnnamedPerson, isKnownPlace, axisYear, foldText, nameMatches, findCorrespondent } from '../utils.js';
 import { getPersonPrecisionClass, unnamedNote } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { authorityUrl, buildCorrespSearchUrl, detailRow, toggleBasketButton } from './view-support.js';
@@ -19,10 +19,19 @@ let personsSearchTerm = '';
 let personsKind = 'all';
 let markedPersons = [];
 let profiledPerson = null;
-// Search and kind of the whole list, kept while a profile narrows the list to its correspondents
-let wholeList = { term: '', kind: 'all' };
+// Search, kind and order of the whole list, kept while a profile narrows the list to its correspondents
+let wholeList = { term: '', kind: 'all', sort: 'letters-desc' };
 let comparisonHolding;
 let mentionedShown = 0;
+
+/** The order of the whole list, for the address; the list below a profile has one of its own */
+export const personSort = () => (profiledPerson ? wholeList.sort : personsSortOrder);
+
+export function restorePersonSort(value) {
+    const order = /^(letters|name)-(asc|desc)$|^(mentions|share)-desc$/.test(value) ? value : 'letters-desc';
+    if (profiledPerson) wholeList.sort = order;
+    else personsSortOrder = order;
+}
 
 /** Persons of the last drawn list whom letters only mention, for the title of the view */
 export const mentionedCount = () => mentionedShown;
@@ -35,6 +44,8 @@ export const mentionedCount = () => mentionedShown;
  * @param {Function} dependencies.showLettersOfPerson - sets the person filter and opens the letter list
  * @param {Function} dependencies.openPerson - sets the person filter, which opens the profile here
  * @param {Function} dependencies.clearPerson - releases the person filter, back to the whole list
+ * @param {Function} dependencies.hasMentions - whether any letter of the holding records mentions
+ * @param {Function} dependencies.onSortChange - called when the reader changes the order
  * @param {Function} dependencies.renderLanguageKey - draws the shared language key into a host
  */
 export function initPersonsView(dependencies) {
@@ -53,6 +64,7 @@ export function initPersonsView(dependencies) {
         sortSelect.addEventListener('change', (e) => {
             personsSortOrder = e.target.value;
             renderPersonsList();
+            deps.onSortChange();
         });
     }
 
@@ -69,32 +81,24 @@ export function renderPersonsList() {
     const container = elements.personsList;
     if (!container) return;
 
-    // Persons of the filtered letters, keyed with personKey (ADR-001)
-    const personsMap = {};
-    const count = (person, role) => {
-        const key = personKey(person);
-        if (!key) return;
-        personsMap[key] ??= {
-            key,
-            // The source gives an authority id without a name
-            name: person.name || `Ohne Namen (${key})`,
-            id: person.id,
-            authority: person.authority,
-            precision: person.precision,
-            isOrganization: Boolean(person.isOrganization),
-            sent: 0,
-            received: 0,
-            letters: 0
-        };
-        personsMap[key][role]++;
-    };
     const filtered = deps.getFilteredLetters();
-    filtered.forEach(letter => {
-        namedPersons(letter, letterSenders).forEach(sender => count(sender, 'sent'));
-        namedPersons(letter, letterRecipients).forEach(recipient => count(recipient, 'received'));
-        // The large figure counts letters, so a letter that names the person in both roles counts once
-        for (const key of namedPersons(letter).keys()) personsMap[key].letters++;
-    });
+    const keyOf = mentionKeyIn(state.getAllLetters());
+    // Persons of the filtered letters, keyed with personKey (ADR-001), those with letters of their own
+    // apart from those whom these letters only mention
+    const personsMap = {};
+    const onlyNamed = [];
+    for (const { key, person, sent, received, letters, mentions } of personCounts(filtered, keyOf).values()) {
+        // The source gives an authority id without a name
+        const entry = { key, name: person.name || `Ohne Namen (${key})`, id: person.id, letters, mentions };
+        if (!letters) {
+            onlyNamed.push(entry);
+            continue;
+        }
+        personsMap[key] = {
+            ...entry, sent, received, authority: person.authority, precision: person.precision,
+            isOrganization: Boolean(person.isOrganization)
+        };
+    }
     // Each person in the colour of the most frequent language of their letters, as in the circle,
     // explained by the shared key above the list (rules 2 and 5)
     deps.renderLanguageKey?.(document.getElementById('persons-key'));
@@ -108,8 +112,6 @@ export function renderPersonsList() {
     let persons = Object.values(personsMap);
     const topicShare = Boolean(state.filters.subject);
     if (topicShare) addTopicShare(persons, { ...state.filters, subject: null });
-    syncShareSort(topicShare);
-
     // A chosen person opens as profile; the list below it then names that person's correspondents
     // A person stays open when the other filters leave no letter of the own exchange, because letters
     // of others may still mention that person
@@ -126,11 +128,12 @@ export function renderPersonsList() {
             // The list below a profile is another list than the whole one: neither the search term nor
             // a comparison mark set in one may go on working unseen in the other
             const term = elements.personSearch?.value || '';
-            if (!profiledPerson) wholeList = { term, kind: personsKind };
-            const next = chosen ? { term: '', kind: 'all' } : wholeList;
+            if (!profiledPerson) wholeList = { term, kind: personsKind, sort: personsSortOrder };
+            const next = chosen ? { term: '', kind: 'all', sort: 'letters-desc' } : wholeList;
             if (elements.personSearch) elements.personSearch.value = next.term;
             personsSearchTerm = foldText(next.term);
             personsKind = next.kind;
+            personsSortOrder = next.sort;
             markedPersons = [];
             profiledPerson = chosen?.key || null;
         }
@@ -138,7 +141,7 @@ export function renderPersonsList() {
             renderPersonHead(chosen);
             renderPersonProfile(document.getElementById('person-profile-figure'), {
                 key: chosen.key, name: chosen.name, hasId: Boolean(chosen.id), onlyMentioned: chosen.onlyMentioned
-            }, { mentionSelection: deps.mentionSelection });
+            }, { mentionSelection: deps.mentionSelection, openPerson: deps.openPerson });
             persons = persons.filter(p => p.key !== chosen.key);
         } else {
             clearPersonProfile(document.getElementById('person-profile-figure'));
@@ -147,28 +150,17 @@ export function renderPersonsList() {
     }
     // The list of everyone also holds the persons whom these letters mention and who wrote and
     // received none of them; below a profile the list stays with that person's correspondents
-    mentionedShown = 0;
+    mentionedShown = chosen ? 0 : onlyNamed.length;
+    // Among the letters of one person a mention says nothing about that person's correspondents
+    const countsMentions = !chosen && deps.hasMentions();
     if (!chosen) {
         const only = state.getOnlyMentioned();
-        const keyOf = mentionKeyIn(state.getAllLetters());
-        const found = new Map();
-        for (const letter of filtered) {
-            for (const [key, person] of new Map((letter.mentions?.persons || []).map(p => [keyOf(p), p]))) {
-                if (!key || personsMap[key] || isUnnamedPerson(person)) continue;
-                const entry = found.get(key) || { person, mentions: 0 };
-                entry.mentions++;
-                found.set(key, entry);
-            }
-        }
-        mentionedShown = found.size;
-        for (const [key, { person, mentions }] of found) {
-            persons.push({
-                key, name: person.name || `Ohne Namen (${key})`, id: person.id, letters: 0, mentions, onlyMentioned: true,
-                // Under a filter a correspondent may be mentioned where no own letter is left
-                writesElsewhere: !only.has(key)
-            });
-        }
+        // Under a filter a correspondent may be mentioned where no own letter is left
+        persons.push(...onlyNamed.map(p => ({ ...p, onlyMentioned: true, writesElsewhere: !only.has(p.key) })));
     }
+    offerSort('share-desc', 'Anteil des Themas', topicShare);
+    offerSort('mentions-desc', 'Erwähnungen (absteigend)', countsMentions);
+    if (elements.personSort) elements.personSort.value = personsSortOrder;
     markedPersons = markedPersons.filter(key => personsMap[key]);
     const centre = deps.getComparisonCentre();
     // One correspondent is already named by the letters; a list of one adds nothing. The profile of a
@@ -211,6 +203,7 @@ export function renderPersonsList() {
         }
 
         switch (personsSortOrder) {
+            case 'mentions-desc': return b.mentions - a.mentions || totalB - totalA || a.name.localeCompare(b.name);
             case 'share-desc': return (b.share ?? -1) - (a.share ?? -1) || totalB - totalA;
             case 'letters-desc': return totalB - totalA;
             case 'letters-asc': return totalA - totalB;
@@ -267,7 +260,7 @@ export function renderPersonsList() {
                 <div class="person-info">
                     <div class="person-name" title="${name}">${swatch}<button type="button" class="person-filter-btn" data-id="${escapeHtml(person.key)}" title="${name} öffnen">${name}</button>${wikidataIndicator}</div>
                     <div class="person-stats">
-                        <span>${person.sent.toLocaleString('de-DE')} gesendet, ${person.received.toLocaleString('de-DE')} empfangen</span>
+                        <span>${person.sent.toLocaleString('de-DE')} gesendet, ${person.received.toLocaleString('de-DE')} empfangen${countsMentions && person.mentions ? `, in ${person.mentions.toLocaleString('de-DE')} ${person.mentions === 1 ? 'anderen Brief' : 'anderen Briefen'} erwähnt` : ''}</span>
                         ${share}
                         ${person.isOrganization ? '<span class="person-kind">Körperschaft</span>' : ''}
                         ${!person.id && person.precision !== 'unknown' ? '<span class="person-kind">ohne Normdatensatz</span>' : ''}
@@ -409,15 +402,16 @@ export function topicTotals(letters) {
     return totals;
 }
 
-// Ordering by share exists only while a topic is chosen
-function syncShareSort(offered) {
+// Two orders exist only where their figures stand in the rows: the share while a topic is chosen, the
+// mentions where the holding records any
+function offerSort(value, label, offered) {
     const select = elements.personSort;
     if (!select) return;
-    const option = select.querySelector('option[value="share-desc"]');
-    if (offered && !option) select.add(new Option('Anteil des Themas', 'share-desc'), 0);
-    if (!offered && option) {
-        option.remove();
-        if (personsSortOrder === 'share-desc') personsSortOrder = select.value = 'letters-desc';
+    const option = select.querySelector(`option[value="${value}"]`);
+    if (offered && !option) select.add(new Option(label, value), value === 'share-desc' ? 0 : 1);
+    if (!offered) {
+        option?.remove();
+        if (personsSortOrder === value) personsSortOrder = 'letters-desc';
     }
 }
 
@@ -448,7 +442,7 @@ function renderPersonHead(person) {
         const button = event.target.closest('[data-action]');
         if (!button) return;
         if (button.dataset.action === 'all') {
-            wholeList = { term: '', kind: 'all' };
+            wholeList = { ...wholeList, term: '', kind: 'all' };
             deps.clearPerson();
         }
         if (button.dataset.action === 'info') showPersonDetail(person.key);

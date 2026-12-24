@@ -3,10 +3,11 @@
 // the letters to that person under it, and at the foot all letters of the selection for comparison,
 // because a year with more mentions may simply be a year with more letters. A side without letters is
 // named as absent from the holding; the view never says why. Plain CMIF has no mentions and shows the
-// exchange alone. Every mark opens its letters in the drawer (US-05, US-47).
+// exchange alone. Every mark opens its letters in the drawer (US-05, US-47). Below the figure stand who
+// mentions the person and whom the person mentions, each with the way to that person and to the letters.
 
 import { NO_LANGUAGE } from '../constants.js';
-import { axisYear, escapeHtml, letterSenders, namedPersons, personKey, findCorrespondent, subjectsByKey } from '../utils.js';
+import { axisYear, escapeHtml, isUnnamedPerson, letterSenders, mentionKeyIn, namedPersons, personKey, findCorrespondent, subjectsByKey } from '../utils.js';
 import { isLetterBetween, state } from '../state-manager.js';
 import { formatNumber as fmt, formatSingleDate } from '../formatters.js';
 import { languageCategory, languageColor, languageOrder } from '../selection-ui.js';
@@ -28,7 +29,9 @@ const LABEL_LINE = 22;
 const COMPARE_HEIGHT = 30;
 // A tap beside a narrow mark still reaches it within this distance
 const REACH = 22;
-const MOST_WRITERS = 3;
+// Rows of a list of mentions at first and per further step
+const FIRST_MENTIONS = 5;
+const MORE_MENTIONS = 50;
 const MOST_SUBJECTS = 5;
 // A shorter gap between two letters is the ordinary rhythm of an exchange and no finding
 const PAUSE_DAYS = 365;
@@ -156,16 +159,38 @@ export function firstDated(letters) {
     return first?.letter || null;
 }
 
-/** Letters per writer, the most frequent first */
-export function byWriter(letters) {
+/**
+ * Who names a person and whom that person names, each with the letters themselves. A sender counts by
+ * personKey, so one without authority record counts like any other.
+ * @param {Array} letters
+ * @param {string} key - personKey of the person
+ * @param {function(Object): string} [keyOf] - key of a mention within the holding (mentionKeyIn)
+ * @returns {{naming: Array, writers: Array, named: Array}} the letters that mention the person, their
+ *   senders, and the persons mentioned in the person's own letters, the most frequent first
+ */
+export function mentionFlows(letters, key, keyOf = personKey) {
     const writers = new Map();
+    const named = new Map();
+    const naming = [];
+    const add = (map, id, name, letter) => {
+        if (!map.has(id)) map.set(id, { id, name, letters: [] });
+        map.get(id).letters.push(letter);
+    };
     for (const letter of letters) {
-        for (const [key, sender] of namedPersons(letter, letterSenders)) {
-            if (!writers.has(key)) writers.set(key, { key, name: sender.name || key, letters: [] });
-            writers.get(key).letters.push(letter);
+        const mentions = new Map((letter.mentions?.persons || []).map(p => [keyOf(p), p]));
+        const senders = letterSenders(letter);
+        const isSender = senders.some(p => personKey(p) === key);
+        if (isSender) {
+            for (const [id, p] of mentions) if (id && id !== key && !isUnnamedPerson(p)) add(named, id, p.name || id, letter);
+        } else if (mentions.has(key)) {
+            naming.push(letter);
+            const known = namedPersons(letter, letterSenders);
+            if (known.size) known.forEach((p, id) => add(writers, id, p.name || id, letter));
+            else add(writers, '', 'Absender unbekannt', letter);
         }
     }
-    return [...writers.values()].sort((a, b) => b.letters.length - a.letters.length || a.name.localeCompare(b.name, 'de'));
+    const ordered = map => [...map.values()].sort((a, b) => b.letters.length - a.letters.length || a.name.localeCompare(b.name, 'de'));
+    return { naming, writers: ordered(writers), named: ordered(named) };
 }
 
 const binStart = (grid, index) => Date.UTC(grid.startYear, index * grid.binMonths, 1) / DAY_MS;
@@ -213,12 +238,13 @@ let current = null;
  *   says that no letter of the holding is from or to that person
  * @param {{mentionSelection?: Function}} [actions] - mentionSelection(key, letters) gives the step
  *   that makes the mentions of the person the selection of all views, or null
+ * @param {Function} [actions.openPerson] - opens the profile of another person by key
  */
-export function renderPersonProfile(host, person, { mentionSelection = null } = {}) {
+export function renderPersonProfile(host, person, { mentionSelection = null, openPerson = null } = {}) {
     // The list below searches and sorts without a change of the profile, which keeps its open table
     const signature = JSON.stringify([person, state.filters]);
     if (current?.signature === signature && current.letters === state.getAllLetters()) return;
-    current = { host, person, mentionSelection, signature, letters: state.getAllLetters() };
+    current = { host, person, mentionSelection, openPerson, signature, letters: state.getAllLetters() };
     draw();
     if (!observer) {
         let width = 0;
@@ -265,8 +291,64 @@ export function subjectsOf(letters) {
     return { letters: withSubjects, ranked: [...found.values()].sort((a, b) => b.letters.length - a.letters.length || a.label.localeCompare(b.label, 'de')) };
 }
 
+/**
+ * One list of mentions: a name leads to that person, the number to the letters. The first rows show
+ * at once, the rest in steps, because a letter writer may mention hundreds of persons.
+ */
+function mentionList(title, entries, empty, evidenceTitle, openPerson) {
+    const section = document.createElement('section');
+    section.className = 'pp-mentions__list';
+    const heading = document.createElement('h3');
+    heading.textContent = title;
+    section.append(heading);
+    if (!entries.length) {
+        const none = document.createElement('p');
+        none.className = 'pp-note pp-note--quiet';
+        none.textContent = empty;
+        section.append(none);
+        return section;
+    }
+    const list = document.createElement('ul');
+    list.setAttribute('aria-label', title);
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'pp-link';
+    let shown = 0;
+    const append = step => {
+        const rows = entries.slice(shown, shown + step).map(entry => {
+            const row = document.createElement('li');
+            // A sender the source does not name is no person one could open
+            const name = document.createElement(entry.id && openPerson ? 'button' : 'span');
+            name.textContent = entry.name;
+            if (entry.id && openPerson) {
+                name.type = 'button';
+                name.className = 'pp-link';
+                name.title = `${entry.name} öffnen`;
+                name.addEventListener('click', () => openPerson(entry.id));
+            }
+            const letters = document.createElement('button');
+            letters.type = 'button';
+            letters.className = 'pp-link';
+            letters.textContent = `${plural(entry.letters.length, 'Brief', 'Briefe')}${yearsOf(entry.letters)}`;
+            letters.addEventListener('click', () => openLetterEvidence(evidenceTitle(entry.name), entry.letters));
+            row.append(name, letters);
+            return row;
+        });
+        list.append(...rows);
+        shown += rows.length;
+        const rest = entries.length - shown;
+        more.hidden = !rest;
+        more.textContent = rest > MORE_MENTIONS ? `${fmt(MORE_MENTIONS)} von ${fmt(rest)} weiteren zeigen` : `${fmt(rest)} weitere zeigen`;
+        return rows[0];
+    };
+    append(FIRST_MENTIONS);
+    more.addEventListener('click', () => append(MORE_MENTIONS).querySelector('button').focus());
+    section.append(list, more);
+    return section;
+}
+
 function draw() {
-    const { host, person, mentionSelection } = current;
+    const { host, person, mentionSelection, openPerson } = current;
     const selection = state.filterLetters({ ...state.filters, person: null, partner: null });
     const around = lettersAround(selection, person);
     const all = state.getAllLetters();
@@ -293,9 +375,9 @@ function draw() {
     const compared = bands && `${dated} ${selection.length === all.length ? 'des Bestands' : 'der Auswahl'}, höchste Säule ${fmt(bands.all.max)}`;
     // The person whose papers these are takes part in most letters, so the letters of others that
     // name somebody are partly letters of that person
-    const writers = byWriter(around.named);
+    const { writers, named: mentioned } = mentionFlows([...around.out, ...around.named], person.key, mentionKeyIn(all));
     const centre = findEgo(all);
-    const ofCentre = centre && writers.find(w => w.key === centre.id);
+    const ofCentre = centre && writers.find(w => w.id === centre.id);
     const byCentre = ofCentre ? `, ${fmt(ofCentre.letters.length)} davon von ${shortName(centre.name)}` : '';
     const [from, to] = partner ? [`${name} an ${partner}`, `${partner} an ${name}`] : [name, null];
     // Each label with the shorter forms a narrow figure falls back to
@@ -320,6 +402,7 @@ function draw() {
         <p class="pp-readout" aria-hidden="true"></p>
         <div class="pp-figure"></div>
         <div class="pp-notes"></div>
+        <div class="pp-mentions"></div>
         <div id="person-profile-table"></div>`;
     const notes = host.querySelector('.pp-notes');
     current.redraw = grid ? () => drawFigure(host, { bands, grid, text, hasMentions, name, compared, unitName, onlyMentioned: person.onlyMentioned }) : null;
@@ -399,30 +482,23 @@ function draw() {
             const sender = letterSenders(first).map(s => s.name).filter(Boolean).join(', ') || 'unbekannt';
             p.append('. Früheste datierte Nennung: ', letterButton(`${formatSingleDate(first.date)}, ${sender}`, first), '.');
         }
+        const before = namedBefore(around.named, all.filter(letter => ['out', 'in'].includes(letterSide(letter, person.key))));
+        if (before.length) line('Vor dem ersten datierten Brief im eigenen Briefwechsel', [
+            evidenceButton(plural(before.length, 'Nennung', 'Nennungen'), `Nennt ${name} vor dem ersten eigenen Brief`, before)]);
+    }
+    if (writers.length || mentioned.length) {
+        const mentions = host.querySelector('.pp-mentions');
+        const lists = [];
+        // Around the central person there are no letters of others that could mention that person
+        if (hasMentions) lists.push(mentionList(`Wer ${name} nennt`, writers, `Kein anderer Brief ${scope}.`, writer => `${writer} nennt ${name}`, openPerson));
+        if (!person.onlyMentioned) lists.push(mentionList(`Wen ${name} nennt`, mentioned,
+            around.out.length ? `In den Briefen von ${name} ist niemand verzeichnet.` : `Keine Briefe von ${name} ${scope}.`, other => `${name} nennt ${other}`, openPerson));
         // The edition does not say where a name stands, so an early mention may be a later comment
         const source = document.createElement('p');
         source.className = 'pp-note pp-note--quiet';
         const recorded = all.filter(letter => letter.mentions?.persons?.length).length;
         source.textContent = `Nennungen sind bei ${fmt(recorded)} von ${fmt(all.length)} Briefen verzeichnet und können aus dem Kommentar der Edition stammen.`;
-        notes.append(source);
-        const writerButton = w => evidenceButton(`${w.name} (${fmt(w.letters.length)}${yearsOf(w.letters)})`, `${w.name} nennt ${name}`, w.letters);
-        const named = line(`${name} wird ${writers.length > MOST_WRITERS ? 'am häufigsten ' : ''}genannt von`, writers.slice(0, MOST_WRITERS).map(writerButton));
-        if (writers.length > MOST_WRITERS) {
-            const more = document.createElement('button');
-            more.type = 'button';
-            more.className = 'pp-link';
-            more.textContent = `${fmt(writers.length - MOST_WRITERS)} weitere zeigen`;
-            more.addEventListener('click', () => {
-                const rest = writers.slice(MOST_WRITERS).map(writerButton);
-                more.previousSibling.remove();
-                more.replaceWith(...rest.flatMap(b => [', ', b]));
-                rest[0].focus();
-            });
-            named.append(' und ', more);
-        }
-        const before = namedBefore(around.named, all.filter(letter => ['out', 'in'].includes(letterSide(letter, person.key))));
-        if (before.length) line('Vor dem ersten datierten Brief im eigenen Briefwechsel', [
-            evidenceButton(plural(before.length, 'Nennung', 'Nennungen'), `Nennt ${name} vor dem ersten eigenen Brief`, before)]);
+        mentions.append(...lists, source);
     }
     // On a scale of years only a letter without a year is missing
     const lacking = grid?.binMonths === 12 ? 'ohne Jahr' : 'ohne genaues Datum';

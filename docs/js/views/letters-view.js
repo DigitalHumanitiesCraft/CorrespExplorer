@@ -27,6 +27,12 @@ export function restoreCalendarDay(day, direction) {
     focusSharedDay = Boolean(calendarDay);
     renderedKey = null;
 }
+// The letters as rows of the list or, oldest first, as chronicle: 'list' or 'chronik', as in the address
+export let letterDisplay = 'list';
+
+export function restoreLetterDisplay(value) {
+    letterDisplay = value === 'chronik' ? 'chronik' : 'list';
+}
 let lettersSortOrder = 'date-desc';
 let lettersSearchTerm = '';
 // The search as typed, for the address, the export and the search field
@@ -52,6 +58,8 @@ export function clearLetterSearch() {
  * @param {Function} dependencies.getAllLetters
  * @param {Function} dependencies.hasActiveFilter
  * @param {Function} dependencies.onAddressChange - called when the search or the open letter changed
+ * @param {Function} dependencies.onDisplayChange - called when the reader changes between list and chronicle
+ * @param {Function} dependencies.renderChronicle - draws these letters as chronicle
  * @param {Function} dependencies.showExchange - selects all letters between two persons and shows them
  * @param {Function} dependencies.renderLanguageKey - draws the shared language key into a host
  */
@@ -75,6 +83,13 @@ export function initLettersView(dependencies) {
             renderLettersList();
         });
     }
+    document.getElementById('letters-display')?.addEventListener('click', event => {
+        const display = event.target.closest('[data-display]')?.dataset.display;
+        if (!display || display === letterDisplay) return;
+        letterDisplay = display;
+        renderLettersList();
+        deps.onDisplayChange();
+    });
     document.getElementById('letter-modal')?.addEventListener('close', () => {
         openLetterId = null;
         deps.onAddressChange();
@@ -342,18 +357,34 @@ const MOST_MENTIONED = 3;
 let renderedFrom = null;
 let renderedKey = '';
 
+// List and chronicle share search, filters and dialog; order, profile and language key belong to the list
+function showDisplay(chronicle) {
+    document.querySelectorAll('#letters-display [data-display]').forEach(button =>
+        button.setAttribute('aria-pressed', String(button.dataset.display === letterDisplay)));
+    elements.lettersList.classList.toggle('hidden', chronicle);
+    elements.letterSort?.closest('.list-sort').classList.toggle('hidden', chronicle);
+    document.getElementById('letters-key')?.classList.toggle('hidden', chronicle);
+    if (chronicle) document.getElementById('letters-profile')?.classList.add('hidden');
+    document.getElementById('letters-chronicle')?.classList.toggle('hidden', !chronicle);
+    document.querySelectorAll('#letters-view [data-chronicle]').forEach(tool => tool.classList.toggle('hidden', !chronicle));
+    document.querySelector('#letters-view .letter-calendar')?.classList.toggle('hidden', chronicle);
+}
+
 export function renderLettersList() {
     const container = elements.lettersList;
     if (!container) return;
 
     const filtered = deps.getFilteredLetters();
-    // The key under the profile is its legend and the language filter (rules 2 and 5)
-    deps.renderLanguageKey?.(document.getElementById('letters-key'));
+    const chronicle = letterDisplay === 'chronik';
+    showDisplay(chronicle);
+    // The key under the profile is its legend and the language filter (rules 2 and 5); the chronicle
+    // has no colours to explain
+    if (!chronicle) deps.renderLanguageKey?.(document.getElementById('letters-key'));
     // The same letters in the same order keep their rows, scroll position and focus: switching
     // back to the list or a filter set to the value it has hands out a new array of the same letters
     const temporal = state.filters.temporal;
     const targetYear = state.filters.year ?? (temporal?.min != null && temporal.min === temporal.max ? temporal.min : null);
-    const key = `${lettersSearchTerm}|${lettersSortOrder}|${state.filters.person}|${targetYear}`;
+    const key = `${letterDisplay}|${lettersSearchTerm}|${lettersSortOrder}|${state.filters.person}|${targetYear}`;
     if (key === renderedKey && renderedFrom && filtered.length === renderedFrom.length && filtered.every((l, i) => l === renderedFrom[i])) {
         // A star set in the drawer meanwhile shows here as well
         container.querySelectorAll('.btn-letter-basket[data-letter-id]').forEach(star => {
@@ -368,9 +399,10 @@ export function renderLettersList() {
 
     const letters = searchedLetters(filtered);
     const centre = rowCentre();
-    refreshCalendar?.(letters, centre, targetYear, calendarDay, calendarDayDirection, focusSharedDay);
-    focusSharedDay = false;
-    const sorted = sortLetters(letters, lettersSortOrder, centre?.key);
+    if (!chronicle) {
+        refreshCalendar?.(letters, centre, targetYear, calendarDay, calendarDayDirection, focusSharedDay);
+        focusSharedDay = false;
+    }
 
     // The count of the selection stands in the line at the lower edge, as in every view (rule 1).
     // Above the list stand only what the search leaves of it and how the rows are told
@@ -381,7 +413,7 @@ export function renderLettersList() {
             : '';
         // No hit: the sentence of the empty state says it, a zero above it would repeat it
         result.innerHTML = letters.length === 0 ? ''
-            : `${escapeHtml(hits)}${centre ? `<span class="lv-centre">${hits ? '. ' : ''}Mit ${escapeHtml(centre.name)}: „von“ nennt den Absender, „an“ den Empfänger</span>` : ''}`;
+            : `${escapeHtml(hits)}${centre && !chronicle ? `<span class="lv-centre">${hits ? '. ' : ''}Mit ${escapeHtml(centre.name)}: „von“ nennt den Absender, „an“ den Empfänger</span>` : ''}`;
     }
     const mentionedHost = document.getElementById('letters-mentioned');
     if (mentionedHost) {
@@ -405,8 +437,10 @@ export function renderLettersList() {
         !letters.some(hasBrackets));
 
     const profileHost = document.getElementById('letters-profile');
-    if (sorted.length === 0) {
+    if (letters.length === 0) {
         profileHost?.classList.add('hidden');
+        document.getElementById('letters-chronicle').classList.add('hidden');
+        container.classList.remove('hidden');
         lists.get(container)?.observer.disconnect();
         lists.delete(container);
         container.innerHTML = `
@@ -418,7 +452,11 @@ export function renderLettersList() {
         return;
     }
 
-    const list = renderLetterGroups(container, sorted, {
+    if (chronicle) {
+        deps.renderChronicle(letters);
+        return;
+    }
+    const list = renderLetterGroups(container, sortLetters(letters, lettersSortOrder, centre?.key), {
         order: lettersSortOrder,
         centre,
         onPosition: tops => markProfile(profileHost, tops)

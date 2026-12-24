@@ -71,9 +71,8 @@
             <button type="button" class="view-group-btn" data-group="letters" data-view="letters">Briefe</button>
             <button type="button" class="view-group-btn" data-group="persons" popovertarget="view-menu-persons">Personen<span class="view-group-btn__view"></span> <span class="view-group-btn__caret" aria-hidden="true">▾</span></button>
             <div class="view-menu" id="view-menu-persons" popover role="group" aria-label="Personen">
-                <button type="button" class="view-menu__item" data-view="persons" title="Absender, Empfänger und erwähnte Personen">Liste</button>
+                <button type="button" class="view-menu__item" data-view="persons" title="Absender und Empfänger">Liste</button>
                 <button type="button" class="view-menu__item" data-view="network" title="Verbindungen zwischen Korrespondenten">Netzwerk</button>
-                <button type="button" class="view-menu__item" data-view="mentions-flow" title="Wer in wessen Briefen erwähnt wird">Erwähnungen</button>
                 <button type="button" class="view-menu__item view-menu__item--apart" data-view="comparison" data-group="persons" title="Zwei Personen vergleichen">Vergleichen</button>
             </div>
             <button type="button" class="view-group-btn" data-group="places" popovertarget="view-menu-places">Orte<span class="view-group-btn__view"></span> <span class="view-group-btn__caret" aria-hidden="true">▾</span></button>
@@ -87,7 +86,6 @@
             <div class="view-menu" id="view-menu-time" popover role="group" aria-label="Zeit">
                 <button type="button" class="view-menu__item" data-view="timeline" title="Briefe je Jahr">Jahre</button>
                 <button type="button" class="view-menu__item" data-view="activity" title="Briefe je Tag eines Jahres">Kalender</button>
-                <button type="button" class="view-menu__item" data-view="chronik" title="Briefe in zeitlicher Folge">Chronik</button>
                 <button type="button" class="view-menu__item view-menu__item--apart" data-view="comparison" data-group="time" title="Zwei Zeiträume vergleichen">Vergleichen</button>
             </div>
             <button type="button" class="view-group-btn" data-group="topics" data-view="topics">Themen</button>
@@ -111,6 +109,8 @@
     <div class="container">
         <h1 class="visually-hidden" id="page-title">CorrespExplorer</h1>
         <p id="import-notice" class="import-notice hidden" role="status"></p>
+        <!-- Why an address shows something else than it names (view-address.js) -->
+        <p id="view-notice" class="view-notice hidden" role="status"></p>
         <div class="content-wrapper">
             <aside class="filter-sidebar" id="explore-sidebar" aria-labelledby="explore-filter-heading" hidden>
                 <header class="filter-sidebar__head">
@@ -338,7 +338,7 @@
                 <div id="persons-view" class="tab-content">
                     <div class="view-header view-header--inset">
                         <h2 class="view-header__title">Personen</h2>
-                        <p class="view-header__description">Absender, Empfänger und erwähnte Personen, ein Klick auf einen Namen öffnet diese Person auf der Zeitachse</p>
+                        <p class="view-header__description" id="persons-description">Absender und Empfänger, ein Klick auf einen Namen öffnet diese Person auf der Zeitachse</p>
                         <div id="person-profile-actions" class="person-profile__actions"></div>
                     </div>
                     <!-- The shared language key: explains the colour of each person and filters by language -->
@@ -383,6 +383,19 @@
                                 <option value="place-asc">Ort (A–Z)</option>
                             </select>
                         </div>
+                        <div class="list-sort hidden" data-chronicle>
+                            <label for="chronicle-layout">Darstellung der Chronik:</label>
+                            <select id="chronicle-layout">
+                                <option value="cards">Karten</option>
+                                <option value="compact">Kompakt</option>
+                                <option value="timeline">Zweispaltig</option>
+                            </select>
+                        </div>
+                        <div class="tp-variants" id="letters-display" role="group" aria-label="Darstellung der Briefe">
+                            <button type="button" class="tp-btn" data-display="list" aria-pressed="true">Liste</button>
+                            <button type="button" class="tp-btn" data-display="chronik" aria-pressed="false">Chronik</button>
+                        </div>
+                        <button type="button" id="chronicle-enrich" class="tv-quiet hidden" data-chronicle title="Fragt Wikidata nach den Lebensdaten der Personen mit Normdaten, erst nach Ihrer Bestätigung">Lebensdaten laden</button>
                     </div>
                     <p class="list-result" id="letters-result" role="status"></p>
                     <p class="list-result lv-mentioned hidden" id="letters-mentioned"></p>
@@ -392,13 +405,15 @@
                     <!-- The shared language key: legend of the profile and the colour fields, and the language filter -->
                     <div class="view-key" id="letters-key"></div>
                     <div id="letters-list" class="entity-list"></div>
+                    <!-- The same letters oldest first, year by year (calendar-history.js) -->
+                    <div id="letters-chronicle" class="entity-list ch-host hidden"></div>
                 </div>
 
                 <!-- Timeline View -->
                 <!-- Time: the letters per year above, the chosen period in its finest legible
-                     resolution below (timeline-view.js); the former views Jahre, Tage and Chronik -->
+                     resolution below (timeline-view.js); the calendar beside it -->
                 <div id="timeline-view" class="tab-content">
-                    <div id="calendar-history" class="hidden"></div>
+                    <div id="calendar-history" class="ch-host hidden"></div>
                     <div class="tv">
                         <div class="view-header">
                             <h2 class="view-header__title">Zeit</h2>
@@ -638,37 +653,6 @@
                                 <span class="legend-circle legend-network-contemporary"></span> Zeitgenossen-Netzwerk
                             </div>
                             <div class="legend-hint">Klick auf Knoten filtert Briefe | Hover für Details</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Mentions Flow View -->
-                <div id="mentions-flow-view" class="tab-content">
-                    <div class="mentions-flow-container">
-                        <div class="view-header view-header--inset">
-                            <h2 class="view-header__title">Erwähnungen</h2>
-                            <p class="view-header__description">Wer in wessen Briefen erwähnt wird</p>
-                        </div>
-                        <!-- The controls of the figure stand in the figure (design.md, rule 10) -->
-                        <div class="mf-bar">
-                            <div class="autocomplete-container mentions-autocomplete">
-                                <input type="search"
-                                       id="mentions-person-search"
-                                       class="autocomplete-input"
-                                       placeholder="Person suchen..."
-                                       autocomplete="off"
-                                       aria-label="Person suchen">
-                                <div id="mentions-person-dropdown" class="autocomplete-dropdown hidden"></div>
-                            </div>
-                            <p class="mf-bar__note" id="mentions-flow-selected-person"></p>
-                        </div>
-                        <!-- The shared language key: the colour of every flow, and the language filter -->
-                        <div class="view-key" id="mentions-flow-key"></div>
-                        <div id="mentions-flow-graph" class="mentions-flow-graph"></div>
-                        <div id="mentions-flow-table"></div>
-                        <div id="mentions-flow-placeholder">
-                            <i class="fas fa-search" aria-hidden="true"></i>
-                            <p>Suche eine Person um deren Erwähnungen zu sehen</p>
                         </div>
                     </div>
                 </div>
@@ -979,7 +963,6 @@
     <!-- Scripts -->
     <script src="vendor/maplibre-gl/maplibre-gl.js"></script>
     <script src="vendor/d3/d3.v7.min.js"></script>
-    <script src="vendor/d3-sankey/d3-sankey.min.js"></script>
     <script src="js/upload.js" type="module"></script>
     <script src="js/explore.js" type="module"></script>
 </body>

@@ -5,15 +5,14 @@
 import { assert } from './test-runner.js';
 import { state } from '../state-manager.js';
 import { matchesLetterFilters } from '../letter-filters.js';
-import { mentionFlows } from '../views/mentions-view.js';
 import { mentionedMatches } from '../views/letters-view.js';
-import { lettersAround, longestPause, durationText, firstDated, subjectsOf, profileGrid } from '../views/person-profile.js';
+import { lettersAround, mentionFlows, longestPause, durationText, firstDated, subjectsOf, profileGrid } from '../views/person-profile.js';
 import { selectionMarks } from '../views/view-support.js';
 import { topicTotals } from '../views/persons-view.js';
 import { lettersOfPeriod } from '../views/exchange-year-chart.js';
 import { mondayOf } from '../views/calendar-history.js';
 import { exchangeYears, indexExchanges } from '../exchange-analysis.js';
-import { foldText, letterRecipients, letterSenders, mentionKeyIn, personKey } from '../utils.js';
+import { foldText, letterRecipients, letterSenders, mentionKeyIn, personCounts, personKey } from '../utils.js';
 
 let hsa = null;
 async function hsaLetters() {
@@ -45,6 +44,35 @@ export const MentionsTests = {
                 assert(flows.naming.length === 10, `10 Briefe, gezählt ${flows.naming.length}`);
                 assert(flows.writers.length === 7, `7 Schreibende, gezählt ${flows.writers.length}`);
                 assert(flows.writers.some(w => w.name.startsWith('Schulenburg')), 'Schulenburg hat keine Kennung und zählt trotzdem');
+            }
+        },
+        {
+            name: 'mentionFlows: Schuchardt nennt 867 Personen, Azkue in 150, Urquijo in 127 Briefen',
+            async run() {
+                const all = await hsaLetters();
+                const { named, naming } = mentionFlows(all, SCHUCHARDT, mentionKeyIn(all));
+                assert(named.length === 867 && naming.length === 0, `${named.length} Genannte, ${naming.length} Nennungen`);
+                assert(named[0].name.startsWith('Azkue') && named[0].letters.length === 150, `${named[0].name} ${named[0].letters.length}`);
+                assert(named[1].name.startsWith('Urquijo') && named[1].letters.length === 127, `${named[1].name} ${named[1].letters.length}`);
+            }
+        },
+        {
+            name: 'personCounts: Liste und Profil zählen dieselben Briefe, Meyer-Lübke steht mit 389 Erwähnungen vorn',
+            async run() {
+                const all = await hsaLetters();
+                const counts = personCounts(all, mentionKeyIn(all));
+                const [first] = [...counts.values()].sort((a, b) => b.mentions - a.mentions);
+                assert(first.person.name === 'Meyer-Lübke, Wilhelm' && first.mentions === 389, `${first.person.name} ${first.mentions}`);
+                const urquijo = counts.get(personOf(all, 'Urquijo').key);
+                assert([urquijo.sent, urquijo.received, urquijo.letters, urquijo.mentions].join() === '243,278,521,313', 'Urquijo');
+                // Her letters name Elisabeth Gröber without an id, a mention gives one: one person, keyed by name
+                const groeber = { key: 'Gröber, Elisabeth', name: 'Gröber, Elisabeth', hasId: false };
+                for (const person of [...['Urquijo', 'Meringer, Rudolf', 'Saussure, Ferdinand'].map(name => personOf(all, name)), groeber]) {
+                    const around = lettersAround(all, person);
+                    const count = counts.get(person.key);
+                    assert(count.mentions === around.named.length && count.letters === around.out.length + around.in.length, person.name);
+                }
+                assert([...counts.values()].filter(c => c.letters).length === 1031, 'Personen mit Briefen');
             }
         },
         {

@@ -1,10 +1,10 @@
 // Test Suite: time view, the pure parts (place on the axis, resolution by length of period, sides
-// by central person, letters of a period, bins, the start of the former chronicle). The expected
+// by central person, letters of a period, bins). The expected
 // counts of the Hugo Schuchardt Archiv come from a separate filter over the data file, written
 // without the functions under test.
 
 import { assert } from './test-runner.js';
-import { axisInterval, timeResolution, letterSide, periodLetters, binLetters, chronicleStart, LETTER_LIMIT } from '../views/timeline-view.js';
+import { axisInterval, timeResolution, letterSide, periodLetters, binLetters, LETTER_LIMIT } from '../views/timeline-view.js';
 import { isMultiYearSpan } from '../utils.js';
 
 let hsa = null;
@@ -97,19 +97,6 @@ export const TimeTests = {
                 const dayOrMonth = entries.filter(e => ['day', 'month'].includes(e.letter.datePrecision)).length;
                 assert(counted === dayOrMonth, `in Monaten ${counted}, tages- oder monatsgenau ${dayOrMonth}`);
                 assert(unplaced.year === entries.length - dayOrMonth, 'die Jahresdaten bleiben ohne Monat');
-            }
-        },
-        {
-            name: 'chronicleStart: HSA beginnt mit dem ersten Jahr und endet vor der Grenze der Einzelbriefe',
-            async run() {
-                const letters = await hsaLetters();
-                const start = chronicleStart(letters);
-                const first = Math.min(...letters.filter(l => axisInterval(l)).map(l => l.year));
-                assert(start.start === first, `Beginn ${start.start} statt ${first}`);
-                const inside = independentYearCount(letters, start.start, start.end);
-                const next = independentYearCount(letters, start.start, start.end + 1);
-                assert(inside <= LETTER_LIMIT && next > LETTER_LIMIT, `${start.start} bis ${start.end}: ${inside}, ein Jahr mehr ${next}`);
-                assert(chronicleStart([]) === null, 'ohne Briefe kein Beginn');
             }
         }
     ]

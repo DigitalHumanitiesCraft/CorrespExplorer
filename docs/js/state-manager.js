@@ -70,11 +70,6 @@ class AppState {
             networkMinCooccurrence: 5,
             networkColorMode: 'type',
 
-            // Mentions Flow view
-            mentionsFlowMode: 'sankey',
-            mentionsTopN: 20,
-            mentionsMinCount: 2,
-            mentionsMinSenderMentions: 5,
 
             // Map view
             mapColorMode: 'language',

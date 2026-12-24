@@ -1,5 +1,6 @@
-/* Chronicle and day heatmap inside the existing time workspace. */
-#calendar-history {
+/* The day heatmap of the time view and the chronicle of the letter view, both in a .ch-host. */
+#calendar-history,
+#letters-chronicle {
     padding: var(--space-md) var(--space-lg) var(--space-xl);
     min-inline-size: 0;
     container-type: inline-size;
@@ -27,13 +28,7 @@
     gap: 0;
 }
 
-#calendar-history .ch-controls a {
-    display: inline-flex;
-    align-items: center;
-    text-decoration: none;
-}
-
-#calendar-history :is(button, select, a) {
+.ch-host :is(button, select) {
     font: inherit;
     min-block-size: 40px;
     color: var(--color-link);
@@ -43,37 +38,37 @@
     cursor: pointer;
 }
 
-#calendar-history button[aria-pressed="true"], #calendar-history select, #calendar-history a[aria-current] {
+.ch-host button[aria-pressed="true"], .ch-host select {
     border-block-end: 2px solid var(--color-primary);
     color: var(--color-text);
 }
 
-#calendar-history :is(button,a):hover {
+.ch-host button:hover {
     background: var(--color-bg-light);
 }
 
-#calendar-history button:disabled {
+.ch-host button:disabled {
     color: var(--color-text-light);
     cursor: default;
 }
 
-#calendar-history [data-step] {
+.ch-host [data-step] {
     min-inline-size: 40px;
     font-size: inherit;
 }
 
 @container (max-width: 35.99rem) {
-    #calendar-history [data-step] {
+    .ch-host [data-step] {
         display: none;
     }
 }
 
-#calendar-history :focus-visible {
+.ch-host :focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: -2px;
 }
 
-#calendar-history :is(.ch-entry, h3, [data-date]) {
+.ch-host :is(.ch-entry, h3, [data-date]) {
     scroll-margin-block: calc(var(--navbar-height) + var(--space-md));
 }
 
@@ -174,7 +169,7 @@
     margin-block: var(--space-sm);
 }
 
-#calendar-history .ch-weekdays button {
+.ch-host .ch-weekdays button {
     display: grid;
     padding: var(--space-xs) 0;
     gap: var(--space-xs);
@@ -196,7 +191,7 @@
     margin-block: var(--space-md);
 }
 
-#calendar-history .ch-entry {
+.ch-host .ch-entry {
     display: grid;
     inline-size: 100%;
     text-align: start;
@@ -219,7 +214,7 @@
     font: 700 var(--font-size-md) var(--font-headings);
 }
 
-#calendar-history [data-layout="compact"] .ch-entry {
+.ch-host [data-layout="compact"] .ch-entry {
     padding-block: var(--space-xs);
 }
 

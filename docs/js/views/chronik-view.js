@@ -281,5 +281,5 @@ async function runEnrichment() {
     show('enrichment-cancel-btn', false);
     show('enrichment-close-btn', true);
     onEnriched?.();
-    document.getElementById('calendar-history')?.dispatchEvent(new Event('lifedates'));
+    document.dispatchEvent(new Event('lifedates'));
 }
