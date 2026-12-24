@@ -27,12 +27,12 @@ Waiting for the operator:
 - The rule that equal letters in different files are named and never merged. A session decided it, and nobody confirmed it.
 - Whether the page on five letters in two Schönbach editions stays.
 - The stories in specification.md, which need researchers.
-
-- Whether the files listed by correspSearch may be fetched once to count period, persons and letters, and whether files under an open licence may be shipped as prepared copies (data.md, Holdings listed by correspSearch).
+- Whether the CMIF files that a browser cannot read may be shipped as prepared copies with attribution (data.md, Holdings listed by correspSearch).
 
 In progress:
 
 - Draft A of the start page is revised outside the repository. Then density, counts and understanding are checked, and the operator sees it beside the published page.
+- Two drafts of the entry page with all listed editions, outside the repository.
 - The slice in `docs/app/` still contains the explanatory sentences.
 
 Found on the published page during the comparison, not repaired: with the letters to Goethe the small map writes "Jena" beside the large circle of Weimar, the language code "vls" appears without a name, and Leipzig is missing from the map without being named.
@@ -60,7 +60,8 @@ Not read: the chapter "Chronologies of the Republic of Letters" in Hotson and Wa
 - Trigger: the operator's statement on draft A (verbatim in design.md).
 - Found: by a sample of every host, about half of the 512 files listed by correspSearch open directly in a browser.
 - Changed: FR-09 to FR-11 in specification.md, the decision on the start page in project.md.
-- Evidence: data.md, Holdings listed by correspSearch.
+- Decided by the operator: the listed files may be fetched and counted once ("Ja, herunterladen"). 483 of 512 hold letters, more than half of them readable by a browser directly.
+- Evidence: data.md, Holdings listed by correspSearch, and the two scripts named there.
 
 ### 2026-12-24 Three drafts compared with the published start page
 

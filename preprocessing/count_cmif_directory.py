@@ -1,0 +1,203 @@
+"""Count letters, persons and years of the fetched CMIF files for the entry page.
+
+Reads the folder that fetch_cmif_directory.py filled and writes one record per file, beside it a
+register of all persons with the files they occur in. The rules
+are those of knowledge/redesign/data.md: a person is an authority number and otherwise a name,
+placeholders are no persons, a letter counts in a year only when its date lies wholly inside it,
+and years far away from all others are left out of the span and counted apart.
+
+Usage: python preprocessing/count_cmif_directory.py <folder> <output.json>
+"""
+
+import argparse
+import json
+import re
+import xml.etree.ElementTree as ET
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
+from itertools import pairwise
+from pathlib import Path
+
+UNKNOWN = re.compile(
+    r"^\W*$|^\[?(unbekannt|unknown|unidentified|ukjent|anonym|n\.? ?n\.?)\]?$"
+    r"|^(unbekannt|unknown|unidentified)\s*/\s*(unbekannt|unknown|unidentified)$"
+    r"|^(einen? )?unbekannte[nr]?( person)?$",
+    re.IGNORECASE,
+)
+UNKNOWN_PLACE = re.compile(r"^\W*$|^\[?(unbekannt|unknown|ohne ort|o\. ?o\.|s\. ?l\.)\]?$", re.IGNORECASE)
+SPAN_START = ("from", "notBefore")
+SPAN_END = ("to", "notAfter")
+GAP_YEARS = 40
+GAP_SHARE = 0.05
+
+
+def local(node: ET.Element) -> str:
+    return node.tag.rsplit("}", 1)[-1] if isinstance(node.tag, str) else ""
+
+
+def text(node: ET.Element) -> str:
+    return " ".join("".join(node.itertext()).split())
+
+
+def person_key(node: ET.Element) -> str | None:
+    """Authority address without scheme and closing slash, else the name, None for a placeholder."""
+    name = text(node)
+    ref = (node.get("ref") or "").split(" ")[0]
+    if UNKNOWN.match(name) and (name or not ref):
+        return None
+    ref = re.sub(r"^https?://(www\.)?", "", ref).rstrip("/")
+    return ref if re.search(r"\w", ref) else f"name:{name}"
+
+
+def year_of(date: ET.Element | None) -> int | None:
+    if date is None:
+        return None
+    when = re.match(r"\d{4}", date.get("when") or "")
+    if when:
+        return int(when[0])
+    start = next((date.get(a) for a in SPAN_START if date.get(a)), "")
+    end = next((date.get(a) for a in SPAN_END if date.get(a)), "")
+    same = re.match(r"\d{4}", start) and start[:4] == end[:4]
+    return int(start[:4]) if same else None
+
+
+def split_years(years: Counter) -> tuple[dict[int, int], int]:
+    """Cut off a small group of years that a long gap separates from the rest."""
+    ordered = sorted(years)
+    total = sum(years.values())
+    kept = set(ordered)
+    for before, after in pairwise(ordered):
+        if after - before < GAP_YEARS:
+            continue
+        low = [y for y in ordered if y <= before]
+        high = [y for y in ordered if y >= after]
+        for group in (low, high):
+            if sum(years[y] for y in group) < total * GAP_SHARE:
+                kept -= set(group)
+    return {y: years[y] for y in ordered if y in kept}, sum(years[y] for y in ordered if y not in kept)
+
+
+def count(folder: Path, item: tuple[str, dict]) -> dict:
+    source, record = item
+    result = {
+        "title": record["title"],
+        "provider": record["provider"],
+        "source": source,
+        "file": record["file"],
+        "sha256": record["sha256"],
+        "bytes": record["bytes"],
+        "readable_in_browser": record["readable_in_browser"],
+    }
+    letters = 0
+    placed = 0
+    numbered = 0
+    undated = 0
+    years: Counter = Counter()
+    persons: Counter = Counter()
+    senders: Counter = Counter()
+    names: dict[str, str] = {}
+    places: Counter = Counter()
+    languages = 0
+    topics = 0
+    licence = ""
+    header_title = ""
+    try:
+        for _, node in ET.iterparse(folder / record["file"]):
+            tag = local(node)
+            if tag == "licence" and not licence:
+                licence = (node.get("target") or text(node))[:160]
+            elif tag == "titleStmt" and not header_title:
+                header_title = next((text(c) for c in node if local(c) == "title"), "")
+            elif tag == "correspDesc":
+                letters += 1
+                parties: set[str] = set()
+                sent: set[str] = set()
+                year = None
+                place = None
+                for action in node:
+                    kind = action.get("type")
+                    if local(action) != "correspAction" or kind not in ("sent", "received"):
+                        continue
+                    for child in action:
+                        name = local(child)
+                        if name in ("persName", "orgName", "name"):
+                            key = person_key(child)
+                            if key:
+                                parties.add(key)
+                                names.setdefault(key, text(child))
+                                if kind == "sent":
+                                    sent.add(key)
+                        elif name == "date" and kind == "sent" and year is None:
+                            year = year_of(child)
+                        elif name == "placeName" and kind == "sent" and place is None:
+                            place = child
+                persons.update(parties)
+                senders.update(sent)
+                if year is None:
+                    undated += 1
+                else:
+                    years[year] += 1
+                if place is not None and not UNKNOWN_PLACE.match(text(place)):
+                    placed += 1
+                    places[text(place)] += 1
+                    numbered += "geonames" in (place.get("ref") or "")
+                relations = {ref.get("type") or "" for ref in node.iter() if ref.get("type")}
+                languages += any("hasLanguage" in r for r in relations)
+                topics += any("mentionsSubject" in r for r in relations)
+                node.clear()
+    except ET.ParseError as error:
+        result["error"] = str(error)
+    kept, far = split_years(years)
+    central = persons.most_common(1)
+    result |= {
+        "header_title": header_title,
+        "licence": licence,
+        "letters": letters,
+        "persons": len(persons),
+        "main_persons": [[names[k], n, senders[k]] for k, n in persons.most_common(4)],
+        "central_share": round(central[0][1] / letters, 3) if central and letters else 0,
+        "years": kept,
+        "letters_without_year": undated,
+        "letters_in_far_years": far,
+        "letters_with_place": placed,
+        "letters_with_geonames": numbered,
+        "all_persons": [[k, names[k], n, senders[k]] for k, n in persons.most_common()],
+        "main_places": places.most_common(3),
+        "letters_with_language": languages,
+        "letters_with_topic": topics,
+    }
+    return result
+
+
+def persons_of(records: list[dict]) -> list[list]:
+    """Move the persons out of the records: name, then file number, letters and letters written.
+
+    Names without an authority number stay apart per file, because equal names are no proof.
+    """
+    persons: dict[str, list] = {}
+    for number, record in enumerate(records):
+        for key, name, letters, written in record.pop("all_persons", []):
+            own = f"{key}#{number}" if key.startswith("name:") else key
+            persons.setdefault(own, [name]).append([number, letters, written])
+    return sorted(persons.values(), key=lambda p: -sum(e[1] for e in p[1:]))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("output", type=Path)
+    arguments = parser.parse_args()
+    manifest = json.loads((arguments.folder / "manifest.json").read_text(encoding="utf-8"))
+    work = [item for item in manifest.items() if item[1]["status"] == 200]
+    with ProcessPoolExecutor(6) as pool:
+        records = list(pool.map(partial(count, arguments.folder), work, chunksize=4))
+    arguments.output.with_name(arguments.output.stem + "-persons.json").write_text(
+        json.dumps(persons_of(records), ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+    )
+    arguments.output.write_text(json.dumps(records, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(len(records), "files,", sum(r["letters"] for r in records), "letters")
+
+
+if __name__ == "__main__":
+    main()

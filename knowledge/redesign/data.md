@@ -104,9 +104,19 @@ Of the holdings studied, each with 600 letters or more has at least 97 percent o
 
 ## Holdings listed by correspSearch
 
-The bundled directory `docs/data/atlas/catalog.json`, retrieved on 28 November 2026, lists 512 CMIF files with title, provider and address. It holds no period and no number of letters. On 24 December 2026 up to four files per host were requested as a browser on another site would. The 87 hosts divide into those that permit this and those that do not, and by that sample about half of the files can be opened directly in the browser. Among the large hosts, correspSearch storage and GitHub permit it, the Technical University of Darmstadt, GitLab and Zenodo do not. Some addresses no longer answer.
+The bundled directory `docs/data/atlas/catalog.json`, retrieved on 28 November 2026, lists 512 CMIF files with title, provider and address. With the operator's consent they were fetched once on 24 December 2026 into a folder outside the repository (`preprocessing/fetch_cmif_directory.py`) and counted (`preprocessing/count_cmif_directory.py`).
 
-For the other half two ways remain. The interface of correspSearch delivers ten letters per request, which suits small editions only. A copy prepared in advance and shipped with the application would open at once, needs an open licence of each file and becomes outdated until it is prepared again. Such a preparation would also supply period, persons and number of letters for the entry page.
+| Fact | Value |
+|---|---|
+| Files with letters | 483 of 512. 25 could not be fetched, 4 gave no letters because their XML is broken or is no CMIF |
+| Records of letters | 400,616, dated 1417 to 2010. The same letter can stand in several editions |
+| Size | 91 files with 500 letters or more, 12 with 10,000 or more, 35 with fewer than ten |
+| Persons | 46,332, of whom 5,085 occur in more than one file. Names without an authority number are kept apart per file |
+| Around one person | 468 files have a person involved in at least half of the letters, 108 have exactly two persons |
+| Readable by a page on another site | 254 files with 124,672 letters. The largest, among them Haeckel, Lavater, the Theologenbriefwechsel and Goethe, are not |
+| Licences | CC0 or CC BY in almost every file, one CC BY-SA. 23 files name an address that does not exist (`by/null`) |
+
+For the files a browser cannot read, the interface of correspSearch delivers ten letters per request, which suits small editions only. A copy prepared in advance and shipped with the application opens at once and is outdated until it is prepared again. The licences named in the files permit it with attribution. Whether it is done is the operator's decision.
 
 ## Known traps
 
