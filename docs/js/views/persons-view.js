@@ -3,13 +3,14 @@
 
 import { addEntityToBasket, isInBasket } from '../basket.js';
 import { enrichPerson, formatLifeDates, formatPlaces, buildExternalLinks } from '../wikidata-enrichment.js';
-import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, mentionKeyIn, personAuthority, letterSenders, letterRecipients, letterParties, personsByKey, isKnownPlace, axisYear, foldText, searchableText, findCorrespondent } from '../utils.js';
-import { getPersonPrecisionClass } from '../formatters.js';
+import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, mentionKeyIn, personAuthority, letterSenders, letterRecipients, letterParties, namedPersons, lettersWithUnnamed, isUnnamedPerson, isKnownPlace, axisYear, foldText, searchableText, findCorrespondent } from '../utils.js';
+import { getPersonPrecisionClass, unnamedNote } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { authorityUrl, buildCorrespSearchUrl, detailRow, toggleBasketButton } from './view-support.js';
 import { dominantLanguages, languageColor, languageName } from '../selection-ui.js';
 import { NO_LANGUAGE } from '../constants.js';
 import { state } from '../state-manager.js';
+import { openLetterEvidence } from './letters-drawer.js';
 import { renderPersonProfile, clearPersonProfile } from './person-profile.js';
 
 let deps = {};
@@ -89,10 +90,10 @@ export function renderPersonsList() {
     };
     const filtered = deps.getFilteredLetters();
     filtered.forEach(letter => {
-        personsByKey(letterSenders(letter)).forEach(sender => count(sender, 'sent'));
-        personsByKey(letterRecipients(letter)).forEach(recipient => count(recipient, 'received'));
+        namedPersons(letter, letterSenders).forEach(sender => count(sender, 'sent'));
+        namedPersons(letter, letterRecipients).forEach(recipient => count(recipient, 'received'));
         // The large figure counts letters, so a letter that names the person in both roles counts once
-        for (const key of letterParties(letter).keys()) personsMap[key].letters++;
+        for (const key of namedPersons(letter).keys()) personsMap[key].letters++;
     });
     // Each person in the colour of the most frequent language of their letters, as in the circle,
     // explained by the shared key above the list (rules 2 and 5)
@@ -153,7 +154,7 @@ export function renderPersonsList() {
         const found = new Map();
         for (const letter of filtered) {
             for (const [key, person] of new Map((letter.mentions?.persons || []).map(p => [keyOf(p), p]))) {
-                if (!key || personsMap[key]) continue;
+                if (!key || personsMap[key] || isUnnamedPerson(person)) continue;
                 const entry = found.get(key) || { person, mentions: 0 };
                 entry.mentions++;
                 found.set(key, entry);
@@ -287,6 +288,17 @@ export function renderPersonsList() {
             </div>
         `;
     }).join('');
+
+    // A placeholder is no person of the list; its letters are named once at the end and open there
+    const unnamed = chosen || personsSearchTerm ? [] : lettersWithUnnamed(filtered);
+    if (unnamed.length) {
+        const more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'view-header__link';
+        more.textContent = unnamedNote(unnamed.length);
+        more.addEventListener('click', () => openLetterEvidence('Briefe mit ungenannter Person', unnamed));
+        container.append(more);
+    }
 
     const action = document.createElement('button');
     action.type = 'button';
@@ -465,12 +477,12 @@ function personFacts(key) {
         if (year !== null) years.push(year); else withoutYear++;
         if (isSender) {
             sent++;
-            recipients.forEach(r => bump(counterparts, r.name));
+            recipients.filter(r => !isUnnamedPerson(r)).forEach(r => bump(counterparts, r.name));
             if (isKnownPlace(letter.place_sent)) bump(places, letter.place_sent.name);
         }
         if (isRecipient) {
             received++;
-            if (!isSender) letterSenders(letter).forEach(s => bump(counterparts, s.name));
+            if (!isSender) letterSenders(letter).filter(s => !isUnnamedPerson(s)).forEach(s => bump(counterparts, s.name));
         }
     }
     const top = (map, n) => [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);

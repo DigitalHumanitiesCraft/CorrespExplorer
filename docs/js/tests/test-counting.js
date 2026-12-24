@@ -2,9 +2,9 @@
 // Thirteen real letters of the Theologenbriefwechsel (data/test-counting.xml), counted by hand
 
 import { parseCMIF } from '../cmif-parser.js';
-import { letterParties, personKey, isKnownPlace } from '../utils.js';
+import { letterParties, personKey, isKnownPlace, onlyMentioned, isUnnamedPerson } from '../utils.js';
 import { summarizeCorpus } from '../research-paths.js';
-import { findEgo, buildCorrespondenceNetwork, buildEgoNetwork, buildContemporariesNetwork } from '../views/network-view.js';
+import { findEgo, buildCorrespondenceNetwork, buildEgoNetwork, buildContemporariesNetwork, mostConnectedPerson } from '../views/network-view.js';
 import { aggregateLettersByPlace } from '../views/map-view.js';
 import { indexPlaces, countLettersByPlace } from '../views/places-view.js';
 import { basketSelectionForView } from '../knowledge-path.js';
@@ -149,6 +149,41 @@ export const CountingTests = {
                 const persons = buildComparisonData('persons', { id: BRENZ }, { id: BUCER }, all);
                 assertEqual(persons.metricsA.withoutYear, 3, 'Briefe von Brenz ohne eindeutiges Jahr');
                 assertEqual(persons.metricsA.yearRange.min, 1531, 'Erstes Jahr von Brenz');
+            }
+        },
+        {
+            name: 'Ein Platzhalter steht in keiner Rangliste als Person, sein Brief zählt weiter',
+            async run() {
+                const all = await letters();
+                const summary = summarizeCorpus(all);
+                assertEqual(summary.total, 13, 'Alle Briefe zählen');
+                assert(!summary.persons.has('N. N.'), 'Kein Platzhalter unter den Personen');
+                assertEqual(summary.unnamedLetters, 4, 'Briefe mit ungenannter Person');
+                assert(!buildCorrespondenceNetwork(all, 1, 100).nodes.some(p => p.id === 'N. N.'), 'Kein Platzhalter im Netz');
+                assert(!buildEgoNetwork(all, BRENZ).inner.some(p => p.id === 'N. N.'), 'Kein Platzhalter im Kreis');
+                assert(!basketSelectionForView('persons', all).ids.includes('N. N.'), 'Kein Platzhalter im Korb');
+                const swapped = all.filter(l => letterParties(l).has('N. N.')).map(l => ({ ...l, senders: l.recipients, sender: l.recipient, recipients: l.senders, recipient: l.sender, place_sent: byId(all, '17560').place_sent }));
+                assertEqual(findEgo(swapped).id, BRENZ, 'Zentrale Person unter lauter Briefen von „N. N.“');
+                assertEqual(mostConnectedPerson(swapped).id, BRENZ, 'Meistverbundene Person unter Briefen von „N. N.“');
+                const stuttgart = aggregateLettersByPlace(swapped, COORDINATES)[STUTTGART];
+                assertEqual(`${stuttgart.senderCount},${stuttgart.unnamedLetters}`, '0,4', 'Absender und ungenannte Absender am Ort');
+                const mentioning = [{ ...all[0], mentions: { persons: [{ name: 'Unbekannt' }] } }];
+                assertEqual(onlyMentioned(mentioning).size, 0, 'Auch erwähnt ist ein Platzhalter keine Person');
+            }
+        },
+        {
+            name: 'Platzhalter der Editionen, beschriebene Unbekannte bleiben Personen',
+            run() {
+                // Spellings of thbw, exileletters, weber-gesamtausgabe, emunch, Mozarteum, Leibniz and correspSearch
+                for (const name of ['N. N.', 'N.N.', '[NN]', 'NN', '?', '[?]', '???', 'Unbekannt', 'unbekannt', '[Unbekannt]', 'Unknown',
+                    'Unidentified', 'Unbekannt/Unidentified', 'Uidentifisert person', 'Uidentifisert mann', 'ukjent', 'eine Unbekannte',
+                    'einen Unbekannten', 'eine unbekannte Person']) {
+                    assert(isUnnamedPerson({ name, id: '1' }), `${name} ist ein Platzhalter`);
+                }
+                for (const name of ['unbekannt (1)', 'Unbekannt (Redakteur)', 'N.N., Freund', '? Bloch', 'Nina Nobody', 'Unbekannter Verleger in Leipzig']) {
+                    assert(!isUnnamedPerson({ name }), `${name} bleibt eine Person`);
+                }
+                assert(!isUnnamedPerson({ id: '118515128' }), 'Eine Kennung ohne Namen bleibt eine Person');
             }
         }
     ]

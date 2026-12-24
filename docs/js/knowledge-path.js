@@ -9,7 +9,7 @@ import {
     onBasketChange
 } from './basket.js';
 import { BASKET_LIMITS } from './constants.js';
-import { letterParties, isKnownPlace, placeKey, showToast } from './utils.js';
+import { namedPersons, isKnownPlace, placeKey, showToast } from './utils.js';
 
 let deps = null;
 
@@ -45,7 +45,7 @@ const BASKET_TYPES = {
  */
 export function basketSelectionForView(view, letters) {
     if (view === 'persons') {
-        return { type: 'persons', ids: [...new Set(letters.flatMap(l => [...letterParties(l).keys()]))] };
+        return { type: 'persons', ids: [...new Set(letters.flatMap(l => [...namedPersons(l).keys()]))] };
     }
     if (view === 'places' || view === 'map') {
         return { type: 'places', ids: [...new Set(letters.map(l => l.place_sent).filter(isKnownPlace).map(placeKey))] };

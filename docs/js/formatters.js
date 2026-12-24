@@ -56,6 +56,9 @@ export const formatNumber = n => n.toLocaleString('de-DE');
 // A count with its noun, the singular for one: "1 Brief", "11.576 Briefe"
 export const plural = (n, one, many) => `${formatNumber(n)} ${n === 1 ? one : many}`;
 
+/** Last line of a ranking of persons that leaves out placeholders such as "N. N." */
+export const unnamedNote = (n, role = 'ungenannter Person') => `dazu ${plural(n, 'Brief', 'Briefe')} mit ${role}`;
+
 /**
  * Format person name with uncertainty indicator
  * @param {string} name - Person name

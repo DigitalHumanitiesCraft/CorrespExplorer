@@ -5,7 +5,7 @@ import { findEgo } from './network-view.js';
 import { openLetterEvidence, setDrawerOpen, shownEvidence } from './letters-drawer.js';
 import { renderExchangeYearChart } from './exchange-year-chart.js';
 import { languageLabel } from '../constants.js';
-import { axisYear, datedYearRange, debounce, escapeHtml, isKnownPlace, letterSenders, letterRecipients, letterParties, personKey, placeKey, subjectsByKey } from '../utils.js';
+import { axisYear, datedYearRange, debounce, escapeHtml, isKnownPlace, letterSenders, letterRecipients, letterParties, namedPersons, isUnnamedPerson, placeKey, subjectsByKey } from '../utils.js';
 import { plural } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { state } from '../state-manager.js';
@@ -143,7 +143,7 @@ export function initComparisonView(deps) {
  * Persons of the index with their key and letter count; parser and preprocessing name the counts differently
  */
 function personIndexEntries(dataIndices) {
-    return Object.entries(dataIndices.persons || {}).map(([key, p]) => ({
+    return Object.entries(dataIndices.persons || {}).filter(([, p]) => !isUnnamedPerson(p)).map(([key, p]) => ({
         id: key,
         name: p.name,
         count: p.letter_count ?? ((p.letters_sent || 0) + (p.letters_received || 0))
@@ -300,8 +300,8 @@ function findComparisonOverlap(lettersA, lettersB, compared) {
     function parties(letters, focus) {
         const ids = new Set();
         for (const letter of letters) {
-            const senders = letterSenders(letter).map(personKey);
-            const recipients = letterRecipients(letter).map(personKey);
+            const senders = [...namedPersons(letter, letterSenders).keys()];
+            const recipients = [...namedPersons(letter, letterRecipients).keys()];
             if (!focus || senders.includes(focus)) recipients.forEach(key => ids.add(key));
             if (!focus || recipients.includes(focus)) senders.forEach(key => ids.add(key));
         }

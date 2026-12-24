@@ -3,7 +3,7 @@
 
 import { renderLetterEvidence } from '../letter-evidence.js';
 import { parseCMIF } from '../cmif-parser.js';
-import { personKey, placeKey, personAuthority, isKnownPlace } from '../utils.js';
+import { personKey, placeKey, personAuthority, isKnownPlace, isUnnamedPerson } from '../utils.js';
 import { summarizeCorpus } from '../research-paths.js';
 import { basketSelectionForView } from '../knowledge-path.js';
 import { datasetToJson, lettersToCsv, letterExportRow, LETTER_EXPORT_COLUMNS, CSV_BOM } from '../export.js';
@@ -100,7 +100,7 @@ export const ResearchPathTests = {
             name: 'basketSelectionForView: Personen und Orte über personKey und placeKey',
             async run() {
                 const data = await parseCMIF('data/test-uncertainty.xml');
-                const expected = new Set(data.letters.flatMap(l => [personKey(l.sender), personKey(l.recipient)]).filter(Boolean));
+                const expected = new Set(data.letters.flatMap(l => [l.sender, l.recipient]).filter(p => !isUnnamedPerson(p)).map(personKey).filter(Boolean));
                 const { type, ids } = basketSelectionForView('persons', data.letters);
                 assert(type === 'persons' && ids.length === expected.size, `Expected ${expected.size} person keys, got ${ids.length}`);
                 assert(ids.some(id => !data.letters.some(l => l.sender?.id === id || l.recipient?.id === id)), 'Persons without authority id are included');

@@ -1,6 +1,6 @@
 // The time axis and all chronicle layouts share the same correspondence index and life dates.
 
-import { axisYear, escapeHtml, openModal, closeModal, personKey, letterRecipients, letterSenders } from '../utils.js';
+import { axisYear, escapeHtml, openModal, closeModal, personKey, isUnnamedPerson, letterRecipients, letterSenders } from '../utils.js';
 import { enrichPerson, formatLifeDates } from '../wikidata-enrichment.js';
 import { state } from '../state-manager.js';
 
@@ -54,7 +54,7 @@ function pairKey(a, b) {
 // Key of a person who can stand in a correspondence. An unknown person ("Unbekannt") is not one
 // correspondent: all unknown writers would share a key and form one false correspondence.
 function correspondentKey(person) {
-    return person && person.precision !== 'unknown' ? personKey(person) : null;
+    return isUnnamedPerson(person) ? null : personKey(person);
 }
 
 function correspondenceKey(sender, recipient) {

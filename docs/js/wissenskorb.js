@@ -17,7 +17,7 @@ import {
 import { conflictingDay } from './letter-evidence.js';
 import { readDataset } from './session-dataset.js';
 import { BASKET_LIMITS } from './constants.js';
-import { axisYear, datedYearRange, debounce, escapeHtml, safeUrl, downloadFile, showToast, placeKey, isKnownPlace, placeCoordinates, isAllowedJsonPath, ignoreMissingStyleImages, settleWithoutMotion, letterSenders, letterRecipients, letterParties } from './utils.js';
+import { axisYear, datedYearRange, debounce, escapeHtml, safeUrl, downloadFile, showToast, placeKey, isKnownPlace, placeCoordinates, isAllowedJsonPath, ignoreMissingStyleImages, settleWithoutMotion, letterSenders, letterRecipients, letterParties, namedPersons } from './utils.js';
 import { dateSearchTerms, formatDateWithPrecision, formatSingleDate, formatPlaceName, sharedLetterLabel, plural } from './formatters.js';
 import { lettersToCsv, letterExportRow } from './export.js';
 import { readTokens } from './views/view-support.js';
@@ -378,7 +378,7 @@ function buildNetwork(persons, basketLetters) {
         name: p.name,
         letterCount: p.letter_count
     }]));
-    basketLetters.forEach(l => letterParties(l).forEach((person, id) => {
+    basketLetters.forEach(l => namedPersons(l).forEach((person, id) => {
         if (!nodeMap.has(id)) nodeMap.set(id, { id, name: person.name || id, letterCount: 0, extra: true });
     }));
 

@@ -1,7 +1,7 @@
 // Mentions Flow View
 // Sankey diagram showing person mention relationships
 
-import { escapeHtml, foldText, letterRecipients, letterSenders, mentionKeyIn, motionMs, personKey, searchableText } from '../utils.js';
+import { escapeHtml, foldText, isUnnamedPerson, letterRecipients, letterSenders, mentionKeyIn, namedPersons, motionMs, personKey, searchableText } from '../utils.js';
 import { plural } from '../formatters.js';
 import { openLetterEvidence } from './letters-drawer.js';
 import { elements } from '../dom-cache.js';
@@ -61,7 +61,7 @@ function initMentionsPersonAutocomplete() {
         getFilteredLetters().forEach(letter => {
             (letter.mentions?.persons || []).forEach(person => {
                 const id = mentionKeyIn(state.getAllLetters())(person);
-                if (!id) return;
+                if (!id || isUnnamedPerson(person)) return;
                 if (!personsMap.has(id)) {
                     personsMap.set(id, { id, name: person.name || id, mentionCount: 0 });
                 }
@@ -149,11 +149,11 @@ export function mentionFlows(letters, key, keyOf = personKey) {
         const senders = letterSenders(letter);
         const isSender = senders.some(p => personKey(p) === key);
         if (isSender) {
-            for (const [id, p] of mentions) if (id && id !== key) add(named, id, p.name || id, letter);
+            for (const [id, p] of mentions) if (id && id !== key && !isUnnamedPerson(p)) add(named, id, p.name || id, letter);
         } else if (mentions.has(key)) {
             naming.push(letter);
-            const known = senders.filter(personKey);
-            if (known.length) known.forEach(p => add(writers, personKey(p), p.name || personKey(p), letter));
+            const known = namedPersons(letter, letterSenders);
+            if (known.size) known.forEach((p, id) => add(writers, id, p.name || id, letter));
             else add(writers, '', 'Absender unbekannt', letter);
         }
     }
@@ -198,7 +198,7 @@ export function renderMentionsFlow() {
             const mentions = letter.mentions?.persons || [];
             mentions.forEach(person => {
                 const id = mentionKeyIn(state.getAllLetters())(person);
-                if (!id) return;
+                if (!id || isUnnamedPerson(person)) return;
                 const name = person.name || id;
                 if (!personsMap.has(id)) {
                     personsMap.set(id, { id, name, mentionCount: 0 });

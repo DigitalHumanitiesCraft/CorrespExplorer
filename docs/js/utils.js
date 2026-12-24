@@ -535,14 +535,60 @@ export function personsByKey(persons) {
     return result;
 }
 
+const everyoneOf = letter => [...letterSenders(letter), ...letterRecipients(letter)];
+
 /**
- * Each person of a letter once, by personKey, the leading sender first. Every count of letters per
- * person reads this, so someone who is sender and recipient of a letter counts once.
+ * Each person of a letter once, by personKey, the leading sender first, so someone who is sender and
+ * recipient counts once. Counts and rankings of persons leave out placeholders (namedPersons).
  * @param {Object} letter
  * @returns {Map<string, Object>}
  */
 export function letterParties(letter) {
-    return personsByKey([...letterSenders(letter), ...letterRecipients(letter)]);
+    return personsByKey(everyoneOf(letter));
+}
+
+// What a source writes where it cannot name a person. A described unknown such as "Unbekannt
+// (Redakteur)" or "unbekannt (1)" is one certain person to the edition and stays a person.
+const UNKNOWN_PERSON_PATTERNS = [
+    /^\[?N\.?\s*N\.?\]?$/i,
+    /^\[?\?+\]?$/,
+    /^\[?(Unbekannt|Unknown|Unidentified|ukjent)\]?$/i,
+    // Bilingual placeholders such as "Unbekannt/Unidentified"
+    /^(Unbekannt|Unknown|Unidentified)\s*\/\s*(Unbekannt|Unknown|Unidentified)$/i,
+    /^Uidentifisert (person|mann|kvinne)$/i,
+    /^(einen? )?Unbekannte[nr]?( Person)?$/i
+];
+
+/**
+ * Whether an entry is a placeholder and no person. All unnamed writers of an edition can share one
+ * such entry, even one with an id, so it stands in no count, ranking or network of persons; its
+ * letters stay letters. An id without a name still means one person.
+ * @param {{name?: string}|null} person
+ * @returns {boolean}
+ */
+export function isUnnamedPerson(person) {
+    const name = (person?.name || '').trim();
+    return UNKNOWN_PERSON_PATTERNS.some(p => p.test(name));
+}
+
+/**
+ * The persons of a letter by personKey, each once and without placeholders
+ * @param {Object} letter
+ * @param {function(Object): Array} [personsOf] - letterSenders for the senders only
+ * @returns {Map<string, Object>}
+ */
+export function namedPersons(letter, personsOf = everyoneOf) {
+    return personsByKey(personsOf(letter).filter(person => !isUnnamedPerson(person)));
+}
+
+/**
+ * The letters with a placeholder among their persons, which a ranking names at its end
+ * @param {Array} letters
+ * @param {function(Object): Array} [personsOf] - letterSenders for the senders only
+ * @returns {Array}
+ */
+export function lettersWithUnnamed(letters, personsOf = everyoneOf) {
+    return letters.filter(letter => personsOf(letter).some(isUnnamedPerson));
 }
 
 /**
@@ -609,7 +655,7 @@ export function onlyMentioned(letters) {
         const keys = new Set();
         for (const person of letter.mentions?.persons || []) {
             const key = personKey(person);
-            if (!key || keys.has(key) || own.has(key) || namedWithoutId.has(person.name)) continue;
+            if (!key || isUnnamedPerson(person) || keys.has(key) || own.has(key) || namedWithoutId.has(person.name)) continue;
             keys.add(key);
             const entry = result.get(key);
             if (entry) entry.letters++;

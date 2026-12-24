@@ -1,9 +1,9 @@
 // Places View
 // Place browsing, filtering and coordinate resolution
 
-import { axisYear, escapeHtml, debounce, showToast, placeKey, letterSenders, personsByKey, foldText, searchableText, isKnownPlace, placeCoordinates } from '../utils.js';
+import { axisYear, escapeHtml, debounce, showToast, placeKey, letterSenders, namedPersons, lettersWithUnnamed, foldText, searchableText, isKnownPlace, placeCoordinates } from '../utils.js';
 import { addEntityToBasket } from '../basket.js';
-import { getPlacePrecisionClass, plural } from '../formatters.js';
+import { getPlacePrecisionClass, plural, unnamedNote } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { LANGUAGE_COLORS, languageLabel } from '../constants.js';
 import { countOf } from '../selection-ui.js';
@@ -136,7 +136,7 @@ export function indexPlaces(letters, sourceIndex) {
         place.hasCoordinates ||= hasCoordinates;
         const year = axisYear(letter);
         if (year !== null) place.years.push(year);
-        for (const senderId of personsByKey(letterSenders(letter)).keys()) place.senders.add(senderId);
+        for (const senderId of namedPersons(letter, letterSenders).keys()) place.senders.add(senderId);
     });
 
     // Sender count and year range over all letters describe the place itself in the list
@@ -181,7 +181,7 @@ export function countLettersByPlace(letters) {
         const entry = counts[placeKey(letter.place_sent)] ||= { count: 0, inferred: 0, senders: new Set(), yearMin: null, yearMax: null };
         entry.count++;
         if (letter.place_sent.inferred) entry.inferred++;
-        for (const senderId of personsByKey(letterSenders(letter)).keys()) entry.senders.add(senderId);
+        for (const senderId of namedPersons(letter, letterSenders).keys()) entry.senders.add(senderId);
         const year = axisYear(letter);
         if (year !== null) {
             entry.yearMin = entry.yearMin === null ? year : Math.min(entry.yearMin, year);
@@ -364,7 +364,7 @@ function renderPlaceDetail(placeId) {
     const yearCounts = {};
     const languages = {};
     placeLetters.forEach(letter => {
-        for (const [senderId, sender] of personsByKey(letterSenders(letter))) {
+        for (const [senderId, sender] of namedPersons(letter, letterSenders)) {
             const entry = senders.get(senderId) || { name: sender.name || senderId, count: 0 };
             entry.count++;
             senders.set(senderId, entry);
@@ -401,6 +401,7 @@ function renderPlaceDetail(placeId) {
     const sendersContainer = elements.getById('place-top-senders');
     if (sendersContainer) {
         const maxCount = topSenders.length > 0 ? topSenders[0].count : 1;
+        const unnamed = lettersWithUnnamed(placeLetters, letterSenders).length;
         sendersContainer.innerHTML = topSenders.map(s => {
             const barWidth = (s.count / maxCount) * 100;
             return `<div class="entity-stat-row">
@@ -410,7 +411,7 @@ function renderPlaceDetail(placeId) {
                     <div class="entity-stat-bar-fill" style="width: ${barWidth}%"></div>
                 </div>
             </div>`;
-        }).join('');
+        }).join('') + (unnamed ? `<p class="no-data">${unnamedNote(unnamed, 'ungenanntem Absender')}</p>` : '');
     }
 
     const timelineContainer = elements.getById('place-timeline');

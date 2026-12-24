@@ -5,7 +5,7 @@
 // index shapes differ between the CMIF parser (letter_count, {label, letter_count}) and the
 // preprocessed HSA JSON (letters_sent/letters_received, language strings, subjects with count).
 
-import { personKey, placeKey, isKnownPlace, placeCoordinates, letterParties, subjectsByKey } from './utils.js';
+import { personKey, placeKey, isKnownPlace, placeCoordinates, isUnnamedPerson, lettersWithUnnamed, namedPersons, subjectsByKey } from './utils.js';
 import { languageLabel } from './constants.js';
 
 function bump(map, key, init) {
@@ -34,7 +34,7 @@ export function summarizeCorpus(letters, indices = {}) {
     for (const letter of letters) {
         // A person seen once with and once without authority id stays two keys (ADR-001)
         // Once per letter, also for a person who is sender and recipient of it
-        for (const [key, person] of letterParties(letter)) {
+        for (const [key, person] of namedPersons(letter)) {
             bump(persons, key, { key, name: person.name || key, identified: Boolean(person.id) });
         }
 
@@ -58,12 +58,12 @@ export function summarizeCorpus(letters, indices = {}) {
             personMentions += mentionedPersons.length;
             for (const person of mentionedPersons) {
                 const key = personKey(person);
-                if (key) bump(mentioned, key, { key, name: person.name || key });
+                if (key && !isUnnamedPerson(person)) bump(mentioned, key, { key, name: person.name || key });
             }
         }
     }
 
-    return { total: letters.length, persons, places, subjects, languages, mentioned, lettersWithMentions, personMentions };
+    return { total: letters.length, persons, places, subjects, languages, mentioned, unnamedLetters: lettersWithUnnamed(letters).length, lettersWithMentions, personMentions };
 }
 
 /**
