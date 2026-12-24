@@ -123,10 +123,10 @@ Netzwerk, Karte, Raum-Zeit und Themen sind die vier großen Ansichten über eine
 Als Forschende möchte ich sehen, wer mit wem korrespondiert hat, um Netzwerke und Cluster zu erkennen.
 
 - Ein Klick oder Enter auf eine Person setzt den Filter.
-- Das ganze Netzwerk mit den Arten Briefwechsel, Zeitgenossen und Themen bleibt erreichbar. Eine Kante des Briefwechsels verbindet zwei Personen, die einander schrieben, ihre Stärke folgt der Zahl der Briefe in beide Richtungen.
+- In Beständen ohne zentrale Person ist das ganze Netzwerk mit den Arten Briefwechsel, Zeitgenossen und Themen erreichbar. Zentral ist eine Person, die an mindestens der Hälfte der Briefe beteiligt ist (`findEgo()`). Eine Kante des Briefwechsels verbindet zwei Personen, die einander schrieben, ihre Stärke folgt der Zahl der Briefe in beide Richtungen.
 - Unter dem Netzwerk steht eine Tabelle der gezeigten Verbindungen hinter einem Schalter.
 
-Stand: geändert. Personen, Darstellung „Netzwerk“: Die Ansicht öffnet als Korrespondenzkreis um eine Person ([US-42](#us-42-umfeld-einer-person-mit-korrespondenz-und-erwähnten)), das ganze Netzwerk ist die Stufe „Gesamtnetz“ des Schalters.
+Stand: geändert. Personen, Darstellung „Netzwerk“: Die Ansicht öffnet als Korrespondenzkreis um eine Person ([US-42](#us-42-umfeld-einer-person-mit-korrespondenz-und-erwähnten)), das ganze Netzwerk ist seit dem 24. Dezember 2026 nur ohne zentrale Person die Stufe „Gesamtnetz“ der Auswahl. Mit zentraler Person führt seine Adresse zum Kreis und sagt das.
 
 Aufgabe: Welche Person steht im Kreis um Hugo Schuchardt der Mitte am nächsten, mit wie vielen Briefen? Antwort: Für jeden Brief, an dem Schuchardt (VIAF 261931943) beteiligt ist, zählt die Gegenseite (der Absender, oder bei Schuchardt als Absender jeder andere Empfänger). Die Person mit der größten Zahl.
 
@@ -277,7 +277,7 @@ Aufgabe: Wie viele Briefe hält die Auswahl Leo Spitzer? Antwort: Briefe, an den
 
 Als Forschende möchte ich alle Korrespondenten durchsuchen und sortieren, um wichtige Kontakte zu identifizieren.
 
-- Durchsuchbare Liste, Sortierung nach Briefanzahl und Name, gesendet und empfangen.
+- Durchsuchbare Liste, Sortierung nach Briefanzahl, Name und, wo der Bestand Erwähnungen verzeichnet, nach der Zahl der anderen Briefe, die eine Person erwähnen. Gesendet und empfangen je Zeile.
 - Die Suche findet auch Personen, die nur erwähnt werden, und sagt das. Ihre Auswahl sind die Briefe, die sie nennen.
 
 Stand: bedient. Personen, Darstellung „Liste“. Der Entwurf der vier Ansichten sieht die Listen als Ergebnis einer Auswahl, der Operator will Listen und Vergleich zusammenlegen ([plan.md](plan.md#zurückgestellt)).
@@ -424,7 +424,7 @@ Als Forschende möchte ich alle Briefe auf einem Zeitstrahl sehen, um den Verlau
 
 - Älteste zuerst, undatierte am Ende, Gruppierung nach Jahren, Nachladen in Blöcken.
 
-Stand: bedient, nicht abgenommen. Die Chronik gruppiert die Auswahl nach Jahren, bietet am Einzelbrief den Beleg und führt Briefe ohne eindeutiges Jahr gesondert.
+Stand: bedient, nicht abgenommen, seit dem 24. Dezember 2026 als Darstellung in „Briefe“ neben der Liste, mit denselben Filtern und derselben Suche. Die Chronik gruppiert die Auswahl nach Jahren, bietet am Einzelbrief den Beleg und führt Briefe ohne eindeutiges Jahr gesondert.
 
 Zwischen `c6185bc` und dem 13. Dezember 2026 stand an ihrer Stelle die untere Figur der Zeitansicht ([Journal](journal.md)).
 
@@ -462,9 +462,9 @@ Aufgabe: Wann beginnt der Briefwechsel zwischen Schuchardt und Spitzer, und wie 
 
 Als Forschende möchte ich zwischen Chronik-Layouts wechseln, um je nach Frage die passende Darstellung zu wählen.
 
-- Karten, Kompaktliste und zweispaltiger Verlauf öffnen beim frühesten datierbaren Brief dieselbe Quelle. Der Layoutwechsel erhält die Filter.
+- Ausführliche, kompakte und zweispaltige Darstellung öffnen beim frühesten datierbaren Brief dieselbe Quelle. Der Layoutwechsel erhält die Filter.
 
-Stand: bedient, nicht abgenommen. Zeit, „Chronik“, seit dem 13. Dezember 2026.
+Stand: bedient, nicht abgenommen. Briefe, „Chronik“, seit dem 24. Dezember 2026, vorher im Bereich Zeit.
 
 Aufgabe: Wie viele Briefe zeigt die Chronik für 1900 bis 1910 in jeder der drei Darstellungen? Antwort: wie US-15.
 
@@ -676,7 +676,7 @@ Als Forschende möchte ich die Briefe, die eine Person nennen, wie ihre eigenen 
 - Eigene Briefe und Nennungen lassen sich getrennt und zusammen wählen.
 - Ein Satz nennt, bei wie vielen Briefen des Bestands Nennungen verzeichnet sind.
 
-Stand: gebaut am 2026-12-22, nicht abgenommen, das zweite Kriterium zur Hälfte. Der Filter `mention` wählt für jede Person die Briefe, die sie nennen, in allen Ansichten, der Liste, dem Export und der Adresse. Er wird gesetzt aus dem Profil, aus der Ansicht „Erwähnungen“ und aus der Briefsuche, die unter dem Suchfeld genannte Personen anbietet. Für Personen ohne eigene Briefe bleibt `person` die Auswahl der Nennungen, damit es für dieselben Briefe keine zwei Auswahlen gibt. Eigene Briefe und Nennungen sind getrennt wählbar, zusammen zeigt sie nur das Profil. Eine Nennung mit Kennung und ein Briefpartner gleichen Namens ohne Kennung gelten als eine Person (`mentionKeyIn()` in `utils.js`). Situation 2.
+Stand: gebaut am 2026-12-22, nicht abgenommen, das zweite Kriterium zur Hälfte. Der Filter `mention` wählt für jede Person die Briefe, die sie nennen, in allen Ansichten, der Liste, dem Export und der Adresse. Er wird gesetzt aus dem Profil und aus der Briefsuche, die unter dem Suchfeld genannte Personen anbietet. Für Personen ohne eigene Briefe bleibt `person` die Auswahl der Nennungen, damit es für dieselben Briefe keine zwei Auswahlen gibt. Eigene Briefe und Nennungen sind getrennt wählbar, zusammen zeigt sie nur das Profil. Eine Nennung mit Kennung und ein Briefpartner gleichen Namens ohne Kennung gelten als eine Person (`mentionKeyIn()` in `utils.js`). Situation 2.
 
 Aufgabe: Wie viele Briefe nennen Georg von der Gabelentz? Antwort: Briefe mit VIAF 32144891 in `mentions.persons`. Mit seinen eigenen Briefen überschneiden sie sich nicht.
 
@@ -769,10 +769,10 @@ Ansichten und Funktionen von `explore.html` und `atlas.html` mit den Stories, de
 | Einstieg `atlas.html` | Bestandssuche, Jahresprofil des Archivs, Verzeichnis der Ansichten, Import | US-01, US-03, US-38 |
 | „Eigene Briefdaten öffnen“ im Explorer | Dateien, Adresse, Ablegen, Dateiliste | US-01, US-02, US-38 |
 | Übersicht | Dashboard, Sprachlegende | US-04, US-16, US-27 |
-| Briefe | Briefliste mit Kalender, Briefdialog | US-12, US-13, US-14, US-39, US-50 |
-| Personen | Liste mit Profil, Netzwerk (Kreis und Gesamtnetz), Erwähnungen, Vergleich | US-09, US-10, US-11, US-23, US-37, US-42, US-49, US-51, US-54 |
+| Briefe | Briefliste mit Kalender, Chronik, Briefdialog | US-12, US-13, US-14, US-28 bis US-32, US-39, US-50 |
+| Personen | Liste mit Profil und Erwähnungen, Netzwerk (Kreis, ohne zentrale Person auch Gesamtnetz), Vergleich | US-09, US-10, US-11, US-23, US-37, US-42, US-49, US-51, US-54 |
 | Orte | Karte, Raum-Zeit, Liste, Vergleich | US-06, US-07, US-08, US-37, US-41 |
-| Zeit | Jahre, Kalender, Chronik, Vergleich | US-05, US-15, US-28 bis US-32, US-34, US-37 |
+| Zeit | Jahre, Kalender, Vergleich | US-05, US-15, US-29, US-31, US-34, US-37 |
 | Themen | Raster und Anteile | US-24, US-25, US-26, US-44 |
 | Arbeitskopf | Filter als entfernbare Marken | US-10, US-19, US-48 |
 | unterer Rand | Zahl der Briefe, Briefauszug, Export | US-21, US-22, US-43, US-48 |
@@ -783,10 +783,9 @@ Ansichten und Funktionen von `explore.html` und `atlas.html` mit den Stories, de
 
 Ohne Story und damit Kandidaten zur Streichung, die der Operator entscheidet:
 
-- Die Darstellung „Erwähnungen“ (Erwähnungsfluss, `mentions-view.js`). Keine Story verlangt sie, sie ist aber seit dem 2026-12-22 einer der Wege zur Auswahl von [US-51](#us-51-briefe-über-eine-person-als-auswahl), und Prüfer wählten sie auf der Startseite als ersten Weg. Das Personenprofil ([US-49](#us-49-eine-person-auf-der-zeitachse)) und die Stufe „Mit Erwähnten“ des Korrespondenzkreises zeigen dieselben Personen auf anderem Weg.
 - Der Dialog „Datensatz konfigurieren“ nach dem Laden eigener Daten dient mit der Personenanreicherung US-29, mit der Georeferenzierung keiner Story. Ob er bleibt, fragt [plan.md](plan.md#warten-auf-den-operator).
 
-Forschungspfade und Tour des Tutorials hat das Refactoring vom 2026-11-15 entfernt. Kalender und Chronik sind seit dem 13. Dezember 2026 neu gebaut ([architecture.md](architecture.md#ungenutzt)).
+Forschungspfade und Tour des Tutorials hat das Refactoring vom 2026-11-15 entfernt. Die Ansicht „Erwähnungen“ ist am 24. Dezember 2026 im Personenprofil aufgegangen. Kalender und Chronik sind seit dem 13. Dezember 2026 neu gebaut ([architecture.md](architecture.md#ungenutzt)).
 
 ### Vergleich zweier Briefwechsel im Arbeitsbereich Personen
 

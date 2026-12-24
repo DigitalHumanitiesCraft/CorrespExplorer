@@ -186,7 +186,7 @@ Der Operator will Erklärungen aus der Fläche haben, in ein Zeichen, einen Tool
 - Netzwerk: Lesart von Winkel und Abstand.
 - Karte: Kreisgröße, Zusammenfassung und Farbe.
 - Raum-Zeit: drei Zeilen Bedienung und Lesart, dazu die Angabe, wie viele Briefe in der Figur fehlen.
-- Kalender: Bedeutung der untersten Zeile. Erwähnungen: Klick auf ein Band.
+- Kalender: Bedeutung der untersten Zeile.
 - Atlas: Import auf der Startseite, „Jahresmarke wählen, um ihre Briefe zu öffnen“ in der Raum-Zeit-Ansicht.
 
 Angaben, die einen Fehlschluss verhindern, bleiben auf jedem dieser Wege erreichbar.
@@ -221,7 +221,7 @@ Ein Leser ohne Vorwissen verstand am 22. Dezember 2026 beide Ansichten, stockte 
 
 Jeder Umbau erhält einen Vergleich gegen den bisherigen Stand. Briefnachweise, Datierungsgenauigkeit, Quellenangaben und veröffentlichte Direktlinks sind die Prüfgrößen.
 
-- Die Modulnamen `knowledge-path.js` und `research-paths.js` passen nicht mehr zu ihrem Inhalt. `mentions-view.js` und `places-view.js` schreiben `style.display` direkt.
+- Die Modulnamen `knowledge-path.js` und `research-paths.js` passen nicht mehr zu ihrem Inhalt. `places-view.js` schreibt `style.display` direkt.
 - Der Ordner `docs/vendor/nouislider` ist ungenutzt, Helfer für Hinweisfelder, Trefferprüfung und die zentrale Person bestehen mehrfach ([architecture.md](architecture.md#ungenutzt)).
 - Testdateien lassen sich aus `docs/` verlagern, sobald der Testserver des Browsertests angepasst ist. Favicon, `schoenbach.xml` und `hsa.xml` werden verwendet.
 

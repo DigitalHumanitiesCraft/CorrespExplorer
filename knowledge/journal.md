@@ -47,6 +47,15 @@ Ohne Entscheidung möglich:
 
 ## Einträge
 
+### 2026-12-24 Erwähnungen ins Personenprofil, Chronik in die Briefe
+
+- Anlass: Der Operator hat den Umbau freigegeben ([Rückmeldung](design.md#2026-12-24-erwähnungen-chronik-und-gesamtnetz)).
+- Entschieden: Das Profil führt in zwei Listen, wer die Person nennt und wen sie nennt, die Personenliste nennt die Zahl der Erwähnungen und lässt sich danach ordnen. Die Chronik ist eine Darstellung in „Briefe“ und folgt nun auch der Briefsuche. Das Gesamtnetz gibt es nur ohne zentrale Person. Eine Stelle löst alle Adressen auf und nennt den Grund, wenn sie zu einer anderen Ansicht führt.
+- Verworfen: der Sankey-Fluss samt d3-sankey, weil er höchstens 15 Personen je Seite zeigte und die Listen alle nennen. Seine Bandfarben nach Sprache entfallen, die Sprachen stehen in der Figur darüber.
+- Korrigiert: Als Erwähnung zählen im Profil und in der Liste nur Briefe, die weder von der Person noch an sie sind. Der Fluss zählte in anderen Beständen auch Briefe an sie mit, beim HSA kommt der Fall nicht vor. Zwei Leserdurchgänge führten zu eindeutigen Überschriften der Listen, zur Zahl der Erwähnungen am Zeilenende und zum genannten Anteil der zentralen Person im Hinweis.
+- Geändert: `view-address.js` (neu), `explore.js`, `persons-view.js`, `person-profile.js`, `letters-view.js`, `calendar-history.js`, `network-view.js`, `utils.js`, entfernt `mentions-view.js` und `vendor/d3-sankey`.
+- Belege: [Umbau von Personen, Briefen und Netzwerk](testing.md#umbau-von-personen-briefen-und-netzwerk), `test-view-address.js`, `test-mentions.js`.
+
 ### 2026-12-24 Durchgang mit 88 CMIF-Dateien, je eine pro Anbieter
 
 - Anlass: Auftrag des Operators, alle Unterseiten mit mehr CMIF-Beständen zu prüfen. Ein Skript öffnete jede Datei in allen 13 Ansichten, drei Subagents beurteilten Personen, Orte und Zeit im Browser.

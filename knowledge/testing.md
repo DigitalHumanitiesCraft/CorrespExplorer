@@ -33,6 +33,16 @@ Am 13. Dezember 2026 öffneten die drei HSA-Direktlinks in Chrome bei 390 und 12
 
 Die Gegenprobe im gesonderten Themennetz ließ alle tatsächlich vorhandenen Paare zu und hob das Knotenlimit auf. Bei 483 von 1.609 verbundenen Schlagwörtern lag die Knotenzahl im Stand `e39ae64` unter der Zeilensumme der Matrix. In `9401a9e` stimmten alle Knotenzahlen mit den Zeilensummen überein. Beide Läufe ergaben 34.652 verschiedene Paare. Nach der Veröffentlichung bestätigte die Forschungskoordination im unabhängigen Abgleich mit dem HSA-XML die Briefzahlen für alle 1.609 verbundenen Schlagwörter und alle 34.652 Paare ohne Anzeigegrenzen. Der [Regressionstest](../docs/js/tests/test-network.js) prüft zusätzlich die unabhängig ausgezählten 698 Briefe mit „Baskisch“ und 109 mit „Baskisch“ und „Spanisch“. Die frühere Zahl 579 erfasste nur Briefe mit mehreren Schlagwörtern. Bei 119 Briefen stand „Baskisch“ allein. Im HSA fehlten Fälle mit mehrfach vergebenem identischem Schlagwort in einem Brief sowie mit ID ohne URI. Diese beiden Fälle konnten dort nicht geprüft werden.
 
+## Umbau von Personen, Briefen und Netzwerk
+
+Am 24. Dezember 2026 wurden neun CMIF-Dateien fremder Anbieter über den Importdialog ohne Ergänzung geöffnet und je elf Adressen aufgerufen. Kein Lauf ergab Seiten- oder Konsolenfehler, die einzige fremde Adresse war die der Grundkarte.
+
+- Ohne zentrale Person und mit Gesamtnetz: Theologenbriefwechsel (18.993 Briefe), Exilbriefe (1.481).
+- Mit zentraler Person und Erwähnungen: Weber (10.623), Humboldt (559), Buber (222).
+- Mit zentraler Person, ohne Erwähnungen: Henze (772), Wedekind (5.871, ohne Koordinaten), Hainhofer (5), Schmid zum Schwarzenhorn (26, alle aus 1649).
+
+Eine getrennte Auszählung der Quelldateien ergab 77 Briefe zwischen Henze und Weil und 1.604 Briefe anderer, die Weber nennen. Die Oberfläche zeigt dieselben Zahlen. Beim HSA zählt sie 389 Erwähnungen für Meyer-Lübke und 313 für Urquijo, ebenfalls gegen die Datei geprüft. Keine der Dateien enthält Themen, diesen Fall deckt nur das HSA.
+
 ## Ansichten und Rückwege
 
 Am 13. Dezember 2026 prüften separate Chrome-Läufe die folgenden Fälle. Die kleinen Fenster verwenden Touch-Emulation. Die unabhängigen Lesungen verglichen HSA-Angaben mit den Briefdaten und die Editionslinks mit den hinterlegten URLs.
@@ -205,7 +215,8 @@ Für jede Prüfung: ob sie gegen den Code läuft, den das Werkzeug nutzt, ob sie
 | Suite Letters (seit `c6185bc`) | Briefe ohne Platz auf der Zeitachse, Datumsordnung, Richtung von der zentralen Person aus, Gruppen nach Jahr und Monat, Jahresprofil, voriger und nächster Brief eines Briefwechsels | ja, `letters-view.js` | Fixtures und das HSA, die Spalten 1913 und ohne Jahr gegen eine eigene Zählung der Datei | ja |
 | Suite Time (seit `c6185bc`) | Intervall eines Briefs auf der Achse, Wahl der Auflösung, Seite eines Briefs zur zentralen Person, Briefe und Abschnitte eines Zeitraums | ja, `timeline-view.js` | das HSA für 1912 und 1900 bis 1905 gegen eine getrennte Zählung | ja |
 | Suite Personenprofil | Briefe von, an und über eine Person, Raster nach Zeitraum und Genauigkeit der eigenen Briefe, Nennungen vor dem ersten Brief, Sprache als BCP-47-Adresse | ja, `person-profile.js` und `cmif-parser.js` | das HSA für Rudolf Meringer mit in Python gezählten Werten, Gauß und Bessel, dazu kleine erfundene Briefe | ja |
-| Suite Erwähnungen, Pausen und Summen | Erwähnungsfluss und Filter „Erwähnung“, Suche nach nur Erwähnten, längste Pause, erste Nennung, Summen eines Zeitraums, Themenanteile an Briefen mit Themenangabe | ja, `mentions-view.js`, `person-profile.js`, `exchange-year-chart.js` und gemeinsame Helfer | das HSA mit festgehaltenen Zählwerten | ja |
+| Suite Adressen der Ansichten | frühere und gültige Werte von `view` und `variant`, Ziel und Hinweis bei fehlenden Daten | ja, `view-address.js` | keine Briefe, die Bestände sind als Eigenschaften beschrieben | ja |
+| Suite Erwähnungen, Pausen und Summen | Nennungen nach Schreibenden und Genannten, Zahlen der Personenliste gegen das Profil, Filter „Erwähnung“, Suche nach nur Erwähnten, längste Pause, erste Nennung, Summen eines Zeitraums, Themenanteile an Briefen mit Themenangabe | ja, `person-profile.js`, `exchange-year-chart.js` und gemeinsame Helfer | das HSA mit festgehaltenen Zählwerten | ja |
 | Suite Overlap | Normverweise, Rollenvergleich, Belegmengen, Datumsentscheidung und Ortsindex im Export des Atlas | ja, Module des Atlas | HSA und Schönbach-Edition | ja |
 | Suite Exchange Years | Jahresvergleich zweier Briefwechsel mit Richtungen und Briefen ohne Jahr | ja, `exchange-analysis.js`, `exchange-year-chart.js` | das HSA | ja |
 | Suite Dashboard (seit `c6185bc`) | Zählungen der Startansicht, `countOf()`, `languageOrder()` und `dominantLanguages()`, Rahmen und Projektion der kleinen Karte | ja, `overview-view.js`, `selection-ui.js`, `mini-figures.js` | Fixtures und das HSA | ja |
@@ -338,7 +349,7 @@ Berechnete Antworten, Stand 2026-11-14, Datei `hsa-letters.json` mit `meta.gener
 | US-47 | wie US-06 |
 | US-48 | wie US-16 |
 
-Keine berechnete Antwort haben US-29 und US-30 (Wikidata), US-38 (geprüft mit der Korpusprüfung), US-45 (nicht bedient), US-17 und US-33 (nicht mehr bedient). Die Antworten zu US-28 und US-34 sind seit dem 13. Dezember 2026 in Chronik und Kalender ablesbar, die Probe im Skript liest sie noch aus der Tabelle der Zeitansicht. US-49 bis US-55 haben noch keine Aufgabe im Skript. Der spätere Browserlauf ist unten dokumentiert.
+Keine berechnete Antwort haben US-29 und US-30 (Wikidata), US-38 (geprüft mit der Korpusprüfung), US-45 (nicht bedient), US-17 und US-33 (nicht mehr bedient). Die Antworten zu US-28 und US-34 sind seit dem 13. Dezember 2026 in Chronik (seit dem 24. Dezember 2026 in „Briefe“) und Kalender ablesbar, die Probe im Skript liest sie noch aus der Tabelle der Zeitansicht. US-49 bis US-55 haben noch keine Aufgabe im Skript. Der spätere Browserlauf ist unten dokumentiert.
 
 ## Browser-Smoke-Test
 
@@ -347,7 +358,9 @@ Keine berechnete Antwort haben US-29 und US-30 (Wikidata), US-38 (geprüft mit d
 - Test-Runner ohne Fehlschlag
 - alle Ansichten der Liste `VIEWS` des Skripts mit dem HSA, seit `d9f740b` mit Raum-Zeit, ohne Konsolen- und Seitenfehler, Laden unter der Zeitgrenze (`--load-limit`, Vorgabe 5 Sekunden, Entscheidung E10)
 - Testdatei (seit dem Refactoring, ersetzt den Demo-Link): `demo-showcase.xml` wird im Explorer als eigene Datei geöffnet, ohne Ergänzung, das Netzwerk hat mit seiner Standardschwelle Knoten. Die Prüfung sichert den Weg eigener Daten in den Explorer.
-- Stillgelegte Links (seit dem Refactoring, ersetzt „Tour einmal je Browser“): `view=activity` und `view=chronik` mit `demo=true&tour=0` öffnen Kalender und Chronik ohne Konsolen- und Seitenfehler, ein Link mit `demo=true` ohne Datensatz öffnet die Übersicht des Archivs. Die Prüfung sichert, dass ältere Links weiter öffnen.
+- Stillgelegte Links (seit dem Refactoring, ersetzt „Tour einmal je Browser“): `view=activity` und `view=chronik` mit `demo=true&tour=0` öffnen den Kalender und die Chronik in „Briefe“ ohne Konsolen- und Seitenfehler, ein Link mit `demo=true` ohne Datensatz öffnet die Übersicht des Archivs. Die Prüfung sichert, dass ältere Links weiter öffnen.
+- Gesamtnetz: beim HSA nicht angeboten und seine Adresse führt mit Hinweis zum Kreis. Vier Dateien des Repositorys zusammen haben keine zentrale Person und zeigen es.
+- Adressen von Ansichten, für die ein Bestand keine Daten hat, führen mit Hinweis zur nächstliegenden, geprüft an `test-counting.xml`
 - Link ohne Datensatz öffnet das Archiv und nennt den Grund im Importdialog
 - Zurück führt zur vorigen Ansicht, geteilter Filterlink zeigt die gefilterten Briefe, deren Zahl die Prüfung seit `d9f740b` in der Auswahlzeile der Briefliste liest
 - CSV-Export mit BOM und Normdatenspalten, Stern legt die Person in den Korb
