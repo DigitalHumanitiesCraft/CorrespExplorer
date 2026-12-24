@@ -177,6 +177,11 @@ function syncViewNavigation() {
         });
         btn.querySelector('.view-group-btn__view').textContent = open;
     });
+    // Tabs, bookmarks and the history name the view they lead to
+    const subject = document.querySelector(`.view-group-btn[data-group="${group}"]`);
+    const open = subject?.querySelector('.view-group-btn__view')?.textContent;
+    document.title = [subject && subject.firstChild.textContent.trim() + (open ? `: ${open}` : ''),
+        elements.datasetTitle?.textContent.trim(), 'CorrespExplorer'].filter(Boolean).join(' | ');
 }
 
 // The header line of a view says what it currently shows; the subject itself stands in the header
@@ -535,7 +540,10 @@ async function init() {
             renderLanguageKey: renderViewLanguageKey
         });
         initComparisonView({
-            onVariantChange: updateUrlState,
+            onVariantChange: step => {
+                showViewNotice('');
+                updateUrlState(step);
+            },
             getFilteredLetters: () => state.getFilteredLetters(),
             getIndices: () => dataIndices,
             applyPersonFilter,
@@ -674,7 +682,6 @@ function updateUI(data) {
         titleEl.textContent = data.meta.title;
         // The navbar truncates a long title; the tooltip keeps it readable in full
         titleEl.title = data.meta.title;
-        document.title = `${data.meta.title} - CorrespExplorer`;
         const pageTitle = document.getElementById('page-title');
         if (pageTitle) pageTitle.textContent = `${data.meta.title} im CorrespExplorer`;
     }
@@ -845,6 +852,8 @@ function applyFilters(updates) {
 }
 
 function renderFilters({ render = true, writeUrl = true } = {}) {
+    // What an address named wrongly no longer matters once the reader chooses
+    if (render) showViewNotice('');
     syncFilterInputs();
     filteredLetters = state.getFilteredLetters();
     filterSidebar.showCount(filteredLetters.length);
@@ -1193,6 +1202,29 @@ function routeParams() {
     return new URLSearchParams(location.search);
 }
 
+// One sentence for what an address names and this holding does not have, or ''. Without it an outdated
+// or mistyped link would pass for a statement about the letters
+function unknownInAddress(params) {
+    const named = [['person', 'Die Person'], ['mention', 'Die erwähnte Person'], ['subject', 'Das Thema'],
+        ['place', 'Der Absendeort'], ['receiving', 'Der Empfangsort']]
+        .find(([key]) => state.filters[key] && !state.filterLetters({ [key]: state.filters[key] }).length);
+    if (named) return `${named[1]} aus dem Link kommt in diesem Bestand nicht vor.`;
+    const { partner, year, temporal, languages } = state.filters;
+    if (partner && !state.filterLetters({ person: partner }).length) return 'Das Gegenüber aus dem Link kommt in diesem Bestand nicht vor.';
+    if ((year != null && !state.filterLetters({ year }).length) || (temporal && !state.filterLetters({ temporal }).length)) {
+        return 'Aus der Zeit, die der Link nennt, enthält dieser Bestand keinen Brief.';
+    }
+    if (languages?.length && !state.filterLetters({ languages }).length) return 'Die Sprache aus dem Link kommt in diesem Bestand nicht vor.';
+    if (params.get('letter') && !allLetters.some(l => String(l.id) === params.get('letter'))) {
+        return 'Der Brief aus dem Link kommt in diesem Bestand nicht vor.';
+    }
+    if (unknownComparison) return 'Eine Seite des Vergleichs aus dem Link kommt in diesem Bestand nicht vor und ist ersetzt oder leer.';
+    if (params.get('placeRole') === 'received' && state.ui.placeRole !== 'received' && VIEW_GROUPS.places.includes(params.get('view'))) {
+        return 'Dieser Bestand nennt keine Empfangsorte. Gezeigt werden die Absendeorte.';
+    }
+    return '';
+}
+
 // Filters and variant of an address as this holding can show it; the caller switches to its view
 function openAddress(address) {
     const resolved = resolveAddress(address, {
@@ -1202,6 +1234,7 @@ function openAddress(address) {
     });
     state.fromURLParams(resolved.params);
     restoreViewVariant(resolved.params);
+    resolved.notice ||= unknownInAddress(resolved.params);
     // Of a file only the last one is kept, so a step into an earlier file cannot bring it back
     const identity = history.state?.localView?.identity;
     if (identity && identity !== datasetSource?.identity) {
@@ -1298,12 +1331,15 @@ const FEATURE_ICONS = {
 
 const historyKeys = { activity: ['calendarYear', 'calendarDay'], letters: ['layout'] };
 let historyParams = new URLSearchParams();
+let unknownComparison = false;
 
 function restoreViewVariant(params) {
     historyParams = new URLSearchParams(params);
     const view = params.get('view');
+    unknownComparison = false;
     if (view === 'comparison') {
-        const mode = restoreComparison(params);
+        const { mode, unknown } = restoreComparison(params);
+        unknownComparison = unknown;
         comparisonGroup = mode === 'periods' ? 'time' : mode;
     }
     restorePlaceDetail(params);

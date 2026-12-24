@@ -550,10 +550,11 @@ function egoScales(model, g) {
  * Positions of the circle. A correspondent sits at the angle of its first dated letter and at
  * the distance of its letter count; where two marks would cover each other, the later one moves
  * inwards, never past the distance of one letter more, so distance stays monotonic in letters.
+ * Without room there it moves along its ring; `angle` keeps the exact value and `moved` counts these.
  * Correspondents without a dated letter sit in the gap of the rim. Mentioned persons form rows
  * outside the rim near the correspondents in whose exchange they are named. The correspondents
  * depend only on themselves, so the second level never moves them.
- * @returns {{pos: Map<string, {x: number, y: number, r: number, angle: number, ring: string}>, scales: Object}}
+ * @returns {{pos: Map<string, {x: number, y: number, r: number, angle: number, ring: string}>, scales: Object, moved: number}}
  */
 export function egoLayout(model, g) {
     const scales = egoScales(model, g);
@@ -561,14 +562,14 @@ export function egoLayout(model, g) {
     const cell = 12;
     const grid = new Map();
     const cellKey = (i, j) => `${i},${j}`;
-    const free = (x, y, r) => {
+    const free = (x, y, r, apart = q => q.r + r + 0.8) => {
         const reach = Math.ceil((r + 10) / cell);
         const ci = Math.floor(x / cell);
         const cj = Math.floor(y / cell);
         for (let i = ci - reach; i <= ci + reach; i++) {
             for (let j = cj - reach; j <= cj + reach; j++) {
                 for (const q of grid.get(cellKey(i, j)) || []) {
-                    if (Math.hypot(q.x - x, q.y - y) < q.r + r + 0.8) return false;
+                    if (Math.hypot(q.x - x, q.y - y) < apart(q)) return false;
                 }
             }
         }
@@ -579,6 +580,25 @@ export function egoLayout(model, g) {
         grid.set(key, [...(grid.get(key) || []), p]);
     };
     occupy(pos.get(model.centre.id));
+    // No room inwards: along the ring to the nearer side, only until both marks are seen, since every
+    // step changes the year the angle tells. The distance stays exact
+    let moved = 0;
+    const besideMark = (d, angle, r) => {
+        // The gap of the undated marks and the axis of the dated ones stay apart
+        const [from, to] = angle > scales.sweep ? [scales.sweep, 2 * Math.PI] : [0, scales.sweep];
+        for (let arc = 1; arc <= 4 * r + 4; arc++) {
+            for (const side of [1, -1]) {
+                const turned = angle + side * arc / d;
+                if (turned < from || turned > to) continue;
+                const at = polar(g, d, turned);
+                if (free(at.x, at.y, r, q => 1.2 * Math.max(q.r, r))) {
+                    moved++;
+                    return at;
+                }
+            }
+        }
+        return null;
+    };
 
     const undated = model.inner.filter(p => p.first === null);
     const undatedAngle = new Map(undated.map((p, i) => [p.id, scales.sweep + EGO_GAP * ((i + 1) / (undated.length + 1))]));
@@ -597,7 +617,7 @@ export function egoLayout(model, g) {
                 break;
             }
         }
-        const at = placed || polar(g, outerD, angle);
+        const at = placed || besideMark(outerD, angle, r) || polar(g, outerD, angle);
         const entry = { x: at.x, y: at.y, r, angle, ring: 'inner' };
         pos.set(p.id, entry);
         occupy(entry);
@@ -626,7 +646,7 @@ export function egoLayout(model, g) {
         const at = polar(g, g.bandR0 + row * g.bandStep, angle);
         pos.set(p.id, { x: at.x, y: at.y, r, angle, ring: 'outer' });
     });
-    return { pos, scales };
+    return { pos, scales, moved };
 }
 
 const LABEL_MAX_CHARS = 26;

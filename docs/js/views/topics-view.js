@@ -261,6 +261,7 @@ export function renderTopicsList() {
     model = {
         profiles,
         letterCount: beside.length,
+        lettersWithSubject: beside.filter(l => l.mentions?.subjects?.length).length,
         maxTotal: profiles.subjects.reduce((m, s) => Math.max(m, s.total), 1),
         twoKinds: kinds.size > 1,
         chosen: state.filters.subject || null,
@@ -532,7 +533,7 @@ function renderMap() {
                 ? (subjects.length ? `${plural(subjects.length, 'Thema enthält', 'Themen enthalten')} „${query.trim()}“, zusammen ${plural(mentions, 'Nennung', 'Nennungen')}.` : `Kein Thema enthält „${query.trim()}“.`)
                 : drill
                     ? `${plural(subjects.length, 'Thema', 'Themen')} mit zusammen ${plural(mentions, 'Nennung', 'Nennungen')}.`
-                    : `Ein Brief nennt oft mehrere Themen, die Flächen zählen deshalb ${plural(mentions, 'Nennung', 'Nennungen')} in ${plural(model.letterCount, 'Brief', 'Briefen')}.`;
+                    : `Ein Brief nennt oft mehrere Themen, die Flächen zählen deshalb ${plural(mentions, 'Nennung', 'Nennungen')} in ${plural(model.lettersWithSubject, 'Brief', 'Briefen')}.`;
     }
     if (!W || !H || !d3?.treemap || !subjects.length) {
         list.innerHTML = '';

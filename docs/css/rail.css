@@ -192,6 +192,12 @@
     font-weight: 700;
 }
 
+/* On a map in one colour the names stay the filter, their colours would explain nothing */
+.view-key--colourless .language-key__shares,
+.view-key--colourless .language-key__mark::before {
+    display: none;
+}
+
 /* Hollow, because a pale filling of the grey of the other languages looks like the pale rest of a bar */
 .language-key__mark.is-outside::before {
     box-sizing: border-box;

@@ -6,6 +6,14 @@ Changes to CorrespExplorer that a user or a maintainer notices. Version 0.9.0 wa
 
 Verification status `built`.
 
+- Find letters by several words in any order. "Leo Spitzer" used to find none, "4.2.1912" also found the 14th and 24th. The search fields of the comparison follow the same rule and know both spellings of an umlaut.
+- Move marks of the network aside where one would hide another, as Urquijo stood under Lacombe.
+- Say so when a link names a person, place, letter or side of a comparison the collection does not have.
+- Open a comparison on the year both exchanges are densest in instead of the last one.
+- Count only letters with a subject in the sentence of the subject shares.
+- Name the open view in the title of the browser tab.
+- Keep the header above the page on phones held sideways and at 200 percent zoom.
+
 - Move the explanations of the person profile, the map, the place list and the time figure behind info signs at the place they concern. The list of places counts what it leaves out beside its title, and the number opens those letters.
 - Remove the Atlas page. Its search for published letters by person or edition is now the third way in the dialog "Briefdaten öffnen". The address `atlas.html` leads into the explorer and keeps only a correspSearch query. The comparison of roles across collections, the choice between two readings of a date, the comparison of two sending places and the list of place connections went with the page.
 - Open one's own letter data from the explorer in one dialog, by file, web address or dropping files on the page. An unreadable source is named with its reason, such as the line of the XML error.

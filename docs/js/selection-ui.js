@@ -161,19 +161,22 @@ export function renderLanguageKey(host, { counts, totals, chosen, onToggle, onRe
         share.classList.toggle('is-outside', button.classList.contains('is-outside'));
         bar.append(share);
         const text = `${languageName(key)}: ${countOf(n, totals.get(key) || 0, n === 1 && (totals.get(key) || 0) === 1 ? 'Brief' : 'Briefe', 'Briefen')}`;
+        const shown = sharesAsText ? `${languageName(key)} ${shareText(n, total)}` : languageName(key);
+        // The accessible name starts with the visible one, so it can be spoken to
+        const spoken = sharesAsText ? `${shown}, ${text}` : text;
         if (key === 'other') {
             button.setAttribute('aria-haspopup', 'true');
             button.setAttribute('aria-pressed', String(pressed(key)));
-            button.setAttribute('aria-label', `${text}, öffnet die Liste dieser Sprachen`);
+            button.setAttribute('aria-label', `${spoken}, öffnet die Liste dieser Sprachen`);
             button.addEventListener('click', () => onRest(button));
         } else {
             button.setAttribute('aria-pressed', String(pressed(key)));
-            button.setAttribute('aria-label', text);
+            button.setAttribute('aria-label', spoken);
             button.addEventListener('click', () => onToggle(key));
         }
         const label = document.createElement('span');
         label.className = 'language-key__label';
-        label.textContent = sharesAsText ? `${languageName(key)} ${shareText(n, total)}` : languageName(key);
+        label.textContent = shown;
         button.append(label);
         if (tip) {
             const show = () => tip(button, text);

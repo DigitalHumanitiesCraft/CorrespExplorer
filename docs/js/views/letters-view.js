@@ -4,7 +4,7 @@
 // groups and rows (renderLetterGroups).
 
 import { isInBasket } from '../basket.js';
-import { debounce, escapeHtml, openModal, closeModal, personAuthority, personKey, mentionKeyIn, letterSenders, letterRecipients, foldText, searchableText, nameMatches, isKnownPlace, findCorrespondent } from '../utils.js';
+import { debounce, escapeHtml, openModal, closeModal, personAuthority, personKey, mentionKeyIn, letterSenders, letterRecipients, foldText, searchableText, nameMatches, wordsMatcher, isKnownPlace, findCorrespondent } from '../utils.js';
 import { conflictingDay, renderLetterEvidence } from '../letter-evidence.js';
 import { dateSearchTerms, formatDateWithPrecision, formatPersonName, formatPlaceName, getDatePrecisionClass, sharedLetterLabel } from '../formatters.js';
 import { LANGUAGE_COLORS, LETTER_FEATURES, NO_LANGUAGE, isRestLanguage, languageLabel } from '../constants.js';
@@ -350,7 +350,8 @@ export function searchedLetters(letters) {
     if (!lettersSearchTerm) return letters;
     const address = lettersSearchTerm.trim();
     if (/^https?:\/\//.test(address)) return letters.filter(l => foldText(l.url).includes(address));
-    return letters.filter(l => haystackOf(l).includes(lettersSearchTerm));
+    const matches = wordsMatcher(lettersSearchTerm);
+    return letters.filter(l => matches(haystackOf(l)));
 }
 
 const MOST_MENTIONED = 3;
@@ -446,7 +447,7 @@ export function renderLettersList() {
         container.innerHTML = `
             <div class="empty-state">
                 <i class="fas fa-envelope" aria-hidden="true"></i>
-                <p>${lettersSearchTerm ? `Der Suchbegriff kommt bei keinem Brief${deps.hasActiveFilter() ? ' dieser Auswahl' : ''} in Absender, Empfänger, Ort, Datum oder Signatur vor.` : 'Keine Briefe gefunden.'} ${deps.hasActiveFilter() ? 'Setzen Sie die Filter in der Seitenleiste zurück.' : ''}</p>
+                <p>${lettersSearchTerm ? `Der Suchbegriff kommt bei keinem Brief${deps.hasActiveFilter() ? ' dieser Auswahl' : ''} in Absender, Empfänger, Ort, Datum oder Signatur vor.` : 'Keine Briefe gefunden.'} ${deps.hasActiveFilter() ? 'Über der Liste lassen sich die Filter aufheben.' : ''}</p>
             </div>
         `;
         return;

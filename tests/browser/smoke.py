@@ -1226,7 +1226,7 @@ class Smoke:
                 if popup.count():
                     break
                 page.wait_for_timeout(250)
-            expect(popup).to_have_text(str(count))
+            expect(popup).to_have_text(f"{count:,}".replace(",", "."))
 
     def person_profile(self) -> None:
         """A name opens the person on the time axis; marks, keyboard and Back lead on from there."""

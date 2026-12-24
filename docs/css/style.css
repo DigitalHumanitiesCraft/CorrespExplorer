@@ -448,12 +448,9 @@ button {
 
 /* Landscape orientation on small screens */
 @media (max-width: 767px) and (orientation: landscape) {
-    .navbar {
-        height: 50px;  /* Reduce navbar height in landscape */
-    }
-
-    body {
-        padding-top: 50px;
+    /* One row fits into a lower header; the explorer keeps its two rows */
+    html:not(:has(.view-groups)) {
+        --navbar-height: 50px;
     }
 
     .nav-brand {

@@ -127,6 +127,30 @@ export const NetworkTests = {
         },
 
         {
+            name: 'Kreis: kein Briefpartner mit vielen Briefen steht unter einem anderen',
+            async run() {
+                const model = buildEgoNetwork(await hsa(), HSA_CENTRE);
+                for (const [width, height] of SIZES) {
+                    const g = egoGeometry(width, height, { hasOuter: true });
+                    const { pos } = egoLayout(model, g);
+                    const many = model.inner.filter(p => p.letters >= 100);
+                    assert(many.length > 10, `${many.length} Briefpartner`);
+                    for (const p of many) {
+                        for (const q of [model.centre, ...model.inner]) {
+                            if (p === q) continue;
+                            const [a, b] = [pos.get(p.id), pos.get(q.id)];
+                            // The angle tells the year, so a mark gives way no further than it must
+                            const exact = Math.hypot(a.x - g.cx, a.y - g.cy);
+                            const off = Math.hypot(a.x - g.cx - exact * Math.sin(a.angle), a.y - g.cy + exact * Math.cos(a.angle));
+                            assert(off <= 2 * a.r, `${width}px: ${p.name} steht ${off.toFixed(1)} px neben dem ersten Jahr`);
+                            assert(Math.hypot(a.x - b.x, a.y - b.y) >= Math.max(a.r, b.r), `${width}px: ${p.name} und ${q.name} verdecken sich`);
+                        }
+                    }
+                }
+            }
+        },
+
+        {
             name: 'Kreis: Namen überlappen einander nicht und bleiben in der Fläche',
             async run() {
                 const model = buildEgoNetwork(await hsa(), HSA_CENTRE);

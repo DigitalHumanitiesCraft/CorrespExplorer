@@ -5,6 +5,7 @@ import { assert } from './test-runner.js';
 import { state, isLetterBetween } from '../state-manager.js';
 import { parseCMIF } from '../cmif-parser.js';
 import { matchesLetterFilters } from '../letter-filters.js';
+import { readFilterYears } from '../filter-sidebar.js';
 import { selectionMarks } from '../views/view-support.js';
 import { drawerCountText } from '../views/letters-drawer.js';
 import { LETTER_FEATURES, languageLabel } from '../constants.js';
@@ -38,6 +39,21 @@ export const SelectionTests = {
     setup() {},
 
     tests: [
+        {
+            name: 'readFilterYears: ein Jahr außerhalb des Bestands begrenzt nichts, das zuletzt eingegebene gewinnt',
+            run() {
+                const field = value => ({ valueAsNumber: value });
+                const read = (from, to, last) => {
+                    const [first, second] = [field(from), field(to)];
+                    return readFilterYears(first, second, [1859, 1927], last === 'from' ? first : second).join('-');
+                };
+                assert(read(1900, 1912, 'to') === '1900-1912', 'gültiger Zeitraum');
+                assert(read(3000, 1927, 'from') === '1859-1927', `von 3000: ${read(3000, 1927, 'from')}`);
+                assert(read(1859, 1700, 'to') === '1859-1927', `bis 1700: ${read(1859, 1700, 'to')}`);
+                assert(read(NaN, 1912, 'from') === '1859-1912', 'leeres Feld');
+                assert(read(1900, 1890, 'to') === '1890-1890', 'Ende vor Anfang');
+            }
+        },
         {
             name: 'isLetterBetween: nur Briefe, die einer der beiden dem anderen schrieb',
             run() {

@@ -1,6 +1,12 @@
 /* Person list and the dialog of a person (views/persons-view.js). The profile on the time axis is in
    person-profile.css, the rows of facts in the dialog are those of the letter dialog (letters.css). */
 
+/* The comparison starts below the boxes that choose its persons, at the right edge of the row */
+#persons-list > .comparison-quick-btn:not([hidden]) {
+    display: block;
+    margin-inline: auto var(--space-md);
+}
+
 /* Person Card */
 .person-card {
     display: flex;

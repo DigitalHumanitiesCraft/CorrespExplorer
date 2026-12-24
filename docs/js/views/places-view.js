@@ -4,7 +4,7 @@
 import { axisYear, escapeHtml, debounce, showToast, namedPersons, lettersWithUnnamed, foldText, searchableText, placeCoordinates } from '../utils.js';
 import { PLACE_ROLES, letterPlaces, placeHints } from '../place-model.js';
 import { addEntityToBasket } from '../basket.js';
-import { getPlacePrecisionClass, plural, unnamedNote } from '../formatters.js';
+import { formatNumber as fmt, getPlacePrecisionClass, plural, unnamedNote } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { LANGUAGE_COLORS, languageLabel } from '../constants.js';
 import { countOf } from '../selection-ui.js';
@@ -286,7 +286,7 @@ export function renderPlacesList() {
         const precisionClass = markMissing ? getPlacePrecisionClass(place.precision) : '';
         const noCoordIcon = markMissing && !place.hasCoordinates ? ' <span class="place-nocoord">ohne Koordinaten</span>' : '';
         const meta = [plural(place.senderCount, words.one, words.many), yearRange,
-            place.inferredCount > 0 ? `davon ${place.inferredCount} erschlossen` : '',
+            place.inferredCount > 0 ? `davon ${fmt(place.inferredCount)} erschlossen` : '',
             place.otherCount > 0 ? `${place.otherCount.toLocaleString('de-DE')} ${words.other}` : ''].filter(Boolean).join(' | ');
         const hint = place.hint ? ` <span class="place-hint">${escapeHtml(place.hint)}</span>` : '';
         return `
@@ -407,8 +407,8 @@ function renderPlaceDetail(placeId) {
         // The one count form of the page: the letters of the place under the filter of all its letters
         const ofAll = countOf(filteredCount, place.letterCount, place.letterCount === 1 ? 'Brief' : 'Briefe', 'Briefen');
         countEl.innerHTML = escapeHtml(role === 'sent' ? ofAll : `${ofAll} empfangen`) + (inferredCount === 0 ? ''
-            : canShow ? `, davon <button type="button" class="view-header__link place-inferred-btn" title="Briefe dieses Orts zeigen, deren Ort die Edition erschlossen hat">${inferredCount} erschlossen</button>`
-            : `, davon ${inferredCount} erschlossen`);
+            : canShow ? `, davon <button type="button" class="view-header__link place-inferred-btn" title="Briefe dieses Orts zeigen, deren Ort die Edition erschlossen hat">${fmt(inferredCount)} erschlossen</button>`
+            : `, davon ${fmt(inferredCount)} erschlossen`);
         // The button is rebuilt with the count, so it is found in its container, not via the id cache
         countEl.querySelector('.place-inferred-btn')?.addEventListener('click', () => showInferredLetters(placeId));
     }
@@ -421,7 +421,7 @@ function renderPlaceDetail(placeId) {
             const barWidth = (s.count / maxCount) * 100;
             return `<div class="entity-stat-row">
                 <span class="entity-stat-name">${escapeHtml(s.name)}</span>
-                <span class="entity-stat-count">${s.count}</span>
+                <span class="entity-stat-count">${fmt(s.count)}</span>
                 <div class="entity-stat-bar">
                     <div class="entity-stat-bar-fill" style="width: ${barWidth}%"></div>
                 </div>
@@ -442,7 +442,7 @@ function renderPlaceDetail(placeId) {
         for (let y = yearMin; y <= yearMax; y++) {
             const count = yearCounts[y] || 0;
             const height = count > 0 ? Math.max(4, (count / maxCount) * 100) : 0;
-            bars.push(`<div class="entity-mini-timeline-bar" style="height: ${height}%" title="${y}: ${count}"></div>`);
+            bars.push(`<div class="entity-mini-timeline-bar" style="height: ${height}%" title="${y}: ${fmt(count)}"></div>`);
         }
         timelineContainer.innerHTML = bars.join('');
         timelineContainer.classList.toggle('entity-mini-timeline--apart', bars.length <= 40);
@@ -463,7 +463,7 @@ function renderPlaceDetail(placeId) {
             .sort((a, b) => b[1] - a[1])
             .map(([code, count]) => {
                 const color = LANGUAGE_COLORS[code] || LANGUAGE_COLORS.other;
-                return `<span class="entity-tag" style="border-left: 3px solid ${color}">${escapeHtml(languageLabel(code))} (${count})</span>`;
+                return `<span class="entity-tag" style="border-left: 3px solid ${color}">${escapeHtml(languageLabel(code))} (${fmt(count)})</span>`;
             }).join('');
     }
 

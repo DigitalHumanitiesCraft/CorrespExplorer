@@ -484,14 +484,25 @@ export function searchableText(text) {
 }
 
 /**
- * Whether a name holds every word of a query in any order, so "Clara Hegel" finds "Hegel, Clara"
+ * Test whether a text from searchableText() holds every word of a query in any order, so "Leo
+ * Spitzer" finds "Spitzer, Leo". A word that starts with a day must not start inside a number:
+ * "4.2.1912" is not the 14th, and "2. 4. 1912" is one date and not three numbers in any order.
+ * @param {string} query
+ * @returns {function(string): boolean}
+ */
+export function wordsMatcher(query) {
+    const words = foldText(query).replace(/(\d{1,2}\.)\s+(?=\d)/g, '$1').split(/[\s,]+/).filter(Boolean).map(word =>
+        (/^\d{1,2}\./.test(word) ? new RegExp(`(?<!\\d)${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`) : word));
+    return text => words.every(word => (typeof word === 'string' ? text.includes(word) : word.test(text)));
+}
+
+/**
  * @param {string} name
  * @param {string} query
- * @returns {boolean}
+ * @returns {boolean} whether the name holds every word of the query
  */
 export function nameMatches(name, query) {
-    const text = searchableText(name);
-    return foldText(query).split(/[\s,]+/).every(word => text.includes(word));
+    return wordsMatcher(query)(searchableText(name));
 }
 
 /**

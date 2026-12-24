@@ -40,6 +40,7 @@ export const CountingTests = {
             run() {
                 for (const query of ['Clara Hegel', 'hegel, clara', 'Hegel, Cl']) assert(nameMatches('Hegel, Clara', query), query);
                 assert(!nameMatches('Hegel, Karl', 'Clara Hegel'), 'Jedes Wort muss vorkommen');
+                for (const query of ['Wilhelm Meyer-Lübke', 'meyer-lubke', 'Meyer Luebke']) assert(nameMatches('Meyer-Lübke, Wilhelm', query), query);
             }
         },
         {

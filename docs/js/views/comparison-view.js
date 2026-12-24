@@ -5,8 +5,8 @@ import { findEgo } from '../network-model.js';
 import { openLetterEvidence, setDrawerOpen, shownEvidence } from './letters-drawer.js';
 import { renderExchangeYearChart } from './exchange-year-chart.js';
 import { languageLabel } from '../constants.js';
-import { axisYear, datedYearRange, debounce, escapeHtml, isKnownPlace, letterSenders, letterRecipients, letterParties, namedPersons, isUnnamedPerson, placeKey, subjectsByKey } from '../utils.js';
-import { plural } from '../formatters.js';
+import { axisYear, datedYearRange, debounce, escapeHtml, isKnownPlace, letterSenders, letterRecipients, letterParties, namedPersons, isUnnamedPerson, nameMatches, placeKey, subjectsByKey } from '../utils.js';
+import { formatNumber as fmt, plural } from '../formatters.js';
 import { state } from '../state-manager.js';
 import { matchesLetterFilters } from '../letter-filters.js';
 import { exchangeYears, indexExchanges } from '../exchange-analysis.js';
@@ -57,6 +57,11 @@ export function getComparisonCentre() {
     return centre;
 }
 
+/**
+ * @param {URLSearchParams} params
+ * @returns {{mode: string, unknown: boolean}} what is compared, and whether the address names a side
+ *   this holding does not have
+ */
 export function restoreComparison(params) {
     const mode = params.get('compareMode');
     comparisonMode = ['places', 'periods'].includes(mode) ? mode : 'persons';
@@ -68,7 +73,9 @@ export function restoreComparison(params) {
     comparisonC = comparisonMode === 'persons' ? resolve(params.get('compareC')) : null;
     const value = params.get('compareYear');
     chartYear = /^\d{1,4}$/.test(value || '') ? Number(value) : undefined;
-    return comparisonMode;
+    const unknown = [['compareA', comparisonA], ['compareB', comparisonB], ['compareC', comparisonC]]
+        .some(([key, item]) => params.get(key) && !item && (key !== 'compareC' || comparisonMode === 'persons'));
+    return { mode: comparisonMode, unknown };
 }
 
 export function writeComparisonParams(params) {
@@ -613,7 +620,7 @@ function renderComparisonMetrics(side, metrics, letterCount) {
                 <span class="metric-label">Top-Orte</span>
                 <ul>
                     ${metrics.topPlaces.map(p =>
-                        `<li>${escapeHtml(p.name)} <span class="metric-count">(${p.count})</span></li>`
+                        `<li>${escapeHtml(p.name)} <span class="metric-count">(${fmt(p.count)})</span></li>`
                     ).join('')}
                 </ul>
             </div>
@@ -626,7 +633,7 @@ function renderComparisonMetrics(side, metrics, letterCount) {
                 <span class="metric-label">Top-Themen</span>
                 <ul>
                     ${metrics.topTopics.map(t =>
-                        `<li>${escapeHtml(t.name)} <span class="metric-count">(${t.count})</span></li>`
+                        `<li>${escapeHtml(t.name)} <span class="metric-count">(${fmt(t.count)})</span></li>`
                     ).join('')}
                 </ul>
             </div>
@@ -640,7 +647,7 @@ function renderComparisonMetrics(side, metrics, letterCount) {
                 <span class="metric-label">Sprachen</span>
                 <ul>
                     ${langEntries.sort((a, b) => b[1] - a[1]).slice(0, 5).map(([code, count]) =>
-                        `<li>${escapeHtml(languageLabel(code))} <span class="metric-count">(${count})</span></li>`
+                        `<li>${escapeHtml(languageLabel(code))} <span class="metric-count">(${fmt(count)})</span></li>`
                     ).join('')}
                 </ul>
             </div>
@@ -799,12 +806,11 @@ function setupComparisonAutocomplete(side) {
         }
 
         const dataIndices = getIndices();
-        const lowerQuery = query.toLowerCase();
         const inSelection = selectionCounts();
         const entries = (comparisonMode === 'persons' ? personIndexEntries(dataIndices) : placeIndexEntries(dataIndices))
             .map(entry => (inSelection ? { ...entry, count: inSelection.get(entry.id) || 0 } : entry));
         const results = entries
-            .filter(e => e.name && e.name.toLowerCase().includes(lowerQuery))
+            .filter(e => e.name && nameMatches(e.name, query))
             .sort((a, b) => b.count - a.count)
             .slice(0, 10);
 

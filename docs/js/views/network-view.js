@@ -996,7 +996,7 @@ function helpLines(model) {
             ? 'Jeder andere Punkt im Kreis ist eine Person, jedes Quadrat eine Körperschaft, mit der Briefe gewechselt wurden.'
             : 'Jeder andere Punkt im Kreis ist eine Person, mit der Briefe gewechselt wurden.'}`,
         'Je näher an der Mitte und je größer, desto mehr Briefe. Am Rand ist es ein einziger.',
-        `Rundum, im Uhrzeigersinn ab oben, steht das Jahr des ersten datierten Briefs.${undated ? ' Kurz vor dem Anfang stehen die ohne datierten Brief.' : ''}`,
+        `Rundum, im Uhrzeigersinn ab oben, steht das Jahr des ersten datierten Briefs.${undated ? ' Kurz vor dem Anfang stehen die ohne datierten Brief.' : ''}${model.moved ? ' Wo ein Punkt einen anderen verdecken würde, rückt er etwas zur Seite und steht dann neben seinem Jahr. Das genaue Jahr nennt der Hinweis am Punkt.' : ''}`,
         'Die Farbe ist die häufigste Sprache der Briefe. „Sprachen“ zeigt, welche.',
         model.chords.length ? 'Linien verbinden Personen, die einander schrieben.' : null,
         egoLevel === 'mentions' && model.outer.length ? 'Außerhalb des Kreises stehen Personen, die in den Briefen nur erwähnt werden, nahe bei denen, in deren Briefen sie vorkommen.' : null
@@ -1110,7 +1110,8 @@ function renderEgoNetwork() {
     const width = container.clientWidth || 800;
     const height = Math.max(1, container.clientHeight || 560);
     const g = egoGeometry(width, height, { hasOuter: model.outer.length > 0 });
-    const { pos, scales } = egoLayout(model, g);
+    const { pos, scales, moved } = egoLayout(model, g);
+    model.moved = moved;
     const people = new Map([model.centre, ...model.inner, ...model.outer].map(p => [p.id, p]));
     const fontPx = parseFloat(readTokens({ size: '--font-size-sm' }).size) || 14;
     const measure = labelMeasure(container, fontPx);

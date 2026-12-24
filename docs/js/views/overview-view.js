@@ -484,7 +484,7 @@ function renderLetterCount() {
     setCount('dash-letters-count', ofLetters(selected.length, model.letters.length));
     if (model.years.size === 1) {
         const missing = selected.length - monthCounts(selected).reduce((sum, n) => sum + n, 0);
-        setCount('dash-undated', missing ? `${countOf(missing, selected.length, 'Briefe', 'Briefen')} ohne genauen Monat` : '');
+        setCount('dash-undated', missing ? `${countOf(missing, selected.length, missing === 1 ? 'Brief' : 'Briefe', 'Briefen')} ohne genauen Monat` : '');
         return;
     }
     setCount('dash-undated', gapText(selected.filter(l => axisYear(l) === null).length, selected.length, 'ohne genaues Jahr'));
@@ -1241,7 +1241,7 @@ function renderFeatures(filter) {
 
 // Letters a figure cannot show, said beside it once they are more than one in twenty
 function gapText(missing, all, reason) {
-    return missing > all * 0.05 ? `${countOf(missing, all, 'Briefe', 'Briefen')} ${reason}` : '';
+    return missing > all * 0.05 ? `${countOf(missing, all, missing === 1 ? 'Brief' : 'Briefe', 'Briefen')} ${reason}` : '';
 }
 
 function setCount(id, text) {

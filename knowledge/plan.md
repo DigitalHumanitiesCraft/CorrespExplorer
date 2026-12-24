@@ -141,8 +141,24 @@ Ein Befund ohne Datum stammt aus den Prüfungen vom 14. bis 29. November 2026 un
 - In den Themen steht nirgends, dass die Farbleiste die Sprache der Briefe meint und die Zeile den Gegenstand. „Anteile“ zeigt nach einer Suche eine einzige Fläche ohne Hinweis, dass man sie anklicken kann.
 - Zwei Briefe mit derselben Kennung in einer Datei: Der Sprung aus dem Briefdialog in die Liste kann beim ersten statt beim gemeinten landen (Codeprüfung, nicht nachgestellt).
 - Bei einer nur erwähnten Person ersetzt der Klick auf eine Zahl im Themenstreifen oder in der Übersicht die gewählte Person und öffnet mehr Briefe, als sie nennen.
-- Die Briefsuche findet keine Jahre. Ein Direktlink auf eine Darstellung, die der Bestand nicht füllt, landet ohne Satz in einer anderen.
+- Ein Direktlink auf eine Darstellung, die der Bestand nicht füllt, landet ohne Satz in einer anderen.
 - Für Tagesgenauigkeit, Normdaten und Körperschaften stehen je mehrere Wörter in der Oberfläche. „Koordinaten nachladen“ benennt die Technik.
+
+### Durchsicht der veröffentlichten Seite, 24. Dezember 2026
+
+Aus der [Durchsicht mit dem Hugo Schuchardt Archiv](../research-artefacts/review-2026-12-24/README.md). Was behoben ist, steht im [Journal](journal.md#2026-12-24-befunde-der-durchsicht-behoben). Offen sind:
+
+- „Nach Jahren“ lässt Orts- und Jahresfilter außer Acht, damit der Vergleich sichtbar bleibt. Die Überschrift sagt das nicht (Nummer 19).
+- Die Grundkarte beschriftet Länder und Städte englisch und in heutigen Grenzen (Nummer 20).
+- Der Wissenskorb hat eine andere Navigation als der Explorer und englische Wörter (Nummer 21).
+- Die Personenliste baut alle Zeilen auf einmal und braucht auf einem langsamen Rechner knapp drei Sekunden. Die Briefliste lädt schrittweise nach (Nummer 22).
+- Wer das Ende eines Zeitraums vor den Anfang setzt, erhält das eine zuletzt eingegebene Jahr. Das ist so gebaut, gesagt wird es nicht (Nummer 9).
+- Lacombe und Urquijo sind im Netzwerk sichtbar, aber ohne Namen. Der Winkel verschobener Punkte weicht vom Jahr ab, bei Urquijo am Bildschirm um rund drei Jahre (Nummer 3).
+- Die Karte einer Auswahl ohne kartierbaren Ort bleibt leer, nur die Überschrift sagt „0 von 635“ (Nummer 12).
+- Die Briefsuche findet die Wörter auch bei verschiedenen Personen desselben Briefs. „Hugo Meyer“ trifft Briefe zwischen Hugo Schuchardt und jemandem namens Meyer.
+- Ein unbekannter Ort im Parameter `placeDetail` bleibt ohne Hinweis (Nummer 8).
+- Die Knöpfe der Personen und Themen in der Übersicht heißen für Hilfsmittel anders, als sie aussehen (Nummer 18).
+- Der Fuß mit der Auswahlzeile liegt im Hauptbereich der Seite, und die Hauptüberschrift steht außerhalb aller Bereiche, was axe-core meldet (Nummer 18).
 
 ### Listen und Vergleich
 

@@ -59,6 +59,8 @@ function init() {
         event.preventDefault();
         searchSubmitted = true;
     });
+    // The message belongs to the way in that failed, not to a search begun after it
+    document.getElementById('collection-search').addEventListener('input', hideError);
     dataModal.addEventListener('close', () => {
         searchSubmitted = false;
         sourceController?.abort();

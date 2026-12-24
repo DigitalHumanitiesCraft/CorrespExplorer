@@ -81,8 +81,13 @@ export function mountFilterSidebar(toggle, beforeOpen) {
 }
 
 export function readFilterYears(first, last, bounds, changed) {
-    const start = Number.isInteger(first.valueAsNumber) ? first.valueAsNumber : bounds[0];
-    const end = Number.isInteger(last.valueAsNumber) ? last.valueAsNumber : bounds[1];
+    // A year outside the holding limits nothing, as an empty field; the fields then show the bounds
+    const within = (field, fallback) => {
+        const year = field.valueAsNumber;
+        return Number.isInteger(year) && year >= bounds[0] && year <= bounds[1] ? year : fallback;
+    };
+    const start = within(first, bounds[0]);
+    const end = within(last, bounds[1]);
     if (start <= end) return [start, end];
     // Keep the year just entered when the two bounds cross.
     const year = changed === first ? start : end;

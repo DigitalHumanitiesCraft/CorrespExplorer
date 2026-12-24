@@ -8,7 +8,7 @@ import { isInBasket } from '../basket.js';
 import { axisYear, escapeHtml, ignoreMissingStyleImages, prefersReducedMotion, showToast, namedPersons, isUnnamedPerson, placeCoordinates } from '../utils.js';
 import { PLACE_ROLES, letterPlaces, placeHints } from '../place-model.js';
 import { mapFrame } from '../mini-figures.js';
-import { unnamedNote } from '../formatters.js';
+import { formatNumber as fmt, unnamedNote } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { readTokens, toggleBasketButton } from './view-support.js';
 
@@ -251,6 +251,8 @@ function setMapStyle(styleKey) {
     const styleUrl = mapStyles[styleKey];
     if (!styleUrl) return;
 
+    // Before the change, because the layers are carried over with the paint they have
+    updateMapColors();
     // setStyle replaces the whole style, so the data sources and their layers are carried over
     map.setStyle(styleUrl, {
         transformStyle: (previous, next) => {
@@ -374,7 +376,7 @@ function renderPlaceMarkers(places) {
 
 // Add map layers
 function addMapLayers() {
-    const { outline, text } = readTokens({ outline: '--color-bg', text: '--color-text' });
+    const { outline } = readTokens({ outline: '--color-bg' });
 
     // Cluster layer: in the colour of the language with the most letters among its places
     map.addLayer({
@@ -393,7 +395,7 @@ function addMapLayers() {
                 500, 30,
                 1000, 35
             ],
-            'circle-opacity': 0.7,
+            'circle-opacity': clusterOpacity(),
             'circle-stroke-width': 2,
             'circle-stroke-color': outline
         }
@@ -406,16 +408,11 @@ function addMapLayers() {
         source: 'places',
         filter: ['has', 'point_count'],
         layout: {
-            'text-field': ['to-string', ['get', 'total_letters']],
+            'text-field': ['number-format', ['get', 'total_letters'], { locale: 'de-DE' }],
             'text-font': ['Noto Sans Regular'],
             'text-size': 12
         },
-        // Ink on a paper halo stays legible on every language colour of the clusters
-        paint: {
-            'text-color': text,
-            'text-halo-color': outline,
-            'text-halo-width': 1.5
-        }
+        paint: clusterLabelPaint()
     });
 
     // Individual place markers - color by language or uniform
@@ -472,18 +469,38 @@ function getClusterColorExpression() {
     return cases;
 }
 
+// A translucent circle takes the ground of the dark map, or lightens the one dark data colour, and its
+// number loses contrast
+const clusterOpacity = () => (mapColorMode === 'uniform' || currentMapStyle === 'dark' ? 0.95 : 0.7);
+
+// Ink on a paper halo stays legible on every language colour of the clusters; on the one dark data
+// colour it is paper on that colour
+function clusterLabelPaint() {
+    const { ink, paper, data } = readTokens({ ink: '--color-text', paper: '--color-bg', data: '--color-data' });
+    const uniform = mapColorMode === 'uniform';
+    return {
+        'text-color': uniform ? paper : ink,
+        'text-halo-color': uniform ? data : paper,
+        'text-halo-width': 1.5
+    };
+}
+
 // Update map marker colors when color mode changes
 function updateMapColors() {
     if (!map || !map.getLayer('places-layer')) return;
 
     map.setPaintProperty('places-layer', 'circle-color', getMapCircleColorExpression());
     map.setPaintProperty('places-clusters', 'circle-color', getClusterColorExpression());
+    map.setPaintProperty('places-clusters', 'circle-opacity', clusterOpacity());
+    Object.entries(clusterLabelPaint()).forEach(([name, value]) => map.setPaintProperty('places-cluster-count', name, value));
 }
 
 // Toggle map color mode
 function toggleMapColorMode() {
     mapColorMode = (mapColorMode === 'language') ? 'uniform' : 'language';
     updateMapColors();
+    // The key stays the language filter but explains no colour of the map any more
+    elements.getById('map-key').classList.toggle('view-key--colourless', mapColorMode === 'uniform');
 
     // The accessible name stays "Nach Sprache einfärben", aria-pressed carries the state
     const btn = elements.mapColorToggle;
@@ -561,11 +578,11 @@ function showPlacePopup(lngLat, props) {
                 const senderItems = topSenders.map(s => {
                     const personId = s.id || '';
                     if (personId) {
-                        return `<li><a href="#" class="popup-person-link" data-person-id="${escapeHtml(personId)}">${escapeHtml(s.name)}</a> <span class="popup-sender-count">(${s.count})</span></li>`;
+                        return `<li><a href="#" class="popup-person-link" data-person-id="${escapeHtml(personId)}">${escapeHtml(s.name)}</a> <span class="popup-sender-count">(${fmt(s.count)})</span></li>`;
                     }
-                    return `<li>${escapeHtml(s.name)} <span class="popup-sender-count">(${s.count})</span></li>`;
+                    return `<li>${escapeHtml(s.name)} <span class="popup-sender-count">(${fmt(s.count)})</span></li>`;
                 }).join('');
-                const moreText = props.sender_count > 5 ? `<li class="popup-more">... und ${props.sender_count - 5} weitere</li>` : '';
+                const moreText = props.sender_count > 5 ? `<li class="popup-more">... und ${fmt(props.sender_count - 5)} weitere</li>` : '';
                 const unnamed = props.unnamed_letters ? `<li class="popup-more">${unnamedNote(props.unnamed_letters, received ? 'ungenanntem Empfänger' : 'ungenanntem Absender')}</li>` : '';
                 topSendersHtml = `
                     <div class="popup-top-senders">
@@ -591,7 +608,7 @@ function showPlacePopup(lngLat, props) {
                 </button>
             </div>
             <div class="popup-stats">
-                <p><strong>${props.letter_count}</strong> ${props.letter_count === 1 ? 'Brief' : 'Briefe'} ${received ? `an ${plural(props.sender_count, 'Empfänger', 'Empfänger')}` : `von ${plural(props.sender_count, 'Absender', 'Absendern')}`}</p>
+                <p><strong>${fmt(props.letter_count)}</strong> ${props.letter_count === 1 ? 'Brief' : 'Briefe'} ${received ? `an ${plural(props.sender_count, 'Empfänger', 'Empfänger')}` : `von ${plural(props.sender_count, 'Absender', 'Absendern')}`}</p>
                 <p class="popup-year-range">${yearRange}</p>
                 ${topSendersHtml}
                 ${languageNames ? `<p class="popup-languages"><small>Sprachen: ${escapeHtml(languageNames)}</small></p>` : ''}

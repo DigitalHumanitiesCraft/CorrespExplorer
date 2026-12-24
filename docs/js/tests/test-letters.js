@@ -45,6 +45,32 @@ export const LettersTests = {
             }
         },
         {
+            name: 'Die Briefsuche verlangt jedes Wort in beliebiger Folge, ein Tag steht nicht in einer größeren Zahl (HSA)',
+            async run() {
+                const { letters } = await loadHsa();
+                const found = query => {
+                    restoreLetterSearch(query);
+                    return new Set(searchedLetters(letters));
+                };
+                try {
+                    const spitzer = letters.filter(l => [l.sender, l.recipient].some(p => p?.name === 'Spitzer, Leo'));
+                    assert(spitzer.length > 400, `${spitzer.length} Briefe mit Leo Spitzer`);
+                    for (const query of ['Leo Spitzer', 'spitzer leo', 'Spitzer, Leo ']) {
+                        const hits = found(query);
+                        assert(spitzer.every(l => hits.has(l)), `„${query}“ findet nicht alle Briefe`);
+                    }
+                    assertEqual(found('Meyer Lübke').size, found('Meyer-Lubke').size, 'Schreibungen von Meyer-Lübke');
+                    const day = [...found('4.2.1912')];
+                    assert(day.length > 0 && day.every(l => l.date === '1912-02-04'), `${day.length} Briefe, darunter andere Tage`);
+                    assertEqual(day.length, letters.filter(l => l.date === '1912-02-04').length, 'Briefe vom 4.2.1912');
+                    const april = [...found('2. 4. 1917')];
+                    assert(april.length > 0 && april.every(l => l.date === '1917-04-02'), `„2. 4. 1917“: ${april.length} Briefe, darunter andere Tage`);
+                } finally {
+                    restoreLetterSearch('');
+                }
+            }
+        },
+        {
             name: 'Die Briefliste erkennt die Richtung auch aus Sicht eines Mitabsenders',
             async run() {
                 const { letters: [record] } = await parseCMIF('data/test-letter-records-c.xml');

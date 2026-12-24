@@ -44,6 +44,16 @@ Ohne Entscheidung möglich:
 
 ## Einträge
 
+### 2026-12-24 Befunde der Durchsicht behoben
+
+- Anlass: Der Operator ließ die veröffentlichte Seite von einem Agenten durchtesten, der an ihr nicht mitgebaut hatte, und den [Bericht](../research-artefacts/review-2026-12-24/README.md) hier bearbeiten.
+- Befund: Alle nachgestellten Fehler bestanden am veröffentlichten Stand. „Leo Spitzer“ fand in der Briefsuche keinen Brief, der Punkt von Urquijo lag im Netzwerk unter dem von Lacombe, „Anteile“ nannte als Bezug auch die Briefe ohne Thema, der Kopf überlappte im Querformat die Überschrift.
+- Entschieden: Jede Suche nach Namen und Briefen verlangt jedes Wort in beliebiger Folge (`wordsMatcher()`). Verdeckte Punkte rücken nur so weit, dass beide sichtbar sind.
+- Verworfen: verdeckte Punkte ganz nebeneinander zu stellen. Urquijo stünde dann um 28 Grad neben dem Jahr seines ersten Briefs, mit dem kleineren Schritt sind es 15.
+- Korrigiert: Eine unabhängige Prüfung fand, dass „2. 4. 1912“ mit Leerzeichen die Briefe vom 4. Februar traf, dass der Hinweis zu einem Link nach einer neuen Wahl stehen blieb und dass drei neue Tests falsche Logik durchließen.
+- Geändert: Suche, Vergleich, Netzwerk, Karte, Themen, Kopf im Querformat, Fenstertitel, Hinweise zu unbekannten Angaben in einem Link, die Projektseite. Offen gebliebene Punkte stehen in [plan.md](plan.md#durchsicht-der-veröffentlichten-seite-24-dezember-2026).
+- Belege: `review_december()` in `explorer_rework.py` scheitert an `b698490` und besteht danach. Neue Modultests zählen am Hugo Schuchardt Archiv selbst nach.
+
 ### 2026-12-24 Stylesheets nach Ansichten getrennt, tote Regeln und toter Code entfernt
 
 - Anlass: Auftrag, das CSS ohne sichtbare Änderung zu bereinigen.

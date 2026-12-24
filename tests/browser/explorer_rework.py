@@ -454,6 +454,58 @@ def names_reach_persons(page: Page, base: str) -> None:
     print("names reach persons", flush=True)
 
 
+def review_december(page: Page, base: str) -> None:
+    """Faults the browser review of 24 December 2026 found on the published page."""
+
+    def view(query: str) -> None:
+        page.goto(f"{base}explore.html?{HSA}&tour=0&{query}")
+        _loaded(page)
+
+    letters = json.loads((DOCS / "data/hsa-letters.json").read_bytes())["letters"]
+    with_subject = sum(
+        bool((item.get("mentions") or {}).get("subjects")) for item in letters
+    )
+
+    view("view=letters&search=Leo Spitzer")
+    expect(page.locator("#letters-result")).to_contain_text("447 von 11.576 Briefen")
+    expect(page).to_have_title("Briefe | Hugo Schuchardt Archiv | CorrespExplorer")
+
+    view("view=comparison&compareA=71397982&compareB=999999")
+    expect(page.locator("#view-notice")).to_contain_text("kommt in diesem Bestand")
+    page.locator("#comparison-view input").first.fill("Meyer Lubke")
+    expect(page.get_by_role("option", name="Meyer-Lübke").first).to_be_visible()
+
+    for query, words in (
+        ("view=letters&letter=nix", "Der Brief aus dem Link"),
+        ("view=persons&person=999", "Die Person aus dem Link"),
+        ("view=places&placeRole=received", "keine Empfangsorte"),
+    ):
+        view(query)
+        expect(page.locator("#view-notice")).to_contain_text(words)
+    view("view=persons&person=71397982")
+    expect(page.locator("#view-notice")).to_be_hidden()
+    view("view=letters&person=999")
+    expect(page.locator("#view-notice")).to_be_visible()
+    page.locator("#reset-filters").click()
+    expect(page.locator("#view-notice")).to_be_hidden()
+
+    view("view=topics&variant=treemap")
+    shown = f"{with_subject:,}".replace(",", ".")
+    expect(page.locator("#topics-map-note")).to_contain_text(f"in {shown} Briefen")
+
+    # A phone held sideways, and a laptop at 200 percent
+    size = page.viewport_size
+    page.set_viewport_size({"width": 667, "height": 375})
+    view("view=places")
+    head, groups, title = page.evaluate("""() => [
+        document.querySelector('.navbar').getBoundingClientRect().bottom,
+        document.querySelector('.view-groups').getBoundingClientRect().bottom,
+        document.querySelector('#places-view .view-header__title').getBoundingClientRect().top]""")
+    assert groups <= head <= title, (head, groups, title)
+    page.set_viewport_size(size)
+    print("review of december", flush=True)
+
+
 def topic_shares(page: Page, base: str) -> None:
     """The exact subject comes first, and letters without any topic stay out of the share."""
     page.goto(f"{base}explore.html?{HSA}&view=topics&tour=0")
@@ -596,6 +648,7 @@ def main() -> None:
                     overview_without_column(page, base)
                     honest_figures(page, base)
                     names_reach_persons(page, base)
+                    review_december(page, base)
                 page.close()
             browser.close()
             assert not errors, errors

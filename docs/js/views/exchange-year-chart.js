@@ -35,6 +35,21 @@ function directionText(row, from, to) {
 }
 
 /**
+ * The year a comparison opens on: where the smallest of its exchanges has the most letters, among
+ * equals the one with the most letters in all
+ * @param {Array<{byYear: Map}>} rows
+ * @param {number[]} years
+ * @returns {number|undefined}
+ */
+export function openingYear(rows, years) {
+    const score = year => {
+        const counts = rows.map(row => row.byYear.get(year)?.rows.length || 0);
+        return [Math.min(...counts), counts.reduce((a, b) => a + b, 0)];
+    };
+    return years.map(year => [year, ...score(year)]).sort((a, b) => b[1] - a[1] || b[2] - a[2] || a[0] - b[0])[0]?.[0];
+}
+
+/**
  * @param {HTMLElement} container
  * @param {{rows: Array, selectedYear?: number, span?: number[]|null, onSelectYear?: Function, onOpenLetters: Function}} options -
  *   rows are the exchanges, one baseline each; span sets the first and last year of the axis;
@@ -46,7 +61,8 @@ export function renderExchangeYearChart(container, { rows, selectedYear, span: a
         .filter(Number.isInteger).sort((a, b) => a - b);
     const first = axis ? axis[0] : years[0];
     const last = axis ? axis[1] : years.at(-1);
-    let year = Number.isInteger(selectedYear) && selectedYear >= first && selectedYear <= last ? selectedYear : last;
+    let year = Number.isInteger(selectedYear) && selectedYear >= first && selectedYear <= last
+        ? selectedYear : openingYear(rows, years.filter(y => y >= first && y <= last)) ?? last;
     const peak = Math.max(1, ...rows.flatMap(row => years.map(y => row.byYear.get(y)?.rows.length || 0)));
     const magnitude = 10 ** Math.floor(Math.log10(peak));
     const ceiling = Math.ceil(peak / magnitude) * magnitude;
