@@ -162,14 +162,14 @@
     vertical-align: text-bottom;
 }
 
-.ch-weekdays {
+.ch-bars {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(3.2rem, 1fr));
     gap: var(--space-xs);
     margin-block: var(--space-sm);
 }
 
-.ch-host .ch-weekdays button {
+.ch-host .ch-bars button {
     display: grid;
     padding: var(--space-xs) 0;
     gap: var(--space-xs);
@@ -249,5 +249,76 @@
 @container (min-width: 105rem) {
     .ch-grids {
         grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* One year on a wide screen: the quarters two by two as large as the height of the window allows,
+   beside them the months and weekdays or, once a day is chosen, its letters. Narrower than this the
+   day numbers would shrink below reading size next to the letters. */
+@container (min-width: 75rem) {
+    .ch-layout--year {
+        /* Head, toolbar and foot of the page */
+        --ch-room: max(34rem, 100dvh - 11.75rem);
+        display: grid;
+        /* A quarter is 322 by 194 (viewBox), two of them stand above one another */
+        grid-template-columns: minmax(0, calc(var(--ch-room) * 1.64)) minmax(18rem, 1fr);
+        gap: var(--space-xl);
+        align-items: start;
+    }
+    .ch-layout--year .ch-grids {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ch-layout--year .ch-grids svg {
+        font-size: 12px;
+    }
+    .ch-layout--year .ch-side {
+        display: flex;
+        flex-direction: column;
+        max-block-size: var(--ch-room);
+    }
+    .ch-layout--year .ch-results {
+        margin-block: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+    .ch-layout--year .ch-results > .ch-toolbar {
+        position: sticky;
+        inset-block-start: 0;
+        margin: 0;
+        background: var(--color-bg);
+    }
+    .ch-layout--year .ch-results:not([hidden]) + .ch-info {
+        display: none;
+    }
+    .ch-layout--year .ch-legend {
+        margin-block-start: 0;
+    }
+    .ch-layout--year .ch-bars {
+        grid-template-columns: none;
+        gap: 0;
+    }
+    .ch-layout--year .ch-bars button {
+        grid-template: "name line number" / 2.4em minmax(0, 1fr) 2.6em;
+        align-items: center;
+        min-block-size: clamp(24px, 2.7dvh, 34px);
+        padding: 0;
+        text-align: start;
+    }
+    .ch-layout--year .ch-line {
+        grid-area: line;
+        block-size: 60%;
+    }
+    .ch-layout--year .ch-number {
+        grid-area: number;
+        text-align: end;
+    }
+}
+
+@container (min-width: 110rem) {
+    .ch-layout--year .ch-grids svg {
+        font-size: 10px;
+    }
+    .ch-layout--year :is(.ch-day, .ch-week text) {
+        font-size: 8.5px;
     }
 }

@@ -12,6 +12,7 @@ import { letterSide } from './timeline-view.js';
 const count = n => plural(n, 'Brief', 'Briefe');
 const dateLabel = new Intl.DateTimeFormat('de', { dateStyle: 'full', timeZone: 'UTC' });
 const months = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+const longMonth = new Intl.DateTimeFormat('de', { month: 'long', timeZone: 'UTC' });
 const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 // Until 1700 a source may count by the Julian or the Gregorian calendar and seldom says which, so
 // an older day gets no weekday
@@ -211,10 +212,15 @@ function calendar({host, letters, allLetters, params, onChange, showLetterDetail
         ${peak ? '<span class="ch-peak"></span>' : 'Kein genauer Tag belegt'}
         ${peak ? `<span class="ch-scale">Briefe je Tag ${['0','1','2','3','4+'].map((n,i) => `<i class="ch-level-${i}"></i>${n}`).join(' ')}</span><span class="ch-scale">Unterste Zeile (Wo): Briefe der ganzen Woche, ein Klick öffnet sie</span>` : ''}
     </div>
-    <div class="ch-calendar"></div>
-    <div class="ch-info"></div>
-    <section class="ch-results" hidden></section>
+    <div class="ch-layout">
+        <div class="ch-calendar"></div>
+        <div class="ch-side">
+            <section class="ch-results" hidden></section>
+            <div class="ch-info"></div>
+        </div>
+    </div>
     <div id="activity-table"></div>`;
+    const layout = host.querySelector('.ch-layout');
     const calendar = host.querySelector('.ch-calendar');
     const select = host.querySelector('select');
     const results = host.querySelector('.ch-results');
@@ -257,7 +263,8 @@ function calendar({host, letters, allLetters, params, onChange, showLetterDetail
         if (focus) {
             const heading = results.querySelector('h3');
             heading.focus({preventScroll: true});
-            heading.scrollIntoView({block: 'start'});
+            // Beside the calendar the letters are in sight already, below it they have to be reached
+            heading.scrollIntoView({block: getComputedStyle(layout).display === 'grid' ? 'nearest' : 'start'});
         }
     }
     function render() {
@@ -266,7 +273,9 @@ function calendar({host, letters, allLetters, params, onChange, showLetterDetail
         results.hidden = true;
         results.replaceChildren();
         const displayed = year === 'all' ? ordered : year ? [year] : [];
+        layout.classList.toggle('ch-layout--year', year !== 'all');
         const byDay = weekdays.map(() => []);
+        const byMonth = months.map(() => []);
         const partial = [];
         let precise = 0;
         let early = 0;
@@ -276,6 +285,7 @@ function calendar({host, letters, allLetters, params, onChange, showLetterDetail
                 const date = new Date(iso);
                 groups.set(iso, {label: dayLabel(date), letters: hits});
                 precise += hits.length;
+                byMonth[date.getUTCMonth()].push(...hits);
                 if (y < WEEKDAYS_FROM) early += hits.length;
                 else for (const letter of hits) byDay[weekday(date)].push(letter);
             }
@@ -313,15 +323,19 @@ function calendar({host, letters, allLetters, params, onChange, showLetterDetail
         }
         next.onclick = appendYears;
         appendYears();
-        const maximum = Math.max(...byDay.map(bucket => bucket.length));
-        const distribution = byDay.map((hits, i) => {
-            const key = 'weekday-' + i;
-            groups.set(key, { label: weekdays[i], letters: hits });
-            return `<button type="button" data-hit="${key}" ${hits.length ? '' : 'disabled'} aria-label="${weekdays[i]}, ${count(hits.length)}">
-                ${weekdays[i].slice(0,2)} <span>${formatNumber(hits.length)}</span>
-                <span aria-hidden="true" class="ch-line" style="--ch-fraction:${hits.length / (maximum || 1)}"></span>
-            </button>`;
-        });
+        const inYear = year === 'all' ? '' : ' ' + year;
+        // One bar per month or weekday, each opens its letters
+        const distribution = (name, buckets, short, long, title) => {
+            const maximum = Math.max(...buckets.map(bucket => bucket.length));
+            if (!maximum) return '';
+            return `<div class="ch-bars" role="group" aria-label="${title}">${buckets.map((hits, i) => {
+                groups.set(name + '-' + i, { label: long(i), letters: hits });
+                return `<button type="button" data-hit="${name}-${i}" ${hits.length ? '' : 'disabled'} aria-label="${long(i)}, ${count(hits.length)}">
+                    <span>${short(i)}</span> <span class="ch-number">${formatNumber(hits.length)}</span>
+                    <span aria-hidden="true" class="ch-line" style="--ch-fraction:${hits.length / maximum}"></span>
+                </button>`;
+            }).join('')}</div>`;
+        };
         groups.set('partial', {label: 'Ohne genauen Tag' + (year !== 'all' && year ? ' in ' + year : ''), letters: partial});
         groups.set('outside', {label: 'Ohne eindeutiges Jahr in der Auswahl', letters: outside});
         const loose = ['partial','outside'].filter(key => groups.get(key).letters.length)
@@ -330,7 +344,8 @@ function calendar({host, letters, allLetters, params, onChange, showLetterDetail
             (busiestMonth ? ', aller Monate: ' + busiestMonth.label + ' (' + formatNumber(busiestMonth.n) + ')' : '') : '';
         details.innerHTML = `${precise ? `<div class="ch-legend">${count(precise)} mit genauem Tag
             ${whole !== years ? '<span><i class="ch-level-excluded"></i>außerhalb der Auswahl</span>' : ''}</div>
-            ${maximum ? `<div class="ch-weekdays" role="group" aria-label="Briefe nach Wochentag">${distribution.join('')}</div>` : ''}
+            ${distribution('month', byMonth, i => months[i], i => longMonth.format(Date.UTC(2000, i, 1)) + inYear, 'Briefe nach Monat')}
+            ${distribution('weekday', byDay, i => weekdays[i].slice(0, 2), i => weekdays[i], 'Briefe nach Wochentag')}
             ${early ? `<p>${count(early)} vor 1700 ohne Wochentag, weil die Quellen julianisch oder gregorianisch datieren.</p>` : ''}` : ''}
             <div class="ch-links">${loose.join('')}</div>
             ${peaks ? '<p>' + peaks + '</p>' : ''}`;
