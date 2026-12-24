@@ -269,13 +269,14 @@ export function buildCorrespondenceNetwork(letters, minLetters, maxNodes) {
     };
 
     letters.forEach(letter => {
-        const from = personKey(letter.sender);
-        if (from) touch(from, letter.sender, letter.year);
-        // A letter to several recipients joins the sender with each of them
+        const senders = letterSenders(letter);
         const recipients = letterRecipients(letter);
-        for (const recipient of recipients.length ? recipients : [null]) {
+        new Map([...senders, ...recipients].map(p => [personKey(p), p]))
+            .forEach((person, key) => { if (key) touch(key, person, letter.year); });
+        // Every sender is joined with every recipient, but not with those who sent it beside them
+        for (const [sender, recipient] of senders.flatMap(s => recipients.map(r => [s, r]))) {
+            const from = personKey(sender);
             const to = personKey(recipient);
-            if (to) touch(to, recipient, letter.year);
             // A letter to oneself or with one side unknown is no correspondence between two persons
             if (!from || !to || from === to) continue;
             const [a, b] = [from, to].sort();
@@ -1175,14 +1176,13 @@ export function mostConnectedPerson(letters) {
     };
     letters.forEach(letter => {
         letterParties(letter).forEach((person, key) => { entry(key, person).letters++; });
-        const from = personKey(letter.sender);
-        if (!from) return;
-        letterRecipients(letter).forEach(recipient => {
+        letterSenders(letter).forEach(sender => letterRecipients(letter).forEach(recipient => {
+            const from = personKey(sender);
             const to = personKey(recipient);
-            if (!to || to === from) return;
-            entry(from, letter.sender).partners.add(to);
+            if (!from || !to || to === from) return;
+            entry(from, sender).partners.add(to);
             entry(to, recipient).partners.add(from);
-        });
+        }));
     });
     let best = null;
     people.forEach(p => {

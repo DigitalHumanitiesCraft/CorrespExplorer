@@ -191,8 +191,9 @@ function updateViewTitle() {
     const group = groupOf(currentView);
     const selectedCorpus = () => hasActiveFilter() ? summarizeCorpus(filteredLetters, dataIndices) : corpusSummary;
     if (currentView === 'map') {
+        const unlocated = [...selectedCorpus().places.values()].filter(p => !p.located).length;
         // The map draws the places that have coordinates; the same count form as every title (rule 7)
-        title.textContent = `${countOf(Object.keys(placeAggregation).length, mapPlacesTotal, 'Orte', 'Orten')} auf der Karte`;
+        title.textContent = `${countOf(Object.keys(placeAggregation).length, mapPlacesTotal, 'Orte', 'Orten')} auf der Karte${unlocated ? `, ${unlocated.toLocaleString('de-DE')} ohne Koordinaten` : ''}`;
     } else if (currentView === 'spacetime') {
         const places = spacetimeCounts();
         title.textContent = places

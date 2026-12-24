@@ -461,13 +461,12 @@ function updateMissingCoordinatesBanner() {
 
     if (!banner || !countSpan) return;
 
-    // Count places without coordinates that have GeoNames IDs
-    let missingCount = 0;
+    // All places missing on the map are counted; only those with a GeoNames id can be looked up
+    const missingCount = Object.values(placesIndex).filter(p => isKnownPlace(p) && !p.lat).length;
     const missingIds = [];
 
     Object.values(placesIndex).forEach(place => {
         if (!place.lat && place.geonames_id) {
-            missingCount++;
             missingIds.push(place.geonames_id);
         }
     });
@@ -478,6 +477,7 @@ function updateMissingCoordinatesBanner() {
         countSpan.textContent = countOf(missingCount, total, missingCount === 1 && total === 1 ? 'Ort' : 'Orte', 'Orten');
         banner.classList.remove('hidden');
         banner.dataset.missingIds = JSON.stringify(missingIds);
+        elements.getById('resolve-coords-btn')?.classList.toggle('hidden', missingIds.length === 0);
     } else {
         banner.classList.add('hidden');
     }

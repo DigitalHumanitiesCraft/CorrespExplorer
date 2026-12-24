@@ -79,6 +79,11 @@ export function conflictingDay(value, text) {
     return value !== [parts[3], parts[2].padStart(2, '0'), parts[1].padStart(2, '0')].join('-');
 }
 
+// A wording in the old calendar names another day than the converted date beside it
+export function namesCalendar(text) {
+    return /julian|old style|alten stils/i.test(text || '');
+}
+
 function actionDate(element) {
     const a = element.attributes;
     const day = value => /^\d{4}-\d{2}-\d{2}$/.test(value) ? formatSingleDate(value) : value;
@@ -130,7 +135,7 @@ export function renderLetterEvidence(letter, { edition, source, provider, licenc
         externalLink(licence, 'Lizenz der Metadaten', 'licence')
     ].filter(Boolean);
     const dateWording = letter.dateWording && letter.dateWording !== letter.dateText &&
-        (letter.dateImplausible || letter.datePrecision !== 'day' || conflictingDay(letter.date, letter.dateWording))
+        (letter.dateImplausible || letter.datePrecision !== 'day' || namesCalendar(letter.dateWording) || conflictingDay(letter.date, letter.dateWording))
         ? letter.dateWording : '';
     const missingLicence = letter.file && !safeUrl(licence) ? field('Metadatenlizenz', 'Kein Lizenzlink angegeben.') : '';
     const origins = field('Edition', escapeHtml(letter.sourceCitation || edition), 'edition') +

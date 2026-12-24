@@ -201,7 +201,7 @@ Der `teiHeader` beschreibt das Briefverzeichnis selbst (`titleStmt` mit Titel un
 | Quelle | Was das Werkzeug daraus macht | Ort im Code |
 |---|---|---|
 | ID des Briefs | `correspDesc/@ref`, sonst `@key`, sonst `xml:id` des `correspDesc` oder des umgebenden Briefsatzes, zuletzt die Position | `extractLetter()` |
-| `correspAction type="sent"` | alle Personen und Körperschaften als `senders`, der erste als `sender`. Wer zugleich Empfänger ist, steht hinter den übrigen Absendern zurück | `extractSenders()` |
+| `correspAction type="sent"` | alle Personen und Körperschaften aller sendenden Handlungen als `senders`, Datum und Ort aus der Handlung, die sie nennt, der erste als `sender`. Wer zugleich Empfänger ist, steht hinter den übrigen Absendern zurück | `extractSenders()` |
 | `correspAction type="received"` | alle Empfänger aller empfangenden Handlungen als `recipients`, der erste als `recipient` | `extractLetter()` |
 | Empfangsdatierung | `receivedDates` bewahrt direkte Datumselemente mit Wortlaut, Attributen und Position der Empfangshandlung ab eins. Bei zusammengeführten Beschreibungen verweist `record` auf die jeweilige Beschreibung. Die Zeitachse verwendet weiterhin das Versanddatum. | `extractLetter()` |
 | weitere `correspAction` (etwa `forwarded`) | `furtherActions` mit Typ und Personen. `dateElements` und `placeElements` bewahren Wortlaut mit vereinheitlichten Leerzeichen und Attribute der eigenen direkten Datums- und Ortselemente. Nur ein gesonderter Versand- oder Empfangsbeleg macht die Person zum Briefpartner | `extractFurtherActions()` |

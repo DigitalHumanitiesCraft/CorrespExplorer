@@ -294,7 +294,7 @@ function haystackOf(letter) {
     if (text === undefined) {
         text = searchableText([
             ...letterParties(letter).map(p => p.name), letter.place_sent?.name,
-            ...(letter.placeAlternatives || []).map(p => p.name),
+            ...(letter.placeAlternatives || []).map(p => p.name), ...(letter.places_received || []).map(p => p.name),
             ...(letter.addresses || [letter.address]), letter.postmark, letter.signature, ...dateSearchTerms(letter), letter.dateSupplied,
             letter.language?.label || (letter.language?.code ? languageLabel(letter.language.code) : ''),
             letter.id
@@ -722,7 +722,7 @@ function letterRowHtml(letter, { centre = null, compactDate = false } = {}) {
     const direction = letterDirection(letter, centre?.key);
     const who = direction
         ? `<span class="lv-dir">${direction.dir === 'to' ? 'an' : 'von'}</span> <span class="lv-name">${namesHtml(direction.others)}</span>`
-        : `<span class="lv-name">${formatPersonName(letter.sender?.name, letter.sender?.precision)}</span>
+        : `<span class="lv-name">${namesHtml(letterSenders(letter))}</span>
            <span class="letter-arrow" role="img" aria-label="an"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
            <span class="lv-name">${namesHtml(letterRecipients(letter))}</span>`;
 
@@ -881,7 +881,7 @@ export function showLetterDetail(record, pair = null) {
 
     if (!modal || !body) return;
 
-    const sender = letter.sender?.name || 'Unbekannt';
+    const sender = letterSenders(letter).map(s => s.name).join('; ') || 'Unbekannt';
     const recipient = letterRecipients(letter).map(r => r.name).join('; ') || 'Unbekannt';
     title.textContent = `${sender} an ${recipient}`;
 
@@ -896,9 +896,7 @@ export function showLetterDetail(record, pair = null) {
 
     html += '<div class="letter-detail-section">';
     html += '<h4>Grunddaten</h4>';
-    html += detailRow('Absender', personInTool(letter.sender));
-    // The source names several senders, such as a person and a publishing house
-    if (letter.senders) html += detailRow('Absender laut Quelle', letter.senders.map(p => escapeHtml(p.name)).join('; '));
+    html += detailRow('Absender', letterSenders(letter).map(p => personInTool(p)).join('; ') || buildPersonLink(null));
     html += detailRow('Empfänger', letterRecipients(letter).map(p => personInTool(p)).join('; ') || buildPersonLink(null));
     if (letter.language?.label) html += detailRow('Sprache', escapeHtml(letter.language.label));
     html += renderLetterEvidence(letter, deps.getLetterEvidenceContext(letter), buildPersonLink);

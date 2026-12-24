@@ -43,8 +43,16 @@ Ohne Entscheidung möglich:
 - Der Ladefortschritt einer Person aus correspSearch, der erste offene Punkt unter [Aussagen der Oberflächen](plan.md#falsche-oder-irreführende-aussagen-der-oberflächen), den er nicht entscheiden muss.
 - Briefzahl je Person im Register der Bestandssuche ([plan.md](plan.md#abschluss-von-0100)). Der Lauf dauert mehrere Stunden und teilt sich das Rate-Limit von correspSearch mit dem Browser.
 - Die [ausstehenden Prüfungen](plan.md#ausstehende-prüfungen), soweit der Rechner sie zulässt.
+- Aus der Erprobung mit fremden Beständen (Eintrag 2026-12-24) offen: Platzhalter wie „?“ und „Unbekannt“ stehen in der Personenliste wie eine Person. Der Vergleich zweier Zeiträume nennt keine häufigsten Personen und sagt nicht, welche Briefe er auslässt. Empfangsorte fehlen auf Karte und Ortsliste. Wikidata-Verweise gelten nicht als Normdaten. Das Netzwerk zeigt bei Beständen um eine Person kaum mehr als die Liste.
 
 ## Einträge
+
+### 2026-12-24 Vier fremde CMIF-Bestände im Browser erprobt
+
+- Anlass: Frage des Operators, ob der Explorer mit echten CMIF-Daten sinnvoll ist. Vier Subagents bearbeiteten im Browser Forschungsfragen zu Katharina II. (CatCor), Edvard Munch (eMunch), den Exile Letters und der Grazer Nuntiatur und verglichen die Antworten mit dem XML.
+- Befund: Umfang, Zeitverlauf, Briefpartner und der Weg zur Edition sind in allen vier Beständen zu finden. Falsch waren Bestände mit mehreren Absendern. Stand jeder Absender in einer eigenen `correspAction`, gingen die weiteren Absender und ein dort genanntes Datum verloren, sonst zählten Übersicht, Suche und Netzwerk nur den ersten.
+- Korrigiert: Alle Absender zählen in Übersicht, Register, Suche, Liste, Netzwerk und Export. Orte ohne Koordinaten stehen in Raum-Zeit nicht mehr bei 0/0. „Zurück“ hebt nach einem Import zuerst den Filter auf. „Koordinaten nachladen“ endet auch ohne Treffer. Übersicht und Karte nennen, was in ihnen fehlt. Der Briefdialog zeigt den Wortlaut julianischer Daten. Die Briefsuche findet auch Empfangsorte.
+- Belege: Neue Tests in `test-cmif-parser.js` und `test-spacetime.js`. Die Personenzahlen von Munch und Exile Letters stimmen nach der Korrektur mit dem XML überein.
 
 ### 2026-12-24 Importdialog sagt, was er ergänzt und wie lange es dauert
 
