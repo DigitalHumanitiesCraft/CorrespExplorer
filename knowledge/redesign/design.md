@@ -127,6 +127,8 @@ Rows are a list that can be walked with the arrow keys, up and down between rows
 | Person profile | Letters from, to and about a person on one axis | an opened row with a third lane for mentions |
 | Topic grid and places by years | Many rows on one time axis | rows by topic and by place |
 | Start figure of v0.9.0 with one letter numbered through all figures | It shows what a single letter contributes to each part | an open letter is marked in every visible part at once |
+| The label of a single letter in `d38b4c8` | Its place in the exchange, "66. von 174 Briefen zwischen beiden" | the open letter names its position in the exchange |
+| Topics as ridgelines in `34fedd9` | A chosen topic also marked the letters it shares with other topics | with rows by topic, the chosen letters are marked in every row they belong to |
 | Space and time seen from the front | Places in geographic order, each with its years | rows by place can be ordered by longitude |
 | Letter calendar with a row for letters without an exact day | Missing dates can be chosen like dates | the number at the end of a row opens the undated letters |
 | Circle around the central person | One picture of the whole holding | the strip of all exchanges, to be tested against the circle |

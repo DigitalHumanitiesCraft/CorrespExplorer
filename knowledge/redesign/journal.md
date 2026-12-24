@@ -18,7 +18,7 @@ related: [plan]
 
 ## Open
 
-- Gate 1 waits for the operator: which earlier visualizations he valued, the guiding idea, and the consent to the deletions listed in `research-artefacts/redesign-2026-12/loss-list.md`.
+- Gate 1 waits for the operator: which earlier visualizations they valued, the guiding idea, and the consent to the deletions listed in `research-artefacts/redesign-2026-12/loss-list.md`.
 - Open since the harvest: whether small built letters may be used in tests, although the project rule forbids them. Until a decision only real files are used.
 - Open since the harvest: the rule that equal letters in different files are named and never merged was decided by a session and never confirmed.
 - Whether the page on five letters in two Schönbach editions stays.
