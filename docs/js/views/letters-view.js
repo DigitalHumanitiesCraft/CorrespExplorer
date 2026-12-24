@@ -10,7 +10,7 @@ import { dateSearchTerms, formatDateWithPrecision, formatPersonName, formatPlace
 import { LANGUAGE_COLORS, LETTER_FEATURES, NO_LANGUAGE, isRestLanguage, languageLabel } from '../constants.js';
 import { state, isLetterBetween } from '../state-manager.js';
 import { elements } from '../dom-cache.js';
-import { findEgo } from './network-view.js';
+import { findEgo } from '../network-model.js';
 import { authorityUrl, buildCorrespSearchUrl, buildPersonLink, buildPlaceLink, correspSearchLink, detailRow, toggleBasketButton } from './view-support.js';
 import { mountCalendar } from './letters-calendar.js';
 import { countOf } from '../selection-ui.js';

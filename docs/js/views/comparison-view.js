@@ -1,7 +1,7 @@
 // Comparison View
 // Side-by-side comparison of persons, periods, or places
 
-import { findEgo } from './network-view.js';
+import { findEgo } from '../network-model.js';
 import { openLetterEvidence, setDrawerOpen, shownEvidence } from './letters-drawer.js';
 import { renderExchangeYearChart } from './exchange-year-chart.js';
 import { languageLabel } from '../constants.js';

@@ -21,7 +21,7 @@ import { axisYear, datedYearRange, debounce, escapeHtml, safeUrl, downloadFile, 
 import { dateSearchTerms, formatDateWithPrecision, formatSingleDate, formatPlaceName, sharedLetterLabel, plural } from './formatters.js';
 import { lettersToCsv, letterExportRow } from './export.js';
 import { readTokens } from './views/view-support.js';
-import { letterPairs } from './views/network-view.js';
+import { letterPairs } from './network-model.js';
 
 // State
 let uploadIdentity = null;

@@ -14,7 +14,7 @@ import { renderDataTable } from './view-support.js';
 import { axisInterval, binLetters, letterSide } from './timeline-view.js';
 import { openLetterEvidence } from './letters-drawer.js';
 import { showLetterDetail } from './letters-view.js';
-import { findEgo } from './network-view.js';
+import { findEgo } from '../network-model.js';
 
 const DAY_MS = 86400000;
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];

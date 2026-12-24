@@ -4,7 +4,8 @@
 
 import { parseCMIF } from '../cmif-parser.js';
 import { NETWORK_DEFAULTS } from '../constants.js';
-import { defaultNetworkThreshold, buildContemporariesNetwork, buildCorrespondenceNetwork, buildTopicsNetwork, findEgo, networkWithoutEgo } from '../views/network-view.js';
+import { defaultNetworkThreshold } from '../views/network-view.js';
+import { buildContemporariesNetwork, buildCorrespondenceNetwork, buildTopicsNetwork, findEgo, networkWithoutEgo } from '../network-model.js';
 import { personKey } from '../utils.js';
 import { renderDataTable } from '../views/view-support.js';
 import { assert } from './test-runner.js';

@@ -12,7 +12,7 @@ import { safeUrl, datedYearRange, axisYear, placeKey, letterParties, namedPerson
 import { state } from '../state-manager.js';
 import { formatNumber as number, unnamedNote } from '../formatters.js';
 import { readTokens } from './view-support.js';
-import { findEgo, buildEgoNetwork } from './network-view.js';
+import { findEgo, buildEgoNetwork } from '../network-model.js';
 import { subjectProfiles, topEntries } from './topics-view.js';
 import { loadLand, mapFrame, frameProjection, landPath } from '../mini-figures.js';
 import { countOf, renderLanguageKey, languageColor, languageCategory, CHOOSABLE, OVER_MARK } from '../selection-ui.js';

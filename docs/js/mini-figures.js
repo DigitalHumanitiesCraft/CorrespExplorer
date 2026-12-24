@@ -92,10 +92,10 @@ export function landPath(features, frame, project) {
 }
 
 /**
- * The geometry of the explorer's correspondence circle (egoGeometry() of views/network-view.js),
+ * The geometry of the explorer's correspondence circle (egoGeometry() of network-model.js),
  * sized to a small figure: the rim fills it, and with an outer ring the rows of mentioned persons
  * sit just outside the rim
- * @param {{egoGeometry: Function}} network - the module views/network-view.js
+ * @param {{egoGeometry: Function}} network - the module with egoGeometry()
  * @param {number} width
  * @param {number} height
  * @param {boolean} hasOuter

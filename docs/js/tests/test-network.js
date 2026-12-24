@@ -1,12 +1,12 @@
 // Test Suite: Ego network
-// The pure parts of the correspondence circle of network-view.js: the default centre, the counts
+// The pure parts of the correspondence circle (network-model.js): the default centre, the counts
 // of the two levels, ties of mentions only from the writer, and a geometry in which distance
 // follows the letters, angle follows the first year, the second level moves nothing and names
 // do not overlap
 
 import { parseCMIF } from '../cmif-parser.js';
 import { subjectProfiles } from '../views/topics-view.js';
-import { buildTopicsNetwork, buildEgoNetwork, chordHitWidth, chordPaintOrder, egoGeometry, egoLayout, mostConnectedPerson, placeEgoLabels } from '../views/network-view.js';
+import { buildTopicsNetwork, buildEgoNetwork, chordHitWidth, chordPaintOrder, egoGeometry, egoLayout, mostConnectedPerson, placeEgoLabels } from '../network-model.js';
 import { personKey, letterRecipients } from '../utils.js';
 import { assert } from './test-runner.js';
 

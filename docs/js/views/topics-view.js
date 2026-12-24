@@ -17,7 +17,7 @@ import { state } from '../state-manager.js';
 import { formatShare, topicTotals } from './persons-view.js';
 import { renderDataTable } from './view-support.js';
 import { formatNumber as fmt, plural, unnamedNote } from '../formatters.js';
-import { findEgo } from './network-view.js';
+import { findEgo } from '../network-model.js';
 
 const ORDERS = ['peak', 'size', 'first'];
 const VARIANTS = ['grid', 'treemap'];

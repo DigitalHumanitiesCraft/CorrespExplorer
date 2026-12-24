@@ -6,7 +6,7 @@ import { calendarBuckets } from './letters-calendar.js';
 import { sortLetters } from './letters-view.js';
 import { contextText, correspondenceContext, lifeDatesOf, openEnrichmentModal, personAge } from './chronik-view.js';
 import { renderDataTable } from './view-support.js';
-import { findEgo } from './network-view.js';
+import { findEgo } from '../network-model.js';
 import { letterSide } from './timeline-view.js';
 
 const count = n => plural(n, 'Brief', 'Briefe');

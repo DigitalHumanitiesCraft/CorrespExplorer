@@ -4,7 +4,7 @@
 import { parseCMIF } from '../cmif-parser.js';
 import { letterParties, personKey, isKnownPlace, onlyMentioned, isUnnamedPerson } from '../utils.js';
 import { summarizeCorpus } from '../research-paths.js';
-import { findEgo, buildCorrespondenceNetwork, buildEgoNetwork, buildContemporariesNetwork, mostConnectedPerson } from '../views/network-view.js';
+import { findEgo, buildCorrespondenceNetwork, buildEgoNetwork, buildContemporariesNetwork, mostConnectedPerson } from '../network-model.js';
 import { aggregateLettersByPlace } from '../views/map-view.js';
 import { indexPlaces, countLettersByPlace } from '../views/places-view.js';
 import { basketSelectionForView } from '../knowledge-path.js';
