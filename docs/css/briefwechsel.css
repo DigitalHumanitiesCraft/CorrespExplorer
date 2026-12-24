@@ -6,7 +6,6 @@ header a,h1,h2 { font-family: Georgia,serif; }
 header a { font-size:1.35rem; font-weight:bold; } a { color:#8f3e30; }
 main { max-width:100rem; margin:auto; padding-block:1.5rem 4rem; }
 h1 { margin:0; font-size:clamp(1.7rem,3vw,2.8rem); } h2 { margin:.6rem 0 .25rem; font-size:1.25rem; }
-main>p { margin:.25rem 0 1rem; }
 .filters,.legend { display:flex; flex-wrap:wrap; gap:.45rem 1.5rem; align-items:center; }
 .filters { padding-bottom:1rem; } select,button { font:inherit; } select { max-width:min(22rem,87vw); display:block; padding:.25rem; }
 .legend { font-size:.86rem; padding:.5rem 0; }
@@ -23,7 +22,7 @@ main>p { margin:.25rem 0 1rem; }
 .summary {display:flex; gap:1rem; align-items:baseline; flex-wrap:wrap; } .summary button { background:none; border:0; color:#843e30; text-decoration:underline; padding:0; cursor:pointer;}
 :focus-visible { outline:2px solid #12678f; outline-offset:1px; }
 #results {border-top:1px solid #b6b4aa; padding-top:.7rem; } #results details {padding:.45rem 0;border-bottom:1px solid #d6d2c8;} summary {cursor:pointer;} .detail {margin:.5rem 1.2rem;}
-@media(max-width:650px){header{font-size:.8rem}.bin{padding-inline:1px} .ticks span{font-size:.62rem}.filters label{max-width:100%} }
+@media(max-width:650px){header{font-size:.8rem}.bin{height:5.5rem;padding-inline:1px} .ticks span{font-size:.62rem;justify-self:center}.filters label{max-width:100%} }
 
 .comparison-tools {display:flex; align-items:baseline; justify-content:space-between; gap:.4rem 2rem; flex-wrap:wrap;}
 .filter-disclosure {max-width:100%;}
@@ -31,7 +30,7 @@ main>p { margin:.25rem 0 1rem; }
 .filter-disclosure[open] .filters {padding:.5rem 0;}
 .summary span,.summary button {font-size:.84rem;}
 #results:empty {border:0;}
-@media(max-width:650px){.summary{gap:.15rem .6rem;} .summary h2 {width:100%;} .bin{height:5.5rem;} .ticks span:first-child{text-align:left;} .ticks span:last-child{justify-self:end;}}
+@media(max-width:650px){.summary{gap:.15rem .6rem;} .summary h2 {width:100%;} .ticks span:first-child{text-align:left;} .ticks span:last-child{justify-self:end;}}
 .back-to-plot {padding:.25rem 0; border:0; color:var(--color-link); background:transparent; text-decoration:underline; cursor:pointer;}
 .record {border-bottom:1px solid var(--color-border-light);}
 #results .record details {border:0;}
@@ -52,5 +51,4 @@ main>p { margin:.25rem 0 1rem; }
     .filters select {max-width:100%;}
     .legend {order:2; flex-basis:100%;}
     .year-reading {font-size:.85rem; gap:.1rem .3rem;}
-    .ticks span {justify-self:center;}
 }

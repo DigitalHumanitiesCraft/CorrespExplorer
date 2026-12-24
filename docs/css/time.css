@@ -2,6 +2,10 @@
    period in its finest legible resolution. Colours follow design.md: language colours for data,
    --color-primary only for what is chosen or under the pointer, --color-data without languages. */
 
+#timeline-table {
+    flex-shrink: 0;
+}
+
 #timeline-view.active {
     min-height: 0;
     overflow-y: auto;
@@ -271,7 +275,6 @@
 .tv-chart-key > .view-key:not(:empty) + .tv-legend:not(:empty) {
     margin-block-start: var(--space-sm);
 }
-
 
 #timeline-key {
     padding: 0;

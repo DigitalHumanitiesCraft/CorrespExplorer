@@ -1,5 +1,244 @@
-/* Ego network of the network view (network-view.js): the correspondence circle. The rules of
-   the mode "Gesamt" stay in explore.css. Loaded after explore.css, so equal specificity wins here. */
+/* Ego network of the network view (network-view.js): the correspondence circle. The
+   rules both modes share and those of the mode "Gesamt" stand first, so the circle wins at equal
+   specificity. */
+
+.network-controls {
+    display: flex;
+    gap: var(--space-lg);
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--color-bg-light);
+    border-radius: var(--radius-md);
+}
+
+.network-control-group {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+/* Phones: the controls stack, after the base rules so they win */
+@media (max-width: 767px) {
+    .network-controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-sm);
+    }
+
+    .network-control-group {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+.network-control-group label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+    white-space: nowrap;
+}
+
+.network-control-group input[type="number"] {
+    width: 60px;
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+}
+
+.network-control-group select {
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    background: var(--color-bg);
+}
+
+/* Network slider styles */
+.network-slider-group {
+    min-width: 200px;
+}
+
+.network-slider {
+    width: 100px;
+    height: 24px;
+    cursor: pointer;
+    accent-color: var(--color-primary);
+}
+
+.slider-value {
+    min-width: 24px;
+    text-align: center;
+    font-weight: 600;
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+}
+
+.checkbox-inline {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.checkbox-inline input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: var(--color-primary);
+}
+
+.network-graph {
+    flex: 1;
+    min-height: 400px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.network-graph svg {
+    display: block;
+}
+
+.network-graph .node {
+    cursor: pointer;
+}
+
+.network-graph .node:hover circle {
+    stroke: var(--color-primary);
+    stroke-width: 3px;
+}
+
+/* SVG nodes: outline does not follow SVG shapes reliably, so focus is a stroke */
+.network-graph .node:focus-visible circle,
+#network-graph .node:focus-visible circle {
+    stroke: var(--color-text);
+    stroke-width: 3px;
+}
+
+.network-graph .node:focus-visible,
+#network-graph .node:focus-visible {
+    outline: none;
+}
+
+.network-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--color-text-light);
+    text-align: center;
+    padding: var(--space-xl);
+}
+
+.network-empty i {
+    font-size: var(--font-size-3xl);
+    margin-bottom: var(--space-md);
+    opacity: 0.3;
+}
+
+.network-empty p {
+    margin: var(--space-xs) 0;
+}
+
+.network-legend {
+    display: flex;
+    gap: var(--space-lg);
+    justify-content: center;
+    padding: var(--space-md);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-xs);
+    font-size: var(--font-size-sm);
+}
+
+.legend-circle {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid white;
+}
+
+.legend-network-contemporary {
+    background: var(--color-data);
+}
+
+.legend-gradient {
+    display: inline-block;
+    width: 80px;
+    height: 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+}
+
+.legend-years {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-light);
+    margin-left: var(--space-xs);
+}
+
+.legend-size-hint {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-light);
+    margin-top: var(--space-xs);
+}
+
+.legend-size-hint i {
+    font-size: var(--font-size-xs);
+    margin-right: var(--space-xs);
+    vertical-align: middle;
+}
+
+.network-coverage {
+    margin-bottom: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--color-bg-light);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-light);
+    text-align: center;
+}
+
+/* Sentence on an ego-centred star with the switch that shows the other relations */
+.network-ego-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-lg);
+    margin-bottom: var(--space-sm);
+    padding-left: var(--space-sm);
+    border-left: 3px solid var(--color-border-control);
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+}
+
+/* Two ids outrank the placeholder rule for paragraphs of #network-view in style.css */
+#network-view #network-ego-text {
+    margin: 0;
+    padding: 0;
+    flex: 1 1 24rem;
+    text-align: start;
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+}
+
+.legend-hint {
+    font-size: var(--font-size-xs);
+    margin-top: var(--space-xs);
+    color: var(--color-text-light);
+    font-style: italic;
+}
 
 /* The circle and its searchable directory share a row on larger screens. */
 #network-view.active {
@@ -10,6 +249,7 @@
 
 .network-container {
     display: grid;
+    height: calc(100dvh - var(--navbar-height));
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     padding: var(--space-sm) var(--space-md);
@@ -23,11 +263,6 @@
 
 .network-container:not(.network-container--ego) .ego-directory {
     display: none;
-}
-
-.network-container--ego .network-graph {
-    border: 0;
-    border-radius: 0;
 }
 
 .ego-directory {
@@ -152,6 +387,8 @@
 }
 
 .network-container--ego .network-graph {
+    border: 0;
+    border-radius: 0;
     position: relative;
     flex: none;
     /* Fallback until the first measurement of the actual drawer and visible controls. */
@@ -443,7 +680,7 @@
 }
 
 /* The nodes also carry the class "node" of the whole network; its hover and focus rules in
-   explore.css would set a wide stroke, hence the stronger selectors here */
+   the mode "Gesamt" would set a wide stroke, hence the stronger selectors here */
 .network-graph .ego-node:hover .ego-mark,
 .network-graph .ego-node.is-near .ego-mark {
     stroke: var(--color-text);

@@ -1,0 +1,275 @@
+/* Comparison of two persons, periods or places (views/comparison-view.js). The years of two
+   exchanges are in exchange-year-chart.css. */
+
+#comparison-view.active {
+    overflow-y: auto;
+}
+
+.comparison-container {
+    width: 100%;
+    padding: var(--space-lg);
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Auswahl-Bereich */
+.comparison-selectors {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: var(--space-lg);
+    align-items: start;
+    margin-bottom: var(--space-xl);
+}
+
+.comparison-selector label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: var(--space-sm);
+    color: var(--color-text);
+}
+
+.comparison-vs {
+    display: flex;
+    align-items: center;
+    padding-top: 30px;
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    color: var(--color-text-light);
+}
+
+.comparison-quick-select {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-sm);
+}
+
+.comparison-quick-btn {
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-light);
+    color: var(--color-text);
+    font-size: var(--font-size-xs);
+    cursor: pointer;
+    transition: var(--transition-fast);
+    transition-property: var(--transition-properties);
+}
+
+.comparison-quick-btn:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary-dark);
+}
+
+#comparison-view:not([data-exchange-layout="true"]) .comparison-selector--third {
+    display: none;
+}
+
+#comparison-view[data-exchange-layout="true"] .comparison-selectors {
+    grid-template-columns: 1fr auto 1fr 1fr;
+}
+
+/* Ergebnis-Panels */
+.comparison-panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-lg);
+    margin-bottom: var(--space-xl);
+}
+
+.comparison-panel {
+    padding-top: var(--space-md);
+    border-top: 2px solid var(--color-border);
+}
+
+.comparison-panel h3 {
+    margin: 0 0 var(--space-md) 0;
+    font-size: var(--font-size-lg);
+    color: var(--color-text);
+    border-bottom: 1px solid var(--color-border-light);
+    padding-bottom: var(--space-sm);
+}
+
+.comparison-metric {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+}
+
+.comparison-metric .metric-value {
+    font-size: var(--font-size-xl);
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.comparison-metric .metric-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+}
+
+.comparison-metric-list {
+    margin-top: var(--space-md);
+}
+
+.comparison-metric-list .metric-label {
+    font-weight: 600;
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    margin-bottom: var(--space-xs);
+    display: block;
+}
+
+.comparison-metric-list ul {
+    margin: 0;
+    padding-left: var(--space-md);
+}
+
+.comparison-metric-list li {
+    font-size: var(--font-size-sm);
+    margin-bottom: var(--space-xs);
+}
+
+.comparison-metric-list .metric-count {
+    color: var(--color-text-light);
+}
+
+/* Ueberschneidungen */
+.comparison-overlap {
+    background: var(--color-bg-light);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-lg);
+}
+
+.comparison-overlap h3 {
+    margin: 0 0 var(--space-md) 0;
+    font-size: var(--font-size-md);
+    color: var(--color-text);
+}
+
+.overlap-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) 0;
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+.overlap-item:last-child {
+    border-bottom: none;
+}
+
+.overlap-item i {
+    color: var(--color-text-light);
+    width: 20px;
+}
+
+.overlap-topics {
+    flex-wrap: wrap;
+}
+
+.overlap-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-xs);
+    width: 100%;
+}
+
+.overlap-tag {
+    padding: 2px var(--space-xs);
+    background: var(--color-bg-light);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+}
+
+.overlap-more {
+    color: var(--color-text-light);
+    font-size: var(--font-size-xs);
+}
+
+.overlap-none {
+    color: var(--color-text-light);
+    font-style: italic;
+}
+
+.overlap-clickable {
+    cursor: pointer;
+    transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.overlap-clickable:hover {
+    background: var(--color-border-light);
+    transform: translateX(4px);
+}
+
+.overlap-arrow {
+    margin-left: auto;
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+}
+
+.overlap-clickable:hover .overlap-arrow {
+    opacity: 1;
+}
+
+/* Show Letters Button */
+.btn-show-letters {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-top: var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    transition: background var(--transition-fast);
+}
+
+.btn-show-letters:hover {
+    background: var(--color-primary-dark);
+}
+
+/* Platzhalter */
+.comparison-placeholder {
+    text-align: center;
+    padding: var(--space-3xl);
+    color: var(--color-text-light);
+}
+
+.comparison-placeholder i {
+    font-size: var(--font-size-3xl);
+    margin-bottom: var(--space-md);
+    opacity: 0.5;
+}
+
+/* Responsive */
+@media (max-width: 767px) {
+    .comparison-selectors {
+        grid-template-columns: 1fr;
+    }
+
+    .comparison-vs {
+        justify-content: center;
+        padding: var(--space-sm) 0;
+    }
+
+    #comparison-view[data-exchange-layout="true"] .comparison-selectors {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-sm);
+        margin-bottom: var(--space-sm);
+    }
+
+    #comparison-view[data-exchange-layout="true"] .comparison-vs {
+        display: none;
+    }
+
+    .comparison-panels {
+        grid-template-columns: 1fr;
+    }
+}

@@ -73,18 +73,12 @@
     text-underline-offset: .16em;
 }
 
-.filter-sidebar__reset[aria-disabled="true"] {
-    color: var(--color-text-light);
-    cursor: default;
-}
-
 .filter-sidebar :focus-visible {
     outline: 2px solid var(--color-info);
     outline-offset: 2px;
 }
 
-.filter-sidebar__fields,
-.filter-sidebar__field {
+.filter-sidebar__fields {
     display: grid;
     gap: var(--space-sm);
     min-inline-size: 0;
@@ -97,7 +91,7 @@
     border: 0;
 }
 
-.filter-sidebar :is(.filter-sidebar__field > label, .filter-sidebar__disclosure > summary, legend) {
+.filter-sidebar :is(.filter-sidebar__disclosure > summary, legend) {
     font-weight: 600;
 }
 
@@ -105,10 +99,6 @@
     min-block-size: 32px;
     padding-block: var(--space-xs);
     cursor: pointer;
-}
-
-.filter-sidebar__disclosure > .filter-sidebar__field {
-    margin-block: var(--space-sm);
 }
 
 .filter-sidebar__years {

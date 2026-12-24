@@ -4,12 +4,137 @@
    letters scroll past. Rows align in columns, so the eye can run down dates, places or languages.
    Groups are set apart by a hairline, rows by whitespace only. */
 
+/* The participants are the button that opens the letter; it reads as plain text */
+.letter-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.letter-arrow {
+    color: var(--color-text-light);
+    margin: 0 var(--space-sm);
+}
+
+.letter-date {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+    white-space: nowrap;
+}
+
+.btn-letter-basket {
+    background: transparent;
+    border: none;
+    color: var(--color-text-light);
+    cursor: pointer;
+    padding: var(--space-xs);
+    font-size: var(--font-size-sm);
+    transition: color var(--transition-fast), transform var(--transition-fast);
+    min-width: 24px;
+    min-height: 24px;
+    flex-shrink: 0;
+}
+
+.btn-letter-basket:hover {
+    color: var(--color-warning);
+    transform: scale(1.2);
+}
+
+.btn-letter-basket:not(.in-basket) i {
+    font-weight: 400;
+}
+
+.btn-letter-basket.in-basket {
+    color: var(--color-warning);
+}
+
+.btn-letter-basket.in-basket:hover {
+    color: var(--color-text-light);
+}
+
+.letter-meta {
+    display: flex;
+    gap: var(--space-md);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+}
+
+.letter-meta span {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+/* Letter card date styling for imprecise dates */
+.letter-date.date-imprecise {
+    color: var(--color-warning);
+}
+
+.letter-date.date-range {
+    color: var(--color-text-light);
+}
+
+.letter-date.date-uncertain {
+    color: var(--color-error);
+}
+
+.lv-mentioned button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-link);
+    font: inherit;
+    cursor: pointer;
+}
+
+.lv-mentioned button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+#letters-view .view-header {
+    padding: 0;
+    border: none;
+}
+
+/* Empty State */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-3xl);
+    color: var(--color-text-light);
+    text-align: center;
+}
+
+.empty-state > i {
+    font-size: var(--font-size-3xl);
+    margin-bottom: var(--space-md);
+    opacity: 0.5;
+}
+
 /* The scrolling list is the reference of the groups' offsets, which the figure and the jumps read */
 .lv-scroll {
     position: relative;
     --lv-label-width: 4.5rem;
     /* Estimated height of a row not yet written; letters-view.js replaces it by the measured one */
     --lv-row-height: 26px;
+    /* Columns: star, date, persons, place, language, what the source records beyond that. Every row of
+       a list has the same tracks, so the columns line up across rows and groups. */
+    --lv-date: 6rem;
+    --lv-who: minmax(9rem, 3fr);
+    --lv-where: minmax(6rem, 2fr);
+    --lv-lang: 8rem;
+    --lv-notes: minmax(0, 4fr);
 }
 
 #letters-list.lv-scroll {
@@ -61,16 +186,6 @@
 /* Room for rows not yet written, so the scroll bar and a jump reach every letter */
 .lv-pending {
     height: calc(var(--rows) * var(--lv-row-height));
-}
-
-/* Columns: star, date, persons, place, language, what the source records beyond that. Every row of
-   a list has the same tracks, so the columns line up across rows and groups. */
-.lv-scroll {
-    --lv-date: 6rem;
-    --lv-who: minmax(9rem, 3fr);
-    --lv-where: minmax(6rem, 2fr);
-    --lv-lang: 8rem;
-    --lv-notes: minmax(0, 4fr);
 }
 
 /* A date order leaves the year of a plain date to the label of its group */
@@ -437,4 +552,106 @@
     .lc-count { font-size: .62rem; }
     .lc-day { display: flex; justify-content: space-evenly; align-items: baseline; padding: 2px 1px; }
     .lc-count::before { content: '×'; }
+}
+
+/* Letter Detail Modal */
+.letter-detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+}
+
+.letter-detail-section {
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: var(--space-md);
+}
+
+.letter-detail-section h4 {
+    margin: 0 0 var(--space-sm) 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+    text-transform: none;
+    letter-spacing: 0.5px;
+}
+
+.letter-detail-row {
+    display: flex;
+    gap: var(--space-md);
+    margin-bottom: var(--space-sm);
+}
+
+.letter-detail-row:last-child {
+    margin-bottom: 0;
+}
+
+.letter-detail-label {
+    font-weight: 600;
+    color: var(--color-text);
+    /* The label column of .letter-evidence__fields, which follows in the same section */
+    min-width: 7.5rem;
+    flex-shrink: 0;
+}
+
+.letter-detail-value {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--color-text);
+}
+
+.letter-detail-value a {
+    color: var(--color-link);
+    text-decoration: none;
+}
+
+.letter-detail-value a:hover {
+    text-decoration: underline;
+}
+
+.letter-detail-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+}
+
+.letter-detail-tag {
+    display: inline-block;
+    padding: calc(var(--space-xs) / 2) var(--space-sm);
+    background: var(--color-bg-light);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    color: var(--color-text);
+}
+
+.letter-detail-tag a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.letter-detail-tag a:hover {
+    color: var(--color-primary-dark);
+}
+
+.letter-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-md);
+    padding-top: var(--space-md);
+}
+
+.letter-detail-actions .btn {
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+/* correspSearch Links in Letter Detail */
+.corresp-search-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-sm);
+    width: 100%;
 }

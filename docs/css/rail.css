@@ -107,26 +107,6 @@
     color: var(--color-text-light);
 }
 
-.letters-drawer__line .selection-sentence {
-    flex: 1;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    font-size: var(--font-size-sm);
-    color: var(--color-text);
-}
-
-.letters-drawer__line .selection-sentence__lead {
-    display: inline;
-    margin-right: var(--space-xs);
-    font-size: var(--font-size-sm);
-    font-weight: 400;
-    color: var(--color-text-light);
-}
-
 .content-wrapper:has(> .filter-sidebar:not([hidden])) #reset-filters {
     display: none;
 }
@@ -281,12 +261,6 @@
 #explore-sidebar[data-part="holding"] {
     inset-block-start: calc(var(--space-xl) + var(--space-sm));
     inset-inline: var(--space-md) auto;
-}
-
-#explore-sidebar .rail__group:first-child {
-    margin-top: 0;
-    padding-top: 0;
-    border-top: none;
 }
 
 .letters-drawer__open-label {

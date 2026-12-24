@@ -276,6 +276,11 @@
     font-variant-numeric: tabular-nums;
 }
 
+.dash-open > span::after {
+    content: ' ↗';
+    color: var(--color-link);
+}
+
 .dash-open:hover > span,
 .dash-open:focus-visible > span {
     color: var(--color-link);

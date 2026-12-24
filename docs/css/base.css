@@ -74,23 +74,6 @@ select:focus-visible {
     transform: none;
 }
 
-/* Precision icon colours for the legend on about.html, same tokens as the icons in the views */
-.color-warning {
-    color: var(--color-warning);
-}
-
-.color-info {
-    color: var(--color-secondary);
-}
-
-.color-error {
-    color: var(--color-error);
-}
-
-.color-muted {
-    color: var(--color-text-light);
-}
-
 /* ==========================================
  * RESET
  * ========================================== */
@@ -143,34 +126,6 @@ a:hover {
 
 /* A link inside a sentence differs from its text by less than 3:1, so it keeps the underline
    (WCAG 1.4.1, technique G183). Links in lists, rows and navigation show it on hover and focus. */
-p a:not(.btn),
-.overview-source-inline a,
-.about-section li a:not(.btn) {
+p a:not(.btn) {
     text-decoration: underline;
-}
-
-/* ==========================================
- * CODE & PRE
- * ========================================== */
-
-code {
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-    background: var(--color-bg-light);
-    padding: 2px 6px;
-    border-radius: var(--radius-sm);
-}
-
-pre {
-    font-family: var(--font-mono);
-    background: var(--color-bg-light);
-    border: 1px solid var(--color-border-light);
-    border-radius: var(--radius-md);
-    padding: var(--space-md);
-    overflow-x: auto;
-}
-
-pre code {
-    background: none;
-    padding: 0;
 }

@@ -1,0 +1,307 @@
+/* Person list and the dialog of a person (views/persons-view.js). The profile on the time axis is in
+   person-profile.css, the rows of facts in the dialog are those of the letter dialog (letters.css). */
+
+/* Person Card */
+.person-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 1px solid var(--color-border-light);
+    cursor: pointer;
+    transition: var(--transition-fast);
+    transition-property: var(--transition-properties);
+}
+
+.person-card:hover {
+    background: var(--color-bg-light);
+}
+.person-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.person-name {
+    font-size: var(--font-size-sm);
+    margin-bottom: 2px;
+    font-weight: 600;
+    color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* The colour of a person's most frequent language, before the name */
+.person-name .lang-swatch {
+    display: inline-block;
+    margin-right: var(--space-sm);
+}
+
+/* The name opens the person's letters; it is a button but reads as the name */
+.person-filter-btn {
+    max-width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: inherit;
+    cursor: pointer;
+}
+
+.person-filter-btn:hover {
+    text-decoration: underline;
+}
+
+.person-stats {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+}
+
+.person-stats span {
+    margin-right: var(--space-md);
+}
+
+.person-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.person-count {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text);
+    min-width: 50px;
+    text-align: right;
+}
+
+@media (max-width: 767px) {
+    .person-card {
+        flex-wrap: wrap;
+    }
+
+    .person-count {
+        width: 100%;
+        text-align: left;
+        margin-top: var(--space-sm);
+    }
+}
+
+/* Small mobile (≤480px) */
+@media (max-width: 480px) {
+    .person-card {
+        padding: var(--space-sm);
+    }
+
+    /* A long name beside the controls would shrink to an ellipsis alone */
+    .person-name {
+        display: flex;
+        align-items: baseline;
+        font-size: var(--font-size-sm);
+        white-space: normal;
+    }
+
+    .person-name .lang-swatch {
+        flex-shrink: 0;
+    }
+
+    .person-mentions {
+        display: block;
+    }
+
+}
+
+/* Person Detail Modal */
+.person-detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+}
+
+.person-detail-header {
+    display: flex;
+    gap: var(--space-lg);
+    align-items: flex-start;
+}
+
+.person-detail-image {
+    width: 80px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+}
+
+.person-detail-info {
+    flex: 1;
+}
+
+.person-detail-info h3 {
+    margin: 0 0 var(--space-sm) 0;
+    font-size: var(--font-size-lg);
+    color: var(--color-text);
+}
+
+.person-description {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+    font-style: italic;
+    margin-bottom: var(--space-sm);
+}
+
+/* Wikidata Badge */
+.wikidata-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: calc(var(--space-xs) / 2) var(--space-sm);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border-light);
+    border-radius: 12px;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-light);
+    margin-bottom: var(--space-sm);
+}
+
+.wikidata-badge .wikidata-logo {
+    flex-shrink: 0;
+}
+
+.wikidata-badge span {
+    font-weight: 500;
+}
+
+/* Small Wikidata indicator for lists */
+.wikidata-indicator {
+    display: inline-flex;
+    align-items: center;
+    margin-left: var(--space-xs);
+    opacity: 0.7;
+}
+
+.wikidata-indicator svg {
+    width: 12px;
+    height: 8px;
+}
+
+.wikidata-indicator:hover {
+    opacity: 1;
+}
+
+.person-life-dates,
+.person-places,
+.person-professions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+    margin-bottom: var(--space-xs);
+}
+
+.person-life-dates i,
+.person-places i,
+.person-professions i {
+    width: 16px;
+    color: var(--color-text-light);
+}
+
+.person-detail-section {
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: var(--space-md);
+}
+
+.person-detail-section h4 {
+    margin: 0 0 var(--space-sm) 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light);
+    text-transform: none;
+    letter-spacing: 0.5px;
+}
+
+.person-detail-links {
+    display: flex;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+}
+
+.person-detail-links a {
+    color: var(--color-link);
+    text-decoration: none;
+    font-size: var(--font-size-sm);
+}
+
+.person-detail-links a:hover {
+    text-decoration: underline;
+}
+
+.person-detail-actions {
+    display: flex;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+    padding-top: var(--space-md);
+}
+
+/* Person Basket Button */
+.btn-person-basket {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-text-light);
+    cursor: pointer;
+    transition: var(--transition-fast);
+    transition-property: var(--transition-properties);
+    flex-shrink: 0;
+    min-width: 24px;
+    min-height: 24px;
+}
+
+.btn-person-basket:hover {
+    border-color: var(--color-warning);
+    color: var(--color-warning);
+    background: var(--color-warning-light);
+}
+
+.btn-person-basket:not(.in-basket) i {
+    font-weight: 400;
+}
+
+.btn-person-basket.in-basket {
+    border-color: var(--color-warning);
+    color: var(--color-warning);
+}
+
+/* Person Info Button */
+.btn-person-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-text-light);
+    cursor: pointer;
+    transition: var(--transition-fast);
+    transition-property: var(--transition-properties);
+    flex-shrink: 0;
+    min-width: 24px;
+    min-height: 24px;
+}
+
+.btn-person-info:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary-dark);
+    background: var(--color-primary-light);
+}
