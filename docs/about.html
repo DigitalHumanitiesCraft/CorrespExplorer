@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/workbench-home.css">
     <link rel="stylesheet" href="css/site-frame.css">
-<link rel="stylesheet" href="css/project-workspace.css">
+    <link rel="stylesheet" href="css/project-workspace.css">
 </head>
 <body class="workbench-site project-site">
     <a class="workbench-skip" href="#about-content">Zum Inhalt</a>
@@ -22,7 +22,7 @@
 
         <section aria-labelledby="daten">
             <h2 id="daten">Welche Daten lassen sich öffnen?</h2>
-            <p>CorrespExplorer liest lokale CMIF-Dateien, CMIF-Dateien über eine erreichbare URL und TEI-Briefsätze mit <code>correspDesc</code>. Registrierte Bestände können im Katalog von correspSearch gesucht werden. Ihre Nachweise lädt das Werkzeug über dessen Metadaten-API.</p>
+            <p>CorrespExplorer liest lokale CMIF-Dateien, CMIF-Dateien über eine erreichbare URL und TEI-Briefsätze mit <code>correspDesc</code>. Unter „Briefdaten öffnen“ lassen sich außerdem veröffentlichte Briefe nach Person oder Edition suchen. Ihre Metadaten lädt das Werkzeug aus correspSearch.</p>
             <p>CMIF beschreibt unter anderem Absender, Empfänger, Orte und Datierungen. Je nach Edition können Sprachen, erwähnte Personen, Themen, Drucknachweise und Verweise auf digitale Briefe hinzukommen.</p>
             <ul class="workbench-resource-list">
                 <li><a href="https://correspsearch.net/de/dokumentation.html">CMIF-Dokumentation</a></li>
@@ -48,14 +48,14 @@
 
         <section aria-labelledby="datenschutz">
             <h2 id="datenschutz">Wo werden die Dateien verarbeitet?</h2>
-            <p>Eigene Dateien werden im Browser verarbeitet. Wenn Sie eine Online-Quelle oder einen Katalogbestand öffnen, ruft Ihr Browser die Daten beim jeweiligen Anbieter ab. Die Bestandssuche im Atlas durchsucht mitgelieferte Verzeichnisse im Browser. Ihr Suchtext verlässt den Rechner nicht. An die correspSearch-API gehen nur die Kennungen der Treffer für Zählabfragen. Verweise auf Editionen und Normdaten führen zur Website des Anbieters.</p>
+            <p>Eigene Dateien werden im Browser verarbeitet. Wenn Sie eine Online-Quelle oder veröffentlichte Briefe öffnen, ruft Ihr Browser die Daten beim jeweiligen Anbieter ab. Die Suche nach veröffentlichten Briefen durchsucht mitgelieferte Verzeichnisse im Browser. Ihr Suchtext verlässt den Rechner nicht. An die correspSearch-API gehen nur die Kennungen der Treffer für Zählabfragen. Verweise auf Editionen und Normdaten führen zur Website des Anbieters.</p>
         </section>
 
         <section aria-labelledby="quellen">
             <h2 id="quellen">Quellen und Lizenzen</h2>
             <p>Der Code steht unter der MIT-Lizenz, die Dokumentation unter CC BY 4.0. Für die Nachweise gelten die Lizenzen ihrer Editionen. Für die mitgelieferten Daten sind die Quellen dokumentiert. Kartenkoordinaten und Briefmetadaten können aus unterschiedlichen Quellen stammen.</p>
             <ul class="workbench-resource-list">
-                <li><a href="data/atlas/SOURCES.html">Quellen der Karte und Beispielbestände</a></li>
+                <li><a href="data/atlas/SOURCES.html">Quellen der mitgelieferten Daten</a></li>
                 <li><a href="https://gams.uni-graz.at/context:hsa">Hugo Schuchardt Archiv</a>, Universität Graz, Metadaten unter CC BY 4.0</li>
                 <li><a href="https://schoenbach.acdh.oeaw.ac.at/">Digitale Edition zum Nachlass Schönbach</a></li>
                 <li><a href="data/geonames_coordinates.json">Mitgelieferte Koordinatentabelle</a></li>

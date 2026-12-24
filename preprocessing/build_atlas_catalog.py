@@ -1,4 +1,4 @@
-"""Refresh the static atlas catalogue from the public correspSearch file inventory.
+"""Refresh the list of editions in "Briefdaten öffnen" from the correspSearch file inventory.
 
 Pass a locally saved inventory with --input to reproduce a snapshot without network access.
 The catalogue stores bibliographic identifiers only. The browser retrieves records on demand.

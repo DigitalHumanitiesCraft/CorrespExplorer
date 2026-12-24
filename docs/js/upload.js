@@ -1,6 +1,7 @@
-// Import of one's own letter data in the explorer: files, a web address, files dropped on the page
-// and a file list (?files=). The dialog "Briefdaten öffnen" takes the source and says what went
-// wrong, the dialog "Bestand öffnen" shows the counts and offers additions before the data open.
+// Import of letter data in the explorer: files, a web address, a hit of the search for published
+// letters (collection-search.js), files dropped on the page and a file list (?files=). The dialog
+// "Briefdaten öffnen" takes the source and says what went wrong, the dialog "Bestand öffnen" shows
+// the counts and offers additions before the data open.
 
 import { fetchListedFiles } from './corpus-list.js';
 import { addTableCoordinates, datasetImportNotices, importCMIF, parseCMIFFiles } from './cmif-parser.js';
@@ -33,6 +34,8 @@ let pendingSourceInfo = null;
 // Aborted when the dialog closes, so a running enrichment neither redirects nor touches cleared state
 let enrichmentController = null;
 let sourceController = null;
+// The search module, loaded with the first opening of the dialog
+let collectionSearch = null;
 
 init();
 
@@ -52,6 +55,7 @@ function init() {
     dataModal.addEventListener('close', () => {
         sourceController?.abort();
         hideLoading();
+        collectionSearch?.then(search => search?.resetCollectionSearch());
         leaveWithoutDataset();
     });
 
@@ -80,6 +84,14 @@ function openFromAddress() {
 function openDataDialog() {
     hideError();
     openModal(dataModal);
+    collectionSearch ??= import('./collection-search.js').then(search => {
+        search.connectCollectionSearch(loadUrl);
+        return search;
+    }).catch(error => {
+        console.error('Collection search not loaded:', error);
+        // The other two ways in stay usable; the next opening tries again
+        collectionSearch = null;
+    });
 }
 
 function leaveWithoutDataset() {
@@ -106,7 +118,11 @@ function acceptDroppedFiles() {
     });
 }
 
-async function loadUrl(url) {
+/**
+ * @param {string} url
+ * @param {string} [name] - what a search hit is called; an address of one's own is its own name
+ */
+async function loadUrl(url, name = null) {
     if (!isWebAddress(url)) {
         showError('Bitte geben Sie eine vollständige Webadresse ein, die mit https:// beginnt.');
         urlInput.focus();
@@ -118,7 +134,10 @@ async function loadUrl(url) {
         signal => importCMIF(url, (loaded, total) => {
             if (!signal.aborted) updateLoadingText(total ? `Briefe werden geladen, ${loaded} von ${total}` : `Briefe werden geladen, bisher ${loaded}`);
         }, { signal }),
-        (data, signal) => showConfigDialog(data, { type: isApi ? 'correspsearch' : 'url', source: url }, signal));
+        (data, signal) => {
+            if (name) data.meta.title = name;
+            return showConfigDialog(data, { type: isApi ? 'correspsearch' : 'url', source: url, name }, signal);
+        });
 }
 
 /**
@@ -214,6 +233,7 @@ async function showConfigDialog(data, sourceInfo, signal) {
     hideLoading();
     // Without the close event, which would abort this very import
     dataModal.classList.add('hidden');
+    collectionSearch?.then(search => search?.resetCollectionSearch());
     pendingData = data;
     pendingSourceInfo = sourceInfo;
 
@@ -228,7 +248,7 @@ async function showConfigDialog(data, sourceInfo, signal) {
     const enrichableCount = extractEnrichablePersons(data.letters || []).length;
 
     // Update modal content
-    document.getElementById('config-source').textContent = sourceInfo?.source || data.meta?.title || '';
+    document.getElementById('config-source').textContent = sourceInfo?.name || sourceInfo?.source || data.meta?.title || '';
     // A correspSearch query above the letter cap loads only its first pages
     document.getElementById('config-letters-count').textContent = data.meta?.truncated && data.meta.total_hits
         ? `${letterCount.toLocaleString('de-DE')} von ${data.meta.total_hits.toLocaleString('de-DE')}`

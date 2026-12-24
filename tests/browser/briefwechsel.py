@@ -147,14 +147,6 @@ def check_year_selection(
         expect_hsa_evidence(detail, original)
 
 
-def atlas_pair(first: str, second: str) -> str:
-    keys = sorted(
-        json.dumps(["authority", "viaf", source_id(url)], separators=(",", ":"))
-        for url in (first, second)
-    )
-    return json.dumps(keys, separators=(",", ":"))
-
-
 def classic_records(page: Page, count: int) -> Locator:
     drawer = page.locator("#letters-drawer-list")
     pending = drawer.locator(".lv-pending")
@@ -171,86 +163,41 @@ def classic_records(page: Page, count: int) -> Locator:
     return records
 
 
-def check_workspace(
-    page: Page, base: str, reference: Reference, *, atlas: bool
-) -> None:
-    if atlas:
-        url = (
-            base.rstrip("/")
-            + "/atlas.html?"
-            + urlencode(
-                {
-                    "dataset": "hsa",
-                    "view": "exchanges",
-                    "pair": atlas_pair(HUB, PARTNERS[0]),
-                    "comparePair": atlas_pair(HUB, PARTNERS[1]),
-                    "exchangeYear": 1913,
-                }
-            )
-        )
-        year_field = page.locator("#atlas-exchange-year")
-        dialog = page.locator("#atlas-evidence")
-    else:
-        url = (
-            base.rstrip("/")
-            + "/explore.html?"
-            + urlencode(
-                {
-                    "json": "data/hsa-letters.json",
-                    "view": "comparison",
-                    "compareA": source_id(PARTNERS[0]),
-                    "compareB": source_id(PARTNERS[1]),
-                    "compareYear": 1913,
-                }
-            )
-        )
-        year_field = page.locator("#comparison-exchanges figcaption select")
-        dialog = page.locator("#letter-modal")
+def check_workspace(page: Page, base: str, reference: Reference) -> None:
+    query = urlencode(
+        {
+            "json": "data/hsa-letters.json",
+            "view": "comparison",
+            "compareA": source_id(PARTNERS[0]),
+            "compareB": source_id(PARTNERS[1]),
+            "compareYear": 1913,
+        }
+    )
+    year_field = page.locator("#comparison-exchanges figcaption select")
+    dialog = page.locator("#letter-modal")
 
-    page.goto(url)
+    page.goto(f"{base.rstrip('/')}/explore.html?{query}")
     expect(year_field).to_have_value("1913")
     for year in (1913, 1911, 1912, None):
         if year in (1911, 1912):
-            if atlas:
-                year_field.fill(str(year))
-                year_field.press("Enter")
-            else:
-                year_field.select_option(str(year))
+            year_field.select_option(str(year))
         for index, years in enumerate(reference):
             bucket = years[year]
-            if atlas:
-                lane = page.locator(".atlas-exchanges__pair").nth(index)
-                key = str(year) if year is not None else ""
-                open_records = lane.locator(f'button[data-year="{key}"]')
-                directions = lane.locator(".atlas-exchanges__directions")
-            else:
-                group = (
-                    ".exchange-years__outside"
-                    if year is None
-                    else ".exchange-years__actions"
-                )
-                open_records = page.locator(group).get_by_role("button").nth(index)
-                directions = open_records.locator(".exchange-years__direction")
+            group = (
+                ".exchange-years__outside"
+                if year is None
+                else ".exchange-years__actions"
+            )
+            open_records = page.locator(group).get_by_role("button").nth(index)
             if year is not None:
+                directions = open_records.locator(".exchange-years__direction")
                 assert list(
                     map(int, re.findall(r"\d+", directions.inner_text()))
                 ) == list(direction_counts(bucket))
             open_records.press("Enter")
-            if atlas:
-                expect(dialog).to_be_visible()
-                more = dialog.get_by_role("button", name="Weitere Briefe anzeigen")
-                while more.is_visible():
-                    more.press("Enter")
-                records = dialog.locator("tbody button")
-                identity = "data-record"
-            else:
-                records = classic_records(page, len(bucket))
-                identity = "data-id"
-            expect(records).to_have_count(len(bucket))
+            records = classic_records(page, len(bucket))
             assert set(
-                records.evaluate_all(
-                    "(rows, attr) => rows.map(r => r.getAttribute(attr))", identity
-                )
+                records.evaluate_all("rows => rows.map(r => r.dataset.id)")
             ) == {source_id(url) for url in bucket}
 
             # A dated and undated Urquijo record lead to the same original in all views.
@@ -260,23 +207,14 @@ def check_workspace(
                 None: "o:hsa.letter.646",
             }.get(year)
             if index == 1 and original:
-                record = records.and_(page.locator(f'[{identity}="{original}"]'))
-                opener = record if atlas else record.locator(".letter-toggle")
-                opener.press("Enter")
+                record = records.and_(page.locator(f'[data-id="{original}"]'))
+                record.locator(".letter-toggle").press("Enter")
                 expect_hsa_evidence(dialog, original)
-                if not atlas:
-                    dialog.get_by_role("button", name="Schließen").press("Enter")
-            (
-                dialog.get_by_role("button", name="Schließen")
-                if atlas
-                else page.locator("#letters-drawer-evidence-back")
-            ).press("Enter")
+                dialog.get_by_role("button", name="Schließen").press("Enter")
+            page.locator("#letters-drawer-evidence-back").press("Enter")
     page.reload()
     expect(year_field).to_have_value("1912")
-    print(
-        ("Atlas" if atlas else "Classic"),
-        "1912, 1913 and unassigned-year evidence verified",
-    )
+    print("Explorer 1912, 1913 and unassigned-year evidence verified")
 
 
 def check_import_provenance(page: Page, base: str) -> None:
@@ -370,8 +308,7 @@ def check(base: str) -> None:
             viewport={"width": 390, "height": 844}, has_touch=True
         )
         check_year_selection(mobile, url, reference, touch=True)
-        check_workspace(page, base, reference, atlas=False)
-        check_workspace(page, base, reference, atlas=True)
+        check_workspace(page, base, reference)
         check_import_provenance(page, base)
         browser.close()
 

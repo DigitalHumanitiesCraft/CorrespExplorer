@@ -1,4 +1,25 @@
-/* Briefdaten öffnen: the source of one's own data */
+/* Briefdaten öffnen: file, web address, search. The dialog hangs from the top, so it does not jump
+   while hits and counts change its height */
+#data-modal {
+    --data-modal-top: min(8dvh, 4rem);
+    align-items: flex-start;
+    padding-block-start: var(--data-modal-top);
+}
+
+#data-modal .modal-content {
+    max-width: 640px;
+    max-height: calc(100dvh - var(--data-modal-top) - var(--space-md));
+}
+
+/* Progress and failure stay in sight however far the hits have scrolled the dialog */
+.data-feedback {
+    position: sticky;
+    inset-block-end: calc(-1 * var(--space-lg));
+    margin-block-end: calc(-1 * var(--space-lg));
+    padding-block-end: var(--space-lg);
+    background: var(--color-bg);
+}
+
 .data-source {
     display: flex;
     flex-wrap: wrap;

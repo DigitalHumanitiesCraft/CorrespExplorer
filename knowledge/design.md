@@ -52,9 +52,9 @@ Die Kopfzeile des Explorers nennt den Bestand und die Gegenstände Übersicht, B
 
 ### Filterseitenleiste
 
-Atlas und klassischer Explorer öffnen „Filter“ über denselben Knopf im Kopf. Bei breitem Fenster steht die Leiste neben der Darstellung, bei schmalem Fenster öffnet sie sich über der Darstellung. Im klassischen Explorer steht sie seit dem 22. Dezember 2026 nur neben der Übersicht von selbst offen. In den anderen Darstellungen öffnet sie der Knopf, weil die Figur die Breite braucht und die Leiste dort die Hälfte der Bedienelemente stellte (Entscheidung der bauenden Session, nicht bestätigt). Wer sie einmal öffnet oder schließt, behält diese Wahl für die Sitzung. Beim Öffnen per Knopf erhält das erste verfügbare Feld den Fokus. Escape und „Filter schließen“ geben den Fokus zurück. Schließen, Größenwechsel und Wechsel der Ansicht ändern die Auswahl nicht.
+„Filter“ im Kopf öffnet ein Menü über der Darstellung. Beim Öffnen erhält das erste verfügbare Feld den Fokus. Escape und „Filter schließen“ geben ihn zurück. Schließen, Größenwechsel und Wechsel der Ansicht ändern die Auswahl nicht.
 
-„Versandjahre“ verwendet in beiden Leisten die Felder „Von“ und „Bis“. Überschreitet das neu eingegebene Jahr die andere Grenze, zieht diese nach. Der Zeitraum lässt sich weiterhin in den Zeitgrafiken wählen. Weitere Felder richten sich nach dem Bestand und dem Arbeitsbereich. Der klassische Explorer zeigt Briefsprachen, Datenlage und Überlieferung, sofern Angaben vorliegen. Bestandsbeschreibung und Wissenskorb bleiben erreichbar. Der Atlas bietet unter anderem Absendeort, Empfangsort und Personenrollen und nennt die gesetzten Filter im Arbeitskopf. Beide Leisten bieten „Filter zurücksetzen“.
+„Versandjahre“ hat die Felder „Von“ und „Bis“. Überschreitet das neu eingegebene Jahr die andere Grenze, zieht diese nach. Der Zeitraum lässt sich weiterhin in den Zeitgrafiken wählen. Briefsprachen, Datenlage und Überlieferung erscheinen, sofern der Bestand Angaben dazu enthält. Bestandsbeschreibung und Wissenskorb bleiben erreichbar. „Filter zurücksetzen“ hebt alle Filter auf.
 
 ### Auswahlzeile
 
@@ -64,11 +64,11 @@ Am unteren Rand jeder Darstellung nennt eine Zeile die Zahl der Briefe in der Fo
 
 ### Startseite
 
-Der öffentliche Einstieg ist die Übersicht des Hugo Schuchardt Archivs in `explore.html`. `index.html`, `start.html` und `atlas.html` ohne Angaben leiten dorthin. Die klassische Startseite mit Jahresprofilen, Beispielbrief und Figur ist seit dem 24. Dezember 2026 entfernt.
+Der öffentliche Einstieg ist die Übersicht des Hugo Schuchardt Archivs in `explore.html`. `index.html`, `start.html` und `atlas.html` leiten dorthin. Die klassische Startseite mit Jahresprofilen, Beispielbrief und Figur und die Atlas-Seite sind seit dem 24. Dezember 2026 entfernt.
 
-Eigene Daten öffnet „Eigene Briefdaten öffnen“ im Kopf des Explorers, auf schmalen Fenstern steht dort „Öffnen“. Der Dialog „Briefdaten öffnen“ enthält einen Satz zum Format CMIF, die Dateiauswahl und ein Adressfeld. Fortschritt und Fehlergrund stehen im selben Dialog. Dateien lassen sich an jeder Stelle der Seite ablegen. Gebaut, von keinem unabhängigen Leser gelesen, vom Operator nicht gesehen.
+Andere Briefe öffnet „Briefdaten öffnen“ im Kopf, auf schmalen Fenstern steht dort „Daten öffnen“. Der Dialog bietet untereinander die Dateiauswahl mit einem Satz zum Format CMIF, ein Adressfeld und die [Suche nach veröffentlichten Briefen](#suche-nach-veröffentlichten-briefen). Fortschritt und Fehlergrund stehen im selben Dialog. Dateien lassen sich an jeder Stelle der Seite ablegen. Zwei Agenten ohne Vorwissen nannten an Screenshots alle drei Wege und den Weg zu den Briefen einer Person. Vom Operator nicht gesehen.
 
-Die Wortmarke im Kopf führt in beiden Arbeitsbereichen zum Einstieg. Namen von Beständen und die jeweils verfügbaren Ansichten stehen im Arbeitskopf. Der Fuß verbindet Auswahl, Belegzugang und Export mit dem Projektlink. Auf schmalen Arbeitsflächen führt „Über“ direkt zur Projektseite mit Quellen, Lizenzen und Quellcode.
+Die Wortmarke im Kopf führt zum Einstieg. Namen von Beständen und die jeweils verfügbaren Ansichten stehen im Arbeitskopf. Der Fuß verbindet Auswahl, Belegzugang und Export mit dem Projektlink. Auf schmalen Arbeitsflächen führt „Über“ direkt zur Projektseite mit Quellen, Lizenzen und Quellcode.
 
 `composeFigure()` setzt die Figur nach festen Regeln zusammen:
 
@@ -125,7 +125,7 @@ Erschlossenes steht in eckigen Klammern mit einer Legendenzeile darüber. Der Di
 
 Im Briefbeleg stehen Versand, Übermittlung und Empfang zusammen. Die Reihenfolge ordnet die Rollen und behauptet keine gesicherte Chronologie. Vermutungen stehen bei der jeweiligen Angabe. Briefnummer, Signatur und Editionslink bleiben sichtbar, soweit vorhanden. „Quellen und Lizenz“ öffnet die längeren Herkunftsangaben und die weiteren Verweise.
 
-Atlas, klassischer Explorer und HSA-Demo verwenden im geöffneten Briefbeleg dieselben Angaben zu Versanddatum, Absendeort und dokumentierten Empfangsorten. Hinweise auf die Datierungsgenauigkeit und auf editorischen Zweifel stehen direkt am Datum. Der Editionslink folgt auf die Ortsangaben. Bibliografische Angabe, Datenanbieter, Datei sowie die Herkunft der Kartenkoordinaten stehen darunter, wenn sie bekannt sind. Die Metadatenquelle und ein ausgewiesener TEI-Volltext haben eigene Links. Fehlt ein Editionslink, steht das an seiner Stelle.
+Explorer und HSA-Demo verwenden im geöffneten Briefbeleg dieselben Angaben zu Versanddatum, Absendeort und dokumentierten Empfangsorten. Hinweise auf die Datierungsgenauigkeit und auf editorischen Zweifel stehen direkt am Datum. Der Editionslink folgt auf die Ortsangaben. Bibliografische Angabe, Datenanbieter, Datei sowie die Herkunft der Kartenkoordinaten stehen darunter, wenn sie bekannt sind. Die Metadatenquelle und ein ausgewiesener TEI-Volltext haben eigene Links. Fehlt ein Editionslink, steht das an seiner Stelle.
 
 ### Personen und der Korrespondenzkreis
 
@@ -201,14 +201,6 @@ In den beiden zeitlichen Ordnungen folgen die Themen, die Sprachen sind, den üb
 
 Der Operator hat zwei kleine Fassungen am selben gefilterten Bestand verglichen (`beeff53`) und gewählt: „Raster als Hauptfigur, Treemap als Anteile daneben“. Der Verlauf als Kammlinie, die vorige Themenansicht aus `34fedd9`, ist auf diese Wahl hin entfallen. Gebaut in `7cbe3c3`, den Endstand hat er nicht gesehen. Gebaut ist die Treemap als zweite Figur hinter dem Schalter, nicht gleichzeitig neben dem Raster. Ob das seinem „daneben“ entspricht, ist offen.
 
-### Bestandsfindung und zusätzliche Atlas-Ansichten
-
-„Schönbach in zwei Editionen“ öffnet den Bestandsvergleich mit einer Zeile je Edition und einer gemeinsamen Jahresachse. Die Gesamtzahl steht beim Bestandsnamen und öffnet die Rollen im Zeitraum. Die bündig ausgerichteten Jahreszahlen öffnen über ein Listen-Icon die Nachweise. Null ist als Wert sichtbar. Die VIAF- und GND-Kennungen und die Zuordnung der Deutschen Nationalbibliothek stehen unter „Normdaten“. „Datierung“ mit Kalender-Icon öffnet die Entscheidung direkt beim Schuchardt-Profil. Der Briefbeleg zeigt den Widerspruch ebenfalls. Die Wahl der Datierung steht bei den beiden Quellenlinks. Das CMIF-Datum ist voreingestellt. Die gewählte Lesart steuert Jahresprofil und Briefauswahl und wird im geöffneten Briefbeleg gekennzeichnet.
-
-Das Suchfeld ist der erste Arbeitsgegenstand der Startseite. Vorschläge zeigen Titel und Datenanbieter. Die vollständige Liste und die drei Ladewege führen in den Atlas. Dort teilen Zeit, Raum–Zeit und Briefwechsel einen Arbeitskopf. Weitere Ansichten erscheinen gemäß Bestand. Bei schmalem Fenster bedient ein Auswahlfeld dieselben Ansichten.
-
-Im Briefwechselregister führt die Jahreswahl durch dieselbe Achse für beide Paare. Der Bestandsvergleich verwendet je Quelle eine Zeile. Erwähnungen und Ortsverbindungen sind nach belegten Beziehungen benannt. Ein Ergebnis öffnet seine eigene Belegmenge. Fußzeile und Export verwenden die gemeinsamen Filter. [Atlas-Ansichten und Zählregeln](atlas.md#bestandssuche-und-weitere-ansichten)
-
 ### Gemeinsame Briefpartner
 
 Im klassischen Personenvergleich steht ein einzelner gemeinsamer Briefpartner mit seinem Namen neben der Anzahl. Bei mehreren Treffern öffnet die Anzahl die Namensliste. Die Schnittmenge der Briefpartner und die [Briefwechsel nach Jahr](specification.md#us-37-im-hsa-briefwechselvergleich) beantworten unterschiedliche Fragen.
@@ -219,7 +211,7 @@ Diese Regeln fassen die Urteile des Operators vom 2026-11-14 zusammen, auf seine
 
 1. Der Filterzustand und die Zahl der Briefe der Auswahl stehen an einem Ort, in jeder Ansicht demselben. Von dort öffnen sich die Briefe. Titel, Regler und Fußzeile wiederholen ihn nicht.
 2. Die Legende ist der Sprachfilter, überall. Eine zweite Sprachliste gibt es nicht.
-3. Der beschriftete Knopf „Filter“ öffnet im klassischen Explorer ein Menü über der Ansicht, im Atlas eine Seitenleiste. Das Menü enthält auch die Liste der Sprachen, weil die Legende immer nur eine Sprache allein wählt und zwei zusammen die Liste brauchen. Die Jahre stehen im Menü, nur auf breiten Fenstern stehen sie in der Übersicht an den Griffen. Die Bestandsbeschreibung ist im klassischen Explorer als eigener Abschnitt aufklappbar.
+3. Der beschriftete Knopf „Filter“ öffnet ein Menü über der Ansicht. Das Menü enthält auch die Liste der Sprachen, weil die Legende immer nur eine Sprache allein wählt und zwei zusammen die Liste brauchen. Die Jahre stehen im Menü, nur auf breiten Fenstern stehen sie in der Übersicht an den Griffen. Die Bestandsbeschreibung ist als eigener Abschnitt aufklappbar.
 4. Keine Untermenüs und keine Aufklapper. Ausgenommen sind auf Wunsch des Operators vom 2026-12-23 die Menüs der Kopfzeile und die Auswahl des Netzwerkumfangs. Was nachrangig ist, bekommt einen Link oder einen Schalter. Die Tabelle als Alternative zu einer Figur ist ein ruhiger Link an derselben Stelle jeder Ansicht.
 5. Farbe bedeutet in jeder Figur dasselbe, die Sprache der Briefe. Was keine Sprache der Briefe zeigt, steht erkennbar außerhalb dieser Kodierung, auch ein Thema mit dem Namen einer Sprache. Die Legende steht nur, wo die Figur Sprachen zeigt. Rostrot bleibt dem Gewählten und dem Anklickbaren vorbehalten.
 6. Die Auswahl steht in voller Farbe vor dem blassen Ganzen, in jeder Figur.
@@ -333,65 +325,29 @@ Die Befunde hat ein lesender Agent am 2026-11-14 aus den Volltexten zusammengetr
 - Wolfe, J. M., & Horowitz, T. S. (2017). Five factors that guide attention in visual search. *Nature Human Behaviour*, 1, 0058. https://doi.org/10.1038/s41562-017-0058. Review der Laborforschung mit einfachen Displays.
 - W3C. Understanding SC 1.4.1 Use of Color, Technique G183 und Understanding SC 1.4.11 Non-text Contrast, WCAG 2.2.
 
-## Grafik und Briefnachweise im Raum-Zeit-Atlas
-
-„Gemeinsame Korrespondierende“ zeigt die Normkennung unter dem Namen. Das unterscheidet gleichlautende Namen in der Liste. Bei mehr als zwei Beständen steht die Zahl der zugehörigen Bestände daneben. Die Briefzahl öffnet die Nachweise. Der Fokus kehrt nach dem Schließen zu dieser Schaltfläche zurück.
-
-Die Schrägansicht nutzt den Arbeitsbereich über der Briefliste. Ort und Jahre bilden den Titel. Der Bestand ist in der Navigation benannt. Filter, Export, Datenlage und Kamerarückstellung sind über Symbole mit zugänglichen Namen erreichbar. Die räumliche und zeitliche Einordnung bleibt an der Grafik sichtbar. Zeigen und Fokussieren erläutern die Jahresmarke, Aktivieren hält die Auswahl fest. Ein eigener Knopf öffnet ihre Briefnachweise. Die Jahreswahl bedient dieselbe Auswahl.
-
-In der Briefliste erscheinen übereinstimmende Orts- und Editionsangaben einmal. Unterschiedliche oder fehlende Angaben bleiben in den Briefzeilen sichtbar. Suche und Export beziehen sich auf dieselbe gefilterte Menge, die Seitenlänge beeinflusst den Exportumfang nicht.
-
-## Absendeort und Personennetz
-
-Der Vergleich Graz und Wien 1913 zeigt die beiden Absendeorte in der Karte. Wahl eines Orts wechselt das zugehörige Personennetz. Die stärksten Verbindungen sind in der Grafik bedienbar, die vollständige Liste führt auch kleinere Verbindungen. Eine Verbindung öffnet ihre Briefnachweise unter Karte und Netz. Im HSA-Beispiel fehlen Empfangsorte. Die Karte zeigt die bekannten Absendeorte und das Netz die Personenbeziehungen.
-
-## Zeitprofil und Briefliste
-
-Das Jahresprofil zeigt die gesamte Zeitreihe für den gewählten Ort und hebt das ausgewählte Jahr mit seiner Briefzahl direkt an der Marke hervor. Jahre und Zeiträume lassen sich an der Grafik mit Zeiger oder Tastatur wählen. Numerische Jahresgrenzen stehen einmal im Filterpanel. Die Darstellung beginnt mit Gesamtzahlen. Eine zweite Einstellung zeigt die Briefsprachen oder Bestandsgruppen, soweit sie in der Zeitreihe erfasst sind. Jahreswahl, Datumswahl und Zeitraum ändern zunächst die Auswahl. Die Briefaktion öffnet die Nachweise.
-
-Ein Kalendersymbol öffnet Thema und Versanddatum aus der Werkzeugzeile, soweit diese Angaben vorliegen. Die Suche verkürzt die Themenwahl in umfangreichen Beständen. Die Datenlage nennt die Themenabdeckung und führt zu den Nachweisen ohne bestimmbares Versandjahr. Der Arbeitskopf verwendet kurze Orts- und Zeitangaben. Filter, Export und Datenlage haben zugängliche Symbolaktionen.
-
-## Werkzeugleisten und Briefwechsel
-
-Filter, Export, Datenlage und Kartenwerkzeuge verwenden im Atlas einheitliche Symbole mit zugänglichem Namen, sichtbarem Tastaturfokus und Tooltip. Antippen aktiviert die Aktion. Die Briefaktion bleibt mit Anzahl beschriftet. Perspektiven behalten ihre Textlabels, da sie die Lesart der Karte benennen. Die Karten-Jahreswahl öffnet örtliche Jahresbelege und ist fachlich von den Jahresgrenzen des Gesamtfilters getrennt. Die Anzahl der gesamten Auswahl steht am Briefknopf. Der Filterkopf wiederholt sie nicht.
-
-Der Briefwechsel verwendet die Überschrift des Arbeitskopfs. Suche und Briefwechselwahl bleiben beschriftet. Auf die Jahreswahl folgt die Grafik, danach die Belege je Paar. Ein Kreuz entfernt die Vergleichsreihe, stellt die Briefwechselwahl auf das verbleibende Paar und führt den Fokus dorthin zurück.
-
-Die Menüs der Werkzeugleiste (Bestandswechsel, Export, Punkt-Export) sind Überlagerungen. Es ist immer nur eines offen. Ein Klick daneben oder Wegtabben schließt es, Escape führt zum Menüknopf zurück. In Raum–Zeit behält die Jahresvorschau ihren Platz über der Grafik. Vor der Wahl nennt sie die Handlung, am Handy hat sie die feste Höhe von zwei Zeilen. Ein gesperrter Briefknopf ist verblasst.
-
-Auf niedrigen Bildschirmen, etwa bei 200 Prozent Zoom, wächst die Briefliste mit der Seite statt in einem eigenen Scrollbereich. Am Handy spannt das Export-Menü die Aktionszeile, damit es an beiden Rändern im Bild bleibt. Die Marken der Raum–Zeit-Ansicht folgen in der Tastaturreihenfolge Ort und Jahr.
-
 ## Visuelle Studien zum Vergleich
 
 Zwei Formen des Vergleichs sind vorgesehen. Der Ortsvergleich stellt zwei Briefmengen gegenüber, der Datierungsvergleich zeigt, wie eine andere Lesart die Zuordnung eines einzelnen Nachweises ändert.
 
-Die Bildentwürfe für Graz und Wien sowie für Schönbach erprobten eine helle Arbeitsfläche, dunkle Schrift, Blau und Petrol zur Unterscheidung zweier Datenreihen und Rostrot für die ausgewählte Marke oder Hauptaktion. Die dargestellten Wappen und die auf der Karte eingezeichneten Verbindungslinien stammen aus der Bildgenerierung. Sie sind Entwurfsmaterial. Im Atlas gelten das vorhandene Projektlogo und die tatsächlich überlieferten Ortsangaben.
+Die Bildentwürfe für Graz und Wien sowie für Schönbach erprobten eine helle Arbeitsfläche, dunkle Schrift, Blau und Petrol zur Unterscheidung zweier Datenreihen und Rostrot für die ausgewählte Marke oder Hauptaktion. Die dargestellten Wappen und die auf der Karte eingezeichneten Verbindungslinien stammen aus der Bildgenerierung. Sie sind Entwurfsmaterial. Für jede gebaute Figur gelten die tatsächlich überlieferten Ortsangaben.
 
-Im Schönbach-Entwurf zeigte der rostrote fünfte Brief unmittelbar, was sich beim Wechsel der Datierungsgrundlage ändert. Die vier gemeinsamen Briefe waren leicht versetzt. Der daraus abgeleitete Entwurfsvorschlag richtet sie exakt aneinander aus und führt von der zusätzlichen Marke zur Datierungsquelle. In der Graz-Wien-Studie konkurrierten Relief, Ortsnamen und Linien mit der eigentlichen Vergleichsfrage. Der gebaute Prototyp folgt deshalb dem belegten Absendeort und verknüpft Karte und Personennetz. Eine gemeinsame Akzentpalette und eine überarbeitete Schönbach-Figur gehören zum Entwurfsstand.
+Im Schönbach-Entwurf zeigte der rostrote fünfte Brief unmittelbar, was sich beim Wechsel der Datierungsgrundlage ändert. Die vier gemeinsamen Briefe waren leicht versetzt. Der daraus abgeleitete Entwurfsvorschlag richtet sie exakt aneinander aus und führt von der zusätzlichen Marke zur Datierungsquelle. In der Graz-Wien-Studie konkurrierten Relief, Ortsnamen und Linien mit der eigentlichen Vergleichsfrage. Der im Atlas gebaute Ortsvergleich folgte deshalb dem belegten Absendeort und verknüpfte Karte und Personennetz. Er ist mit dem Atlas entfallen. Eine gemeinsame Akzentpalette und eine überarbeitete Schönbach-Figur gehören zum Entwurfsstand.
 
-## Bestandssuche im Einstieg
+## Suche nach veröffentlichten Briefen
 
-Seit 2026-12-22 sucht das Feld zuerst unter den Personen des mitgelieferten Hugo Schuchardt Archivs, auch unter den nur Genannten (`docs/data/atlas/archive-persons.json`). Diese Treffer stehen als eigene Gruppe oben, brauchen keine Anfrage und öffnen das Personenprofil im Explorer. Bei einem Ausfall von correspSearch bleiben sie stehen. Eine Suche ohne Treffer sagt, wo gesucht wurde.
+Die Suche ist der dritte Weg im Dialog „Briefdaten öffnen“, seit dem 24. Dezember 2026, vorher stand sie auf der Atlas-Seite. Ein Feld findet Personen und Editionen. Die Treffer stehen in drei Gruppen. Personen des mitgelieferten Hugo Schuchardt Archivs mit eigenen Briefen kommen zuerst, brauchen keine Anfrage, bleiben bei einem Ausfall von correspSearch stehen und öffnen das Personenprofil. Danach folgen Personen in correspSearch und Editionen, jeweils mit der Briefzahl aus einer Zählabfrage. Eine Suche ohne Treffer sagt, wo gesucht wurde.
 
-Seit 2026-11-29 ersetzt die Bestandssuche die Beispielgrafiken des Atlas-Einstiegs. Ein Suchfeld findet Personen und registrierte CMIF-Dateien. Personen kommen aus einem mitgelieferten Register aller GND-Personen mit Briefen in correspSearch (`docs/data/atlas/correspsearch-persons.json`) und aus dem Personenverzeichnis des HSA. Das Register entsteht mit `preprocessing/build_correspsearch_persons.py` aus der BEACON-Liste von correspSearch und den Namen bei lobid-gnd. Der getippte Text verlässt den Browser nicht. CMIF-Dateien kommen aus dem gebündelten Verzeichnis von correspSearch. Die correspSearch-API kennt keine Namenssuche und filtert nur über Normdaten, deshalb bildet das Werkzeug Text auf GND-, VIAF- oder Datei-URLs ab. Jeder Treffer nennt die Briefzahl, die eine Zählabfrage an correspSearch liefert. Personen ohne Briefe erscheinen nicht. Die Treffer stehen in den Gruppen „Personen“ und „Bestände“, ein Bestand nennt, wer ihn bereitstellt. Das ausgelieferte Register enthält keine Briefzahlen je Person, `preprocessing/build_correspsearch_counts.py` kann sie ergänzen. Ohne diese Zahlen ordnet eine Heuristik die zu zählenden Kandidaten: gleicher Nachname, Namensanfang, Vorkommen im mitgelieferten HSA-Verzeichnis, dann Personen mit Lebensdaten und Berufen. Gezählt werden höchstens vier Treffer mit dem getippten Wort als Nachnamen und sechs weitere, damit ein Vorname wie „Hugo“ auch Personen anderen Nachnamens erreicht. Bekannte Personen außerhalb dieses Pools, etwa Hugo von Hofmannsthal bei „Hugo“, bleiben ungezählt, bis das Register Briefzahlen mitführt. Die Treffer stehen sofort mit „zählt …“ da, ein Ring im Feld zeigt die laufende Zählung, danach ordnet die Zählung bei correspSearch die Liste. Der Fokus im leeren Feld öffnet eine Übersicht mit der Größe beider Suchräume und je drei Beispielen. Eine gescheiterte Zählung lässt den Treffer mit „Briefzahl offen“ stehen. Ein gleichnamiger Eintrag des HSA-Verzeichnisses mit VIAF entfällt neben dem GND-Treffer.
+Die API von correspSearch kennt keine Namenssuche, deshalb bildet das Werkzeug den Text über [mitgelieferte Verzeichnisse](architecture.md#suche-nach-veröffentlichten-briefen) auf GND-, VIAF- oder Datei-Adressen ab. Das ausgelieferte Personenregister enthält keine Briefzahlen, `preprocessing/build_correspsearch_counts.py` kann sie ergänzen. Ohne sie ordnet eine Heuristik die zu zählenden Kandidaten: gleicher Nachname, Namensanfang, Vorkommen im HSA-Verzeichnis, dann Personen mit Lebensdaten und Berufen. Gezählt werden höchstens vier Treffer mit dem getippten Wort als Nachnamen und sechs weitere, damit ein Vorname wie „Hugo“ auch Personen anderen Nachnamens erreicht. Bekannte Personen außerhalb dieses Pools bleiben ungezählt, bei „Hugo“ etwa Hugo von Hofmannsthal. Personen ohne Briefe erscheinen nicht. Eine gescheiterte Zählung lässt den Treffer mit „Briefzahl offen“ stehen.
 
-Ein gewählter Treffer zeigt Namen, bei Personen einen Umschalter „alle, schreibt, erhält“ und die Briefe je Jahrzehnt als Balken. Ein Klick auf ein Jahrzehnt wählt es als Zeitraum, ein zweiter hebt die Wahl auf. Nur am gewählten Jahrzehnt steht seine Zahl. Die übrigen nennen sie beim Zeigen und Fokussieren. Was keinem Jahrzehnt zugeordnet ist, steht als „ohne Datum“ darunter. Eine Zeile zeigt die zugrunde liegende API-Abfrage mit Kopiersymbol. Die einzige Hauptaktion „N Briefe im Atlas öffnen“ lädt die Abfrage in den Atlas. Eine Zeile unter dem Suchfeld nennt correspSearch als Quelle. Über der Abrufgrenze nennt sie die ersten 1.000. Eigene CMIF-Dateien öffnen bleibt eine schlichte Zeile darunter. Der gemeinsame Kopf zeigt auf dieser Seite nur die Marke, weil Suche und Import darunter stehen. Der Fuß steht am unteren Fensterrand.
+Ein gewählter Treffer zeigt einen Umschalter „alle Briefe, von der Person, an die Person“ und die Briefe je Jahrzehnt als Balken. Ein Klick auf einen Balken wählt sein Jahrzehnt, ein zweiter hebt die Wahl auf. Bis zu acht Jahrzehnte nennen ihre Zahl ständig, längere Reihen beim Zeigen und Fokussieren, weil die Zahlen auf dem Telefon sonst ineinander stehen. Die einzige Hauptaktion „N Briefe laden“ nennt die Menge, über der Abrufgrenze „Erste 1.000 von N Briefen laden“. Neben dem gewählten Treffer entfällt der Hinweis zu Quelle und Anfragen, weil er den Knopf aus dem Fenster schöbe. Er steht vor der Suche unter dem Feld.
 
-Zählung: Briefnachweise in correspSearch, so wie die API sie zählt. Die API sortiert nach Datum. Erste und letzte Ergebnisseite bestimmen den Zeitraum, je Jahrzehnt folgt eine Zählabfrage. Die Summe steht einmal, an der Hauptaktion. Die API zählt einen Brief mit Datumsspanne in jedem Jahrzehnt, das die Spanne berührt. Dann ergeben die Jahrzehnte mehr als die Summe, und die Seite sagt das, statt einen Rest ohne Datum zu nennen. Eine gescheiterte Zählung erscheint als „nicht gezählt“, nie als null.
+Zählung: Briefnachweise in correspSearch, so wie die API sie zählt. Die API sortiert nach Datum. Erste und letzte Ergebnisseite bestimmen den Zeitraum, je Jahrzehnt folgt eine Zählabfrage. Einen Brief mit Datumsspanne zählt die API in jedem Jahrzehnt, das die Spanne berührt. Ergeben die Jahrzehnte dadurch mehr als die Summe, sagt es der Dialog. Eine gescheiterte Zählung erscheint als offen, nie als null.
 
-## Datenvorschauen im früheren Einstieg
-
-Bis zum 29. November 2026 zeigte der Einstieg vier Beispiele mit Datenvorschau. Die [Bestandssuche](#bestandssuche-im-einstieg) hat sie ersetzt. Heute zeigt er noch das Jahresprofil des Hugo Schuchardt Archivs. Die folgende Beschreibung hält den damaligen Stand fest. Der Atlas-Einstieg hielt Bestandssuche, Projektlogo und Dateiimport sichtbar. Gemeinsame Abstände und Flächenfarben verbanden Kopf, Uploadbereich und Footer. Vier Beispiel-Links zeigten unter einem kurzen Titel jeweils eine Vorschau. Jahresreihen setzten Versandjahr und Briefzahl zueinander in Beziehung. Der Grazer Einstieg markierte 1913 in der Grazer Zeitreihe. Kleine Mengen zeigten einen Punkt je Briefnachweis. Im Schönbach-Vergleich standen die gemeinsamen Punkte an denselben Positionen. Die abweichende Datierungsgrundlage ergänzte den fünften Punkt für 1900. Eine gemeinsame Legende nannte Blau für Briefnachweise und Rostrot für die aktive Auswahl. Die Jahreswahl und die Datierungswahl änderten die Zahl und das Ziel des Atlas-Links. Kontur und Unterstreichung zeichneten die Auswahl zusätzlich aus. Ein Pluszeichen markierte im Schönbach-Vergleich den zusätzlichen Briefnachweis. Jeder Einstieg blieb auch ohne geladene Profildaten als Link verfügbar.
-
-## Katalog, Personensuche und Belegdialoge
-
-Die Dialoge stellen die Aufgabe voran. Im Katalog bilden Suche, Treffer und Ladeaktion den Hauptweg. Ein Kalender öffnet die Jahresgrenzen, ein Info-Symbol die Quelle, das Abrufdatum und die Abfragegrenze. Beide haben einen zugänglichen Namen und zeigen ihre Funktion beim Zeigen und bei Tastaturfokus. Ein gesetzter Zeitraum bleibt neben dem Kalender sichtbar. Die Zahl der gewählten Bestände steht am Ladebutton. Anbieter und Bestandstitel bleiben im Treffer verbunden. Auswahl und ein gesetzter Zeitraum bleiben auch bei geänderter Suche oder eingeklapptem Zeitraum erhalten.
-
-Die Personensuche gruppiert Name und Rolle. Der Briefdialog führt Trefferzahl und Exportformate in einer Zeile zusammen. Gemeinsame Herkunft steht einmal bei der Liste, unterschiedliche Herkunft am jeweiligen Brief. Die Datumsspalte lässt auf schmalen Bildschirmen Raum für die Korrespondierenden. Die Datenlage nennt einen fehlenden Versandzeitpunkt mit dem Bezug zu Ort oder Thema. Die wiederholte Zeile entfällt, wenn derselbe Bestand oder eine leere Jahresauswahl bereits durch den Link zu undatierten Nachweisen erläutert ist.
-
-Katalog, Personensuche, Datenlage und Briefliste verwenden eine Schließen-Schaltfläche mit sichtbarem Zeichen und zugänglichem Namen. Im klassischen Explorer entfallen die Trennlinie im Dialogkopf und der doppelte Abstand zum Inhalt. Im Schönbach-Vergleich bleibt der Titel der Gegenüberstellung sichtbar. Dekorative Zeilentrenner entfallen, Achsen, Datierungsquelle und Editionsbelege bleiben lesbar.
+Zwei Leser ohne Vorwissen stockten an Stellen, die geblieben sind. Dieselbe Person steht mit gleicher Briefzahl in beiden Gruppen, und ob es dieselben Briefe sind, sagt der Dialog nicht. „CMIF“ ist nicht aufgelöst. Dass die geladenen Briefe den geöffneten Bestand ersetzen, steht nirgends.
 
 ## Rückmeldungen des Operators
+
+Rückmeldungen und Antworten zum Atlas bis zum 24. Dezember 2026 gelten einer Seite, die es nicht mehr gibt. Sie bleiben im Wortlaut stehen.
 
 Die Sätze des Operators stehen hier wörtlich und vollständig, in der Folge, in der er sie gab, damit sie jeden Umbau überleben. Die Sätze vom 2026-11-14 stammen aus diktierten Eingaben, „Fuse“ ist als „Views“ zu lesen, „Staat“ als „Start“, Namen in eckigen Klammern sind ergänzt. Jeder Satz hat eine Zeile dazu, was daraus folgte und ob es am Bildschirm steht. „Am Bildschirm“ heißt bei den Einträgen vom November im Code am Stand `65ea4b8` vorhanden. Abgenommen hat der Operator nichts davon, seine Zustimmungen sind als solche genannt.
 
@@ -411,7 +367,7 @@ Zu einem Bild der vereinfachten Übersicht, markiert die leere Fläche zwischen 
 
 > https://dhcraft.org/CorrespExplorer/atlas.html  --> kann ganz weg. das gefällt mri gar nicht
 
-Die Karte behielt ihre alte Breite, wenn sich nur ihr Anteil an der Zeile änderte, sie zeichnet sich jetzt dann neu. Personen und Themen sind eine Spalte mit gleichen Zeilen. `index.html` und `atlas.html` ohne Angaben führen in die Übersicht. Was nur der Atlas kann, steht mit der offenen Frage in [plan.md](plan.md#warten-auf-den-operator). Zum Bild der neuen Jahresprofile fragte er:
+Die Karte behielt ihre alte Breite, wenn sich nur ihr Anteil an der Zeile änderte, sie zeichnet sich jetzt dann neu. Personen und Themen sind eine Spalte mit gleichen Zeilen. `index.html` und `atlas.html` ohne Angaben führen in die Übersicht. Am selben Tag wurde der Umbau freigegeben, übermittelt von der koordinierenden Session: Die Seite entfällt ganz, ihre Suche nach veröffentlichten Briefen steht im Dialog „Briefdaten öffnen“ ([Suche nach veröffentlichten Briefen](#suche-nach-veröffentlichten-briefen)). Was damit nicht mehr möglich ist, nennt [specification.md](specification.md#mit-dem-atlas-entfallen). Zum Bild der neuen Jahresprofile fragte er:
 
 > aber was zeigt das an?
 
@@ -589,7 +545,7 @@ Zur vereinfachten Skizze:
 
 > setze das alles um!
 
-„Koris Search“ meint correspSearch (Spracheingabe). Folge: [Bestandssuche im Einstieg](#bestandssuche-im-einstieg). Die vereinfachte Skizze verzichtet auf Jahresfelder, Optionsfelder mit Zahlen, den Kasten der API-Abfrage und Gruppenüberschriften. Eine erste Fassung fragte lobid live ab und fand bekannte Personen nicht, weil lobid nach Namensähnlichkeit sortiert. Auf seine Freigabe („ja, push und lobid-index bauen“) ersetzt seither ein mitgeliefertes Register den Live-Abruf.
+„Koris Search“ meint correspSearch (Spracheingabe). Folge: [Bestandssuche im Einstieg](#suche-nach-veröffentlichten-briefen). Die vereinfachte Skizze verzichtet auf Jahresfelder, Optionsfelder mit Zahlen, den Kasten der API-Abfrage und Gruppenüberschriften. Eine erste Fassung fragte lobid live ab und fand bekannte Personen nicht, weil lobid nach Namensähnlichkeit sortiert. Auf seine Freigabe („ja, push und lobid-index bauen“) ersetzt seither ein mitgeliefertes Register den Live-Abruf.
 
 ### 2026-11-29, Werkzeuglogo im Atlas-Einstieg
 
@@ -866,7 +822,7 @@ Die [lokale 2D-Karte](atlas.md#2d-karte-im-lokalen-atlas) füllt den Arbeitsbere
 
 > Wichtig ist auch die 3D-Ansicht, die wir dann eher haben, oder? Diese Karte alleine finde ich jetzt noch nicht so spektakulär.
 
-Der lokale Atlas führt Schrägansicht und Draufsicht im selben räumlichen Arbeitsbereich. Die Auswahl und der Briefbeleg bleiben beim Wechsel erhalten. Der [Ortsvergleich](atlas.md#ortsvergleich-in-raum-und-zeit) gibt der Ansicht eine Aufgabe, an der sich der Entwurf prüfen lässt.
+Der lokale Atlas führte Schrägansicht und Draufsicht im selben räumlichen Arbeitsbereich. Die Auswahl und der Briefbeleg blieben beim Wechsel erhalten. Der [Ortsvergleich](atlas.md#ortsvergleich-in-raum-und-zeit) gab der Ansicht eine Aufgabe, an der sich der Entwurf prüfen ließ.
 
 ### Entscheidungen des Operators ohne wörtlichen Satz
 

@@ -107,14 +107,8 @@
     cursor: pointer;
 }
 
-.filter-sidebar__disclosure > .filter-sidebar__field,
-.filter-sidebar__people {
+.filter-sidebar__disclosure > .filter-sidebar__field {
     margin-block: var(--space-sm);
-}
-
-.filter-sidebar__people :is(legend, label) {
-    display: block;
-    margin-block-start: var(--space-xs);
 }
 
 .filter-sidebar__years {

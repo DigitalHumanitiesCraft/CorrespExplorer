@@ -42,15 +42,10 @@ Browser-Tests ohne externe Abhängigkeiten. Regeln und Abdeckung stehen in [test
 - test-exchange-years.js - Jahresvergleich zweier Briefwechsel: `exchangeYears()`, `renderExchangeYearChart()`
 - test-person-profile.js - reine Teile des Personenprofils: `lettersAround()`, `profileGrid()`, `namedBefore()`, `byWriter()`, `shortName()`
 - test-mentions.js - Forschungsaufgaben, an denen Prüfer gescheitert waren: `mentionFlows()`, Filter `mention`, `mentionedMatches()`, `mentionKeyIn()`, `longestPause()`, `firstDated()`, `lettersOfPeriod()`, `mondayOf()`, Personenverzeichnis der Startsuche
-- test-overlap.js - Normverweise, Rollenvergleich, Belegmengen, Datumsentscheidung und Ortsindex im Export des Atlas
 - test-correspsearch.js - `correspSearchShareUrl()` nur für Adressen der API, `datasetFromPages()` an den gespeicherten API-Antworten `data/test-correspsearch.json` (Briefe, Absender und Empfänger, Herausgeber, Lizenz) und `data/test-correspsearch-empty.json` (Abbruch ohne Treffer)
 - test-dom-cache.js - Element-Caching über `getById()`, `clearCache()` und `initDOMCache()`
 - test-basket.js - `addItemsToBasket()` mit einer Benachrichtigung und Abmelden des Listeners, Setup und Teardown sichern und schreiben einen vorhandenen Korb des Fixture-Datensatzes zurück, URL-Teilen im Format `basket_v=2` mit Namensschlüsseln, die Kommas enthalten, Entfernen veralteter Parameter, ältere Links ohne `basket_v`, Zusammenführen und Datensatzprüfung in `loadBasketFromUrl()`, `csvCell` mit Anführungszeichen und der Formelschutz von `lettersToCsv()` aus `test-hostile.xml`, `addEntityToBasket()` legt Person und Ort ohne Briefe ab
 - docs/test.html - Oberfläche des Runners mit dem einzigen Auslöser eines Laufs
-
-## Integrierter Atlas-Lesetest
-
-`research-artefacts/interface-study/check-reading.mjs` prüft die Briefwege von Karte und Netz, Raum-Zeit und Zeitprofil, Schönbach sowie den Import. `linkedNetwork()` vergleicht die Brief-IDs der geöffneten Kante mit CSV und JSON und prüft Tastatur, Touch und Wiederherstellung der Ortsauswahl. Die dokumentierten Browserläufe stehen in [Testing](../testing.md#karte-und-personennetz).
 
 ## Ausführung
 

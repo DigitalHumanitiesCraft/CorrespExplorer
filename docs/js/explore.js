@@ -48,12 +48,8 @@ let historyReady = false;
 let datasetSource = null;
 let restoringFromHistory = false;
 let currentView = 'overview';
-const filterSidebar = mountFilterSidebar(document.getElementById('sidebar-toggle'),
-    // The figures need the width, so the filters are a menu
-    () => true, {
-        overlay: true,
-        beforeOpen: () => showMenuPart('filters')
-    });
+// The figures need the width, so the filters are a menu
+const filterSidebar = mountFilterSidebar(document.getElementById('sidebar-toggle'), () => showMenuPart('filters'));
 
 // The menu shows the filters, or from the name of the holding only where its letters come from
 function showMenuPart(part) {
@@ -388,10 +384,7 @@ async function init() {
             renderChronicle: letters => renderHistoricalTime('chronik', letters),
             getFilteredLetters: () => filteredLetters,
             getAllLetters: () => allLetters,
-            getLetterEvidenceContext: letter => letter.atlas ? {
-                edition: letter.atlas.atlas_edition, source: letter.atlas.atlas_source,
-                provider: letter.atlas.atlas_provider, licence: letter.atlas.atlas_licence
-            } : letterEvidenceSource(state.getMeta(), datasetSource, letter.file),
+            getLetterEvidenceContext: letter => letterEvidenceSource(state.getMeta(), datasetSource, letter.file),
             hasActiveFilter,
             showExchange,
             mentionSelection,
@@ -526,7 +519,7 @@ function handOverDatasetToBasketPage(data) {
     sessionStorage.removeItem('correspData');
     sessionStorage.removeItem('correspDataSource');
     if (isAllowedJsonPath(jsonPath) || data.loadedAt) {
-        const source = isAllowedJsonPath(jsonPath) ? { json: jsonPath } : { upload: data.loadedAt, atlasSelection: Boolean(data.sourceInfo?.atlasSelection) };
+        const source = isAllowedJsonPath(jsonPath) ? { json: jsonPath } : { upload: data.loadedAt };
         sessionStorage.setItem('correspDataSource', JSON.stringify(source));
         return;
     }
@@ -573,13 +566,6 @@ async function loadData() {
         return data;
     }
 
-    if (params.has('selection')) {
-        const snapshot = await readDataset(true);
-        if (!snapshot?.sourceInfo?.atlasSelection || snapshot.sourceInfo.identity !== params.get('selection')) {
-            throw new Error('Diese Auswahl ist nur im ursprünglichen Tab verfügbar. Öffnen Sie sie erneut im Atlas.');
-        }
-        return snapshot;
-    }
     let stored;
     try {
         stored = await readDataset();
@@ -624,7 +610,6 @@ function updateUI(data) {
     const importNotice = document.getElementById('import-notice');
     if (importNotice) {
         const notices = datasetImportNotices(data);
-        if (data.sourceInfo?.atlasSelection) notices.unshift('Lokale Auswahl aus dem Atlas. Nur in diesem Tab verfügbar.');
         importNotice.textContent = notices.join(' ');
         importNotice.classList.toggle('hidden', !importNotice.textContent);
     }
@@ -1260,11 +1245,9 @@ function paramsForView(view, urlParams) {
     newParams.set('view', view);
     if (view === 'letters') newParams.delete('drawer');
 
-    // Keep the parameters that select the dataset, so a reload or shared link still loads it
-    for (const key of ['dataset', 'json', 'selection']) {
-        const value = urlParams.get(key);
-        if (value) newParams.set(key, value);
-    }
+    // Keep the parameter that selects the dataset, so a reload or shared link still loads it
+    const jsonPath = urlParams.get('json');
+    if (jsonPath) newParams.set('json', jsonPath);
     if (view === 'places' && placeDetail()) newParams.set('placeDetail', placeDetail());
     const chronicle = view === 'letters' && letterDisplay === 'chronik';
     if (chronicle) newParams.set('variant', letterDisplay);
@@ -1305,7 +1288,7 @@ function updateUrlState(variantNavigation = false) {
     const local = datasetSource?.type === 'file';
     const entry = local ? { localView: { identity: datasetSource.identity, query: newParams.toString() } } : {};
     const visible = local ? new URLSearchParams([...newParams].filter(([key]) =>
-        ['view', 'variant', 'layout', 'selection'].includes(key))) : newParams;
+        ['view', 'variant', 'layout'].includes(key))) : newParams;
     const newUrl = window.location.pathname + '?' + visible;
 
     // A view change is a navigation step with its own history entry, so Back returns to the
@@ -1492,7 +1475,6 @@ function switchView(view) {
 
     currentView = view;
     state.ui.currentView = view;
-    filterSidebar.follow();
     document.body.dataset.view = view;
 
     document.querySelectorAll('.tab-content').forEach(content => {

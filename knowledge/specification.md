@@ -55,9 +55,9 @@ Als neue Nutzerin möchte ich einen Beispieldatensatz laden, um die Funktionen d
 - Tutorial und Hugo Schuchardt Archiv sind mit einem Klick zu öffnen.
 - Links auf den Tutorial-Datensatz (`explore.html?…&demo=true`) öffnen ihn auch in einem neuen Tab, die Tour erscheint einmal je Browser und entfällt mit `tour=0`.
 
-Stand: geändert. Der öffentliche Einstieg `atlas.html` führt über ein Verzeichnis der Ansichten in das Hugo Schuchardt Archiv. Die klassische Startseite, die nur mit Parameter oder Fragment erscheint, bietet es als Vorgabe und „Im klassischen Explorer öffnen“, das Tutorial hat sie auf Auftrag des Operators verlassen (`d38b4c8`, „das Tutorial wird komplett entfernt“). Das Refactoring vom 2026-11-15 hat Tutorial und Tour auch aus Explorer und `about.html` entfernt. Ältere Links mit `demo=true` öffnen ohne Datensatz die Übersicht des Archivs, `tour=0` bleibt ohne Wirkung. Das zweite Kriterium bedient das Werkzeug damit nicht mehr. `docs/data/demo-showcase.xml` bleibt als Testdatei ([data.md](data.md#datensätze-im-repository)).
+Stand: geändert. Der öffentliche Einstieg ist die Übersicht des Hugo Schuchardt Archivs. Das Tutorial ist auf Auftrag des Operators entfallen (`d38b4c8`, „das Tutorial wird komplett entfernt“), mit dem Refactoring vom 2026-11-15 auch die Tour. Ältere Links mit `demo=true` öffnen ohne Datensatz die Übersicht des Archivs, `tour=0` bleibt ohne Wirkung. Das zweite Kriterium bedient das Werkzeug damit nicht mehr. `docs/data/demo-showcase.xml` bleibt als Testdatei ([data.md](data.md#datensätze-im-repository)).
 
-Aufgabe: Öffnen Sie das Archiv vom Einstieg `atlas.html`. Wie viele Briefe nennt der Explorer? Antwort: Zahl der Einträge in `letters`.
+Aufgabe: Öffnen Sie die Adresse ohne Zusatz. Wie viele Briefe nennt der Explorer? Antwort: Zahl der Einträge in `letters`.
 
 #### US-04 Datensatz-Statistiken sehen
 
@@ -486,7 +486,7 @@ Als Forschende möchte ich eine lokale CMIF-XML-Datei laden, um meine eigenen Ko
 
 - Dateidialog oder Ziehen auf die Seite, Meldung bei ungültigem Format.
 
-Stand: geändert. Im Einstieg des Atlas über „Dateien auswählen“ oder Ziehen auf die Seite, danach öffnet der Atlas den Bestand. Im Explorer über „Eigene Briefdaten öffnen“ oder Ziehen auf die Seite, danach folgt der Dialog mit Umfang und Ergänzungen.
+Stand: geändert. „Briefdaten öffnen“ im Kopf, „Dateien auswählen“ oder Ziehen auf die Seite, danach folgt der Dialog mit Umfang und Ergänzungen.
 
 Aufgabe: Laden Sie `docs/data/hsa.xml` als eigene Datei. Erwartet ist entweder der Explorer mit der Zahl aller Briefe oder eine Meldung, die diese Zahl nennt, weil die Datei das Kontingent von sessionStorage überschreiten kann. Antwort: Zahl der `correspDesc` in `hsa.xml`, gleich der Zahl der Briefe in `hsa-letters.json`.
 
@@ -496,7 +496,7 @@ Als Forschende möchte ich eine CMIF-Datei von einer URL laden, um Daten aus Onl
 
 - URL-Feld mit Hinweis bei CORS-Fehlern. URLs der correspSearch-API v2.0 laden alle Trefferseiten bis zu einer Obergrenze, eine Abfrage ohne Treffer öffnet keinen leeren Explorer.
 
-Stand: geändert. Explorer, „Eigene Briefdaten öffnen“, Feld „Adresse im Netz“.
+Stand: geändert. „Briefdaten öffnen“, Feld „Oder Webadresse einer CMIF-Datei“.
 
 Aufgabe: Laden Sie bei lokalem Server die Adresse `http://localhost:8000/data/hsa.xml`. Antwort wie US-01.
 
@@ -506,7 +506,7 @@ Als Forschende möchte ich eine Edition laden, die je Korrespondenz eine TEI-Dat
 
 - Mehrere Dateien oder eine Dateiliste `?files=`, Briefsätze ohne Umwandlung, übersprungene Dateien gezählt, Einträge gleicher Signatur zusammengeführt ([ADR-009](#adr-009-einträge-gleicher-signatur-sind-ein-brief)).
 
-Stand: bedient. Explorer, „Eigene Briefdaten öffnen“ und `explore.html?files=`.
+Stand: bedient. „Briefdaten öffnen“ und `explore.html?files=`.
 
 Aufgabe: keine am HSA, das eine Datei ist. Geprüft wird die Story mit `verification/check-corpus.mjs` am Bestand von Stefan Zweig Digital und mit den Testdateien `test-letter-records*.xml`.
 
@@ -628,42 +628,6 @@ Stand: geändert, nicht abgenommen. Der Arbeitskopf nennt die Filter als entfern
 
 Aufgabe: Wählen Sie in der Startansicht die Sprache Französisch. Welche Zahl nennt die Auswahlzeile? Antwort: wie US-16.
 
-### Schönbach in zwei Editionen
-
-Als Forschende möchte ich die Rollen einer Person in zwei Editionen mit unterschiedlichen Normdatensystemen vergleichen und die Aussagen bis zum Editionsbeleg prüfen. Die Rolle und die Jahreszuordnung bleiben am Nachweis seiner Edition. Die belegte Zuordnung der Kennungen und beide Quellen des Datierungswiderspruchs sind zugänglich.
-
-Abnahme: Der Vergleich öffnet für 1888–1905 und das Bezugsjahr 1905. Aus beiden Reihen lässt sich ein Editionsbeleg öffnen. „Datierung“ an der HSA-Reihe und der HSA-Briefnachweis zeigen die Datumslesarten 1919 und 1900. Beim Wechsel bleiben die Wahl geöffnet und der Tastaturfokus an der gewählten Lesart. Die Voreinstellung zählt nach CMIF. Bei Wahl der Editionsanmerkung geht der HSA-Nachweis in das Jahr 1900 ein. Der Link erhält Vergleichsjahr und Datierungswahl. CSV und JSON enthalten am exportierten Konfliktbeleg beide Datierungen, ihre Quellen sowie die für die Auswertung gewählte Lesart.
-
-### Rollenvergleich im Atlas
-
-Wenn beide Auswahlen dieselbe Adresse oder dieselbe Literaturangabe mit derselben Briefnummer enthalten, berechnet der Atlas eine Gegenprobe. Er lässt alle Nachweise mit solchen Verweisen beidseitig weg und bestimmt die Rollen der gemeinsamen Kennungen erneut. Versand und Empfang haben weiterhin Vorrang vor einer Erwähnung. Die Auswahl und die Ausgangszahlen bleiben erhalten. Ein gemeinsamer Verweis kann eine Sammlung bezeichnen. Die Gegenprobe entscheidet daher weder über die Identität zweier Briefe noch über die Unabhängigkeit der übrigen Quellen.
-
-Im Paarbericht enthält `rolesWithoutCommonPointers` je verbleibender Kennung die Rollen links und rechts. `party` bezeichnet Versand oder Empfang, `mention` ausschließlich Erwähnungen. Eine leere Liste bedeutet keine gemeinsame Kennung nach Ausschluss im gewählten Vergleichsmodus. Ohne gemeinsamen Verweis entfällt die Gegenprobe (`null`).
-
-Gespeicherte correspSearch-Seiten mit ausgewiesenem Trefferbereich zählen für dieselbe Abfrage als eine Auswahlgruppe. Die Seitenzahl entfällt nur für den Vergleich der Abfrageadressen. Die Herkunft je Datei bleibt erhalten. Lücken erscheinen als Warnung, widersprüchliche Bereiche verhindern die Aufnahme der betroffenen neuen Seiten. Die Vollständigkeit bezieht sich auf die ausgewiesenen Treffer. Sie sagt nichts über die Zahl verschiedener Briefe aus.
-
-„Gemeinsame Korrespondierende“ verlangt einen Beleg für Versand oder Empfang unter derselben GND- oder VIAF-Kennung in mindestens zwei Quellen. Prüffall für zwei importierte Bestände mit einer Kennung auf beiden Seiten eines Briefs. Die Liste und der direkte Rollenvergleich öffnen dieselben Briefbelege. Der strittige Brief bleibt in der Auswahl auffindbar. Die lokale Konkordanz und die Prüfung am Sterbejahr gelten nur in „Verflechtungen“. Lokal geprüft, fachliche Abnahme offen.
-
-Beim Import prüft der Atlas zuerst die Dateiprüfsumme, sofern der Browser sie berechnen kann. Identische Dateien werden übersprungen. Nennen mehrere Eingaben dieselbe Quellenadresse und ist eine davon eine lokale Datei, bleibt eine bereits geladene Fassung erhalten. Bei einer gemeinsamen Neuauswahl übernimmt der Atlas keine der konkurrierenden Fassungen. Die Forschenden wählen eine davon erneut aus. Unabhängige Quellen bleiben als Teilbestand verfügbar. Reine Abfrageausschnitte dürfen weiterhin dieselbe Quelle nennen. Die Prüfung erkennt weder verschiedene Adressen derselben Edition noch die Identität einzelner Briefe über Editionen hinweg.
-
-„Vergleich als JSON“ umfasst die beiden angezeigten Bestände nach der Filterung. Der Export enthält auch bei leerer Schnittmenge die Briefkennungen beider Seiten. Für jede gemeinsame Kennung hält er die Rollengruppe und die Belege je Seite fest. „Auswahl als JSON“ exportiert dagegen die Briefe aller gefilterten Bestände. Bei Dateiimporten beziehen sich die Prüfsummen im Vergleich auf Dateien mit berücksichtigten Datensätzen. Die Paarwahl lässt sich im selben Tab über den Browserverlauf wiederherstellen. Der Verlauf verweist dafür mit einem Index auf die im Arbeitsspeicher gehaltenen Quellen.
-
-Forschende können ausgenommene Rollenbelege und gemeinsame Quellenverweise am Bestandspaar prüfen. Die Datierung im kuratierten Beispiel lässt sich wechseln. Der Vergleich hält die Quelle der gewählten Lesart fest. Der Ausschluss betrifft nur die jeweilige Rolle im Vergleich.
-
-Ein leerer Direktvergleich soll erkennen lassen, ob die Bestände verschiedene Normdateien nutzen. Unter „VIAF und GND abgleichen“ können Forschende lokale Zuordnungen probeweise anwenden und zum direkten Ergebnis zurückkehren. Die Funktion verändert weder die Briefdaten noch die übrigen Ansichten. Der Link zur Ansicht enthält keine lokale Zuordnung. Für die spätere Prüfung hält „Vergleich als JSON“ die Belege und Prüfsummen fest.
-
-Als Forschende möchte ich wissen, welche Einträge zwei Bestände verbinden und in welcher Rolle sie in den Briefen vorkommen. Eine gemeinsame Kennung genügt weder als Nachweis eines Briefwechsels noch als Beweis persönlicher Bekanntschaft.
-
-Lokal implementiert, fachliche Abnahme offen. Aufgabe zur Prüfung mit dem Bestand Humboldt, Gauß und Bessel. Wähle die beiden Humboldt-Briefwechsel, öffne die gemeinsame Kennung und prüfe auf beiden Seiten den ersten Beleg. Nummer, Datum und Metadatenquelle müssen trotz gleicher Briefnummer unterscheidbar bleiben. Prüfe danach die undatierten Belege im Bestandsvergleich. Der JSON-Export muss die Auswahl benennen. [Prüfprotokoll](testing.md#rollenvergleich-und-quellenbelege).
-
-### Vergleich von zwei Absendeorten im Atlas
-
-Als Forschende möchte ich das Aufkommen zweier Absendeorte auf derselben Zeitskala betrachten, um ein auffälliges Jahr an den darin verzeichneten Briefen zu prüfen.
-
-Der räumliche Arbeitsbereich bietet bei ausreichender Orts- und Jahresabdeckung eine Schrägansicht und eine Draufsicht. Beide verwenden dieselben Bestandsfilter. Der Vergleich schränkt die Nachweise auf zwei gewählte Ortskennungen und einen Zeitraum ein. Die Jahresmarken zeigen die Nachweiszahl je Ort und Versandjahr. Am geöffneten Brief sind Editionsbeleg und Koordinatenherkunft erreichbar. Bei fehlender Darstellbarkeit bleibt die Datenlage erreichbar.
-
-Prüfaufgabe im HSA. Graz und die Wiener Kennung 2761369 für 1907–1913 wählen. Sie umfasst nur einen kleinen Teil der Wiener Briefe ([atlas.md](atlas.md#forschungsaufgabe-und-nutzungsprüfung)). Für 1913 beide Jahresmarken gegen die Ortskennungen im Datensatz prüfen. Einen Grazer Brief öffnen und zwischen beiden Perspektiven wechseln. Auswahl, Zeitraum, Beleg und räumliche Orientierung bleiben überprüfbar. `atlas_spatial_comparison` in `tests/browser/smoke.py` prüft den Ablauf.
-
 ### Arbeit in einer Forschungssituation
 
 Abgeleitet am 2026-12-22 aus den [Forschungssituationen](research-situations.md), an denen auch US-49 und US-50 hängen. US-51 bis US-55 sind Vorschläge der Session. Der Operator hat weder die Situationen noch die Stories angenommen, ihre Reihenfolge folgt seiner Auswahl ([plan.md](plan.md#nächste-schritte)).
@@ -688,7 +652,7 @@ Als Forschende möchte ich viele Briefwechsel als Zeilen auf derselben Zeitachse
 - Die Zeilen lassen sich nach Beginn, Briefzahl und längster Pause ordnen.
 - Jede Marke öffnet ihre Briefe.
 
-Stand: nicht bedient. Der Vergleich im klassischen Explorer nimmt bis zu drei Briefwechsel auf eine Jahresachse und nennt ihre Summe im gewählten Zeitraum, der Atlas zwei. Das Personenprofil nennt die längste Pause eines Briefwechsels mit beiden Daten. Die Übersicht über viele Zeilen und das Ordnen nach Pause fehlen. Situation 3.
+Stand: nicht bedient. Der Vergleich nimmt bis zu drei Briefwechsel auf eine Jahresachse und nennt ihre Summe im gewählten Zeitraum. Das Personenprofil nennt die längste Pause eines Briefwechsels mit beiden Daten. Die Übersicht über viele Zeilen und das Ordnen nach Pause fehlen. Situation 3.
 
 Aufgabe: Wie viele Briefwechsel mit Schuchardt haben Briefe aus den Jahren 1910 bis 1914 und ab 1919, aber keinen aus den Jahren 1915 bis 1918? Antwort: Personen mit mindestens einem datierten Brief in jedem der beiden äußeren Zeiträume und keinem im mittleren.
 
@@ -726,31 +690,28 @@ Stand: teilweise gebaut. Der Wissenskorb sammelt Briefe, Personen und Orte im Br
 
 Aufgabe: Drei Briefe aus zwei verschiedenen Suchen sammeln, die Sammlung speichern, in einem frischen Browser laden und den zweiten Brief in der Edition öffnen. Die Antwort folgt nicht aus der Datei.
 
-## Bestandsfindung und zusätzliche Atlas-Ansichten
+## Suche nach veröffentlichten Briefen
 
-### Personennetz eines Absendeorts
+Als Forschende möchte ich eine Person oder eine Edition mit dem Namen finden und vor dem Laden sehen, wie viele Briefe correspSearch dazu hat, aus welchen Jahrzehnten und in welcher Rolle, um gezielt nur die Briefe zu öffnen, die meine Frage betrifft.
 
-Als Forschende möchte ich in der Karte einen Absendeort wählen und eine Personenverbindung öffnen, um die Briefe und ihre Quellen gemeinsam zu prüfen. Der lokale Prüffall Graz und Wien 1913 vergleicht die Brief-IDs der geöffneten Verbindung mit CSV und JSON.
+- „Gauß“ und „Goethe“ zeigen Carl Friedrich Gauß und Johann Wolfgang von Goethe mit Briefzahl.
+- Bei Bessel nannte correspSearch am 24. Dezember 2026 499 Briefe, 297 von ihm und 123 aus den 1820er Jahren.
+- Die Hauptaktion lädt genau die gezeigte Abfrage in den Explorer, der geteilte Link enthält sie.
+- Eine gescheiterte Zählung erscheint als offen, nie als null. Ergeben die Jahrzehnte mehr als die Summe, nennt der Dialog die Mehrfachzählung von Datumsspannen.
+- Suche, Auswahl und Laden gehen mit der Tastatur.
 
-### Jahresprofil und Brieföffnung
+Stand: gebaut, von Agenten im Browser geprüft, nicht abgenommen. Vorschlag eines Agenten vom 2026-11-29, dessen Richtung der Operator beauftragt hatte, seit dem 24. Dezember 2026 im Dialog „Briefdaten öffnen“ ([design.md](design.md#suche-nach-veröffentlichten-briefen)).
 
-Als Forschende möchte ich die jährlichen Briefzahlen vergleichen und einen Zeitraum prüfen, um die Auswahl vor dem Öffnen oder Exportieren ihrer Briefnachweise zu kontrollieren. Derselbe Bedienweg gilt für mitgelieferte Bestände und eigene CMIF-Dateien mit Jahresprofil. Die Anzeige wählt je nach Datenlage ein Jahresprofil, Monatsprofil oder eine Chronologie.
+## Mit dem Atlas entfallen
 
-### Briefauswahl an der Jahresmarke
+Die Seite `atlas.html` ist am 24. Dezember 2026 entfernt. Diese Aufgaben haben seither keine Ansicht. Ihre Stories, Abnahmen und der Code stehen am Stand `c1f6c3a`, die Prüfprotokolle in [testing.md](testing.md#protokolle-zum-entfernten-atlas). Ob eine davon im Explorer gebaut wird, entscheidet der Operator.
 
-Als Forschende möchte ich einzelne Jahresmarken prüfen und ihre Nachweise öffnen, um die Karte beim Lesen der Briefauswahl in voller Breite zu behalten. Lokaler Prüffall: Graz 1885 bis 1913 öffnen, das Jahr 1913 auswählen, Briefe öffnen und die Breite der Grafik vor und nach dem Öffnen vergleichen. Die Browserprüfung steht in [Testing](testing.md#browserprüfung-der-briefauswahl).
-
-### Bestandssuche, Briefwechsel und weitere Ansichten
-
-Als Forschende möchte ich auf der Startseite einen Bestand finden oder eigene CMIF laden. Suche, Datei und URL öffnen ihren jeweiligen Atlas-Einstieg. Der Einstieg des Atlas zeigt das Jahresprofil des Hugo Schuchardt Archivs, die klassische Startseite drei Jahresprofile. Sie verwenden dieselbe Zuordnung zum Versandjahr wie der Atlas. Das markierte Jahr öffnet den passenden Jahresfilter. Wenn die Profildatei fehlt, bleiben die Beispielbestände über ihre Namen zugänglich.
-
-- Als Forschende möchte ich auf der Startseite nach einem Briefverzeichnis suchen, um einen Bestand zu öffnen, dessen Namen ich nur ungefähr kenne. Abnahme: Eine Teilzeichenfolge liefert Vorschläge aus Titel und Datenanbieter. Die Auswahl lässt sich mit Pfeiltasten, Enter und Escape bedienen. Ohne Suchbegriff ist das Verzeichnis erreichbar. Bei einer begrenzten Abfrage ist der geladene Umfang am Eintritt in den Atlas nachvollziehbar.
-- Als Forschende möchte ich ein belegtes Briefpaar in einem geladenen Bestand wählen, um Veränderungen in der Schreibrichtung nachzuvollziehen und die Briefe dahinter zu prüfen. Abnahme: Im Beispiel Humboldt–Gauß–Bessel sind die Paare auffindbar. Zwei gewählte Paare verwenden dieselbe Jahresskala. Ein Jahr führt zu den Briefnachweisen des jeweiligen Paars und zum Editionsbeleg. Wird die zweite Reihe entfernt, bleibt die erste erhalten und der Fokus kehrt zur Briefwechselwahl zurück.
-- Die Personensuche übersetzt eine oder zwei geprüfte Normdaten-IDs, Rolle und Zeitraum in die dokumentierte Abfrage bei correspSearch. Bestände vergleichen verwendet getrennte Quellen und eine gemeinsame Jahresachse. Erwähnungen zählen die Belege einer dokumentierten Nennung. Ortsverbindungen öffnen Nachweise zu beiden in der Edition erfassten Endpunkten.
-
-- Als Forschende möchte ich eine Person oder einen Bestand mit dem Namen finden und vor dem Laden sehen, wie viele Briefe correspSearch dazu hat, aus welchen Jahrzehnten und in welcher Rolle, um gezielt nur die Briefe zu öffnen, die meine Frage betrifft. Abnahme: „Gauß“ und „Goethe“ zeigen Carl Friedrich Gauß und Johann Wolfgang von Goethe mit Briefzahl. Bei Bessel ergeben die Jahrzehnte 499 Briefe, „schreibt“ 297 und die 1820er 123. Die Hauptaktion lädt genau die gezeigte Abfrage in den Atlas, die API-Abfrage lässt sich kopieren. Eine gescheiterte Zählung erscheint als offen, nie als null. Ergeben die Jahrzehnte mehr als die Summe, nennt die Seite die Mehrfachzählung von Datumsspannen. (Vorschlag, Agent, 2026-11-29, Richtung vom Operator beauftragt, [design.md](design.md#bestandssuche-im-einstieg))
-
-Diese Funktionen sind im Atlas implementiert. Der [Befund zur Bestandsfindung](atlas.md#bestandssuche-und-weitere-ansichten) beschreibt Datengrundlage, Voraussetzungen und Grenzen.
+- Die Rollen einer Person in zwei geladenen Beständen vergleichen, mit Export des Vergleichs, Gegenprobe ohne gemeinsame Quellenverweise und lokaler Zuordnung von VIAF und GND („Verflechtungen“).
+- Zwischen zwei Lesarten einer Datierung wechseln, am Brief 8307 im Vergleich Schönbach mit Schuchardt. `edition-cube.html` zeigt beide Editionen ohne diese Wahl.
+- Mehrere Bestände nebeneinander als Jahresreihen zeigen und die Erschließung je Bestand prüfen.
+- Zwei Absendeorte in Raum und Zeit gegenüberstellen und das Personennetz eines Absendeorts öffnen.
+- Belegte Paare aus Absende- und Empfangsort auflisten („Ortsverbindungen“).
+- Beim Import dieselbe Quelle in zwei Fassungen erkennen.
 
 ## Lücken, Unsicherheit und Prüfstand
 
@@ -762,12 +723,12 @@ Diese Funktionen sind im Atlas implementiert. Der [Befund zur Bestandsfindung](a
 
 ## Funktionsumfang
 
-Ansichten und Funktionen von `explore.html` und `atlas.html` mit den Stories, denen sie dienen. Aufbau und Gestaltung beschreiben [architecture.md](architecture.md#module) und [design.md](design.md).
+Ansichten und Funktionen von `explore.html` mit den Stories, denen sie dienen. Aufbau und Gestaltung beschreiben [architecture.md](architecture.md#module) und [design.md](design.md).
 
 | Ort | Ansicht oder Funktion | Stories |
 |---|---|---|
-| Einstieg `atlas.html` | Bestandssuche, Jahresprofil des Archivs, Verzeichnis der Ansichten, Import | US-01, US-03, US-38 |
-| „Eigene Briefdaten öffnen“ im Explorer | Dateien, Adresse, Ablegen, Dateiliste | US-01, US-02, US-38 |
+| Einstieg | Übersicht des Hugo Schuchardt Archivs | US-03 |
+| „Briefdaten öffnen“ | Dateien, Adresse, Ablegen, Dateiliste, [Suche nach veröffentlichten Briefen](#suche-nach-veröffentlichten-briefen) | US-01, US-02, US-38 |
 | Übersicht | Dashboard, Sprachlegende | US-04, US-16, US-27 |
 | Briefe | Briefliste mit Kalender, Chronik, Briefdialog | US-12, US-13, US-14, US-28 bis US-32, US-39, US-50 |
 | Personen | Liste mit Profil und Erwähnungen, Netzwerk (Kreis, ohne zentrale Person auch Gesamtnetz), Vergleich | US-09, US-10, US-11, US-23, US-37, US-42, US-49, US-51, US-54 |
@@ -789,7 +750,7 @@ Forschungspfade und Tour des Tutorials hat das Refactoring vom 2026-11-15 entfer
 
 ### Vergleich zweier Briefwechsel im Arbeitsbereich Personen
 
-Als Forschende möchte ich die Briefwechsel einer Bezugsperson mit zwei ausgewählten Personen über die Jahre vergleichen und aus einem Jahr die zugrunde liegenden Briefe öffnen. Die Auswahl des Bestands und die aktiven Filter gelten für beide Reihen. Erwähnungen begründen keine Teilnahme am Briefwechsel. Ein Brief mit mehreren Beteiligten kann zu beiden Reihen gehören und wird je Reihe einmal gezählt. Sind für dasselbe Paar beide Schreibrichtungen belegt, erhält der Brief eine eigene Richtungskategorie. Briefe ohne eindeutiges Kalenderjahr bleiben getrennt erreichbar. Atlas, klassischer Explorer und HSA-Demo verwenden dafür dieselbe Auswertung.
+Als Forschende möchte ich die Briefwechsel einer Bezugsperson mit zwei ausgewählten Personen über die Jahre vergleichen und aus einem Jahr die zugrunde liegenden Briefe öffnen. Die Auswahl des Bestands und die aktiven Filter gelten für beide Reihen. Erwähnungen begründen keine Teilnahme am Briefwechsel. Ein Brief mit mehreren Beteiligten kann zu beiden Reihen gehören und wird je Reihe einmal gezählt. Sind für dasselbe Paar beide Schreibrichtungen belegt, erhält der Brief eine eigene Richtungskategorie. Briefe ohne eindeutiges Kalenderjahr bleiben getrennt erreichbar. Explorer und HSA-Demo verwenden dafür dieselbe Auswertung.
 
 ## Entscheidungen
 
@@ -823,7 +784,7 @@ Wahl. Der Filterzustand liegt zentral in `state-manager.js`, keine Ansicht hält
 
 Begründung. Doppelte Zustände führen zu Synchronisationsfehlern zwischen Ansichten.
 
-Effekt. Zeitraum, gewähltes Jahr, Sprachen, Person und Gegenüber, Ort, Thema, Qualität und Merkmale laufen über den state-manager. `explore.js` leitet die Eingaben und die Briefauswahl aus dem State Manager ab. Der Atlas verwendet dieselbe Auswertung aus `letter-filters.js` mit eigener Darstellungsauswahl. Auf beiden Oberflächen stellt Browser-Zurück die Filter des früheren Ansichtseintrags wieder her ([architecture.md](architecture.md#entwurfsmuster)). Raum-Zeit, Themen, Netzwerk, das Profil der Zeitansicht und jede kleine Darstellung der Startansicht zeichnen die Briefe aller Filter außer dem, der in ihnen selbst gewählt ist, damit eine Wahl unter den übrigen hervortritt.
+Effekt. Zeitraum, gewähltes Jahr, Sprachen, Person und Gegenüber, Ort, Thema, Qualität und Merkmale laufen über den state-manager. `explore.js` leitet die Eingaben und die Briefauswahl aus dem State Manager ab. Browser-Zurück stellt die Filter des früheren Eintrags wieder her ([architecture.md](architecture.md#entwurfsmuster)). Raum-Zeit, Themen, Netzwerk, das Profil der Zeitansicht und jede kleine Darstellung der Startansicht zeichnen die Briefe aller Filter außer dem, der in ihnen selbst gewählt ist, damit eine Wahl unter den übrigen hervortritt.
 
 ### ADR-004 Epistemische Kategorien für Forschungsfragen
 
@@ -917,7 +878,7 @@ Effekt. Bis zum Umzug bleiben beide Oberflächen erreichbar. Entschieden vom Ope
 
 Angezweifelt am 2026-12-22 (Session). Am 2026-12-13 verlangte der Operator, die entwickelten Ansichten zu behalten, und seither entstehen neue Funktionen im klassischen Explorer. Der Entwurf der Neuordnung vom 2026-12-22 geht von dessen Übersicht aus. Ob der Explorer weiterhin entfällt, entscheidet der Operator ([plan.md](plan.md#warten-auf-den-operator)).
 
-Aufgehoben am 2026-12-24 (Operator): Die Seite `atlas.html` „kann ganz weg“. Die Übersicht des Explorers ist der Einstieg. Ob die Suche in correspSearch in sein Menü umzieht, ist offen.
+Aufgehoben am 2026-12-24 (Operator): Die Seite `atlas.html` „kann ganz weg“. Die Übersicht des Explorers ist der Einstieg. Die Suche nach veröffentlichten Briefen steht seit demselben Tag im Dialog „Briefdaten öffnen“, die Seite und ihre Module sind entfernt.
 
 ### ADR-013 Erkundung eines Bestands vor dem Editionsvergleich
 

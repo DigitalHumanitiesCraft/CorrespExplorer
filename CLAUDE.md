@@ -2,7 +2,7 @@
 
 # Project instructions for CorrespExplorer
 
-CorrespExplorer is a browser tool that shows letter metadata as a few large figures over one shared selection. It has two interfaces, the classic Explorer (`explore.html`), whose start view links small views that filter one another, and the Atlas (`atlas.html`), the public entry, which also searches correspSearch. Views, modules and the rules every view follows are described in the documents of the table below, the rules in `knowledge/design.md`, section "Gemeinsame Regeln aller Ansichten". New work is measured against the research situations in `knowledge/research-situations.md`. Since 2026-11-14 it is being developed into the viewing tool for the shared letter model of the project GOSSIP. It is built with Promptotyping: the documents in `knowledge/` hold the domain knowledge and the specification from which the code is implemented, and the operator (Christopher Pollin) decides on scope, acceptance and anything that leaves the repository.
+CorrespExplorer is a browser tool that shows letter metadata as a few large figures over one shared selection. Its interface is the Explorer (`explore.html`), whose start view links small views that filter one another. The dialog "Briefdaten öffnen" loads files and web addresses and searches correspSearch. Views, modules and the rules every view follows are described in the documents of the table below, the rules in `knowledge/design.md`, section "Gemeinsame Regeln aller Ansichten". New work is measured against the research situations in `knowledge/research-situations.md`. Since 2026-11-14 it is being developed into the viewing tool for the shared letter model of the project GOSSIP. It is built with Promptotyping: the documents in `knowledge/` hold the domain knowledge and the specification from which the code is implemented, and the operator (Christopher Pollin) decides on scope, acceptance and anything that leaves the repository.
 
 ## Knowledge base
 
@@ -75,7 +75,6 @@ Check the available tools and runtimes before dependent steps. Name any check th
 - Browser tests of single views: `uv run tests/browser/<name>.py`, arguments under [Ausführen](knowledge/testing.md#ausführen). `.github/workflows/tests.yml` runs the smoke test and the tests that need neither network nor further files on every push
 - Corpus check of the parser: `node verification/check-corpus.mjs <path to jsdom> <folder of XML files>`
 - Fixed task set: `uv run verification/task_set.py` lists every task with its answer computed from the bundled data (`--json` for JSON), `--browser` also reads each answer in the rendered view against a running server on `docs/` (default http://localhost:8137/)
-- Reading path with CSV and JSON export check: `CORRESP_ENGINE=chrome|firefox|webkit node research-artefacts/interface-study/check-reading.mjs <path to Playwright module> <screenshot folder> <base URL of docs/>`
 - Preprocessing: `python preprocessing/build_hsa_data.py`
 - Person register of the collection search: `python preprocessing/build_correspsearch_persons.py` (reads the correspSearch BEACON list and lobid-gnd, paced; correspSearch also rate-limits browser requests, see `knowledge/testing.md`), then `python preprocessing/build_correspsearch_counts.py --cache <file>` for the letter count per person (one paced request per person, several hours, resumable from the cache)
 

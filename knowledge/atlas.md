@@ -10,15 +10,17 @@ status: active
 language: de
 authors: [Christopher Pollin]
 created: 2026-11-28
-updated: 2026-12-22
+updated: 2026-12-24
 related: [project, design, specification, testing]
 ---
 
 # Raum-Zeit-Karte als Arbeitsfläche
 
+Die hier beschriebene Seite `atlas.html` ist am 24. Dezember 2026 entfernt. Das Dokument hält ihren letzten Stand (`c1f6c3a`) fest und wird nicht fortgeschrieben. Ihre Adressen leiten in die Übersicht des Explorers. Es ist Kandidat zur Löschung, sobald der Operator zustimmt.
+
 ## Bedienung und Forschungsaufgaben
 
-Der Einstieg führt über die [Bestandssuche](design.md#bestandssuche-im-einstieg) zu Personen und registrierten CMIF-Dateien in correspSearch und zu eigenen CMIF-Dateien. Mitgelieferte Bestände öffnen sich über ihre Direktlinks in der Zeitansicht. Vor der Bestandswahl lädt der Atlas bei einem Importaufruf kein Beispiel. Die Seite „Über CorrespExplorer“ erläutert Datenquellen, Lizenzen, Zählregeln und die Anbindung an correspSearch. Die bekannten Explorer-Links bleiben verfügbar.
+Der Einstieg führt über die [Bestandssuche](design.md#suche-nach-veröffentlichten-briefen) zu Personen und registrierten CMIF-Dateien in correspSearch und zu eigenen CMIF-Dateien. Mitgelieferte Bestände öffnen sich über ihre Direktlinks in der Zeitansicht. Vor der Bestandswahl lädt der Atlas bei einem Importaufruf kein Beispiel. Die Seite „Über CorrespExplorer“ erläutert Datenquellen, Lizenzen, Zählregeln und die Anbindung an correspSearch. Die bekannten Explorer-Links bleiben verfügbar.
 
 Die mitgelieferten Beispiele haben keinen Link auf dem Einstieg und öffnen sich über diese Adressen:
 
@@ -54,7 +56,7 @@ Der Browser-Smoke-Test prüft die Zählungen am HSA für 1908–1913 und 1914–
 
 ## Bestandssuche und weitere Ansichten
 
-Seit 2026-11-29 ersetzt die [Bestandssuche im Einstieg](design.md#bestandssuche-im-einstieg) die Beispiele. Sie sucht Personen und Bestände zugleich und zählt sie live in correspSearch. Im Atlas bleiben Katalog, Personensuche und Import über das Bestandsmenü erreichbar. Der Atlas-Dialog übernimmt die Auswahl und zeigt den Ladeumfang. Ein lokal bereitgestellter Auszug aus dem CMIF-Verzeichnis von correspSearch enthält Titel, Datenanbieter und Quell-URL. Das Eingabefeld filtert Titel und Datenanbieter beim Tippen. Die Jahresfelder begrenzen die anschließende Abfrage von Briefnachweisen. Die Anwendung ruft die gewählten Quellen mit der correspSearch-API ab. Die aktuelle Abrufobergrenze steht in der Konfiguration und im Dialog. Der Katalog enthält registrierte Briefverzeichnisse. Weitere Dateien lassen sich per URL oder lokal laden.
+Seit 2026-11-29 ersetzt die [Bestandssuche im Einstieg](design.md#suche-nach-veröffentlichten-briefen) die Beispiele. Sie sucht Personen und Bestände zugleich und zählt sie live in correspSearch. Im Atlas bleiben Katalog, Personensuche und Import über das Bestandsmenü erreichbar. Der Atlas-Dialog übernimmt die Auswahl und zeigt den Ladeumfang. Ein lokal bereitgestellter Auszug aus dem CMIF-Verzeichnis von correspSearch enthält Titel, Datenanbieter und Quell-URL. Das Eingabefeld filtert Titel und Datenanbieter beim Tippen. Die Jahresfelder begrenzen die anschließende Abfrage von Briefnachweisen. Die Anwendung ruft die gewählten Quellen mit der correspSearch-API ab. Die aktuelle Abrufobergrenze steht in der Konfiguration und im Dialog. Der Katalog enthält registrierte Briefverzeichnisse. Weitere Dateien lassen sich per URL oder lokal laden.
 
 Pfeiltasten, Enter und Escape bedienen die Vorschläge. Die Bestandsvorschläge suchen im gebündelten Katalog. Erst das Laden ruft Briefnachweise ab. Die getrennte Personensuche schlägt Namen mit Normdaten aus dem Hugo Schuchardt Archiv vor und akzeptiert für weitere Personen auch eine GND-Nummer oder eine von correspSearch unterstützte Normdaten-URI. Die Abfrage kann Rollen und Zeitraum einschränken.
 

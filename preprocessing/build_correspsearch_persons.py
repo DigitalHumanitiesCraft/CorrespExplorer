@@ -1,4 +1,4 @@
-"""Build the person index of the Atlas collection search from correspSearch and lobid.
+"""Build the person index of the search for published letters from correspSearch and lobid.
 
 The correspSearch API has no name search; it filters by authority URI. Its BEACON list names every
 GND identifier with letters in correspSearch. This script reads that list, looks the identifiers up

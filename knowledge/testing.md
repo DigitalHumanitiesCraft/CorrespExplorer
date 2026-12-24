@@ -109,68 +109,6 @@ Am 12. Dezember 2026 ergab der feste Aufgabensatz im Browser 35 bestätigte Antw
 
 Die statische Übersicht hat bereits die Klasse `active`, während die Beispieldaten noch laden. Im Test `retired_links` erst die Weiterleitung zum JSON-Datensatz, dann das Ende der Ladeanzeige und die Briefzahl prüfen. Sonst kann der anschließende Seitenwechsel das Einlesen unterbrechen.
 
-## Erschließung prüfen
-
-Im [Dreiecksbeispiel](../docs/atlas.html?dataset=triangle&view=collections) bei jedem Bestand „Erschließung prüfen“ öffnen. Jede aktive Zahl muss ihre eigene Belegliste öffnen. Nach Escape kehrt der Fokus zur Zahl zurück. Im Dialog „Datenlage“ gilt die gesamte Auswahl. Bei 360 und 1280 Pixeln beide Wege prüfen. Der Test in `test-overlap.js` vergleicht je Quelle alle Teilmengen mit den geöffneten Briefen und prüft, dass leere Gruppen keine Liste öffnen.
-
-## Rollenvergleich und Quellenbelege
-
-Die fünf lokalen Meinong-Seiten und die CMIF-Datei des Schuchardt-Archivs mit der lokalen VIAF-Zuordnung und den Sterbejahren öffnen. Bei 390 und 1280 Pixeln in der Gegenprobe für 12443, 12444 und 12445 jeweils beide Nachweise öffnen. Die `atlas_uid` im JSON der geöffneten Liste muss genau der jeweiligen Seite im Paarbericht entsprechen. Nach dem Schließen liegt der Fokus wieder auf dem auslösenden Beleg. Für 12443 zeigen beide Quellen den 6. Mai 1915, für die beiden anderen im Test keine Datierung. Die Gegenprobe belässt GND 118580213 im Schuchardt-Archiv ausschließlich als Erwähnung.
-
-Die archivierte Meinong-Abfrage vollständig laden und mit den CMIF-Dateien vom 11. November 2026 vergleichen. Für Boltzmann die Drucknummer 258 in beiden Eingaben prüfen. Ohne diese beiden Beschreibungen muss die gemeinsame Menge leer sein. Für Schuchardt die beiden lokalen Konkordanzen anwenden und die Briefadressen 12443 bis 12445 prüfen. Ohne deren Nachweise muss der Export für GND 118580213 auf der Meinong-Seite `party` und auf der Archivseite `mention` ergeben. Die Rollen vor dem Ausschluss und alle Dateiprüfsummen müssen erhalten bleiben.
-
-Am 12. Dezember 2026 ergab der direkte Vergleich zweier CMIF-Dateien für GND 118757709 zunächst 32 Briefbelege in der Bestandsliste und 31 in „Verflechtungen“. In Brief 618 steht die Kennung bei unterschiedlichen Namen auf beiden Seiten. Nach der Korrektur öffnen beide Ansichten 31 Nachweise. Bei 360 Pixeln per Touch und bei 1280 Pixeln per Tastatur geprüft, einschließlich Fokusrückkehr. Der Paarbericht nennt bei 618 und L.18 jeweils Versand und Empfang als ausgenommene Rollen. Der [Regressionstest](../docs/js/tests/test-overlap.js) beschränkt die Eingabe auf die Beteiligten aus 618 und L.2675. Die konservative Auslassung beider Seiten ist keine historische Identifizierung.
-
-Am 12. Dezember 2026 dieselben drei XML-Dateien vollständig importiert und alle Paarberichte erneut gelesen. Jedes Paar behielt seine eine gemeinsame GND-Kennung. Die Zahl der verschiedenen GND-Kennungen in den Versand- und Empfangsaktionen stieg insgesamt von drei auf fünf. Die beiden weiteren Kennungen kommen jeweils nur in einer Quelle vor („Anlage zu 30“ und „(41a)“). Im selben Bestand stiegen die Belegzahlen der bisher gemeinsamen Kennungen von jeweils 106 auf 108 und 107. Der Eintrag „91“ nennt für den Empfang nur „ale“ ohne Kennung. Der Vergleich der Schnittmengen allein würde diesen Unterschied in der Auswahl verdecken.
-
-Der [Browsertest](../tests/browser/smoke.py) `atlas_pair_export` vergleicht für jedes Paar des Dreiecks die Briefkennungen und Richtungen mit dem allgemeinen JSON-Export. Nach lokalem Import prüft er Dateiprüfsummen und die Rückkehr zum vorigen Paar. Beide Exporte verwenden denselben Parser.
-
-Eine unabhängige XML-Lesung am 12. Dezember 2026 ergab 356 `correspDesc` in den drei [Quelldateien](../docs/data/atlas/). Für jede Datei die GND-Kennungen in den Aktionen `sent` und `received` mit dem zugehörigen Paar in [TRIANGLE](../docs/js/atlas-data.js) in beiden Richtungen vergleichen. Der Eintrag ohne Schlüssel mit zweimal „Unknown“ und die Schlüssel „Anlage zu 30“, „(41a)“ und „91“ erfüllen die Paarbedingung nicht. Für die übrigen 352 Einträge stimmten die Briefkennungen in allen zwölf Richtungslisten mit den XML-Aktionen überein. Für die Suche nach weiteren Beteiligten ist die vollständige Datei erforderlich.
-
-Bei `atlas.html?dataset=triangle&view=overlap` die erste Gruppe öffnen. Am 12. Dezember 2026 ergaben sich bei 360 und 1280 Pixeln im ersten Bestand 32 versandte und 21 empfangene Briefe, im zweiten 50 und 56. Alle vier Schaltflächen öffneten Belege. Der Modultest vergleicht jede Richtung mit den Personenkennungen der importierten Briefe.
-
-Bei `atlas.html?dataset=schoenbach-comparison&view=overlap&from=1888&to=1919` den Beleg `o:hsa.letter.8307` prüfen. Mit dem Kopfdatum 1919 muss der Vergleich die Absenderrolle wegen des Sterbejahrs 1911 ausnehmen. Mit der Lesart 1900 kommt ein Brief hinzu. Den Link neu laden und im JSON die gewählte Datierung, die Quellen und die ursprüngliche Kennung kontrollieren. Im kuratierten Beispiel darf keine lokale Datei das Sterbejahr verdrängen.
-
-Für den Vergleich mit Konkordanz zwei Bestände mit unterschiedlichen Registern öffnen. Den direkten Befund sichern, die zugehörigen Konkordanzen gemeinsam wählen und das Ergebnis je Kennung mit einer separaten Berechnung vergleichen. Eine ungültige Datei muss die bisherige Auswahl bewahren. Doppelte JSON-Schlüssel sind abzulehnen. Bei mehreren GND-Zielen bleibt die VIAF-Kennung erhalten. Die ursprüngliche Kennung muss in der Suche, am Beleg und im Vergleichsexport auffindbar sein. Nach Entfernen der Zuordnung muss der direkte Befund wieder erscheinen.
-
-Am 12. Dezember 2026 mit Chrome bei 1280 und 360 Pixeln geprüft. Die Aufgaben beginnen bei `atlas.html?dataset=triangle&view=overlap` und `view=collections`. Der Modultest `test-overlap.js` lädt die echten Dreiecksdateien. Er prüft die Humboldt-Kennung, 53 und 106 Briefbelege, exportierte IDs und die Zuordnung von Paretz im Ortsindex. Der Vergleich eines Jahres muss dieselbe Auswahl über Tastatur und Jahresbalken zulassen.
-
-Die unabhängigen Lesedurchgänge fanden abgeschnittene Namen und einen Widerspruch zwischen Kartenzuordnung und Ortsindex. Nach Korrektur nutzt die Paarwahl die Kurzbezeichnungen. Der erneute Export der ersten 53 Briefe enthält sechs lokalisierte Orte. Der Export des einzelnen Briefs ohne Einzeljahr nennt den Ausschlussgrund in der Auswahlbezeichnung. Dichteprüfung beider Ansichten im Profil work bei beiden Breiten bestanden. Die Lesedurchgänge von Agents ersetzen keine Untersuchung mit Forschenden.
-
-Für die Erprobung mit Forschenden dieselben Aufgaben in wechselnder Reihenfolge in Ausgangsstand und neuer Fassung prüfen. Äquivalente Bestände abwechseln, damit ein bereits bekannter Beleg die Zeitmessung nicht verzerrt. Vorab festlegen, was als korrekter Fund, Hilfe, Abbruch oder falsche Beziehung zählt. Abbrüche im Nenner behalten. Korrekte Lösungen ohne Hilfe je Aufgabe und Gerät, Bearbeitungszeit und Fehlinterpretationen getrennt ausweisen. Die vorgeschlagenen 90 Prozent sind ein Planungswert. Teilnehmerzahl und Unsicherheit pro Aufgabe vor einer Abnahme begründen. Jede Verwechslung von Erwähnung und Korrespondenz am Beleg verlangt eine erneute Prüfung.
-
-## Browserprüfung der Briefauswahl
-
-### Karte und Personennetz
-
-Der Lesetest in `research-artefacts/interface-study/check-reading.mjs` bedient die Kartenmarken und öffnet die jeweils stärkste Verbindung per Tastatur. Die exportierten Brief-IDs stimmen mit den geöffneten Zeilen überein. Er prüft außerdem den Fokusrücksprung und den gewählten Absendeort nach dem Neuladen.
-
-Für Code-Stand `48cc894` lief dieser Lesepfad in WebKit bei vier Breiten. Ein gesonderter Lauf prüfte die Wiener Kartenmarke, den mobilen Sprunglink, die geöffneten Brief-IDs und den Fokusrücksprung in Chrome und WebKit bei 1280 und 390 Pixeln. Die unabhängige Browserdurchsicht führte zum Sprunglink, weil das Netz am Handy unter dem ersten sichtbaren Ausschnitt lag. Frühere Orca-Prüfungen bezogen sich auf die damalige Oberfläche.
-
-Am 29. November 2026 wurde der Ortsvergleich erneut geprüft. Der Browserlesetest öffnete den Vergleich aus dem Grazer Zeitprofil, verglich die Brief-IDs in Liste, CSV und JSON und kehrte anschließend zu Graz 1913 zurück. Ein unabhängiger Prüflauf bediente in Chromium bei echtem Browserzoom von 200 Prozent die Wiener Ortsmarke, den Sprung zum Personennetz und die Briefverbindung. Die Liste enthielt die zwei belegten Brief-IDs, Escape brachte den Fokus zur Kante zurück. Die Seite blieb ohne horizontalen Dokumentüberlauf. axe-core meldete bei Desktop- und Handybreite für Grazer Netz, Wiener Netz, Wiener Briefliste und Briefdetail keine automatisiert erkannten Verstöße. Der Bericht kennzeichnet zusätzlich Kontrastbefunde, die eine manuelle Prüfung erfordern. Eine Kontraststichprobe im Grazer Zustand bei 390 Pixeln prüfte Titel, Netz- und Kartenbeschriftungen, den Rücklink und die Hauptaktion. Die berechneten Verhältnisse lagen zwischen 6,71:1 und 14,29:1. Weitere Zustände und grafische Elemente wurden in dieser Stichprobe nicht gemessen.
-
-Die Navigation, die beiden stärksten Verbindungen und ihre Briefexporte wurden in Chrome, Firefox und WebKit bei vier Fensterbreiten geprüft. Die separate Inspektion des Accessibility Tree bestätigte Namen und Rollen für die Verbindung, die Briefliste, Suche und Export. Eine Prüfung mit laufendem Screenreader bleibt offen. In der Prüfungsumgebung war kein verifizierbarer Sprachausgabekanal verfügbar.
-
-### Raum-Zeit, Briefliste und Import
-
-Der Lesetest der Raum-Zeit-Ansicht prüft den geschlossenen Startfilter, die Jahresvorschau und den Rücksprung des Fokus. Beim Öffnen der gesamten Briefliste bleibt die Breite der Karte gleich. Eine unabhängige Browserprüfung wählte Graz 1910 am Desktop per Enter und mobil per emuliertem Antippen. In beiden Fällen enthielt der JSON-Export 60 Grazer Briefnachweise aus 1910. Direkt verlinkte Briefdetails bleiben über ihre Editionsquelle prüfbar.
-
-Der lokale Prüfablauf in `research-artefacts/interface-study/check-reading.mjs` öffnet die Raum-Zeit-Karte für Graz 1885 bis 1913 und wählt die Jahresbelege für 1913. Er prüft die Zahl der Briefe, den Fokus nach dem Schließen und die Lage der Briefliste relativ zur Karte. Der anschließende Durchgang gleicht die IDs in CSV und JSON mit der Auswahl ab, auch nach einer Metadatensuche, beim Wechsel der Datierungsquelle und beim Import eigener CMIF-Dateien.
-
-Bei der unabhängigen Browserbedienung fiel in WebKit der verlorene Rücksprung aus dem Chronologiedetail auf. Nach der Korrektur erreichten beide Wege den Ausgangspunkt wieder, sowohl der Einstieg über die Grafik als auch jener über einen Listeneintrag. Im klassischen Explorer wurde in Chrome bei 360 und 390 Pixeln der Weg über Netzknoten, Jahresfilter und „Alle in der Liste“ geprüft. Physische Touchgeräte, Screenreader und Browserzoom waren kein Teil dieses Durchgangs.
-
-### Überarbeitetes Zeitprofil
-
-Der Lesetest öffnet Graz 1913, wählt 1912 und prüft den Wechsel auf 132 Briefnachweise ohne Öffnen der Liste. Er kehrt zu 1913 zurück und prüft die Stellung der Jahreswahl oberhalb der Grafik, Sprachsegmente und die Gesamtansicht. Themenabdeckung und Nachweise ohne Versandjahr sind in der Datenlage erreichbar. Ein Mehrjahresimport prüft denselben Jahresfilter an eigener CMIF. Ein unabhängiger Leser prüfte Desktop und Handy, einschließlich Fokusrückkehr aus der Briefliste.
-
-### Datenvorschauen am Atlas-Einstieg
-
-Bis 2026-11-29, seither entfallen. Der integrierte Lesetest prüfte vier Beispiel-Links, die Grazer Jahresmarke, die fünf Nachlassbelege und den einzelnen zusätzlichen Punkt des Editionsvergleichs. Ein gesonderter Browserlauf prüfte in Chrome und WebKit bei Desktop- und Handybreiten die Ausrichtung gemeinsamer Schönbach-Punkte, die Navigation und das Verhalten bei blockierter Profildatei. Eine unabhängige Erstlektüre bestätigte die Zuordnung des Grazer Einstiegs und die Lesbarkeit der beiden Zählungen. Die Prüfung der interaktiven Fassung wählt Graz 1912 und die Schönbach-Lesart „Editionsanmerkung“. Die Ziele im Atlas zeigen die dazugehörigen Auswahlzahlen. Am Desktop wurde der Link per Enter und mobil durch emuliertes Antippen geöffnet. axe-core meldete für die Startseite mit der alternativen Schönbach-Datierung bei 1280 und 390 Pixeln keine automatisiert erkannten Verstöße.
-
-### Kompakte Katalog- und Belegdialoge
-
-Die Katalogprüfung sucht nach „Hu“, wählt einen Bestand, öffnet die Jahresfelder und prüft den Rückfokus nach Escape. Kalender und Information wurden in Chrome und WebKit mit Maus, Tastatur und emuliertem Touch geprüft. Nach dem Einklappen blieb der Zeitraum neben dem Kalendersymbol sichtbar. Eine unabhängige Lesung bestätigte die sichtbare Ladeaktion am Desktop und am Handy. Die Prüfung der abgefangenen Abfrage kontrollierte Quelle und Jahresgrenzen auch bei eingeklapptem Zeitraum. Die Personensuche wurde mit Rollen, Jahreswerten und Formularfehlern geprüft. Für die Briefliste vergleicht der Lesetest weiterhin die Export-IDs mit der Suche. Er misst außerdem die mobile Namensspalte und prüft, dass der Datenlage-Dialog die Zeile zum fehlenden Versandjahr nur einmal anbietet. axe-core meldete in Chrome bei 1280 und 390 Pixeln für Katalog, Personensuche, Briefliste und Datenlage keine automatisiert erkannten Verstöße.
-
 ## Transferprüfung an einem zurückgehaltenen Bestand
 
 Als zusätzliche, beim Bau zurückzuhaltende Quelle ist der [CMIF-Stand des Corpus of Berlin Intellectuals](https://raw.githubusercontent.com/DiScholEd/berlin-intellectuals/6272fa2d8140c0b1aecf737d93bd3b66c6767d09/cmif_bi.xml) festgelegt. Die XML-Datei an diesem Commit war bei der Vorbereitung lesbar und enthält 182 Briefbeschreibungen. Vorab geprüft sind Quelle und Struktur. Ein Import oder eine fachliche Abnahme am nächsten Werkzeug steht aus.
@@ -217,7 +155,6 @@ Für jede Prüfung: ob sie gegen den Code läuft, den das Werkzeug nutzt, ob sie
 | Suite Personenprofil | Briefe von, an und über eine Person, Raster nach Zeitraum und Genauigkeit der eigenen Briefe, Nennungen vor dem ersten Brief, Sprache als BCP-47-Adresse | ja, `person-profile.js` und `cmif-parser.js` | das HSA für Rudolf Meringer mit in Python gezählten Werten, Gauß und Bessel, dazu kleine erfundene Briefe | ja |
 | Suite Adressen der Ansichten | frühere und gültige Werte von `view` und `variant`, Ziel und Hinweis bei fehlenden Daten | ja, `view-address.js` | keine Briefe, die Bestände sind als Eigenschaften beschrieben | ja |
 | Suite Erwähnungen, Pausen und Summen | Nennungen nach Schreibenden und Genannten, Zahlen der Personenliste gegen das Profil, Filter „Erwähnung“, Suche nach nur Erwähnten, längste Pause, erste Nennung, Summen eines Zeitraums, Themenanteile an Briefen mit Themenangabe | ja, `person-profile.js`, `exchange-year-chart.js` und gemeinsame Helfer | das HSA mit festgehaltenen Zählwerten | ja |
-| Suite Overlap | Normverweise, Rollenvergleich, Belegmengen, Datumsentscheidung und Ortsindex im Export des Atlas | ja, Module des Atlas | HSA und Schönbach-Edition | ja |
 | Suite Exchange Years | Jahresvergleich zweier Briefwechsel mit Richtungen und Briefen ohne Jahr | ja, `exchange-analysis.js`, `exchange-year-chart.js` | das HSA | ja |
 | Suite Dashboard (seit `c6185bc`) | Zählungen der Startansicht, `countOf()`, `languageOrder()` und `dominantLanguages()`, Rahmen und Projektion der kleinen Karte | ja, `overview-view.js`, `selection-ui.js`, `mini-figures.js` | Fixtures und das HSA | ja |
 | Suites Formatters, Security, Basket, correspSearch, DOM Cache | Anzeige der Unsicherheit, `sharedLetterLabel()`, Escaping, Korb, API-Antworten, DOM-Zugriff | ja | Fixtures, HSA, zwei gespeicherte API-Antworten | ja |
@@ -239,18 +176,6 @@ Die Modultests prüfen nicht das gezeichnete Bild (D3, MapLibre, Zeichenflächen
 | Lässt sich die Oberfläche bedienen? | Bedienprüfung durch Agenten mit Zeiger und Tastatur | Agent im Browser | Raum-Zeit am 2026-11-14 geprüft und umgebaut |
 | Dient sie den Forschenden? | Urteil am Bildschirm | Operator, Forschende | nichts abgenommen. Gutgeheißen hat der Operator die Startansicht im Stand von `b189cb5`, die Startseite als Figur und die Wahl von Raster und Anteile ([design.md](design.md)) |
 
-## Datierungswahl im Schönbach-Vergleich
-
-Der Browser-Smoke öffnet den Atlas bei 1280 und 360 Pixeln. Beim Wechsel auf die Lesart der Editionsanmerkung steigt die HSA-Zahl für 1888–1905 von 22 auf 23 und für das Jahr 1900 von vier auf fünf. Der Nachlass bleibt bei vier Nachweisen im Zeitraum. Der Test öffnet die Datierung per Tastatur, prüft den Fokus und das geöffnete Feld nach dem Wechsel und folgt dem Konfliktbrief aus der Jahresauswahl bis zum Editionslink. Nach einem Reload bleibt die Wahl erhalten. Beim Rückwechsel zum CMIF-Datum zählen wieder 22 HSA-Nachweise.
-
-Die Prüfung liest die tatsächlichen CSV- und JSON-Downloads. Am Konfliktbrief stehen das Originaldatum 1919-02-25, beide Lesarten und Quellenlinks sowie die angewandte Entscheidung für 1900-02-25. Das JSON enthält die Auswahl zusätzlich in den Filtern. Das kompakte Layout bestand die Dichtemessung bei 1280 × 800 und 360 × 740. Der geöffnete Datierungsbereich und die leere Auswahl wurden zusätzlich bei 320 Pixeln geprüft. Eine unabhängige Sichtprüfung las die Jahreswerte und fand die Datierungswahl auf beiden Größen. Eine getrennte Tastaturprüfung erreichte den Editionslink im Konfliktbrief.
-
-## Schönbach in zwei Editionen
-
-Die Gegenzählung am CMIF für 1888–1905 ergibt 22 HSA-Nachweise (21 als Absender, einen als Empfänger) und vier Nachweise aus dem Nachlass (alle als Empfänger). 1905 öffnen die Jahreszahlen zwei HSA-Nachweise und einen Nachlassnachweis. Bei 1900 ergeben sich vier HSA-Nachweise und kein Nachlassnachweis. Der Konfliktbrief bleibt im CMIF bei 1919 und ist über die Datierungsanmerkung im Vergleich erreichbar.
-
-Der Browser-Smoke prüft Startlink, Normdaten- und Zuordnungslinks, beide Belegwege für 1905, die Wiederherstellung des Vergleichsjahrs, die getrennten Quellen zu 1919 und 1900 und die Dialogdarstellung bei 1280 und 360 Pixeln. Die unabhängige Prüfung hat die beiden Editionsbelege und den Datierungskonflikt per Tastatur und Touch in der jeweiligen Edition geöffnet. Der Dichtecheck des Bestandsvergleichs bestand an beiden Breiten.
-
 ## Mobile Zeitansicht
 
 Der Browser-Smoke prüft im klassischen Explorer bei 1280 × 800 und 360 × 740, ob Legende, Jahresprofil und Einzelmarke per Tastatur und Touch erreichbar sind. Der HSA-Zeitfilter für Graz, 1913 und Deutsch führt zum nur aufs Jahr datierten Editionsbeleg `o:hsa.letter.2835`. Der mobile Aufklapper enthält die Sprachfilter, die Eingrenzung auf ein einzelnes Jahr lässt sich an der Filtermarke lösen.
@@ -261,15 +186,13 @@ Der Dichtecheck bestand im HSA mit und ohne Jahresfilter bei beiden Breiten. Bei
 
 ## Gemeinsame Filterseitenleiste
 
-Die automatisierte Browserprüfung öffnet Filter in Atlas und klassischem Explorer bei 1280 × 800 und 360 × 740. Sie prüft die Jahresfelder, den Fokus beim Öffnen und nach Escape, unveränderte Auswahl beim Schließen sowie das Zurücksetzen. Ausgangspunkt sind die 333 HSA-Nachweise von 1913. Im Atlas liefert Absendeort Graz 59, im klassischen Explorer liefert die Einschränkung auf taggenaue Datierungen 328. Die Nachweise wurden aus dem mitgelieferten Bestand geprüft.
+Die automatisierte Browserprüfung öffnet den Filter bei 1280 × 800 und 360 × 740. Sie prüft die Jahresfelder, den Fokus beim Öffnen und nach Escape, unveränderte Auswahl beim Schließen und das Zurücksetzen. Ausgangspunkt sind die 333 HSA-Nachweise von 1913, die Einschränkung auf taggenaue Datierungen ergibt 328.
 
-Die unabhängige Prüfung öffnete den HSA-Editionsbeleg `o:hsa.letter.5744` in beiden Arbeitsbereichen. Im Atlas prüfte sie außerdem eine leere Auswahl, das Wiederherstellen aus der Adresse und getrennte Wege zu einem Beleg ohne Versandjahr und einem Beleg ohne kartierbaren Absendeort. Bei 390 Pixeln war im Schönbach-Bestand der Zugang zum Beleg auch mit Touch-Bedienung erreichbar. Keyboard-Fokus außerhalb der mobilen Leiste schließt das Panel. Beim Überschreiten der anderen Jahresgrenze bleibt das eingegebene Jahr erhalten. Die leere mobile Auswahl zeigt die Trefferzahl auch im geöffneten Panel.
-
-Der Dichtecheck bestand im Atlas in Raum–Zeit bei beiden Breiten und im klassischen Explorer in Zeit bei 1280 Pixeln. Die klassische Zeitansicht lag bei 360 Pixeln mit geschlossener Filterleiste über dem Budget. Den Nachtest hält der [Abschnitt zur mobilen Zeitansicht](#mobile-zeitansicht) fest. Die fachliche Abnahme durch den Operator steht aus.
+Die Dichtemessung der Zeitansicht bei 360 Pixeln hält der [Abschnitt zur mobilen Zeitansicht](#mobile-zeitansicht) fest. Die fachliche Abnahme durch den Operator steht aus.
 
 ## Öffentliche Einstiege und Seitenrahmen
 
-Der Smoke-Test prüft Wortmarke, Projektlinks und Sprung zum Hauptinhalt an Startseite, Atlas, klassischem Explorer und Projektseite bei 360 und 1280 Pixeln. Das Atlas-Exportmenü bleibt im Fenster. Escape schließt das Menü und setzt den Fokus auf den Auslöser. Ein Link über `start.html` öffnet den Beispielbrief auf `index.html` und erhält das Fragment. Der unabhängige Gegencheck verfolgt eine alte Dateiliste mit Ansicht und Zusatzfilter bis zum Explorer sowie alte Kalender-, Vergleichs- und Beleglinks. Der Import des Nachlasses Schönbach liefert in beiden Arbeitsbereichen dieselben Editionsadressen in CSV und JSON wie in der CMIF-Datei.
+Der Smoke-Test prüft Wortmarke, Projektlinks und Sprung zum Hauptinhalt am Explorer und an der Projektseite bei 360 und 1280 Pixeln. Er öffnet die Adressen der früheren Startseite und des Atlas und prüft, dass sie in den Explorer führen.
 
 ## Import, Filter und Verlauf
 
@@ -281,23 +204,23 @@ Am 12. Dezember 2026 die lokalen CMIF-Dateien `jean-paul-001.xml` und `humboldt-
 
 - `I_1-fb` enthält „12. (?) Mai 1781“ bei `when="1781-05-12"` und `cert="medium"`.
 - `H0016727` nennt bei gleichen Grenzen für 1834 im zweiten Wortlaut zusätzlich 1838. Die Bedeutung des Trennzeichens bleibt offen.
-- `H0020421` nennt den 25. und 28. Juli 1848 mit jeweils hoher Sicherheit. Die Suche in der Belegtabelle fand den Eintrag bei 360 und 1280 Pixeln über beide Schreibweisen des zweiten Tages mit und ohne führende Null, das ISO-Datum und die Kennung. Die Anzeige nennt beide Tage. Der [Modultest](../docs/js/tests/test-overlap.js) prüft den Unterschied zu einer sprachlichen Wiederholung. Die Angaben allein entscheiden nicht, wann der Brief tatsächlich abgeschickt wurde.
+- `H0020421` nennt den 25. und 28. Juli 1848 mit jeweils hoher Sicherheit. Die Suche in der Belegtabelle fand den Eintrag bei 360 und 1280 Pixeln über beide Schreibweisen des zweiten Tages mit und ohne führende Null, das ISO-Datum und die Kennung. Die Anzeige nennt beide Tage. Der Modultest prüft den Unterschied zu einer sprachlichen Wiederholung. Die Angaben allein entscheiden nicht, wann der Brief tatsächlich abgeschickt wurde.
 
 Die Wiederholung mit den CMIF-Dateien der Druckedition und des Nachlasses vom 11. November 2026 ergab 3.501 eindeutige Kennungen. Die beiden Einträge mit Nummer 651 behielten ihre Zusätze `#row=651` und `#row=657`. Die drei vollständigen Dateien des Dreiecks ergaben 356 Kennungen. Auch in diesen Gruppen blieben die geprüften Felder bei umgekehrter Dateireihenfolge gleich. Eine andere Reihenfolge innerhalb einer Datei ist damit nicht geprüft.
 
 ### Dateiauswahl und Verlauf
 
-Am 12. Dezember 2026 ergab die gemeinsame Auswahl von `humboldt-gauss.xml` und einer Kopie mit zusätzlichem Zeilenumbruch vor der Korrektur 55 statt 54 Einträge im Vergleich. Der Eintrag ohne Schlüssel erhielt je Import eine eigene Zeilenkennung. Der [Modultest](../docs/js/tests/test-overlap.js) prüft beide Reihenfolgen, identische Bytes, nachträgliches Hinzufügen und einen unabhängigen Bestand. Im Browser blieb zunächst nur dieser Bestand verfügbar. Nach Auswahl einer Fassung wies der Vergleich je Seite genau eine Dateiprüfsumme aus.
+Am 12. Dezember 2026 ergab die gemeinsame Auswahl von `humboldt-gauss.xml` und einer Kopie mit zusätzlichem Zeilenumbruch vor der Korrektur 55 statt 54 Einträge im Vergleich. Der Eintrag ohne Schlüssel erhielt je Import eine eigene Zeilenkennung. Der Modultest prüft beide Reihenfolgen, identische Bytes, nachträgliches Hinzufügen und einen unabhängigen Bestand. Im Browser blieb zunächst nur dieser Bestand verfügbar. Nach Auswahl einer Fassung wies der Vergleich je Seite genau eine Dateiprüfsumme aus.
 
-Der Smoke-Test lädt eine gespeicherte correspSearch-Seite und lässt die Folgeseite mit HTTP 503 scheitern. In beiden Arbeitsbereichen müssen die empfangenen Briefnachweise, der Hinweis und die Quellenangaben im JSON-Export zusammenpassen. Ein zweiter Prüffall ermittelt die erwarteten Brief-IDs aus dem mitgelieferten HSA. Er verbindet Jahr, Absendeort, Person und Briefsprache, prüft den Direktlink, wechselt die Ansicht und liest nach Browser-Zurück sowie Browser-Vorwärts die Brief-IDs im CSV- und JSON-Export. Der Atlas stellt beim Navigieren im Verlauf auch die jeweils importierten Quellen wieder her. Ein Neuladen leert den Speicher für lokale Dateien und zeigt beim Öffnen eines solchen Verlaufseintrags den Hinweis zum erneuten Import.
+Der Smoke-Test lädt eine gespeicherte correspSearch-Seite und lässt die Folgeseite mit HTTP 503 scheitern. Die empfangenen Briefnachweise, der Hinweis und die Quellenangaben im JSON-Export müssen zusammenpassen. Ein zweiter Prüffall ermittelt die erwarteten Brief-IDs aus dem mitgelieferten HSA. Er verbindet Jahr, Absendeort, Person und Briefsprache, prüft den Direktlink, wechselt die Ansicht und liest nach Browser-Zurück sowie Browser-Vorwärts die Brief-IDs im CSV- und JSON-Export.
 
 ## Gemeinsame Briefbelege
 
-`tests/browser/briefwechsel.py` prüft den tagesgenauen HSA-Beleg `o:hsa.letter.654`, die Monatsangabe in `o:hsa.letter.975` und den undatierten Beleg `o:hsa.letter.646` in drei Arbeitsbereichen. Der Browsertest gleicht die Editionsadresse und die getrennte CMIF-Quelle ab. Die unabhängige Prüfung öffnete den Editionsbeleg in GAMS und verfolgte den Weg vom Atlas-Kartenpunkt Graz 1913 bis zum Brief `o:hsa.letter.5744`. Der gemeinsame Import der Dateien Humboldt–Bessel und Nachlass Schönbach prüft für beide Belege die jeweils eigene Metadatenadresse und Lizenz. Humboldt–Bessel, Briefnummer 74, zeigt eine ausdrücklich unsichere Zeitspanne und den Hinweis auf den fehlenden Editionslink.
+`tests/browser/briefwechsel.py` prüft den tagesgenauen HSA-Beleg `o:hsa.letter.654`, die Monatsangabe in `o:hsa.letter.975` und den undatierten Beleg `o:hsa.letter.646` im Explorer und in der HSA-Demo. Der Browsertest gleicht die Editionsadresse und die getrennte CMIF-Quelle ab. Die unabhängige Prüfung öffnete den Editionsbeleg in GAMS. Der gemeinsame Import der Dateien Humboldt–Bessel und Nachlass Schönbach prüft für beide Belege die jeweils eigene Metadatenadresse und Lizenz. Humboldt–Bessel, Briefnummer 74, zeigt eine ausdrücklich unsichere Zeitspanne und den Hinweis auf den fehlenden Editionslink.
 
 ## Jahresvergleich der Briefwechsel
 
-`tests/browser/briefwechsel.py` liest die originale CMIF-Datei und prüft die beiden Schreibrichtungen und vollständigen Belegmengen für 1912 und 1913 im Atlas, klassischen Explorer und in der HSA-Demo. Die Gruppe ohne eindeutiges Jahr wird getrennt auf ihre Nachweise und erreichbaren Editionslinks geprüft. Der Modultest verwendet den vorhandenen TEI-Testfall mit einer Spanne von 1850 bis 1950 und prüft, dass ihr Nachweis außerhalb der Achse bleibt.
+`tests/browser/briefwechsel.py` liest die originale CMIF-Datei und prüft die beiden Schreibrichtungen und vollständigen Belegmengen für 1912 und 1913 im Explorer und in der HSA-Demo. Die Gruppe ohne eindeutiges Jahr wird getrennt auf ihre Nachweise und erreichbaren Editionslinks geprüft. Der Modultest verwendet den vorhandenen TEI-Testfall mit einer Spanne von 1850 bis 1950 und prüft, dass ihr Nachweis außerhalb der Achse bleibt.
 
 Die unabhängige Gegenzählung am 2026-11-28 im CMIF zählt für 1913 bei Lacombe 46 und bei Urquijo 45 Briefdatensätze mit Schuchardt auf der Gegenseite. Ohne eindeutiges Jahr bleiben neun beziehungsweise sechs. Der Archivdatensatz `o:hsa.letter.654` gehört trotz der Erwähnung Lacombes nur zur Urquijo-Reihe. Bei einem Jahresfilter muss die Prüfung berücksichtigen, welche Datensätze dieser Filter noch einschließt.
 
@@ -353,7 +276,7 @@ Keine berechnete Antwort haben US-29 und US-30 (Wikidata), US-38 (geprüft mit d
 
 ## Browser-Smoke-Test
 
-`tests/browser/smoke.py` startet einen lokalen Server auf `docs/`, steuert Chrome headless über Playwright und meldet je Prüfung eine Zeile. Erwartete Zahlen liest es aus den gebündelten Daten. Maßgeblich ist die Liste in `_checks()`. Sie umfasst inzwischen auch Atlas, Einstieg, Kalender, Chronik, Vergleich und Personenprofil. Die folgenden Punkte erklären den Zweck der Prüfungen aus dem November:
+`tests/browser/smoke.py` startet einen lokalen Server auf `docs/`, steuert Chrome headless über Playwright und meldet je Prüfung eine Zeile. Erwartete Zahlen liest es aus den gebündelten Daten. Maßgeblich ist die Liste in `_checks()`. Sie umfasst inzwischen auch Kalender, Chronik, Vergleich und Personenprofil. Die folgenden Punkte erklären den Zweck der Prüfungen aus dem November:
 
 - Test-Runner ohne Fehlschlag
 - alle Ansichten der Liste `VIEWS` des Skripts mit dem HSA, seit `d9f740b` mit Raum-Zeit, ohne Konsolen- und Seitenfehler, Laden unter der Zeitgrenze (`--load-limit`, Vorgabe 5 Sekunden, Entscheidung E10)
@@ -374,6 +297,7 @@ Keine berechnete Antwort haben US-29 und US-30 (Wikidata), US-38 (geprüft mit d
 - Startansicht, Skala des Zeitdiagramms (seit `d38b4c8`): Bei drei Fenstergrößen und nach Wahl und Lösen von Französisch in der Sprachlegende füllt die höchste blasse Säule die Fläche, kein Stapel ragt darüber, die Stapel haben mehrere Farben. Die Prüfung entstand, nachdem ein Bild des Operators Balken in voller Höhe und einer Farbe zeigte.
 - Frühere Startseite (seit dem 24. Dezember 2026): `index.html`, `start.html` und ihre alten Parameter führen in den Explorer, Ansicht und Brief bleiben erhalten.
 - Eigene Briefdaten (seit dem 24. Dezember 2026): Adresse, abgelegte Dateien und Dateiliste öffnen den Bestand, eine Webseite, eine unvollständige Adresse und eine fehlende Liste nennen den Grund, Escape gibt den Fokus zurück.
+- Suche nach veröffentlichten Briefen (seit dem 24. Dezember 2026): Mit Tastatur und abgefangenen Antworten von correspSearch findet die Prüfung eine Person, lädt ihre Briefe und liest die Abfrage in der Adresse. Vor dem ersten Gebrauch der Suche lädt die Seite kein Verzeichnis, der getippte Text kommt in keiner Anfrage vor. Rolle und Jahrzehnt prüft sie nicht. Ein Ausfall des Dienstes nennt den Grund, die Treffer aus dem Archiv bleiben.
 
 `--online` prüft zusätzlich einen geteilten correspSearch-Link gegen die API, über das Adressfeld des Importdialogs. `--axe <Pfad>` führt axe-core über alle Seiten und die Startansicht bei 390px.
 
@@ -401,7 +325,7 @@ Vergleich vom 2026-11-29 mit `d873156`, Hugo Schuchardt Archiv, Headless Chrome 
 | Klassischer Explorer, Zoom | 32 Zeichnungen, zusammen 71,4 ms | 8 Zeichnungen, zusammen 18,6 ms |
 | Klassischer Explorer, Drehung | 25 Zeichnungen, zusammen 57,0 ms | 25 Zeichnungen, zusammen 54,2 ms |
 
-`uv run verification/spacetime_motion.py http://127.0.0.1:60958 --runs 3` gibt die Einzelwerte als JSON aus. Für die Baseline ergänzt man `--ref d873156`. Beide Läufe nutzen dieselben HSA-Daten und Kartenumrisse vom lokalen Server. Die unabhängige Browserprüfung verfolgte den gewählten Atlas-Punkt über Rotation und Zoom bis zur Edition. Die projizierte Trefferposition bei denselben Eingaben stimmte mit dem Ausgangsstand überein. Die Marke Graz 1913 behielt den Tastaturfokus und zeigte 59 Nachweise wie in der Gegenzählung aus dem CMIF. Der Atlas nennt Wikidata als Koordinatenquelle. Atlas und klassischer Explorer öffneten den GAMS-Beleg `o:hsa.letter.5744`. Auf schmalem Bildschirm war der direkte Touch-Weg mit Orts- und Jahresfilter erfolgreich.
+`uv run verification/spacetime_motion.py <Adresse von docs/> --runs 3` gibt die Einzelwerte des Explorers als JSON aus, die Zeilen zum Atlas lassen sich nur am Stand `c1f6c3a` wiederholen. Beide Läufe nutzten dieselben HSA-Daten und Kartenumrisse vom lokalen Server. Die unabhängige Browserprüfung verfolgte den gewählten Atlas-Punkt über Rotation und Zoom bis zur Edition. Die projizierte Trefferposition bei denselben Eingaben stimmte mit dem Ausgangsstand überein. Die Marke Graz 1913 behielt den Tastaturfokus und zeigte 59 Nachweise wie in der Gegenzählung aus dem CMIF. Der Atlas nennt Wikidata als Koordinatenquelle. Atlas und klassischer Explorer öffneten den GAMS-Beleg `o:hsa.letter.5744`. Auf schmalem Bildschirm war der direkte Touch-Weg mit Orts- und Jahresfilter erfolgreich.
 
 ## Aufgabenprüfung durch Browser-Agenten
 
@@ -498,7 +422,7 @@ Die folgenden älteren Grenzen werden durch den Prüfstand vom 2026-11-16 ergän
 - Die Raum-Zeit-Ansicht unter axe-core.
 - Raster und Anteile, Briefliste, Zeitansicht, Startansicht und Startseite über ihre Modultests und Smoke-Prüfungen hinaus. Gedeckt durch Lesetests frischer Leser an Startseite und Raster und Gegenzählungen der Bau-Agenten an `hsa-letters.json`, je in deren Berichten, nicht unabhängig wiederholt.
 - Alles vom 2026-11-14 und 2026-11-15 bei 200 Prozent Zoom und mit einem Screenreader, darunter die Sprachlegende in jeder Ansicht bei 360 Pixel.
-- Der klassische Explorer bei 200 Prozent Zoom und in Firefox und WebKit, Excel mit dem BOM. Für den Atlas liegen einzelne Durchgänge in WebKit vor.
+- Der klassische Explorer bei 200 Prozent Zoom und in Firefox und WebKit, Excel mit dem BOM.
 - Der Wissenskorb mit Einträgen, die dunkle Grundkarte und der Exportdialog im neuen Farbschema.
 - Fachliche Richtigkeit von Zusammenführung, Entsprechungen und unplausiblen Jahren. Das entscheiden die Editionen.
 
@@ -549,10 +473,6 @@ Gemessen mit dem vorhandenen `check_ui_density.cjs`, Profil `page` für Einstieg
 
 Der unabhängige Prüfer bewertete die vorgelegten Befunde zu Einstieg, About und Startansicht als Verbesserungsbedarf ohne beobachteten Funktionsblocker. Eine umfassende Dichtekonformität oder UI-Abnahme wurde nicht erreicht. Eine Umgestaltung der bereits gutgeheißenen Startfigur wurde in dieser Abschlussrunde nicht vorgenommen.
 
-## Prüfung des Atlas vom 28. November 2026
-
-Der Browser-Smoke-Test spielt den Kartenstart, den 3D- und 2D-Belegweg, den Absenderfilter, den JSON-Export und den Mehrdateiimport durch. Graz 1913 ergibt 59 Nachweise, nach Filterung auf Schuchardt als Absender 48. Die gedruckten Editionen für Königsberg 1835 liefern die Briefnummern 37 und 173. Die Anwendungssuite und der Browser-Smoke-Test bestanden. Die zusätzlichen Atlas-Prüfungen kontrollieren die Fensterzahl bei Kamerabewegung, die Rückkehr zur lokalen Grundkarte bei blockierten Kacheln sowie den SVG-Fallback mit Tastatur. Der Ortsvergleich prüft das Ortspaar und seine gemeinsamen Versandjahre gegen den gebündelten HSA-Datensatz. Der Perspektivwechsel erhält den geöffneten Beleg und die Kamerastellung. Eine fachliche Nutzungsprüfung bleibt offen.
-
 ## Stand
 
 Welche Suites laufen, steht in `run-all-tests.js`. Am 2026-11-15 waren es achtzehn: CMIF Parser, Aggregation, Formatters, Security, Research Paths and Export, Demo, correspSearch, Spacetime, Network, Topics, Selection, Letters, Time, Dashboard, Compose, State Manager, DOM Cache, Basket. Neu seit dem Stand von `34fedd9` sind Letters, Time und Dashboard (`c6185bc`) und Compose (`b189cb5`), Topics ist mit dem Raster neu gefasst (`7cbe3c3`). Das Refactoring hat mit der Tagesansicht und den Forschungspfaden deren Tests entfernt, die Zahl der Modultests sank von 191 auf 181. Parserprüfung und Durchgang über die Ansichten (`f856e11` bis `65ea4b8`) haben Tests in den Suites CMIF Parser, Aggregation, Formatters, Network, Topics und Research Paths and Export ergänzt. Suites und Smoke-Prüfungen sind aus den Dateien gezählt.
@@ -567,24 +487,6 @@ Läufe:
 
 Nach der reinen Dokumentationsänderung wurden 193 von 193 Modultests bestanden und die Antworten des festen Aufgabensatzes mit `verification/task_set.py --json` erneut berechnet. Kein neuer Browser-Aufgabenlauf und keine neue UI-Abnahme. Die bestehenden offenen Aufgaben und Grenzen der Abschlussrunde bleiben unverändert.
 
-## Atlas und Briefwechselvergleich, 2026-11-28
-
-Der Browser-Smoke-Test am Atlas prüft Themenabdeckung, Bestand ohne Themenangaben, den kompakten Arbeitskopf, Tastaturfokus und die getrennten Auswahlumfänge. Die Gegenprobe im HSA vergleicht die Auswahlsumme für Graz und Wien mit dem Punkt Graz 1913 und öffnet einen Editionsbeleg. Die unabhängige Browserprüfung bestätigt JSON-Exporte für beide Umfänge und die Koordinatenprovenienz nach dem Perspektivwechsel. Die Zeitansicht bestand die automatisierte Accessibility-Prüfung in beiden Prüfformaten.
-
-Beim festen Aufgabensatz liefen die Browserproben US-27 und US-44 in verschiedenen Gesamtläufen jeweils einmal in ein Timeout. Im Einzeltest bestätigten beide Proben die aus den Daten berechnete Antwort. Manuelle Forschungsaufgaben und die fachliche Bildschirmabnahme stehen aus.
-
-Der separate Browser-Regressionslauf für den HSA-Vergleich prüft die Editionslinks der beiden Briefwechsel gegen das Original-CMIF, die Richtungen für 1912 und 1913, den Direktlink zum gemeinsamen Jahr und die Rückkehr zum auslösenden Element. Der unabhängige Lauf prüfte zusätzlich die schmale Ansicht und die Touch-Bedienung.
-
-## Jahresprofile und CMIF-Import auf der Startseite
-
-Der Browsertest `start_profiles_and_import` öffnet bei 1280 und 360 Pixeln je ein belegtes Jahr aus allen drei Reihen und gleicht die Zahl im Atlas ab. Er prüft Vorschlagssuche, das Laden der Schönbach-CMIF als lokale Datei und per URL sowie die drei direkten Bestandslinks bei Ausfall der Profildatei. Der Dichtecheck misst Such- und Importbereich und Figur in beiden Größen.
-
-## Bestandsfindung und Atlas-Ansichten, 2026-11-28
-
-Die Browser-Suite prüft die Tastaturauswahl im Startkatalog bis zum vorausgewählten HSA-Verzeichnis, den Aufbau der rollenbezogenen Personenabfrage, den Vergleich des Humboldt–Gauß–Bessel-Bestands und die Rückkehr zur gewählten Paar- und Jahresauswahl über die URL. Für Schönbach folgt sie der belegten Ortsverbindung Zdislavice–Graz bis zum Editionsbeleg. Beim HSA-Prüffall steht die Ansicht für Erwähnungen zur Verfügung. Ein separater Live-Lauf prüfte eine Abfrage mit zwei GND-Kennungen und getrennten Rollen bis zum hinterlegten Editionslink. Der Browser-Regressionslauf verwendet eine aufgezeichnete API-Seite und prüft nach dem Ausfall der Folgeseite die erhaltenen Nachweise und den Hinweis unter Datenlage.
-
-Der Smoke-Lauf bestand sämtliche Prüfungen. Der feste Aufgabensatz bestätigte die 35 automatisierten Browseraufgaben. Die dort markierten manuellen Aufgaben und die fachliche Erprobung durch Forschende stehen aus.
-
 ## Vergleichsnavigation, 2026-11-29
 
 Der Smoke-Test prüft den Direktlink zum Personenvergleich, die Wiederaufnahme zweier Zeiträume, den Tastaturwechsel zum Ortsvergleich und die Adressparameter nach dem Neuladen. Browser-Zurück stellt die zuvor gewählten Zeiträume wieder her. Der Lauf nutzt das mitgelieferte HSA.
@@ -592,18 +494,6 @@ Der Smoke-Test prüft den Direktlink zum Personenvergleich, die Wiederaufnahme z
 ## Gemeinsames Jahr im Briefwechselvergleich, 2026-11-28
 
 Die vier Richtungszahlen pro Jahr für 1912 und 1913 wurden am Versanddatum und den beiden Rollen im CMIF nachgezählt. Die Werte und zwei Einzelbelege stehen beim [Prüffall der Variante](testing.md#briefwechselvergleich-im-hsa). Der bestehende Aufgabensatz wurde mit `uv run verification/task_set.py --json` aus dem mitgelieferten HSA-Bestand neu berechnet. Diese Quellenkontrolle prüft die Zählregel. Die Gebrauchstauglichkeit beim freien Vergleich beurteilen Forschende an der Ansicht.
-
-## Lokale Briefliste und Export
-
-Der [Lesepfad in der lokalen Vorschau](interface-study.md#lesepfad-und-export-der-auswahl) wird mit `research-artefacts/interface-study/check-reading.mjs` geprüft. Der Check lädt CSV und JSON über die Oberfläche herunter und vergleicht die Kennungen mit den geöffneten Briefzeilen. Er unterscheidet die Jahresauswahl einer Edition vom gesamten Vergleichszeitraum, prüft die Suche innerhalb der Liste sowie Herkunft und fehlende Angaben bei lokalen Importen. Die Argumente sind der Playwright-Modulpfad, das Ausgabeverzeichnis für Screenshots und optional die Vorschauadresse.
-
-## Symbolaktionen und Dichte im Atlas
-
-Am 2026-11-29 wurden Zeit für Graz 1913, Raum–Zeit für Graz 1885–1913 und der Briefwechsel Humboldt, Gauß und Bessel bei 1280 × 800 und 360 × 740 im Browser geprüft. In Chrome, Firefox und WebKit öffneten Filter, Export und Datenlage per Maus, Tastatur oder simuliertem Touch. Die Zeitgrafik wählte 1912 mit der Tastatur. Die Jahreswahl an der Karte öffnete die 59 Grazer Belege für 1913. Im Briefwechsel öffnete 1835 seine Nachweise. Das Entfernen der zweiten Reihe stellte den Fokus zur Briefwechselwahl zurück. Eine zu kleine Kartenaktion und der seitliche Überlauf der nativen Briefwechselwahl in WebKit wurden behoben und nachgeprüft.
-
-Das Arbeitsprofil von `check_ui_density.cjs` blieb für alle sechs Normalzustände innerhalb der Dichte- und Grafikgrenzen. Die Zeitgrafik begann auf Desktop und Handy bei 241 und 368 px, die Raum–Zeit-Grafik bei 233 und 312 px, die Briefwechselgrafik bei 352 und 563 px. Im untersuchten ersten Bildschirm blieben bei 360 px rund 100 px der Briefwechselgrafik sichtbar. Der unabhängige Sichttest fand unklare Symbolbedeutungen vor der ersten Verwendung, schwer lesbare Sprachsegmente und die missverständliche Bezeichnung „Briefpaar“. Die Beschriftungen der Suche und Auswahl wurden anschließend präzisiert. Ein Lauf auf physischen Touchgeräten, ein erneuter Screenreader-Test und vollständiger Browserzoom bei 200 Prozent stehen aus.
-
-Der vollständige Offline-Smoke-Lauf mit Modultest-Einstieg bestand mit 42 von 42 Prüfungen. Der feste Forschungsaufgabensatz bestätigte 35 automatisierte Browseraufgaben ohne Fehler. Die 22 manuell markierten Aufgaben bleiben von diesem Lauf unberührt. Der Lesepfad für Graz, Schönbach und den Import bestand bei 360, 950, 1280 und 1920 px. Syntaxprüfungen der geänderten JavaScript-Module und Ruff für den geänderten Browserprüfpfad bestanden.
 
 ## Bildschirmprüfung bei 200 Prozent Zoom, 2026-11-29
 
@@ -692,3 +582,125 @@ Die Bestandssuche wurde bei 1280 und 360 px mit „Bessel“ durchgespielt. Bess
 Ein Gegenprüfer widerlegte drei Punkte, die anschließend behoben wurden. Beim Bestand „Briefe an Johann Wolfgang Goethe“ ergeben die Jahrzehnte 15.347 bei 15.312 Briefen, weil Datumsspannen mehrfach zählen. Personen erschienen doppelt über VIAF und GND. Die Trefferzählung wartete bei einem ausgefallenen Dienst bis zu 45 Sekunden. lobid sortierte live nach Namensähnlichkeit, sodass „Goethe“ und „Gauß“ die bekannten Personen nicht fanden. Seither liest die Suche ein mitgeliefertes Register. `preprocessing/build_correspsearch_persons.py` hat es am 2026-11-29 aus der BEACON-Liste (15.623 GND-Kennungen) und lobid-gnd gebaut. 15.141 Kennungen haben einen Namen, 482 hat lobid nicht. Danach fand die Suche Carl Friedrich Gauß, Johann Wolfgang von Goethe, Friedrich Wilhelm Bessel und Hugo Schuchardt mit Briefzahl, ohne Anfrage an lobid. Die Smoke-Prüfung scheitert, wenn das Register fehlt oder diese drei GND-Kennungen nicht enthält.
 
 Zwölf weitere Befundgruppen der Durchsicht mit 30 Prüfern wurden einzeln nachgestellt. Sieben Fehler wurden behoben und im Browser nachgeprüft ([plan.md](plan.md)). Prüfpfade, die die entfernten Beispiele oder die Kopfsuche des Einstiegs nutzten, öffnen die Bestände jetzt über ihre Direktlinks. Der Katalogdialog wird über seine Adresse geöffnet. Nach dem Schließen des Dialogs kehrt der Fokus zur Bestandssuche zurück.
+
+## Dialog „Briefdaten öffnen“ mit Suche, 2026-12-24
+
+Geprüft wurde der Stand nach dem Entfernen der Atlas-Seite. Die 45 Prüfungen von `smoke.py` liefen in zwei Teilen ohne Fehlschlag, darin die Modultests, ohne `--online` und `--axe`. `briefwechsel.py` und `explorer_rework.py` bestanden.
+
+Am echten Dienst nannte die Suche für Bessel 499 Briefe, die 1820er Jahre 123. Beide Mengen ließen sich laden, die 499 in 99 Sekunden. Alle 499 zu laden prüfte nur, ob der Dialog mit den Zahlen erscheint. Ein nachgestellter Ausfall nennt den Grund und den Rat, es später zu versuchen. Bei 1280 × 800 und 390 × 800 blieb der Dialog im Fenster und ohne waagrechten Überlauf. Bei 390 Pixeln scrollt sein Inhalt.
+
+Die Dichtemessung im Profil work zählt die Übersicht hinter dem geöffneten Dialog mit. Bei 1280 Pixeln stehen damit 81 Textelemente gegen die Grenze von 70, die Übersicht allein hat 70. Bei 390 Pixeln lagen mit Dialog Textstile, Textelemente, Wörter und Bedienelemente über den Grenzen, ohne Dialog die Bedienelemente. Gemessen wurde vor der letzten Änderung der Beschriftungen.
+
+Zwei Agenten ohne Vorwissen lasen nacheinander die Bildschirmfotos. Beide nannten die drei Wege und den Weg zu den Briefen einer Person. Nach dem ersten änderten sich Beschriftung, Hinweis zu den Anfragen und Zahlen an den Balken, nach dem zweiten der Rollenschalter und noch einmal der Hinweis. Diese letzte Fassung hat kein neuer Leser gesehen. Screenreader, WebKit und Firefox sind nicht geprüft.
+
+## Protokolle zum entfernten Atlas
+
+Die Seite `atlas.html` ist seit dem 24. Dezember 2026 entfernt, `atlas_*`-Prüfungen, `test-overlap.js` und der Lesetest `research-artefacts/interface-study/check-reading.mjs` laufen nur am Stand `c1f6c3a`. Die folgenden Abschnitte halten fest, was an der Seite geprüft wurde. Ihre Anweisungen gelten für diesen Stand.
+
+### Erschließung prüfen
+
+Im [Dreiecksbeispiel](../docs/atlas.html?dataset=triangle&view=collections) bei jedem Bestand „Erschließung prüfen“ öffnen. Jede aktive Zahl muss ihre eigene Belegliste öffnen. Nach Escape kehrt der Fokus zur Zahl zurück. Im Dialog „Datenlage“ gilt die gesamte Auswahl. Bei 360 und 1280 Pixeln beide Wege prüfen. Der Test in `test-overlap.js` vergleicht je Quelle alle Teilmengen mit den geöffneten Briefen und prüft, dass leere Gruppen keine Liste öffnen.
+
+### Rollenvergleich und Quellenbelege
+
+Die fünf lokalen Meinong-Seiten und die CMIF-Datei des Schuchardt-Archivs mit der lokalen VIAF-Zuordnung und den Sterbejahren öffnen. Bei 390 und 1280 Pixeln in der Gegenprobe für 12443, 12444 und 12445 jeweils beide Nachweise öffnen. Die `atlas_uid` im JSON der geöffneten Liste muss genau der jeweiligen Seite im Paarbericht entsprechen. Nach dem Schließen liegt der Fokus wieder auf dem auslösenden Beleg. Für 12443 zeigen beide Quellen den 6. Mai 1915, für die beiden anderen im Test keine Datierung. Die Gegenprobe belässt GND 118580213 im Schuchardt-Archiv ausschließlich als Erwähnung.
+
+Die archivierte Meinong-Abfrage vollständig laden und mit den CMIF-Dateien vom 11. November 2026 vergleichen. Für Boltzmann die Drucknummer 258 in beiden Eingaben prüfen. Ohne diese beiden Beschreibungen muss die gemeinsame Menge leer sein. Für Schuchardt die beiden lokalen Konkordanzen anwenden und die Briefadressen 12443 bis 12445 prüfen. Ohne deren Nachweise muss der Export für GND 118580213 auf der Meinong-Seite `party` und auf der Archivseite `mention` ergeben. Die Rollen vor dem Ausschluss und alle Dateiprüfsummen müssen erhalten bleiben.
+
+Am 12. Dezember 2026 ergab der direkte Vergleich zweier CMIF-Dateien für GND 118757709 zunächst 32 Briefbelege in der Bestandsliste und 31 in „Verflechtungen“. In Brief 618 steht die Kennung bei unterschiedlichen Namen auf beiden Seiten. Nach der Korrektur öffnen beide Ansichten 31 Nachweise. Bei 360 Pixeln per Touch und bei 1280 Pixeln per Tastatur geprüft, einschließlich Fokusrückkehr. Der Paarbericht nennt bei 618 und L.18 jeweils Versand und Empfang als ausgenommene Rollen. Der Regressionstest beschränkt die Eingabe auf die Beteiligten aus 618 und L.2675. Die konservative Auslassung beider Seiten ist keine historische Identifizierung.
+
+Am 12. Dezember 2026 dieselben drei XML-Dateien vollständig importiert und alle Paarberichte erneut gelesen. Jedes Paar behielt seine eine gemeinsame GND-Kennung. Die Zahl der verschiedenen GND-Kennungen in den Versand- und Empfangsaktionen stieg insgesamt von drei auf fünf. Die beiden weiteren Kennungen kommen jeweils nur in einer Quelle vor („Anlage zu 30“ und „(41a)“). Im selben Bestand stiegen die Belegzahlen der bisher gemeinsamen Kennungen von jeweils 106 auf 108 und 107. Der Eintrag „91“ nennt für den Empfang nur „ale“ ohne Kennung. Der Vergleich der Schnittmengen allein würde diesen Unterschied in der Auswahl verdecken.
+
+Der [Browsertest](../tests/browser/smoke.py) `atlas_pair_export` vergleicht für jedes Paar des Dreiecks die Briefkennungen und Richtungen mit dem allgemeinen JSON-Export. Nach lokalem Import prüft er Dateiprüfsummen und die Rückkehr zum vorigen Paar. Beide Exporte verwenden denselben Parser.
+
+Eine unabhängige XML-Lesung am 12. Dezember 2026 ergab 356 `correspDesc` in den drei [Quelldateien](../docs/data/atlas/). Für jede Datei die GND-Kennungen in den Aktionen `sent` und `received` mit dem zugehörigen Paar in TRIANGLE in beiden Richtungen vergleichen. Der Eintrag ohne Schlüssel mit zweimal „Unknown“ und die Schlüssel „Anlage zu 30“, „(41a)“ und „91“ erfüllen die Paarbedingung nicht. Für die übrigen 352 Einträge stimmten die Briefkennungen in allen zwölf Richtungslisten mit den XML-Aktionen überein. Für die Suche nach weiteren Beteiligten ist die vollständige Datei erforderlich.
+
+Bei `atlas.html?dataset=triangle&view=overlap` die erste Gruppe öffnen. Am 12. Dezember 2026 ergaben sich bei 360 und 1280 Pixeln im ersten Bestand 32 versandte und 21 empfangene Briefe, im zweiten 50 und 56. Alle vier Schaltflächen öffneten Belege. Der Modultest vergleicht jede Richtung mit den Personenkennungen der importierten Briefe.
+
+Bei `atlas.html?dataset=schoenbach-comparison&view=overlap&from=1888&to=1919` den Beleg `o:hsa.letter.8307` prüfen. Mit dem Kopfdatum 1919 muss der Vergleich die Absenderrolle wegen des Sterbejahrs 1911 ausnehmen. Mit der Lesart 1900 kommt ein Brief hinzu. Den Link neu laden und im JSON die gewählte Datierung, die Quellen und die ursprüngliche Kennung kontrollieren. Im kuratierten Beispiel darf keine lokale Datei das Sterbejahr verdrängen.
+
+Für den Vergleich mit Konkordanz zwei Bestände mit unterschiedlichen Registern öffnen. Den direkten Befund sichern, die zugehörigen Konkordanzen gemeinsam wählen und das Ergebnis je Kennung mit einer separaten Berechnung vergleichen. Eine ungültige Datei muss die bisherige Auswahl bewahren. Doppelte JSON-Schlüssel sind abzulehnen. Bei mehreren GND-Zielen bleibt die VIAF-Kennung erhalten. Die ursprüngliche Kennung muss in der Suche, am Beleg und im Vergleichsexport auffindbar sein. Nach Entfernen der Zuordnung muss der direkte Befund wieder erscheinen.
+
+Am 12. Dezember 2026 mit Chrome bei 1280 und 360 Pixeln geprüft. Die Aufgaben beginnen bei `atlas.html?dataset=triangle&view=overlap` und `view=collections`. Der Modultest `test-overlap.js` lädt die echten Dreiecksdateien. Er prüft die Humboldt-Kennung, 53 und 106 Briefbelege, exportierte IDs und die Zuordnung von Paretz im Ortsindex. Der Vergleich eines Jahres muss dieselbe Auswahl über Tastatur und Jahresbalken zulassen.
+
+Die unabhängigen Lesedurchgänge fanden abgeschnittene Namen und einen Widerspruch zwischen Kartenzuordnung und Ortsindex. Nach Korrektur nutzt die Paarwahl die Kurzbezeichnungen. Der erneute Export der ersten 53 Briefe enthält sechs lokalisierte Orte. Der Export des einzelnen Briefs ohne Einzeljahr nennt den Ausschlussgrund in der Auswahlbezeichnung. Dichteprüfung beider Ansichten im Profil work bei beiden Breiten bestanden. Die Lesedurchgänge von Agents ersetzen keine Untersuchung mit Forschenden.
+
+Für die Erprobung mit Forschenden dieselben Aufgaben in wechselnder Reihenfolge in Ausgangsstand und neuer Fassung prüfen. Äquivalente Bestände abwechseln, damit ein bereits bekannter Beleg die Zeitmessung nicht verzerrt. Vorab festlegen, was als korrekter Fund, Hilfe, Abbruch oder falsche Beziehung zählt. Abbrüche im Nenner behalten. Korrekte Lösungen ohne Hilfe je Aufgabe und Gerät, Bearbeitungszeit und Fehlinterpretationen getrennt ausweisen. Die vorgeschlagenen 90 Prozent sind ein Planungswert. Teilnehmerzahl und Unsicherheit pro Aufgabe vor einer Abnahme begründen. Jede Verwechslung von Erwähnung und Korrespondenz am Beleg verlangt eine erneute Prüfung.
+
+### Browserprüfung der Briefauswahl
+
+#### Karte und Personennetz
+
+Der Lesetest in `research-artefacts/interface-study/check-reading.mjs` bedient die Kartenmarken und öffnet die jeweils stärkste Verbindung per Tastatur. Die exportierten Brief-IDs stimmen mit den geöffneten Zeilen überein. Er prüft außerdem den Fokusrücksprung und den gewählten Absendeort nach dem Neuladen.
+
+Für Code-Stand `48cc894` lief dieser Lesepfad in WebKit bei vier Breiten. Ein gesonderter Lauf prüfte die Wiener Kartenmarke, den mobilen Sprunglink, die geöffneten Brief-IDs und den Fokusrücksprung in Chrome und WebKit bei 1280 und 390 Pixeln. Die unabhängige Browserdurchsicht führte zum Sprunglink, weil das Netz am Handy unter dem ersten sichtbaren Ausschnitt lag. Frühere Orca-Prüfungen bezogen sich auf die damalige Oberfläche.
+
+Am 29. November 2026 wurde der Ortsvergleich erneut geprüft. Der Browserlesetest öffnete den Vergleich aus dem Grazer Zeitprofil, verglich die Brief-IDs in Liste, CSV und JSON und kehrte anschließend zu Graz 1913 zurück. Ein unabhängiger Prüflauf bediente in Chromium bei echtem Browserzoom von 200 Prozent die Wiener Ortsmarke, den Sprung zum Personennetz und die Briefverbindung. Die Liste enthielt die zwei belegten Brief-IDs, Escape brachte den Fokus zur Kante zurück. Die Seite blieb ohne horizontalen Dokumentüberlauf. axe-core meldete bei Desktop- und Handybreite für Grazer Netz, Wiener Netz, Wiener Briefliste und Briefdetail keine automatisiert erkannten Verstöße. Der Bericht kennzeichnet zusätzlich Kontrastbefunde, die eine manuelle Prüfung erfordern. Eine Kontraststichprobe im Grazer Zustand bei 390 Pixeln prüfte Titel, Netz- und Kartenbeschriftungen, den Rücklink und die Hauptaktion. Die berechneten Verhältnisse lagen zwischen 6,71:1 und 14,29:1. Weitere Zustände und grafische Elemente wurden in dieser Stichprobe nicht gemessen.
+
+Die Navigation, die beiden stärksten Verbindungen und ihre Briefexporte wurden in Chrome, Firefox und WebKit bei vier Fensterbreiten geprüft. Die separate Inspektion des Accessibility Tree bestätigte Namen und Rollen für die Verbindung, die Briefliste, Suche und Export. Eine Prüfung mit laufendem Screenreader bleibt offen. In der Prüfungsumgebung war kein verifizierbarer Sprachausgabekanal verfügbar.
+
+#### Raum-Zeit, Briefliste und Import
+
+Der Lesetest der Raum-Zeit-Ansicht prüft den geschlossenen Startfilter, die Jahresvorschau und den Rücksprung des Fokus. Beim Öffnen der gesamten Briefliste bleibt die Breite der Karte gleich. Eine unabhängige Browserprüfung wählte Graz 1910 am Desktop per Enter und mobil per emuliertem Antippen. In beiden Fällen enthielt der JSON-Export 60 Grazer Briefnachweise aus 1910. Direkt verlinkte Briefdetails bleiben über ihre Editionsquelle prüfbar.
+
+Der lokale Prüfablauf in `research-artefacts/interface-study/check-reading.mjs` öffnet die Raum-Zeit-Karte für Graz 1885 bis 1913 und wählt die Jahresbelege für 1913. Er prüft die Zahl der Briefe, den Fokus nach dem Schließen und die Lage der Briefliste relativ zur Karte. Der anschließende Durchgang gleicht die IDs in CSV und JSON mit der Auswahl ab, auch nach einer Metadatensuche, beim Wechsel der Datierungsquelle und beim Import eigener CMIF-Dateien.
+
+Bei der unabhängigen Browserbedienung fiel in WebKit der verlorene Rücksprung aus dem Chronologiedetail auf. Nach der Korrektur erreichten beide Wege den Ausgangspunkt wieder, sowohl der Einstieg über die Grafik als auch jener über einen Listeneintrag. Im klassischen Explorer wurde in Chrome bei 360 und 390 Pixeln der Weg über Netzknoten, Jahresfilter und „Alle in der Liste“ geprüft. Physische Touchgeräte, Screenreader und Browserzoom waren kein Teil dieses Durchgangs.
+
+#### Überarbeitetes Zeitprofil
+
+Der Lesetest öffnet Graz 1913, wählt 1912 und prüft den Wechsel auf 132 Briefnachweise ohne Öffnen der Liste. Er kehrt zu 1913 zurück und prüft die Stellung der Jahreswahl oberhalb der Grafik, Sprachsegmente und die Gesamtansicht. Themenabdeckung und Nachweise ohne Versandjahr sind in der Datenlage erreichbar. Ein Mehrjahresimport prüft denselben Jahresfilter an eigener CMIF. Ein unabhängiger Leser prüfte Desktop und Handy, einschließlich Fokusrückkehr aus der Briefliste.
+
+#### Datenvorschauen am Atlas-Einstieg
+
+Bis 2026-11-29, seither entfallen. Der integrierte Lesetest prüfte vier Beispiel-Links, die Grazer Jahresmarke, die fünf Nachlassbelege und den einzelnen zusätzlichen Punkt des Editionsvergleichs. Ein gesonderter Browserlauf prüfte in Chrome und WebKit bei Desktop- und Handybreiten die Ausrichtung gemeinsamer Schönbach-Punkte, die Navigation und das Verhalten bei blockierter Profildatei. Eine unabhängige Erstlektüre bestätigte die Zuordnung des Grazer Einstiegs und die Lesbarkeit der beiden Zählungen. Die Prüfung der interaktiven Fassung wählt Graz 1912 und die Schönbach-Lesart „Editionsanmerkung“. Die Ziele im Atlas zeigen die dazugehörigen Auswahlzahlen. Am Desktop wurde der Link per Enter und mobil durch emuliertes Antippen geöffnet. axe-core meldete für die Startseite mit der alternativen Schönbach-Datierung bei 1280 und 390 Pixeln keine automatisiert erkannten Verstöße.
+
+#### Kompakte Katalog- und Belegdialoge
+
+Die Katalogprüfung sucht nach „Hu“, wählt einen Bestand, öffnet die Jahresfelder und prüft den Rückfokus nach Escape. Kalender und Information wurden in Chrome und WebKit mit Maus, Tastatur und emuliertem Touch geprüft. Nach dem Einklappen blieb der Zeitraum neben dem Kalendersymbol sichtbar. Eine unabhängige Lesung bestätigte die sichtbare Ladeaktion am Desktop und am Handy. Die Prüfung der abgefangenen Abfrage kontrollierte Quelle und Jahresgrenzen auch bei eingeklapptem Zeitraum. Die Personensuche wurde mit Rollen, Jahreswerten und Formularfehlern geprüft. Für die Briefliste vergleicht der Lesetest weiterhin die Export-IDs mit der Suche. Er misst außerdem die mobile Namensspalte und prüft, dass der Datenlage-Dialog die Zeile zum fehlenden Versandjahr nur einmal anbietet. axe-core meldete in Chrome bei 1280 und 390 Pixeln für Katalog, Personensuche, Briefliste und Datenlage keine automatisiert erkannten Verstöße.
+
+### Datierungswahl im Schönbach-Vergleich
+
+Der Browser-Smoke öffnet den Atlas bei 1280 und 360 Pixeln. Beim Wechsel auf die Lesart der Editionsanmerkung steigt die HSA-Zahl für 1888–1905 von 22 auf 23 und für das Jahr 1900 von vier auf fünf. Der Nachlass bleibt bei vier Nachweisen im Zeitraum. Der Test öffnet die Datierung per Tastatur, prüft den Fokus und das geöffnete Feld nach dem Wechsel und folgt dem Konfliktbrief aus der Jahresauswahl bis zum Editionslink. Nach einem Reload bleibt die Wahl erhalten. Beim Rückwechsel zum CMIF-Datum zählen wieder 22 HSA-Nachweise.
+
+Die Prüfung liest die tatsächlichen CSV- und JSON-Downloads. Am Konfliktbrief stehen das Originaldatum 1919-02-25, beide Lesarten und Quellenlinks sowie die angewandte Entscheidung für 1900-02-25. Das JSON enthält die Auswahl zusätzlich in den Filtern. Das kompakte Layout bestand die Dichtemessung bei 1280 × 800 und 360 × 740. Der geöffnete Datierungsbereich und die leere Auswahl wurden zusätzlich bei 320 Pixeln geprüft. Eine unabhängige Sichtprüfung las die Jahreswerte und fand die Datierungswahl auf beiden Größen. Eine getrennte Tastaturprüfung erreichte den Editionslink im Konfliktbrief.
+
+### Schönbach in zwei Editionen
+
+Die Gegenzählung am CMIF für 1888–1905 ergibt 22 HSA-Nachweise (21 als Absender, einen als Empfänger) und vier Nachweise aus dem Nachlass (alle als Empfänger). 1905 öffnen die Jahreszahlen zwei HSA-Nachweise und einen Nachlassnachweis. Bei 1900 ergeben sich vier HSA-Nachweise und kein Nachlassnachweis. Der Konfliktbrief bleibt im CMIF bei 1919 und ist über die Datierungsanmerkung im Vergleich erreichbar.
+
+Der Browser-Smoke prüft Startlink, Normdaten- und Zuordnungslinks, beide Belegwege für 1905, die Wiederherstellung des Vergleichsjahrs, die getrennten Quellen zu 1919 und 1900 und die Dialogdarstellung bei 1280 und 360 Pixeln. Die unabhängige Prüfung hat die beiden Editionsbelege und den Datierungskonflikt per Tastatur und Touch in der jeweiligen Edition geöffnet. Der Dichtecheck des Bestandsvergleichs bestand an beiden Breiten.
+
+### Prüfung des Atlas vom 28. November 2026
+
+Der Browser-Smoke-Test spielt den Kartenstart, den 3D- und 2D-Belegweg, den Absenderfilter, den JSON-Export und den Mehrdateiimport durch. Graz 1913 ergibt 59 Nachweise, nach Filterung auf Schuchardt als Absender 48. Die gedruckten Editionen für Königsberg 1835 liefern die Briefnummern 37 und 173. Die Anwendungssuite und der Browser-Smoke-Test bestanden. Die zusätzlichen Atlas-Prüfungen kontrollieren die Fensterzahl bei Kamerabewegung, die Rückkehr zur lokalen Grundkarte bei blockierten Kacheln sowie den SVG-Fallback mit Tastatur. Der Ortsvergleich prüft das Ortspaar und seine gemeinsamen Versandjahre gegen den gebündelten HSA-Datensatz. Der Perspektivwechsel erhält den geöffneten Beleg und die Kamerastellung. Eine fachliche Nutzungsprüfung bleibt offen.
+
+### Atlas und Briefwechselvergleich, 2026-11-28
+
+Der Browser-Smoke-Test am Atlas prüft Themenabdeckung, Bestand ohne Themenangaben, den kompakten Arbeitskopf, Tastaturfokus und die getrennten Auswahlumfänge. Die Gegenprobe im HSA vergleicht die Auswahlsumme für Graz und Wien mit dem Punkt Graz 1913 und öffnet einen Editionsbeleg. Die unabhängige Browserprüfung bestätigt JSON-Exporte für beide Umfänge und die Koordinatenprovenienz nach dem Perspektivwechsel. Die Zeitansicht bestand die automatisierte Accessibility-Prüfung in beiden Prüfformaten.
+
+Beim festen Aufgabensatz liefen die Browserproben US-27 und US-44 in verschiedenen Gesamtläufen jeweils einmal in ein Timeout. Im Einzeltest bestätigten beide Proben die aus den Daten berechnete Antwort. Manuelle Forschungsaufgaben und die fachliche Bildschirmabnahme stehen aus.
+
+Der separate Browser-Regressionslauf für den HSA-Vergleich prüft die Editionslinks der beiden Briefwechsel gegen das Original-CMIF, die Richtungen für 1912 und 1913, den Direktlink zum gemeinsamen Jahr und die Rückkehr zum auslösenden Element. Der unabhängige Lauf prüfte zusätzlich die schmale Ansicht und die Touch-Bedienung.
+
+### Jahresprofile und CMIF-Import auf der Startseite
+
+Der Browsertest `start_profiles_and_import` öffnet bei 1280 und 360 Pixeln je ein belegtes Jahr aus allen drei Reihen und gleicht die Zahl im Atlas ab. Er prüft Vorschlagssuche, das Laden der Schönbach-CMIF als lokale Datei und per URL sowie die drei direkten Bestandslinks bei Ausfall der Profildatei. Der Dichtecheck misst Such- und Importbereich und Figur in beiden Größen.
+
+### Bestandsfindung und Atlas-Ansichten, 2026-11-28
+
+Die Browser-Suite prüft die Tastaturauswahl im Startkatalog bis zum vorausgewählten HSA-Verzeichnis, den Aufbau der rollenbezogenen Personenabfrage, den Vergleich des Humboldt–Gauß–Bessel-Bestands und die Rückkehr zur gewählten Paar- und Jahresauswahl über die URL. Für Schönbach folgt sie der belegten Ortsverbindung Zdislavice–Graz bis zum Editionsbeleg. Beim HSA-Prüffall steht die Ansicht für Erwähnungen zur Verfügung. Ein separater Live-Lauf prüfte eine Abfrage mit zwei GND-Kennungen und getrennten Rollen bis zum hinterlegten Editionslink. Der Browser-Regressionslauf verwendet eine aufgezeichnete API-Seite und prüft nach dem Ausfall der Folgeseite die erhaltenen Nachweise und den Hinweis unter Datenlage.
+
+Der Smoke-Lauf bestand sämtliche Prüfungen. Der feste Aufgabensatz bestätigte die 35 automatisierten Browseraufgaben. Die dort markierten manuellen Aufgaben und die fachliche Erprobung durch Forschende stehen aus.
+
+### Lokale Briefliste und Export
+
+Der [Lesepfad in der lokalen Vorschau](interface-study.md#lesepfad-und-export-der-auswahl) wird mit `research-artefacts/interface-study/check-reading.mjs` geprüft. Der Check lädt CSV und JSON über die Oberfläche herunter und vergleicht die Kennungen mit den geöffneten Briefzeilen. Er unterscheidet die Jahresauswahl einer Edition vom gesamten Vergleichszeitraum, prüft die Suche innerhalb der Liste sowie Herkunft und fehlende Angaben bei lokalen Importen. Die Argumente sind der Playwright-Modulpfad, das Ausgabeverzeichnis für Screenshots und optional die Vorschauadresse.
+
+### Symbolaktionen und Dichte im Atlas
+
+Am 2026-11-29 wurden Zeit für Graz 1913, Raum–Zeit für Graz 1885–1913 und der Briefwechsel Humboldt, Gauß und Bessel bei 1280 × 800 und 360 × 740 im Browser geprüft. In Chrome, Firefox und WebKit öffneten Filter, Export und Datenlage per Maus, Tastatur oder simuliertem Touch. Die Zeitgrafik wählte 1912 mit der Tastatur. Die Jahreswahl an der Karte öffnete die 59 Grazer Belege für 1913. Im Briefwechsel öffnete 1835 seine Nachweise. Das Entfernen der zweiten Reihe stellte den Fokus zur Briefwechselwahl zurück. Eine zu kleine Kartenaktion und der seitliche Überlauf der nativen Briefwechselwahl in WebKit wurden behoben und nachgeprüft.
+
+Das Arbeitsprofil von `check_ui_density.cjs` blieb für alle sechs Normalzustände innerhalb der Dichte- und Grafikgrenzen. Die Zeitgrafik begann auf Desktop und Handy bei 241 und 368 px, die Raum–Zeit-Grafik bei 233 und 312 px, die Briefwechselgrafik bei 352 und 563 px. Im untersuchten ersten Bildschirm blieben bei 360 px rund 100 px der Briefwechselgrafik sichtbar. Der unabhängige Sichttest fand unklare Symbolbedeutungen vor der ersten Verwendung, schwer lesbare Sprachsegmente und die missverständliche Bezeichnung „Briefpaar“. Die Beschriftungen der Suche und Auswahl wurden anschließend präzisiert. Ein Lauf auf physischen Touchgeräten, ein erneuter Screenreader-Test und vollständiger Browserzoom bei 200 Prozent stehen aus.
+
+Der vollständige Offline-Smoke-Lauf mit Modultest-Einstieg bestand mit 42 von 42 Prüfungen. Der feste Forschungsaufgabensatz bestätigte 35 automatisierte Browseraufgaben ohne Fehler. Die 22 manuell markierten Aufgaben bleiben von diesem Lauf unberührt. Der Lesepfad für Graz, Schönbach und den Import bestand bei 360, 950, 1280 und 1920 px. Syntaxprüfungen der geänderten JavaScript-Module und Ruff für den geänderten Browserprüfpfad bestanden.

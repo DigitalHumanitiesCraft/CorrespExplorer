@@ -23,9 +23,7 @@ related: [data, specification, design, testing]
 
 CorrespExplorer ist eine statische Browser-Anwendung ohne Backend und ohne Build-Schritt. GitHub Pages liefert den Ordner `docs/` aus, alle Verarbeitung läuft im Browser in ES-Modulen, die Wissensbasis liegt außerhalb in `knowledge/`. Dieses Dokument beschreibt Seiten, Module, Stylesheets, ungenutzten Code, Datenfluss und die Stellen, an denen eine neue Ansicht ansetzt, zuletzt am 2026-12-22 gegen den Code geprüft, Einstieg und Import am 2026-12-24. Die Modulliste führt `knowledge/context-maps/js.md`, die Ansichtsmodule `knowledge/context-maps/views.md`.
 
-## Übergang zwischen Atlas und Übersicht
-
-Bei einer HSA-Auswahl prüft `sharedOverview()` die Folge der ausgewählten Originalnachweise gegen den gemeinsamen Filter. Nur bei Übereinstimmung verwendet der Wechsel die öffentliche JSON-Adresse mit den passenden Filtern. Andernfalls erzeugt `atlasSelection()` eine lokale Arbeitskopie der Auswahl mit neuem Index, ursprünglicher Kennung, Quellenangaben und gegebenenfalls Datumsentscheidung. Der Inhalt dieser Auswahl bestimmt die SHA-256-Kennung für den Korb. Eine weitere Übergabe ersetzt den eigenen Speicherplatz `atlas-selection` im Tab. Der ursprüngliche CMIF-Import bleibt separat. Ein abgelaufener Link darf keine andere Auswahl öffnen.
+## Zeitbereich und Ortsdetail
 
 Welche Ansicht eine Adresse öffnet, entscheidet `resolveAddress()` in `view-address.js` ohne DOM. Frühere Werte führen an den neuen Ort und behalten Filter und Person: `view=chronik` zur Chronik in „Briefe“ (`view=letters&variant=chronik`), `view=mentions-flow` zum Profil der Person oder zur Personenliste nach Erwähnungen (`view=persons&sort=mentions-desc`), `view=questions` zur Übersicht. Fehlen dem Bestand die Daten einer Ansicht oder Stufe, öffnet sich die nächstliegende, und `showViewNotice()` nennt das in einem Satz, der beim nächsten Ansichtswechsel verschwindet. `view=activity` lädt den Kalender aus `calendar-history.js` im Zeitbereich. Bei öffentlichem Material bezeichnen `calendarYear`, `calendarDay` und `layout` die Darstellung. Bei lokalen Dateien bleiben fachliche Filter im Verlauf des Tabs. Ein Ortsdetail (`placeDetail`) lässt den Filter (`place`) unverändert.
 
@@ -33,26 +31,18 @@ Welche Ansicht eine Adresse öffnet, entscheidet `resolveAddress()` in `view-add
 
 Bei lokalen Uploads verweist `correspDataSource.upload` auf die Ladezeit der bereits im Tab gespeicherten Quelle. Der Wissenskorb liest sie über `readDataset()` und vergleicht Ladezeit und Datensatzschlüssel. So bleibt die komprimierte Fassung nutzbar, wenn eine zweite Kopie den Speicher überschreiten würde. Für vorverarbeitete Daten gilt weiterhin der geprüfte relative JSON-Pfad. Ungespeicherte Abfragen verwenden eine separate Kopie. Ein geteilter Korblink enthält keine hochgeladene Datei. Bei vollständigen Dateiimporten mit Web Crypto ist der Schlüssel die SHA-256-Prüfsumme der Originalbytes. Bei mehreren Dateien wird die Folge ihrer hexadezimalen Prüfsummen mit Doppelpunkten verbunden und erneut gehasht. Reihenfolge und Wiederholung gehören zur Identität. Der Dateiname bleibt als Herkunftsangabe im Export erhalten. Teilimporte und Browser ohne Web Crypto erhalten einen zufälligen Sitzungsschlüssel. Frühere dateinamenbasierte Körbe werden nicht automatisch einer Datei zugeordnet. Die Prüfung belegt keine historische Identität von Briefen. Bei URL-Quellen und vorbereiteten JSON-Dateien bleibt der Pfad maßgeblich.
 
-## Verflechtungen
-
-`reviewedRoles()` in `atlas-overlap.js` verbindet die Rollenprüfung mit der Indexbildung. Die Bestandsliste nutzt nur Versand und Empfang ohne lokale Konkordanz. Verflechtungen berücksichtigt auch Erwähnungen. `atlas-exchanges.js` verwendet dieselbe Prüfung auf eine gemeinsame Kennung beider Briefseiten. Die Quelleneinträge bleiben unverändert.
-
-`atlas.js` übergibt die aktuelle Auswahl und die Kurzbezeichnungen an `atlas-contexts.js`. Die Ansicht `overlap` nutzt dessen Gruppierung nach Quellen. `atlas-overlap.js` bildet je Kennung getrennte Mengen für Korrespondenz und Erwähnung. Die Paarwahl steuert die Aufteilung und öffnet über `openAnalysisRecords` die vorhandene Belegtabelle. Die Kreisgrafik verwendet die mitgelieferte D3-Bibliothek für drei bis zwölf Bestände. Bei zwei Quellen genügt die Rollenverteilung. Bei größeren Importen bleibt die Paarwahl ohne quadratische Grafik verfügbar.
-
-Bei mitgelieferten Beständen bewahrt `overlapSource` beide Quellen in der URL. Für hochgeladene Dateien werden keine Herkunftsangaben in der URL ergänzt. Ein Neuladen stellt lokale Dateien nicht wieder her.
-
 ## Briefwechsel im Personenvergleich
 
 Für die gemeinsame Personenliste in `comparison-view.js` ermittelt `findComparisonOverlap()` pro Vergleichsperson alle Schlüssel der Gegenseite und schneidet beide Mengen. `personKey()` verwendet die Kennung, sonst die lokale Referenz oder den Namen. Die beiden ausgewählten Schlüssel sind ausgeschlossen.
 
-`exchange-analysis.js` bildet aus Versand- und Empfangsrollen die Beleggruppen für Atlas, klassischen Personenvergleich und eigenständige HSA-Demo. `axisYear` ordnet Briefe einem eindeutigen Kalenderjahr zu. Die Gruppe ohne Jahr enthält auch quellenbelegte Mehrjahresspannen. Ein Nachweis mit beiden Richtungen steht je Paar einmal in der Beleggruppe und zählt in einer eigenen Richtungskategorie. Die Oberflächen übergeben beim Öffnen die ursprünglichen Briefe oder Atlas-Nachweise. Der Atlas gibt dem Modul nach Sammlung qualifizierte lokale Kennungen und Normdaten, der klassische Explorer seine Indexschlüssel und die HSA-Demo ihre VIAF-Kennungen. Die Auswertung führt keine Belege aus verschiedenen Editionen zusammen. Das Stylesheet steht in `docs/css/exchange-year-chart.css`. Das Beispiel im Werkzeugmenü öffnet die integrierte Ansicht mit beiden Partnern und dem Vergleichsjahr in der URL.
+`exchange-analysis.js` bildet aus Versand- und Empfangsrollen die Beleggruppen für den Personenvergleich des Explorers und die eigenständige HSA-Demo. `axisYear` ordnet Briefe einem eindeutigen Kalenderjahr zu. Die Gruppe ohne Jahr enthält auch quellenbelegte Mehrjahresspannen. Ein Nachweis mit beiden Richtungen steht je Paar einmal in der Beleggruppe und zählt in einer eigenen Richtungskategorie. Die Oberflächen übergeben beim Öffnen die ursprünglichen Briefe. Der Explorer gibt dem Modul seine Indexschlüssel, die HSA-Demo ihre VIAF-Kennungen. Die Auswertung führt keine Belege aus verschiedenen Editionen zusammen. Das Stylesheet steht in `docs/css/exchange-year-chart.css`. Das Beispiel im Werkzeugmenü öffnet die integrierte Ansicht mit beiden Partnern und dem Vergleichsjahr in der URL.
 
 ## Stack
 
 | Bibliothek | Version | Zweck | Lizenz |
 |---|---|---|---|
-| MapLibre GL JS | 4.7.1 | Karte im Explorer, im Atlas und im Korb | BSD-3-Clause |
-| D3 | 7.9.0 | Netzwerk, Themen, Verflechtungen im Atlas, Zeitleiste und Netzwerk des Korbs | ISC |
+| MapLibre GL JS | 4.7.1 | Karte im Explorer und im Korb | BSD-3-Clause |
+| D3 | 7.9.0 | Netzwerk, Themen, Zeitleiste und Netzwerk des Korbs | ISC |
 | Font Awesome Free | 6.4.0 | Symbole (nur woff2) | Icons CC BY 4.0, Schriften OFL 1.1, Code MIT |
 | Inter, Lato, Merriweather | Stand 2026-10-29 | Schriften des Werkzeugs | OFL 1.1 |
 | Bausteine der DHCraft-Projektseiten (`dhcraft-tokens.css`, `dhcraft-components.css`, Sora, Instrument Sans) | `brand-assets` bei `b0641cc` | DHCraft-Favicon und archivierte Stile | Stylesheets MIT, Schriften OFL 1.1, DHCraft-Zeichen geschützt |
@@ -63,16 +53,15 @@ Alle Bibliotheken liegen versioniert in `docs/vendor/` mit ihrer Lizenzdatei, da
 
 | Seite | Skript | Aufgabe |
 |---|---|---|
-| `index.html`, `start.html` | `entry-redirect.js` | Weiterleitungen der früheren Startseite in den Explorer. Sie geben die Parameter weiter, die der Explorer liest, und setzen ohne eigene Quelle das Hugo Schuchardt Archiv und die Übersicht ein. |
-| `explore.html` | `explore.js`, `upload.js` | Einstieg und Explorer mit Gegenständen, Darstellungen, Filterseitenleiste, Briefauszug und Export, dazu der Import eigener Briefdaten |
-| `atlas.html` | `atlas.js` | Bestandsabhängige Zeit- und Kartenrecherche mit einem Filterzustand und einem Belegweg, dazu die Suche in correspSearch. Ohne Angaben leitet die Seite in die Übersicht. Die gemeinsame geografische Kamerareferenz der zwei Renderer ist in der [Atlas-Variante](atlas.md#implementierung-und-wiedereinstieg) beschrieben. |
+| `index.html`, `start.html`, `atlas.html` | `entry-redirect.js` | Weiterleitungen in den Explorer. Die Adressen der früheren Startseite geben die Parameter weiter, die der Explorer liest, und setzen ohne eigene Quelle das Hugo Schuchardt Archiv und die Übersicht ein. Von einem Link auf den entfernten Atlas bleibt nur eine Abfrage an correspSearch (`source=` wird `cs=`), weil seine übrigen Parameter im Explorer nichts oder etwas anderes bedeuten. |
+| `explore.html` | `explore.js`, `upload.js` | Einstieg und Explorer mit Gegenständen, Darstellungen, Filterseitenleiste, Briefauszug und Export, dazu der Dialog „Briefdaten öffnen“ mit Datei, Webadresse und Suche nach veröffentlichten Briefen |
 | `briefwechsel.html` | `briefwechsel.js` | Vergleich zweier Briefwechsel je Jahr |
 | `edition-cube.html` | `edition-cube.js`, `edition-cube-map.js` | Schönbach in zwei Editionen als Raum-Zeit-Würfel und Karte |
 | `wissenskorb.html` | `wissenskorb.js` | Analyseseite des Korbs mit Listen, Zeitleiste, Netzwerk, Karte, Export und Teilen |
 | `about.html` | `site-frame.js` | Projektinformation, Quellen und Lizenzen |
 | `test.html` | `tests/run-all-tests.js` | Test-Runner, einziger Auslöser eines Laufs |
 
-Atlas, Explorer und Projektseite verwenden die gemeinsame Wortmarke und `site-frame.css`. Die Projektlinks setzt `site-frame.js` im Explorer ein, Atlas und Projektseite haben eigenes Markup. Die Auswahlleiste am unteren Rand enthält den Export und die Briefbelege der jeweils aktiven Auswahl.
+Explorer und Projektseite verwenden die gemeinsame Wortmarke und `site-frame.css`. Die Projektlinks setzt `site-frame.js` im Explorer ein. Die Projektseite und der Quellennachweis `data/atlas/SOURCES.html` haben eigenes Markup mit `workbench-home.css` und `project-workspace.css`. Die Auswahlleiste am unteren Rand enthält den Export und die Briefbelege der jeweils aktiven Auswahl.
 
 ## Module
 
@@ -111,13 +100,17 @@ Einzelne Ansichten:
 
 `view-menu.js` verbindet einen Knopf mit einer Liste über der Seite. Öffnen, Schließen, Escape und die Rückgabe des Fokus leistet das `popover`-Element, das Modul ergänzt den Ort unter dem Knopf, die Pfeiltasten, die Leertaste auf Einträgen, die Links sind, und das Schließen beim Verlassen mit Tab, beim Zurückgehen im Browser und nach einer Wahl. Bis ein Bestand geladen ist, ist die Navigation `inert`. Es bedient die Menüs der Kopfzeile, den Umfang des Netzwerks und dessen Lesehilfe. Bei einem öffentlichen Bestand sind die Einträge Links mit eigener Adresse, außer „Vergleichen“, dessen Adresse erst mit der Wahl der Seiten entsteht.
 
-`explore.js` orchestriert: Es lädt den Datensatz, liest die Auswahl aus dem State Manager, bindet die Filterfelder, wechselt die Ansicht, füllt Arbeitskopf und untere Zeile und öffnet den Export. Das Modul `filter-sidebar.js` stellt für Atlas und Explorer Öffnen, Schließen, Fokusführung und Eingabe der Jahresgrenzen bereit. Im Explorer ist der Filter mit `overlay: true` ein Menü über der Ansicht. Die zwei Jahresfelder gibt es einmal, `placeYearFields()` setzt sie in der Übersicht auf breiten Fenstern an die Griffe der Zeitfigur und sonst ins Menü. `showMenuPart('holding')` zeigt im selben Menü nur Herkunft und Datenlage, geöffnet vom Namen des Bestands. Die Ansichtsmodule erhalten ihre Abhängigkeiten über `init*View(deps)` und importieren `explore.js` nicht.
+`explore.js` orchestriert: Es lädt den Datensatz, liest die Auswahl aus dem State Manager, bindet die Filterfelder, wechselt die Ansicht, füllt Arbeitskopf und untere Zeile und öffnet den Export. Das Modul `filter-sidebar.js` stellt Öffnen, Schließen, Fokusführung und Eingabe der Jahresgrenzen bereit. Der Filter ist ein Menü über der Ansicht. Die zwei Jahresfelder gibt es einmal, `placeYearFields()` setzt sie in der Übersicht auf breiten Fenstern an die Griffe der Zeitfigur und sonst ins Menü. `showMenuPart('holding')` zeigt im selben Menü nur Herkunft und Datenlage, geöffnet vom Namen des Bestands. Die Ansichtsmodule erhalten ihre Abhängigkeiten über `init*View(deps)` und importieren `explore.js` nicht.
 
-### Bestandssuche und Atlas-Ansichten
+### Suche nach veröffentlichten Briefen
 
-Die Kopfsuche des Atlas und der Katalogdialog verwenden denselben lokalen Katalogindex aus `catalogue-index.js`. Ein Direktlink übergibt Suchbegriff und Quellen-URL an den Dialog. `atlas-people.js` baut aus geprüften Normdaten-URIs und Rollen den bestehenden correspSearch-Ladeweg auf.
+Der Dialog „Briefdaten öffnen“ enthält als dritten Weg neben Datei und Webadresse die Suche aus `collection-search.js`. `upload.js` lädt das Modul mit dem ersten Öffnen des Dialogs, das Modul lädt seine Verzeichnisse mit dem ersten Fokus im Suchfeld. Beim Start der Seite kommt davon nichts, weil allein das Personenregister viel größer ist als der übrige Code.
 
-`atlas-exchanges.js` löst Beteiligte im Geltungsbereich ihrer Kennung auf und gibt die Auswahl an `exchange-analysis.js` weiter. `atlas-contexts.js` berechnet Quellenprofile, gemeinsame Normdaten, dokumentierte Erwähnungen und Paare von Absende- und Empfangsorten. Die Komponenten erhalten die Auswahl aus `atlas.js` und öffnen über dessen Belegtabelle die jeweils zugehörigen Nachweise. Der benannte Schönbach-Vergleich lädt in `atlas-data.js` zwei vorhandene Bestände und verwendet die belegten Kennungen aus `docs/data/atlas/schoenbach-evidence.json` für die Rollenauswahl. `atlas-contexts.js` baut den Vergleich aus Bestandskennungen, Rollenzahlen und der gemeinsamen Jahresachse. Beim Wechsel der Datierung aktualisiert es Profile und Nachweisaktionen in den bestehenden Bestandszeilen. Die Elemente für Jahreswahl, Datierung und Normdaten behalten dabei ihren Zustand. Die Datierungswahl wird in `atlas.js` über den Ansichtslink wiederhergestellt. `atlas-data.js` erzeugt bei alternativer Wahl eine Kopie für die Auswertung und exportiert die Quellangabe zusammen mit der Entscheidung. `letter-evidence.js` zeigt beide Datierungen, ihre Quellen und die gewählte Lesart im Beleg.
+Die Suche läuft über vier mitgelieferte Dateien in `docs/data/atlas/`, die Personen des Hugo Schuchardt Archivs mit eigenen Briefen (`archive-persons.json`), das Personenregister von correspSearch (`correspsearch-persons.json`), die Normdaten-URIs des Archivs (`people.json`) und das Verzeichnis der Editionen (`catalog.json` über den Wortindex in `catalogue-index.js`). Der Ordner heißt weiter `atlas`, weil die Build-Skripte und der verlinkte Quellennachweis ihn benennen. Der getippte Text verlässt den Browser nicht. An correspSearch gehen Kennungen der Treffer, die gezählt oder geladen werden.
+
+Ein Treffer aus dem Archiv öffnet das Profil der Person. Ein Treffer aus correspSearch zeigt Rolle und Briefe je Jahrzehnt, weil eine Abfrage höchstens `API_DEFAULTS.correspSearchMaxLetters` Briefe lädt und beides sie eingrenzt. Danach geht die Abfrage durch `loadUrl()` in `upload.js` wie eine eingegebene Adresse, mit Fortschritt, Abbruch, Grund eines Fehlers und dem Dialog mit den Zahlen. Der geteilte Link enthält sie als `cs=`. Der Bestand heißt nach der Suche („Briefe von und an …“), weil correspSearch einer Abfrage keinen Titel gibt. Dieser Name steht nur im Tab der Suche.
+
+Die letzten Seiten großer Treffermengen liefert correspSearch leer, beobachtet am 24. Dezember 2026 an der Abfrage zu Goethe. Der Zeitraum des Profils wird dann über Zählabfragen bestimmt.
 
 ## Stylesheets
 
@@ -128,7 +121,7 @@ Ladereihenfolge und Zuständigkeit führt `knowledge/context-maps/css.md`. Dazu 
 - `letters.css`: Briefliste und Liste des Briefauszugs.
 - `time.css`: die Zeitansicht.
 - `topics.css`: Raster und Anteile.
-- `site-frame.css`: gestaltet Kopf und Fuß von Einstieg, Explorer, Atlas und Projektseite. Die kopierten Stylesheets aus `assets/dhcraft/` bindet keine Seite ein.
+- `site-frame.css`: gestaltet Kopf und Fuß von Explorer und Projektseite. Die kopierten Stylesheets aus `assets/dhcraft/` bindet keine Seite ein.
 
 `docs/assets/dhcraft/` enthält die unverändert kopierten Bausteine der Projektseiten aus dem Repository `brand-assets` mit Herkunft und Lizenz ([data.md](data.md#gemeinsame-bausteine-der-projektseiten)). Eine neuere Fassung wird durch erneutes Kopieren des Ordners übernommen, angepasst wird nur in `site-frame.css`.
 
@@ -145,7 +138,8 @@ Das Refactoring vom 2026-11-15 (Schritt „refactoren“ der Promptotyping-Folge
 
 Was ungenutzt bleibt oder doppelt besteht ([Aufräumen](plan.md#aufräumen)):
 
-- Der Ordner `docs/vendor/nouislider` wird von keiner Seite und keinem Modul eingebunden.
+- In `spacetime-renderer.js` stehen `prepareAtlasMotion()` und `drawAtlasMotion()`, die nur der am 24. Dezember 2026 entfernte Atlas aufrief, samt Teilen, die allein ihnen dienen.
+- Das Werkzeuglogo in `docs/assets/correspexplorer/` zeigt keine Seite, die Frage danach steht in [plan.md](plan.md#warten-auf-den-operator).
 - Mehrfach gebaute Helfer für Hinweisfelder, Trefferprüfung und die zentrale Person in Startansicht, Zeit, Raum-Zeit, Themen, Briefliste und Netzwerk.
 
 ## Wo eine neue Ansicht ansetzt
@@ -159,34 +153,22 @@ Was ungenutzt bleibt oder doppelt besteht ([Aufräumen](plan.md#aufräumen)):
 
 ## Kamera in Raum und Zeit
 
-### Absendeort und Personennetz
-
-Der Atlas legt den gewählten Absendeort im vorhandenen Kartenzustand ab. `atlas-person-network.js` erhält die gefilterten Atlas-Zeilen dieses Orts und verwendet den Index der Briefwechsel aus `atlas-exchanges.js`. Die Kante übergibt ihre Originalzeilen an die gemeinsame Briefansicht.
-
-### Jahresmarken, Ausschnitt und Projektion
-
-Der Atlas hält die Auswahl einer Jahresmarke in seinem bestehenden Punktzustand. In der Schrägansicht öffnet der Vorschauknopf die gemeinsame Briefkomponente. Der SVG-/Canvas-Renderer erhält den Ausschnitt der gewählten Orte über die Szenenkonfiguration. Die interaktive Draufsicht erhält ihre eigenen Grenzen.
-
-Die Länderumrisse der Canvas-Zeichnungen liegen als wiederverwendbarer Pfad in Kartenkoordinaten vor. Die Kamera transformiert diesen Pfad und setzt die Konturbreite im Bildschirmmaß. Im Atlas bleiben beim Kamerastopp die SVG-Marken der aktuellen Auswahl im Dokument. Ihre Positionen, Achsen und Beschriftungen werden an die neue Projektion angepasst. Die Sprachanteile werden pro Beleggruppe und Farbreihe gespeichert. Der klassische Explorer bündelt Mausradereignisse pro Bild. Beim Drehen entfallen Ortsbeschriftungen und Trefferberechnung bis zum Abschluss.
+Die Länderumrisse der Canvas-Zeichnungen liegen als wiederverwendbarer Pfad in Kartenkoordinaten vor. Die Kamera transformiert diesen Pfad und setzt die Konturbreite im Bildschirmmaß. Der Explorer bündelt Mausradereignisse pro Bild. Beim Drehen entfallen Ortsbeschriftungen und Trefferberechnung bis zum Abschluss.
 
 ## Gemeinsame Briefbelege
 
-`letter-evidence.js` rendert die gemeinsamen Belegfelder und Links. Der Atlas nutzt sie im Kartenpunkt und in der Belegtabelle, der klassische Explorer im Briefdialog und die HSA-Demo beim Öffnen einer Zeile. Die CMIF-Dateien eines Mehrdateiimports behalten ihre Herkunftsangaben je Datei. Der klassische Explorer löst sie über die Herkunftsdatei des Belegs auf. Bei mehreren gleichnamigen Dateien bleibt die dateibezogene Zuordnung offen. Die Quellenangabe am einzelnen Brief hat Vorrang vor der Sammlung.
-
-## Profildaten des Atlas-Einstiegs
-
-`preprocessing/build_atlas_example_profiles.cjs` berechnet die Jahresprofile aus den gebündelten Beständen. Der Grazer Ausschnitt nutzt den Ortsindex des Atlas. Der Schönbach-Vergleich verwendet die Datierungsentscheidung und dieselbe Belegidentität wie der Auswertungsbereich. Die vollständigen Bestandsprofile bleiben in der bereits verwendeten Datei erhalten. Der Atlas-Einstieg liest sie über `start-profiles.js` und zeigt daraus das Profil des Hugo Schuchardt Archivs.
+`letter-evidence.js` rendert die gemeinsamen Belegfelder und Links. Der Explorer nutzt sie im Briefdialog, die HSA-Demo beim Öffnen einer Zeile. Die CMIF-Dateien eines Mehrdateiimports behalten ihre Herkunftsangaben je Datei. Der klassische Explorer löst sie über die Herkunftsdatei des Belegs auf. Bei mehreren gleichnamigen Dateien bleibt die dateibezogene Zuordnung offen. Die Quellenangabe am einzelnen Brief hat Vorrang vor der Sammlung.
 
 ## Datenfluss
 
 Im klassischen Explorer speichert `placeDetail` den Schlüssel des geöffneten Orts. `place` ist der davon unabhängige Filter für den Absendeort. Nur in der Ortsliste wird das Detail in die Adresse geschrieben. Beim Wiederherstellen prüft die Liste, ob der Ort in der aktuellen Auswahl vorkommt. Der Sprung zu den Briefen übernimmt den Ort als Filter und wechselt die Ansicht in einem einzigen Verlaufsschritt.
 
-Atlas und klassischer Explorer verwenden `importCMIF()` als Grenze für eine Datei oder eine URL und `datasetImportNotices()` für Abdeckung und übersprungene Eingaben. Im klassischen Explorer können mehrere Dateien einer Edition gemeinsam ausgewertet werden. Der Atlas hält die Herkunft der einzeln geladenen Quellen fest. Scheitert eine API-Folgeseite, werden die geladenen Nachweise mit einem Hinweis auf den Teilbestand übernommen. Ein Abbruch beendet den Import.
+Der Explorer verwendet `importCMIF()` als Grenze für eine Datei oder eine URL und `datasetImportNotices()` für Abdeckung und übersprungene Eingaben. Mehrere Dateien einer Edition lassen sich gemeinsam auswerten. Scheitert eine API-Folgeseite, werden die geladenen Nachweise mit einem Hinweis auf den Teilbestand übernommen. Ein Abbruch beendet den Import.
 
-`letter-filters.js` prüft Briefdatierung, Beteiligte, Orte, Sprache, Thema und die vorhandenen Zusatzmerkmale. Im klassischen Explorer besitzt `state-manager.js` den Filterzustand. Der Atlas hält die Werte seiner Bedienelemente in einer Auswahl, aus der sichtbare Belege, Filterparameter und Exporte folgen. Seine Analyseansichten können die Zeit- oder Themenachse im Kontext des gesamten Bestands anzeigen. Das ändert die zur Auswahl gehörende Belegmenge nicht.
+`letter-filters.js` prüft Briefdatierung, Beteiligte, Orte, Sprache, Thema und die vorhandenen Zusatzmerkmale. Den Filterzustand besitzt `state-manager.js`.
 
 1. Laden. `upload.js` übergibt Datei, Dateien oder Adresse an den Parser, ergänzt Koordinaten aus `docs/data/geonames_coordinates.json` und auf Wunsch aus Wikidata und GeoNames, legt das Ergebnis in sessionStorage und lädt den Explorer neu. `explore.html?json=data/….json` lädt einen vorprozessierten Datensatz direkt (nur relative Pfade unter `data/`), `?files=` eine Dateiliste, `cs=` eine correspSearch-Abfrage. Ohne Datensatz öffnet der Explorer das Hugo Schuchardt Archiv. Ein geteilter Link, dessen Daten nur im Tab der teilenden Person lagen, zeigt darüber den Importdialog mit dem Grund (`notice=dataset-missing`). Bei `?files=` lädt `explore.js` nichts, bis `upload.js` den Bestand gelesen hat.
-2. Einstieg. Die Basisadresse leitet in die Übersicht des Hugo Schuchardt Archivs in `explore.html`. `atlas.html#upload-home` enthält weiter die Bestandssuche aus `collection-search.js` mit `collection-search.css`, den Dateiimport, eine Jahresfigur des Archivs aus `start-profiles.js` und ein Verzeichnis der Ansichten. Die Profildatei erzeugt `preprocessing/build_atlas_example_profiles.cjs` an einem lokalen Server über den produktiven Atlas-Import und seine Jahreszuordnung. Suchfeld und Vorschlagsliste teilen ihre Tastaturlogik über `combobox.js` mit der Kopfsuche des Atlas (`start-catalog.js`, `start-catalogue.css`). Die Menüs der Atlas-Werkzeugleiste verwaltet `atlas-menus.js`. Die Suche bildet Text auf Normdaten und CMIF-Adressen ab, zählt mit der correspSearch-API und öffnet die Abfrage über `atlas.html?source=`. Alle Abfragen an correspSearch laufen über `fetchWithRetry()` in `correspsearch-api.js`, das sie gegen die Mengenbegrenzung der API taktet.
+2. Einstieg. Die Basisadresse leitet in die Übersicht des Hugo Schuchardt Archivs in `explore.html`. Andere Bestände öffnet der Dialog [„Briefdaten öffnen“](#suche-nach-veröffentlichten-briefen). Alle Abfragen an correspSearch laufen über `fetchWithRetry()` in `correspsearch-api.js`, das sie gegen die Mengenbegrenzung der API taktet.
 3. Indizes und Kennzahlen. Beim Laden bildet `explore.js` einmal `summarizeCorpus()` und `datasetQuality()` über alle Briefe. Die Indexformen von Parser und HSA-Datei unterscheiden sich ([Datenmodell](#datenmodell)), Zählungen kommen deshalb aus den Briefen.
 4. Filter. `fromURLParams()` setzt alle Filter vor dem ersten Zeichnen. `applyFilters()` ruft für geänderte Werte `state.updateFilters()` auf und liest die gefilterten Briefe zurück. Filtersatz, Briefzahl und Titel der Ansichten folgen daraus. `axisYear()` ordnet einen Brief einem Jahresbalken zu. Mehrjährige Spannen haben in der Zeitansicht eine eigene Gruppe.
 5. Ansichten. Die aktive Ansicht zeichnet die gefilterten Briefe. Raum-Zeit, Themen, Korrespondenzkreis, das Profil der Zeitansicht und die kleinen Darstellungen der Startansicht zeichnen die Briefe aller Filter außer dem, der in ihnen gewählt ist, und heben die Wahl hervor.
@@ -208,7 +190,7 @@ Die Briefe der HSA-Datei haben bei Personen und Orten kein Feld `precision`. Par
 - Live Bindings: `constants.js` exportiert die Sprachfarben als Objekt, das `computeLanguageColors()` nach dem Laden neu befüllt, damit alle Ansichten dieselbe Zuordnung lesen.
 - Zeichenfläche für große Szenen mit Trefferprüfung über die Geometrie ([design.md](design.md#zeichenflächen-für-große-szenen)).
 - Speicher: hochgeladene Datensätze in sessionStorage (etwa 5 bis 10 MB je Browser), vorprozessierte per Pfad, der Korb in localStorage.
-- Der klassische Explorer projiziert die Filter aus `state-manager.js` in seine Eingaben zurück. Beide Arbeitsbereiche schreiben bei Ansichtswechseln einen Verlaufseintrag. Der Atlas aktualisiert den aktuellen Eintrag bei Filteränderungen, im Explorer ist jeder Filter ein eigener Schritt. Die vorhandenen URL-Parameter beider Ansichten bleiben gültig. Im Atlas verweist der Verlauf bei Importen auf die jeweilige Zusammenstellung im Speicher des Tabs. Öffentliche correspSearch-Abfragen lassen sich erneut abrufen. Für lokale Dateien ist nach einem Neuladen ein erneuter Import nötig.
+- Der klassische Explorer projiziert die Filter aus `state-manager.js` in seine Eingaben zurück. Jeder Ansichtswechsel und jeder Filter ist ein eigener Schritt im Verlauf. Öffentliche correspSearch-Abfragen lassen sich erneut abrufen. Für lokale Dateien ist nach einem Neuladen ein erneuter Import nötig.
 
 ## Jahresauswahl im Briefwechselvergleich
 

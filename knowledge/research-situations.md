@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 authors: [Christopher Pollin]
 related: [project, specification, design, data, plan, journal]
 ---
@@ -71,7 +71,7 @@ Folgerung: Die Briefe über eine Person lassen sich wie ihre eigenen als Liste �
 
 Am Werkzeug ist die Pause bei D'Ovidio im Profil sofort zu sehen, vom 10. Januar 1915 bis zum 7. November 1919. Das Bild zeigt aber auch frühere Pausen von rund drei Jahren. Die Kriegspause ist die längste, als Beleg für einen Abbruch genügt sie allein nicht. Welche anderen Briefwechsel im Krieg schweigen und danach weitergehen, zeigt keine Ansicht, obwohl die Daten es hergeben.
 
-Folgerung: Eine Übersicht, in der viele Briefwechsel als Zeilen auf derselben Zeitachse stehen, würde den Vergleich ermöglichen. Der Atlas hat mit den Briefwechseln einen Ansatz dafür, der hier nicht geprüft wurde.
+Folgerung: Eine Übersicht, in der viele Briefwechsel als Zeilen auf derselben Zeitachse stehen, würde den Vergleich ermöglichen.
 
 ## 4. Einen Brief im Zusammenhang deuten
 

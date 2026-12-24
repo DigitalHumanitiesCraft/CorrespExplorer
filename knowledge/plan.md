@@ -41,18 +41,16 @@ CorrespExplorer soll ein Werkzeug werden, „das man wirklich verwenden kann“ 
 Diese Entscheidungen bestimmen die Richtung:
 
 - Ist die [Übersicht ohne Filterspalte](design.md#2026-12-22-übersicht-mit-gelben-markierungen) so gemeint, wie er sie markiert hat, und gilt dasselbe für die [übrigen Ansichten](#erklärende-sätze-in-den-übrigen-ansichten)?
-- Zieht die Suche in correspSearch, die nur der Atlas hat, in das Menü des Explorers um? Die Session empfiehlt Ja. Mit der Antwort entfallen die Atlas-Seite, ihre Module, Stile, Tests und Dokumente ganz. Bis dahin öffnen nur noch Adressen mit Angaben den Atlas, und `index.html` mit Angaben zeigt die alte Startseite mit Links dorthin. Mit dem Atlas entfallen außerdem Verflechtungen, Ortsverbindungen und der Editionsvergleich Schönbach mit Schuchardt.
+- Wird eine der [Aufgaben, die mit dem Atlas entfallen sind](specification.md#mit-dem-atlas-entfallen), im Explorer gebaut? Die Session empfiehlt, erst eine Forschungssituation dafür abzuwarten.
 - Geht der Zweig `work/2026-12-22` nach `main` und damit auf die öffentliche Seite?
-- Darf [research-workspace.md](research-workspace.md) gelöscht werden? Die Session empfiehlt Ja, der [Verlustabgleich](journal.md#2026-12-22-verlustabgleich-für-research-workspacemd) ist gemacht.
+- Dürfen [research-workspace.md](research-workspace.md), [atlas.md](atlas.md) und [interface-study.md](interface-study.md) gelöscht werden? Alle drei beschreiben den entfernten Atlas. Der Verlustabgleich steht im Journal ([22. Dezember](journal.md#2026-12-22-verlustabgleich-für-research-workspacemd), [24. Dezember](journal.md#2026-12-24-atlas-seite-entfernt-suche-in-den-dialog-gezogen)), was dort als nicht übernommen steht, ist vorher zu übertragen oder aufzugeben.
 - Wird der Explorer eine eigene Gattung neben den Craftern, den Werkzeugen des Hauses, die Daten erzeugen, mit einem gemeinsamen Kern für mehrere Explorer ([Wortlaut](design.md#2026-12-22-personenansicht-und-explorer-als-gattung))? Die Session schlägt vor, den Kern erst mit einem zweiten Explorer und dessen echten Daten herauszulösen.
 
 Diese Fragen betreffen Gestaltung und Daten und blockieren keinen der nächsten Schritte:
 
 - Ob an den [sechs Stellen, an denen die Oberfläche von den gemeinsamen Regeln abweicht](design.md#abweichungen-am-2026-12-22), die Regel oder die Ansicht gilt. Dazu gehört die schmale Schiene, die er gutgeheißen hatte und die am 29. November 2026 durch die beschriftete Filterleiste ersetzt wurde.
 - Ob die Sprachlegende auf dem Telefon kompakt wird, ob die flache Zeichnung kleiner Ausschnitte vor dem ganzen Bestand in der Zeitansicht bleibt und ob die Sprachen unter den Themen einen sichtbaren Gruppennamen erhalten.
-- Form des Netzwerks, ruht bis Ende Januar 2027, bis dahin bleibt der Korrespondenzkreis ([Festlegung der Koordination](journal.md#2026-12-23-zwei-offene-fragen-geregelt-namen-in-der-linkfarbe)). Fünf Fragen in [network-figures.md](network-figures.md), dazu das Personennetz des Atlas, das Schuchardt als zwei Knoten zeigt, Richtung und Spalten nicht beschriftet und an den Knoten keine Kennzahl nennt.
-- Datierungswahl im Export. Bei Brief 8307 stehen in `date` und `year` die Werte der CMIF-Datei (1919), die angewandte Lesart steht in `atlas_date_applied`. Ein Export für 1900 enthält damit einen Brief mit `year` 1919 (Prüfung).
-- Gestaltung des Schönbach-Vergleichs. Rot bezeichnet einen Bestand und das Vergleichsjahr, und die Voreinstellung 1919 lässt den strittigen Brief ohne Hinweis aus dem Jahr fallen (Durchsicht).
+- Form des Netzwerks, ruht bis Ende Januar 2027, bis dahin bleibt der Korrespondenzkreis ([Festlegung der Koordination](journal.md#2026-12-23-zwei-offene-fragen-geregelt-namen-in-der-linkfarbe)). Fünf Fragen in [network-figures.md](network-figures.md).
 - Raum–Zeit als Messinstrument: Sprachfarben ohne Legende, Jahresachse neben der Säule, Breite als unerklärte Wurzelskala, Draufsicht als eigene Ansicht ohne Jahr, die Grafik fängt Mausrad und Wischgeste ab (Durchsicht).
 - Ob der Dialog „Datensatz konfigurieren“ nach dem Laden eigener Daten entfällt. Er fragt vor dem ersten Blick nach der Anreicherung, und sein Schließen verwirft den Bestand.
 - Ob eine fünfte Tönungsstufe im Themenraster und die Anteile hinter einem Schalter seiner Vorstellung entsprechen, wo er „daneben“ sagte.
@@ -64,7 +62,7 @@ Diese Fragen betreffen Gestaltung und Daten und blockieren keinen der nächsten 
 - Ob der weitergereichte Brief ein Brief mit weiterer Station bleibt oder ein zweiter Brief entsteht. Die Frage ist auch im Modell von GOSSIP offen.
 - Ob die Daten von Stefan Zweig Digital mit dem Werkzeug ausgeliefert werden dürfen und ob die Datenbefunde dorthin zurückgemeldet werden. Bis dahin erscheinen sie nur lokal.
 - Ob die beiden GeoNames-Kennungen für Wien (2761368 und 2761369) an das Hugo Schuchardt Archiv gemeldet werden. Das Werkzeug korrigiert sie nicht.
-- Ob das Werkzeuglogo wieder in den Titel des Einstiegs kommt. Er hatte es am 29. November 2026 verlangt, ein späterer Umbau hat es entfernt ([Wortlaut](design.md#2026-11-29-werkzeuglogo-im-atlas-einstieg)). Davor zu klären sind Urheber und Lizenz, nachzutragen in `docs/assets/correspexplorer/PROVENANCE.md`.
+- Ob das Werkzeuglogo wieder in den Titel des Einstiegs kommt. Er hatte es am 29. November 2026 verlangt, ein späterer Umbau hat es entfernt, und seit dem 24. Dezember 2026 zeigt keine Seite mehr das Logo ([Wortlaut](design.md#2026-11-29-werkzeuglogo-im-atlas-einstieg)). Davor zu klären sind Urheber und Lizenz, nachzutragen in `docs/assets/correspexplorer/PROVENANCE.md`.
 - Löschen des entfernten Branches `ccr-f46308ce-94rr1t`. Sein Inhalt ist vollständig in `main` enthalten (geprüft am 22. Dezember 2026).
 
 ## Angenommen, nicht gebaut
@@ -73,14 +71,14 @@ Der Operator hat den Ausbau bis 0.12.0 am 29. November 2026 angenommen („ja, a
 
 ### Abschluss von 0.10.0
 
-- Briefzahl je Person im Register der Bestandssuche, damit die Rangfolge nicht von einer Heuristik abhängt. `preprocessing/build_correspsearch_counts.py` fragt je Person einmal bei correspSearch an und braucht mehrere Stunden. Danach ist zu prüfen, ob „Hugo“ auch Hofmannsthal unter den Personen zeigt und ob der Smoke-Test die vierte Spalte liest. Ein Stand mit 500 Personen vom 29. November 2026 liegt nur am Stand-PC im älteren Klon `Documents/GitHub/ResearchTools/CorrespExplorer/.claude/counts-cache.json` und ist vor der Fortsetzung in diesen Klon zu kopieren. Das Register `docs/data/atlas/correspsearch-persons.json` enthält noch keine Zahlen.
-- Eine neue Prüferrunde für Startseite und Bestandssuche, danach der Abschnitt 0.10.0 im Changelog. Tag und Release setzt der Operator.
+- Briefzahl je Person im Register der [Suche nach veröffentlichten Briefen](design.md#suche-nach-veröffentlichten-briefen), damit die Rangfolge nicht von einer Heuristik abhängt. `preprocessing/build_correspsearch_counts.py` fragt je Person einmal bei correspSearch an und braucht mehrere Stunden. Danach ist zu prüfen, ob „Hugo“ auch Hofmannsthal unter den Personen zeigt und ob der Smoke-Test die vierte Spalte liest. Ein Stand mit 500 Personen vom 29. November 2026 liegt nur am Stand-PC im älteren Klon `Documents/GitHub/ResearchTools/CorrespExplorer/.claude/counts-cache.json` und ist vor der Fortsetzung in diesen Klon zu kopieren. Das Register `docs/data/atlas/correspsearch-persons.json` enthält noch keine Zahlen.
+- Eine neue Prüferrunde für Einstieg und Suche, danach der Abschnitt 0.10.0 im Changelog. Tag und Release setzt der Operator.
 
 ### Eine Arbeitsfläche
 
 - Ein fester Kopf mit Bestand, Auswahl und den Darstellungen des Gegenstands, der beim Wechsel seine Lage behält. Jede Funktion steht nur an einer Stelle. „Netzwerk“ war unter Personen zweimal erreichbar (Operator, 28. November 2026).
 - Nach dem Laden eines Bestands eine ruhige Übersicht statt aller Ansichten zugleich. Eine Fachleserin nannte den Einstieg am 20. November 2026 „fast ein bisschen überfordernd“.
-- Jeder Schritt der Auswahl steht im Verlauf, und geöffneter Brief, Suche und Sortierung der Briefliste stehen in der Adresse. Im Explorer fehlt davon noch die Sortierung, im Link des Atlas fehlten bei der Durchsicht im November auch die gewählte Kante, der Sprachmodus und einzelne Filter.
+- Jeder Schritt der Auswahl steht im Verlauf, und geöffneter Brief, Suche und Sortierung der Briefliste stehen in der Adresse. Davon fehlt noch die Sortierung.
 - Eine alte Adresse führt in die Ansicht, die ihre Aufgabe übernimmt. Eine Seite entfällt erst, wenn Schreibrichtung, Filter, Belege und Direktlinks in der neuen Ansicht geprüft sind. Das betrifft `briefwechsel.html`, `edition-cube.html`, das noch englisch ist, und `wissenskorb.html`.
 - Native `<dialog>`-Elemente statt der vier Dialoge mit eigener Fokusfalle im Explorer und des einen auf der Startseite.
 - Abnahme: Der feste Aufgabensatz und der Weg von der Auswahl eines Vergleichsfalls über einen einzelnen Brief (HSA 654) zur Edition laufen ohne die alten Seiten, und die [Dichtemessung](testing.md#dichtemessung-2026-11-16) hält ihre Grenzen in allen Ansichten.
@@ -96,8 +94,6 @@ Der Operator hat den Ausbau bis 0.12.0 am 29. November 2026 angenommen („ja, a
 - Zwei Suchtreffer aus correspSearch nebeneinander laden, die Herkunft jedes Briefs bleibt bis in den Export sichtbar ([Editionsvergleich](project.md#vorschlag-editionsvergleich)).
 - Briefe über mehrere Jahre, unplausible und undatierte Briefe bleiben neben der Zeitachse eines Vergleichs erreichbar.
 - Der Wissenskorb lässt sich als lokale Datei speichern und wieder laden ([US-55](specification.md#us-55-funde-sammeln-und-der-reihe-nach-in-der-edition-lesen)).
-- Offen bleibt im [Rollenvergleich](specification.md#rollenvergleich-im-atlas) die Zuordnung von Fassungen einer Quelle mit abweichenden oder fehlenden Adressen. Atlas und kuratierte Edition behandeln abgelehnte Personenverknüpfungen verschieden, gleiche Paarzahlen in einer Stichprobe belegen daher keine Gleichheit der Verfahren.
-- „gesamt“ im Schönbach-Vergleich zählt nur das Vergleichsfenster, nicht den Bestand (Durchsicht, am 22. Dezember 2026 im Code bestätigt).
 
 ### Zurückgestellt
 
@@ -112,13 +108,12 @@ Ein Befund ohne Datum stammt aus den Prüfungen vom 14. bis 29. November 2026 un
 
 ### Daten und Parser
 
-- Ein Intervall mit nur einem Anfangsdatum steht unmarkiert wie ein genaues Datum, und ein von der Edition erschlossener Tag zählt im Atlas als tagesgenau (Prüfung, 22. Dezember 2026).
+- Ein Intervall mit nur einem Anfangsdatum steht unmarkiert wie ein genaues Datum, und ein von der Edition erschlossener Tag zählt als tagesgenau (Prüfung, 22. Dezember 2026).
 - Die Schlüssel für Personen mit HSA-interner Kennung unterscheiden sich zwischen der JSON-Datei und dem Browserparser. Ein geteilter Filterlink auf eine solche Person gilt nur für die Form, aus der er stammt.
 - Beim Explorer-Link mit `cs=` blieb der Ladezustand in einem frischen Browser länger als 30 Sekunden stehen.
 - Für Briefsätze fehlt ein Link vom Brief in die Edition, weil die PID nur mit Wissen über das Repositorium eine Adresse ergibt.
 - Personen ohne Kennung fallen über den Namen zusammen, Platzhalter wie „Unbekannt“ zählen als eine Person. Registerkennungen aus Fragmenten können über Editionen hinweg zusammenfallen.
 - Ungetypte Notizen zu weiteren Beteiligten und die Zuordnung mehrerer Empfangsorte zur jeweiligen Handlung sind offen. Für ein Ortsnetz braucht es einen Bestand mit dokumentierten Empfangsorten.
-- Der Atlas-Import erkennt Parallelüberlieferungen nicht, anders als der Explorer. Bei `test-parallel-a.xml` und `test-parallel-b.xml` bleiben zwei Briefe trotz gleicher Empfänger-GND, die Absender-URI in B weicht ab.
 - Eine Sprache „None“ im Filter meldete ein Leser, sie ließ sich nicht nachstellen.
 
 ### Personen und Netzwerk
@@ -130,16 +125,13 @@ Ein Befund ohne Datum stammt aus den Prüfungen vom 14. bis 29. November 2026 un
 
 - Erwähnte Orte ließen sich am Hugo Schuchardt Archiv als zweite Schicht in Karte und Raum–Zeit zeigen (Vorschlag der Bauenden).
 - Für Bestände ohne Koordinaten ergänzt entweder die Quelle Ortskennungen, oder der Bestand bekommt eine geprüfte Ortstabelle.
-- Raum–Zeit im Atlas enthält ohne Ortsfilter mehrere hundert Tab-Stopps. Eine aktive Marke steht in der Folge zuletzt, weil sie obenauf gezeichnet wird.
 - Ein Klick ins Leere der Raum–Zeit-Figur löste die Wahl beim Nachspielen des Fehlers nicht. Die Kontraste der stärkeren Abblendung sind nicht gemessen.
-- Bei 360 px können sich dicht liegende Marken der Atlaskarte ohne Filter überdecken.
 
 ### Zeit
 
 - Das Zeitband des Filters mit den Briefen je Jahr nach dem freigegebenen Entwurf fehlt außerhalb der Übersicht.
 - „Ohne Datum“ und „ohne Jahr“ sind zwei Filter für fast dieselbe Menge und zählen Verschiedenes.
 - Die Sprachsegmente eines Jahrs sind mit der Tastatur nur über die Legende erreichbar.
-- Im Atlas ist ein Jahresbalken bei 360 px rund 3 px breit, ein Tippversatz trifft das Nachbarjahr. Der Weg über „Von“ und „Bis“ bleibt.
 
 ### Auswahl und Briefe
 
@@ -151,13 +143,11 @@ Ein Befund ohne Datum stammt aus den Prüfungen vom 14. bis 29. November 2026 un
 - Bei einer nur erwähnten Person ersetzt der Klick auf eine Zahl im Themenstreifen oder in der Übersicht die gewählte Person und öffnet mehr Briefe, als sie nennen.
 - Die Briefsuche findet keine Jahre. Ein Direktlink auf eine Darstellung, die der Bestand nicht füllt, landet ohne Satz in einer anderen.
 - Für Tagesgenauigkeit, Normdaten und Körperschaften stehen je mehrere Wörter in der Oberfläche. „Koordinaten nachladen“ benennt die Technik.
-- Im Atlas nennt die Kontextzeile der Briefliste Ort und Edition, aber weder Jahr noch Vergleich.
 
 ### Listen und Vergleich
 
 - Die [Dichtemessung](testing.md#dichte-der-ansichten-am-2026-12-22) meldet für Briefliste und Personenliste mehr Elemente, als das Arbeitsprofil erlaubt, und auf dem Telefon für alle Ansichten außer der Übersicht.
-- Für dieselbe Einheit stehen Brief, Nachweis, Briefnachweis und Beleg nebeneinander, so im Editionsvergleich des Atlas und auf der Projektseite. Angenommen war „Briefe“ als eine Zähleinheit.
-- „Anzeigen“ und „Vergleichen“ im Briefwechsel des Atlas wirken nicht wie Knöpfe. Die Liste undatierter Briefe öffnet unter dem Titel der Jahresauswahl, die Meldung eines Teilimports steht unter der Arbeitsfläche statt am Bestandsnamen (Durchsicht).
+- Für dieselbe Einheit stehen Brief, Nachweis, Briefnachweis und Beleg nebeneinander, so auf der Projektseite. Angenommen war „Briefe“ als eine Zähleinheit.
 - Der Reiter „Karte“ der Korbseite steht auch bei Beständen ohne Koordinaten.
 - „Person zum Korb“ im Personen-Dialog zieht den Stern der Zeile nicht nach. „Zum Wissenskorb“ legt ohne Hinweis die ganze Auswahl in den Korb. Die Korbseite zeigt unter „Jahre aktiv“ ein Jahr statt einer Anzahl.
 - Aktive Filter sollen in allen Darstellungen gleich benannt sein, die Singularformen im allgemeinen Vergleich sind nicht geprüft.
@@ -165,8 +155,6 @@ Ein Befund ohne Datum stammt aus den Prüfungen vom 14. bis 29. November 2026 un
 ### Barrierefreiheit und Telefon
 
 - Mehrere Sprachfarben erreichen den Kontrast für Grafikteile nicht, das Werkzeug stützt sich auf die Tabellen.
-- Das Export-Menü des Atlas liegt bei 360 px über Suchfeld, Briefwechselwahl oder Vergleichsjahr. Im Querformat sind Grafik und Hauptaktion nie zugleich sichtbar.
-- Auf dem Handy behält die Briefliste des Atlas bewusst einen eigenen Rollbereich (`60dvh`), zwei Prüfer erlebten ihn als doppeltes Scrollen. Lange Bestandsnamen sind im Kopf gekürzt, Sprachsegmente der Schrägansicht und schmale Jahresmarken schwer zu lesen.
 - Weitere Gruppen der Durchsicht mit der Zahl der Prüfer, darunter auch schwere, führt die [Liste aller Befundgruppen](../research-artefacts/review-2026-11-29/README.md).
 
 ### Falsche oder irreführende Aussagen der Oberflächen
@@ -174,7 +162,8 @@ Ein Befund ohne Datum stammt aus den Prüfungen vom 14. bis 29. November 2026 un
 Aus der [Analyse vom 22. Dezember 2026](../research-artefacts/ui-analysis-2026-12-22/README.md). Behoben sind die Breiten im Sprachbalken, die verdeckten Säulen, die Kopfsuche, die Eingabetaste der Startseite und der Widerspruch zwischen Auswahl und Grafik im Briefwechsel. Offen sind:
 
 - „N andere Briefe nennen X“ zählt Fußnoten der heutigen Edition mit. Die Zeile sagt das jetzt selbst, trennen lässt sich beides nur mit dem TEI der Edition, die CMIF-Datei unterscheidet es nicht. Der Abruf aller Briefe braucht das Ja des Operators.
-- Eine Person aus correspSearch lädt im Atlas bei vielen Briefen über eine Minute, der Fortschritt steht am unteren Rand.
+- Eine Suche in correspSearch lädt bei vielen Briefen lange, 499 Briefe zu Bessel brauchten am 24. Dezember 2026 in einem Lauf 99 Sekunden, nachdem die Suche schon mehrere Zählabfragen gestellt hatte. Der Dialog nennt den Fortschritt.
+- Im Dialog „Briefdaten öffnen“ steht dieselbe Person mit gleicher Briefzahl in zwei Gruppen, ohne Hinweis, ob es dieselben Briefe sind. Dass geladene Briefe den geöffneten Bestand ersetzen, steht nirgends (zwei Leser, 24. Dezember 2026).
 - Keine Ansicht sagt, wer Personen und Themen zugeordnet und wer sie geprüft hat.
 
 ### Erklärende Sätze in den übrigen Ansichten
@@ -187,7 +176,6 @@ Der Operator will Erklärungen aus der Fläche haben, in ein Zeichen, einen Tool
 - Karte: Kreisgröße, Zusammenfassung und Farbe.
 - Raum-Zeit: drei Zeilen Bedienung und Lesart, dazu die Angabe, wie viele Briefe in der Figur fehlen.
 - Kalender: Bedeutung der untersten Zeile.
-- Atlas: Import auf der Startseite, „Jahresmarke wählen, um ihre Briefe zu öffnen“ in der Raum-Zeit-Ansicht.
 
 Angaben, die einen Fehlschluss verhindern, bleiben auf jedem dieser Wege erreichbar.
 
@@ -215,14 +203,13 @@ Ein Leser ohne Vorwissen verstand am 22. Dezember 2026 beide Ansichten, stockte 
 - Wissenskorb mit Einträgen, dunkle Grundkarte und Exportdialog im neuen Farbschema.
 - Die Abnahme der Ansichten am Bildschirm durch den Operator, der die meisten seit ihrem Umbau im November 2026 nicht gesehen hat. Sie folgt sinnvoll auf die Neuordnung. Die fachliche Abnahme durch Forschende steht ebenfalls für alle Ansichten aus.
 - Der Kopf vor und nach einem Wechsel der Darstellung in breitem und schmalem Fenster: gleiche Lage, sichtbarer aktiver Zustand, Rückkehr des Fokus.
-- Das Verhalten bei abweichenden Briefgrenzen von Atlas und Explorer, wenn die Quelle wechselt oder unvollständig geladen ist.
 
 ## Aufräumen
 
 Jeder Umbau erhält einen Vergleich gegen den bisherigen Stand. Briefnachweise, Datierungsgenauigkeit, Quellenangaben und veröffentlichte Direktlinks sind die Prüfgrößen.
 
 - Die Modulnamen `knowledge-path.js` und `research-paths.js` passen nicht mehr zu ihrem Inhalt. `places-view.js` schreibt `style.display` direkt.
-- Der Ordner `docs/vendor/nouislider` ist ungenutzt, Helfer für Hinweisfelder, Trefferprüfung und die zentrale Person bestehen mehrfach ([architecture.md](architecture.md#ungenutzt)).
+- In `spacetime-renderer.js` sind die Funktionen für die Bewegung im entfernten Atlas ungenutzt. Helfer für Hinweisfelder, Trefferprüfung und die zentrale Person bestehen mehrfach ([architecture.md](architecture.md#ungenutzt)).
 - Testdateien lassen sich aus `docs/` verlagern, sobald der Testserver des Browsertests angepasst ist. Favicon, `schoenbach.xml` und `hsa.xml` werden verwendet.
 
 ## Gemeinsames Briefmodell

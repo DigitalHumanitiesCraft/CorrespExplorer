@@ -45,31 +45,6 @@ Die drei Ansichten verwenden dieselben [HSA-Briefmetadaten](../docs/data/hsa-let
 
 Im klassischen Explorer bestimmt `subjectKey` den Schlüssel eines Schlagworts in der Reihenfolge URI, Kennung, Bezeichnung. Das Themennetz zählt für die Größe eines dargestellten Knotens auch die Briefe mit diesem einen Schlagwort. Eine Kante zählt die Briefe, in denen beide Schlagwörter vorkommen. Mindesthäufigkeit und Knotengrenze schränken die Darstellung ein. Eine gemeinsame Verschlagwortung allein belegt keinen historischen Zusammenhang zwischen den Gegenständen.
 
-## Erschließung der Auswahl
-
-„Erschließung prüfen“ zählt jeden Brief einmal je Merkmal. Im Dialog „Datenlage“ gilt die aktuelle Filterauswahl. Im Bestandsprofil gelten die nach Quelle und Nachweis getrennten Einträge dieses Profils. Ein eingeschränkter Zeitraum kann undatierte Briefe aus der Auswahl nehmen. Der Jahresvergleich im Profil markiert ein Jahr, ohne die Grundgesamtheit zu ändern.
-
-- Eine Tagesangabe verlangt einen gültigen einzelnen Kalendertag. Ein von der Edition erschlossener Tag (`dateInferred`) zählt derzeit als tagesgenau, nur der Briefbeleg weist darauf hin. Geringe oder mittlere Sicherheit, widersprüchliche Lesarten, Wortlaut ohne maschinenlesbares Datum und fehlerhafte Datumswerte führen zur Prüfung. Monat, Jahr und Zeitgrenzen sind eigene Quellenangaben. Das Jahr 9999 wird zusammen mit fehlenden Angaben ausgewiesen und bleibt im Beleg erhalten.
-- Die Prüfung der Briefpartner vergleicht direkt angegebene GND- und VIAF-Kennungen. Dieselbe Kennung auf beiden Seiten hat Vorrang vor fehlenden Angaben zu anderen Beteiligten. Die Prüfung umfasst keine externe Identitätskontrolle und keinen Abgleich mit Lebensdaten.
-- Ein bekannter Absendeort kann ohne Koordinaten vorliegen. Eine Ortsangabe und die Darstellbarkeit auf der Karte sind verschiedene Fragen.
-- Eine verzeichnete Personenerwähnung stammt aus den geladenen Metadaten. Ob der Text weitere Personen nennt, bleibt offen. Private Annotationen werden nicht eingelesen.
-
-Die [Datumsprüfung im Atlas](../docs/js/atlas-coverage.js) berücksichtigt bei `dateCertainty` sowohl `low` als auch `medium`. Die Markierung bezeichnet Prüfbedarf. Sie erklärt die Ursache der Unsicherheit nicht.
-
-## Kennungen im Rollenvergleich
-
-Im JSON des Vergleichs enthalten `senders`, `recipients` und `mentions` getrennte Listen der Briefkennungen, auch für jede ursprüngliche Normkennung. `parties` bleibt die Vereinigung von Versand und Empfang. Eine Erwähnung im selben Brief bleibt unabhängig davon erhalten. Die Zahlen über alle Rollen zu addieren kann einen Brief mehrfach zählen.
-
-Für die Rollenprüfung zählt der Vergleich je Brief, Rolle und ursprünglicher Kennung einen Beleg. Steht dieselbe aufgelöste Kennung auf beiden Seiten, bleiben beide Rollen zur Prüfung ausgenommen. Liegt ein eindeutiges Briefjahr nach dem Sterbejahr, entfällt nur die Absenderrolle. Erwähnungen bleiben in beiden Fällen erhalten. Die Prüfung verwendet eindeutige Sterbejahre aus den lokalen Normdaten oder im kuratierten Beispiel den [Normdatensatz](https://lobid.org/gnd/116859989.json). Gleiche URLs oder bei fehlenden URLs dieselbe Quellenangabe mit derselben Nummer erlauben einen Quellenvergleich. Beide Einträge bleiben erhalten.
-
-Die lokale Zuordnung liest gemeinsam ausgewählte UTF-8-JSON-Dateien mit einem Objekt `records`. Unter einem Schlüssel wie `viaf:261931943` steht ein Objekt oder eine Liste von Objekten. `gnd` enthält eine Kennung als Zeichenkette oder eine Liste. Nur ein einziges verschiedenes GND-Ziel über alle gewählten Dateien ersetzt beim Vergleich die VIAF-Kennung. Mehrere mögliche Ziele lassen sie unverändert. Mehrere VIAF-Kennungen können auf dieselbe GND-Kennung verweisen. Die Briefmengen werden dann pro Rolle vereinigt. Der Vergleichsexport ordnet jeder ursprünglichen Kennung ihre eigenen Briefbelege zu und enthält die SHA-256-Werte der geladenen Konkordanzen. Die Zuordnung ist eine Hypothese über die Identität.
-
-Der Import entfernt Leerraum am Anfang und Ende eines Normverweises. Ein unerwarteter Buchstabe am Ende einer GND-Nummer bleibt erhalten und verhindert die Verknüpfung. Bei den Quellenverweisen verwendet der Import das Attribut `key`, ersatzweise die lokale XML-Kennung des Korrespondenzeintrags. Die Adresse bleibt ein eigenes Feld.
-
-Beim direkten Rollenvergleich zählen identische GND- oder VIAF-Kennungen im selben System. Schreibweisen, lokale Referenzen und als Organisation erfasste Einträge begründen keine Verbindung. Die Auszeichnung der Quelle kann trotzdem falsch sein. Versand oder Empfang hat in jedem Bestand Vorrang vor bloßer Erwähnung. Die Beleglisten behalten beide Rollen. Eine Kennung kann in mehreren Bestandspaaren vorkommen. Eine Summe über die Paare zählt daher keine individuellen Personen.
-
-Bei mehrfach vorkommender Brief-ID innerhalb einer eingelesenen Datei ergänzt `atlas_uid` die Zeilenposition vor der Filterung. Sie gilt nur innerhalb der gegebenen Reihenfolge. Die ursprüngliche Nummer bleibt in `atlas_letter_number`. Der Exportindex berücksichtigt auch die Koordinaten aus dem Atlas-Cache. Die Quellendaten bleiben unverändert.
-
 ## Gegenstand
 
 Das Material beschreibt Briefe über ihre Metadaten, also Absender, Empfänger, Absendeort, Datum und in erweiterten Datensätzen erwähnte Personen, Orte, Themen und die Briefsprache. TEI-Briefsätze nennen dazu Poststempel, Anschrift, Signatur und erschlossene Angaben. Brieftexte enthält das Material nicht, jeder Brief verweist, wo die Quelle es angibt, auf seine Edition.
@@ -88,10 +63,9 @@ CMIF ist ein TEI-basiertes Format der TEI Correspondence SIG für den Austausch 
 | `docs/data/hsa.xml` | CMIF-Export des Hugo Schuchardt Archivs, byte-gleich mit `data/hsa/CMIF.xml` (geprüft mit `cmp` am 2026-10-29) | Ausgelieferte Kopie der CMIF-Datei für die [Importprüfung](testing.md#quellenprüfung-und-tastatur). `verification/task_set.py` zählt in ihr die Antwort der Aufgaben zu US-01 und US-02, `resolve_geonames_wikidata.py` überspringt sie beim Namen. Die Vorprozessierung liest `data/hsa/CMIF.xml` |
 | `docs/data/hsa-letters.json` | Vorprozessierter HSA-Datensatz mit Indizes, teiHeader-Metadaten und Änderungsvermerk `meta.modifications` | Referenzdatensatz der Entwicklung und der festen Aufgaben ([specification.md](specification.md)) |
 | `docs/data/geonames_coordinates.json` | Koordinaten zu GeoNames-IDs aus Wikidata, für Genf aus GeoNames ([Herkunft](#herkunft-von-docsdatageonames_coordinatesjson)) | Ergänzung von Orten ohne Koordinaten beim Laden |
-| `docs/data/schoenbach.xml` | Lokale Kopie der Schönbach-Briefe | Kleiner Realdatensatz: Bestand im Atlas, Quelle des Editionsvergleichs (`edition-cube.js`), Datei- und URL-Import in der [Browserprüfung](../tests/browser/smoke.py) |
-| `docs/data/atlas/humboldt-gauss.xml`, `humboldt-bessel.xml`, `gauss-bessel.xml` | Drei Briefwechsel aus Druckeditionen als CMIF, Gauß und Bessel mit Sprachangaben | Beispielbestände des Atlas |
-| `docs/data/atlas/catalog.json` | Auszug aus dem CMIF-Verzeichnis von correspSearch, erzeugt mit `build_atlas_catalog.py` | Katalog der Bestandssuche |
-| `docs/data/atlas/geonames.json`, `example-profiles.json` | Koordinaten aus GeoNames, Jahresprofile der Beispielbestände aus `build_atlas_example_profiles.cjs` | Atlas |
+| `docs/data/schoenbach.xml` | Lokale Kopie der Schönbach-Briefe | Kleiner Realdatensatz: Quelle des Editionsvergleichs (`edition-cube.js`), Datei- und URL-Import in der [Browserprüfung](../tests/browser/smoke.py) |
+| `docs/data/atlas/humboldt-gauss.xml`, `humboldt-bessel.xml`, `gauss-bessel.xml` | Drei Briefwechsel aus Druckeditionen als CMIF, Gauß und Bessel mit Sprachangaben | Testdaten für Aggregation, Auswahl, Personenprofil und Import |
+| `docs/data/atlas/catalog.json` | Auszug aus dem CMIF-Verzeichnis von correspSearch, erzeugt mit `build_atlas_catalog.py` | Editionen in der [Suche nach veröffentlichten Briefen](architecture.md#suche-nach-veröffentlichten-briefen) |
 | `docs/data/test-uncertainty.xml` | Synthetische Unsicherheitsfälle | Testdatei, Fallliste in [uncertainty-specification.md](uncertainty-specification.md#test-cases) |
 | `docs/data/test-counting.xml` | Unveränderte Briefnachweise aus dem CMIF des Theologenbriefwechsels (`thbw.hadw-bw.de`) mit mehreren Absendern, „N. N.“, „s. l.“, einer Person als Absender und Empfänger, mehrjährigen Spannen und einem einseitig begrenzten Datum | Testdatei der Suite Counting rules |
 | `docs/data/test-hostile.xml` | Feindliche Eingaben (Markup, Skript-URLs, Tabellenformeln) | Testdatei der Suites Security und Basket |
@@ -127,7 +101,7 @@ Die Zählungen in `meta` und `indices` erfassen nur Personen mit Normdaten-ID un
 
 Die häufigsten Absender nach `letters_sent` des Personenindex sind Leo Spitzer (447 Briefe, VIAF 71397982), Julio de Urquijo Ybarra (243, VIAF 18030027), Georges Lacombe (235, VIAF 34446283), Theodor Gartner (222, VIAF 59114592) und Edward Spencer Dodgson (181, VIAF 27433725). Nach Briefen in beiden Richtungen, wie der Korrespondenzkreis um Schuchardt zählt, stehen Lacombe (524), Urquijo Ybarra (521) und Spitzer (447) vorn. Bis 2026-11-14 nannte dieses Dokument für Spitzer die VIAF-Nummer 46804188, die in keiner der beiden HSA-Dateien vorkommt. Die häufigsten Absendeorte sind Graz (2.371, GeoNames 2778067), Paris (781, 2988507), Wien, Leipzig (247, 2879139) und Berlin (237, 2950159). Graz als Schuchardts Wirkungsort stellt rund ein Fünftel aller Briefe.
 
-Wien steht in den Daten unter zwei GeoNames-IDs, 2761368 bei 761 Briefen und 2761369 bei 94 Briefen, mit leicht verschiedenen Koordinaten. Das Werkzeug zählt sie als zwei Orte, Karte und Raum-Zeit zeigen zwei Punkte. Wikidata führt 2761368 als Wienfluss und 2761369 als Stadt Wien (`docs/data/geonames_coordinates.json`), der Atlas beschriftet den ersten Eintrag deshalb „Wien (Wienfluss)“. Kein Absender kommt unter beiden Kennungen vor, und alle Erwähnungen von Wien verwenden 2761369. Das spricht für eine Verwechslung im Ortsregister der Edition, bestätigt hat sie niemand. Wer Briefe aus Wien auswertet, muss beide Kennungen zusammennehmen, 1913 etwa stehen 47 Briefe unter 2761368 und vier unter 2761369.
+Wien steht in den Daten unter zwei GeoNames-IDs, 2761368 bei 761 Briefen und 2761369 bei 94 Briefen, mit leicht verschiedenen Koordinaten. Das Werkzeug zählt sie als zwei Orte, Karte und Raum-Zeit zeigen zwei Punkte. Wikidata führt 2761368 als Wienfluss und 2761369 als Stadt Wien (`docs/data/geonames_coordinates.json`). Kein Absender kommt unter beiden Kennungen vor, und alle Erwähnungen von Wien verwenden 2761369. Das spricht für eine Verwechslung im Ortsregister der Edition, bestätigt hat sie niemand. Wer Briefe aus Wien auswertet, muss beide Kennungen zusammennehmen, 1913 etwa stehen 47 Briefe unter 2761368 und vier unter 2761369.
 
 Die CMIF-Datei des HSA schreibt VIAF-URIs in zwei Formen. Absender und Empfänger (`persName/@ref`) stehen als `https://viaf.org/viaf/{id}`, bei Adolf Zauner mit verdoppelter Adresse, erwähnte Personen (`ref[@type="…#mentionsPerson"]/@target`) als Kurzform `https://viaf.org/{id}`. Gezählt in `data/hsa/CMIF.xml` am 2026-10-29: Von 17.413 Erwähnungen von Personen haben 11.652 die Kurzform (280 davon mit Leerzeichen am Ende), 29 die doppelte Form `https://viaf.org/https://viaf.org/viaf/{id}/`, eine den Namen statt der ID (`https://viaf.org/Luigi Pigorini`) und 5.731 eine HSA-interne Personen-URI (`http://schuchardt.uni-graz.at/id/person/{id}`). `build_hsa_data.py` und `parseAuthorityRef()` erkennen beide Formen, ohne Nummer bleiben Luigi Pigorini (als Absender von o:hsa.letter.12206 und einmal als Erwähnter) und A. S. Kindrell (Empfänger von o:hsa.letter.11658). Die Vorprozessierung speichert HSA-interne Personenkennungen als `hsa_person` mit Nummer, der Browserparser als `unknown` mit voller Adresse. Die Schlüssel dieser Personen sind deshalb zwischen JSON und XML nicht vergleichbar.
 
@@ -212,7 +186,7 @@ Der `teiHeader` beschreibt das Briefverzeichnis selbst (`titleStmt` mit Titel un
 | Poststempel | `placeName` oder `note` mit `@type` postmark, postalStamp oder Poststempel werden `postmark`, nie Absendeort | `extractPlace()` |
 | `address` | jede Anschrift des Briefs, in Versand und Empfang. Ihre Teile (`addrLine`, `street`, `postCode`, `settlement` und andere) stehen mit Komma verbunden in einem Text. `address` ist die erste, `addresses` nennt alle, wo es mehrere gibt. Eine Anschrift und was in ihr steht, ist nie Absendeort oder Briefdatum | `extractAddresses()` |
 | `date` | Das erste Datumselement mit maschinenlesbarem Attribut zählt. `@when` ergibt Tag, Monat oder Jahr, eine Uhrzeit (`1900-06-15T10:00`) den Tag. `@from` und `@to` am selben Tag gelten als ein Tag. `@from`/`@to` oder beide Grenzen ergeben einen Zeitraum mit dem Jahr des Anfangs. Eine einzelne Grenze (`@notBefore` oder `@notAfter` allein) ergibt `dateBound`, das Datum bleibt erhalten, das Jahr leer. Ein Datum nur als Text bleibt als `dateText`. „ohne Datum“, „o. D.“, „s.d.“, „[o. D.]“, „[Date Unknown]“ und ähnliche Platzhalter gelten als undatiert und nicht als erschlossen | `extractDate()`, `isNoDate()`, `classifyDate()` |
-| mehrere Versanddaten | Bei mehreren direkten `date`-Elementen der ausgewerteten Versandaktion enthält `dateElements` je Element den bereinigten Text, die Attribute und die Markierung `selected` für die Auswertung. Abweichende maschinenlesbare Datumsangaben führen im Atlas zur Prüfung. Unterschiedlicher Wortlaut bei identischen Datumswerten allein löst diese Prüfung nicht aus. | `extractDate()`, `sourceDates()`, `dateBucket()` |
+| mehrere Versanddaten | Bei mehreren direkten `date`-Elementen der ausgewerteten Versandaktion enthält `dateElements` je Element den bereinigten Text, die Attribute und die Markierung `selected` für die Auswertung. Briefbeleg und Export zeigen alle Angaben. | `extractDate()` |
 | ergänztes Datum neben dem gelesenen | Den Wortlaut eines als ergänzt markierten Datumselements ohne eigenen Wert behält `dateSupplied`. Das gelesene Datum bleibt unmarkiert und behält seine Präzision | `extractDate()` |
 | `@cert` am Datum | `dateCertainty` enthält den Quellenwert, bei fehlendem Attribut `null` | `classifyDate()` |
 | `@evidence`, `@type`/`@ana` mit supplied, deduced, inferred, conjecture oder erschlossen, eckige Klammern um den ganzen Wert | `dateInferred`, `place_sent.inferred` ([Erschlossene Angaben](#erschlossene-angaben)) | `isInferred()` |
@@ -237,6 +211,8 @@ Offen bleiben folgende Einschränkungen.
 - `correspDesc/@type`.
 - Notizen zu weiteren Beteiligten und ungetypte Notizen in der Versandhandlung.
 
+Der Import entfernt Leerraum am Anfang und Ende eines Normverweises. Ein unerwarteter Buchstabe am Ende einer GND-Nummer bleibt erhalten und verhindert die Verknüpfung.
+
 ### Erschlossene Angaben
 
 Ein Wert gilt nur dann als erschlossen, wenn die Quelle ihn markiert, durch `@evidence`, durch `@type` oder `@ana` mit supplied, deduced, inferred, conjecture oder erschlossen oder durch eckige Klammern um den ganzen Wert. Ein unmarkierter Wert wird so übernommen, wie die Edition ihn gibt, mit der Präzision seines Attributs. Das Werkzeug fügt keinen eigenen Zweifel hinzu. Im HSA steht etwa bei o:hsa.letter.10232 `when="1887-04"` ohne `@cert` und ohne `@evidence`, das Werkzeug zeigt April 1887 mit Monatspräzision und nicht als erschlossen, auch wenn die Edition den Monat erschlossen haben mag. Dasselbe gilt für ein gelesenes Datum neben einem ergänzten Wortlaut im Bestand von Stefan Zweig Digital. Ob der gelesene Wert selbst eine Ergänzung ist, beurteilt die Edition, der ergänzte Wortlaut bleibt daneben in `dateSupplied` erhalten.
@@ -245,7 +221,7 @@ Jahre unter 1400 und über 2100, als unplausibel erkannte Jahre, Daten mit nur e
 
 ### Zählregeln
 
-Jede Angabe hat eine Funktion in `utils.js`, die alle Ansichten, der Export und der Wissenskorb verwenden. Ausgenommen ist der Atlas, der teils eigene Zählungen führt.
+Jede Angabe hat eine Funktion in `utils.js`, die alle Ansichten, der Export und der Wissenskorb verwenden.
 
 - Person: `letterParties()` nennt jede Person eines Briefs einmal, mit allen Absendern und Empfängern. Wer einen Brief sendet und empfängt, zählt für ihn einmal. Gesendet und empfangen zählen je Rolle.
 - Platzhalter für Personen: `isUnnamedPerson()` erkennt sie am Namen, auch wenn der Eintrag eine Kennung hat, etwa „N. N.“, „?“ und „Unbekannt“. Beschriebene Unbekannte wie „Unbekannt (Redakteur)“ bleiben Personen. Ein Platzhalter zählt nicht als Person und steht in keiner Rangliste, keinem Netzwerk und keiner Korbauswahl (`namedPersons()`). Seine Briefe zählen weiter, Ranglisten nennen ihre Zahl am Ende (`lettersWithUnnamed()`).
@@ -307,7 +283,7 @@ Das Werkzeug zeigt deshalb keinen Prüfstand von Aussagen, weder bestätigt noch
 
 ### Länderumrisse
 
-`docs/vendor/natural-earth/countries-110m.geo.json` sind Länderumrisse im Maßstab 1:110 Millionen von Natural Earth (gemeinfrei), eine GeoJSON-Umwandlung aus dem npm-Paket world-atlas, Version 2. Herkunft und Weg in `docs/vendor/natural-earth/PROVENANCE.md`. Raum-Zeit-Ansicht, Atlas, Editionsvergleich und die kleine Karte der Übersicht (`loadLand()` in `mini-figures.js`) zeichnen daraus nur die äußeren Ringe und lesen keine Namen.
+`docs/vendor/natural-earth/countries-110m.geo.json` sind Länderumrisse im Maßstab 1:110 Millionen von Natural Earth (gemeinfrei), eine GeoJSON-Umwandlung aus dem npm-Paket world-atlas, Version 2. Herkunft und Weg in `docs/vendor/natural-earth/PROVENANCE.md`. Raum-Zeit-Ansicht, Editionsvergleich und die kleine Karte der Übersicht (`loadLand()` in `mini-figures.js`) zeichnen daraus nur die äußeren Ringe und lesen keine Namen.
 
 ### Gemeinsame Bausteine der Projektseiten
 
@@ -315,9 +291,9 @@ Das Werkzeug zeigt deshalb keinen Prüfstand von Aussagen, weder bestätigt noch
 
 ### Namensvorschläge für die Personensuche
 
-`preprocessing/build_atlas_people.mjs` erzeugt `docs/data/atlas/people.json` aus den Beteiligten im mitgelieferten HSA-JSON. Pro expliziter Normdaten-URI steht ein Vorschlag. Der [Quellennachweis](../docs/data/atlas/SOURCES.html) nennt Herausgeber und Lizenz. Der Suchmodus kann weitere Normdaten-URIs direkt übernehmen. Eine Namensübereinstimmung setzt keine Übereinstimmung der Personen voraus. Bei einem Ausfall nach der ersten API-Seite bleiben die erfolgreich geladenen Nachweise als Teilbestand mit Abdeckungsangabe in der Datenlage zugänglich.
+`preprocessing/build_atlas_people.mjs` erzeugt `docs/data/atlas/people.json` aus den Beteiligten im mitgelieferten HSA-JSON. Pro expliziter Normdaten-URI steht ein Vorschlag. Der [Quellennachweis](../docs/data/atlas/SOURCES.html) nennt Herausgeber und Lizenz. Die Suche nutzt davon Personen, die nur eine VIAF-Kennung haben. Eine Namensübereinstimmung setzt keine Übereinstimmung der Personen voraus. Bei einem Ausfall nach der ersten API-Seite bleiben die erfolgreich geladenen Nachweise als Teilbestand mit Abdeckungsangabe in der Datenlage zugänglich.
 
-`preprocessing/build_archive_persons.mjs` erzeugt `docs/data/atlas/archive-persons.json`, das Personenverzeichnis des Hugo Schuchardt Archivs für die Suche auf der Atlas-Seite: je Person Name, Schlüssel, Zahl der Briefe von ihr oder an sie und Zahl der Briefe anderer, die sie nennen. Der Bestand selbst ist dafür zu groß. Nach jeder Neuerzeugung von `hsa-letters.json` ist `node preprocessing/build_archive_persons.mjs` zu wiederholen, `test-mentions.js` prüft Stichproben gegen den Bestand.
+`preprocessing/build_archive_persons.mjs` erzeugt `docs/data/atlas/archive-persons.json`, das Personenverzeichnis des Hugo Schuchardt Archivs für die Suche nach veröffentlichten Briefen: je Person Name, Schlüssel, Zahl der Briefe von ihr oder an sie und Zahl der Briefe anderer, die sie nennen. Der Bestand selbst ist dafür zu groß. Nach jeder Neuerzeugung von `hsa-letters.json` ist `node preprocessing/build_archive_persons.mjs` zu wiederholen, `test-mentions.js` prüft Stichproben gegen den Bestand.
 
 Im Archiv stehen einige Personen als Schreibende ohne Kennung und als Genannte mit einer Kennung der Edition (`hsa_person`), zum Beispiel Elisabeth Gröber. `mentionKeyIn()` in `utils.js` verbindet sie über den gleichen Namen innerhalb eines Bestands.
 
@@ -325,9 +301,9 @@ Im Archiv stehen einige Personen als Schreibende ohne Kennung und als Genannte m
 
 ## Teilimporte und Herkunft
 
-Bei einem TEI-Eintrag in `biblFull` liest der Atlas Objektkennungen unter `fileDesc/sourceDesc/msDesc/msIdentifier/altIdentifier/idno[@type="PID"]`. Die JSON-Ausgabe enthält sie als Liste `objectPids` am Brief. Sobald die Auswahl solche Verweise enthält, ergänzt der CSV-Export am Ende `atlas_object_pids` mit Semikolon und Leerzeichen zwischen mehreren Werten. Die Signatur bleibt ein eigenes Feld. Kennungen aus dem Dateikopf bleiben außen vor. Mehrere Beschreibungen können dasselbe Objekt nennen. Der Atlas erzeugt daraus weder einen Brieflink noch eine Zusammenführung.
+Bei einem TEI-Eintrag in `biblFull` liest der Parser Objektkennungen unter `fileDesc/sourceDesc/msDesc/msIdentifier/altIdentifier/idno[@type="PID"]`. Die JSON-Ausgabe enthält sie als Liste `objectPids` am Brief. Im CSV-Export stehen sie nicht. Die Signatur bleibt ein eigenes Feld. Kennungen aus dem Dateikopf bleiben außen vor. Mehrere Beschreibungen können dasselbe Objekt nennen. Das Werkzeug erzeugt daraus weder einen Brieflink noch eine Zusammenführung.
 
-Scheitert eine correspSearch-Folgeseite, zeigen beide Arbeitsbereiche die bis dahin gelesenen Nachweise und kennzeichnen den Teilbestand. Liegt die Gesamttrefferzahl vor, nennt der Hinweis den geladenen Anteil. Beim Mehrdateiimport erscheinen übersprungene Dateien mit Namen. Der klassische JSON-Export enthält Datenquellen, Abdeckung und Filter. Im Atlas hält `atlasImport` die Ergebnisse der Quellenimporte fest. Die bestehende `atlas`-Provenienz am einzelnen Brief bleibt erhalten. Der Atlas hält lokale Dateien im Speicher des Tabs. Reproduzierbare Direktlinks sind für Beispielbestände und unterstützte öffentliche API-Abfragen verfügbar.
+Scheitert eine correspSearch-Folgeseite, zeigt der Explorer die bis dahin gelesenen Nachweise und kennzeichnet den Teilbestand. Liegt die Gesamttrefferzahl vor, nennt der Hinweis den geladenen Anteil. Beim Mehrdateiimport erscheinen übersprungene Dateien mit Namen. Der JSON-Export enthält Datenquellen, Abdeckung und Filter. Reproduzierbare Direktlinks gibt es für das mitgelieferte Archiv, für Webadressen und für Abfragen an correspSearch.
 
 ## Grenzen
 
@@ -342,7 +318,7 @@ Der Parser sammelt die Empfänger und Empfangsorte mehrerer Empfangsaktionen der
 
 ## Normdaten und Anschlüsse
 
-Welche der beiden Datierungen von Brief 8307 zutrifft, hat das Projekt nicht fachlich entschieden, es zeigt beide. Für den Schönbach-Vergleich hält [schoenbach-evidence.json](../docs/data/atlas/schoenbach-evidence.json) die Kennungen beider Editionen und den [Normdatensatz der Deutschen Nationalbibliothek](https://d-nb.info/gnd/116859989/about/lds) fest, der GND 116859989 mit VIAF 7520092 verknüpft. Der Vergleich zählt die belegten Rollen getrennt je Edition. Der [Briefnachweis o:hsa.letter.8307](https://gams.uni-graz.at/o:hsa.letter.8307/sdef:TEI/get) führt im CMIF und im Editionskopf den 25. Februar 1919. Die Anmerkung der Edition nennt den 25. Februar 1900, wie der transkribierte Poststempel. Beide Angaben bleiben mit ihren Quellen verbunden. Die Auswertung verwendet die gewählte Datierung, standardmäßig das importierte Datum. Das reguläre Datumsfeld des Exports enthält die CMIF-Angabe. Die Entscheidung und die zugrunde liegenden Lesarten werden separat beim exportierten Brief dokumentiert.
+Welche der beiden Datierungen von Brief 8307 zutrifft, hat das Projekt nicht fachlich entschieden. Der [Normdatensatz der Deutschen Nationalbibliothek](https://d-nb.info/gnd/116859989/about/lds) verknüpft für Schönbach die GND 116859989 der Nachlassedition mit der VIAF 7520092 des Archivs. Der [Briefnachweis o:hsa.letter.8307](https://gams.uni-graz.at/o:hsa.letter.8307/sdef:TEI/get) führt im CMIF und im Editionskopf den 25. Februar 1919. Die Anmerkung der Edition nennt den 25. Februar 1900, wie der transkribierte Poststempel. Das Werkzeug zählt nach der CMIF-Angabe.
 
 Normdaten-URIs sind der primäre Schlüssel für Abgleich und Aggregation, Anzeigenamen dienen nur der Darstellung ([ADR-001](specification.md#adr-001-normdaten-uris-als-primärer-schlüssel)).
 
@@ -388,7 +364,6 @@ Code steht unter MIT (`LICENSE`), Dokumentation und Wissensdokumente unter CC BY
 | `docs/data/schoenbach.xml` | CMIF der Edition „Fünf Briefe aus dem Nachlass von Anton Emanuel Schönbach“ am ACDH-OEAW | CC0 | `licence` im teiHeader |
 | `docs/data/atlas/humboldt-gauss.xml`, `humboldt-bessel.xml` | CMIF der Briefwechsel Humboldt–Gauß und Humboldt–Bessel | CC BY 4.0 | `licence` im teiHeader, [Quellennachweis](../docs/data/atlas/SOURCES.html) |
 | `docs/data/atlas/gauss-bessel.xml` | CMIF des Briefwechsels Gauß–Bessel | CC0 | `licence` im teiHeader, Quellennachweis |
-| `docs/data/atlas/geonames.json` | Koordinaten aus GeoNames | CC BY 4.0 | Quellennachweis |
 | `docs/data/test-graz-cases.xml` | Synthetisch, im Projekt erstellt, seit 2026-11-15. Bis dahin zitierte die Datei drei `correspDesc` der Edition „Joseph von Hammer-Purgstall. Korrespondenz“ auf GAMS unter CC BY-NC 4.0. Dieser Auszug steht gekennzeichnet in den Commits vom 2026-11-14 | CC BY 4.0 | Kommentar im Kopf der Datei |
 | `docs/data/test-parallel-a.xml`, `test-parallel-b.xml` | Je ein Eintrag aus dem CMIF von „Ludwig Boltzmann. Leben und Briefe“ und des Franz Brentano Archivs Graz | CC BY 4.0 | `licence` der beiden CMIF-Dateien |
 | `docs/data/demo-showcase.xml`, `test-uncertainty.xml`, `test-letter-records*.xml`, `test-parser-cases.xml` | Synthetisch, im Projekt erstellt | CC BY 4.0 | teiHeader oder diese Tabelle |

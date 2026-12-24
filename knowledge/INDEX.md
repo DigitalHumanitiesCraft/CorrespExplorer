@@ -10,7 +10,7 @@ status: draft
 language: de
 version: 0.1
 created: 2025-12-03
-updated: 2026-12-22
+updated: 2026-12-24
 authors: [Christopher Pollin]
 template:
   name: Vorlage Index
@@ -40,13 +40,13 @@ Die Wissensbasis von CorrespExplorer richtet sich an Menschen und Coding-Agents,
 | [testing.md](testing.md) | Quality Assurance | Was garantieren die Prüfungen, wie laufen sie, und was bleibt ungeprüft? | bei neuen Prüfungen und nach jeder Prüfrunde |
 | [plan.md](plan.md) | Planning | Was ist offen, woher kommt es, und was wartet auf den Operator? | bei neuen Befunden, Entscheidungen und nach deren Erledigung |
 | [network-figures.md](network-figures.md) | Domain knowledge | Was lässt sich bei Briefdaten als Netz in Beziehung setzen, und welche Daten braucht es? | vor jeder Arbeit am Netzwerk |
-| [atlas.md](atlas.md) | Design | Wie arbeiten Zeit, Karte, Raum–Zeit, Briefwechsel und Bestandssuche im Atlas, und woran wird das geprüft? | bei Änderungen am Atlas |
-| [interface-study.md](interface-study.md) | Provenance | Welche Einstiege wurden lokal verglichen, und wie wurde entschieden? | bei Rückgriff auf die Studie |
+| [atlas.md](atlas.md) | Design | Wie arbeitete die am 24. Dezember 2026 entfernte Atlas-Seite, und welche Regeln und Prüffälle hatte sie? | keine, Kandidat zur Löschung |
+| [interface-study.md](interface-study.md) | Provenance | Welche Einstiege wurden lokal verglichen, und wie wurde entschieden? | keine, Kandidat zur Löschung |
 | [research-workspace.md](research-workspace.md) | Provenance | Wie stand das Werkzeug am 29. November 2026? | keine, Kandidat zur Löschung |
 
 ## Atlas
 
-[Arbeitsfläche, Datenmodell und Prüfung](atlas.md) erschließt Zeit, Karte und Quellenpfade. [Bestandssuche und weitere Ansichten](atlas.md#bestandssuche-und-weitere-ansichten) führt den Katalogbefund und die Vorschläge für Suche und Briefwechsel zusammen.
+Die zweite Oberfläche `atlas.html`, die Zeit, Karte, Briefwechsel und Bestandssuche neben dem Explorer anbot, entfernt am 24. Dezember 2026. Ihre Suche steht im Dialog „Briefdaten öffnen“ ([design.md](design.md#suche-nach-veröffentlichten-briefen)), was entfallen ist, in [specification.md](specification.md#mit-dem-atlas-entfallen). [atlas.md](atlas.md) beschreibt ihren letzten Stand. „Klassischer Explorer“ meint in älteren Texten den Explorer im Unterschied zum Atlas.
 
 [Vergleich der Einstiege](interface-study.md) dokumentiert die drei lokalen Oberflächen, die Nachweisprüfung und die Entscheidung für die Startseite mit Logo und Dateiimport.
 
@@ -115,7 +115,7 @@ Die eigenständige Seite `briefwechsel.html`, die Schuchardts Briefwechsel mit z
 
 ### Startseite
 
-In älteren Einträgen der Wissensdokumente die klassische Startseite `index.html`, entfernt am 24. Dezember 2026. Die Adresse leitet seither in die Übersicht. Der Einstieg des Atlas heißt Atlas-Einstieg (`atlas.html#upload-home`).
+In älteren Einträgen der Wissensdokumente die klassische Startseite `index.html`, entfernt am 24. Dezember 2026. Die Adresse leitet seither in die Übersicht. „Atlas-Einstieg“ meint `atlas.html#upload-home`, entfernt am selben Tag.
 
 ### Auswahlzeile
 
@@ -127,7 +127,7 @@ Die Briefe der Auswahl als Liste über der Darstellung, geöffnet über die Zahl
 
 ### Filterseitenleiste
 
-Die beschriftete Leiste mit den Filterfeldern in Atlas und klassischem Explorer, geöffnet über „Filter“ ([design.md](design.md#filterseitenleiste)). Sie ersetzte am 2026-11-29 die Schiene, eine schmale Spalte aus Zeichen, die in Journal und Rückmeldungen noch so heißt.
+Das Menü mit den Filterfeldern, geöffnet über „Filter“ ([design.md](design.md#filterseitenleiste)). Sie ersetzte am 2026-11-29 die Schiene, eine schmale Spalte aus Zeichen, die in Journal und Rückmeldungen noch so heißt.
 
 ### Forschungssituation
 
