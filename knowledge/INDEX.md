@@ -40,15 +40,10 @@ Die Wissensbasis von CorrespExplorer richtet sich an Menschen und Coding-Agents,
 | [testing.md](testing.md) | Quality Assurance | Was garantieren die Prüfungen, wie laufen sie, und was bleibt ungeprüft? | bei neuen Prüfungen und nach jeder Prüfrunde |
 | [plan.md](plan.md) | Planning | Was ist offen, woher kommt es, und was wartet auf den Operator? | bei neuen Befunden, Entscheidungen und nach deren Erledigung |
 | [network-figures.md](network-figures.md) | Domain knowledge | Was lässt sich bei Briefdaten als Netz in Beziehung setzen, und welche Daten braucht es? | vor jeder Arbeit am Netzwerk |
-| [atlas.md](atlas.md) | Design | Wie arbeitete die am 24. Dezember 2026 entfernte Atlas-Seite, und welche Regeln und Prüffälle hatte sie? | keine, Kandidat zur Löschung |
-| [interface-study.md](interface-study.md) | Provenance | Welche Einstiege wurden lokal verglichen, und wie wurde entschieden? | keine, Kandidat zur Löschung |
-| [research-workspace.md](research-workspace.md) | Provenance | Wie stand das Werkzeug am 29. November 2026? | keine, Kandidat zur Löschung |
 
 ## Atlas
 
-Die zweite Oberfläche `atlas.html`, die Zeit, Karte, Briefwechsel und Bestandssuche neben dem Explorer anbot, entfernt am 24. Dezember 2026. Ihre Suche steht im Dialog „Briefdaten öffnen“ ([design.md](design.md#suche-nach-veröffentlichten-briefen)), was entfallen ist, in [specification.md](specification.md#mit-dem-atlas-entfallen). [atlas.md](atlas.md) beschreibt ihren letzten Stand. „Klassischer Explorer“ meint in älteren Texten den Explorer im Unterschied zum Atlas.
-
-[Vergleich der Einstiege](interface-study.md) dokumentiert die drei lokalen Oberflächen, die Nachweisprüfung und die Entscheidung für die Startseite mit Logo und Dateiimport.
+Die zweite Oberfläche `atlas.html`, die Zeit, Karte, Briefwechsel und Bestandssuche neben dem Explorer anbot, entfernt am 24. Dezember 2026. Ihre Suche steht im Dialog „Briefdaten öffnen“ ([design.md](design.md#suche-nach-veröffentlichten-briefen)), was entfallen ist, in [specification.md](specification.md#mit-dem-atlas-entfallen). Den letzten Stand der Seite und ihrer Beschreibung enthält Commit `c1f6c3a`. „Klassischer Explorer“ meint in älteren Texten den Explorer im Unterschied zum Atlas.
 
 ## Modulübersichten
 
@@ -183,4 +178,4 @@ Eine Folge von Ansichten zu einer Forschungsfrage und ihre geführte Leiste. Sei
 
 ### Editionsübergreifender Space-Time-Cube
 
-[Ansicht und Quellenprüfung](atlas.md#schönbach-in-zwei-editionen) für Schönbach als Korrespondenzpartner im Hugo Schuchardt Archiv und in der Nachlassedition.
+`edition-cube.html` für Schönbach als Korrespondenzpartner im Hugo Schuchardt Archiv und in der Nachlassedition. Den Ortskonflikt eines Briefs hält [data.md](data.md#normdaten-und-anschlüsse) fest.

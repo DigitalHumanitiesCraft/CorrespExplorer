@@ -50,10 +50,16 @@ export function updateMapPlaces() {
 export function resizeMap() {
     deps.renderLanguageKey?.(elements.getById('map-key'));
     if (!map) createMap(); else map.resize();
+    if (fitPending) fitMapPlaces();
 }
+
+let fitPending = false;
 
 /** Move the map to the places of the role shown, after a change between sent and received */
 export function fitMapPlaces() {
+    // A hidden map has no size to fit into; it catches up when it is shown
+    fitPending = Boolean(map) && !map.getContainer().clientWidth;
+    if (fitPending) return;
     const extent = map && mapExtent(Object.values(deps.getPlaceAggregation()));
     // Without a movement, because the heading above can change the height of the map at the same
     // moment and MapLibre stops a movement when it is resized

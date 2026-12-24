@@ -819,13 +819,13 @@ Die [Startansicht des Explorers](#startansicht-des-explorers) dokumentiert das Z
 
 > Ich glaube, mit der Karte können wir noch mehr Platz nutzen. Vielleicht sollten wir noch eine optimierte und verbesserte Bibliothek nutzen, damit das auch besser ausschaut und damit wir unterschiedliche Karten hineinschalten können.
 
-Die [lokale 2D-Karte](atlas.md#2d-karte-im-lokalen-atlas) füllt den Arbeitsbereich und bietet die detaillierte Grundkarte und Briefbelege direkt an der Karte. Die Bildschirmabnahme durch den Operator ist offen.
+Die lokale 2D-Karte (`atlas.md`) füllt den Arbeitsbereich und bietet die detaillierte Grundkarte und Briefbelege direkt an der Karte. Die Bildschirmabnahme durch den Operator ist offen.
 
 ### 2026-11-28, Raum–Zeit als räumlicher Arbeitsbereich
 
 > Wichtig ist auch die 3D-Ansicht, die wir dann eher haben, oder? Diese Karte alleine finde ich jetzt noch nicht so spektakulär.
 
-Der lokale Atlas führte Schrägansicht und Draufsicht im selben räumlichen Arbeitsbereich. Die Auswahl und der Briefbeleg blieben beim Wechsel erhalten. Der [Ortsvergleich](atlas.md#ortsvergleich-in-raum-und-zeit) gab der Ansicht eine Aufgabe, an der sich der Entwurf prüfen ließ.
+Der lokale Atlas führte Schrägansicht und Draufsicht im selben räumlichen Arbeitsbereich. Die Auswahl und der Briefbeleg blieben beim Wechsel erhalten. Der Ortsvergleich (`atlas.md`) gab der Ansicht eine Aufgabe, an der sich der Entwurf prüfen ließ.
 
 ### Entscheidungen des Operators ohne wörtlichen Satz
 

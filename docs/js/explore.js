@@ -264,7 +264,8 @@ function updateMapMissing() {
  * choice stands in the address of these views and holds across them.
  */
 function setPlaceRole(role) {
-    const next = role === 'received' && placeTotals.received.known > 0 ? 'received' : 'sent';
+    // A holding that names receiving places alone opens on them
+    const next = placeTotals.received.known > 0 && (role === 'received' || placeTotals.sent.known === 0) ? 'received' : 'sent';
     const changed = next !== state.ui.placeRole;
     state.ui.placeRole = next;
     document.querySelectorAll('[data-place-role]').forEach(group => {
@@ -411,10 +412,10 @@ async function init() {
             getRole: () => state.ui.placeRole,
             choosePlace: (key, year) => {
                 clearLetterSearch();
-                applyFilters({ [PLACE_ROLES[state.ui.placeRole].filter]: key, year });
+                applyFilters({ [PLACE_ROLES[state.ui.placeRole].filter]: key, ...(year === undefined ? {} : { year }) });
                 revealLetters();
             },
-            releasePlace: () => applyFilters({ [PLACE_ROLES[state.ui.placeRole].filter]: null, year: null }),
+            releasePlace: withYear => applyFilters({ [PLACE_ROLES[state.ui.placeRole].filter]: null, ...(withYear ? { year: null } : {}) }),
             openPlace: key => {
                 // Another chosen place would leave the opened one without letters
                 const { filter } = PLACE_ROLES[state.ui.placeRole];
@@ -1201,6 +1202,11 @@ function openAddress(address) {
     });
     state.fromURLParams(resolved.params);
     restoreViewVariant(resolved.params);
+    // Of a file only the last one is kept, so a step into an earlier file cannot bring it back
+    const identity = history.state?.localView?.identity;
+    if (identity && identity !== datasetSource?.identity) {
+        resolved.notice = 'Dieser Schritt gehört zu einem früher geöffneten Bestand. Gezeigt wird der zuletzt geöffnete.';
+    }
     return resolved;
 }
 

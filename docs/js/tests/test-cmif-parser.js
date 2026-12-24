@@ -81,6 +81,7 @@ export const CMIFParserTests = {
                 assert(letterExportRow(byCase('006')).date_certainty === 'low', 'Fall 006 bewahrt cert=low');
                 // Notations of the Theologenbriefwechsel (thbw)
                 assert(classifyDate({ when: '--02' }).text === 'Februar, Jahr unbekannt' && classifyDate({ when: '--02' }).date === null, 'Monat ohne Jahr');
+                assert(classifyDate({ when: '--13' }).text === undefined, 'kein dreizehnter Monat');
                 assert(classifyDate({ when: '--07-29' }).text === '29. Juli, Jahr unbekannt', 'Tag ohne Jahr');
                 assert(classifyDate({ cert: 'high' }).certainty === 'high', 'Explizites cert=high bleibt erhalten');
             }
