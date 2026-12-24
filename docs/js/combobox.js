@@ -1,5 +1,5 @@
 // Shared keyboard state of a text field with a suggestion list (ARIA combobox and listbox).
-// Used by the catalogue search on index.html (start-catalog.js) and the collection search on the
+// Used by the catalogue search in the Atlas header (start-catalog.js) and the collection search on the
 // Atlas entry (collection-search.js), which each render their own options.
 
 /**

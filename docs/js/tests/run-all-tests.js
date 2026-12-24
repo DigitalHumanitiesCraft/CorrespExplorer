@@ -23,7 +23,6 @@ import { TimeTests } from './test-time.js';
 import { PersonProfileTests } from './test-person-profile.js';
 import { MentionsTests } from './test-mentions.js';
 import { DashboardTests } from './test-dashboard.js';
-import { ComposeTests } from './test-compose.js';
 
 /**
  * Run all registered suites
@@ -51,7 +50,6 @@ export async function runAllTests() {
         PersonProfileTests,
         MentionsTests,
         DashboardTests,
-        ComposeTests,
 
         // Infrastructure (State Management)
         StateManagerTests,

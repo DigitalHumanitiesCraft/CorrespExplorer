@@ -1,7 +1,6 @@
-// Drawing parts shared by the small figures of the start page (start-figures.js) and the dashboard
-// of the explorer's start view (views/overview-view.js): the frame and projection of the small
-// map with its country outlines, and the geometry of the small correspondence circle. Both pages
-// draw the same views in small, so they keep one rule for each.
+// Drawing parts of the small figures in the overview (views/overview-view.js): the frame and
+// projection of the small map with its country outlines, and the geometry of the small
+// correspondence circle.
 
 // Country outlines of Natural Earth (public domain), see vendor/natural-earth/PROVENANCE.md
 const LAND_URL = 'vendor/natural-earth/countries-110m.geo.json';
