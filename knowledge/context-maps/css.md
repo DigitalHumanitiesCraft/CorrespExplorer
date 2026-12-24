@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2026-11-16
-updated: 2026-12-22
+updated: 2026-12-24
 related: [../architecture, ../testing, ../design]
 ---
 
@@ -19,7 +19,7 @@ Border-basiertes Design mit Design-Tokens. Werte und Begründungen stehen in [de
 
 ## Ladereihenfolge
 
-Die Seiten laden zuerst die Bibliotheks-Stylesheets aus `../vendor/`. `explore.html`, `wissenskorb.html` und `test.html` laden danach die Schritte 1 bis 5 vollständig und ihre Seiten-Stylesheets. `atlas.html`, `about.html`, `briefwechsel.html` und `edition-cube.html` laden nur `tokens.css` und eigene Dateien. Die Reihenfolge je Seite steht in deren `<head>`:
+Die Seiten laden zuerst die Bibliotheks-Stylesheets aus `../vendor/`. `explore.html`, `wissenskorb.html` und `test.html` laden danach die Schritte 1 bis 5 vollständig und ihre Seiten-Stylesheets. `about.html`, `briefwechsel.html` und `edition-cube.html` laden nur `tokens.css` und eigene Dateien. Die Reihenfolge je Seite steht in deren `<head>`:
 
 1. tokens.css - Design-Tokens (`--color-*` mit Tönungen, Zählskala und Backdrops, `--space-*`, `--font-*`, `--radius-*`, `--shadow-*`, Layoutmaße, Übergänge)
 2. base.css - Reset, globale Elemente, `:focus-visible`, `.hidden`, `.visually-hidden`, `.skip-link`, Farbklassen der Präzisionssymbole
@@ -39,10 +39,10 @@ Kein Stylesheet importiert `tokens.css` oder `components.css` erneut, sonst wür
 - topics.css - Themenansicht: Raster der Themen nach Jahren und Treemap der Anteile
 - drawer.css - Briefleiste am unteren Rand des Hauptbereichs und der Auswahlsatz der Sidebar
 - letters.css - Briefliste und die Liste der Briefleiste mit denselben Gruppen und Zeilen
-- filter-sidebar.css - gemeinsame Filterseitenleiste in Atlas und klassischem Explorer, mit Eingabefeldern und mobilem Overlay
+- filter-sidebar.css - Filterseitenleiste des Explorers mit Eingabefeldern
 - rail.css - Filtersatz, Sprachlegende und Filtergruppen des klassischen Explorers
 - time.css - Zeitansicht: Jahresprofil und der gewählte Zeitraum in seiner feinsten lesbaren Auflösung
-- site-frame.css - Kopf und Fuß in der gemeinsamen Form der DHCraft-Projektseiten. Geladen von Einstieg, Explorer, Atlas und Projektseite. Die kopierten Bausteine `assets/dhcraft/dhcraft-tokens.css` und `dhcraft-components.css` bindet keine Seite mehr ein
+- site-frame.css - Kopf und Fuß in der gemeinsamen Form der DHCraft-Projektseiten. Geladen von Explorer und Projektseite. Die kopierten Bausteine `assets/dhcraft/dhcraft-tokens.css` und `dhcraft-components.css` bindet keine Seite mehr ein
 - person-profile.css - Profil einer Person auf der Zeitachse
 - calendar-history.css - Kalender und Chronik
 - exchange-year-chart.css - Jahresvergleich zweier Briefwechsel
@@ -50,18 +50,13 @@ Kein Stylesheet importiert `tokens.css` oder `components.css` erneut, sonst wür
 - wissenskorb.css - Analyseseite des Wissenskorbs
 - test.css - Test-Runner
 - briefwechsel.css und edition-cube.css - je die gleichnamige eigenständige Seite
-- start-catalogue.css und workbench-home.css - Kopfsuche des Atlas und Aufbau von Atlas-Einstieg und Projektseite
+- workbench-home.css und project-workspace.css - Aufbau, Kopf und Fuß der Projektseite `about.html` und des Quellennachweises `data/atlas/SOURCES.html`
 - import-dialog.css - die Dialoge „Briefdaten öffnen“ und „Bestand öffnen“ in `explore.html`
-- spacetime-preview.css - Raum-Zeit-Vorschau im Atlas
-- atlas.css und die Dateien `atlas-*.css` - nur `atlas.html`, je Datei der Teil, den ihr Name nennt
-
-## Atlas mit Personennetz
-
-`atlas-overlap.css` ordnet die Paarwahl, den Kreis und die Rollen mit ihren Belegen an. `collection-search.css` gestaltet die Bestandssuche des Atlas-Einstiegs und wird nur von `atlas.html` geladen. `project-workspace.css` ordnet Karte und Netz bei aktivem Ortsvergleich an. `atlas-person-network.css` wird von `atlas.html` nach den Regeln für den Arbeitsbereich geladen und gestaltet Grafik und Verbindungsliste.
+- collection-search.css - Suche nach veröffentlichten Briefen im Dialog „Briefdaten öffnen“
 
 ## Muster
 
-Diese Regeln gelten für den klassischen Explorer und seine Seiten. Atlas, klassische Katalogseite und Briefwechselseite weichen davon ab, etwa mit eigenen Ebenenwerten, Farben und Schatten.
+Diese Regeln gelten für den Explorer und seine Seiten. Die Briefwechselseite weicht davon ab, etwa mit eigenen Ebenenwerten, Farben und Schatten.
 
 - Reguläre Elemente (Karten, Buttons, Eingaben, Leisten) haben Rahmen. Schatten trennen Dialoge, Toasts, Dropdowns, Tooltips, Karten-Popups, Kartensteuerung und die mobile Filterleiste von ihrer Unterlage. Die übrigen Stylesheets setzen `box-shadow` nur als `none` oder als eingesetzte Markierungslinie gewählter Einträge (`inset 3px 0 0 var(--color-primary)`).
 - Farben, Abstände und Schrift verweisen ohne Ersatzwert auf Tokens aus tokens.css. Farben stehen als Token, Ausnahmen sind halbtransparentes Weiß auf farbigen Flächen und die Schraffurmuster der Timeline. Eigene Custom Properties haben nur Maße und Werte, die ein Stylesheet für seine Ansicht festlegt oder ein Skript am Element setzt (`--lv-*`, `--tp-*`, `--rows`, `--drawer-height`, `--language`, `--ego-language`).

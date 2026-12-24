@@ -15,8 +15,6 @@ related: [../architecture, ../testing, ../design]
 
 # Views Context Map
 
-- `atlas.html?dataset=triangle&view=overlap` führt über das Bestandspaar und die Rolle zur gemeinsamen Belegtabelle.
-
 Ansichtsmodule des Explorers. `explore.js` ruft beim Start `init*View(deps)` mit den Abhängigkeiten auf, die Render-Funktion der aktuellen Ansicht bei jedem Wechsel in die Ansicht und nach jeder Filteränderung (`renderView()`). Die Module importieren `explore.js` nicht, damit keine zirkulären Importe entstehen. Gefilterte und alle Briefe lesen sie über die injizierten Funktionen oder über `state` aus `docs/js/state-manager.js`. Eigener Zustand ist Darstellungszustand wie Auswahl, Layout, Zoom und die Brief-IDs des offenen Details. Eine Wahl in einer Ansicht setzt dieselben Filter wie die Seitenleiste, die Briefe der Auswahl öffnet die Briefleiste (`letters-drawer.js`).
 
 Exporte und Abhängigkeiten stehen im Code: Die Importe und die Aufrufe `init*View({…})` in `explore.js` nennen, was eine Ansicht bietet und erhält. Welche Suite welche Funktionen prüft, nennt [tests.md](tests.md).
@@ -41,10 +39,6 @@ Exporte und Abhängigkeiten stehen im Code: Die Importe und die Aufrufe `init*Vi
 | chronik-view.js | Liefert der Zeitansicht und der Chronik Kontext zu einem Brief: seine Stelle im Briefwechsel zweier Personen, Lebensdaten und Alter nach einer Wikidata-Anreicherung auf Klick |
 | comparison-view.js | Vergleich zweier Personen, Zeiträume oder Orte über die Indexschlüssel, Suchfelder als Combobox, Top-Orte ohne Platzhalter „Unbekannt“ (`isKnownPlace`) |
 | view-support.js | keine Ansicht, gemeinsame Helfer |
-
-## Karte mit Personennetz im Atlas
-
-`atlas.html` öffnet die kombinierte Variante mit `view=map&network=places` und gesetztem Absendeortvergleich. `atlas.js` verwaltet die gewählte Kartenmarke und gibt ihre gefilterten Briefzeilen an `atlas-person-network.js`. Das Netz verwendet die Paarbildung aus `atlas-exchanges.js` und übergibt die Briefzeilen einer Kante an `atlas-records.js`. `project-workspace.css` ordnet Karte, Netz und Briefliste an. `atlas-person-network.css` gestaltet Kanten, Beschriftungen und die vollständige Verbindungsliste.
 
 ## Gemeinsame Helfer
 

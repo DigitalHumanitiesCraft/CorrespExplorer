@@ -132,7 +132,7 @@ Of the 774 HSA places with GeoNames ID, 635 carry coordinates and 139 do not (`m
 
 A range without `dateTo` shows the single date without icon. Colours of icons and classes come from tokens, see [design.md](design.md#unsicherheit); the classes are defined in `tokens.css` and `explore.css`.
 
-In open letter details, the Atlas, classic Explorer and HSA demo share the same date rendering. Text next to the date names partial precision, editorial inference and explicitly stated uncertainty independently. The date is left unmarked when its precision is a day and the edition gives no qualifier.
+In open letter details, the Explorer and the HSA demo share the same date rendering. Text next to the date names partial precision, editorial inference and explicitly stated uncertainty independently. The date is left unmarked when its precision is a day and the edition gives no qualifier.
 
 ### Map Display
 

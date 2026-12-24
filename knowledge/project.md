@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2026-10-28
-updated: 2026-12-22
+updated: 2026-12-24
 authors: [Christopher Pollin]
 template:
   name: Vorlage Projekt-Wissensdokument
@@ -32,9 +32,9 @@ CorrespExplorer ist ein Werkzeug im Browser, das Briefmetadaten als wenige groß
 
 ## Worum es geht
 
-Im Atlas wählen Forschende einen Bestand, grenzen die Auswahl ein und öffnen die Nachweise hinter einer Beobachtung. Der klassische Explorer ist ebenfalls veröffentlicht und enthält die Ansichten Übersicht, Briefe, Personen, Orte, Zeit und Themen. Welche der beiden Oberflächen die Grundlage der weiteren Arbeit ist, ist offen ([plan.md](plan.md#warten-auf-den-operator)). Wie Forschende mit Briefen arbeiten und wie weit sie dabei mit dem Werkzeug kommen, beschreiben die [Forschungssituationen](research-situations.md). Die [Bedienprüfung](testing.md#quellenprüfung-und-tastatur) dokumentiert erprobte Wege und die noch ausstehende fachliche Beurteilung.
+Forschende öffnen einen Bestand, grenzen die Auswahl ein und öffnen die Nachweise hinter einer Beobachtung. Der Explorer enthält dafür die Ansichten Übersicht, Briefe, Personen, Orte, Zeit und Themen. Er ist seit dem 24. Dezember 2026 die einzige Arbeitsfläche ([ADR-012](specification.md#adr-012-der-atlas-ist-die-einzige-arbeitsfläche)). Wie Forschende mit Briefen arbeiten und wie weit sie dabei mit dem Werkzeug kommen, beschreiben die [Forschungssituationen](research-situations.md). Die [Bedienprüfung](testing.md#quellenprüfung-und-tastatur) dokumentiert erprobte Wege und die noch ausstehende fachliche Beurteilung.
 
-Ein gemeinsamer Normdatenschlüssel in zwei Beständen macht einen Vergleich möglich. Ob die betreffende Person Briefe schrieb, empfing oder nur erwähnt wird, ergibt sich aus den [erfassten Rollen](data.md#kennungen-im-rollenvergleich). Welche Aussage im Brief über sie steht, erfordert die betreffende Textstelle.
+Ein gemeinsamer Normdatenschlüssel in zwei Beständen macht einen Vergleich möglich. Ob die betreffende Person Briefe schrieb, empfing oder nur erwähnt wird, ergibt sich aus den [erfassten Rollen](data.md#rollen-im-briefexport). Welche Aussage im Brief über sie steht, erfordert die betreffende Textstelle.
 
 ## Verhältnis zu GOSSIP und correspSearch
 
@@ -81,7 +81,9 @@ CorrespExplorer begann im Oktober 2025 als HerData, ein Prototyp zu Frauen in Go
 
 Zwei Schwesterprojekte haben dieselbe Kernlehre unabhängig gezogen. Ein Ergebnis, das stimmig aussieht, kann falsch sein, und das zeigt erst eine unabhängige Prüfung an der Quelle oder durch eine Person. In Klawiter-Rescue (`chpollin/klawiter-rescue`) stand ein Wert in seiner Quelle und stammte doch aus der falschen Passage, ohne dass Einzeltests es bemerkten, und Urteile von Agenten gelten dort seither nur als Vorschläge. Im Editor für Stefan Zweig Digital (`DigitalHumanitiesCraft/szd-teiCrafter`) belegte die Übereinstimmung mehrerer Agenten desselben LLM nur, dass ihr Ergebnis stabil war, über seine Richtigkeit sagte sie nichts. Die Angaben zu beiden Projekten stammen aus einer Lektüre ihrer Wissensordner vom 2026-11-16 und sind hier nicht nachgeprüft.
 
-## Forschungsaufgaben des Atlas
+## Forschungsaufgaben aus dem Atlas
+
+Die Überlegungen entstanden an der Atlas-Seite, die am 24. Dezember 2026 entfernt wurde. Sie gelten für jede Ansicht, die Zahlen zu Briefen zeigt.
 
 Eine Forscherin soll aus einer Beobachtung in einer Korrespondenz zu den Briefen gelangen, an denen sie diese Beobachtung prüfen kann. Die Edition entscheidet mit ihrer Erschließung, welche Fragen sich beantworten lassen. Das Werkzeug arbeitet mit Metadaten; Brieftexte und die Überlieferung außerhalb der Edition sind eigene Quellen.
 

@@ -758,7 +758,7 @@ Der lokale Atlas verwendet die vendorte MapLibre-Bibliothek für die 2D-Karte. D
 
 ### 2026-11-28 Zwei Absendeorte in einem räumlichen Arbeitsbereich
 
-Die Schrägansicht und die Draufsicht nutzen jetzt einen Eintrag im Arbeitskopf. Der HSA-Prüffall vergleicht Graz und Wien als Stadt zwischen 1907 und 1913. Nachgezählt in `docs/data/hsa-letters.json` ergeben sich für die ausgewählten Ortskennungen 529 und 22 Briefnachweise im Zeitraum sowie 59 und 4 im Jahr 1913. Eine zweite, in der Edition ebenfalls Wien genannte GeoNames-Kennung ist im gelieferten Koordinatencache dem Wienfluss zugeordnet. Der Browser prüft beide Bezeichnungen, den ausgewählten Zeitraum, den Grazer Editionslink und die Kamera beim Perspektivwechsel. Die User Story steht in [specification.md](specification.md#vergleich-von-zwei-absendeorten-im-atlas).
+Die Schrägansicht und die Draufsicht nutzen jetzt einen Eintrag im Arbeitskopf. Der HSA-Prüffall vergleicht Graz und Wien als Stadt zwischen 1907 und 1913. Nachgezählt in `docs/data/hsa-letters.json` ergeben sich für die ausgewählten Ortskennungen 529 und 22 Briefnachweise im Zeitraum sowie 59 und 4 im Jahr 1913. Eine zweite, in der Edition ebenfalls Wien genannte GeoNames-Kennung ist im gelieferten Koordinatencache dem Wienfluss zugeordnet. Der Browser prüft beide Bezeichnungen, den ausgewählten Zeitraum, den Grazer Editionslink und die Kamera beim Perspektivwechsel. Die User Story steht in [specification.md](specification.md#mit-dem-atlas-entfallen).
 
 ### 2026-11-28 Bestandssuche, Atlas-Auswahl und gemeinsames Vergleichsjahr
 
@@ -768,7 +768,7 @@ Der separat gesicherte Briefwechselvergleich `a9a666a` hält das Vergleichsjahr 
 
 ### 2026-11-28 Bestandsfindung und weitere Atlas-Ansichten
 
-Der Auftrag setzt die Katalogsuche auf der Startseite und die datenabhängigen Forschungsansichten um. Eine katalogisierte Quelle lässt sich vor dem API-Aufruf wählen. Der Personenmodus erzeugt eine rollenbezogene Abfrage. Fällt eine Folgeseite aus, lässt der Atlas die bereits geladenen Nachweise als Teilbestand offen und nennt die Abdeckung unter Datenlage. Das Briefwechselregister nutzt die vorhandene Belegtabelle. Der Bestandsvergleich hält Nachweise je Quelle und gemeinsame Normdaten getrennt fest. Erwähnungen und Ortsverbindungen erscheinen entsprechend den Daten. Die [Spezifikation](specification.md#bestandsfindung-und-zusätzliche-atlas-ansichten) nennt die Bedingungen und die [Prüfnotiz](testing.md#bestandsfindung-und-atlas-ansichten-2026-11-28) die Referenzfälle.
+Der Auftrag setzt die Katalogsuche auf der Startseite und die datenabhängigen Forschungsansichten um. Eine katalogisierte Quelle lässt sich vor dem API-Aufruf wählen. Der Personenmodus erzeugt eine rollenbezogene Abfrage. Fällt eine Folgeseite aus, lässt der Atlas die bereits geladenen Nachweise als Teilbestand offen und nennt die Abdeckung unter Datenlage. Das Briefwechselregister nutzt die vorhandene Belegtabelle. Der Bestandsvergleich hält Nachweise je Quelle und gemeinsame Normdaten getrennt fest. Erwähnungen und Ortsverbindungen erscheinen entsprechend den Daten. Die [Spezifikation](specification.md#suche-nach-veröffentlichten-briefen) nennt die Bedingungen und die [Prüfnotiz](testing.md#bestandsfindung-und-atlas-ansichten-2026-11-28) die Referenzfälle.
 
 ### 2026-11-29 Bereinigung des klassischen Explorers
 
@@ -812,7 +812,7 @@ Die Datierung des HSA-Konfliktbriefs lässt sich zwischen CMIF und Editionsanmer
 
 ### 2026-11-29 Kompakter Schönbach-Vergleich im Atlas
 
-Die Bestandszeilen zeigen den Gesamtwert mit aufklappbaren Rollen. Die Jahresnachweise und die Datierung sind mit Listen- und Kalender-Icon erreichbar. Die Datierungswahl bleibt beim Aktualisieren geöffnet. [Darstellung](design.md#bestandsfindung-und-zusätzliche-atlas-ansichten) [Browserprüfung](testing.md#datierungswahl-im-schönbach-vergleich)
+Die Bestandszeilen zeigen den Gesamtwert mit aufklappbaren Rollen. Die Jahresnachweise und die Datierung sind mit Listen- und Kalender-Icon erreichbar. Die Datierungswahl bleibt beim Aktualisieren geöffnet. [Darstellung](design.md#suche-nach-veröffentlichten-briefen) [Browserprüfung](testing.md#datierungswahl-im-schönbach-vergleich)
 
 ### 2026-11-29 Such- und Importstart mit realen Jahresprofilen
 
@@ -929,7 +929,7 @@ Die unabhängigen Durchsichten bestätigten die Schritte in den Beispielen und b
 - Befund: Die API kennt keine Namenssuche und begrenzt schnelle Abfragen mit 429 ohne CORS-Kopf. Jahrzehntzählungen überlappen bei Datumsspannen. lobid rankt Namen nicht nach Briefen.
 - Entschieden: Suche über lokale Verzeichnisse und lobid mit BEACON-Abgleich, Zählung je Treffer und Jahrzehnt bei correspSearch, eine gemeinsame Taktung für alle Abfragen. Die Variante ist in `atlas.md`, `interface-study.md`, `project.md` und `testing.md` übernommen und gelöscht.
 - Verworfen: eigene Wiederholungslogik je Modul. Die Prüfung blieb ohne lobid, nachdem die Probeabfrage abgelehnt wurde.
-- Belege: [testing.md](testing.md#bestandssuche-und-zweite-fehlerrunde-2026-11-29), [design.md](design.md#bestandssuche-im-einstieg), Modultests, Smoke, Aufgabensatz und Lesepfad in drei Browsern.
+- Belege: [testing.md](testing.md#bestandssuche-und-zweite-fehlerrunde-2026-11-29), [design.md](design.md#suche-nach-veröffentlichten-briefen), Modultests, Smoke, Aufgabensatz und Lesepfad in drei Browsern.
 
 ### 2026-11-29, Personenregister der Bestandssuche und Kuration
 
@@ -941,15 +941,15 @@ Die unabhängigen Durchsichten bestätigten die Schritte in den Beispielen und b
 
 ### 2026-12-12 Rollen bei gemeinsamen Kennungen
 
-Anlass war die Übernahme des Bestandsvergleichs. In der lokalen Prüfung erhöht die Bereinigung von Leerraum an Normverweisen die Zahl gemeinsamer Kennungen von 76 auf 88. Die Rollen verteilen sich auf 1, 24, 1 und 62. Das nicht numerische Ende eines weiteren GND-Verweises bleibt ungeklärt. In der Druckedition mit doppelt vergebener Nummer 651 bleiben 687 Datensätze getrennt. Belege sind [Modultests](../docs/js/tests/test-overlap.js) und [Prüfprotokoll](testing.md#rollenvergleich-und-quellenbelege). Die Änderungen sind lokal und nicht zur Veröffentlichung abgenommen.
+Anlass war die Übernahme des Bestandsvergleichs. In der lokalen Prüfung erhöht die Bereinigung von Leerraum an Normverweisen die Zahl gemeinsamer Kennungen von 76 auf 88. Die Rollen verteilen sich auf 1, 24, 1 und 62. Das nicht numerische Ende eines weiteren GND-Verweises bleibt ungeklärt. In der Druckedition mit doppelt vergebener Nummer 651 bleiben 687 Datensätze getrennt. Belege sind Modultests und [Prüfprotokoll](testing.md#rollenvergleich-und-quellenbelege). Die Änderungen sind lokal und nicht zur Veröffentlichung abgenommen.
 
 ### 2026-12-12 Vergleichbarkeit der Kennungen
 
-Ein direkter Vergleich kann leer bleiben, wenn die Bestände verschiedene Normdateien verwenden. Der Atlas zeigt die Anzahl unterschiedlicher GND- und VIAF-Kennungen pro Bestand auf Anfrage. Bei leerem Vergleich unterscheidet er fehlende Kennungen, getrennte Register und ausbleibende direkte Treffer. Die [Tests](../docs/js/tests/test-overlap.js) prüfen alle drei Fälle. Der Atlas löst keine Register über externe Dienste auf.
+Ein direkter Vergleich kann leer bleiben, wenn die Bestände verschiedene Normdateien verwenden. Der Atlas zeigt die Anzahl unterschiedlicher GND- und VIAF-Kennungen pro Bestand auf Anfrage. Bei leerem Vergleich unterscheidet er fehlende Kennungen, getrennte Register und ausbleibende direkte Treffer. Die Tests prüfen alle drei Fälle. Der Atlas löst keine Register über externe Dienste auf.
 
 ### 2026-12-12 Lokaler Normdatenabgleich
 
-Im Vergleich zweier Bestände ohne direkten Treffer macht eine lokal geladene Konkordanz zwölf gemeinsame Kennungen sichtbar. Der [Vergleich](data.md#kennungen-im-rollenvergleich) bleibt umkehrbar. Der Export enthält die ursprünglichen Kennungen, die Rollen und die Briefkennungen beider Seiten. Eine unabhängige Prüfung zeigte, dass ein doppelt geschriebener Schlüssel einen Widerspruch verbergen konnte. Der Import weist solche Dateien jetzt zurück.
+Im Vergleich zweier Bestände ohne direkten Treffer macht eine lokal geladene Konkordanz zwölf gemeinsame Kennungen sichtbar. Der [Vergleich](data.md#rollen-im-briefexport) bleibt umkehrbar. Der Export enthält die ursprünglichen Kennungen, die Rollen und die Briefkennungen beider Seiten. Eine unabhängige Prüfung zeigte, dass ein doppelt geschriebener Schlüssel einen Widerspruch verbergen konnte. Der Import weist solche Dateien jetzt zurück.
 
 ### 2026-12-12 Belege nebeneinander
 
@@ -972,7 +972,7 @@ Im Vergleich mit zwölf gemeinsamen Kennungen bleiben die beiden Bestände als S
 
 - Anlass. Welche Briefe fehlen bei der Auswertung eines Merkmals?
 - Entschieden. Die Zahlen öffnen ihre Belege im vorhandenen Lesebereich. Die Ansicht bleibt auf die geladenen Angaben beschränkt.
-- Belege. [Klicktest und Bildschirmgrößen](testing.md#erschließung-prüfen), [Zählregeln](data.md#erschließung-der-auswahl).
+- Belege. [Klicktest und Bildschirmgrößen](testing.md#erschließung-prüfen), [Zählregeln](data.md#was-der-parser-liest).
 
 ### 2026-12-12 Rollen in den beiden Beständen
 
@@ -985,7 +985,7 @@ Im Vergleich mit zwölf gemeinsamen Kennungen bleiben die beiden Bestände als S
 
 ### 2026-12-12 Export des angezeigten Bestandspaars
 
-Der [Paarvergleich](specification.md#rollenvergleich-im-atlas) lässt sich auch ohne Prüfhinweis exportieren. Der [Quellenabgleich](testing.md#rollenvergleich-und-quellenbelege) erklärt die Differenz zwischen Quelldateien und kuratierter Auswahl. Die lokale Paarwahl bleibt im Tab nachvollziehbar. Unterschiedliche Fassungen derselben Quelle sind weiterhin gesondert zu prüfen.
+Der [Paarvergleich](specification.md#mit-dem-atlas-entfallen) lässt sich auch ohne Prüfhinweis exportieren. Der [Quellenabgleich](testing.md#rollenvergleich-und-quellenbelege) erklärt die Differenz zwischen Quelldateien und kuratierter Auswahl. Die lokale Paarwahl bleibt im Tab nachvollziehbar. Unterschiedliche Fassungen derselben Quelle sind weiterhin gesondert zu prüfen.
 
 ### 2026-12-12 Konkurrierende Quelldateien und Auswahlgrenzen
 
@@ -1005,7 +1005,7 @@ Die Meinong-Abfrage erschien seitenweise als mehrere Bestände. Der [Importtest]
 
 ### 2026-12-12 Gemeinsame Quellenverweise
 
-Der [Rollenvergleich](specification.md#rollenvergleich-im-atlas) zeigt, ob die gemeinsame Kennung auch nach dem Ausschluss geteilter Verweise vorkommt. Der [Vergleich mit Schuchardt](testing.md#rollenvergleich-und-quellenbelege) zeigt einen Rollenwechsel. Der Browserexport hält ihn je Seite fest.
+Der [Rollenvergleich](specification.md#mit-dem-atlas-entfallen) zeigt, ob die gemeinsame Kennung auch nach dem Ausschluss geteilter Verweise vorkommt. Der [Vergleich mit Schuchardt](testing.md#rollenvergleich-und-quellenbelege) zeigt einen Rollenwechsel. Der Browserexport hält ihn je Seite fest.
 
 ### 2026-12-12 Objektkennungen im Atlas
 

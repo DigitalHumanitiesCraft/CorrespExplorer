@@ -10,13 +10,13 @@ status: active
 language: de
 authors: [Christopher Pollin]
 created: 2026-11-29
-updated: 2026-12-22
+updated: 2026-12-24
 related: [design, atlas, testing]
 ---
 
 # Vergleich der Einstiege in CorrespExplorer
 
-Dieses Dokument hält die Studie unter `research-artefacts/interface-study/` fest und beschreibt den Stand bis zum 29. November 2026. Seither ersetzt die [Bestandssuche](design.md#bestandssuche-im-einstieg) die Beispiele des Einstiegs, und die Kopfsuche entfällt dort. Die lokale Studie behält ihre eigenen Beispiele.
+Dieses Dokument hält die Studie unter `research-artefacts/interface-study/` fest und beschreibt den Stand bis zum 29. November 2026. Der Atlas, den alle drei Entwürfe verwenden, ist am 24. Dezember 2026 entfernt, die Skripte der Studie laufen nur am Stand `c1f6c3a`. Schon vorher ersetzte die [Bestandssuche](design.md#suche-nach-veröffentlichten-briefen) die Beispiele des Einstiegs, und die Kopfsuche entfällt dort. Die lokale Studie behält ihre eigenen Beispiele.
 
 ## Referenz und Forschungsaufgaben
 
