@@ -119,38 +119,14 @@ def check(page: Page, base: str, output: Path, width: int) -> None:
     print(width, "Graz 1913", count, "letters, history and invalid key passed")
 
 
-def open_overview(page: Page) -> None:
-    """Use the visible view switch, including the compact Atlas picker."""
-    if page.locator("#atlas-overview").is_visible():
-        page.locator("#atlas-overview").press("Enter")
-    else:
-        page.locator("#atlas-view-select").select_option("overview")
-    page.wait_for_url("**/explore.html?*")
-    _loaded(page)
-    expect(page.locator("#overview-view")).to_be_visible()
-
-
 def workspace(page: Page, base: str, output: Path, width: int) -> None:
-    """Check public records, local provenance and isolation between tabs."""
+    """Check public records, a local import and its isolation between tabs."""
     page.set_default_timeout(8000)
-    page.goto(base + "atlas.html#upload-home")
     raw = json.loads((DOCS / "data/hsa-letters.json").read_bytes())["letters"]
     years = Counter(r["year"] for r in raw if r.get("year"))
-    head = page.locator(".research-entry")
-    expect(head.locator("[data-year]")).to_have_count(len(years))
-    marks = head.locator("[data-year]").evaluate_all(
-        "list => list.map(el => [+el.dataset.year,+el.dataset.count, parseFloat(getComputedStyle(el,'::before').height)])"
-    )
-    assert all(years[year] == count for year, count, _ in marks)
-    assert max(marks, key=lambda mark: mark[2])[0] == years.most_common(1)[0][0]
-    assert len({height for _, _, height in marks}) > 5
-    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    page.screenshot(path=output / f"home-{width}.png")
-    page.goto(base + "atlas.html?dataset=hsa&view=time&from=1913&to=1913")
-    expect(page.locator("#summary-count")).to_have_attribute(
-        "data-count", str(years[1913])
-    )
-    open_overview(page)
+    page.goto(f"{base}explore.html?{HSA}&view=overview&yearMin=1913&yearMax=1913")
+    _loaded(page)
+    page.screenshot(path=output / f"overview-{width}.png")
     expect(page.locator("#letters-drawer-count")).to_contain_text(f"{years[1913]} von")
     assert parse_qs(urlparse(page.url).query)["yearMin"] == ["1913"]
     page.locator('.view-group-btn[data-group="persons"]').click()
@@ -184,17 +160,18 @@ def workspace(page: Page, base: str, output: Path, width: int) -> None:
     page.reload()
     _loaded(page)
     expect(target).to_contain_text(str(count))
-    page.goto(base + "atlas.html#upload-home")
-    page.locator("#cmif").set_input_files(DOCS / "data/schoenbach.xml")
-    expect(page.locator("#summary-count")).to_have_attribute("data-count", "5")
-    open_overview(page)
+    page.locator("#open-data").click()
+    page.locator("#file-input").set_input_files(DOCS / "data/schoenbach.xml")
+    page.locator("#config-skip-btn").click()
+    page.wait_for_url(re.compile(r"explore\.html\?view=overview$"))
+    _loaded(page)
     local = page.url
-    assert "selection=" in local and "schoenbach" not in local
+    assert "schoenbach" not in local
     expect(page.locator("#letters-drawer-count")).to_contain_text("5 Briefe")
     page.locator('.view-group-btn[data-group="persons"]').click()
     page.locator('#view-menu-persons [data-view="network"]').click()
     page.locator(".ego-row__name").first.click()
-    assert set(parse_qs(urlparse(page.url).query)) <= {"view", "variant", "selection"}
+    assert set(parse_qs(urlparse(page.url).query)) <= {"view", "variant"}
     page.reload()
     _loaded(page)
     expect(page.locator("#network-view")).to_be_visible()
@@ -203,13 +180,16 @@ def workspace(page: Page, base: str, output: Path, width: int) -> None:
     other = browser.new_page()
     other.route("https://**", lambda route: route.abort())
     other.goto(local)
-    expect(other.locator("#load-error")).to_be_visible()
+    _loaded(other)
+    # Another tab holds no letters of the file and opens the archive
+    expect(other.locator("#letters-drawer-count")).not_to_contain_text("5 Briefe")
+    assert "json=" in other.url
     other.close()
     print(
         width,
         "public year and person",
         count,
-        "local import, isolated selection passed",
+        "local import stays in its tab",
     )
 
 
@@ -445,24 +425,13 @@ def honest_figures(page: Page, base: str) -> None:
 
 
 def names_reach_persons(page: Page, base: str) -> None:
-    """A name typed anywhere leads to the person, and a picker never contradicts its figure."""
-    page.goto(f"{base}atlas.html#upload-home")
+    """A name typed into the search for published letters leads to the person."""
+    page.goto(f"{base}explore.html?{HSA}&view=overview")
+    _loaded(page)
+    page.locator("#open-data").click()
     page.fill("#collection-search-query", "Leo Spitzer")
     page.keyboard.press("Enter")
     page.wait_for_url("**/explore.html*person=71397982*", timeout=30_000)
-    page.goto(f"{base}atlas.html?dataset=hsa&view=exchanges")
-    page.get_by_label("Korrespondierende suchen").fill("Spitzer")
-    expect(page.locator(".atlas-exchanges__result")).to_have_attribute(
-        "data-pending", ""
-    )
-    page.keyboard.press("Enter")
-    expect(page.locator(".atlas-exchanges__evidence h2")).to_contain_text("Leo Spitzer")
-    header = page.locator("#start-catalogue-query")
-    header.fill("Leo Spitzer")
-    expect(page.locator("#start-catalogue-status")).to_contain_text("Personen")
-    header.press("Enter")
-    page.wait_for_url("**/atlas.html?suche=*", timeout=30_000)
-    expect(page.get_by_role("option", name="447 Briefe").first).to_be_visible()
     print("names reach persons", flush=True)
 
 

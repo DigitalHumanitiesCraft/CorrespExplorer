@@ -31,7 +31,6 @@ from __future__ import annotations
 import argparse
 import csv
 import functools
-import hashlib
 import json
 import re
 import sys
@@ -44,7 +43,6 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from io import StringIO
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse
-from xml.etree import ElementTree
 
 from playwright.sync_api import (
     Browser,
@@ -149,36 +147,22 @@ def _table_counts(page: Page, host: str) -> list[int]:
     return [_number(cell) for cell in cells]
 
 
-def _download_export(page: Page, kind: str, *, atlas: bool) -> bytes:
-    if atlas:
-        menu = page.locator("#export-menu")
-        if not menu.evaluate("menu => menu.open"):
-            menu.locator("summary").click()
-        button = page.locator(f"#{kind}")
-    else:
-        page.locator("#export-btn").click()
-        button = page.locator(f'#export-modal .export-option[data-format="{kind}"]')
+def _download_export(page: Page, kind: str) -> bytes:
+    page.locator("#export-btn").click()
     with page.expect_download() as downloaded:
-        button.click()
+        page.locator(f'#export-modal .export-option[data-format="{kind}"]').click()
     return downloaded.value.path().read_bytes()
 
 
-def _sender_ids(letter: dict, *, include_recipients: bool) -> set[str]:
+def _party_ids(letter: dict) -> set[str]:
     people = letter.get("senders") or [letter.get("sender")]
-    if include_recipients:
-        people = people + (letter.get("recipients") or [letter.get("recipient")])
+    people = people + (letter.get("recipients") or [letter.get("recipient")])
     return {str(person.get("id")) for person in people if person}
 
 
-def _expect_selection(page: Page, count: int, view: str, *, atlas: bool) -> None:
-    if atlas:
-        expect(page.locator("#summary-count")).to_have_attribute(
-            "data-count", str(count)
-        )
-        expect(page.locator(f"#view-{view}")).to_have_attribute("aria-pressed", "true")
-    else:
-        expect(page.locator(f"#{view}-view.active")).to_be_visible()
-        expect(page.locator("#letters-drawer-count")).to_contain_text(f"{count} ")
+def _expect_selection(page: Page, count: int, view: str) -> None:
+    expect(page.locator(f"#{view}-view.active")).to_be_visible()
+    expect(page.locator("#letters-drawer-count")).to_contain_text(f"{count} ")
 
 
 class Smoke:
@@ -312,7 +296,7 @@ class Smoke:
             assert "broken.xml" not in page.url and fixture.name not in page.url
             _open_view(page, "network")
             expect(page.locator("#network-graph g.node").first).to_be_visible()
-            exported = json.loads(_download_export(page, "json", atlas=False))
+            exported = json.loads(_download_export(page, "json"))
             assert exported["letterCount"] > 0
             assert {letter["file"] for letter in exported["letters"]} == {fixture.name}
             files = exported["dataset"]["files"]
@@ -452,7 +436,7 @@ class Smoke:
             page = ctx.new_page()
             dialog = page.locator("#data-modal")
             counts = page.locator("#config-modal")
-            opener = page.get_by_role("button", name="Eigene Briefdaten öffnen")
+            opener = page.get_by_role("button", name="Briefdaten öffnen")
 
             def entry() -> None:
                 page.goto(f"{self.base}explore.html?view=overview&{HSA}")
@@ -689,10 +673,10 @@ class Smoke:
                 f"{len(expected)} von 11.576 Briefen, gefiltert nach Suchbegriff „{term}“"
             )
             page.locator("#export-modal .modal-close").click()
-            exported = json.loads(_download_export(page, "json", atlas=False))
+            exported = json.loads(_download_export(page, "json"))
             assert {row["id"] for row in exported["letters"]} == expected
             assert exported["filters"]["search"] == term
-            table = _download_export(page, "csv", atlas=False).decode("utf-8-sig")
+            table = _download_export(page, "csv").decode("utf-8-sig")
             assert len(list(csv.DictReader(StringIO(table)))) == len(expected)
 
             _open_view(page, "timeline")
@@ -1753,29 +1737,23 @@ class Smoke:
             context.close()
 
     def shared_public_frame(self) -> None:
-        """Keep the site navigation and the selection tools usable at narrow widths."""
+        """Keep the site navigation usable at narrow widths."""
         for width in (1280, 360):
             with self.context() as context:
                 page = context.new_page()
                 page.set_viewport_size({"width": width, "height": 850})
-                for route in (
-                    "about.html",
-                    f"explore.html?{HSA}",
-                    "atlas.html?dataset=hsa&view=spacetime",
-                ):
+                for route in ("about.html", f"explore.html?{HSA}"):
                     page.goto(self.base + route)
-                    if route.startswith("explore"):
+                    explorer = route.startswith("explore")
+                    if explorer:
                         _loaded(page)
-                    classic = route.startswith("explore")
                     brand = page.locator(
                         ".public-head .public-brand"
-                        if classic
+                        if explorer
                         else ".study-head .brand"
                     )
                     expect(brand).to_have_text("CorrespExplorer")
-                    expect(brand).to_have_attribute(
-                        "href", "atlas.html" if route.startswith("atlas") else "index.html"
-                    )
+                    expect(brand).to_have_attribute("href", "index.html")
                     assert brand.evaluate(
                         "link => link.scrollWidth <= link.clientWidth"
                     )
@@ -1787,353 +1765,77 @@ class Smoke:
                         "document.documentElement.scrollWidth <= innerWidth"
                     )
                     skip = page.get_by_role("link", name=re.compile("^Zum Inhalt"))
-                    if route.startswith("atlas"):
-                        expect(skip).to_have_attribute("href", "#main-content")
                     destination = skip.get_attribute("href")
                     assert destination and destination.startswith("#")
                     skip.press("Enter")
                     expect(page.locator(destination)).to_be_focused()
-                    if route.startswith("atlas"):
-                        export = page.locator("#export-menu")
-                        export.locator("summary").click()
-                        panel = export.locator("div").first
-                        bounds = panel.bounding_box()
-                        assert bounds and 0 <= bounds["x"] <= width - bounds["width"]
-                        expect(
-                            panel.get_by_role("button", name=re.compile("als CSV$"))
-                        ).to_be_visible()
-                        panel.get_by_role("button", name=re.compile("als CSV$")).press(
-                            "Escape"
-                        )
-                        expect(export).not_to_have_attribute("open", "")
-                        expect(export.locator("summary")).to_be_focused()
 
     def shared_filter_sidebar(self) -> None:
-        """Apply, inspect and reset HSA filters in both responsive workspaces."""
+        """Apply, inspect and reset HSA filters on desktop and phone."""
         for width, height in ((1280, 800), (360, 740)):
             with self.context() as context:
                 page = context.new_page()
                 page.set_viewport_size({"width": width, "height": height})
                 # The filters are a menu; the figures of every view need the width
-                page.goto(f"{self.base}explore.html?{HSA}")
-                _loaded(page)
-                expect(page.locator("#sidebar-toggle")).to_have_attribute(
-                    "aria-expanded", "false"
-                )
-                for atlas in (True, False):
-                    route = (
-                        "atlas.html?dataset=hsa&view=spacetime"
-                        if atlas
-                        else f"explore.html?{HSA}&view=timeline"
-                    )
-                    page.goto(self.base + route)
-                    if not atlas:
-                        _loaded(page)
+                for view in ("overview", "timeline"):
+                    page.goto(f"{self.base}explore.html?{HSA}&view={view}")
+                    _loaded(page)
                     toggle = page.get_by_role("button", name="Filter", exact=True)
-                    sidebar = page.get_by_role(
-                        "complementary", name="Filter", exact=True
-                    )
                     expect(toggle).to_have_attribute("aria-expanded", "false")
-                    toggle.press("Enter")
-                    expect(sidebar).to_be_visible()
-                    start = sidebar.get_by_role("spinbutton", name="Von")
-                    end = sidebar.get_by_role("spinbutton", name="Bis")
-                    expect(start).to_be_focused()
-                    bounds = sidebar.bounding_box()
-                    assert bounds and 0 <= bounds["x"] <= width - bounds["width"]
-                    assert page.evaluate(
-                        "document.documentElement.scrollWidth <= innerWidth"
-                    )
+                sidebar = page.get_by_role("complementary", name="Filter", exact=True)
+                toggle.press("Enter")
+                expect(sidebar).to_be_visible()
+                start = sidebar.get_by_role("spinbutton", name="Von")
+                end = sidebar.get_by_role("spinbutton", name="Bis")
+                expect(start).to_be_focused()
+                bounds = sidebar.bounding_box()
+                assert bounds and 0 <= bounds["x"] <= width - bounds["width"]
+                assert page.evaluate(
+                    "document.documentElement.scrollWidth <= innerWidth"
+                )
 
-                    start.fill("1913")
-                    start.press("Tab")
-                    end.fill("1913")
-                    end.press("Tab")
-                    if atlas:
-                        result = page.locator("#summary-count")
-                        expect(result).to_have_attribute("data-count", "333")
-                        sidebar.get_by_label("Absendeort", exact=True).select_option(
-                            label="Graz"
-                        )
-                        expect(result).to_have_attribute("data-count", "59")
-                    else:
-                        result = page.locator("#filter-status")
-                        expect(result).to_contain_text("333 von")
-                        sidebar.get_by_role(
-                            "checkbox", name=re.compile("^Datierung auf den Tag genau")
-                        ).press("Space")
-                        expect(result).to_contain_text("328 von")
+                start.fill("1913")
+                start.press("Tab")
+                end.fill("1913")
+                end.press("Tab")
+                result = page.locator("#filter-status")
+                expect(result).to_contain_text("333 von")
+                sidebar.get_by_role(
+                    "checkbox", name=re.compile("^Datierung auf den Tag genau")
+                ).press("Space")
+                expect(result).to_contain_text("328 von")
 
-                    sidebar.get_by_role("button", name="Filter schließen").press(
-                        "Escape"
-                    )
+                sidebar.get_by_role("button", name="Filter schließen").press("Escape")
+                expect(sidebar).to_be_hidden()
+                expect(toggle).to_be_focused()
+                expect(result).to_contain_text("328")
+                toggle.press("Enter")
+                expect(start).to_have_value("1913")
+                expect(end).to_have_value("1913")
+                start.fill("1920")
+                start.press("Tab")
+                expect(start).to_have_value("1920")
+                expect(end).to_have_value("1920")
+                end.fill("1927")
+                end.press("Tab")
+                expect(start).to_have_value("1920")
+                expect(end).to_have_value("1927")
+                sidebar.get_by_role("button", name="Filter zurücksetzen").click()
+                expect(result).to_have_text("Alle 11.576 Briefe")
+                expect(start).to_have_value("1859")
+                expect(end).to_have_value("1927")
+                if width < 861:
+                    count = sidebar.locator(".filter-sidebar__result")
+                    expect(count).to_have_text("11.576 Briefe")
+                    sidebar.locator("#classic-dataset-info > summary").press("Tab")
                     expect(sidebar).to_be_hidden()
+                else:
+                    sidebar.get_by_role("button", name="Filter schließen").click()
                     expect(toggle).to_be_focused()
-                    expect(result).to_contain_text("59" if atlas else "328")
-                    toggle.press("Enter")
-                    expect(start).to_have_value("1913")
-                    expect(end).to_have_value("1913")
-                    start.fill("1920")
-                    start.press("Tab")
-                    expect(start).to_have_value("1920")
-                    expect(end).to_have_value("1920")
-                    end.fill("1927")
-                    end.press("Tab")
-                    expect(start).to_have_value("1920")
-                    expect(end).to_have_value("1927")
-                    sidebar.get_by_role("button", name="Filter zurücksetzen").click()
-                    if atlas:
-                        expect(result).to_have_attribute("data-count", "11576")
-                    else:
-                        expect(result).to_have_text("Alle 11.576 Briefe")
-                    expect(start).to_have_value("1859")
-                    expect(end).to_have_value("1927")
-                    if width < 861:
-                        count = sidebar.locator(".filter-sidebar__result")
-                        expect(count).to_have_text("11.576 Briefe")
-                        last = sidebar.locator(
-                            "#reset" if atlas else "#classic-dataset-info > summary"
-                        )
-                        last.press("Tab")
-                        expect(sidebar).to_be_hidden()
-                    else:
-                        sidebar.get_by_role("button", name="Filter schließen").click()
-                        expect(toggle).to_be_focused()
-                        expect(sidebar).to_be_hidden()
-
-    def atlas_workspace(self) -> None:
-        context = self.context()
-        try:
-            page = context.new_page()
-            # The entry lists no examples since 2026-11-29; the bundled collection opens by its link.
-            page.goto(self.base + "atlas.html?dataset=schoenbach&view=time")
-            page.locator(".atlas-event").first.wait_for()
-            assert page.locator("#view-time").get_attribute("aria-pressed") == "true"
-            assert not page.locator("#view-space").is_visible()
-            assert not page.locator("#view-spacetime").is_visible()
-            expect(page.locator("#perspective-oblique")).to_be_hidden()
-            expect(page.locator("#perspective-top")).to_be_hidden()
-            entries = page.locator(".atlas-event")
-            assert entries.count() == 5
-            assert page.locator(".atlas-events__lane").count() == 2
-            assert "03.01.1888" in entries.first.get_attribute("aria-label")
-            assert "01.09.1911" in entries.last.get_attribute("aria-label")
-            positions = entries.evaluate_all(
-                "(marks) => marks.map(mark => Number.parseFloat(mark.style.getPropertyValue('--event-left')))"
-            )
-            assert positions == sorted(positions)
-            assert 0 < positions[1] - positions[0] < positions[2] - positions[1]
-            entries.last.press("Enter")
-            origin = page.locator('#atlas-evidence a[href$="schoenbach005.html"]')
-            assert origin.is_visible()
-            page.keyboard.press("Escape")
-            page.locator("#atlas-collection-actions summary").press("Enter")
-            page.locator("#dataset").select_option("hsa")
-            page.locator(".atlas-time__figure [data-year='1913']").wait_for()
-            assert page.locator("#view-time").get_attribute("aria-pressed") == "true"
-            assert not page.locator("#view-space").is_visible()
-            assert page.locator("#view-spacetime").is_visible()
-
-            page.goto(self.base + "atlas.html?camera=oblique")
-            graz = page.locator('#map [data-geo="2778067"][data-year="1913"]')
-            graz.wait_for()
-            page.locator("#coverage").click()
-            assert page.get_by_role("dialog").is_visible()
-            assert page.locator("#quality-items button").count() == 3
-            page.locator("#dismiss-quality").click()
-
-            graz.press("Enter")
-            preview = page.locator(".spacetime-preview")
-            expect(preview).to_contain_text("Graz, 1913: 59 Briefe")
-            # ADR-014: the main action follows the chosen year mark and names its count.
-            main_action = page.locator("#open-evidence")
-            expect(main_action).to_have_text("59 Briefe öffnen")
-            main_action.click()
-            evidence = page.locator("#atlas-evidence")
-            evidence.get_by_role("searchbox").fill("Lacombe")
-            evidence.locator('[data-record="o:hsa.letter.5744"]').click()
-            expect(
-                evidence.locator('[data-evidence-link="edition"]')
-            ).to_have_attribute("href", "https://gams.uni-graz.at/o:hsa.letter.5744")
-            page.goto(page.url + "&record=o:hsa.letter.5744")
-            assert page.locator('#detail [data-evidence-link="edition"]').get_attribute(
-                "href"
-            ) == ("https://gams.uni-graz.at/o:hsa.letter.5744")
-            page.locator("#perspective-top").click()
-            expect(page.locator("#view-spacetime")).to_have_attribute(
-                "aria-pressed", "true"
-            )
-            expect(page.locator("#perspective-top")).to_have_attribute(
-                "aria-pressed", "true"
-            )
-            assert page.locator("#detail").is_visible()
-            counts = page.locator("#atlas-map-counts")
-            expect(counts).to_have_attribute("data-mappable", "10333")
-            expect(page.locator("#summary-count")).to_have_attribute(
-                "data-count", "11576"
-            )
-            page.locator("#back").click()
-            page.locator("#search").fill("")
-            assert page.locator("#record-list li").count() == 59
-
-            page.locator("#toggle").click()
-            page.locator("#other-filters summary").click()
-            page.locator("#sender").select_option(label="Hugo Schuchardt")
-            assert page.locator("#record-list li").count() == 48
-            page.locator("#point-export-menu summary").click()
-            with page.expect_download() as downloaded:
-                page.locator("#point-json").click()
-            contents = json.loads(downloaded.value.path().read_text(encoding="utf-8"))
-            assert contents["atlasFilters"]["scope"] == "point"
-            assert contents["atlasFilters"]["sender"]
-            assert contents["letterCount"] == 48
-            selection_count = page.locator("#summary-count").get_attribute("data-count")
-            assert selection_count and int(selection_count) > 48
-            page.locator("#view-time").click()
-            expect(page.locator("#summary-count")).to_have_attribute(
-                "data-count", selection_count
-            )
-            assert page.locator(".atlas-time__figure").is_visible()
-            page.locator("#open-evidence").click()
-            page.locator("#atlas-evidence input").fill("13.07.1913")
-            page.locator('#atlas-evidence [data-record="o:hsa.letter.5744"]').click()
-            assert page.locator(
-                '#atlas-evidence a[href$="o:hsa.letter.5744"]'
-            ).is_visible()
-            page.keyboard.press("Escape")
-            page.locator("#view-spacetime").click()
-            page.locator("#perspective-top").click()
-            assert page.locator("#point-title").inner_text() == "Graz, 1913"
-            assert any(
-                row["id"] == "o:hsa.letter.5744" and row["atlas"]["atlas_source"]
-                for row in contents["letters"]
-            ), "Atlas export omitted the filtered record's source"
-
-            page.goto(self.base + "atlas.html?dataset=triangle&open=1")
-            preview = page.locator(".spacetime-preview")
-            expect(preview).to_contain_text("Königsberg, 1835: 2 Briefe")
-            page.locator("#open-evidence").click()
-            evidence = page.locator("#atlas-evidence")
-            expect(evidence.locator("tbody tr")).to_have_count(2)
-            evidence.get_by_role("button", name="Bessel → Humboldt").click()
-            expect(evidence.locator('[data-evidence-field="number"]')).to_have_text(
-                "37"
-            )
-            page.keyboard.press("Escape")
-            evidence.get_by_role("button", name="Bessel → Gauß").click()
-            expect(evidence.locator('[data-evidence-field="number"]')).to_have_text(
-                "173"
-            )
-            page.keyboard.press("Escape")
-            page.keyboard.press("Escape")
-
-            page.locator("#cmif").set_input_files(
-                [
-                    str(DOCS / "data" / "schoenbach.xml"),
-                    str(DOCS / "data" / "test-uncertainty.xml"),
-                ]
-            )
-            page.wait_for_function(
-                "document.querySelector('#dataset').value === 'imported'"
-            )
-            assert page.locator("#series input").count() == 2
-            page.locator("#cmif").set_input_files(
-                [
-                    {
-                        "name": "test-letter-records.xml",
-                        "mimeType": "application/xml",
-                        "buffer": (
-                            DOCS / "data" / "test-letter-records.xml"
-                        ).read_bytes(),
-                    },
-                    {
-                        "name": "broken.xml",
-                        "mimeType": "application/xml",
-                        "buffer": b"<TEI>",
-                    },
-                ]
-            )
-            page.locator("#message").filter(has_text="broken.xml").wait_for()
-            assert page.locator("#series input").count() == 3
-        finally:
-            context.close()
-
-    def atlas_discovery(self) -> None:
-        """Discover a registered corpus and use the documented person-query format."""
-        context = self.context()
-        try:
-            page = context.new_page()
-            page.set_viewport_size({"width": 360, "height": 740})
-            # The Atlas entry searches correspSearch live (collection-search.js); the registered
-            # catalogue stays reachable through the collection menu, addressed here by its URL.
-            page.goto(
-                self.base + "atlas.html?import=catalog&q=Hugo+Schuchardt"
-                "&catalogSource=https%3A%2F%2Fgams.uni-graz.at%2Fcontext%3Ahsa%2FCMIF"
-            )
-            catalogue = page.locator("#atlas-import-catalog")
-            expect(catalogue).to_be_visible()
-            expect(
-                catalogue.locator(
-                    'input[value="https://gams.uni-graz.at/context:hsa/CMIF"]'
-                )
-            ).to_be_checked()
-            expect(catalogue.locator("#atlas-catalog-scope")).to_be_visible()
-
-            page.route("https://correspsearch.net/**", lambda route: route.abort())
-            page.goto(self.base + "atlas.html?import=people")
-            people = page.locator("#atlas-people")
-            expect(people).to_be_visible()
-            # This Goethe identifier is used in the official correspSearch API examples.
-            people.get_by_label("Person oder Institution").fill("118540238")
-            people.get_by_role(
-                "combobox", name="Rolle der ersten Person"
-            ).select_option("sent")
-            people.get_by_label("Zweite Person (optional)").fill("11871483X")
-            people.get_by_role(
-                "combobox", name="Rolle der zweiten Person"
-            ).select_option("received")
-            people.get_by_label("Ab Jahr").fill("1793")
-            people.get_by_label("Bis Jahr").fill("1794")
-            people.get_by_role("button", name="Briefe laden").click()
-            page.wait_for_url("**/atlas.html?source=*")
-            address = parse_qs(urlparse(page.url).query)["source"][0]
-            assert urlparse(address).hostname == "correspsearch.net"
-            assert parse_qs(urlparse(address).query) == {
-                "s": [
-                    "https://d-nb.info/gnd/118540238::sent,https://d-nb.info/gnd/11871483X::received"
-                ],
-                "d": ["1793-01-01-1794-12-31"],
-            }
-        finally:
-            context.close()
-
-    def atlas_entry_import(self) -> None:
-        """Open a file and an address from the entry of the Atlas."""
-        fixture = DOCS / "data/schoenbach.xml"
-        for width, height in ((1280, 800), (360, 740)):
-            with self.context() as context:
-                page = context.new_page()
-                page.set_viewport_size({"width": width, "height": height})
-                page.goto(self.base + "atlas.html#upload-home")
-                with page.expect_file_chooser() as choosing:
-                    page.get_by_role("button", name="Dateien auswählen").press("Enter")
-                choosing.value.set_files(fixture)
-                expect(page.locator("#summary-count")).to_have_attribute(
-                    "data-count", "5"
-                )
-
-                page.goto(self.base + "atlas.html#upload-home")
-                page.get_by_role("link", name="CMIF-Datei aus dem Netz laden").click()
-                page.locator("#atlas-import-address").fill(
-                    self.base + "data/schoenbach.xml"
-                )
-                page.get_by_role("button", name="Adresse laden").click()
-                expect(page.locator("#summary-count")).to_have_attribute(
-                    "data-count", "5"
-                )
+                    expect(sidebar).to_be_hidden()
 
     def partial_api_imports(self) -> None:
-        """Compare both remote imports and exports after page two fails."""
+        """Keep the loaded records and name the gap when page two of a query fails."""
         fixture = DOCS / "data/test-correspsearch.json"
         header = json.loads(fixture.read_text(encoding="utf-8"))["teiHeader"]
         records = header["profileDesc"]["correspDesc"]
@@ -2156,966 +1858,214 @@ class Smoke:
                     route.fulfill(status=503, body="")
 
             page.route("https://correspsearch.net/api/**", serve_page)
-            for atlas in (True, False):
-                pages.clear()
-                entry = "atlas.html" if atlas else "explore.html"
-                query = (
-                    {"source": CS_QUERY}
-                    if atlas
-                    else {"cs": CS_QUERY, "view": "letters"}
-                )
-                page.goto(self.base + entry + "?" + urlencode(query))
-                if atlas:
-                    expect(page.locator("#atlas-import-coverage")).to_be_visible()
-                    expect(page.locator("#summary-count")).to_have_attribute(
-                        "data-count", str(len(records))
-                    )
-                    page.locator("#coverage").click()
-                    expect(page.locator("#quality-import-coverage")).to_contain_text(
-                        "unvollständig"
-                    )
-                    page.keyboard.press("Escape")
-                else:
-                    _loaded(page)
-                    expect(page.locator("#import-notice")).to_be_visible()
-                    expect(page.locator("#import-notice")).to_contain_text(
-                        "unvollständig"
-                    )
-                    expect(page.locator("#letters-drawer-count")).to_contain_text(
-                        str(len(records))
-                    )
-                assert {"1", "2"} <= pages, (
-                    f"Expected one successful and one failed page: {pages}"
-                )
-                export = json.loads(_download_export(page, "json", atlas=atlas))
-                assert export["letterCount"] == len(records)
-                assert (
-                    Counter(letter.get("url") or "" for letter in export["letters"])
-                    == source_urls
-                )
-                if atlas:
-                    [source] = export["atlasImport"]
-                    assert source["status"] == "partial"
-                    assert (
-                        source["loaded"] == len(records)
-                        and source["total"] == total_hits
-                    )
-                    assert source["request"] == CS_QUERY
-                    assert all(
-                        row["atlas"]["atlas_source"] == CS_QUERY
-                        for row in export["letters"]
-                    )
-                else:
-                    assert export["dataset"]["incomplete"] is True
-                    assert export["dataset"]["total_hits"] == total_hits
-                    assert export["source"]["source"] == CS_QUERY
-
-                # A reload follows the same public query, including the partial outcome.
-                page.reload()
-                expect(
-                    page.locator(
-                        "#atlas-import-coverage" if atlas else "#import-notice"
-                    )
-                ).to_be_visible()
-                key = "source" if atlas else "cs"
-                assert parse_qs(urlparse(page.url).query)[key] == [CS_QUERY]
-
-    def atlas_import_history(self) -> None:
-        """Restore independent public and local import snapshots across Back and Forward."""
-        api_fixture = DOCS / "data/test-correspsearch.json"
-        header = json.loads(api_fixture.read_text(encoding="utf-8"))["teiHeader"]
-        api_records = header["profileDesc"]["correspDesc"]
-        api_urls = Counter(record.get("ref", "") for record in api_records)
-        local_fixture = DOCS / "data/schoenbach.xml"
-        local_records = ElementTree.parse(local_fixture).findall(".//{*}correspDesc")
-        local_urls = Counter(record.attrib["ref"] for record in local_records)
-
-        with self.context() as context:
-            page = context.new_page()
-
-            def serve_page(route: Route) -> None:
-                page_number = parse_qs(urlparse(route.request.url).query)["x"][0]
-                if page_number == "1":
-                    route.fulfill(path=api_fixture, content_type="application/json")
-                else:
-                    route.fulfill(status=503, body="")
-
-            def expect_count(count: int) -> None:
-                expect(page.locator("#summary-count")).to_have_attribute(
-                    "data-count", str(count)
-                )
-
-            def expect_export(expected_urls: Counter[str]) -> list[dict]:
-                export = json.loads(_download_export(page, "json", atlas=True))
-                assert export["letterCount"] == sum(expected_urls.values())
-                assert (
-                    Counter(letter.get("url") or "" for letter in export["letters"])
-                    == expected_urls
-                )
-                return export["atlasImport"]
-
-            page.route("https://correspsearch.net/api/**", serve_page)
-            page.goto(self.base + "atlas.html?" + urlencode({"source": CS_QUERY}))
-            expect_count(len(api_records))
-
-            page.locator("#atlas-collection-actions > summary").click()
-            page.locator("#dataset").select_option("schoenbach")
-            expect_count(len(local_records))
-            page.locator("#cmif").set_input_files(local_fixture)
-            expect_count(len(api_records) + len(local_records))
-            private_url = page.url
-            private_query = parse_qs(urlparse(private_url).query)
-            assert private_query.get("dataset") == ["imported"]
-            assert "source" not in private_query
-            assert local_fixture.name not in private_url
-
-            page.go_back()
-            expect_count(len(local_records))
-            page.go_back()
-            expect_count(len(api_records))
-            assert parse_qs(urlparse(page.url).query)["source"] == [CS_QUERY]
-            [public] = expect_export(api_urls)
-            assert public["request"] == CS_QUERY
-            assert public["status"] == "partial"
-            assert public["loaded"] == len(api_records)
-
-            page.go_forward()
-            expect_count(len(local_records))
-            page.go_forward()
-            expect_count(len(api_records) + len(local_records))
-            assert page.url == private_url
-            [public_again, local] = expect_export(api_urls + local_urls)
-            assert public_again == public
-            assert local["file"] == local_fixture.name
-            assert local["status"] == "complete"
-            assert local["loaded"] == local["total"] == len(local_records)
-
-            page.go_back()
-            page.go_back()
-            expect_count(len(api_records))
-            page.reload()
-            expect_count(len(api_records))
-            expect(page.locator("#atlas-import-coverage")).to_be_visible()
-            assert expect_export(api_urls) == [public]
-
-            page.go_forward()
-            expect_count(len(local_records))
-            page.go_forward()
-            expect(page.locator("#message")).to_contain_text(
-                "Öffnen Sie die CMIF-Datei erneut."
+            query = urlencode({"cs": CS_QUERY, "view": "letters"})
+            page.goto(f"{self.base}explore.html?{query}")
+            _loaded(page)
+            notice = page.locator("#import-notice")
+            expect(notice).to_be_visible()
+            expect(notice).to_contain_text("unvollständig")
+            expect(page.locator("#letters-drawer-count")).to_contain_text(
+                str(len(records))
             )
-            expect(page.locator("#summary-count")).to_have_text("")
+            assert {"1", "2"} <= pages, (
+                f"Expected one successful and one failed page: {pages}"
+            )
+            export = json.loads(_download_export(page, "json"))
+            assert export["letterCount"] == len(records)
+            assert (
+                Counter(letter.get("url") or "" for letter in export["letters"])
+                == source_urls
+            )
+            assert export["dataset"]["incomplete"] is True
+            assert export["dataset"]["total_hits"] == total_hits
+            assert export["source"]["source"] == CS_QUERY
+
+            # A reload follows the same public query, including the partial outcome.
+            page.reload()
+            expect(notice).to_be_visible()
+            assert parse_qs(urlparse(page.url).query)["cs"] == [CS_QUERY]
+
+    def published_letters_search(self) -> None:
+        """Search in "Briefdaten öffnen" by keyboard: archive, correspSearch, failing service."""
+        fixture = DOCS / "data/test-correspsearch.json"
+        header = json.loads(fixture.read_text(encoding="utf-8"))["teiHeader"]
+        loaded = len(header["profileDesc"]["correspDesc"])
+        hits = header["fileDesc"]["notesStmt"]["note"].split(" of ")[1].split()[0]
+        down = False
+        asked: list[dict[str, list[str]]] = []
+        registers: list[str] = []
+
+        def serve(route: Route) -> None:
+            query = parse_qs(urlparse(route.request.url).query)
+            asked.append(query)
+            # The import stops at page two, so ten real records are enough to open the holding
+            if down or query.get("x") == ["2"]:
+                route.fulfill(status=503, body="")
+            else:
+                route.fulfill(path=fixture, content_type="application/json")
+
+        with self.context() as ctx:
+            page = ctx.new_page()
+            page.route("https://correspsearch.net/api/**", serve)
+            page.on(
+                "request",
+                lambda r: registers.append(r.url) if "/data/atlas/" in r.url else None,
+            )
+            dialog = page.locator("#data-modal")
+            opener = page.get_by_role("button", name="Briefdaten öffnen")
+
+            def search(text: str) -> None:
+                opener.press("Enter")
+                field = dialog.get_by_role("combobox")
+                field.focus()
+                field.press_sequentially(text)
+
+            page.goto(f"{self.base}explore.html?view=overview&{HSA}")
+            _loaded(page)
+            opener.press("Enter")
+            expect(dialog.get_by_role("combobox")).to_be_visible()
+            page.keyboard.press("Escape")
+            expect(dialog).to_be_hidden()
+            assert not registers and not asked, (
+                f"loaded before the search was used: {registers + asked}"
+            )
+
+            # Without the person index the search silently finds only HSA persons
+            search("Goethe")
+            status = page.locator("#collection-search-status")
+            expect(status).to_contain_text("mit Briefen in correspSearch", timeout=60_000)
+            hit = dialog.get_by_role(
+                "option", name=re.compile("^Goethe, Johann Wolfgang von")
+            )
+            expect(hit).to_contain_text(f"{hits} Briefe")
+            assert "Goethe" not in str(asked), "typed text left the browser"
+            # Escape closes the hits before it closes the dialog
+            page.keyboard.press("Escape")
+            expect(hit).to_be_hidden()
+            expect(dialog).to_be_visible()
+            page.keyboard.press("Escape")
+            expect(dialog).to_be_hidden()
+            expect(opener).to_be_focused()
+
+            search("Johann Wolfgang von Goethe")
+            expect(status).to_contain_text("mit Briefen in correspSearch", timeout=60_000)
+            page.keyboard.press("ArrowDown")
+            page.keyboard.press("Enter")
+            load = dialog.get_by_role("button", name=f"{hits} Briefe laden")
+            expect(load).to_be_visible(timeout=60_000)
+            load.press("Enter")
+            name = "Briefe von und an Goethe, Johann Wolfgang von"
+            expect(page.locator("#config-source")).to_have_text(name, timeout=60_000)
+            page.locator("#config-skip-btn").press("Enter")
+            page.wait_for_url(re.compile("cs="))
+            _loaded(page)
+            expect(page.locator("#letters-drawer-count")).to_contain_text(f"{loaded} ")
+            expect(page.locator("#dash-holding")).to_have_text(name)
+            query = parse_qs(urlparse(page.url).query)["cs"][0]
+            assert "118540238" in query, query
+
+            # A correspondent of the bundled archive opens without correspSearch
+            down = True
+            search("Leo Spitzer")
+            expect(status).to_contain_text("nicht erreichbar", timeout=60_000)
+            expect(status).to_contain_text("1 Treffer im Hugo Schuchardt Archiv")
+            page.keyboard.press("ArrowDown")
+            page.keyboard.press("Enter")
+            page.wait_for_url("**/explore.html*person=71397982*")
+            _loaded(page)
 
     def filter_history_and_exports(self) -> None:
         """Keep a HSA URL's selected letters through navigation, Back, and export."""
-        hsa = json.loads(
-            (DOCS / "data" / "hsa-letters.json").read_text(encoding="utf-8")
-        )
         year, graz, schuchardt = 1912, "2778067", "261931943"
-        for atlas in (True, False):
-            candidates = [
+        candidates = [
+            row
+            for row in _hsa_letters()
+            if row.get("year") == year
+            and not row.get("dateBound")
+            and not row.get("dateImplausible")
+            and str((row.get("place_sent") or {}).get("geonames_id")) == graz
+            and schuchardt in _party_ids(row)
+        ]
+        by_language = {
+            code: [
                 row
-                for row in hsa["letters"]
-                if row.get("year") == year
-                and not row.get("dateBound")
-                and not row.get("dateImplausible")
-                and str((row.get("place_sent") or {}).get("geonames_id")) == graz
-                and schuchardt in _sender_ids(row, include_recipients=not atlas)
+                for row in candidates
+                if (row.get("language") or {}).get("code") == code
             ]
-            by_language = {
-                code: [
-                    row
-                    for row in candidates
-                    if (row.get("language") or {}).get("code") == code
-                ]
-                for code in ("de", "es")
-            }
-            assert all(by_language.values()), (
-                "The HSA no longer contains both tested languages"
-            )
-            expected = by_language["de"]
-            expanded_count = len(expected) + len(by_language["es"])
-            with self.context() as context:
-                page = context.new_page()
-                if atlas:
-                    entry = "atlas.html"
-                    filters = {
-                        "dataset": "hsa",
-                        "view": "time",
-                        "from": year,
-                        "to": year,
-                        "place": graz,
-                        "sender": schuchardt,
-                        "series": "de",
-                    }
-                    next_view = "spacetime"
-                else:
-                    entry = "explore.html"
-                    filters = {
-                        "json": "data/hsa-letters.json",
-                        "view": "letters",
-                        "yearMin": year,
-                        "yearMax": year,
-                        "place": graz,
-                        "person": schuchardt,
-                        "langs": "de",
-                    }
-                    next_view = "timeline"
-                page.goto(self.base + entry + "?" + urlencode(filters))
-                if not atlas:
-                    _loaded(page)
-
-                initial_view = str(filters["view"])
-                _expect_selection(page, len(expected), initial_view, atlas=atlas)
-                if atlas:
-                    page.locator(f"#view-{next_view}").click()
-                    if page.locator("#sidebar").is_hidden():
-                        page.locator("#toggle").click()
-                    page.locator('#series input[value="es"]').check()
-                else:
-                    _open_view(page, next_view)
-                    if page.locator("#explore-sidebar").is_hidden():
-                        page.locator("#sidebar-toggle").click()
-                    if not page.locator('input[name="language"]').first.is_visible():
-                        page.locator("#rail-lang-btn").click()
-                    spanish = page.locator('input[name="language"][value="es"]')
-                    if not spanish.is_visible():
-                        page.locator("#rail-lang details summary").click()
-                    spanish.check()
-                _expect_selection(page, expanded_count, next_view, atlas=atlas)
-                language_key = "series" if atlas else "langs"
-                assert set(
-                    parse_qs(urlparse(page.url).query)[language_key][0].split(",")
-                ) == {"de", "es"}
-
-                # In the explorer the language is a step of its own beside the view
-                steps = 1 if atlas else 2
-
-                def travel(move: str) -> None:
-                    for _ in range(steps):
-                        page.evaluate(
-                            "move => new Promise(done => { addEventListener('popstate', () => setTimeout(done, 50), { once: true }); history[move](); })",
-                            move,
-                        )
-
-                travel("back")
-                _expect_selection(page, len(expected), initial_view, atlas=atlas)
-                assert parse_qs(urlparse(page.url).query)[language_key] == ["de"]
-                travel("forward")
-                _expect_selection(page, expanded_count, next_view, atlas=atlas)
-                travel("back")
-                _expect_selection(page, len(expected), initial_view, atlas=atlas)
-
-                json_export = json.loads(_download_export(page, "json", atlas=atlas))
-                csv_export = _download_export(page, "csv", atlas=atlas)
-                assert csv_export.startswith(b"\xef\xbb\xbf")
-                rows = list(csv.DictReader(StringIO(csv_export.decode("utf-8-sig"))))
-                assert json_export["letterCount"] == len(expected)
-                assert Counter(row["id"] for row in rows) == Counter(
-                    row["id"] for row in expected
-                )
-                assert Counter(row["url"] for row in rows) == Counter(
-                    row["url"] for row in expected
-                )
-                assert Counter(row["id"] for row in json_export["letters"]) == Counter(
-                    row["id"] for row in expected
-                )
-                assert {row["language"] for row in rows} == {"de"}
-                assert {row["id"]: row["sender_authority"] for row in rows} == {
-                    row["id"]: (row.get("sender") or {}).get("authority") or ""
-                    for row in expected
-                }
-                if atlas:
-                    assert json_export["atlasFilters"]["sender"] == schuchardt
-                    assert json_export["atlasFilters"]["series"] == ["de"]
-                    assert all(
-                        row["atlas_source"]
-                        == "https://gams.uni-graz.at/context:hsa/CMIF"
-                        for row in rows
-                    )
-                else:
-                    assert json_export["filters"]["person"] == schuchardt
-                    assert json_export["filters"]["languages"] == ["de"]
-                    assert json_export["source"]["source"] == "data/hsa-letters.json"
-
-    def atlas_pair_export(self) -> None:
-        """Reconcile pair evidence with the letter export and replay local selections."""
-        context = self.context()
-        try:
-            page = context.new_page()
-            page.goto(self.base + "atlas.html?dataset=triangle&view=overlap")
-            pairs = page.locator("select[aria-label=Bestandspaar]")
-            expect(pairs).to_be_visible()
-
-            def report() -> dict:
-                with page.expect_download() as info:
-                    page.locator(".overlap__export").press("Enter")
-                return json.loads(info.value.path().read_bytes())
-
-            letters = json.loads(_download_export(page, "json", atlas=True))["letters"]
-            sources = {}
-            for letter in letters:
-                provenance = letter["atlas"]
-                sources.setdefault(provenance["atlas_source"], {})[
-                    provenance["atlas_uid"]
-                ] = letter
-            assert len(sources) == 3
-            seen = set()
-            for index in range(3):
-                pairs.select_option(index=index)
-                result = report()
-                assert result["scope"] == "collection-pair"
-                left, right = result["selection"]
-                seen.add(frozenset([left["identity"], right["identity"]]))
-                assert len(result["matches"]) == 1
-                match = result["matches"][0]
-                assert match["roleGroup"] == "both-parties"
-                for side, group in zip(("left", "right"), (left, right)):
-                    records = sources[group["identity"]]
-                    assert sorted(group["records"]) == sorted(records)
-                    for role in ("sender", "recipient"):
-                        evidence = [
-                            uid
-                            for uid, row in records.items()
-                            if "gnd:" + row[role]["id"] == match["key"]
-                        ]
-                        assert sorted(match[side][role + "s"]) == sorted(evidence)
-            assert len(seen) == 3
-            files = sorted((DOCS / "data" / "atlas").glob("*.xml"))
-            page.locator("#cmif").set_input_files(files)
-            page.wait_for_function(
-                "document.querySelector('#dataset').value === 'imported'"
-            )
-            page.locator("#view-overlap").click()
-            pairs.select_option("0-2")
-            first = report()
-            assert [group["fileHashes"] for group in first["selection"]] == [
-                ["sha256:" + hashlib.sha256(files[i].read_bytes()).hexdigest()]
-                for i in (0, 2)
-            ]
-            pairs.select_option("1-2")
-            assert report()["selection"] != first["selection"]
-            assert "overlapSource" not in page.url
-            state = page.evaluate("history.state")
-            assert set(state) == {"atlasImport", "atlasPair", "localRoute"}
-            assert isinstance(state["atlasPair"], int)
-            assert isinstance(state["localRoute"], int)
-            assert parse_qs(urlparse(page.url).query) == {
-                "dataset": ["imported"],
-                "view": ["overlap"],
-            }
-            page.go_back()
-            expect(pairs).to_have_value("0-2")
-            assert report() == first
-        finally:
-            context.close()
-
-    def atlas_metadata_views(self) -> None:
-        """Compare letter pairs and source profiles and open the underlying records."""
-        context = self.context()
-        try:
-            page = context.new_page()
-            page.goto(self.base + "atlas.html?dataset=triangle&view=exchanges")
-            workspace = page.locator("#atlas-exchanges")
-            expect(
-                page.get_by_role("heading", name="Briefwechsel", exact=True, level=1)
-            ).to_be_visible()
-            primary = page.locator("#atlas-exchange-primary")
-            expect(primary.locator("option")).to_have_count(3)
-            primary.select_option(index=1)
-            workspace.locator("#atlas-exchange-compare").press("Enter")
-            expect(workspace.locator(".atlas-exchanges__pair")).to_have_count(2)
-            year = workspace.locator("#atlas-exchange-year")
-            year.fill("1835")
-            year.press("Enter")
-            records = workspace.locator('.atlas-exchanges__records[data-year="1835"]')
-            records.first.press("Enter")
-            evidence = page.locator("#atlas-evidence")
-            expect(evidence).to_be_visible()
-            expect(evidence.locator("#evidence-heading")).to_contain_text("1835")
-            assert evidence.locator("tbody tr").count() > 0
-            page.keyboard.press("Escape")
-            page.reload()
-            expect(year).to_have_value("1835")
-            expect(workspace.locator(".atlas-exchanges__pair")).to_have_count(2)
-            workspace.get_by_role("button", name="Vergleich entfernen").press("Enter")
-            expect(workspace.locator(".atlas-exchanges__pair")).to_have_count(1)
-            expect(primary).to_be_focused()
-
-            page.goto(self.base + "atlas.html?dataset=triangle&view=collections")
-            contexts = page.locator("#atlas-contexts")
-            expect(contexts.locator(".atlas-contexts__source")).to_have_count(3)
-            shared = contexts.locator(".atlas-contexts__shared")
-            expect(shared).to_contain_text("Humboldt")
-            expect(shared).to_contain_text("Bessel")
-
-            page.goto(self.base + "atlas.html?dataset=schoenbach&view=connections")
-            expect(
-                contexts.get_by_role("heading", name="Ortsverbindungen", exact=True)
-            ).to_be_visible()
-            connection = contexts.locator(".atlas-contexts__row").filter(
-                has_text="Zdislavice"
-            )
-            expect(connection).to_contain_text("Graz")
-            connection.get_by_role("button").first.press("Enter")
-            evidence.locator("tbody button").first.press("Enter")
-            expect(evidence.locator('a[href$="schoenbach005.html"]')).to_be_visible()
-
-            page.goto(self.base + "atlas.html?dataset=hsa&view=connections")
-            expect(
-                contexts.get_by_role("heading", name="Erwähnungen", exact=True)
-            ).to_be_visible()
-            expect(
-                contexts.get_by_role("button", name="Ortsverbindungen")
-            ).to_have_count(0)
-        finally:
-            context.close()
-
-    def atlas_schoenbach_comparison(self) -> None:
-        """Compare both editions and reach the conflicting original record."""
-        for width, height in ((1280, 800), (360, 740)):
-            with self.context() as context:
-                page = context.new_page()
-                page.set_viewport_size({"width": width, "height": height})
-                page.goto(
-                    self.base
-                    + "atlas.html?dataset=schoenbach-comparison&collectionYear=1900"
-                )
-                comparison = page.locator("#atlas-contexts")
-                expect(comparison.get_by_role("heading", level=1)).to_have_text(
-                    "Anton Emanuel Schönbach in zwei Editionen"
-                )
-                comparison.get_by_text("Normdaten", exact=True).click()
-                for label, link in (
-                    ("VIAF 7520092", "https://viaf.org/viaf/7520092"),
-                    ("GND 116859989", "https://d-nb.info/gnd/116859989"),
-                    (
-                        "Zuordnung der Deutschen Nationalbibliothek",
-                        "https://d-nb.info/gnd/116859989/about/lds",
-                    ),
-                ):
-                    expect(
-                        comparison.get_by_role("link", name=label)
-                    ).to_have_attribute("href", link)
-                comparison.get_by_text("Normdaten", exact=True).click()
-                year = comparison.get_by_label("Vergleichsjahr")
-                expect(year).to_have_value("1900")
-                year.select_option("1905")
-                expect(page.locator("#summary-count")).to_have_attribute(
-                    "data-count", "26"
-                )
-                sources = comparison.locator(".atlas-contexts__edition")
-                expect(sources.first.get_by_text("22 gesamt")).to_be_visible()
-                sources.first.get_by_text("22 gesamt").press("Enter")
-                expect(
-                    sources.first.get_by_text("21 als Absender, 1 als Empfänger")
-                ).to_be_visible()
-                sources.first.get_by_text("22 gesamt").press("Enter")
-                expect(sources.last.get_by_text("4 gesamt")).to_be_visible()
-                sources.last.get_by_text("4 gesamt").click()
-                expect(
-                    sources.last.get_by_text("0 als Absender, 4 als Empfänger")
-                ).to_be_visible()
-                sources.last.get_by_text("4 gesamt").click()
-                evidence = page.locator("#atlas-evidence")
-                for index, sample_date, address in (
-                    (0, "22.4.1905", "https://gams.uni-graz.at/o:hsa.letter.8317"),
-                    (
-                        1,
-                        "20.10.1905",
-                        "https://schoenbach.acdh.oeaw.ac.at/schoenbach003.html",
-                    ),
-                ):
-                    sources.nth(index).get_by_role(
-                        "button", name=re.compile(r"Briefe? für 1905")
-                    ).click()
-                    expect(evidence).to_be_visible()
-                    evidence.get_by_role(
-                        "row", name=re.compile(re.escape(sample_date))
-                    ).get_by_role("button").click()
-                    expect(
-                        evidence.get_by_role("link", name="Brief in der Edition öffnen")
-                    ).to_have_attribute("href", address)
-                    evidence.get_by_role("button", name="Schließen", exact=True).click()
-                    expect(
-                        sources.nth(index).get_by_role(
-                            "button", name=re.compile(r"Briefe? für 1905")
-                        )
-                    ).to_be_focused()
-
-                year.select_option("1900")
-                expect(
-                    sources.first.get_by_role(
-                        "button", name=re.compile(r"4 Briefe für 1900")
-                    )
-                ).to_be_visible()
-                expect(
-                    sources.last.locator(".atlas-contexts__zero-count")
-                ).to_be_visible()
-                expect(sources.last.get_by_role("button")).to_have_count(0)
-                page.reload()
-                expect(year).to_have_value("1900")
-                comparison.get_by_role("button", name="Datierung prüfen").click()
-                expect(comparison).to_contain_text("25.2.1919")
-                expect(comparison).to_contain_text("25.2.1900")
-                expect(
-                    comparison.get_by_role(
-                        "link", name="CMIF-Briefverzeichnis", exact=True
-                    )
-                ).to_have_attribute("href", "https://gams.uni-graz.at/context:hsa/CMIF")
-                expect(
-                    comparison.get_by_role(
-                        "link", name="Editionsanmerkung und Poststempel"
-                    )
-                ).to_have_attribute(
-                    "href", "https://gams.uni-graz.at/o:hsa.letter.8307/sdef:TEI/get"
-                )
-                comparison.get_by_role(
-                    "button", name="Betroffenen Brief öffnen, Datierungswiderspruch"
-                ).click()
-                evidence.get_by_role(
-                    "row", name=re.compile(re.escape("25.2.1919"))
-                ).get_by_role("button").click()
-                readings = evidence.locator('[data-evidence-field="date-readings"]')
-                expect(readings).to_contain_text("25.2.1919")
-                expect(readings).to_contain_text("25.2.1900")
-                expect(
-                    evidence.locator(".letter-evidence").get_by_text(
-                        "25.2.1919", exact=False
-                    )
-                ).to_have_count(1)
-                expect(
-                    evidence.get_by_role("link", name="Brief in der Edition öffnen")
-                ).to_have_attribute(
-                    "href", "https://gams.uni-graz.at/o:hsa.letter.8307"
-                )
-                assert page.evaluate(
-                    "document.documentElement.scrollWidth <= innerWidth"
-                )
-                page.goto(
-                    self.base + "atlas.html?dataset=schoenbach-comparison&series="
-                )
-                expect(comparison).to_contain_text(
-                    "Diese Auswahl enthält keine Briefe."
-                )
-                expect(sources).to_have_count(2)
-
-    def atlas_schoenbach_date_choice(self) -> None:
-        """Switch the analysis date in the real Atlas and read both downloads."""
-        record_url = "https://gams.uni-graz.at/o:hsa.letter.8307"
-        source_cmif = "https://gams.uni-graz.at/context:hsa/CMIF"
-        source_note = record_url + "/sdef:TEI/get"
-        for width, height in ((1280, 800), (360, 740)):
-            with self.context() as context:
-                page = context.new_page()
-                page.set_viewport_size({"width": width, "height": height})
-                page.goto(
-                    self.base
-                    + "atlas.html?dataset=schoenbach-comparison&collectionYear=1900"
-                )
-                original = page.get_by_role("radio", name="25.2.1919")
-                alternative = page.get_by_role("radio", name="25.2.1900")
-                sources = page.locator("#atlas-contexts .atlas-contexts__edition")
-                hsa, schoenbach = sources.first, sources.last
-                toggle = hsa.get_by_role("button", name="Datierung prüfen")
-                expect(original).to_be_hidden()
-                toggle.press("Enter")
-                expect(toggle).to_have_attribute("aria-expanded", "true")
-                expect(original).to_be_checked()
-                expect(hsa).to_contain_text("22 gesamt")
-                expect(
-                    hsa.get_by_role("button", name=re.compile(r"4 Briefe für 1900"))
-                ).to_be_visible()
-                expect(schoenbach).to_contain_text("4 gesamt")
-
-                original.focus()
-                original.press("ArrowRight")
-                expect(toggle).to_have_attribute("aria-expanded", "true")
-                expect(alternative).to_be_checked()
-                expect(alternative).to_be_focused()
-                expect(hsa).to_contain_text("23 gesamt")
-                expect(
-                    hsa.get_by_role("button", name=re.compile(r"5 Briefe für 1900"))
-                ).to_be_visible()
-                expect(schoenbach).to_contain_text("4 gesamt")
-                expect(page.locator("#summary-count")).to_have_attribute(
-                    "data-count", "27"
-                )
-                expect(page).to_have_url(re.compile("dateReading=editorial-note"))
-
-                hsa.get_by_role("button", name=re.compile(r"5 Briefe für 1900")).press(
-                    "Enter"
-                )
-                dialog = page.locator("#atlas-evidence")
-                dialog.get_by_role("row", name=re.compile(r"25\.2\.1900")).get_by_role(
-                    "button"
-                ).click()
-                expect(
-                    dialog.get_by_role("link", name="Brief in der Edition öffnen")
-                ).to_have_attribute("href", record_url)
-                expect(
-                    dialog.locator(
-                        '[data-evidence-field="date-readings"] > div'
-                    ).filter(has_text="25.2.1900")
-                ).to_contain_text("Für die Auswertung gewählt.")
-                dialog.get_by_role("button", name="Schließen", exact=True).click()
-
-                exported = json.loads(_download_export(page, "json", atlas=True))
-                assert len(exported["letters"]) == 27
-                assert exported["atlasFilters"]["dateReading"] == "editorial-note"
-                conflict = next(
-                    row for row in exported["letters"] if row["url"] == record_url
-                )
-                assert conflict["date"] == "1919-02-25"
-                decision = conflict["atlas"]["dateDecision"]
-                assert decision["choice"] == "editorial-note"
-                assert decision["appliedDate"] == "1900-02-25"
-                assert {
-                    value["date"]: value["source"] for value in decision["readings"]
-                } == {
-                    "1919-02-25": source_cmif,
-                    "1900-02-25": source_note,
-                }
-
-                csv_text = _download_export(page, "csv", atlas=True).decode("utf-8-sig")
-                csv_rows = list(csv.DictReader(StringIO(csv_text)))
-                assert len(csv_rows) == 27
-                csv_conflict = next(row for row in csv_rows if row["url"] == record_url)
-                assert csv_conflict["date"] == "1919-02-25"
-                assert csv_conflict["atlas_date_cmif"] == "1919-02-25"
-                assert csv_conflict["atlas_date_cmif_source"] == source_cmif
-                assert csv_conflict["atlas_date_alternative"] == "1900-02-25"
-                assert csv_conflict["atlas_date_alternative_source"] == source_note
-                assert csv_conflict["atlas_date_applied"] == "1900-02-25"
-                assert csv_conflict["atlas_date_decision"] == "editorial-note"
-
-                page.reload()
-                toggle.click()
-                expect(alternative).to_be_checked()
-                expect(hsa).to_contain_text("23 gesamt")
-                original.check()
-                expect(hsa).to_contain_text("22 gesamt")
-                expect(
-                    hsa.get_by_role("button", name=re.compile(r"4 Briefe für 1900"))
-                ).to_be_visible()
-                expect(page.locator("#summary-count")).to_have_attribute(
-                    "data-count", "26"
-                )
-
-    def atlas_topic_coverage(self) -> None:
-        """Check stable coverage denominators and the compact filter keyboard route."""
-        context = self.context()
-        try:
-            page = context.new_page()
-            page.set_viewport_size({"width": 360, "height": 740})
-            topic_url = "https://gams.uni-graz.at/o:hsa.subjects#S.948"
-            cases = [
-                ("1908", "1913", "1.839", "902", "49", "5,4"),
-                ("1914", "1919", "1.375", "701", "88", "12,6"),
-            ]
-            for first, last, total, annotated, matches, share in cases:
-                page.goto(
-                    self.base
-                    + "atlas.html?"
-                    + urlencode(
-                        {
-                            "dataset": "hsa",
-                            "from": first,
-                            "to": last,
-                            "topic": topic_url,
-                        }
-                    )
-                )
-                counts = page.locator("#atlas-topic-counts")
-                expect(counts).to_contain_text(
-                    f"{total} Briefe, davon {annotated} mit Themenangabe"
-                )
-                expect(counts).to_contain_text(f"{matches} zum Thema ({share}")
-                expect(page.locator(".atlas-time__topic").first).to_be_visible()
-
-            page.locator("#topic").select_option(label="Rezension")
-            expect(counts).to_contain_text("701 mit Themenangabe. 16 zum Thema")
-            page.locator("#toggle").press("Enter")
-            expect(page.locator("#from")).to_be_focused()
-            page.locator("#from").press("Escape")
-            expect(page.locator("#sidebar")).to_be_hidden()
-            expect(page.locator("#toggle")).to_be_focused()
-
-            page.locator("#atlas-collection-actions summary").press("Enter")
-            page.locator("#dataset").select_option("schoenbach")
-            expect(page.locator("#atlas-topic-profile")).to_be_hidden()
-            expect(page.locator(".atlas-event")).to_have_count(5)
-        finally:
-            context.close()
-
-    def atlas_spatial_comparison(self) -> None:
-        """Follow two sending places from the shared selection to one edition record."""
-        letters = json.loads(
-            (DOCS / "data" / "hsa-letters.json").read_text(encoding="utf-8")
-        )["letters"]
-        places = {"Graz": "2778067", "Wien": "2761369"}
-        years = (1907, 1913)
-        counts = Counter(
-            (letter["place_sent"].get("geonames_id"), letter["year"])
-            for letter in letters
-        )
-        totals = {
-            city: sum(counts[geo, year] for year in range(years[0], years[1] + 1))
-            for city, geo in places.items()
+            for code in ("de", "es")
         }
-
-        context = self.context()
-        try:
+        assert all(by_language.values()), (
+            "The HSA no longer contains both tested languages"
+        )
+        expected = by_language["de"]
+        expanded_count = len(expected) + len(by_language["es"])
+        filters = {
+            "json": "data/hsa-letters.json",
+            "view": "letters",
+            "yearMin": year,
+            "yearMax": year,
+            "place": graz,
+            "person": schuchardt,
+            "langs": "de",
+        }
+        with self.context() as context:
             page = context.new_page()
-            page.emulate_media(reduced_motion="reduce")
-            page.goto(
-                self.base
-                + f"atlas.html?dataset=hsa&camera=oblique&from={years[0]}&to={years[1]}"
-            )
-            spatial = page.locator("#view-spacetime")
-            oblique = page.locator("#perspective-oblique")
-            top = page.locator("#perspective-top")
-            expect(spatial).to_have_attribute("aria-pressed", "true")
-            expect(page.locator("#view-space")).to_be_hidden()
-            expect(oblique).to_have_attribute("aria-pressed", "true")
-            expect(top).to_have_attribute("aria-pressed", "false")
+            page.goto(f"{self.base}explore.html?{urlencode(filters)}")
+            _loaded(page)
+            _expect_selection(page, len(expected), "letters")
+            _open_view(page, "timeline")
+            if page.locator("#explore-sidebar").is_hidden():
+                page.locator("#sidebar-toggle").click()
+            if not page.locator('input[name="language"]').first.is_visible():
+                page.locator("#rail-lang-btn").click()
+            spanish = page.locator('input[name="language"][value="es"]')
+            if not spanish.is_visible():
+                page.locator("#rail-lang details summary").click()
+            spanish.check()
+            _expect_selection(page, expanded_count, "timeline")
+            assert set(parse_qs(urlparse(page.url).query)["langs"][0].split(",")) == {
+                "de",
+                "es",
+            }
 
-            primary = page.locator("#place")
-            comparison = page.locator("#compare-place")
-            page.locator("#toggle").click()
-            primary_value = primary.select_option(label="Graz")[0]
-            page.locator("#other-filters summary").click()
-            # HSA also labels the distinct Wienfluss authority record as Wien.
-            comparison_value = comparison.select_option(value=places["Wien"])[0]
-            expect(comparison.locator("option:checked")).to_have_text("Wien")
-            expect(comparison.locator('option[value="2761368"]')).to_have_text(
-                "Wien (Wienfluss)"
-            )
-            expect(page.locator("#summary-count")).to_have_attribute(
-                "data-count", str(sum(totals.values()))
-            )
-            for city, geo in places.items():
-                expect(
-                    page.locator("#atlas-comparison").get_by_text(
-                        f"{city} {totals[city]}", exact=True
+            # The language is a step of its own beside the view
+            def travel(move: str) -> None:
+                for _ in range(2):
+                    page.evaluate(
+                        "move => new Promise(done => { addEventListener('popstate', () => setTimeout(done, 50), { once: true }); history[move](); })",
+                        move,
                     )
-                ).to_be_visible()
-                count = counts[geo, 1913]
-                assert count > 0, f"The bundled HSA data no longer has {city} in 1913"
-                mark = page.locator(f'#map [data-geo="{geo}"][data-year="1913"]')
-                expect(mark).to_be_visible()
-                expect(mark).to_have_attribute(
-                    "aria-label", f"{city}, 1913, {count} Briefe"
-                )
 
-            graz = page.locator('#map [data-geo="2778067"][data-year="1913"]')
-            graz.press("Enter")
-            graz_count = counts[places["Graz"], 1913]
-            expect(page.locator(".spacetime-preview")).to_contain_text(
-                f"Graz, 1913: {graz_count} Briefe"
+            travel("back")
+            _expect_selection(page, len(expected), "letters")
+            assert parse_qs(urlparse(page.url).query)["langs"] == ["de"]
+            travel("forward")
+            _expect_selection(page, expanded_count, "timeline")
+            travel("back")
+            _expect_selection(page, len(expected), "letters")
+
+            json_export = json.loads(_download_export(page, "json"))
+            csv_export = _download_export(page, "csv")
+            assert csv_export.startswith(b"\xef\xbb\xbf")
+            rows = list(csv.DictReader(StringIO(csv_export.decode("utf-8-sig"))))
+            assert json_export["letterCount"] == len(expected)
+            assert Counter(row["id"] for row in rows) == Counter(
+                row["id"] for row in expected
             )
-            selection = page.locator("#summary-count")
-            expect(selection).to_have_attribute("data-count", str(sum(totals.values())))
-            page.locator("#export-menu summary").click()
-            with page.expect_download() as downloaded:
-                page.locator("#json").click()
-            contents = json.loads(downloaded.value.path().read_text(encoding="utf-8"))
-            assert contents["letterCount"] == sum(totals.values())
-            assert contents["atlasFilters"]["scope"] == "selection"
-            assert contents["atlasFilters"]["point"] is None
-            page.locator("#export-menu summary").click()
-
-            page.goto(page.url + "&record=o:hsa.letter.5744")
-            page.locator("#toggle").click()
-            page.locator("#other-filters summary").click()
-            source = page.locator(
-                '#detail a[href="https://gams.uni-graz.at/o:hsa.letter.5744"]'
+            assert Counter(row["url"] for row in rows) == Counter(
+                row["url"] for row in expected
             )
-            expect(source).to_be_visible()
-
-            target = graz.locator("rect.target")
-            projected_position = """rect => {
-                const svg = rect.ownerSVGElement;
-                const matrix = svg.getCTM().inverse().multiply(rect.getCTM());
-                const point = new DOMPoint(rect.x.baseVal.value, rect.y.baseVal.value);
-                const {x, y} = point.matrixTransform(matrix);
-                return [x, y];
-            }"""
-            initial = target.evaluate(projected_position)
-            graz.press("ArrowRight")
-            expect(graz).to_have_attribute("transform", re.compile(r"^translate"))
-            expect(graz).to_be_focused()
-            rotated = target.evaluate(projected_position)
-            assert abs(rotated[0] - initial[0]) > 0.1
-
-            for perspective in (top, oblique):
-                perspective.press("Enter")
-                expect(perspective).to_have_attribute("aria-pressed", "true")
-                expect(spatial).to_have_attribute("aria-pressed", "true")
-                expect(page.locator("#point-title")).to_have_text("Graz, 1913")
-                expect(source).to_be_visible()
-                expect(primary).to_have_value(primary_value)
-                expect(comparison).to_have_value(comparison_value)
-                expect(page.locator("#from")).to_have_value(str(years[0]))
-                expect(page.locator("#to")).to_have_value(str(years[1]))
-            restored = target.evaluate(projected_position)
-            assert all(
-                abs(a - b) < 0.1 for a, b in zip(rotated, restored, strict=True)
-            ), (rotated, restored)
-        finally:
-            context.close()
-
-    def atlas_map(self) -> None:
-        letters = json.loads(
-            (DOCS / "data" / "hsa-letters.json").read_text(encoding="utf-8")
-        )["letters"]
-        coordinates = json.loads(
-            (DOCS / "data" / "geonames_coordinates.json").read_text(encoding="utf-8")
-        )["coordinates"]
-        # All mappable HSA records have an entry in the bundled coordinate table.
-        mappable = sum(
-            letter["place_sent"].get("geonames_id") in coordinates for letter in letters
-        )
-        graz_1913 = sum(
-            letter["year"] == 1913
-            and letter["place_sent"].get("geonames_id") == "2778067"
-            for letter in letters
-        )
-        context = self.context()
-        try:
-            page = context.new_page()
-            page.emulate_media(reduced_motion="reduce")
-            tiles = "https://tiles.openfreemap.org/**"
-            page.route(tiles, lambda route: route.abort())
-            page.goto(self.base + "atlas.html?dataset=hsa&view=map")
-            counts = page.locator("#atlas-map-counts")
-            selection = page.locator("#summary-count")
-            canvas = page.locator("#atlas-map canvas.maplibregl-canvas")
-            expect(canvas).to_be_visible()
-            expect(page.locator("#view-spacetime")).to_have_attribute(
-                "aria-pressed", "true"
+            assert Counter(row["id"] for row in json_export["letters"]) == Counter(
+                row["id"] for row in expected
             )
-            expect(page.locator("#perspective-top")).to_have_attribute(
-                "aria-pressed", "true"
-            )
-            expect(page.locator("#view-space")).to_be_hidden()
-            expect(page.locator("#map")).to_be_hidden()
-            expect(selection).to_have_attribute("data-count", str(len(letters)))
-            expect(counts).to_have_attribute("data-mappable", str(mappable))
-            initial_visible = counts.get_attribute("data-visible")
-            assert initial_visible and 0 < int(initial_visible) < mappable < len(
-                letters
-            )
-
-            canvas.press("Equal")
-            expect(counts).not_to_have_attribute("data-visible", initial_visible)
-            expect(selection).to_have_attribute("data-count", str(len(letters)))
-            expect(counts).to_have_attribute("data-mappable", str(mappable))
-            offscreen = mappable - int(counts.get_attribute("data-visible"))
-            assert offscreen > 0
-
-            page.locator("#coverage").press("Enter")
-            quality = page.locator("#quality-items")
-            missing = f"{len(letters) - mappable:,}".replace(",", ".")
-            outside = f"{offscreen:,}".replace(",", ".")
-            expect(
-                quality.get_by_role(
-                    "button", name=f"Ohne kartierbaren Absendeort ({missing})"
-                )
-            ).to_be_visible()
-            expect(
-                quality.get_by_role(
-                    "button",
-                    name=f"Außerhalb des aktuellen Kartenausschnitts ({outside})",
-                )
-            ).to_be_visible()
-            page.locator("#dismiss-quality").press("Enter")
-
-            place = page.get_by_label("Absendeort", exact=True)
-            graz_value = place.select_option(label="Graz")[0]
-            for bound in ("from", "to"):
-                year = page.locator(f"#{bound}")
-                year.fill("1913")
-                year.press("Tab")
-            expect(selection).to_have_attribute("data-count", str(graz_1913))
-
-            basemap = page.get_by_role("button", name="Detaillierte Grundkarte")
-            expect(basemap).to_have_attribute("aria-pressed", "false")
-            with page.expect_request(tiles):
-                basemap.press("Enter")
-            expect(basemap).to_have_attribute("aria-pressed", "false")
-            expect(page.locator("#message")).to_contain_text(
-                "Grundkarte ist gerade nicht verfügbar"
-            )
-            canvas.press("Minus")
-            expect(canvas).to_be_visible()
-            expect(place).to_have_value(graz_value)
-            expect(page.locator("#from")).to_have_value("1913")
-            expect(page.locator("#to")).to_have_value("1913")
-            expect(selection).to_have_attribute("data-count", str(graz_1913))
-
-            page.locator("#open-evidence").press("Enter")
-            evidence = page.locator("#atlas-evidence")
-            evidence.get_by_role("searchbox").fill("Lacombe")
-            evidence.locator('[data-record="o:hsa.letter.5744"]').press("Enter")
-            expect(evidence.locator('a[href$="o:hsa.letter.5744"]')).to_be_visible()
-            expect(
-                evidence.get_by_text("Koordinatenquelle", exact=True)
-            ).to_be_visible()
-        finally:
-            context.close()
-
-    def atlas_map_fallback(self) -> None:
-        context = self.context()
-        try:
-            page = context.new_page()
-            page.route(
-                "**/vendor/maplibre-gl/maplibre-gl.js", lambda route: route.abort()
-            )
-            page.goto(self.base + "atlas.html?dataset=hsa&view=map&from=1913&to=1913")
-            svg = page.locator("#map")
-            graz = svg.locator('[data-geo="2778067"]')
-            graz.wait_for(timeout=30_000)
-            expect(page.locator("#atlas-map canvas")).to_have_count(0)
-            graz.press("Enter")
-            expect(page.locator("#point-title")).to_have_text("Graz, 1913")
-            expect(
-                page.locator('#record-list [data-record="o:hsa.letter.5744"]')
-            ).to_be_visible()
-        finally:
-            context.close()
-
-    def atlas_bullinger_months(self) -> None:
-        query = urlencode({"c": BULLINGER_CMIF, "d": "1545-01-01-1545-12-31"})
-        source = "https://correspsearch.net/api/v2.0/tei-json.xql?" + query
-        context = self.context()
-        try:
-            page = context.new_page()
-            page.goto(self.base + "atlas.html?" + urlencode({"source": source}))
-            page.locator("#atlas-month-chart").wait_for(timeout=150_000)
-            assert page.locator("#atlas-month-chart h1").inner_text() == "Briefe 1545"
-            assert page.locator("#atlas-month-chart [data-month]").count() == 12
-            assert page.locator("#view-time").get_attribute("aria-pressed") == "true"
-            assert page.locator("#view-space").is_visible()
-            assert not page.locator("#view-spacetime").is_visible()
-            month = page.locator('#atlas-month-chart [aria-disabled="false"]').first
-            key = month.get_attribute("data-month")
-            page.locator("#atlas-month-chart [role='listbox']").press("Enter")
-            assert month.get_attribute("aria-selected") == "true"
-            selection = page.locator("#summary-count").inner_text()
-            page.locator("#view-space").click()
-            expect(page.locator("#perspective-oblique")).to_be_hidden()
-            expect(page.locator("#perspective-top")).to_be_hidden()
-            assert page.locator("#summary-count").inner_text() == selection
-            page.locator("#view-time").click()
-            assert (
-                page.locator(f'[data-month="{key}"]').get_attribute("aria-selected")
-                == "true"
-            )
-            page.locator("#open-evidence").click()
-            assert page.locator("#atlas-evidence tbody tr").count() > 0
-        finally:
-            context.close()
+            assert {row["language"] for row in rows} == {"de"}
+            assert {row["id"]: row["sender_authority"] for row in rows} == {
+                row["id"]: (row.get("sender") or {}).get("authority") or ""
+                for row in expected
+            }
+            assert json_export["filters"]["person"] == schuchardt
+            assert json_export["filters"]["languages"] == ["de"]
+            assert json_export["source"]["source"] == "data/hsa-letters.json"
 
     def retired_start_page(self) -> None:
         """The addresses of the start page lead into the explorer and keep what it understands."""
@@ -3126,6 +2076,7 @@ class Smoke:
             "index.html",
             "atlas.html",
             "start.html",
+            "atlas.html?dataset=hsa&view=spacetime&from=1913&to=1913",
             "index.html?demo=true",
             "start.html?dataset=hsa#classic-preview",
         ):
@@ -3139,11 +2090,26 @@ class Smoke:
             page.wait_for_url("**/explore.html?*view=letters*")
             _loaded(page)
             expect(page.locator("#letter-modal")).to_be_visible()
-        page.goto(self.base + "atlas.html#upload-home")
-        expect(page.locator("#upload-home")).to_be_visible()
-        # The entry offers the collection search instead of example figures (design.md).
-        expect(page.locator("#collection-search-query")).to_be_visible()
-        expect(page.locator(".examples")).to_have_count(0)
+        # An Atlas link keeps only a query to correspSearch, which reads the same in the explorer
+        page.route(
+            "https://correspsearch.net/api/**",
+            lambda route: route.fulfill(
+                path=DOCS / "data/test-correspsearch.json",
+                content_type="application/json",
+            )
+            if "x=1&" in route.request.url + "&"
+            else route.fulfill(status=503, body=""),
+        )
+        for source, kept in (
+            (CS_QUERY, {"cs": [CS_QUERY]}),
+            (BULLINGER_CMIF, {"json": ["data/hsa-letters.json"]}),
+        ):
+            old = urlencode({"source": source, "view": "exchanges", "from": 1890})
+            page.goto(f"{self.base}atlas.html?{old}")
+            page.wait_for_url("**/explore.html?*view=overview*")
+            _loaded(page)
+            query = parse_qs(urlparse(page.url).query)
+            assert query == {"view": ["overview"], **kept}, page.url
         # Without the person index the search silently finds only HSA persons, so its absence fails.
         index = json.loads(
             (DOCS / "data/atlas/correspsearch-persons.json").read_text(encoding="utf-8")
@@ -3205,46 +2171,13 @@ def _checks(
             smoke.shared_filter_sidebar,
         ),
         (
-            "Atlas workspace: evidence, role filters, export and CMIF upload",
-            smoke.atlas_workspace,
-        ),
-        (
-            "Atlas space-time: Graz and Wien share the selection and keep the open letter",
-            smoke.atlas_spatial_comparison,
-        ),
-        (
-            "Atlas topic coverage, compact filters and corpus switching",
-            smoke.atlas_topic_coverage,
-        ),
-        ("Atlas catalogue and authority-ID entry points", smoke.atlas_discovery),
-        (
-            "Atlas entry: CMIF import by file and address",
-            smoke.atlas_entry_import,
-        ),
-        (
-            "Partial API imports preserve records and provenance in both views",
+            "A partial API import preserves its records and its source",
             smoke.partial_api_imports,
         ),
         (
-            "Atlas history restores public, bundled, and mixed local imports",
-            smoke.atlas_import_history,
-        ),
-        (
-            "Filter links, browser history, and exports agree in both views",
+            "Filter links, browser history, and exports agree",
             smoke.filter_history_and_exports,
         ),
-        ("Atlas pair export and local history", smoke.atlas_pair_export),
-        ("Atlas exchange, collection and connection views", smoke.atlas_metadata_views),
-        (
-            "Schönbach: linked authorities, both editions and the documented date conflict",
-            smoke.atlas_schoenbach_comparison,
-        ),
-        (
-            "Schönbach: alternative date changes the counts and is exported with its sources",
-            smoke.atlas_schoenbach_date_choice,
-        ),
-        ("Atlas map: coverage, camera, offline basemap and evidence", smoke.atlas_map),
-        ("Atlas map: SVG fallback with keyboard evidence", smoke.atlas_map_fallback),
         ("space-time keyboard follows filtered places", smoke.place_keyboard),
         (
             "classic space-time permalink restores map selection and letter evidence",
@@ -3269,6 +2202,10 @@ def _checks(
         (
             "own data by address, dropped files and file list, with the reason of a failure",
             smoke.import_dialog,
+        ),
+        (
+            "published letters found and opened from the dialog by keyboard",
+            smoke.published_letters_search,
         ),
         ("Back undoes one filter and closes an opened letter", smoke.back_undoes_one_step),
         ("Back returns to the previous view", smoke.back_returns_to_previous_view),
@@ -3379,12 +2316,6 @@ def _checks(
         ),
     ]
     if args.online:
-        checks.append(
-            (
-                "Bullinger 1545: live import and month selection",
-                smoke.atlas_bullinger_months,
-            )
-        )
         checks.append(
             (
                 "shared correspSearch link reloads the query",

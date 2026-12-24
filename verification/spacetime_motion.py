@@ -19,9 +19,9 @@ from playwright.sync_api import Page, Route, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 RENDERER = "js/spacetime-renderer.js"
-MODULES = (RENDERER, "js/atlas.js", "js/views/spacetime-view.js")
-DRAWS = ("drawAtlasMotion", "drawSpacetimeScene", "drawSpacetimeProfile")
-COUNTS = ("prepareAtlasMotion", "segmentsForRows", "makeSvg")
+MODULES = (RENDERER, "js/views/spacetime-view.js")
+DRAWS = ("drawSpacetimeScene", "drawSpacetimeProfile")
+COUNTS = ("segmentsForRows", "makeSvg")
 
 
 def _instrument(source: str) -> str:
@@ -131,7 +131,6 @@ def main() -> None:
         runner.chromium.launch(channel="chrome") as browser,
     ):
         for app, path, selector, ready in (
-            ("atlas", "atlas.html?dataset=hsa&view=spacetime", "#map", "#map .mark"),
             (
                 "classic",
                 "explore.html?json=data/hsa-letters.json&view=spacetime",

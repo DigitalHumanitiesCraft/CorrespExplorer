@@ -953,7 +953,7 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
             "US-01",
             "Laden Sie docs/data/hsa.xml als eigene Datei. Wie viele Briefe nennt der Explorer oder die Meldung?",
             xml_answer,
-            manual="Im Explorer über „Eigene Briefdaten öffnen“.",
+            manual="Im Explorer über „Briefdaten öffnen“.",
         )
     )
     add(
@@ -961,7 +961,7 @@ def build_tasks(data: dict, xml_text: str | None) -> list[Task]:
             "US-02",
             "Laden Sie bei lokalem Server die Adresse der Datei hsa.xml. Wie viele Briefe?",
             xml_answer,
-            manual="Im Explorer über „Eigene Briefdaten öffnen“, im Adressfeld die lokale URL von data/hsa.xml verwenden.",
+            manual="Im Explorer über „Briefdaten öffnen“, im Adressfeld die lokale URL von data/hsa.xml verwenden.",
         )
     )
     add(
