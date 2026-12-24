@@ -17,7 +17,7 @@ import {
 import { conflictingDay } from './letter-evidence.js';
 import { readDataset } from './session-dataset.js';
 import { BASKET_LIMITS } from './constants.js';
-import { debounce, escapeHtml, safeUrl, downloadFile, showToast, personKey, placeKey, isAllowedJsonPath, ignoreMissingStyleImages, settleWithoutMotion, letterRecipients } from './utils.js';
+import { debounce, escapeHtml, safeUrl, downloadFile, showToast, personKey, placeKey, isAllowedJsonPath, ignoreMissingStyleImages, settleWithoutMotion, letterSenders, letterRecipients } from './utils.js';
 import { dateSearchTerms, formatDateWithPrecision, formatSingleDate, formatPlaceName, sharedLetterLabel, plural } from './formatters.js';
 import { lettersToCsv, letterExportRow } from './export.js';
 import { readTokens } from './views/view-support.js';
@@ -972,7 +972,7 @@ function renderDetails(analysis = currentAnalysis()) {
     if (searchTerm) {
         // The shown date form (12.5.1938) and the ISO form both match
         letters = letters.filter(l =>
-            [l.sender?.name, recipientNames(l), l.place_sent?.name, l.signature, l.postmark, l.address,
+            [letterSenders(l).map(p => p.name).join('; '), recipientNames(l), l.place_sent?.name, l.signature, l.postmark, l.address,
                 ...dateSearchTerms(l)]
                 .some(value => (value || '').toLowerCase().includes(searchTerm))
         );

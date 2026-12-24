@@ -576,6 +576,22 @@ export const CMIFParserTests = {
             }
         },
         {
+            name: 'Jeder Absender in einer eigenen correspAction: alle Absender und das Datum der zweiten',
+            async run() {
+                // The record No-MM_K0036 of the Edvard Munch index, emunch.no
+                const xml = `<TEI xmlns="http://www.tei-c.org/ns/1.0"><teiHeader><profileDesc>
+                    <correspDesc key="No-MM_K0036">
+                    <correspAction type="sent"><persName ref="https://emunch.no/person.xhtml?id=pe51">Johan Borgen</persName></correspAction>
+                    <correspAction type="sent"><orgName ref="https://emunch.no/institution.xhtml?id=i88">Dagbladet</orgName><date when="1935-09-16"/></correspAction>
+                    <correspAction type="received"><persName ref="https://viaf.org/viaf/61624802/">Edvard Munch</persName></correspAction>
+                    </correspDesc></profileDesc></teiHeader></TEI>`;
+                const { letters: [letter], indices } = await parseCMIF(new File([xml], 'munch.xml'));
+                assert(letter.date === '1935-09-16' && letter.year === 1935, `Datum der zweiten Handlung erwartet, erhalten ${letter.date}`);
+                assert(letter.sender.name === 'Johan Borgen' && letter.senders?.length === 2, `Zwei Absender erwartet, erhalten ${JSON.stringify(letter.senders)}`);
+                assert(Object.values(indices.persons).some(p => p.name === 'Dagbladet' && p.as_sender === 1), 'Dagbladet steht im Personenregister');
+            }
+        },
+        {
             name: 'loadUrlDataset: Breite und Länge des Absendeorts aus der Koordinatentabelle',
             async run() {
                 const data = await loadUrlDataset('data/demo-showcase.xml');

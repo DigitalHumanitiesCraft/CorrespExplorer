@@ -8,7 +8,7 @@
 // other parts are of one neutral tone and take the colour of a language only while it is chosen.
 
 import { LETTER_FEATURES, LANGUAGE_COLORS, LANGUAGE_LABELS, NO_LANGUAGE, isRestLanguage } from '../constants.js';
-import { safeUrl, datedYearRange, axisYear, personKey, placeKey, letterRecipients, isKnownPlace } from '../utils.js';
+import { safeUrl, datedYearRange, axisYear, personKey, placeKey, letterParties, isKnownPlace } from '../utils.js';
 import { state } from '../state-manager.js';
 import { formatNumber as number } from '../formatters.js';
 import { readTokens } from './view-support.js';
@@ -152,7 +152,7 @@ export function personYearCounts(letters) {
     for (const letter of letters) {
         const year = axisYear(letter);
         if (!year) continue;
-        for (const key of new Set([letter.sender, ...letterRecipients(letter)].map(personKey))) {
+        for (const key of new Set(letterParties(letter).map(personKey))) {
             if (!key) continue;
             if (!persons.has(key)) persons.set(key, new Map());
             const years = persons.get(key);
@@ -539,6 +539,8 @@ function renderYears(filter) {
 
     const all = model.letters.length;
     setCount('dash-letters-count', ofLetters(deps.getFilteredLetters().length, all));
+    const selected = deps.getFilteredLetters();
+    setCount('dash-undated', gapText(selected.filter(l => axisYear(l) === null).length, selected.length, 'ohne genaues Jahr'));
     const dated = [...counts.values()].reduce((sum, stack) => sum + [...stack.values()].reduce((a, b) => a + b, 0), 0);
     // The chosen period stands once, as a mark in the line of the selection (rule 1)
     box.setAttribute('aria-label', `Briefe pro Jahr von ${model.first} bis ${model.last}, ${number(dated)} datierte von ${number(all)} Briefen, höchstens ${number(model.peak)} in einem Jahr. Pfeiltasten wählen ein Jahr, mit Umschalt einen Zeitraum, Eingabe setzt ihn, Escape hebt ihn auf.`);
@@ -878,7 +880,7 @@ function renderPersons(filter) {
     if (!box) return;
     const base = lettersBeside('person');
     const { persons, centre, oneSided } = model;
-    const ranked = topEntries(base, letter => [letter.sender, ...letterRecipients(letter)]
+    const ranked = topEntries(base, letter => letterParties(letter)
         .map(person => ({ key: personKey(person), name: person?.name })), Infinity);
     setCount('dash-persons-count', countOf(ranked.length, persons.size, 'Personen'));
     document.getElementById('dash-persons-note').textContent =
@@ -930,6 +932,8 @@ function renderPlaces(filter) {
     view.places.counts = counts;
     const shown = [...counts.values()].filter(p => p.count > 0).length;
     setCount('dash-places-count', countOf(shown, model.places.size, 'Absendeorte', 'Absendeorten'));
+    const onMap = [...counts.values()].reduce((sum, p) => sum + (model.asMap && p.lat === null ? 0 : p.count), 0);
+    setCount('dash-unplaced', gapText(base.length - onMap, base.length, model.asMap ? 'nicht auf der Karte' : 'ohne Ort'));
     if (model.asMap) drawMap(filter, counts); else placeRows(filter, counts);
 }
 
@@ -1177,6 +1181,11 @@ function renderFeatures(filter) {
         return button;
     }));
     if (focused) box.querySelector(`.dash-feature[data-key="${CSS.escape(focused)}"]`)?.focus();
+}
+
+// Letters a figure cannot show, said beside it once they are more than one in twenty
+export function gapText(missing, all, reason) {
+    return missing > all * 0.05 ? `${countOf(missing, all, 'Briefe', 'Briefen')} ${reason}` : '';
 }
 
 function setCount(id, text) {

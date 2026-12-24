@@ -82,8 +82,9 @@ export function aggregatePlaceYears(letters, placesIndex = {}) {
             lat = placesIndex[key]?.lat;
             lon = placesIndex[key]?.lon;
         }
-        lat = Number(lat);
-        lon = Number(lon);
+        // Number(null) is 0, which would put a place without coordinates off the coast of Africa
+        lat = parseFloat(lat);
+        lon = parseFloat(lon);
         if (!key || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
             withoutCoords++;
             continue;

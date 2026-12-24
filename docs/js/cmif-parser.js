@@ -473,7 +473,8 @@ function extractLetter(desc, index) {
     const id = desc.getAttribute('ref') || desc.getAttribute('key') || xmlId(desc) || xmlId(record) || `letter-${index + 1}`;
     const url = safeUrl(desc.getAttribute('ref')) || null;
 
-    const sentAction = getCorrespAction(desc, 'sent');
+    // A source may give each sender an action of its own and the date or place in only one of them
+    const sentActions = getCorrespActions(desc, 'sent');
 
     const receivedActions = getCorrespActions(desc, 'received');
     // Like receivedDates, count actions from one within this description.
@@ -492,9 +493,9 @@ function extractLetter(desc, index) {
             ...(el.getAttribute('type') && { type: el.getAttribute('type') }) }))
         .filter(place => place.name || place.ref);
     const recipient = recipients[0] || null;
-    const { sender, senders } = extractSenders(sentAction, recipients);
-    const { place: placeSent, postmark, placeText, alternatives } = extractPlace(sentAction);
-    const dateInfo = extractDate(sentAction);
+    const { sender, senders } = extractSenders(sentActions, recipients);
+    const { place: placeSent, postmark, placeText, alternatives } = extractPlace(sentActions);
+    const dateInfo = extractDate(sentActions);
     const addresses = extractAddresses(desc);
     const signature = extractSignature(record);
 
@@ -609,8 +610,10 @@ function citationText(bibl) {
     return cleanText(copy.textContent);
 }
 
-function directChildren(parent, localName) {
-    return parent ? [...parent.children].filter(el => el.namespaceURI === TEI_NS && el.localName === localName) : [];
+// Takes one element or, for the actions of one type, several in document order
+function directChildren(parents, localName) {
+    return [parents ?? []].flat().flatMap(parent => [...parent.children])
+        .filter(el => el.namespaceURI === TEI_NS && el.localName === localName);
 }
 
 /**
@@ -645,10 +648,6 @@ function extractAddresses(desc) {
  */
 function getCorrespActions(desc, type) {
     return [...desc.getElementsByTagNameNS(TEI_NS, 'correspAction')].filter(action => action.getAttribute('type') === type);
-}
-
-function getCorrespAction(desc, type) {
-    return getCorrespActions(desc, type)[0] || null;
 }
 
 // Patterns indicating unknown persons
@@ -753,8 +752,8 @@ function extractPersons(action) {
  * those a person stands before an organisation.
  * @returns {{sender: Object|null, senders: Array}}
  */
-function extractSenders(action, recipients) {
-    const all = extractPersons(action);
+function extractSenders(actions, recipients) {
+    const all = actions.flatMap(extractPersons);
     const key = p => p.id || p.name;
     const received = new Set(recipients.map(key));
     const others = all.filter(p => !received.has(key(p)));

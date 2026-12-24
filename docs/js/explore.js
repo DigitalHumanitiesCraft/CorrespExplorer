@@ -265,6 +265,8 @@ async function init() {
 
         allLetters = data.letters || [];
         datasetSource = data.sourceInfo || null;
+        // The two editions belong to the bundled holdings, not to a file of one's own
+        document.getElementById('spacetime-editions')?.classList.toggle('hidden', datasetSource?.type !== 'preprocessed');
         filteredLetters = allLetters;
         dataIndices = data.indices || {};
 
@@ -1337,7 +1339,11 @@ function updateUrlState(variantNavigation = false) {
     const personStep = newParams.get('view') === 'persons' && urlParams.get('person') !== newParams.get('person');
     // The menu leads from one comparison to that of another subject without a view in between
     const comparisonStep = newParams.get('view') === 'comparison' && urlParams.get('compareMode') !== newParams.get('compareMode');
-    if (historyReady && (viewChanged || variantNavigation || networkStep || personStep || comparisonStep)) {
+    // The first filter is a step too, so Back undoes it instead of leaving for the page before,
+    // which after an import is another holding
+    const unfiltered = new URLSearchParams();
+    const firstFilter = sameFilterParams(urlParams, unfiltered) && !sameFilterParams(newParams, unfiltered);
+    if (historyReady && (viewChanged || firstFilter || variantNavigation || networkStep || personStep || comparisonStep)) {
         window.history.pushState(entry, '', newUrl);
     } else {
         window.history.replaceState(entry, '', newUrl);

@@ -13,7 +13,7 @@
 // period stands as chosen against the whole and can be moved or released there.
 
 import { LANGUAGE_COLORS, LETTER_FEATURES, NO_LANGUAGE, languageLabel } from '../constants.js';
-import { escapeHtml, showToast, axisYear, isOffYearAxis, isMultiYearSpan, letterRecipients, personKey } from '../utils.js';
+import { escapeHtml, showToast, axisYear, isOffYearAxis, isMultiYearSpan, letterRecipients, letterParties, personKey } from '../utils.js';
 import { addLettersToBasket } from '../basket.js';
 import { state } from '../state-manager.js';
 import { renderDataTable, readTokens } from './view-support.js';
@@ -527,7 +527,7 @@ function renderUndatedBin(undated, byLang, order, maxCount, offAxis, chosen) {
     }).join('');
     bin.querySelector('.tv-bin__bar').style.height = `${Math.max(3, (undated.length / maxCount) * 100)}%`;
     bin.querySelector('.tv-bin__count').textContent = fmt(undated.length);
-    bin.querySelector('.tv-bin__label').textContent = label;
+    bin.querySelector('.tv-bin__label').textContent = offAxis.mixed ? 'ohne Jahr' : label;
 }
 
 /**
@@ -818,7 +818,7 @@ function sideNames(centre) {
 // The person object of the centre, for life dates and ages
 function centrePerson(centre) {
     for (const letter of deps.getAllLetters()) {
-        const person = [letter.sender, ...letterRecipients(letter)].find(p => personKey(p) === centre.key);
+        const person = letterParties(letter).find(p => personKey(p) === centre.key);
         if (person) return person;
     }
     return null;

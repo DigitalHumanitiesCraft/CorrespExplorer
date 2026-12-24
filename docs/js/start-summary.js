@@ -5,7 +5,7 @@
 // Schuchardt Archiv by preprocessing/build_examples.py, which ports this file rule by rule
 // (tests/browser/smoke.py compares both on the archive).
 
-import { personKey, letterRecipients, placeKey, isKnownPlace, axisYear } from './utils.js';
+import { personKey, letterSenders, letterRecipients, placeKey, isKnownPlace, axisYear } from './utils.js';
 import { NO_LANGUAGE } from './constants.js';
 
 const TOP_MENTIONS = 3;
@@ -50,7 +50,7 @@ export function letterTime(letter) {
 
 function letterParties(letter) {
     const parties = new Map();
-    [letter.sender, ...letterRecipients(letter)].forEach(person => {
+    [...letterSenders(letter), ...letterRecipients(letter)].forEach(person => {
         const key = personKey(person);
         if (key && !parties.has(key)) parties.set(key, person);
     });

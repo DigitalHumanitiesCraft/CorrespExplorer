@@ -12,7 +12,7 @@
 // nodes rebuilt on every scroll; the names are HTML options above it, so they keep focus, keyboard
 // and accessible names, and the pointer is matched to rows and years by geometry.
 
-import { escapeHtml, foldText, searchableText, debounce, axisYear, personKey, placeKey, letterRecipients, isUnknownPlaceName, subjectKey, subjectsByKey } from '../utils.js';
+import { escapeHtml, foldText, searchableText, debounce, axisYear, personKey, placeKey, letterParties, isUnknownPlaceName, subjectKey, subjectsByKey } from '../utils.js';
 import { state } from '../state-manager.js';
 import { formatShare, topicTotals } from './persons-view.js';
 import { renderDataTable } from './view-support.js';
@@ -453,7 +453,7 @@ function renderChoice() {
     const letters = deps.getFilteredLetters();
     const { ego } = datasetContext();
     const [nPersons, nPlaces, nRelated] = MARKS[geom?.narrow ? 'narrow' : 'wide'];
-    const persons = topEntries(letters, letter => [letter.sender, ...letterRecipients(letter)]
+    const persons = topEntries(letters, letter => letterParties(letter)
         .map(p => ({ key: personKey(p), name: p?.name }))
         .filter(p => p.key && p.key !== ego?.id), nPersons);
     const places = topEntries(letters, letter => (letter.place_sent && !isUnknownPlaceName(letter.place_sent.name)

@@ -5,7 +5,7 @@
 // index shapes differ between the CMIF parser (letter_count, {label, letter_count}) and the
 // preprocessed HSA JSON (letters_sent/letters_received, language strings, subjects with count).
 
-import { personKey, placeKey, isKnownPlace, letterRecipients, subjectsByKey } from './utils.js';
+import { personKey, placeKey, isKnownPlace, letterParties, subjectsByKey } from './utils.js';
 import { languageLabel } from './constants.js';
 
 function bump(map, key, init) {
@@ -37,7 +37,7 @@ export function summarizeCorpus(letters, indices = {}) {
         // A person seen once with and once without authority id stays two keys (ADR-001)
         // Once per letter, also for a person who is sender and recipient of it
         const seen = new Set();
-        for (const person of [letter.sender, ...letterRecipients(letter)]) {
+        for (const person of letterParties(letter)) {
             const key = personKey(person);
             if (!key || seen.has(key)) continue;
             seen.add(key);

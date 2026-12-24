@@ -218,6 +218,7 @@
                             <section class="dash-part" id="dash-time" aria-label="Zeit und Sprache">
                                 <div class="dash-head">
                                     <button type="button" class="dash-open" data-open="letters" aria-describedby="dash-open-timeline"><span class="dash-count" id="dash-letters-count">Briefe</span></button>
+                                    <span class="dash-gap" id="dash-undated"></span>
                                     <button type="button" class="dash-holding" id="dash-holding-open" aria-haspopup="true" aria-label="Herkunft und Datenlage des Bestands"><span id="dash-holding"></span> <i class="fas fa-circle-info" aria-hidden="true"></i></button>
                                 </div>
                                 <span class="visually-hidden" id="dash-open-timeline">öffnet die Briefliste</span>
@@ -231,7 +232,10 @@
                             </section>
                             <div class="dash-row">
                                 <section class="dash-part dash-part--places" id="dash-places" aria-label="Orte">
-                                    <button type="button" class="dash-open" data-open="map" aria-describedby="dash-open-places"><span class="dash-count" id="dash-places-count">Orte</span></button>
+                                    <div class="dash-head">
+                                        <button type="button" class="dash-open" data-open="map" aria-describedby="dash-open-places"><span class="dash-count" id="dash-places-count">Orte</span></button>
+                                        <span class="dash-gap" id="dash-unplaced"></span>
+                                    </div>
                                     <span class="visually-hidden" id="dash-open-places">öffnet die Orte</span>
                                     <div class="dash-figure dash-canvas" id="dash-places-figure" tabindex="0" role="group"><canvas aria-hidden="true"></canvas></div>
                                     <div class="dash-rows hidden" id="dash-place-rows" role="group" aria-label="Häufigste Absendeorte"></div>
@@ -299,7 +303,7 @@
                         <h2 class="view-header__title">Raum-Zeit</h2>
                         <p class="view-header__description">Die Absendeorte nach ihren Koordinaten, darüber die Jahre als Höhe. Pfeiltasten drehen die Figur, Plus und Minus zoomen, die Orte stehen auch als Liste unter der Figur.</p>
                         <div class="view-header__actions">
-                            <a href="edition-cube.html?record=schoenbach001">Schönbach in zwei Editionen</a>
+                            <a id="spacetime-editions" href="edition-cube.html?record=schoenbach001">Schönbach in zwei Editionen</a>
                             <div class="st-controls" id="spacetime-controls">
                                 <div class="st-segment" id="spacetime-cams" role="group" aria-label="Blickrichtung">
                                     <button type="button" class="st-btn" data-cam="schraeg" aria-pressed="true">Schräg</button>

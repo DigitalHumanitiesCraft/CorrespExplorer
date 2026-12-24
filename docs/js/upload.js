@@ -8,7 +8,7 @@ import { isCorrespSearchUrl } from './correspsearch-api.js';
 import { summarizeCorpus } from './research-paths.js';
 import { enrichPersonsBatch } from './wikidata-enrichment.js';
 import { resolveGeoNamesCoordinates, applyCoordinatesToData, analyzeCoordinateNeeds } from './geonames-enrichment.js';
-import { openModal, closeModal, enableModalKeyboard, isAllowedJsonPath } from './utils.js';
+import { openModal, closeModal, enableModalKeyboard, isAllowedJsonPath, letterParties } from './utils.js';
 import { VIEWS, LETTER_FEATURES } from './constants.js';
 import { initStartFigure, showOwnDataset } from './start-figures.js';
 
@@ -619,7 +619,7 @@ async function finalizeAndRedirect(data, sourceInfo, signal) {
 function extractEnrichablePersons(letters) {
     const persons = new Map();
     letters.forEach(letter => {
-        [letter.sender, ...(letter.recipients || [letter.recipient])].forEach(person => {
+        letterParties(letter).forEach(person => {
             if (person?.id && person?.authority && ['gnd', 'viaf'].includes(person.authority)) {
                 if (!persons.has(person.id)) {
                     persons.set(person.id, {

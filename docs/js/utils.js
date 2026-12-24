@@ -520,6 +520,11 @@ export function letterRecipients(letter) {
     return letter?.recipients || (letter?.recipient ? [letter.recipient] : []);
 }
 
+// Everyone who sent or received a letter, the leading sender first
+export function letterParties(letter) {
+    return [...letterSenders(letter), ...letterRecipients(letter)];
+}
+
 /**
  * A correspondent by key, as the letters name that person, also as second sender or recipient
  * @param {string} key - personKey of the person
@@ -706,7 +711,7 @@ export function buildIndices(letters) {
 
     for (const letter of letters) {
         seenInLetter = new Set();
-        countPerson(letter.sender, 'as_sender');
+        letterSenders(letter).forEach(sender => countPerson(sender, 'as_sender'));
         letterRecipients(letter).forEach(recipient => countPerson(recipient, 'as_recipient'));
 
         const placeId = placeKey(letter.place_sent);

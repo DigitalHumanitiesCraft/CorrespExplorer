@@ -24,6 +24,13 @@ export const SpacetimeTests = {
             }
         },
         {
+            name: 'aggregatePlaceYears: ein Ort ohne Koordinaten steht nicht bei 0/0',
+            run() {
+                const agg = aggregatePlaceYears([{ year: 1900, place_sent: { name: 'Oslo', geonames_id: '3143244', lat: null, lon: null } }], {});
+                assert(agg.withoutCoords === 1 && agg.places.length === 0, `Oslo ohne Koordinaten gezeichnet: ${JSON.stringify(agg.places)}`);
+            }
+        },
+        {
             name: 'aggregatePlaceYears: HSA zeichnet Briefe mit Jahr und Koordinaten je Ort und Jahr',
             async run() {
                 const response = await fetch('data/hsa-letters.json');

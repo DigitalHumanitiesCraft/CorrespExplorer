@@ -532,14 +532,16 @@ async function handleResolveCoordinates() {
         }
 
         const resolvedCount = Object.keys(coordinates).length;
-        showToast(`${resolvedCount} Orte erfolgreich georeferenziert`);
+        showToast(resolvedCount === missingIds.length ? `Alle ${resolvedCount} Orte haben jetzt Koordinaten`
+            : `Wikidata kennt Koordinaten für ${resolvedCount} von ${missingIds.length} Orten`);
 
         // Update banner
         updateMissingCoordinatesBanner();
 
     } catch (error) {
         console.error('Failed to resolve coordinates:', error);
-        showToast(`Fehler beim Auflösen: ${error.message}`);
+        showToast(`Koordinaten nicht geladen: ${error.message}`);
+    } finally {
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-globe"></i> Koordinaten nachladen';
     }

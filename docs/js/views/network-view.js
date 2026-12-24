@@ -1146,7 +1146,7 @@ const EGO_NARROW = 600;
 // Sender and recipients of a letter, each person once
 function letterParties(letter) {
     const parties = new Map();
-    [letter.sender, ...letterRecipients(letter)].forEach(person => {
+    [...letterSenders(letter), ...letterRecipients(letter)].forEach(person => {
         const key = personKey(person);
         if (key && !parties.has(key)) parties.set(key, person);
     });
@@ -1217,17 +1217,17 @@ export function buildEgoNetwork(letters, centreId) {
         parties.forEach((person, key) => { correspondents.add(key); note(key, person); });
         if (!parties.has(centreId)) return;
         centreLetters.push(letter);
-        const from = personKey(letter.sender);
         // The partner is the other side of a sender-recipient pair, as in the whole network;
-        // two recipients of the same letter did not write to each other
-        const others = from === centreId
+        // two senders or two recipients of the same letter did not write to each other
+        const sentByCentre = letterSenders(letter).some(s => personKey(s) === centreId);
+        const others = sentByCentre
             ? letterRecipients(letter).map(personKey).filter(k => k && k !== centreId)
-            : (from && from !== centreId ? [from] : []);
+            : letterSenders(letter).map(personKey).filter(Boolean);
         const time = letterTime(letter);
         new Set(others).forEach(key => {
             const p = partners.get(key) || { letters: 0, toCentre: 0, fromCentre: 0, first: null, firstYear: null, lastYear: null };
             p.letters++;
-            if (from === centreId) p.fromCentre++; else p.toCentre++;
+            if (sentByCentre) p.fromCentre++; else p.toCentre++;
             if (time !== null) {
                 if (p.first === null || time < p.first) p.first = time;
                 const year = Math.floor(time);

@@ -3,7 +3,7 @@
 
 import { addEntityToBasket, isInBasket } from '../basket.js';
 import { enrichPerson, formatLifeDates, formatPlaces, buildExternalLinks } from '../wikidata-enrichment.js';
-import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, mentionKeyIn, personAuthority, letterSenders, letterRecipients, foldText, searchableText, findCorrespondent } from '../utils.js';
+import { debounce, escapeHtml, safeUrl, openModal, closeModal, showToast, personKey, mentionKeyIn, personAuthority, letterSenders, letterRecipients, letterParties, foldText, searchableText, findCorrespondent } from '../utils.js';
 import { getPersonPrecisionClass } from '../formatters.js';
 import { elements } from '../dom-cache.js';
 import { authorityUrl, buildCorrespSearchUrl, detailRow, toggleBasketButton } from './view-support.js';
@@ -100,7 +100,7 @@ export function renderPersonsList() {
     // Each person in the colour of the most frequent language of their letters, as in the circle,
     // explained by the shared key above the list (rules 2 and 5)
     deps.renderLanguageKey?.(document.getElementById('persons-key'));
-    const languageOf = dominantLanguages(filtered, letter => [letter.sender, ...letterRecipients(letter)].map(personKey));
+    const languageOf = dominantLanguages(filtered, letter => letterParties(letter).map(personKey));
 
     const holding = deps.getAllLetters();
     if (comparisonHolding !== holding) {
@@ -374,7 +374,7 @@ function notInSelection(term, filtered) {
     if (!term || filtered.length === all.length) return '';
     const found = new Map();
     for (const letter of all) {
-        for (const person of new Map([...letterSenders(letter), ...letterRecipients(letter)].map(p => [personKey(p), p])).values()) {
+        for (const person of new Map(letterParties(letter).map(p => [personKey(p), p])).values()) {
             if (!personKey(person) || !searchableText(person.name || '').includes(term)) continue;
             const entry = found.get(personKey(person)) || { name: person.name, letters: 0 };
             entry.letters++;
@@ -390,7 +390,7 @@ export function topicTotals(letters) {
     const totals = new Map();
     for (const letter of letters) {
         const bare = !letter.mentions?.subjects?.length;
-        for (const key of new Set([...letterSenders(letter), ...letterRecipients(letter)].map(personKey))) {
+        for (const key of new Set(letterParties(letter).map(personKey))) {
             const entry = totals.get(key) || { all: 0, bare: 0 };
             entry.all++;
             if (bare) entry.bare++;
@@ -461,7 +461,7 @@ function personFacts(key) {
     const bump = (map, name) => { if (name) map.set(name, (map.get(name) || 0) + 1); };
     for (const letter of deps.getAllLetters()) {
         const recipients = letterRecipients(letter);
-        const isSender = personKey(letter.sender) === key;
+        const isSender = letterSenders(letter).some(s => personKey(s) === key);
         const isRecipient = recipients.some(r => personKey(r) === key);
         if (!isSender && !isRecipient) continue;
         if (letter.year) years.push(letter.year); else withoutYear++;
@@ -472,7 +472,7 @@ function personFacts(key) {
         }
         if (isRecipient) {
             received++;
-            if (!isSender) bump(counterparts, letter.sender?.name);
+            if (!isSender) letterSenders(letter).forEach(s => bump(counterparts, s.name));
         }
     }
     const top = (map, n) => [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
@@ -501,7 +501,7 @@ function showPersonDetail(personId) {
     // A person without an authority record is in no index; the letters still name it
     if (!person) {
         for (const letter of deps.getAllLetters()) {
-            person = [letter.sender, ...letterRecipients(letter)].find(p => personKey(p) === personId);
+            person = letterParties(letter).find(p => personKey(p) === personId);
             if (person) break;
         }
     }
