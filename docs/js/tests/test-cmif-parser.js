@@ -388,6 +388,25 @@ export const CMIFParserTests = {
         },
 
         {
+            name: 'Ein einzelnes Jahr weit außerhalb eines größeren Bestands verliert seine Stelle auf der Zeitachse',
+            async run() {
+                const cmif = years => `<TEI xmlns="http://www.tei-c.org/ns/1.0"><teiHeader><profileDesc>${years.map((year, i) =>
+                    `<correspDesc key="J${i}"><correspAction type="sent"><persName>Anna Muster</persName><date when="${year}-05-01"/></correspAction>` +
+                    `<correspAction type="received"><persName>Karl Beispiel</persName></correspAction></correspDesc>`).join('')}</profileDesc></teiHeader></TEI>`;
+                const flagged = async years => (await parseCMIFFiles([cmif(years)], null, ['jahre.xml'])).letters.filter(l => l.dateImplausible);
+                const run = Array.from({ length: 20 }, (_, i) => 1880 + i);
+                for (const slip of [1999, 1780]) {
+                    const found = await flagged([...run, slip]);
+                    assert(found.length === 1 && found[0].date === `${slip}-05-01` && found[0].year === null,
+                        `Nur ${slip} ist unplausibel, das Datum der Quelle bleibt, erhalten ${JSON.stringify(found.map(l => [l.date, l.year]))}`);
+                }
+                assert((await flagged([...run.slice(1), 1999])).length === 0, 'Ein Zwanzigstel des Bestands ist kein Ausreißer mehr');
+                assert((await flagged([...run, 1938])).length === 0, 'Eine Lücke unter vierzig Jahren gilt nicht als Fehler');
+                assert((await flagged([...run, 1939])).length === 1, 'Ab vierzig Jahren Lücke gilt das Jahr als unplausibel');
+            }
+        },
+
+        {
             name: 'Grazer Fälle: Weiterleitung bleibt erhalten, Datumsgrenze ohne Jahr, Registerkennung als Schlüssel',
             async run() {
                 const { letters, indices } = await parseCMIF('data/test-graz-cases.xml');
