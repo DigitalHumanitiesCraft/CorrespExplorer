@@ -70,6 +70,18 @@ export async function resolveGeoNamesCoordinates(geonamesIds, onProgress = null,
             cache[id] = coords; // Update cache
         }
 
+        // Wikidata often keeps only one of several GeoNames numbers of a town, so Zurich or Bern can
+        // be missing there; GeoNames knows every number of its own
+        const unknown = batch.filter(id => !batchResults[id]);
+        let asked = 0;
+        await Promise.all(Array.from({ length: 4 }, async () => {
+            while (asked < unknown.length && !signal?.aborted) {
+                const id = unknown[asked++];
+                const coords = await askGeoNames(id, signal);
+                if (coords) results[id] = cache[id] = coords;
+            }
+        }));
+
         processed += batch.length;
         if (onProgress) {
             onProgress(processed, total);
@@ -130,6 +142,22 @@ async function resolveBatch(geonamesIds) {
     }
 
     return results;
+}
+
+async function askGeoNames(id, signal) {
+    try {
+        const limit = AbortSignal.timeout(10_000);
+        const response = await fetch(`https://sws.geonames.org/${encodeURIComponent(id)}/about.rdf`,
+            { signal: signal ? AbortSignal.any([signal, limit]) : limit });
+        if (!response.ok) return null;
+        const rdf = new DOMParser().parseFromString(await response.text(), 'application/xml');
+        const value = tag => rdf.getElementsByTagNameNS('*', tag)[0]?.textContent;
+        const lat = parseFloat(value('lat'));
+        const lon = parseFloat(value('long'));
+        return Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon, name: value('name') || null } : null;
+    } catch {
+        return null;
+    }
 }
 
 /**

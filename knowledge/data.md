@@ -364,7 +364,7 @@ Normdaten-URIs sind der primäre Schlüssel für Abgleich und Aggregation, Anzei
 | Ort | GeoNames | `sws.geonames.org/{id}` | `parseGeoNamesRef()` |
 | Sprache | ISO 639-1 und Lexvo | `de`, `lexvo.org/id/iso639-3/{code}` | `extractLanguageCode()` |
 
-GeoNames liefert keine Koordinaten im CMIF. Sie kommen aus `docs/data/geonames_coordinates.json` und auf ausdrückliche Aktion aus Wikidata ([ADR-006](specification.md#adr-006-externe-dienste-nur-auf-ausdrückliche-aktion)). Für Personen mit VIAF- oder GND-URI holt die Wikidata-Anreicherung auf Klick Porträts, Lebensdaten und Berufe.
+GeoNames liefert keine Koordinaten im CMIF. Sie kommen aus `docs/data/geonames_coordinates.json` und auf ausdrückliche Aktion aus Wikidata und, wo Wikidata die GeoNames-Nummer nicht führt (etwa Zürich, Bern), aus GeoNames selbst ([ADR-006](specification.md#adr-006-externe-dienste-nur-auf-ausdrückliche-aktion)). Für Personen mit VIAF- oder GND-URI holt die Wikidata-Anreicherung auf Klick Porträts, Lebensdaten und Berufe.
 
 ## Workflow
 

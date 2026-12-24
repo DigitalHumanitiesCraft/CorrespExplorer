@@ -533,7 +533,7 @@ async function handleResolveCoordinates() {
 
         const resolvedCount = Object.keys(coordinates).length;
         showToast(resolvedCount === missingIds.length ? `Alle ${resolvedCount} Orte haben jetzt Koordinaten`
-            : `Wikidata kennt Koordinaten für ${resolvedCount} von ${missingIds.length} Orten`);
+            : `Koordinaten gefunden für ${resolvedCount} von ${missingIds.length} Orten`);
 
         // Update banner
         updateMissingCoordinatesBanner();
