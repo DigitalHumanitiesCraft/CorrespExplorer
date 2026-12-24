@@ -14,7 +14,7 @@ authors: [Christopher Pollin]
 template:
   name: Vorlage Plan
   url: https://dhcraft.org/Promptotyping/templates/plan.md
-related: [project, research-questions, data, design, architecture, evaluation]
+related: [project, research-questions, specification, data, design, architecture, evaluation]
 ---
 
 # Redesign plan
@@ -62,13 +62,22 @@ Gate 1, operator: which earlier visualizations they valued, choice of the guidin
 1. Interface plan for the slice, then the data preparation, the shared selection, the main view, the letter list, the single letter and the way to the edition, in German and English, with the full archive.
 2. Checks: module tests with real data, density and figure checks, a fresh reader, the tasks the slice covers, keyboard path, load time.
 
-Gate 2, operator: confirms the pattern from images and the local address.
+Gate 2, operator: confirms the pattern from images and the local address. The operator confirmed it on 24 December 2026 and then objected to the text and asked whether the result is better than before. The gate is open again and is passed with the start page of Phase 4b.
+
+### Phase 4b, start page redrawn
+
+1. Three drafts by independent designers with real letters of Schuchardt, Goethe, Brentano, and Gauss and Bessel. In progress.
+2. The comparison with the published page as described in [evaluation.md](evaluation.md#comparison-with-the-published-start-page). If no draft wins, new drafts are made.
+3. The operator sees the best draft beside the published page.
+4. Built into `docs/app/` with the counting, layout and tests of the slice, without explanatory sentences, for all holdings of [specification.md](specification.md#requirements).
+
+Beside it, and only with the operator's confirmation in this session, the general interface rules are shortened and sharpened. They live in the operator's vault and not in this repository.
 
 ### Phase 5, whole application
 
 Order of parts, each ended by tests, a look in the browser and a commit:
 
-1. Remaining arrangements and lenses of the main view.
+1. The exchange as second step, rows by place and topic, and holdings without a central person.
 2. Search across persons, places, topics and letters.
 3. Opening one's own files, addresses and published letters, adapting the views to what a holding contains.
 4. Collecting, export and shareable links, redirects of the old addresses.
@@ -99,4 +108,4 @@ Gate 3, operator: acceptance, and after it the decision on publishing.
 
 ## Limits of this plan
 
-Tests with language-model agents show whether tasks can be solved and where wording misleads. They do not show whether researchers find the tool valuable, and an earlier benchmark in this project was passed by a start page that the operator then judged to be a poor interface. First impression and beauty are therefore judged by the operator at each gate.
+Tests with language-model agents show whether tasks can be solved and where wording misleads. They do not show whether researchers find the tool valuable, and an earlier benchmark in this project was passed by a start page that the operator then judged to be a poor interface. First impression and beauty are therefore judged by the operator at each gate. The first slice showed that this is not enough, because the comparison with the published page has to come before the gate.

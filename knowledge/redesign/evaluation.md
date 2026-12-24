@@ -11,7 +11,7 @@ language: en
 created: 2026-12-24
 updated: 2026-12-24
 authors: [Christopher Pollin]
-related: [research-questions, data, design, architecture, plan]
+related: [research-questions, specification, data, design, architecture, plan]
 ---
 
 # Evaluation
@@ -76,9 +76,18 @@ The order of the tasks and the instruction to the testers stay the same. The sam
 
 The testers, readers and scorers are language-model agents. Passing shows that the interface can be understood and operated by them, and nothing about its value for research.
 
+### Comparison with the published start page
+
+Added on 24 December 2026 after the first slice. The seven criteria above ask whether tasks are solved, a figure is understood and pages are fast. None asks whether the new start page is better than the old one, and the slice was shown to the operator without that question being answered. The criteria stay as they were fixed, and this condition is added to them. It can only make passing harder.
+
+- Fresh viewers see the pictures of the published page and of the drafts in the same size and with the same holding, under neutral names and in changing order. They are not told which is which or that one is new.
+- Each says which one they would want to work with and why, what they learn from each at first sight, and what is weak in each. They judge before they read any task.
+- A draft goes to the operator only when most viewers prefer it to the published page. The operator sees both beside each other, with what became worse.
+- The viewers are language-model agents. Their preference sorts out weak drafts and does not stand for the judgement of the operator or of researchers.
+
 ### The first slice, an interim check
 
-This is no final result. One tester per task and language solved the eleven tasks the slice covers, and the main session, which knows the solutions, compared the answers. All were correct and none contained a wrong conclusion. Ten of eleven tasks took at most as many steps as the present median, in the last run of each language. Finding the letters of four persons in four years took 15 steps in German and 9 in English against 19, the Portuguese topic 8 and 6 against 34. Tasks t10, t13, t14 and t15 need parts of Phase 5.
+This is no final result. One tester per task and language solved the eleven tasks the slice covers, and the main session, which knows the solutions, compared the answers. All were correct and none contained a wrong conclusion. Ten of eleven tasks took at most as many steps as the present median, in the last run of each language. Finding the letters of four persons in four years took 15 steps in German and 9 in English against 19, the Portuguese topic 8 and 6 against 34. Tasks t10, t13, t14 and t15 need parts of Phase 5. The readers of the first look saw the explanatory sentences that the operator then rejected, so criterion 4 has to be tested again without them.
 
 The first screen appears within the limit for loading, and scrolling and dragging keep the full frame rate. The response to choosing a person depends on what else the machine does. Measured alternately under the same load, the new version answered in less than a third of the time of the public one. The files with `slice` in their name in `verification/evaluation/results/` hold the numbers.
 

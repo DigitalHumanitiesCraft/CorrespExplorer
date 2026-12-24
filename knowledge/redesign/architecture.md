@@ -11,7 +11,7 @@ language: en
 created: 2026-12-24
 updated: 2026-12-24
 authors: [Christopher Pollin]
-related: [project, data, design, evaluation, plan]
+related: [project, specification, data, design, evaluation, plan]
 ---
 
 # Architecture
@@ -57,6 +57,8 @@ Marks are drawn on a canvas and found again by geometry. Names, numbers, the sen
 
 The shipped letter file has 18.8 MB, 1.63 MB after compression, and is about 70 percent of the first load. The new interface reads `docs/data/hsa-compact.json` instead, a columnar form with shared persons, places and topics of 0.94 MB, 271 KB after compression. `preprocessing/build_compact_archive.mjs` produces it and stops when a letter expanded from it differs from the original in any field. The present file stays for old addresses and as the reference of the tests.
 
+The map of other holdings needs more coordinates than the present table has ([data.md](data.md#what-the-holdings-contain)). Planned is a table of places built in advance from the GeoNames export, loaded when a map is shown, so that no place of a user's file is asked for elsewhere. Its extent and size are not settled.
+
 Letters expanded from this form share their person and place objects. The functions that add coordinates write into these objects and have to be adapted.
 
 ## Reuse
@@ -96,6 +98,7 @@ Module tests in `verification/app/` run with `node --test`, import the productio
 |---|---|
 | The rows do not suit holdings without a central person | Tried in Phase 4 with Gauss and Bessel, Brentano and Goethe. The rows work, and design.md names what these holdings still need |
 | Historians read rows more slowly than a sorted table | The task set compares both, and the list beside the figure stays sortable |
-| The figure is beautiful and still not understood | Fresh readers before every presentation, researchers in Phase 6 |
+| The figure is beautiful and still not understood | Fresh readers without any explaining text before every presentation, researchers in Phase 6 |
+| A new start page solves tasks and convinces less than the old one | The comparison described in evaluation.md before anyone builds further |
 | Marks of three pixels are hard to hit | The target is the row in a year, and single letters are chosen close up or in the list |
 | Two languages double the text work | The text budget is small, and a test finds missing and unused entries |

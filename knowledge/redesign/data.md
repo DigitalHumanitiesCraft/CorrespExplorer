@@ -11,7 +11,7 @@ language: en
 created: 2026-12-24
 updated: 2026-12-24
 authors: [Christopher Pollin]
-related: [project, research-questions, design, architecture, evaluation]
+related: [project, research-questions, specification, design, architecture, evaluation]
 ---
 
 # Data
@@ -68,16 +68,37 @@ The application shows the uncertainty the source states and adds none. Resolutio
 
 An interval with only a start date can still look like an exact date, which is a known fault of the parser.
 
+## What the holdings contain
+
+Counted on 24 December 2026 from the CMIF files, as shares of all letters. A place counts when the file gives a GeoNames number. CMIF holds no coordinates, so the map depends on the table `docs/data/geonames_coordinates.json`, which was made for the Schuchardt archive.
+
+| Holding | Letters | Written by the central person | Exact day | GeoNames number | Coordinates in the table | Language |
+|---|---|---|---|---|---|---|
+| Letters to Goethe | 15,312 | 0 % | 88 % | 92 % | 78 % | 100 % |
+| Schuchardt | 11,576 | 21 % | 95 % | 95 % | 89 % | 100 % |
+| Hammer-Purgstall | 6,075 | 22 % | 97 % | 93 % | 66 % | 63 % |
+| Brentano | 3,087 | 55 % | 90 % | 81 % | 39 % | none |
+| Rollett | 2,814 | 14 % | four letters | 97 % | 83 % | none |
+| Boltzmann | 687 | 56 % | 66 % | 98 % | 79 % | none |
+| Gauss and Bessel | 193 | two persons | 98 % | 99 % | 50 % | 100 % |
+
+What follows for the application:
+
+- Time, persons and places can be shown for every one of these holdings. Languages and topics cannot be counted on. Stefan Zweig Digital, which is not in the table, has no GeoNames numbers, so the map too can be missing.
+- The missing coordinates are a gap of our table and not of the holdings. A larger table has to ship with the application, because a request to a service for every place would pass on what a user has loaded.
+- Direction separates nothing where all letters go to one person.
+- The figures describe seven holdings and no CMIF in general. Holdings with many central persons are missing from the count.
+
 ## Other holdings used for testing
 
 | Holding | Why it is used |
 |---|---|
-| Letters to Goethe | 15,312 letters, about 2,666 persons, date spans, mentions, no topics |
+| Letters to Goethe | about 2,666 persons, date spans, mentions, no topics |
 | Hammer-Purgstall, Brentano, Boltzmann | medium size around one person, undated letters or spans |
 | Rollett | dates almost only to the month, a year 9999 in the source |
 | Schönbach | small, one letter with a place of receipt |
 | Humboldt, Gauß and Bessel | exchanges of two persons, dates with one bound |
-| Stefan Zweig Digital | many files without GeoNames numbers, 35 letters in a wrong century. Its licence is unsettled, so it stays outside the repository |
+| Stefan Zweig Digital | no GeoNames numbers, 35 letters in a wrong century. Its licence is unsettled, so it stays outside the repository |
 
 Of the holdings studied, each with 600 letters or more has at least 97 percent of its letters around one person. Topics occur only in the Schuchardt archive. A holding with many central persons, such as the Theologenbriefwechsel with 18,993 letters, must work as well.
 

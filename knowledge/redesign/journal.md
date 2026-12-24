@@ -18,19 +18,47 @@ related: [plan]
 
 ## Open
 
-- The consent to the deletions listed in `research-artefacts/redesign-2026-12/loss-list.md` is not given. No old knowledge document is deleted until it is.
-- The operator first confirmed the pattern of the first slice and then objected to the amount of explanatory text (design.md, Rückmeldungen des Operators). No further view is built before the texts are settled. The proposal to change the interface rules and to redesign the slice with them waits for their answer.
-- The first readers saw pictures with the explanatory sentences. Whether the figure is understood without them is untested.
-- Open since the harvest: whether small built letters may be used in tests, although the project rule forbids them. Until a decision only real files are used.
-- Open since the harvest: the rule that equal letters in different files are named and never merged was decided by a session and never confirmed.
-- Whether the page on five letters in two Schönbach editions stays.
-- Not opened during the research: the chapter "Chronologies of the Republic of Letters" in Hotson and Wallnig (2019), which probably uses rows on a shared time axis.
+Waiting for the operator:
 
-- For Phase 5, found with other holdings: with two persons the one row has to fill the surface and the strip has to go. An exchange has to be chosen as a pair, because the heading can count letters of a person that do not involve the central one (Marty 1,407 against 1,367 in the row). The name and source of the holding are still fixed.
-- For Phase 5, found by testers: places are not found by their English names ("Geneva"), the note on letters without a year does not say who wrote them, the two year fields apply one after the other, and four persons have to be looked up one by one.
+- The changes to the global instructions, the interface skill and the interface rules in the vault. Another session passed on a yes, which this session does not treat as given until it is confirmed here.
+- The direction in plan.md, time, place and persons on the start page and the exchange as second step.
+- The consent to the deletions listed in `research-artefacts/redesign-2026-12/loss-list.md`. No old knowledge document is deleted until it is given.
+- Whether small built letters may be used in tests, although the project rule forbids them. Until a decision only real files are used.
+- The rule that equal letters in different files are named and never merged. A session decided it, and nobody confirmed it.
+- Whether the page on five letters in two Schönbach editions stays.
+- The stories in specification.md, which need researchers.
+
+In progress:
+
+- Three drafts of the start page, outside the repository until one is chosen. Then the comparison with the published page.
+- The slice in `docs/app/` still contains the explanatory sentences.
+
+For Phase 5:
+
+- With two persons the one row has to fill the surface, and the strip has to go. An exchange has to be chosen as a pair, because the heading can count letters of a person that do not involve the central one (Marty 1,407 against 1,367 in the row). The name and source of the holding are still fixed.
+- Places are not found by their English names ("Geneva"), the note on letters without a year does not say who wrote them, the two year fields apply one after the other, and four persons have to be looked up one by one.
+- A table of coordinates for holdings other than Schuchardt.
+- The Theologenbriefwechsel, a large holding with many central persons, is neither counted nor tried.
 - The final criteria on steps and on unknown tasks can only be checked when all parts are built.
 
+Candidates for removal, not removed:
+
+- "Results so far" in evaluation.md, because design.md says the same in "Why this idea".
+- Phases 1 to 3 in plan.md, because they are done and the journal records them.
+- "Guiding idea" to "The first slice" in design.md, once the operator has decided on the start page. What the rows do well has to move into the description of the exchange first.
+
+Not read: the chapter "Chronologies of the Republic of Letters" in Hotson and Wallnig (2019), which probably uses rows on a shared time axis.
+
 ## Entries
+
+### 2026-12-24 Knowledge core curated and distilled after the operator's objection
+
+- Trigger: the operator's call to curate and distill, after the objection to the first slice.
+- Found: no document of the redesign said what the start page has to show or that the figure must do without sentences. Two passages in design.md even asked for them. The seven pass criteria did not ask whether the new page is better than the old one.
+- Found: every one of seven holdings gives a GeoNames number for at least four fifths of its letters, while our table of coordinates covers between 39 and 89 percent of the letters.
+- Decided: specification.md added after its template, with requirements, stories as proposals and decisions. The comparison with the published page is a further condition beside the fixed criteria.
+- Corrected: the guiding idea is marked as doubted for the start page. The decision on decades now names the time figure, as the older specification does. The operator's statements of the evening are added verbatim.
+- Evidence: the counts were made from the CMIF files without application code. Kind of curation: against the project. Not grounded against outside sources.
 
 ### 2026-12-24 First slice built and tested
 

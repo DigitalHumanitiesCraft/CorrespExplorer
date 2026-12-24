@@ -41,6 +41,22 @@ Die Wissensbasis von CorrespExplorer richtet sich an Menschen und Coding-Agents,
 | [plan.md](plan.md) | Planning | Was ist offen, woher kommt es, und was wartet auf den Operator? | bei neuen Befunden, Entscheidungen und nach deren Erledigung |
 | [network-figures.md](network-figures.md) | Domain knowledge | Was lässt sich bei Briefdaten als Netz in Beziehung setzen, und welche Daten braucht es? | vor jeder Arbeit am Netzwerk |
 
+## Neubau
+
+Auf dem Zweig `redesign/2026-12` entsteht die Anwendung neu. Ihre Wissensbasis liegt in [redesign/](redesign/journal.md) und ist englisch. Die übrigen Dokumente dieses Index beschreiben die veröffentlichte Anwendung.
+
+| Pfad | Routing Question |
+|---|---|
+| [redesign/journal.md](redesign/journal.md) | Was ist offen, und wie kam es dazu? |
+| [redesign/plan.md](redesign/plan.md) | In welcher Reihenfolge wird gebaut, und wo entscheidet der Operator? |
+| [redesign/project.md](redesign/project.md) | Wofür ist die Anwendung da, und was gilt in jeder Fassung? |
+| [redesign/research-questions.md](redesign/research-questions.md) | Welche Fragen beantwortet sie? |
+| [redesign/specification.md](redesign/specification.md) | Was muss sie leisten, und woran erkennt man es am Bildschirm? |
+| [redesign/data.md](redesign/data.md) | Was enthalten die Bestände, und wie wird gezählt? |
+| [redesign/design.md](redesign/design.md) | Wie sieht sie aus, und was hat der Operator dazu gesagt? |
+| [redesign/architecture.md](redesign/architecture.md) | Wie ist sie gebaut? |
+| [redesign/evaluation.md](redesign/evaluation.md) | Woran wird sie gemessen? |
+
 ## Atlas
 
 Die zweite Oberfläche `atlas.html`, die Zeit, Karte, Briefwechsel und Bestandssuche neben dem Explorer anbot, entfernt am 24. Dezember 2026. Ihre Suche steht im Dialog „Briefdaten öffnen“ ([design.md](design.md#suche-nach-veröffentlichten-briefen)), was entfallen ist, in [specification.md](specification.md#mit-dem-atlas-entfallen). Den letzten Stand der Seite und ihrer Beschreibung enthält Commit `c1f6c3a`. „Klassischer Explorer“ meint in älteren Texten den Explorer im Unterschied zum Atlas.

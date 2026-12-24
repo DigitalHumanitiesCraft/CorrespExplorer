@@ -11,7 +11,7 @@ language: en
 created: 2026-12-24
 updated: 2026-12-24
 authors: [Christopher Pollin]
-related: [research-questions, data, design, architecture, evaluation, plan]
+related: [research-questions, specification, data, design, architecture, evaluation, plan]
 ---
 
 # Project
@@ -39,7 +39,7 @@ These rules hold for every version.
 | Decision | Reason | Decided by |
 |---|---|---|
 | Exploring one holding comes before comparing editions | The comparison served few cases and shaped the whole interface | operator, 29 November 2026 |
-| Who wrote to whom is the basic relation, and time is never grouped by decade | Decades hide pauses and beginnings | operator, 5 November 2026 |
+| Who wrote to whom is the basic relation, and the time figure is never grouped by decade | Decades hide pauses and beginnings | operator, 5 November 2026 |
 | The Atlas workspace and the start page are gone | "kann ganz weg" | operator, 24 December 2026 |
 | Desktop comes first, the phone gets a reduced and useful view | Researchers work at a desk | operator, 23 December 2026 |
 | The knowledge base is not served by the website | Only a curated build is meant for readers | operator |
@@ -49,7 +49,7 @@ These rules hold for every version.
 
 The tool began in October 2025 as a prototype on women in Goethe's correspondence and became a general CMIF explorer in November 2025. Views were then added almost daily and named by technique. No researcher's task preceded them. The operator's complaint about too many levels, too much text and too many links returned on at least eight dates, and each time single elements were trimmed. The start page was rebuilt about ten times and then deleted.
 
-Two conclusions guide the redesign. A new view needs a question before it gets a form, and an overloaded interface is answered by removing a level of structure and not by shortening its labels.
+Three conclusions guide the redesign. A new view needs a question before it gets a form. An overloaded interface is answered by removing a level of structure and not by shortening its labels. A figure that is not understood is redrawn and gets no sentence beside it. The first slice repeated the old pattern in this last point.
 
 ## Relation to other work
 

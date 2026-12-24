@@ -6,7 +6,7 @@ CorrespExplorer is a browser tool that shows letter metadata as a few large figu
 
 ## Redesign in progress
 
-On the branch `redesign/2026-12` the application is being rebuilt. For this work the knowledge core in `knowledge/redesign/` is authoritative and is written in English. Start with the section `## Open` of `knowledge/redesign/journal.md`, then `plan.md`, which holds phases and gates, and `design.md`, which holds the guiding idea and the operator's statements. The documents directly under `knowledge/` describe the present application, which stays runnable as the baseline of the evaluation until Phase 5. Nothing is pushed, merged, published or deleted from the knowledge base without the operator's explicit yes.
+On the branch `redesign/2026-12` the application is being rebuilt. For this work the knowledge core in `knowledge/redesign/` is authoritative and is written in English. Start with the section `## Open` of `knowledge/redesign/journal.md`, then `plan.md`, which holds phases and gates, `specification.md`, which holds what the application has to do, and `design.md`, which holds the interface and the operator's statements. The documents directly under `knowledge/` describe the present application, which stays runnable as the baseline of the evaluation until Phase 5. Nothing is pushed, merged, published or deleted from the knowledge base without the operator's explicit yes.
 
 ## Knowledge base
 

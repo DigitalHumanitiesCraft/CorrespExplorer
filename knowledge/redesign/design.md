@@ -16,7 +16,25 @@ related: [project, research-questions, data, architecture, evaluation, plan]
 
 # Design
 
-This document holds the guiding idea, the way people operate the application, the visual rules and the operator's feedback in their own words. The agent chose the guiding idea on 24 December 2026, after the operator had handed the choice back. The operator has not yet accepted it at the screen. The sketches named here are in `research-artefacts/redesign-2026-12/concept-sketches/`.
+This document holds the guiding idea, the way people operate the application, the visual rules and the operator's feedback in their own words. The agent chose the guiding idea on 24 December 2026, after the operator had handed the choice back. It is doubted as a start page since the evening of that day ([Start page under revision](#start-page-under-revision)). What the application has to do stands in [specification.md](specification.md). The sketches named here are in `research-artefacts/redesign-2026-12/concept-sketches/`.
+
+## Start page under revision
+
+Put beside the published overview in the same size, the first slice loses at first sight. This is the judgement of the agent that built it, made after the operator had asked whether the new version is better.
+
+| The published overview does better | The slice does better |
+|---|---|
+| When, from where, with whom and about what can be seen at once | Who wrote and who received, pauses and missing sides can be seen |
+| Time and map are large and need no explanation | Choice and letters stand together |
+| The surface is filled | Tasks take fewer steps, and the page loads faster |
+
+Proposed is a start page with time, place and persons, whose parts all answer a choice, and the exchange as the second step. Its colours, proportions and arrangement are open. Three drafts by designers who do not know of each other's work are being made with the letters of Schuchardt, Goethe, Brentano, and Gauss and Bessel. Until the operator decides, the sections from Guiding idea to The first slice describe the slice as it was conceived and built.
+
+What follows from the operator's objection for every draft:
+
+- No sentence explains the figure. The first slice carried a reading line, a legend in words at the first row, the counts of both directions in every row, and captions for the band, the order and the strip. Each had been added or reworded after a question of a test reader.
+- One element is clearly dominant, and the surface of the window is used.
+- The figure is judged beside the published page, never alone.
 
 ## Guiding idea
 
@@ -86,7 +104,7 @@ Where a holding lacks topics, coordinates or languages, the corresponding word i
 
 The first screen has one heading that states what is shown, one sentence with the two controls, the year band, the rows, and the strip of all exchanges. The bar on top holds the name of the holding, search, language and a menu with opening data, export, help and project. The list on the right appears with the first choice. There is no filter column, no row of tabs and no start page.
 
-Each text belongs to one of three groups. What is needed for reading the figure stands in the figure. A reservation that prevents a false conclusion stands one step away at the place it concerns, reachable by pointer, touch and keyboard. Everything else belongs in the help.
+Each text belongs to one of three groups. Names, numbers and labels stand at the marks. A reservation that prevents a false conclusion stands one step away at the place it concerns, reachable by pointer, touch and keyboard. Everything else belongs in the help.
 
 ## The first slice
 
@@ -137,6 +155,8 @@ Kept although readers asked about it: the years stand to the right of their line
 
 The density check of the desktop views stays within the limits for working surfaces. The view of a chosen person and of a topic is close to the limit for text elements, so nothing can be added there without removing something.
 
+The readers saw the pictures with the explanatory sentences. Whether the rows are understood without them is untested.
+
 Limits on this slice. The order of work puts other holdings, rows by place with the map, rows by topic, export and collecting into Phase 5. A trial with the letters of Gauss and Bessel, Brentano and Goethe showed that the rows work there and what is missing: with two persons the one row has to fill the surface and the strip has to go, and an exchange has to be chosen as a pair, because a person can also stand on letters to others.
 
 ## Visual rules
@@ -145,7 +165,7 @@ Limits on this slice. The order of work puts other holdings, rows by place with 
 - Rust means chosen or clickable and nothing else. Ink blue means data. Earlier versions used red for both and languages in colours that readers took for topics.
 - Language is shown by choice like a topic and has no permanent colours.
 - A position that encodes a value is never moved for legibility without a sign.
-- Marks of one kind have one size within a view, and the sentence above the figure says what a mark is.
+- Marks of one kind have one size within a view.
 - The axis is unbroken. A year without letters stays.
 - No line may be read as continuous contact. The base line of a row runs across the whole period, in the same pale tone in every row.
 - No sentence calls a gap a deficit of the partner's data. The interface says "without a year" or "no topic recorded".
@@ -217,7 +237,29 @@ Kurz danach, noch bevor weitergebaut war:
 
 > aber wi ekönne wir das in den skilsl udn claude.md und global wirklich verbessern. udn das ziel sidn wirklichs exzellente ui und design
 
-Stand: offen. Die Zustimmung gilt seit dem Einwand nicht mehr für die Texte der Oberfläche. Der Erklärsatz unter dem Titel, die Zeile „Schuchardt schrieb 289, erhielt 235“ an jedem Namen, „Alle Briefe je Jahr“, „Sortiert nach“ und die Beschriftung der schmalen Übersicht stehen noch am Bildschirm. Ihre Streichung ist vorgeschlagen, ebenso Änderungen an den globalen UI-Regeln und eine Neugestaltung danach. Beides wartet auf seine Antwort.
+Stand: offen. Die Zustimmung gilt seit dem Einwand nicht mehr für die Texte der Oberfläche. Der Erklärsatz unter dem Titel, die Zeile „Schuchardt schrieb 289, erhielt 235“ an jedem Namen, „Alle Briefe je Jahr“, „Sortiert nach“ und die Beschriftung der schmalen Übersicht stehen noch am Bildschirm.
+
+Auf den Vorschlag, die Regeln zu ändern und den CorrespExplorer danach neu zu gestalten, und in den Fragen dazu:
+
+> wieso gibt es so viel eregelnP
+
+> dann alle regelnkuratiern udn beim ui das schärfen damit zukünftig besser ui erzeugen udn dann corresp explorer DEUTLICH besser machen!
+
+> zeig mri nochmald as aktuelle ui
+
+> und das ist besser al das was wir hatten?
+
+Auf die Antwort, dass die neue Startseite schwächer ist als die veröffentlichte und dieser Vergleich vorher nicht gemacht wurde:
+
+> warum nicht?
+
+> udn damit könen allem CMIF daten sinnvoll visualisiert werden?
+
+> das nheißt du hast nie die mif daten angescahut ?
+
+> als erzeuge nun einen plan wo du den correspexpolorer deutlich ingesamt verbesserst
+
+Folge: Der Plan steht in plan.md, die Auszählung der Bestände in data.md, die Anforderungen stehen in specification.md. Drei Entwürfe für die Startseite sind in Arbeit. Dem Plan hat er in dieser Session nicht ausdrücklich zugestimmt. Eine andere Session gab ein Ja zu den Regeländerungen und zur Neugestaltung weiter.
 
 ### 2026-12-24, Antwort am ersten Halt
 
