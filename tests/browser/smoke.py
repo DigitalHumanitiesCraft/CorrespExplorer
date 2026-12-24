@@ -1278,8 +1278,8 @@ class Smoke:
                     f"{self.base}explore.html?view=persons&{HSA}"
                     "&person=17549012&yearMin=1911&yearMax=1911"
                 )
-                expect(page.locator(".pp-label").first).to_contain_text(
-                    "20 andere Briefe nennen"
+                expect(page.locator(".pp-row-name")).to_have_text(
+                    "In 20 anderen Briefen erwähnt"
                 )
                 assert not errors, errors
 
@@ -1353,7 +1353,7 @@ class Smoke:
             page.locator(".person-card", has_text="nur erwähnt").first.click()
             # Who names the person stands in the profile, not in a view of its own
             expect(page.locator(".pp-mentions")).to_contain_text(
-                re.compile("Uhlenbeck wird genannt von")
+                re.compile("Uhlenbeck wird erwähnt von")
             )
 
     def span_bin_and_map_hint(self) -> None:

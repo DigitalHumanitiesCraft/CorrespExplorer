@@ -42,11 +42,84 @@
     outline-offset: 2px;
 }
 
-.pp-readout {
-    min-height: 1.6em;
-    margin: var(--space-xs) 0;
+/* The name in the title is the filter; a second filter brings the line back */
+.main-content:has(> #persons-view.active.has-profile)
+    .workspace-selection:not(:has(.selection-mark ~ .selection-mark)) {
+    display: none;
+}
+
+.pp-figure {
+    position: relative;
+}
+
+/* What the column under the pointer or the focus holds */
+.pp-tip {
+    position: absolute;
+    z-index: 1;
+    margin: 0;
+    padding: 2px var(--space-sm);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.pp-row-name,
+.pp-pause,
+.pp-sign {
+    min-height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-link);
+    font: inherit;
+    cursor: pointer;
+}
+
+.pp-figure > :is(.pp-row-name, .pp-pause, .pp-sign) {
+    position: absolute;
+    white-space: nowrap;
+}
+
+.pp-row-name {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.pp-pause {
+    padding-inline: 4px;
+    font-size: 14px;
+}
+
+.pp-sign {
+    min-width: 24px;
     color: var(--color-text-light);
     font-size: var(--font-size-sm);
+}
+
+.pp-sign:hover {
+    color: var(--color-link);
+}
+
+:is(.pp-row-name, .pp-pause):hover {
+    text-decoration: underline;
+}
+
+:is(.pp-row-name, .pp-pause, .pp-sign):focus-visible {
+    outline: var(--border-focus);
+}
+
+.pp-clamp {
+    fill: none;
+    stroke: var(--color-text-light);
+    pointer-events: none;
+}
+
+.pp-info {
+    --menu-width: 24rem;
+    padding: var(--space-sm) var(--space-md);
 }
 
 .pp-figure svg {
@@ -80,6 +153,13 @@
 .pp-year {
     fill: var(--color-text-light);
     font-size: 12px;
+}
+
+.pp-peak {
+    paint-order: stroke;
+    stroke: var(--color-bg);
+    stroke-width: 3px;
+    pointer-events: none;
 }
 
 .pp-axis {
@@ -131,6 +211,11 @@
     margin: 0 0 var(--space-xs);
     font-size: var(--font-size-sm);
     line-height: var(--line-height-base);
+}
+
+.pp-note--subjects > .pp-link {
+    margin-inline-end: var(--space-md);
+    text-align: start;
 }
 
 .pp-note--quiet {

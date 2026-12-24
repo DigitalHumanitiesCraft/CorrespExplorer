@@ -169,10 +169,14 @@ Aus der [Analyse vom 22. Dezember 2026](../research-artefacts/ui-analysis-2026-1
 
 ### Erklärende Sätze in den übrigen Ansichten
 
-Der Operator will Erklärungen aus der Fläche haben, in ein Zeichen, einen Tooltip oder das Element selbst ([Wortlaut](design.md#2026-12-22-übersicht-mit-gelben-markierungen)). In der Übersicht ist das umgesetzt. Sichtbar sind solche Sätze noch hier, geändert wird nach seinem Urteil über die Übersicht:
+Der Operator will Erklärungen aus der Fläche haben, in ein Zeichen, einen Tooltip oder das Element selbst ([Wortlaut](design.md#2026-12-22-übersicht-mit-gelben-markierungen)). In der Übersicht und im Personenprofil ist das umgesetzt. Sichtbar sind solche Sätze noch hier, geändert wird nach seinem Urteil über die Übersicht:
 
 - Briefe: was „von“ und „an“ bedeuten.
-- Personenprofil: Bedienung der Säulen, fehlende Gegenbriefe, Fußnoten in der Zeile der Erwähnungen.
+- Ortsliste: zwei Hinweissätze und „Koordinaten nachladen“ über der Liste.
+- Vergleich: Summen in Kästen, an den Säulen und noch einmal darunter.
+- Personenliste: zwei Zeilen und drei Bedienelemente je Person.
+- Zeit: der Satz zu Briefen, die keinem Quartal zuzuordnen sind.
+- Themen: Länge der Legende.
 - Netzwerk: Lesart von Winkel und Abstand.
 - Karte: Kreisgröße, Zusammenfassung und Farbe.
 - Kalender: Bedeutung der untersten Zeile.
