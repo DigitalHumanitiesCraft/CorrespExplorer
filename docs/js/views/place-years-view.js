@@ -33,8 +33,8 @@ export function placeShade(count) {
 /**
  * @param {Object} dependencies
  * @param {Function} dependencies.getRole - 'sent' or 'received'
- * @param {Function} dependencies.choosePlace - (key, year) sets the filter of the role and opens the letters
- * @param {Function} dependencies.releasePlace - releases the chosen place with its year
+ * @param {Function} dependencies.choosePlace - (key, year) sets the filter of the role and opens the letters; an undefined year leaves that filter as it is
+ * @param {Function} dependencies.releasePlace - (withYear) releases the chosen place, and its year where the figure set it
  * @param {Function} dependencies.openPlace - shows a place in the place list
  */
 export function initPlaceYearsView(dependencies) {
@@ -250,10 +250,24 @@ function hideYear() {
     el('py-cursor')?.remove();
 }
 
+// Whether the year filter was set by a cell here; one set elsewhere is the reader's own and stays
+let yearFromCell = false;
+
 /** Choose a place, or one of its years; the same choice again releases it */
 function choose(place, year) {
-    if (place.key === model.chosen && year === (model.chosenYear ?? null)) deps.releasePlace();
-    else deps.choosePlace(place.key, year);
+    const ownYear = yearFromCell ? model.chosenYear ?? null : null;
+    if (place.key === model.chosen && (year === ownYear || (year !== null && year === model.chosenYear))) release(year !== null);
+    else {
+        const clears = year === null && yearFromCell;
+        yearFromCell = year !== null;
+        deps.choosePlace(place.key, year === null && !clears ? undefined : year);
+    }
+}
+
+function release(withYear) {
+    const year = withYear || yearFromCell;
+    yearFromCell = false;
+    deps.releasePlace(year);
 }
 
 function onClick(event) {
@@ -279,7 +293,7 @@ function onClick(event) {
 function onKey(event) {
     if (event.key === 'Escape' && model.chosen) {
         event.preventDefault();
-        deps.releasePlace();
+        release(false);
         return;
     }
     const name = event.target.closest('.py-name');

@@ -41,12 +41,17 @@ Auf einem anderen Rechner weiterarbeiten:
 Ohne Entscheidung möglich:
 
 - Der Ladefortschritt einer Person aus correspSearch, der erste offene Punkt unter [Aussagen der Oberflächen](plan.md#falsche-oder-irreführende-aussagen-der-oberflächen), den er nicht entscheiden muss.
-- `CLAUDE.md` beschreibt noch den Atlas als zweite Oberfläche und nennt den Prüfbefehl `check-reading.mjs`, der nur am Stand `c1f6c3a` läuft.
 - Briefzahl je Person im Register der Suche nach veröffentlichten Briefen ([plan.md](plan.md#abschluss-von-0100)). Der Lauf dauert mehrere Stunden und teilt sich das Rate-Limit von correspSearch mit dem Browser.
 - Die [ausstehenden Prüfungen](plan.md#ausstehende-prüfungen), soweit der Rechner sie zulässt.
 - Aus der Erprobung mit fremden Beständen (Eintrag 2026-12-24) offen: Der Vergleich zweier Zeiträume nennt keine häufigsten Personen. Wikidata-Verweise gelten nicht als Normdaten. Das Netzwerk zeigt bei Beständen um eine Person kaum mehr als die Liste.
 
 ## Einträge
+
+### 2026-12-24 Unabhängige Durchsicht des Umbaus
+
+- Anlass: Ein Subagent ohne Vorwissen prüfte den zusammengeführten Umbau (`e6337ab`) im Code und im Browser.
+- Korrigiert: Daten ohne Jahr (`--06-03`) in leeren Datumselementen gingen verloren. Genannte mit Kennung standen neben denselben Korrespondenten mit Editionskennung doppelt in der Personenliste (Jean Paul, 15 Personen). „Nach Jahren“ löschte beim Klick auf einen Ort einen anderswo gesetzten Jahresfilter. Bestände nur mit Empfangsorten öffneten leer. Ein Rollenwechsel bei verborgener Karte berechnete den Ausschnitt ohne Kartengröße. Ein Schritt zurück in eine früher geöffnete Datei zeigt jetzt einen Hinweis.
+- Geblieben: Die Kästchen „Vergleich“ und die GeoNames-Nummer hinter gleichnamigen Orten erklären sich einem neuen Leser nicht von selbst.
 
 ### 2026-12-24 Orte nach Jahren statt Raum-Zeit, Empfangsorte auf der Karte
 

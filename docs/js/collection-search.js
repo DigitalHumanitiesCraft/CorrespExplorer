@@ -254,17 +254,20 @@ async function search() {
         const candidates = [...[...unique.values()].slice(0, 10), ...files.slice(0, MAX_FILES)];
         // The hits appear at once; their counts fill in as correspSearch answers, then the list is
         // sorted by letters. Two attempts per hit: a single rate-limit answer is waited out, a
-        // service that stays down is reported after a few seconds.
+        // service that stays down is named with the first failure and given up after all hits.
         if (signal.aborted) return;
         candidates.forEach(item => { item.total = undefined; });
         options = [...held, ...candidates];
         renderList();
         status.textContent = 'Briefe werden in correspSearch gezählt …';
+        let answered = false;
         const totals = await limited(candidates.map(item => () => count(queryFor(item, { withRole: false, period: null }), signal, 2)),
             (index, result) => {
                 if (signal.aborted) return;
                 const item = candidates[index];
                 item.total = result instanceof Error ? null : result?.total ?? 0;
+                answered ||= !(result instanceof Error);
+                if (!answered) status.textContent = 'correspSearch antwortet nicht, neuer Versuch …';
                 const row = document.getElementById('collection-search-option-' + options.indexOf(item));
                 if (row) {
                     row.querySelector('.collection-search__count').textContent = countText(item);

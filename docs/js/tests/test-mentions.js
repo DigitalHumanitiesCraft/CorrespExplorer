@@ -12,7 +12,7 @@ import { topicTotals } from '../views/persons-view.js';
 import { lettersOfPeriod } from '../views/exchange-year-chart.js';
 import { mondayOf } from '../views/calendar-history.js';
 import { exchangeYears, indexExchanges } from '../exchange-analysis.js';
-import { foldText, letterRecipients, letterSenders, mentionKeyIn, personCounts, personKey } from '../utils.js';
+import { foldText, letterRecipients, letterSenders, mentionKeyIn, onlyMentioned, personCounts, personKey } from '../utils.js';
 
 let hsa = null;
 async function hsaLetters() {
@@ -95,6 +95,22 @@ export const MentionsTests = {
                 const matches = mentionedMatches(await hsaLetters(), foldText('Saussure'));
                 assert(matches[0]?.name === 'Saussure, Ferdinand de' && matches[0].count === 37, '37 Briefe nennen Saussure');
                 assert(mentionedMatches(await hsaLetters(), 'sa').length === 0, 'zwei Zeichen sind noch keine Suche');
+            }
+        },
+        {
+            // Henriette von Knebel in the CMIF file of the Jean Paul edition: the letter names her by
+            // the reference of the edition, the mentions by an authority id
+            name: 'personCounts: eine Korrespondentin mit Editionskennung steht mit ihren Nennungen einmal',
+            run() {
+                const writer = { name: 'Knebel, Henriette von', id: null, localRef: 'JP-002147' };
+                const mention = { name: 'Knebel, Henriette von', id: '116250933' };
+                const letters = [
+                    { sender: writer, recipient: { name: 'Richter, Caroline', id: '1' } },
+                    { sender: { name: 'Jean Paul', id: '2' }, recipient: { name: 'Otto, Christian', id: '3' }, mentions: { persons: [mention] } }
+                ];
+                const entries = [...personCounts(letters, mentionKeyIn(letters)).values()].filter(e => e.person.name === writer.name);
+                assert(entries.length === 1 && entries[0].sent === 1 && entries[0].mentions === 1, 'ein Eintrag');
+                assert(onlyMentioned(letters).size === 0, 'sie ist nicht nur erwähnt');
             }
         },
         {

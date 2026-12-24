@@ -900,7 +900,7 @@ function extractDate(action, { preserveSingle = false } = {}) {
         cert: dateEl.getAttribute('cert')
     });
     const content = cleanText(dateEl.textContent);
-    const text = isNoDate(content) ? info.text || null : content;
+    const text = !content || isNoDate(content) ? info.text || null : content;
     const supplied = dateEls.find(el => el !== dateEl && !hasValue(el) && isInferred(el)
         && !isNoDate(cleanText(el.textContent)) && cleanText(el.textContent) !== content);
     return {

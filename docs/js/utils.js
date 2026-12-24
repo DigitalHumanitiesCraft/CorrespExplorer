@@ -454,7 +454,7 @@ export function classifyDate({ when, from, to, notBefore, notAfter, cert } = {})
 
     // "--07-29" and "--02" name a day or month of an unknown year. That is no point on the axis;
     // the letter keeps the statement as a date in words
-    const partial = String(dateStr || '').match(/^--(\d{2})(?:-(\d{2}))?$/);
+    const partial = String(dateStr || '').match(/^--(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?$/);
     if (partial) {
         const month = new Date(Date.UTC(2000, Number(partial[1]) - 1, 1)).toLocaleDateString('de-DE', { month: 'long', timeZone: 'UTC' });
         return {
@@ -634,23 +634,23 @@ const mentionKeys = new WeakMap();
 /**
  * Key of a mentioned person within one holding. The source may give a mention an id while the letters
  * name the same correspondent without one; the identical name joins the two, and the person keeps the
- * key of the correspondent, which is the name.
+ * key of the correspondent: its reference within the edition, or the name.
  * @param {Array} letters - all letters of the holding, not a selection
  * @returns {function(Object): string}
  */
 export function mentionKeyIn(letters) {
     if (!mentionKeys.has(letters)) {
         const own = new Set();
-        const namedWithoutId = new Set();
+        const withoutId = new Map();
         for (const letter of letters) {
             for (const person of [...letterSenders(letter), ...letterRecipients(letter)]) {
                 own.add(personKey(person));
-                if (person && !person.id) namedWithoutId.add(person.name);
+                if (person && !person.id && !withoutId.has(person.name)) withoutId.set(person.name, personKey(person));
             }
         }
         mentionKeys.set(letters, person => {
             const key = personKey(person);
-            return key && !own.has(key) && namedWithoutId.has(person.name) ? person.name : key;
+            return key && !own.has(key) && withoutId.has(person.name) ? withoutId.get(person.name) : key;
         });
     }
     return mentionKeys.get(letters);
@@ -694,20 +694,14 @@ export function personCounts(letters, keyOf = personKey) {
  * @returns {Map<string, {key: string, person: Object, letters: number}>}
  */
 export function onlyMentioned(letters) {
-    const own = new Set();
-    const namedWithoutId = new Set();
-    for (const letter of letters) {
-        for (const person of [...letterSenders(letter), ...letterRecipients(letter)]) {
-            own.add(personKey(person));
-            if (person && !person.id) namedWithoutId.add(person.name);
-        }
-    }
+    const own = new Set(letters.flatMap(letter => [...letterSenders(letter), ...letterRecipients(letter)]).map(personKey));
+    const keyOf = mentionKeyIn(letters);
     const result = new Map();
     for (const letter of letters) {
         const keys = new Set();
         for (const person of letter.mentions?.persons || []) {
-            const key = personKey(person);
-            if (!key || isUnnamedPerson(person) || keys.has(key) || own.has(key) || namedWithoutId.has(person.name)) continue;
+            const key = keyOf(person);
+            if (!key || isUnnamedPerson(person) || keys.has(key) || own.has(key)) continue;
             keys.add(key);
             const entry = result.get(key);
             if (entry) entry.letters++;
