@@ -128,7 +128,7 @@ Bestände suchen lädt eine aus dem offiziellen CMIF-Verzeichnis erzeugte Liste.
 
 Die Brieftabelle in der gemeinsamen Fußzeile folgt der Auswahl. Der einzelne Brief nennt Rollen, Zeit, Orte, Quelle, Drucknachweis und, soweit vorhanden, einen TEI-Volltextlink. Die Link-Suche führt zur Volltextsuche von correspSearch. Eine Volltextindizierung innerhalb des CorrespExplorers ist offen. Die Metadatensuche der Brieftabelle arbeitet lokal.
 
-`index.html` leitet ohne Parameter auf `atlas.html` weiter. Der Einstieg zeigt neben Suche und Import das Jahresprofil des Hugo Schuchardt Archivs und ein Verzeichnis der Ansichten, die in den klassischen Explorer führen.
+`index.html` leitet in die Übersicht des Explorers. Der Einstieg unter `atlas.html#upload-home` zeigt neben Suche und Import das Jahresprofil des Hugo Schuchardt Archivs und ein Verzeichnis der Ansichten, die in den klassischen Explorer führen.
 
 ## Prüffälle für die Wahl der Darstellung
 

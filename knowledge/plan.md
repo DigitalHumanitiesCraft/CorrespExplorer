@@ -110,11 +110,6 @@ Der neue Einstieg stürzte am 22. Dezember 2026 in der schmalen Ansicht dreimal 
 
 Ein Befund ohne Datum stammt aus den Prüfungen vom 14. bis 29. November 2026 und ist seither nicht nachgestellt.
 
-### Startfigur
-
-- Die Themenkachel zeigt bei verschiedenen Briefen dieselben drei Zeilen, nur die Markierung wandert (Beobachtung an den Briefen `o:hsa.letter.654` und `o:hsa.letter.3994`). Eine Fachleserin schrieb am 20. November 2026, bei den Themen passiere nichts, wenn man eine andere Person wählt. Dass sie diese Stelle meinte, ist eine Zuordnung der koordinierenden Session. Im Explorer filtert die Personenwahl die Themen.
-- Ein Link auf einen lokal eingebundenen Bestand führt in einem neuen Tab auf die Startseite mit einer Begründung, die nicht zutrifft (Durchsicht).
-
 ### Daten und Parser
 
 - Ein Intervall mit nur einem Anfangsdatum steht unmarkiert wie ein genaues Datum, und ein von der Edition erschlossener Tag zählt im Atlas als tagesgenau (Prüfung, 22. Dezember 2026).

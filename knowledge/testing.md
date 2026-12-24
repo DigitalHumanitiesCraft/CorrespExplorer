@@ -186,7 +186,7 @@ Der feste Forschungsaufgabensatz ergab 35 automatische Bestätigungen und 22 Auf
 | Ebene | Werkzeug | Fehlerklasse, die nur sie sieht |
 |---|---|---|
 | Modultests | `docs/test.html` mit den Suites aus `docs/js/tests/run-all-tests.js` | falsche Logik in Parser, Zählung, Filter, URL-Zustand, Export, Geometrie der Figuren |
-| Smoke-Test | `tests/browser/smoke.py` (Playwright, Chrome headless) | Fehler, die nur die geladene Seite zeigt: Laden, Konsole, Navigation, Historie, Export, Startfigur |
+| Smoke-Test | `tests/browser/smoke.py` (Playwright, Chrome headless) | Fehler, die nur die geladene Seite zeigt: Laden, Konsole, Navigation, Historie, Import, Export |
 | Korpusprüfung | `verification/check-corpus.mjs` | Parserfehler an einem ganzen echten Bestand, der nicht gebündelt werden darf |
 | Messung | Dichtemessung des ersten Bildschirms, Kontrastrechnung, Bildrate | zu viele Ebenen und Flächen, zu geringer Kontrast, langsames Zeichnen |
 | Aufgabenprüfung | Agenten mit Browser, fester Aufgabensatz (`verification/task_set.py`) | ob Forschende ihre Fragen in der Oberfläche beantworten können |
@@ -209,11 +209,10 @@ Für jede Prüfung: ob sie gegen den Code läuft, den das Werkzeug nutzt, ob sie
 | Suite Overlap | Normverweise, Rollenvergleich, Belegmengen, Datumsentscheidung und Ortsindex im Export des Atlas | ja, Module des Atlas | HSA und Schönbach-Edition | ja |
 | Suite Exchange Years | Jahresvergleich zweier Briefwechsel mit Richtungen und Briefen ohne Jahr | ja, `exchange-analysis.js`, `exchange-year-chart.js` | das HSA | ja |
 | Suite Dashboard (seit `c6185bc`) | Zählungen der Startansicht, `countOf()`, `languageOrder()` und `dominantLanguages()`, Rahmen und Projektion der kleinen Karte | ja, `overview-view.js`, `selection-ui.js`, `mini-figures.js` | Fixtures und das HSA | ja |
-| Suite Compose (seit `b189cb5`) | `composeFigure()` für reines CMIF, Briefsätze ohne Koordinaten, einen erweiterten Bestand, Bestände ohne Datum und erwähnte Orte ohne Koordinaten, `missingSentence()` | ja, `start-compose.js` | Zusammenfassungen aus Fixtures | ja |
 | Suites Formatters, Security, Basket, correspSearch, DOM Cache | Anzeige der Unsicherheit, `sharedLetterLabel()`, Escaping, Korb, API-Antworten, DOM-Zugriff | ja | Fixtures, HSA, zwei gespeicherte API-Antworten | ja |
 | Suite Research Paths and Export | Zählungen aus `summarizeCorpus()`, Korbauswahl einer Ansicht (`basketSelectionForView()`), CSV- und JSON-Export mit den Spalten der neuen Parserfelder, Filtersatz, Personenindex mit Normdaten | ja, `research-paths.js`, `knowledge-path.js`, `export.js`, `view-support.js`, `utils.js` | Fixtures und das HSA | ja |
 | Suite Demo | Standardschwelle, Kanten, Ego und Organisationen des Netzwerks an der Testdatei `demo-showcase.xml`, escapte Tabelle der Textalternative an `test-hostile.xml` | ja, `network-view.js` und `view-support.js` | nur Testdateien, darunter die synthetische Datei des früheren Tutorials | ja |
-| Smoke-Test | siehe [Browser-Smoke-Test](#browser-smoke-test) | ja, die ausgelieferten Seiten | HSA, die Testdatei `demo-showcase.xml` über den Datei-Upload der Startseite | ja, Exit-Code nur bei vollem Erfolg 0 |
+| Smoke-Test | siehe [Browser-Smoke-Test](#browser-smoke-test) | ja, die ausgelieferten Seiten | HSA, die Testdatei `demo-showcase.xml` über den Importdialog | ja, Exit-Code nur bei vollem Erfolg 0 |
 | Korpusprüfung | jeder Eintrag eines Bestands entspricht seiner Quelldatei | ja, der Parser über jsdom | ein ganzer externer Bestand | ja |
 | Fester Aufgabensatz | die Oberfläche gibt die aus den Daten berechnete Antwort | die Antworten rechnet `task_set.py` ohne Code des Werkzeugs, die Oberfläche liest es mit `--browser` oder ein Mensch von Hand | das ganze HSA | ja, sobald jemand die Antwort abliest. Eine abweichende Antwort meldet `--browser` als „nein“, der Exit-Code ist nur 1, wenn das Skript selbst eine Probe nicht ausführen kann |
 
@@ -346,9 +345,9 @@ Keine berechnete Antwort haben US-29 und US-30 (Wikidata), US-38 (geprüft mit d
 
 - Test-Runner ohne Fehlschlag
 - alle Ansichten der Liste `VIEWS` des Skripts mit dem HSA, seit `d9f740b` mit Raum-Zeit, ohne Konsolen- und Seitenfehler, Laden unter der Zeitgrenze (`--load-limit`, Vorgabe 5 Sekunden, Entscheidung E10)
-- Testdatei (seit dem Refactoring, ersetzt den Demo-Link): `demo-showcase.xml` wird über den Datei-Upload der Startseite geladen, der Dialog „Datensatz konfigurieren“ übersprungen, das Netzwerk hat mit seiner Standardschwelle Knoten. Die Prüfung sichert den Weg eigener Daten von der Startseite in den Explorer.
+- Testdatei (seit dem Refactoring, ersetzt den Demo-Link): `demo-showcase.xml` wird im Explorer als eigene Datei geöffnet, ohne Ergänzung, das Netzwerk hat mit seiner Standardschwelle Knoten. Die Prüfung sichert den Weg eigener Daten in den Explorer.
 - Stillgelegte Links (seit dem Refactoring, ersetzt „Tour einmal je Browser“): `view=activity` und `view=chronik` mit `demo=true&tour=0` öffnen Kalender und Chronik ohne Konsolen- und Seitenfehler, ein Link mit `demo=true` ohne Datensatz öffnet die Übersicht des Archivs. Die Prüfung sichert, dass ältere Links weiter öffnen.
-- Link ohne Datensatz führt auf die Startseite mit Hinweis
+- Link ohne Datensatz öffnet das Archiv und nennt den Grund im Importdialog
 - Zurück führt zur vorigen Ansicht, geteilter Filterlink zeigt die gefilterten Briefe, deren Zahl die Prüfung seit `d9f740b` in der Auswahlzeile der Briefliste liest
 - CSV-Export mit BOM und Normdatenspalten, Stern legt die Person in den Korb
 - Balken „Spanne“ und Hinweis der Karte auf die Ortsliste
@@ -359,9 +358,10 @@ Keine berechnete Antwort haben US-29 und US-30 (Wikidata), US-38 (geprüft mit d
 - Themen: eine Zeile je Thema der Datei, Enter setzt das Thema, alle Zeilen bleiben, ein Korrespondent des Streifens setzt den Personenfilter dazu
 - Startansicht, Filter (seit `c6185bc`): Ein Thema filtert Personen, Karte und Auswahlzeile, die Zahl der Zeile gleicht einer Zählung der Datei, ein zweiter Klick löst, eine Zeile der Personenliste wählt mit der Tastatur eine Person.
 - Startansicht, Skala des Zeitdiagramms (seit `d38b4c8`): Bei drei Fenstergrößen und nach Wahl und Lösen von Französisch in der Sprachlegende füllt die höchste blasse Säule die Fläche, kein Stapel ragt darüber, die Stapel haben mehrere Farben. Die Prüfung entstand, nachdem ein Bild des Operators Balken in voller Höhe und einer Farbe zeigte.
-- Startseite: `examples.json` gleicht der Zusammenfassung von `start-summary.js` über `hsa-letters.json`, das Archiv ist Vorgabe, der Link des Kreises öffnet das Netzwerk, eine Angabe ohne Briefe (Poststempel) hat keinen Platz, „anderer Brief“ wechselt und die Adresse stellt den Brief wieder her, ein unbekannter Brief und `dataset=demo` fallen auf das Archiv zurück.
+- Frühere Startseite (seit dem 24. Dezember 2026): `index.html`, `start.html` und ihre alten Parameter führen in den Explorer, Ansicht und Brief bleiben erhalten.
+- Eigene Briefdaten (seit dem 24. Dezember 2026): Adresse, abgelegte Dateien und Dateiliste öffnen den Bestand, eine Webseite, eine unvollständige Adresse und eine fehlende Liste nennen den Grund, Escape gibt den Fokus zurück.
 
-`--online` prüft zusätzlich einen geteilten correspSearch-Link gegen die API, über den Eintrag „Eigene Daten“ der Startseite. `--axe <Pfad>` führt axe-core über alle Seiten und die Startansicht bei 390px.
+`--online` prüft zusätzlich einen geteilten correspSearch-Link gegen die API, über das Adressfeld des Importdialogs. `--axe <Pfad>` führt axe-core über alle Seiten und die Startansicht bei 390px.
 
 Lücke: axe-core ist seit der Aufnahme von Raum-Zeit in `VIEWS` nicht gelaufen. Kopf und Fuß von Startseite und Projektseite, die Filterseitenleiste, die Sprachlegende der einzelnen Ansichten und die neuen Angaben im Briefdialog haben keine eigene Prüfung.
 
@@ -508,7 +508,6 @@ node --test verification/test-runner.test.mjs                # Fehlerzählung de
 node verification/check-corpus.mjs <Pfad zu jsdom> <Ordner mit XML-Dateien>
 uv run verification/task_set.py               # Aufgaben mit berechneten Antworten, --json als JSON
 uv run verification/task_set.py --browser     # liest jede Antwort in der Ansicht, Server auf docs/ unter http://localhost:8137/
-uv run preprocessing/build_examples.py       # nach jeder Neuerzeugung von hsa-letters.json
 ```
 
 `test.html` besitzt den einzigen Auslöser eines Laufs, `run-all-tests.js` startet keinen eigenen, weil zwei Läufe sich den state-manager teilten. Eine neue Suite ist eine Datei `docs/js/tests/test-<modul>.js`, die in `run-all-tests.js` registriert wird. Alle Suites prüfen mit `assert` aus `test-runner.js`, `teardown()` läuft auch nach einem Fehlschlag. `check-corpus.mjs` braucht `jsdom` aus einer vorhandenen Installation, weil das Repository keine Node-Abhängigkeiten führt.

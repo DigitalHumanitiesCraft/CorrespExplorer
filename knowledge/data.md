@@ -87,12 +87,11 @@ CMIF ist ein TEI-basiertes Format der TEI Correspondence SIG für den Austausch 
 | `docs/data/demo-showcase.xml` | Synthetisches Gelehrtennetzwerk 1880–1920 mit allen Erwähnungstypen des CMIF-v2-Entwurfs (Themen, Personen, Orte, Organisationen, Werke) und Sprachangaben | Testdatei. Sie war der Datensatz des Tutorials, das die Startseite seit `d38b4c8` nicht mehr anbietet und das Refactoring vom 2026-11-15 mit der Tour ganz entfernt hat. Keine Seite lädt sie mehr, sie dient mehreren Modultests, dem Lesetest `check-reading.mjs` und der Smoke-Prüfung des Datei-Uploads |
 | `docs/data/hsa.xml` | CMIF-Export des Hugo Schuchardt Archivs, byte-gleich mit `data/hsa/CMIF.xml` (geprüft mit `cmp` am 2026-10-29) | Ausgelieferte Kopie der CMIF-Datei für die [Importprüfung](testing.md#quellenprüfung-und-tastatur). `verification/task_set.py` zählt in ihr die Antwort der Aufgaben zu US-01 und US-02, `resolve_geonames_wikidata.py` überspringt sie beim Namen. Die Vorprozessierung liest `data/hsa/CMIF.xml` |
 | `docs/data/hsa-letters.json` | Vorprozessierter HSA-Datensatz mit Indizes, teiHeader-Metadaten und Änderungsvermerk `meta.modifications` | Referenzdatensatz der Entwicklung und der festen Aufgaben ([specification.md](specification.md)) |
-| `docs/data/examples.json` | Zusammenfassung des HSA für die Startfigur, erzeugt aus `hsa-letters.json` ([Erzeugte Daten](#erzeugte-daten)) | Startseite für das Archiv |
 | `docs/data/geonames_coordinates.json` | Koordinaten zu GeoNames-IDs aus Wikidata, für Genf aus GeoNames ([Herkunft](#herkunft-von-docsdatageonames_coordinatesjson)) | Ergänzung von Orten ohne Koordinaten beim Laden |
 | `docs/data/schoenbach.xml` | Lokale Kopie der Schönbach-Briefe | Kleiner Realdatensatz: Bestand im Atlas, Quelle des Editionsvergleichs (`edition-cube.js`), Datei- und URL-Import in der [Browserprüfung](../tests/browser/smoke.py) |
 | `docs/data/atlas/humboldt-gauss.xml`, `humboldt-bessel.xml`, `gauss-bessel.xml` | Drei Briefwechsel aus Druckeditionen als CMIF, Gauß und Bessel mit Sprachangaben | Beispielbestände des Atlas |
 | `docs/data/atlas/catalog.json` | Auszug aus dem CMIF-Verzeichnis von correspSearch, erzeugt mit `build_atlas_catalog.py` | Katalog der Bestandssuche |
-| `docs/data/atlas/geonames.json`, `example-profiles.json` | Koordinaten aus GeoNames, Jahresprofile der Beispielbestände aus `build_atlas_example_profiles.cjs` | Atlas und klassische Startseite |
+| `docs/data/atlas/geonames.json`, `example-profiles.json` | Koordinaten aus GeoNames, Jahresprofile der Beispielbestände aus `build_atlas_example_profiles.cjs` | Atlas |
 | `docs/data/test-uncertainty.xml` | Synthetische Unsicherheitsfälle | Testdatei, Fallliste in [uncertainty-specification.md](uncertainty-specification.md#test-cases) |
 | `docs/data/test-hostile.xml` | Feindliche Eingaben (Markup, Skript-URLs, Tabellenformeln) | Testdatei der Suites Security und Basket |
 | `docs/data/test-correspsearch.json`, `docs/data/test-correspsearch-empty.json` | Antworten der correspSearch-API v2.0 vom 2026-11-05 auf `d=1890-01-01&x=1` und `d=1066-01-01&x=1`, unverändert gespeichert | Testdateien der Suite correspSearch |
@@ -294,29 +293,9 @@ Das Werkzeug zeigt deshalb keinen Prüfstand von Aussagen, weder bestätigt noch
 
 ## Erzeugte Daten
 
-### docs/data/examples.json
-
-`preprocessing/build_examples.py` liest `docs/data/hsa-letters.json` und schreibt `docs/data/examples.json` mit einem Eintrag `datasets["data/hsa-letters.json"]`. Die Regeln sind einmal in `docs/js/start-summary.js` (`summarizeLetters()`) definiert, das Skript überträgt sie Regel für Regel, weil die Datei des Archivs zu groß ist, um sie bei jedem Aufruf der Startseite im Browser zusammenzufassen. Lokal eingebundene Bestände und eigene Daten fasst der Browser selbst nach denselben Regeln zusammen. Welche Figuren aus der Zusammenfassung werden, entscheidet danach `composeFigure()` in `start-compose.js` ([design.md](design.md#startseite)).
-
-| Schlüssel | Inhalt |
-|---|---|
-| `letters`, `dated`, `first`, `last` | Zahl der Briefe, der Briefe mit Jahr, erstes und letztes Jahr |
-| `coverage` | je Angabe des Datenmodells (`STATEMENTS`) die Zahl der Briefe, die sie enthalten. `composeFigure()` gibt einer Angabe nur bei einer Zahl über null eine Figur |
-| `persons`, `places`, `languages` | Zahl der Personen und bekannten Absendeorte, Briefe je Sprache |
-| `ego` | der Korrespondenzkreis um die zentrale Person mit dem äußeren Ring der Erwähnten |
-| `located`, `mentionedLocated` | Absendeorte und erwähnte Orte mit Koordinaten und Briefzahl |
-| `perYear` | Briefe je Jahr und Sprache |
-| `mentioned`, `subjects` | Zahl und häufigste erwähnte Personen, Orte und Themen, die Jahresverläufe der gezeigten Themen |
-| `hosts` | die häufigsten Hosts der Links zur Edition |
-| `placesTop` | die fünf häufigsten Absendeorte mit Namen, für die Rangfolge ohne Koordinaten (seit `b189cb5`) |
-| `postmarkYears`, `recordCounts`, `recordsDiffer` | Poststempel je Jahr, Zahl der Briefe je Zahl ihrer Einträge, Briefe mit abweichenden Einträgen, für die Figuren der Briefsätze (seit `b189cb5`) |
-| `examples` | zwölf Beispielbriefe mit ihren Angaben und ihrer Stelle in jedem Aggregat |
-
-Für das Archiv sind `postmarkYears` leer und `recordsDiffer` null, weil es keine Briefsätze enthält. Die Datei enthält kein Erzeugungsdatum, ein unveränderter Quellstand ergibt eine unveränderte Datei. Dass die Datei mit der Definition in JavaScript übereinstimmt, prüft der Smoke-Test ([testing.md](testing.md#browser-smoke-test)). Nach jeder Neuerzeugung von `hsa-letters.json` ist `uv run preprocessing/build_examples.py` zu wiederholen.
-
 ### Länderumrisse
 
-`docs/vendor/natural-earth/countries-110m.geo.json` sind Länderumrisse im Maßstab 1:110 Millionen von Natural Earth (gemeinfrei), eine GeoJSON-Umwandlung aus dem npm-Paket world-atlas, Version 2. Herkunft und Weg in `docs/vendor/natural-earth/PROVENANCE.md`. Raum-Zeit-Ansicht, Atlas, Editionsvergleich, klassische Startseite und die kleine Karte der Übersicht (`loadLand()` in `mini-figures.js`) zeichnen daraus nur die äußeren Ringe und lesen keine Namen.
+`docs/vendor/natural-earth/countries-110m.geo.json` sind Länderumrisse im Maßstab 1:110 Millionen von Natural Earth (gemeinfrei), eine GeoJSON-Umwandlung aus dem npm-Paket world-atlas, Version 2. Herkunft und Weg in `docs/vendor/natural-earth/PROVENANCE.md`. Raum-Zeit-Ansicht, Atlas, Editionsvergleich und die kleine Karte der Übersicht (`loadLand()` in `mini-figures.js`) zeichnen daraus nur die äußeren Ringe und lesen keine Namen.
 
 ### Gemeinsame Bausteine der Projektseiten
 
@@ -370,21 +349,21 @@ GeoNames liefert keine Koordinaten im CMIF. Sie kommen aus `docs/data/geonames_c
 
 ### Laden im Browser
 
-`cmif-parser.js` parst hochgeladene oder per URL geladene Dateien mit `DOMParser`. Alle Elemente werden über den TEI-Namespace `http://www.tei-c.org/ns/1.0` abgefragt. URLs der correspSearch-API v2.0 lädt `correspsearch-api.js` seitenweise bis zu einer Obergrenze.
+`cmif-parser.js` parst hochgeladene oder per URL geladene Dateien mit `DOMParser`. Alle Elemente werden über den TEI-Namespace `http://www.tei-c.org/ns/1.0` abgefragt. Zwei Abweichungen veröffentlichter Dateien gleicht `normalizeTeiNamespace()` vor dem Parsen an: den mit `https` geschriebenen Namensraum (Spohr Briefe) und eine Wurzel, die ihn nur an ein Präfix bindet, während die Elemente keines haben (Bullinger Digital). Ist eine Quelle nicht lesbar, nennt die Meldung den Grund, etwa die Zeile des XML-Fehlers, eine Webseite statt einer Datei oder ein anderes Wurzelelement. URLs der correspSearch-API v2.0 lädt `correspsearch-api.js` seitenweise bis zu einer Obergrenze.
 
 - GitHub-Raw-URLs erlauben CORS. Bei einem CORS-Fehler lässt sich die Datei herunterladen und als Datei laden.
-- Das sessionStorage-Limit gilt für die aufbereiteten Daten. Bei Platzmangel versucht der Browser eine komprimierte Ablage im selben Tab. Die Fehlermeldung nennt dann die Zahl der Briefe und verweist auf das vorprozessierte HSA (`upload.js`).
+- Das sessionStorage-Limit gilt für die aufbereiteten Daten. Bei Platzmangel versucht der Browser eine komprimierte Ablage im selben Tab. Die Fehlermeldung nennt dann die Zahl der Briefe (`upload.js`).
 - Orte ohne Koordinaten erscheinen in der Ortsliste, aber nicht auf Karte und Raum-Zeit.
 
 ### Mehrere Dateien als ein Bestand
 
-Editionen, die je Korrespondenz eine Datei veröffentlichen, lädt `parseCMIFFiles()` als einen Bestand: mehrere Dateien im Dateidialog oder per Drag-and-Drop, oder eine Dateiliste `index.html?files=data/….json` mit `{"files": ["a.xml", …]}`, deren Dateinamen den Ordner der Liste nicht verlassen. Eine Datei ohne Briefe oder ohne gültiges XML wird übersprungen und in `meta.files.skipped` genannt. Der Kopf des Bestands nennt nur, was alle Dateien teilen.
+Editionen, die je Korrespondenz eine Datei veröffentlichen, lädt `parseCMIFFiles()` als einen Bestand: mehrere Dateien im Dateidialog oder per Drag-and-Drop, oder eine Dateiliste `explore.html?files=data/….json` mit `{"files": ["a.xml", …]}`, deren Dateinamen den Ordner der Liste nicht verlassen. Eine Datei ohne Briefe oder ohne gültiges XML wird übersprungen und in `meta.files.skipped` genannt. Der Kopf des Bestands nennt nur, was alle Dateien teilen.
 
-Für Bestände, die nicht ins Repository gehören, bindet `python verification/serve_local_corpus.py <Ordner>` einen Ordner außerhalb des Repositorys unter `data/local/` ein und erzeugt die Dateiliste. Startseite und Explorer bieten den Bestand dann als weiteren Eintrag neben dem Archiv an. Die Startseite fragt die Dateiliste nur auf einem lokalen Host ab (`localhost`, `127.0.0.1`, `[::1]`), damit die öffentliche Seite keine fehlschlagende Anfrage stellt.
+Für Bestände, die nicht ins Repository gehören, bindet `python verification/serve_local_corpus.py <Ordner>` einen Ordner außerhalb des Repositorys unter `data/local/` ein und erzeugt die Dateiliste. Das Skript nennt beim Start die Adresse, unter der der Explorer den Bestand öffnet.
 
 ### Vorprozessierung
 
-Das HSA wird in Python vorprozessiert (`preprocessing/build_hsa_data.py`, Eingabe `data/hsa/CMIF.xml`, Ausgabe `docs/data/hsa-letters.json`), damit das Laden unabhängig vom Speicherlimit des Tabs bleibt. `build_hsa_data.py` und `analyze_hsa_cmif.py` brauchen `lxml` (`preprocessing/requirements.txt`), `resolve_geonames_wikidata.py` und `build_examples.py` nur die Standardbibliothek. Die Vorprozessierung kennt die Regeln für Briefsätze nicht, das HSA braucht sie nicht.
+Das HSA wird in Python vorprozessiert (`preprocessing/build_hsa_data.py`, Eingabe `data/hsa/CMIF.xml`, Ausgabe `docs/data/hsa-letters.json`), damit das Laden unabhängig vom Speicherlimit des Tabs bleibt. `build_hsa_data.py` und `analyze_hsa_cmif.py` brauchen `lxml` (`preprocessing/requirements.txt`), `resolve_geonames_wikidata.py` nur die Standardbibliothek. Die Vorprozessierung kennt die Regeln für Briefsätze nicht, das HSA braucht sie nicht.
 
 ## Rechte und Lizenzen
 
@@ -393,7 +372,7 @@ Code steht unter MIT (`LICENSE`), Dokumentation und Wissensdokumente unter CC BY
 | Datei | Herkunft | Lizenzangabe | Beleg |
 |---|---|---|---|
 | `docs/data/hsa.xml`, identisch `data/hsa/CMIF.xml` | CMIF-Export des Hugo Schuchardt Archivs, Publisher Zentrum für Informationsmodellierung der Universität Graz, Stand 2025-01-28 | CC BY 4.0 | `licence` im teiHeader. Am 2026-11-14 an der Quelle https://gams.uni-graz.at/context:hsa/CMIF nachgelesen: Publisher und Lizenz stimmen überein |
-| `docs/data/hsa-letters.json`, `docs/data/examples.json` | Mit `build_hsa_data.py` und `build_examples.py` aus der CMIF-Datei abgeleitet und dabei geändert | CC BY 4.0 der Quelle | `meta.modifications` nennt die Änderungen, die Übersicht zeigt ihn neben dem Lizenzlink |
+| `docs/data/hsa-letters.json` | Mit `build_hsa_data.py` aus der CMIF-Datei abgeleitet und dabei geändert | CC BY 4.0 der Quelle | `meta.modifications` nennt die Änderungen, die Übersicht zeigt ihn neben dem Lizenzlink |
 | `docs/data/schoenbach.xml` | CMIF der Edition „Fünf Briefe aus dem Nachlass von Anton Emanuel Schönbach“ am ACDH-OEAW | CC0 | `licence` im teiHeader |
 | `docs/data/atlas/humboldt-gauss.xml`, `humboldt-bessel.xml` | CMIF der Briefwechsel Humboldt–Gauß und Humboldt–Bessel | CC BY 4.0 | `licence` im teiHeader, [Quellennachweis](../docs/data/atlas/SOURCES.html) |
 | `docs/data/atlas/gauss-bessel.xml` | CMIF des Briefwechsels Gauß–Bessel | CC0 | `licence` im teiHeader, Quellennachweis |

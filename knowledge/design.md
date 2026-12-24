@@ -64,11 +64,11 @@ Am unteren Rand jeder Darstellung nennt eine Zeile die Zahl der Briefe in der Fo
 
 ### Startseite
 
-Öffentlicher Einstieg ist `atlas.html` mit der [Bestandssuche](#bestandssuche-im-einstieg), dem Jahresprofil des Hugo Schuchardt Archivs und einem Verzeichnis der Ansichten. `index.html`, `start.html` und `explore.html` ohne Parameter leiten dorthin. Dieser Abschnitt beschreibt die klassische Startseite, die nur mit Suchparameter oder Fragment erscheint.
+Der öffentliche Einstieg ist die Übersicht des Hugo Schuchardt Archivs in `explore.html`. `index.html`, `start.html` und `atlas.html` ohne Angaben leiten dorthin. Die klassische Startseite mit Jahresprofilen, Beispielbrief und Figur ist seit dem 24. Dezember 2026 entfernt.
 
-Die klassische Startseite bündelt Bestandssuche, Katalog und Personensuche links sowie Datei- und URL-Import rechts im Arbeitsbereich. Mobil stehen die Zugänge untereinander. Eine gemeinsame Figur zeigt gleichwertige Jahresprofile für die drei Beispielbestände. Jeder Bestandsname öffnet den ganzen Bestand. Der markierte Balken und sein Jahreslink öffnen im Atlas genau dieses Jahr. Die Profile teilen eine Jahresachse, ein Strich heißt, dass es in diesem Jahr Briefe gibt, seine Höhe nennt keine Zahl. Nachweise ohne eindeutiges Versandjahr stehen an der Achse. „Klassischer Explorer und Beispielbrief“ öffnet die bestehende Figur mit Karte, Personen und Zeit sowie den Datei- und URL-Import des klassischen Explorers. Ein Link mit Beispielbrief öffnet die Vorschau bereits an der richtigen Stelle.
+Eigene Daten öffnet „Eigene Briefdaten öffnen“ im Kopf des Explorers, auf schmalen Fenstern steht dort „Öffnen“. Der Dialog „Briefdaten öffnen“ enthält einen Satz zum Format CMIF, die Dateiauswahl und ein Adressfeld. Fortschritt und Fehlergrund stehen im selben Dialog. Dateien lassen sich an jeder Stelle der Seite ablegen. Gebaut, von keinem unabhängigen Leser gelesen, vom Operator nicht gesehen.
 
-Die Wortmarke im Kopf führt in beiden Arbeitsbereichen zur Startseite. Namen von Beständen und die jeweils verfügbaren Ansichten stehen im Arbeitskopf. Der Fuß verbindet Auswahl, Belegzugang und Export mit dem Projektlink. Auf schmalen Arbeitsflächen führt „Über“ direkt zur Projektseite mit Quellen, Lizenzen und Quellcode.
+Die Wortmarke im Kopf führt in beiden Arbeitsbereichen zum Einstieg. Namen von Beständen und die jeweils verfügbaren Ansichten stehen im Arbeitskopf. Der Fuß verbindet Auswahl, Belegzugang und Export mit dem Projektlink. Auf schmalen Arbeitsflächen führt „Über“ direkt zur Projektseite mit Quellen, Lizenzen und Quellcode.
 
 `composeFigure()` setzt die Figur nach festen Regeln zusammen:
 

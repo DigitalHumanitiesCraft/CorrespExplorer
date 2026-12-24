@@ -61,7 +61,7 @@ Die Wissensbasis von CorrespExplorer richtet sich an Menschen und Coding-Agents,
 
 - `knowledge/` enthält die Promptotyping Documents.
 - `research-artefacts/` enthält den Paper-Entwurf zur Entstehung des Werkzeugs, den Prompt für ein externes LLM-Review, unter `review-2026-11-29/` die Befundgruppen der Durchsicht mit 30 Prüfern und unter `ui-analysis-2026-12-22/` die [Analyse der drei Oberflächen](../research-artefacts/ui-analysis-2026-12-22/README.md) mit Aufnahmen und einer nicht übernommenen Startseite. Dazu kommen der zur Wahl gestellte [neue Einstieg](../research-artefacts/entry-person-first/README.md), die Einstiegsstudie mit dem Lesepfad `interface-study/check-reading.mjs` und frühere Entwürfe unter `startseite/` und `editionsvergleich/`.
-- `docs/data/` enthält Beispiel- und Testdatensätze und die erzeugte `examples.json`, `preprocessing/` die Python-Skripte, die sie erzeugen.
+- `docs/data/` enthält Beispiel- und Testdatensätze, `preprocessing/` die Python-Skripte, die sie erzeugen.
 - `verification/` enthält Prüfwerkzeuge für Bestände außerhalb des Repositorys (`check-corpus.mjs`, `serve_local_corpus.py`) und den festen Aufgabensatz mit berechneten Antworten (`task_set.py`), dazu den Benchmark mit Forschungsaufgaben (`benchmark/`) und Prüfungen einzelner Teile. `tests/browser/` enthält den Smoke-Test und die Browsertests der Ansichten, `.github/workflows/tests.yml` startet sie außer `briefwechsel.py` bei jedem Push. Daten liegen dort nicht.
 - `docs/vendor/` enthält Bibliotheken, Schriften und die Länderumrisse mit ihren Lizenzen, `docs/assets/dhcraft/` die Bausteine von Kopf und Fuß der Projektseiten mit Herkunft und Lizenz.
 
@@ -115,7 +115,7 @@ Die eigenständige Seite `briefwechsel.html`, die Schuchardts Briefwechsel mit z
 
 ### Startseite
 
-In den Wissensdokumenten die klassische Startseite `index.html`, die nur mit Suchparameter oder Fragment erscheint. Der öffentliche Einstieg heißt dagegen Einstieg oder Atlas-Einstieg (`atlas.html`).
+In älteren Einträgen der Wissensdokumente die klassische Startseite `index.html`, entfernt am 24. Dezember 2026. Die Adresse leitet seither in die Übersicht. Der Einstieg des Atlas heißt Atlas-Einstieg (`atlas.html#upload-home`).
 
 ### Auswahlzeile
 
@@ -151,7 +151,7 @@ Die Darstellung, die die Absendeorte nach ihren Koordinaten auf eine Grundfläch
 
 ### Startfigur
 
-Die Figur der Startseite aus den kleinen Darstellungen des Explorers und einem Beispielbrief, zusammengesetzt aus dem, was der gewählte Bestand enthält (`composeFigure()` in `start-compose.js`), in der Ordnung des Datenmodells (Kern des CMIF, Erweiterungen im CMIF, TEI-Briefsätze), deren Namen nicht auf der Seite stehen. Nummerierte Marken verbinden die Zeilen des Briefs mit seinen Marken in den Figuren.
+Die Figur der früheren Startseite aus kleinen Darstellungen und einem Beispielbrief, mit ihr am 24. Dezember 2026 entfernt.
 
 ### Startansicht
 

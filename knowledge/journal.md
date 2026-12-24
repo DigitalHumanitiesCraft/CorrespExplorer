@@ -47,6 +47,16 @@ Ohne Entscheidung möglich:
 
 ## Einträge
 
+### 2026-12-24 Import in den Explorer gezogen, frühere Startseite entfernt
+
+- Anlass: Auftrag des Operators, das ganze Repository zu überarbeiten. Dies sind die ersten zwei Schritte.
+- Befund: `upload.js` holte seinen Dialog aus `index.html` und lud die Startfigur mit, die der Explorer nie zeigte. Adresse, Ablegen und Dateiliste gab es nur auf der Startseite. Bullinger Digital und Spohr Briefe öffneten nicht, weil ihre Wurzel den TEI-Namensraum abweichend angibt.
+- Entschieden: Ein Dialog „Briefdaten öffnen“ in `explore.html` nimmt Dateien und Adressen an und zeigt Fortschritt und Fehlergrund. `index.html` und `start.html` sind Weiterleitungen über `entry-redirect.js`. `?files=` und `notice=dataset-missing` liest der Explorer selbst. Den Namensraum gleicht der Parser vor dem Lesen an.
+- Verworfen: `start-catalog.js`, `start-profiles.js`, `start-catalogue.css` und `example-profiles.json` jetzt zu löschen. Der Atlas bindet sie ein, sie gehen mit ihm. Einen Knopf für den lokal eingebundenen Bestand gibt es nicht mehr, `serve_local_corpus.py` nennt die Adresse.
+- Entfallen: Startfigur mit Beispielbrief, die Jahresprofile dreier Bestände nebeneinander und die Angabe je Bestand, welche Teile des Datenmodells er füllt (US-40, US-46).
+- Geändert: `explore.html`, `upload.js`, `explore.js`, `cmif-parser.js`, `import-dialog.css`, `site-frame.css`, `mini-figures.js`, `task_set.py`, zugehörige Tests. Gelöscht sind `start-figures.js`, `start-summary.js`, `start-compose.js`, `upload.css`, `examples.json`, `build_examples.py` und `test-compose.js`.
+- Belege: `import_dialog`, `missing_dataset_notice` und `retired_start_page` in `smoke.py`, zwei neue Tests in `test-cmif-parser.js`. Beide fremden Dateien öffnen mit so vielen Briefen, wie sie `correspDesc` enthalten.
+
 ### 2026-12-24 Vier fremde CMIF-Bestände im Browser erprobt
 
 - Anlass: Frage des Operators, ob der Explorer mit echten CMIF-Daten sinnvoll ist. Vier Subagents bearbeiteten im Browser Forschungsfragen zu Katharina II. (CatCor), Edvard Munch (eMunch), den Exile Letters und der Grazer Nuntiatur und verglichen die Antworten mit dem XML.
