@@ -36,7 +36,7 @@ An earlier benchmark in this project was solved in 77 of 78 runs, while the oper
 Fifteen tasks stand in `verification/evaluation/tasks.py`, in German and English. They cover all seven core questions. None repeats a person, topic or period of the earlier benchmark except Leo Spitzer, whose mention before his birth is a known trap.
 
 - The answers are computed from the source XML by authority identifier and topic address, with no code of the application. A second agent recomputed them by its own route.
-- Four tasks use other holdings. The letters to Goethe have no topics, Rollett is dated almost only to the month, Gauß and Bessel is an exchange of two persons, and Brentano has 594 letters without a GeoNames number. A holding without any coordinates is missing, because the only one at hand has an unsettled licence. The module tests cover that case.
+- Four tasks use other holdings. The letters to Goethe have no topics, Rollett is dated almost only to the month, Gauß and Bessel is an exchange of two persons, and Brentano has 594 letters without a GeoNames number. A holding without any coordinates is missing, because the only one at hand has an unsettled licence. A module test for that case is still missing.
 - In nine tasks a part of the right answer is that the data cannot tell.
 - The question never hints that an answer may be impossible.
 
@@ -87,15 +87,24 @@ Added on 24 December 2026 after the first slice. The seven criteria above ask wh
 
 Result of 24 December 2026. Five viewers in different roles saw the published page and three drafts with the letters of Schuchardt, Goethe and Brentano. All five ranked draft A first and preferred it clearly to the published page. Four of five also preferred drafts B and C to the published page. For Brentano all five ranked draft B first, because its colours show the places of writing where languages are missing. The rankings stand in `verification/evaluation/results/start-page-comparison-2026-12-24.json`, the pictures in `research-artefacts/redesign-2026-12/start-page-drafts/`. The comparison judges pictures and says nothing about use.
 
+### Conditions for the later requirements
+
+Added on 24 December 2026 after a review found that no criterion covers them. They stand beside the seven criteria and replace none. Criterion 4 keeps its place, because the start view shows the rows of the largest persons.
+
+- FR-01. Fresh readers name period, main places, main correspondents and, where recorded, languages from the picture of the start view.
+- FR-06. For each holding in the table of specification.md the start view has no empty part, and the numbers shown add up to its letters.
+- FR-09. Enlarging and closing every part gives exactly the page from before, by button, Escape and the back button, checked by script on all these holdings.
+- FR-10 and FR-11. From every state one click leads to the entry page. A tester without help opens an edition named by a person, one named by its title, and a file of their own.
+
 ### The first slice, an interim check
 
-This is no final result. One tester per task and language solved the eleven tasks the slice covers, and the main session, which knows the solutions, compared the answers. All were correct and none contained a wrong conclusion. Ten of eleven tasks took at most as many steps as the present median, in the last run of each language. Finding the letters of four persons in four years took 15 steps in German and 9 in English against 19, the Portuguese topic 8 and 6 against 34. Tasks t10, t13, t14 and t15 need parts of Phase 5. The readers of the first look saw the explanatory sentences that the operator then rejected, so criterion 4 has to be tested again without them.
+This is no final result. One tester solved each of the eleven tasks the slice covers, tasks t02, t04, t08, t09 and t12 in both languages, t01, t03 and t06 in German only and t05, t07 and t11 in English only, and the main session, which knows the solutions, compared the answers. All were correct and none contained a wrong conclusion. Ten of eleven tasks took at most as many steps as the present median, in the last run of each language. Finding the letters of four persons in four years took 15 steps in German and 9 in English against 19, the Portuguese topic 8 and 6 against 34. Tasks t10, t13, t14 and t15 need parts of Phase 5. The readers of the first look saw the explanatory sentences that the operator then rejected, so criterion 4 has to be tested again without them.
 
 The first screen appears within the limit for loading, and scrolling and dragging keep the full frame rate. The response to choosing a person depends on what else the machine does. Measured alternately under the same load, the new version answered in less than a third of the time of the public one. The files with `slice` in their name in `verification/evaluation/results/` hold the numbers.
 
 ## Traps from earlier versions
 
-Each of these faults once reached the interface or the public page. The new version gets a test for each.
+Each of these faults once reached the interface or the public page. The new version gets a test for each before it is released. In `verification/app/` tests are still missing for the 79 joined names, the date inside another date, the topic with two labels and the mention before a birth.
 
 - A share uses the right base. A topic share counts letters with any recorded topic and names that number beside all letters.
 - A list counts what the current selection contains, and a view that ignores a filter says so.

@@ -28,6 +28,8 @@ UNKNOWN = re.compile(
 UNKNOWN_PLACE = re.compile(r"^\W*$|^\[?(unbekannt|unknown|ohne ort|o\. ?o\.|s\. ?l\.)\]?$", re.IGNORECASE)
 SPAN_START = ("from", "notBefore")
 SPAN_END = ("to", "notAfter")
+GEONAMES = re.compile(r"geonames\.org/(\d+)")
+COORDINATES = Path(__file__).resolve().parent.parent / "docs" / "data" / "geonames_coordinates.json"
 GAP_YEARS = 40
 GAP_SHARE = 0.05
 
@@ -78,7 +80,7 @@ def split_years(years: Counter) -> tuple[dict[int, int], int]:
     return {y: years[y] for y in ordered if y in kept}, sum(years[y] for y in ordered if y not in kept)
 
 
-def count(folder: Path, item: tuple[str, dict]) -> dict:
+def count(folder: Path, located: set[str], item: tuple[str, dict]) -> dict:
     source, record = item
     result = {
         "title": record["title"],
@@ -92,6 +94,9 @@ def count(folder: Path, item: tuple[str, dict]) -> dict:
     letters = 0
     placed = 0
     numbered = 0
+    mapped = 0
+    received_at = 0
+    to_the_day = 0
     undated = 0
     years: Counter = Counter()
     persons: Counter = Counter()
@@ -115,6 +120,8 @@ def count(folder: Path, item: tuple[str, dict]) -> dict:
                 sent: set[str] = set()
                 year = None
                 place = None
+                goal = False
+                exact = False
                 for action in node:
                     kind = action.get("type")
                     if local(action) != "correspAction" or kind not in ("sent", "received"):
@@ -130,8 +137,13 @@ def count(folder: Path, item: tuple[str, dict]) -> dict:
                                     sent.add(key)
                         elif name == "date" and kind == "sent" and year is None:
                             year = year_of(child)
+                            exact = bool(re.fullmatch(r"\d{4}-\d\d-\d\d", child.get("when") or ""))
+                        elif name == "placeName" and kind == "received":
+                            goal = goal or not UNKNOWN_PLACE.match(text(child))
                         elif name == "placeName" and kind == "sent" and place is None:
                             place = child
+                received_at += goal
+                to_the_day += exact
                 persons.update(parties)
                 senders.update(sent)
                 if year is None:
@@ -141,7 +153,9 @@ def count(folder: Path, item: tuple[str, dict]) -> dict:
                 if place is not None and not UNKNOWN_PLACE.match(text(place)):
                     placed += 1
                     places[text(place)] += 1
-                    numbered += "geonames" in (place.get("ref") or "")
+                    number = GEONAMES.search(place.get("ref") or "")
+                    numbered += number is not None
+                    mapped += number is not None and number[1] in located
                 relations = {ref.get("type") or "" for ref in node.iter() if ref.get("type")}
                 languages += any("hasLanguage" in r for r in relations)
                 topics += any("mentionsSubject" in r for r in relations)
@@ -149,20 +163,24 @@ def count(folder: Path, item: tuple[str, dict]) -> dict:
     except ET.ParseError as error:
         result["error"] = str(error)
     kept, far = split_years(years)
-    central = persons.most_common(1)
+    # Equal counts are ordered by key, so that two runs give the same file
+    ranked = sorted(persons.items(), key=lambda item: (-item[1], item[0]))
     result |= {
         "header_title": header_title,
         "licence": licence,
         "letters": letters,
         "persons": len(persons),
-        "main_persons": [[names[k], n, senders[k]] for k, n in persons.most_common(4)],
-        "central_share": round(central[0][1] / letters, 3) if central and letters else 0,
+        "main_persons": [[names[k], n, senders[k]] for k, n in ranked[:4]],
+        "central_share": round(ranked[0][1] / letters, 3) if ranked and letters else 0,
         "years": kept,
         "letters_without_year": undated,
         "letters_in_far_years": far,
         "letters_with_place": placed,
         "letters_with_geonames": numbered,
-        "all_persons": [[k, names[k], n, senders[k]] for k, n in persons.most_common()],
+        "letters_with_coordinates": mapped,
+        "letters_with_place_of_receipt": received_at,
+        "letters_dated_to_the_day": to_the_day,
+        "all_persons": [[k, names[k], n, senders[k]] for k, n in ranked],
         "main_places": places.most_common(3),
         "letters_with_language": languages,
         "letters_with_topic": topics,
@@ -180,7 +198,7 @@ def persons_of(records: list[dict]) -> list[list]:
         for key, name, letters, written in record.pop("all_persons", []):
             own = f"{key}#{number}" if key.startswith("name:") else key
             persons.setdefault(own, [name]).append([number, letters, written])
-    return sorted(persons.values(), key=lambda p: -sum(e[1] for e in p[1:]))
+    return sorted(persons.values(), key=lambda p: (-sum(e[1] for e in p[1:]), p[0], p[1]))
 
 
 def main() -> None:
@@ -190,8 +208,9 @@ def main() -> None:
     arguments = parser.parse_args()
     manifest = json.loads((arguments.folder / "manifest.json").read_text(encoding="utf-8"))
     work = [item for item in manifest.items() if item[1]["status"] == 200]
+    located = set(json.loads(COORDINATES.read_text(encoding="utf-8"))["coordinates"])
     with ProcessPoolExecutor(6) as pool:
-        records = list(pool.map(partial(count, arguments.folder), work, chunksize=4))
+        records = list(pool.map(partial(count, arguments.folder, located), work, chunksize=4))
     arguments.output.with_name(arguments.output.stem + "-persons.json").write_text(
         json.dumps(persons_of(records), ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )

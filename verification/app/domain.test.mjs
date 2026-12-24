@@ -62,6 +62,11 @@ test('t01 longest pause', () => {
     assert.deepEqual([isoDay(pause.before.end), isoDay(pause.after.start)], ['1912-06-30', '1920-07-07']);
 });
 
+test('a letter dated to a year fills that year in a pause', () => {
+    const { pause } = row('Michaëlis de Vasconcelos, Carolina');
+    assert.deepEqual([isoDay(pause.before.end), isoDay(pause.after.start)], ['1907-12-31', '1915-01-22']);
+});
+
 test('t02 letters with four persons in four years', () => {
     const years = { from: '1915', to: '1918' };
     const names = ['Vinson, Julien', 'Azkue y Aberasturi, Resurrección María de', 'Jud, Jakob', 'Leite de Vasconcelos, José'];

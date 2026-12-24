@@ -19,7 +19,7 @@ related: [project, research-questions, specification, data, design, architecture
 
 # Redesign plan
 
-CorrespExplorer is rebuilt as an application that lets researchers understand a body of letters. This document holds the order of work, the gates at which the operator decides, and the evidence each phase has to leave behind. The concept itself stands in [design.md](design.md), the tasks and pass criteria in [evaluation.md](evaluation.md).
+CorrespExplorer is rebuilt as an application that lets researchers understand a body of letters. This document holds the order of work, the gates at which the operator decides, and the evidence each phase has to leave behind. The phase in progress is 4b. The concept itself stands in [design.md](design.md), the tasks and pass criteria in [evaluation.md](evaluation.md).
 
 ## Working arrangement
 
@@ -68,8 +68,8 @@ Gate 2, operator: confirms the pattern from images and the local address. The op
 
 1. Three drafts by independent designers with real letters of Schuchardt, Goethe, Brentano, and Gauss and Bessel. Done.
 2. The comparison with the published page as described in [evaluation.md](evaluation.md#comparison-with-the-published-start-page). If no draft wins, new drafts are made. Done, draft A won and is revised with what the viewers criticised.
-3. The operator sees the best draft beside the published page.
-4. The entry page with all editions listed by correspSearch, drafted in the same way.
+3. The operator sees the best draft beside the published page. Done on 24 December 2026. The answer added the one page with enlarged parts, a small header and footer and the entry page.
+4. The entry page with all editions listed by correspSearch. Two drafts are made and read by fresh readers. The stronger one is revised with what the other does better.
 5. Built into `docs/app/` with the counting, layout and tests of the slice, without explanatory sentences, for all holdings of [specification.md](specification.md#requirements).
 
 Beside it, and only with the operator's confirmation in this session, the general interface rules are shortened and sharpened. They live in the operator's vault and not in this repository.

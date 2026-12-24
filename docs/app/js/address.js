@@ -41,6 +41,8 @@ export function readAddress(search, holding) {
     const id = query.get('letter');
     const letter = id === null ? -1 : holding.letters.findIndex(l => l.id === id);
     if (id !== null && letter < 0) unknown.push(id);
-    const order = ORDERS.includes(query.get('order')) ? query.get('order') : 'count';
+    const wanted = query.get('order');
+    if (wanted !== null && !ORDERS.includes(wanted)) unknown.push(wanted);
+    const order = ORDERS.includes(wanted) ? wanted : 'count';
     return { state: { choice, order, letter: letter < 0 ? null : letter }, unknown };
 }

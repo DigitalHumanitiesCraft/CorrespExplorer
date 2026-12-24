@@ -30,7 +30,7 @@ These rules hold for every version.
 
 - Everything runs in the browser without a server of our own. A file that a user opens never leaves that browser, and its content does not appear in the address.
 - There are no API keys in delivered code and no libraries loaded from other sites. The base map comes from OpenFreeMap and loads only when a map is shown.
-- Requests to Wikidata, GeoNames and correspSearch start on an explicit action, because they pass an identifier or a query to a third party. A shared link with a correspSearch query loads that query on opening, which the operator decided on 29 October 2026.
+- Requests to Wikidata, GeoNames and correspSearch start on an explicit action, because they pass an identifier or a query to a third party. A shared link with a correspSearch query loads that query on opening, which the operator decided on 29 October 2026. The bundled list of editions and the copies are loaded from our own site.
 - Nothing is invented. Every number comes from the loaded data, and no placeholder data ship.
 - Code is under MIT, text under CC BY 4.0. Data keep the licence of their source.
 
@@ -41,6 +41,8 @@ These rules hold for every version.
 | Exploring one holding comes before comparing editions | The comparison served few cases and shaped the whole interface | operator, 29 November 2026 |
 | Who wrote to whom is the basic relation, and the time figure is never grouped by decade | Decades hide pauses and beginnings | operator, 5 November 2026 |
 | The Atlas workspace and the old start page are gone. A new entry page serves only to choose a holding | "kann ganz weg", then the wish to choose among all holdings of correspSearch | operator, 24 December 2026 |
+| The application is one page whose parts open large, and an entry page before it | "dass es nur eine single page applikation gibt" | operator, 24 December 2026 |
+| Editions a browser cannot read are held as copies, for now only locally | "Ja, lokal aufnehmen" | operator, 24 December 2026 |
 | Desktop comes first, the phone gets a reduced and useful view | Researchers work at a desk | operator, 23 December 2026 |
 | The knowledge base is not served by the website | Only a curated build is meant for readers | operator |
 | The redesign may rethink structure, navigation and every visualization | The current version is reliable and overloaded, and it lacks a guiding idea | operator, 24 December 2026 |

@@ -33,7 +33,7 @@ The new interface grows in its own folder beside the present one. The present ap
 | Drawing | canvas for marks, HTML for names, numbers and controls | draws only the visible rows |
 | Language | one catalogue each for German and English, functions for date, number, plural and sorting | no visible sentence outside the catalogues |
 
-The first slice lies in `docs/app/`. Each file has one task.
+The first slice lies in `docs/app/`. Each file has one task. `copies.js` was added after it and is used by no view yet.
 
 | File in `docs/app/js/` | Task |
 |---|---|
@@ -44,6 +44,8 @@ The first slice lies in `docs/app/`. Each file has one task.
 | `panel.js` | the list of chosen letters and the single letter |
 | `search.js` | persons, places, topics, languages and dates in one field |
 | `address.js` | state to address and back |
+| `copies.js` | opens the packed copy of an edition through the import of the published application |
+| `dom.js` | builds elements of the page |
 | `language.js`, `de.js`, `en.js` | formats and the two catalogues |
 | `main.js` | state, history, the sentence above the figure and its reservations |
 
@@ -57,7 +59,9 @@ Marks are drawn on a canvas and found again by geometry. Names, numbers, the sen
 
 The shipped letter file has 18.8 MB, 1.63 MB after compression, and is about 70 percent of the first load. The new interface reads `docs/data/hsa-compact.json` instead, a columnar form with shared persons, places and topics of 0.94 MB, 271 KB after compression. `preprocessing/build_compact_archive.mjs` produces it and stops when a letter expanded from it differs from the original in any field. The present file stays for old addresses and as the reference of the tests.
 
-The map of other holdings needs more coordinates than the present table has ([data.md](data.md#what-the-holdings-contain)). Planned is a table of places built in advance from the GeoNames export, loaded when a map is shown, so that no place of a user's file is asked for elsewhere. Its extent and size are not settled.
+The map of other holdings needs more coordinates than the present table has ([data.md](data.md#what-the-holdings-contain)). Planned is a table of places built in advance from the GeoNames export, loaded when a map is shown, so that no place of a user's file is asked for elsewhere. Its extent and size are not settled. The files listed by correspSearch name 7,015 places, of which the present table has 680. The download of the GeoNames export needs the operator's consent.
+
+Copies of editions lie compressed in `docs/app/data/editions/`, about 10 MB for 227 files, and are unpacked in the browser. The largest were read within three seconds while five ran at once. `copies.js` adds no coordinates yet, so the rule that joins the two numbers of Vienna does not work on them.
 
 Letters expanded from this form share their person and place objects. The functions that add coordinates write into these objects and have to be adapted.
 
@@ -85,19 +89,19 @@ Links of the retired atlas are to regain their choice. The public version leads 
 
 - Every value from data or from a service is escaped before it reaches the page, and links are limited to `http` and `https`.
 - `json` loads only files below `data/`, a list of files only names in its own folder.
-- No analytics, no keys, no fonts or libraries from other sites. The base map is the only external request the application makes without being asked, and only when a map is shown.
+- No analytics, no keys, no fonts or libraries from other sites. Two external requests happen without a click. The base map loads when a map is shown, and a shared link with a correspSearch query loads that query on opening.
 - The identity of a local file is a hash of its bytes, so that a collection never mixes two sources.
 
 ## Tests
 
-Module tests in `verification/app/` run with `node --test`, import the production functions and use the real archive. The expected numbers come from the script that reads the source file without application code. A layout test asserts that every letter of a holding is either drawn once in its row or named in a remainder, and that both add up to the holding. `mutations.mjs` breaks one rule after the other in a copy and expects a test to fail each time. `browser_test.py` uses Playwright and runs every path in both languages with mouse and keyboard, in five desktop sizes including 200 percent zoom and two phone sizes. Both take parts as arguments, so that they can run side by side.
+Module tests in `verification/app/` run with `node --test`, import the production functions and use the real archive. The expected numbers come from the script that reads the source file without application code. A layout test asserts that every letter of the Schuchardt archive is either drawn once in its row or named in a remainder, and that both add up to the holding. Other holdings, pairs without a central person and places without coordinates have no module test yet. `mutations.mjs` breaks one rule after the other in a copy and expects a test to fail each time. `browser_test.py` uses Playwright and runs every path in both languages with mouse and keyboard, in five desktop sizes including 200 percent zoom and two phone sizes. Both take parts as arguments, so that they can run side by side.
 
 ## Risks
 
 | Risk | Answer |
 |---|---|
 | The rows do not suit holdings without a central person | Tried in Phase 4 with Gauss and Bessel, Brentano and Goethe. The rows work, and design.md names what these holdings still need |
-| Historians read rows more slowly than a sorted table | The task set compares both, and the list beside the figure stays sortable |
+| Historians read rows more slowly than a sorted table | The public version, whose lists can be sorted, is the baseline of the task set. A sortable table of exchanges alone was never tried as an alternative, and the list in `docs/app/` cannot be sorted yet |
 | The figure is beautiful and still not understood | Fresh readers without any explaining text before every presentation, researchers in Phase 6 |
 | A new start page solves tasks and convinces less than the old one | The comparison described in evaluation.md before anyone builds further |
 | Marks of three pixels are hard to hit | The target is the row in a year, and single letters are chosen close up or in the list |

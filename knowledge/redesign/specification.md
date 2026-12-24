@@ -34,10 +34,10 @@ This document says what the redesigned application has to do, how a person can t
 - FR-06 The page follows the holding. A part without data does not appear, and the others use its space. Criterion: the holdings in the table below each open to a filled page without an empty part.
 - FR-07 An open letter shows the letters of the days around it and leads to the edition with one click.
 - FR-08 Own files, web addresses and published letters can be opened, letters can be kept and exported, and every state has a link. Old addresses lead to their successor.
-
 - FR-09 The application is one page. Each part can be opened large and closed again, with the selection kept and more of the data visible. Criterion: enlarging, closing and the browser's back button work without a reload, and the address holds the state. Operator, 24 December 2026.
 - FR-10 A small header and a small footer stand in every state. The name of the application leads to the entry page. Criterion: from every state one click reaches the entry page. Operator, 24 December 2026.
-- FR-11 The entry page offers a file of one's own, an address, and every edition listed by correspSearch to browse, search and open. Opening one leads into the application. Criterion: any listed edition can be chosen, and where it cannot be loaded the entry says so before the click. Operator, 24 December 2026.
+- FR-11 The entry page offers a file of one's own, an address, and every edition listed by correspSearch to browse, search and open. Opening one leads into the application. Criterion: any listed edition can be found, and where it cannot be loaded the entry says so before the click. Operator, 24 December 2026. With the local copies 481 of the 512 listed files can be opened ([data.md](data.md#holdings-listed-by-correspsearch)).
+- FR-12 Where a holding names places of receipt, the application can show from where to where letters went. Criterion: a letter with both places appears with both, and the number of letters without a place of receipt stands beside them. Proposal of the agent, 24 December 2026, because the assumption that no holding allows this was wrong.
 
 | Holding | What the start page has to handle |
 |---|---|
@@ -46,7 +46,7 @@ This document says what the redesigned application has to do, how a person can t
 | Brentano | no languages, coordinates for fewer than half of the letters |
 | Rollett | hardly any exact day, a year 9999 |
 | Gauss and Bessel | two persons, so the exchange is the page |
-| Theologenbriefwechsel | many central persons, so the strongest pairs take the place of persons. Not yet counted or tried |
+| Theologenbriefwechsel | nobody on more than nine percent of the letters, so the strongest pairs take the place of persons. Counted, not yet tried |
 
 ### Qualities
 
@@ -75,7 +75,7 @@ Persona. A historian or linguist who works with the letters of one person and re
 
 ## Range of functions
 
-Built is the first slice, described in [design.md](design.md#the-first-slice). It covers FR-04, FR-05 and FR-07 for the Schuchardt archive and fails FR-01 and FR-02. FR-03 holds in part, because its reservations stand as sentences above the figure. FR-06 and FR-08 are not built.
+The loader for the copies of editions (`docs/app/js/copies.js`) is built and tested, and no view uses it yet. Otherwise built is the first slice, described in [design.md](design.md#the-first-slice). It covers FR-04, FR-05 and FR-07 for the Schuchardt archive and fails FR-01 and FR-02. FR-03 holds in part, because its reservations stand as sentences above the figure. FR-06 and FR-08 are not built.
 
 ## Decisions
 
@@ -89,10 +89,10 @@ Built is the first slice, described in [design.md](design.md#the-first-slice). I
 ### D-02 The rows leave the start page (proposal)
 
 - Context: next to the published overview the slice shows no map, no languages, much empty surface and no clear centre. The agent had not made this comparison before showing the slice. The operator asked whether the new version was better.
-- Choice: the start page shows time, place and persons together. The exchange opens large after a choice and keeps the form of the rows. Three independent drafts explore how, and the comparison with the published page decides which one the operator sees.
+- Choice: the start page shows time, place and persons together. The exchange opens large after a choice and keeps the form of the rows. The rows of the largest persons stay on it in small. Three independent drafts explored how, and the comparison with the published page decided which one the operator saw.
 - Addition: the application has two places, the entry page where a holding is chosen, and the view of the holding. Start page means the second in this document.
 - Justification: every larger holding studied records time, persons and places ([data.md](data.md#what-the-holdings-contain)). The strength of the rows lies in the single exchange.
-- Effect: five of five blind viewers preferred draft A to the published page ([evaluation.md](evaluation.md#comparison-with-the-published-start-page)). The operator has seen the plan and has not decided on it.
+- Effect: five of five blind viewers, all language-model agents, preferred draft A to the published page ([evaluation.md](evaluation.md#comparison-with-the-published-start-page)). The operator has seen the draft beside the published page and answered with further requirements (FR-09 to FR-11), without an explicit approval of its design.
 
 ### D-03 No explanatory sentence (operator, 24 December 2026)
 
@@ -100,3 +100,10 @@ Built is the first slice, described in [design.md](design.md#the-first-slice). I
 - Choice: FR-02.
 - Justification: the operator's words in [design.md](design.md). The density check counts elements and lets a long sentence pass, so it cannot replace this rule.
 - Effect: open. The slice still contains the sentences.
+
+### D-04 Copies of editions whose server refuses a browser (operator, 24 December 2026)
+
+- Context: 229 files with letters, among them the largest, cannot be read by a page on another site.
+- Choice: the application holds unchanged, compressed copies of those with a free licence. They stay out of Git until the release.
+- Justification: the interface of correspSearch gives ten letters per request, and a server of our own is excluded ([project.md](project.md#scope)).
+- Effect: 227 editions open from a copy. A copy ages until it is prepared again, so its date has to be visible in the application.

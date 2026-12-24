@@ -16,7 +16,7 @@ related: [project, research-questions, specification, design, architecture, eval
 
 # Data
 
-This document says what the letters can show, what they cannot, and how they are counted. The unit is always the letter. Figures for the Hugo Schuchardt Archiv were counted on 24 December 2026 from `docs/data/hsa-letters.json`, generated on 28 November 2026.
+This document says what the letters can show, what they cannot, and how they are counted. The unit is always the letter. Figures for the Hugo Schuchardt Archiv were counted on 24 December 2026. `verification/evaluation/holding_figures.py` recounts them from the CMIF source without code of the application and finds the same dates in the prepared file `docs/data/hsa-letters.json`. The numbers of mapped places and of letters by decade are not part of that script.
 
 ## The bundled holding
 
@@ -39,11 +39,14 @@ The Hugo Schuchardt Archiv (University of Graz, CC BY 4.0) is the only bundled h
 ## What the data cannot show
 
 - Silence. Schuchardt kept no copies of his letters, and private letters were destroyed at his wish (Hurch, 2018, as reported in the research situations). A missing side or a pause shows what survives.
-- The place of receipt. The archive names none, and in the other holdings studied it is present on 55 of 39,912 letters. No route and no distance can be drawn.
+- The place of receipt. The archive names none, so neither route nor distance can be drawn for it. This does not hold for CMIF in general ([Holdings listed by correspSearch](#holdings-listed-by-correspsearch)).
 - Relations between correspondents. Every letter has the central person on one side, so a network would show how the holding was cut.
 - Whether a topic was absent. A letter without a topic was not described. The share of described letters falls from about 68 percent in the 1870s to about 51 percent between 1900 and 1919, so a declining topic can reflect cataloguing.
 - Who speaks about whom. A mention may stand in the letter or in the editor's commentary. Leo Spitzer, born in 1887, is mentioned with a letter of 1874.
 - Inferred dates. The file marks no date as inferred, although the edition inferred some.
+- Its own completeness. The correspondence of Theodor Linschmann, whom a study counts among the Basque network, is missing from the file. How the file relates to the surviving papers has not been asked.
+- How uneven the gaps are. Missing years and places gather in single exchanges. 36 of the 40 letters by Elise Richter have no place, so a comparison of places or years between two exchanges can compare gaps.
+- The calendar. The source names none, although letters come from Russia, where the Julian calendar was in use until 1918. Whether the edition converted the dates is unknown, and an unconverted date shifts neighbours and pauses by twelve or thirteen days.
 - The end of a relationship. The last letter is the last that survives. For some persons late letters may concern a successor or an institution.
 
 ## Counting rules
@@ -54,9 +57,9 @@ Every figure, list, export and collection uses the same functions.
 2. A person counts once per letter and role. An exchange joins every named sender with every named recipient, once per letter.
 3. Placeholders such as "Unbekannt", "N. N.", "?" or "s. l." are no persons and no places. Their letters count, and their number is stated.
 4. A person counts as mentioned only on letters of which they are no party. "Only mentioned" means neither writing nor receiving anywhere in the holding.
-5. A place is identified by its GeoNames number, then by its name. Vienna has two numbers in the archive, 2761368 with 761 letters and 2761369 with 94. Both are counted for any question about Vienna, and the sum is explained.
+5. A place is identified by its GeoNames number, then by its name. Vienna has two numbers in the archive, 2761368 with 761 letters and 2761369 with 94. Both are counted for any question about Vienna. The code joins two numbers when the names are equal and the coordinates lie less than 0.3 degrees apart, so without coordinates they stay apart. The interface does not yet explain the sum.
 6. A topic is identified by its address. The same topic occurs under several spellings, and counting by label gives other numbers (Urquijo 141 by key and 125 by label for the Revue internationale des études basques).
-7. A share of a topic uses the letters with any topic as its base and names both numbers.
+7. A share of a topic uses the letters with any topic as its base and names both numbers. The order by share in `docs/app/js/layout.js` still divides by all letters of the exchange, which is a known fault of the first slice.
 8. A date counts in a unit of time only when it lies wholly inside it. A letter dated to a year counts in the year and in no month. Spans over several years, single bounds and implausible years stand beside the axis with their number.
 9. A pause is never longer than the dates allow. A letter dated to a year fills the whole year.
 10. A central person is someone involved in at least half of the letters. Without one there is no "from" and "to".
@@ -87,7 +90,7 @@ What follows for the application:
 - Time, persons and places can be shown for every one of these holdings. Languages and topics cannot be counted on. Stefan Zweig Digital, which is not in the table, has no GeoNames numbers, so the map too can be missing.
 - The missing coordinates are a gap of our table and not of the holdings. A larger table has to ship with the application, because a request to a service for every place would pass on what a user has loaded.
 - Direction separates nothing where all letters go to one person.
-- The figures describe seven holdings and no CMIF in general. Holdings with many central persons are missing from the count.
+- The figures describe seven holdings. For CMIF in general the count of all listed files below decides.
 
 ## Other holdings used for testing
 
@@ -100,7 +103,7 @@ What follows for the application:
 | Humboldt, Gauß and Bessel | exchanges of two persons, dates with one bound |
 | Stefan Zweig Digital | no GeoNames numbers, 35 letters in a wrong century. Its licence is unsettled, so it stays outside the repository |
 
-Of the holdings studied, each with 600 letters or more has at least 97 percent of its letters around one person. Topics occur only in the Schuchardt archive. A holding with many central persons, such as the Theologenbriefwechsel with 18,993 letters, must work as well.
+Of the holdings studied, each with 600 letters or more has at least 97 percent of its letters around one person. Among all listed files this is not so general, and topics occur only in the Schuchardt archive.
 
 ## Holdings listed by correspSearch
 
@@ -109,19 +112,36 @@ The bundled directory `docs/data/atlas/catalog.json`, retrieved on 28 November 2
 | Fact | Value |
 |---|---|
 | Files with letters | 483 of 512. 25 could not be fetched, 4 gave no letters because their XML is broken or is no CMIF |
-| Records of letters | 400,616, dated 1417 to 2010. The same letter can stand in several editions |
+| Records of letters | 400,616, dated 1417 to 2010. One file breaks off in the middle and is counted up to there. The listed Schuchardt file has 11,648 letters, 72 more than the bundled one |
 | Size | 91 files with 500 letters or more, 12 with 10,000 or more, 35 with fewer than ten |
 | Persons | 46,332, of whom 5,085 occur in more than one file. Names without an authority number are kept apart per file |
-| Around one person | 468 files have a person involved in at least half of the letters, 108 have exactly two persons |
-| Readable by a page on another site | 254 files with 124,672 letters. The largest, among them Haeckel, Lavater, the Theologenbriefwechsel and Goethe, are not |
+| Around one person | 468 files have a person involved in at least half of the letters, 108 have exactly two persons. 15 files have no such person, among them the Theologenbriefwechsel (18,993 letters, 3,393 persons, nobody on more than nine percent) and the Briefsammlung Trew |
+| One side only | in 131 files the main person wrote either all letters or none |
+| Exact day | 85 percent of the records. 8 percent have no year, in 306 files |
+| Place of dispatch | 88 percent of the records, with a GeoNames number 85 percent. 10 files have no number at all |
+| Coordinates in our table | 49 percent of the records. The table has 795 places, the files name 7,015. In 177 files it covers fewer than half of the numbered places of dispatch |
+| Place of receipt | 32 percent of the records in 266 files, in 148 of them on at least half. Nearly complete with Lavater, Wieland, Spohr and Schnitzler, absent or rare with Schuchardt, both Goethe files, Trew and Leibniz |
+| Languages | 23 percent of the records, in 155 files |
+| Topics | the Schuchardt archive only |
+| Calendar | named for one letter in one file |
+| In several files | at least 5,490 letters, found by equal day and equal authority numbers on both sides. Letters without these numbers were not compared |
+| Readable by a page on another site | 254 files with 124,672 letters, judged by the header of the answer and not tried in a browser. Four of them have an `http` address, which a page served by `https` cannot load. The largest, among them Haeckel, Lavater, the Theologenbriefwechsel and Goethe, are not |
 | Licences | CC0 or CC BY in almost every file, one CC BY-SA. 23 files name an address that does not exist (`by/null`) |
 
 For the files a browser cannot read, the interface of correspSearch delivers ten letters per request, which suits small editions only. For the others the new application holds copies, which the operator allowed on 24 December 2026 for local use. `preprocessing/build_edition_copies.py` packs the fetched files unchanged and compressed into `docs/app/data/editions/`, a folder Git ignores, so that no push publishes them. Its index names title, provider, source, licence and the day of the copy. Of the 229 files with letters that a browser cannot read, two have no copy, the Briefsammlung Trew because its licence address does not exist (`by/null`) and one edition because its XML is broken. A copy is outdated until it is prepared again. `verification/app/check_edition_copies.py` opens every copy with the application's own import and compares the letters with the counted number.
+
+What follows for the application:
+
+- Routes and distances can be shown for the files that name places of receipt. The assumption that this is impossible came from seven holdings and is withdrawn.
+- The map of most holdings stays incomplete until the table of coordinates is larger.
+- A holding without a central person is rare and belongs to the largest, so its view needs its own trial.
+- A letter that stands in several editions is named as such and never merged, if the operator confirms the rule.
 
 ## Known traps
 
 - Two letters on one day by the same person are two letters (424 and 425 of 10 June 1883).
 - Two correspondents have an authority without a number (letters 12206 and 11658), so the number is tested and never the authority.
+- One VIAF number (10370821) stands for two persons in the archive, Jacob Stürzinger and Eva Seifert. They count as one correspondent, and the application does not correct it.
 - Ladin is coded as `None` in the source and is a language.
 - Geneva has coordinates in the coordinate table and none in the letter file, which leaves 41 letters off the map.
 - Letters loaded through correspSearch are not checked for implausible years, and their persons and places carry no precision. The redesign treats both ways of loading alike.

@@ -124,6 +124,6 @@ test('an address brings back the state it was written from', () => {
         assert.deepEqual(unknown, []);
     }
     const wrong = readAddress('?person=nobody&start=abc&letter=none&order=chaos', holding);
-    assert.deepEqual(wrong.unknown, ['nobody', 'abc', 'none']);
+    assert.deepEqual(wrong.unknown, ['nobody', 'abc', 'none', 'chaos']);
     assert.deepEqual(wrong.state, states[0]);
 });

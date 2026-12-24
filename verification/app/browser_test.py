@@ -1,8 +1,9 @@
-"""Use the new interface in a real browser and compare what it shows with counts from the source file.
+"""Use the new interface in a real browser and compare what it shows with counts from the prepared letters.
 
     python verification/app/browser_test.py [name ...]
 
-The expected numbers come from docs/data/hsa-letters.json, which this script reads itself. The
+The expected numbers come from docs/data/hsa-letters.json, which this script reads itself.
+That this file agrees with the CMIF source is checked by verification/evaluation/holding_figures.py. The
 letters shown are compared one by one, not only by their number.
 """
 

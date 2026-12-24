@@ -37,14 +37,14 @@ For the application this suggests three things, which are inferences. A path usu
 
 ## Core questions
 
-A view of the application can answer each question from metadata, and each names the point at which the metadata stop. The list was revised on 24 December 2026 after two independent critics had played the situations through on three sketched ideas.
+A view of the application can answer each question from metadata, and each names the point at which the metadata stop. The list was revised on 24 December 2026 after two independent critics, both language-model agents, had played the situations through on three sketched ideas.
 
 1. With whom does an exchange begin, intensify, pause and end, and which exchanges fall silent together? The first and last letter are the first and last that survive. A pause in the record is no proof of a rupture.
 2. Which side of an exchange survives, and who wrote when? For most of Schuchardt's correspondents only the letters to him are recorded, so an empty side means "not in this holding" and never "did not answer".
 3. What is there from, to and about one person? Most of the persons mentioned in the archive never wrote to Schuchardt. Mentions are recorded incompletely, and the source file does not separate the letter from the editor's commentary.
 4. With whom and when does a topic appear? Topics are assigned by the edition. A letter without a topic has not been shown to lack one, and a topic that appears with two correspondents has not been shown to pass from one to the other.
 5. What surrounds one letter, in the same exchange and in the same days? Closeness in time is no connection in content.
-6. From where was written, and how does that change? The place of receipt is missing in almost every holding, so no route can be shown.
+6. From where was written, and how does that change? The place of receipt is missing in the Schuchardt archive and in most of the largest editions, so no route can be shown there. About a third of all records listed by correspSearch name it ([data.md](data.md#holdings-listed-by-correspsearch)), and whether routes answer a question of researchers is open.
 7. Where are letters, dates, places or descriptions missing, and what can therefore not be said?
 
 Every question ends with letters that someone reads or keeps. Choosing, listing, keeping and exporting letters therefore belong to every view and are no question of their own.

@@ -21,7 +21,7 @@ related: [plan]
 Waiting for the operator:
 
 - The changes to the global instructions, the interface skill and the interface rules in the vault. Another session passed on a yes, which this session does not treat as given until it is confirmed here.
-- The direction in plan.md, time, place and persons on the start page and the exchange as second step.
+- The design of draft A and of the entry page. The operator has added requirements and approved neither explicitly.
 - The consent to the deletions listed in `research-artefacts/redesign-2026-12/loss-list.md`. No old knowledge document is deleted until it is given.
 - Whether small built letters may be used in tests, although the project rule forbids them. Until a decision only real files are used.
 - The rule that equal letters in different files are named and never merged. A session decided it, and nobody confirmed it.
@@ -31,8 +31,8 @@ Waiting for the operator:
 
 In progress:
 
-- Draft A of the start page is revised outside the repository. Then density, counts and understanding are checked, and the operator sees it beside the published page.
-- Two drafts of the entry page with all listed editions, outside the repository.
+- Draft A has been revised once more after two fresh readers, outside the repository (design.md, Start page under revision). A fresh reader has to see the new version, then it is built into `docs/app/`.
+- Draft 2 of the entry page is revised with what draft 1 does better, outside the repository (design.md, Entry page).
 - The slice in `docs/app/` still contains the explanatory sentences.
 
 Found on the published page during the comparison, not repaired: with the letters to Goethe the small map writes "Jena" beside the large circle of Weimar, the language code "vls" appears without a name, and Leipzig is missing from the map without being named.
@@ -41,8 +41,19 @@ For Phase 5:
 
 - With two persons the one row has to fill the surface, and the strip has to go. An exchange has to be chosen as a pair, because the heading can count letters of a person that do not involve the central one (Marty 1,407 against 1,367 in the row). The name and source of the holding are still fixed.
 - Places are not found by their English names ("Geneva"), the note on letters without a year does not say who wrote them, the two year fields apply one after the other, and four persons have to be looked up one by one.
-- A table of coordinates for holdings other than Schuchardt.
-- The Theologenbriefwechsel, a large holding with many central persons, is neither counted nor tried.
+- A table of coordinates for holdings other than Schuchardt. The download of the GeoNames export needs the operator's consent.
+- The Theologenbriefwechsel, a large holding without a central person, is counted and not yet tried.
+- The order by share divides by all letters of an exchange and not by those with topics (data.md, counting rule 7).
+- `copies.js` adds no coordinates, so the two numbers of Vienna stay apart in a copy.
+- Module tests for holdings other than Schuchardt, for pairs without a central person, and for the traps named in evaluation.md.
+
+Not yet asked of the sources:
+
+- Whether the edition converted Julian dates in letters from Russia.
+- In which exchanges the gaps are so large that a comparison misleads.
+- How the CMIF file of the archive relates to the surviving papers. The correspondence of Theodor Linschmann is missing.
+- What a researcher should see when a letter stands in several editions.
+- Whether routes between places answer a question of researchers, now that a third of all records name the place of receipt.
 - The final criteria on steps and on unknown tasks can only be checked when all parts are built.
 
 Candidates for removal, not removed:
@@ -54,6 +65,17 @@ Candidates for removal, not removed:
 Not read: the chapter "Chronologies of the Republic of Letters" in Hotson and Wallnig (2019), which probably uses rows on a shared time axis.
 
 ## Entries
+
+### 2026-12-24 Knowledge base checked against all listed holdings, reviewed and corrected
+
+- Trigger: the operator's call to curate.
+- Found by the main session, against the project: the place of receipt stands on a third of all records in 266 files, while three documents said that it is missing almost everywhere. The figures of the archive can be recounted from the source. One VIAF number stands for two persons. Fifteen files have no central person. At least 5,490 letters stand in several files.
+- Found by an independent reviewer with fresh context, a language-model agent: a check of the copies that could not fail on a wrong number, a mutation that did not test the rule it named, tests claimed and missing, module tests absent from the automatic run, contradictions between documents, judgements of agents without that label. Each finding was checked in the files. The one on criterion 4 was taken over in part, because the start view of draft A still shows the largest exchange.
+- Corrected: data.md, research-questions.md, specification.md (FR-12, D-04), project.md, architecture.md, evaluation.md (conditions for the later requirements), plan.md, design.md. The counting script now gives the same file in every run, which it did not when two persons had equal numbers.
+- Marked as doubted: the visual rules on red and on languages without permanent colours.
+- Decided: draft 2 is the basis of the entry page.
+- Not changed: the seven pass criteria, and everything the operator said.
+- Evidence: `preprocessing/count_cmif_directory.py`, `verification/evaluation/holding_figures.py`, `verification/app/`. Kinds of curation: against the project, and review. Of grounding only this was done: the addresses of the four sources in design.md answer, and title, volume and pages of two of them agree. Whether the cited works support the statements was not checked again.
 
 ### 2026-12-24 One page, enlarged parts and an entry page
 

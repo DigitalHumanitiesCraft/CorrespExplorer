@@ -11,7 +11,7 @@ language: en
 created: 2026-12-24
 updated: 2026-12-24
 authors: [Christopher Pollin]
-related: [project, research-questions, data, architecture, evaluation, plan]
+related: [project, research-questions, specification, data, architecture, evaluation, plan]
 ---
 
 # Design
@@ -36,7 +36,26 @@ Proposed is a start page with time, place and persons, whose parts all answer a 
 | B | The map fills the page, a line leads from each person to a place. Without languages time takes the stage and colour means place | Brentano's change of places, the only picture that told viewers a story | crossing lines, read as residence or route, names of languages read as regions |
 | C | One silhouette of all letters, below it each person as a form at their time | calm and beautiful, names at the beginning of their curve | smoothed curves suggest values between years, labels cover the map |
 
-Draft A is being revised. It takes over colour by place from B, separate numbers for written and received from B and C, and more air from C. From the published page it takes the visible way to the letters, to other data and to export. A holding without languages says so, which none of the four pages did.
+Draft A has been revised. It took over colour by place from B, separate numbers for written and received from B and C, and more air from C. From the published page it took the visible way to the letters, to other data and to export, the last without function so far. A holding without languages says so, which none of the four pages did. Map, persons, languages and topics open large in place, and Escape or the back button closes them. The three drafts lie outside the repository.
+
+Two fresh readers, both language-model agents, saw the revised page for Schuchardt and Brentano without any help. Both named the purpose, the meaning of above and below the line, and languages as colours for Schuchardt. They gave beginning, pause and end of the exchange with Lacombe within two years. What they did not understand has been changed in the draft, and no reader has seen the new version yet:
+
+- The pair of numbers at each person has no owner, and a missing side shows nothing where a 0 would be a statement.
+- The same five colours mean languages in one holding and places in the next. Places get a palette of their own, and the word says that the place of writing is meant.
+- Circles below the map for places without coordinates look like a legend.
+- "Andere Briefe öffnen" was read as other letters of the same person.
+- After closing an enlarged part one more person stood in the list than before.
+
+## Entry page
+
+Two drafts show all 483 editions with letters on one time axis. They were made by designers who did not know of each other's work.
+
+| Draft | Idea | Praised | Criticised |
+|---|---|---|---|
+| 1 | Each edition is a hill of its letters by year, small ones are discs | title, scale, visible search field, note that a file stays in the browser, example | restless, discs hide the time span, stacking reads as a sum or a ranking |
+| 2 | Each person is a form along time, as thick as the letters of the year, editions of many persons are paler | calm and memorable, one kind of form, span visible also for small holdings, more names | no scale, paler tone unexplained, Leibniz written large beside a thin form because most of his letters have no year, pale search field |
+
+Three fresh readers, all language-model agents, saw one picture of each. Two preferred draft 2, one preferred draft 1. The agent chooses draft 2 as the basis and takes title, scale, search field, note on files, example and names of editions from draft 1. None of the readers used the pages. What stays open for both: the vertical position means nothing and was read as a ranking, and "CMIF" is not understood by people outside the field.
 
 What follows from the operator's objection for every draft:
 
@@ -59,13 +78,13 @@ The same picture serves three distances. From afar it shows the whole holding as
 
 ### Why this idea
 
-Two critics and a reader without prior knowledge judged three ideas on 24 December 2026. Both critics recommended the rows, and both rejected the first idea as a frame.
+Two critics and a reader without prior knowledge, all language-model agents, judged three ideas on 24 December 2026. Both critics recommended the rows, and both rejected the first idea as a frame.
 
 - The field of letters, one surface on which every letter is a mark and rearranges by time, place, person or topic, was the hypothesis of the brief. It fails on this material. In the archive 4,584 letters have several topics, so one mark would have to split, and 4,941 have none, so marks would vanish. Graz covers its neighbours on the map. Published studies of animated transitions tested the following of single marks or one group among at most about 600 marks (Heer & Robertson, 2007; Rodrigues et al., 2024). What survives of the idea is that a letter keeps its identity and that the chosen letters always stand beside the figure.
 - The rows show beginning, pause, end and one-sidedness together. The shared gap of Lacombe and Urquijo during the First World War is visible without a click.
 - The circles around one letter have no first picture, because someone has to choose a letter first. As the closest distance of the rows they work.
 
-The form has precedents. CoCo shows the ten largest correspondences as rows of letter dots coloured by direction (Tuominen et al., 2022), and LetterSampo gives a pair two lanes (Hyvönen et al., 2022). New here, as far as the sources read show, are the use of the rows as the whole application, one size for every letter, the marked missing side and the passage into the days around a letter. No source tests such a figure with historians, so Phase 3 and Phase 6 have to.
+The form has precedents. CoCo shows the ten largest correspondences as rows of letter dots coloured by direction (Tuominen et al., 2022), and LetterSampo gives a pair two lanes (Hyvönen et al., 2022). A probable further precedent, the chapter "Chronologies of the Republic of Letters" in Hotson and Wallnig (2019), has not been read, so nothing is claimed as new. The sources read do not show the use of the rows as the whole application, one size for every letter, the marked missing side and the passage into the days around a letter. No source tests such a figure with historians, so Phase 3 and Phase 6 have to.
 
 ### Objections and answers
 
@@ -170,8 +189,8 @@ Limits on this slice. The order of work puts other holdings, rows by place with 
 ## Visual rules
 
 - Position carries meaning first. Direction is above or below the line, and the two blues only support it.
-- Rust means chosen or clickable and nothing else. Ink blue means data. Earlier versions used red for both and languages in colours that readers took for topics.
-- Language is shown by choice like a topic and has no permanent colours.
+- Rust means chosen or clickable and nothing else. Ink blue means data. Earlier versions used red for both and languages in colours that readers took for topics. Doubted since 24 December 2026, because the revised draft A uses red for French.
+- Language is shown by choice like a topic and has no permanent colours. Doubted since 24 December 2026. Draft A gives each language one colour throughout, all viewers preferred it, and FR-01 asks for languages at first sight.
 - A position that encodes a value is never moved for legibility without a sign.
 - Marks of one kind have one size within a view.
 - The axis is unbroken. A year without letters stays.
@@ -227,9 +246,27 @@ Read in full by research agents on 24 December 2026 according to their own state
 
 ## Rückmeldungen des Operators
 
+Verweise auf Dokumente, die es in diesem Ordner nicht gibt, etwa `atlas.md` und `testing.md`, meinen die älteren Dokumente unter `knowledge/`.
+
 Rückmeldungen und Antworten zum Atlas bis zum 24. Dezember 2026 gelten einer Seite, die es nicht mehr gibt. Sie bleiben im Wortlaut stehen.
 
 Die Sätze des Operators stehen hier wörtlich und vollständig, in der Folge, in der er sie gab, damit sie jeden Umbau überleben. Die Sätze vom 2026-11-14 stammen aus diktierten Eingaben, „Fuse“ ist als „Views“ zu lesen, „Staat“ als „Start“, Namen in eckigen Klammern sind ergänzt. Jeder Satz hat eine Zeile dazu, was daraus folgte und ob es am Bildschirm steht. „Am Bildschirm“ heißt bei den Einträgen vom November im Code am Stand `65ea4b8` vorhanden. Abgenommen hat der Operator nichts davon, seine Zustimmungen sind als solche genannt.
+
+### 2026-12-24, zu Kopien der Editionen und zu den Entwürfen der Startseite
+
+Auf die Frage, ob die 512 gelisteten Dateien einmal heruntergeladen und ausgezählt werden dürfen:
+
+> Ja, herunterladen
+
+Auf die Frage, ob für die gesperrten Editionen mit freier Lizenz fertige Kopien in die neue Anwendung dürfen, vorerst nur lokal:
+
+> Ja, lokal aufnehmen
+
+Danach:
+
+> zeig mir die startseiten entwürfe wenn sie fertig sind
+
+Folge: Die Kopien liegen in `docs/app/data/editions/` und bleiben außerhalb von Git (D-04 in specification.md). Die beiden Entwürfe stehen unter Entry page.
 
 ### 2026-12-24, zum besten Entwurf neben der alten Startseite
 
@@ -279,7 +316,7 @@ Auf die Antwort, dass die neue Startseite schwächer ist als die veröffentlicht
 
 > als erzeuge nun einen plan wo du den correspexpolorer deutlich ingesamt verbesserst
 
-Folge: Der Plan steht in plan.md, die Auszählung der Bestände in data.md, die Anforderungen stehen in specification.md. Drei Entwürfe für die Startseite sind in Arbeit. Dem Plan hat er in dieser Session nicht ausdrücklich zugestimmt. Eine andere Session gab ein Ja zu den Regeländerungen und zur Neugestaltung weiter.
+Folge: Der Plan steht in plan.md, die Auszählung der Bestände in data.md, die Anforderungen stehen in specification.md. Drei Entwürfe für die Startseite sind danach entstanden und verglichen (Start page under revision). Dem Plan hat er in dieser Session nicht ausdrücklich zugestimmt. Eine andere Session gab ein Ja zu den Regeländerungen und zur Neugestaltung weiter.
 
 ### 2026-12-24, Antwort am ersten Halt
 

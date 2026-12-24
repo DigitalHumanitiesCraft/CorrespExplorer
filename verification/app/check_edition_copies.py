@@ -58,7 +58,7 @@ async def main() -> None:
         print(copy["file"], copy["title"][:60], copy["letters"], result)
     slow = sorted((r["ms"], c["title"][:50]) for c, r in results if "ms" in r)[-5:]
     print("slowest while", PAGES, "run at once", slow)
-    sys.exit(bool(failed))
+    sys.exit(bool(failed or other))
 
 
 asyncio.run(main())
