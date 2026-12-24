@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2026-11-16
-updated: 2026-12-23
+updated: 2026-12-24
 related: [../architecture, ../testing, ../design]
 ---
 
@@ -25,6 +25,7 @@ Browser-Tests ohne externe Abhängigkeiten. Regeln und Abdeckung stehen in [test
 - run-all-tests.js - registriert die Suites, stellt `runAllTests()` bereit und setzt `window.runAllTests`. Es startet keinen Lauf selbst, damit die Suites nicht zweimal gleichzeitig gegen den gemeinsamen state-manager laufen
 - test-cmif-parser.js - XML zu JSON, Eingabevertrag, Unsicherheitserkennung, TEI-Briefsätze mit Poststempel, Anschrift, Signatur und erschlossenen Angaben, mehrere Dateien als ein Bestand über `parseCMIFFiles()`, Koordinaten des Absendeorts über `loadUrlDataset()`
 - test-aggregation.js - `datedYearRange()` ohne mehrjährige Spannen (Fall 025), `analyzeCoordinateNeeds()`, Indizes des Parsers, Filter über den state-manager, `datasetQuality()` zählt aus derselben Zusammenfassung wie die Zähler, Sprachcode `None` der Quelle gegenüber Briefen ohne Sprache, Ortsansicht mit erschlossenen Orten, Briefen ohne Ort und Koordinatenlage (`indexPlaces()`, `coordinateCoverage()`, `countLettersByPlace()`), Briefe je Ort der Karte über `aggregateLettersByPlace()`
+- test-counting.js - eine Zählregel je Angabe ([Zählregeln](../data.md#zählregeln)) an echten Briefnachweisen aus `data/test-counting.xml`: jede Person einmal je Brief, alle Absender, Briefpaare, bekannte Orte und Koordinaten, Jahr, Vergleich zweier Zeiträume, Platzhalter für Personen
 - test-formatters.js - Datum, Person und Ort mit Unsicherheitsanzeige, CSS-Klassen, Initialen, `searchableText()` und `sharedLetterLabel()`
 - test-security.js - Escaping, URL-Schemata und `?json=`-Pfade gegen `data/test-hostile.xml`
 - test-research-paths.js - Normdatei-Spalten und BOM des CSV-Exports, Merkmale der Überlieferung als angehängte CSV-Spalten, JSON-Export mit Erwähnungen und Indizes, `summarizeCorpus()` gegen `test-uncertainty.xml`, `demo-showcase.xml` und die Indexform von `data/hsa-letters.json`, Platzhalter „Unbekannt“ zählt nicht als Ort, `basketSelectionForView()`, `lettersToCsv()` mit Kopfzeile ohne Briefe, `filterSentence()` mit Namen statt Schlüsseln, Normdaten im Personenindex über `personAuthority()`

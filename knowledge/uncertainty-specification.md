@@ -9,7 +9,7 @@ method:
 status: draft
 language: en
 created: 2025-11-27
-updated: 2026-12-22
+updated: 2026-12-24
 authors: [Christopher Pollin]
 related: [specification, data, design, architecture]
 ---
@@ -104,7 +104,7 @@ Of the 774 HSA places with GeoNames ID, 635 carry coordinates and 139 do not (`m
 
 ### 3. Person Identification
 
-`getPersonPrecision()` in `cmif-parser.js` classifies sender and recipient. The patterns for an unknown name are `UNKNOWN_PERSON_PATTERNS` in the same file. They cover [NN], N.N., Unbekannt, Unknown, Unidentified, bilingual placeholders such as `Unbekannt/Unidentified` and `???`. For places `isUnknownPlaceName()` also accepts "ohne Ort".
+`getPersonPrecision()` in `cmif-parser.js` classifies sender and recipient. Whether a name is a placeholder decides `isUnnamedPerson()` in `utils.js`, the function all counts use as well ([Zählregeln](data.md#zählregeln)). Its patterns cover NN, N.N. and N. N., Unbekannt, Unknown, Unidentified and ukjent, each also in square brackets, inflected forms such as `eine Unbekannte`, `Uidentifisert person`, bilingual placeholders such as `Unbekannt/Unidentified` and question marks. A described unknown such as `Unbekannt (Redakteur)` stays a person. For places `isUnknownPlaceName()` also accepts "ohne Ort", "o. O." and "s. l.".
 
 | Level | Detection | HSA Count (persons by `personKey`) |
 |-------|-----------|-----------|
@@ -192,7 +192,7 @@ Default: Show all data including uncertain entries.
 
 ## Statistics Display
 
-`datasetQuality()` in `research-paths.js` counts letters dated to the day, persons with an authority id and places with coordinates from the letters, so uploads and preprocessed datasets count alike. The start view shows the shares under "Bestand und Datenlage" in the sidebar, the filter group "Datenlage" of the sidebar shows the counts. Persons are senders and recipients by `personKey`, places are places of dispatch by `placeKey` without the placeholder "Unbekannt" (`isKnownPlace()`). The figures for the HSA stand under [Hugo Schuchardt Archiv](data.md#hugo-schuchardt-archiv).
+`datasetQuality()` in `research-paths.js` counts letters dated to the day, persons with an authority id and places with coordinates from the letters, so uploads and preprocessed datasets count alike. The start view shows the shares under "Bestand und Datenlage" in the sidebar, the filter group "Datenlage" of the sidebar shows the counts. Persons are senders and recipients by `personKey`, places are places of dispatch by `placeKey` without placeholders (`isKnownPlace()`), and placeholders for persons are left out too (`isUnnamedPerson()`). The figures for the HSA stand under [Hugo Schuchardt Archiv](data.md#hugo-schuchardt-archiv).
 
 ---
 
