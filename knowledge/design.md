@@ -408,6 +408,14 @@ Die Karte behielt ihre alte Breite, wenn sich nur ihr Anteil an der Zeile änder
 
 Ein unabhängiger Leser verstand die Zahlen ebenfalls nicht. Seitdem stehen „Briefe je Jahr“ und „gesamt“ über den Spalten.
 
+### 2026-12-24, Importdialog
+
+Zu einem Bild des Dialogs „Datensatz konfigurieren“ mit „Semantische Anreicherung“:
+
+> ^kann bei großen daten länger dauern. darum auch als info ?
+
+Der Dialog heißt „Bestand öffnen“, nennt vor dem Start die Dauer der gewählten Ergänzung und beim Laden den Fortschritt und die Restzeit. Der Bestand lässt sich auch währenddessen ohne Ergänzung öffnen. Die Lebensdaten aller Personen sind nicht vorgewählt, weil jede Person eine eigene Anfrage braucht und ihr Eintrag sie auf Klick lädt.
+
 ### 2026-12-22, Übersicht mit gelben Markierungen
 
 Zur Häuser-Ansicht des Kulturpools, von Research Mission Control weitergegeben und danach mit einem eigenen markierten Bild auf die Übersicht des klassischen Explorers übertragen:

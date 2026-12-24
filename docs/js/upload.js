@@ -402,31 +402,13 @@ async function showConfigDialog(data, sourceInfo, signal) {
     // The hidden class is the only visibility switch (display:none !important in base.css)
     coordOption.classList.toggle('hidden', coordStats.needsResolution === 0);
     if (coordStats.needsResolution > 0) {
-        const cacheInfo = coordStats.withCoordinates > 0 ?
-            ` (${coordStats.withCoordinates} bereits im Cache)` : '';
-        coordInfo.textContent = `${coordStats.needsResolution} Orte mit GeoNames-ID${cacheInfo}`;
+        coordInfo.textContent = `${countOf(coordStats.needsResolution, 'Ort', 'Orte')} noch ohne Koordinaten`;
         coordCheckbox.disabled = false;
         coordCheckbox.checked = true;
     }
 
     // Person enrichment option
-    document.getElementById('enrich-persons-info').textContent = `${enrichableCount} Personen mit Normdatensatz (GND oder VIAF)`;
-
-    // Show warning for large datasets
-    const warningEl = document.getElementById('config-warning');
-    const warningTextEl = document.getElementById('config-warning-text');
-
-    const totalTime = Math.ceil(coordStats.needsResolution * 0.2 + enrichableCount * 0.15);
-
-    if (enrichableCount > 50 || coordStats.needsResolution > 50) {
-        warningTextEl.textContent = `Die Anreicherung kann ca. ${totalTime} Sekunden dauern.`;
-        warningEl.classList.remove('hidden');
-    } else if (enrichableCount === 0 && coordStats.needsResolution === 0) {
-        warningTextEl.textContent = 'Keine Anreicherungsoptionen verfügbar.';
-        warningEl.classList.remove('hidden');
-    } else {
-        warningEl.classList.add('hidden');
-    }
+    document.getElementById('enrich-persons-info').textContent = `${countOf(enrichableCount, 'Person', 'Personen')} mit Normdaten, auch später einzeln im Eintrag der Person ladbar`;
 
     // Disable person enrichment if no enrichable persons
     const personsCheckbox = document.getElementById('enrich-persons');
@@ -435,17 +417,49 @@ async function showConfigDialog(data, sourceInfo, signal) {
         personsCheckbox.disabled = true;
     } else {
         personsCheckbox.disabled = false;
+        // Each person is a request of its own, and the entry of a person loads them on demand
+        personsCheckbox.checked = false;
     }
+
+    // How long the chosen additions take, said before the start and for every choice
+    const startBtn = document.getElementById('config-start-btn');
+    const showDuration = () => {
+        const places = coordStats.needsResolution > 0 && coordCheckbox.checked ? coordStats.needsResolution : 0;
+        const persons = personsCheckbox.checked ? enrichableCount : 0;
+        const duration = document.getElementById('config-duration');
+        startBtn.disabled = !places && !persons;
+        duration.classList.toggle('hidden', startBtn.disabled);
+        const seconds = estimateSeconds(places, persons);
+        duration.textContent = `Dauert ${durationText(seconds)}.${seconds >= 60 ? ' Der Bestand lässt sich währenddessen jederzeit ohne Ergänzung öffnen.' : ''}`;
+    };
+    coordCheckbox.onchange = showDuration;
+    personsCheckbox.onchange = showDuration;
+    showDuration();
 
     resetConfigProgress();
     openModal(configModal);
+}
+
+const countOf = (n, one, many) => `${n.toLocaleString('de-DE')} ${n === 1 ? one : many}`;
+
+// Wikidata answers places in batches of 50 with a pause between them, persons one by one,
+// measured at about a second each with the archive of Constance de Salm
+export function estimateSeconds(places, persons) {
+    return Math.ceil(places / 50) * 3 + persons;
+}
+
+export function durationText(seconds) {
+    if (seconds < 10) return 'wenige Sekunden';
+    if (seconds < 60) return 'weniger als eine Minute';
+    const minutes = Math.round(seconds / 60);
+    return minutes === 1 ? 'etwa eine Minute' : `etwa ${minutes} Minuten`;
 }
 
 // Back to the options view: progress hidden, action buttons shown
 function resetConfigProgress() {
     document.getElementById('config-progress').classList.add('hidden');
     document.getElementById('config-progress-fill').style.width = '0%';
-    document.querySelector('.config-actions').classList.remove('hidden');
+    document.getElementById('config-start-btn').classList.remove('hidden');
 }
 
 // Closing also cancels a running enrichment; its results are discarded
@@ -490,8 +504,8 @@ async function handleConfigStart() {
         return;
     }
 
-    // Hide buttons, show progress
-    document.querySelector('.config-actions').classList.add('hidden');
+    // The way in without additions stays open while they load
+    document.getElementById('config-start-btn').classList.add('hidden');
     document.getElementById('config-progress').classList.remove('hidden');
 
     const progressFill = document.getElementById('config-progress-fill');
@@ -503,7 +517,7 @@ async function handleConfigStart() {
 
         if (coordStats.needsResolution > 0) {
             try {
-                progressText.textContent = 'Lade Koordinaten von Wikidata...';
+                progressText.textContent = 'Koordinaten werden geladen';
 
                 const coordinates = await resolveGeoNamesCoordinates(
                     coordStats.geonamesIdsToResolve,
@@ -511,19 +525,19 @@ async function handleConfigStart() {
                         if (signal.aborted) return;
                         const percent = Math.round((loaded / total) * 50); // First 50% of progress
                         progressFill.style.width = `${percent}%`;
-                        progressText.textContent = `Lade Koordinaten... ${loaded}/${total}`;
+                        progressText.textContent = `Koordinaten ${loaded.toLocaleString('de-DE')} von ${total.toLocaleString('de-DE')} Orten`;
                     },
                     signal
                 );
                 if (signal.aborted) return;
 
                 applyCoordinatesToData(data, coordinates);
-                progressText.textContent = `${Object.keys(coordinates).length} Orte georeferenziert`;
+                progressText.textContent = `${Object.keys(coordinates).length} Orte mit Koordinaten`;
 
             } catch (error) {
                 if (signal.aborted) return;
                 console.warn('Coordinate enrichment failed:', error);
-                progressText.textContent = 'Koordinaten-Auflösung fehlgeschlagen, fahre fort...';
+                progressText.textContent = 'Koordinaten nicht erreichbar, der Bestand öffnet sich ohne sie';
             }
 
             await new Promise(resolve => setTimeout(resolve, 500));
@@ -539,11 +553,12 @@ async function handleConfigStart() {
             try {
                 const baseProgress = shouldEnrichCoords ? 50 : 0;
 
-                const enrichedMap = await enrichPersonsBatch(persons, (current, total, person) => {
+                const personsStart = performance.now();
+                const enrichedMap = await enrichPersonsBatch(persons, (current, total) => {
                     if (signal.aborted) return;
                     const percent = baseProgress + Math.round((current / total) * (100 - baseProgress));
                     progressFill.style.width = `${percent}%`;
-                    progressText.textContent = `Lade Personen... ${current}/${total}: ${person.name}`;
+                    progressText.textContent = `Lebensdaten ${current.toLocaleString('de-DE')} von ${total.toLocaleString('de-DE')} Personen${current > 5 && total - current > 20 ? `, noch ${durationText((total - current) * (performance.now() - personsStart) / (current - 1) / 1000)}` : ''}`;
                 }, signal);
                 if (signal.aborted) return;
 
@@ -556,12 +571,12 @@ async function handleConfigStart() {
                     sessionStorage.setItem('person-enrichment', JSON.stringify(enrichmentData));
                 }
 
-                progressText.textContent = `${enrichedMap.size} Personen angereichert`;
+                progressText.textContent = `${enrichedMap.size} Personen ergänzt`;
 
             } catch (error) {
                 if (signal.aborted) return;
                 console.warn('Person enrichment failed:', error);
-                progressText.textContent = 'Personen-Anreicherung fehlgeschlagen, fahre fort...';
+                progressText.textContent = 'Lebensdaten nicht erreichbar, der Bestand öffnet sich ohne sie';
             }
 
             await new Promise(resolve => setTimeout(resolve, 500));

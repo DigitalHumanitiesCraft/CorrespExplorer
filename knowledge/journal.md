@@ -46,6 +46,12 @@ Ohne Entscheidung möglich:
 
 ## Einträge
 
+### 2026-12-24 Importdialog sagt, was er ergänzt und wie lange es dauert
+
+- Anlass: Rückmeldung des Operators ([Wortlaut](design.md#2026-12-24-importdialog)).
+- Geändert: `index.html`, `upload.js`, `import-dialog.css`.
+- Belege: Im Browser mit den CMIF-Dateien zu Katharina II., Edvard Munch und Constance de Salm geöffnet, dazu die Importprüfungen aus `smoke.py`. Die Dauer je Person ist an einem Bestand gemessen.
+
 ### 2026-12-24 Übersicht verdichtet, Atlas-Seite als Einstieg abgelöst
 
 - Anlass: Rückmeldung des Operators zu Übersicht und Startseite ([Wortlaut](design.md#2026-12-24-übersicht-und-atlas-seite)).

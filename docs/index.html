@@ -153,39 +153,25 @@
     <div id="config-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="config-modal-title">
         <div class="modal-content">
             <div class="modal-header">
-                <h3 id="config-modal-title">Datensatz konfigurieren</h3>
+                <h3 id="config-modal-title">Bestand öffnen</h3>
                 <button class="modal-close" aria-label="Schließen">&times;</button>
             </div>
             <div class="modal-body">
                 <!-- Dataset Summary -->
-                <div class="config-summary" id="config-summary">
-                    <div class="config-stat">
-                        <i class="fas fa-envelope"></i>
-                        <span id="config-letters-count">0</span> Briefe
-                    </div>
-                    <div class="config-stat">
-                        <i class="fas fa-users"></i>
-                        <span id="config-persons-count">0</span> Personen
-                    </div>
-                    <div class="config-stat">
-                        <i class="fas fa-map-marker-alt"></i>
-                        <span id="config-places-count">0</span> Orte
-                    </div>
-                </div>
+                <p class="config-summary" id="config-summary"><span id="config-letters-count">0</span> Briefe, <span id="config-persons-count">0</span> Personen, <span id="config-places-count">0</span> Orte</p>
 
                 <p class="config-hint hidden" id="config-import-status" role="status"></p>
 
                 <!-- Enrichment Options -->
                 <div class="config-section">
-                    <h4><i class="fas fa-magic" aria-hidden="true"></i> Semantische Anreicherung</h4>
-                    <p class="config-hint">Zusätzliche Daten von Wikidata laden</p>
+                    <p class="config-hint">Diese Angaben lassen sich aus Wikidata ergänzen:</p>
 
                     <div class="config-option" id="config-option-coordinates">
                         <label class="config-checkbox">
                             <input type="checkbox" id="enrich-coordinates" checked>
                             <span class="checkmark"></span>
                             <span class="config-label">
-                                <strong>Orte georeferenzieren</strong>
+                                <strong>Koordinaten der Orte für die Karte</strong>
                                 <span class="config-sublabel" id="enrich-coordinates-info">0 Orte mit GeoNames-ID</span>
                             </span>
                         </label>
@@ -193,28 +179,25 @@
 
                     <div class="config-option">
                         <label class="config-checkbox">
-                            <input type="checkbox" id="enrich-persons" checked>
+                            <input type="checkbox" id="enrich-persons">
                             <span class="checkmark"></span>
                             <span class="config-label">
-                                <strong>Personen anreichern</strong>
+                                <strong>Lebensdaten aller Personen</strong>
                                 <span class="config-sublabel" id="enrich-persons-info">0 Personen mit Normdatensatz</span>
                             </span>
                         </label>
                     </div>
 
-                    <div class="config-warning hidden" id="config-warning">
-                        <i class="fas fa-exclamation-triangle"></i>
-                        <span id="config-warning-text">Die Anreicherung kann bei vielen Personen einige Zeit dauern.</span>
-                    </div>
+                    <p class="config-hint hidden" id="config-duration" role="status"></p>
                 </div>
 
                 <!-- Actions -->
                 <div class="config-actions">
                     <button id="config-skip-btn" class="btn btn-secondary">
-                        <i class="fas fa-forward"></i> Überspringen
+                        Ohne Ergänzung öffnen
                     </button>
                     <button id="config-start-btn" class="btn btn-primary">
-                        <i class="fas fa-play"></i> Starten
+                        Ergänzen und öffnen
                     </button>
                 </div>
 
