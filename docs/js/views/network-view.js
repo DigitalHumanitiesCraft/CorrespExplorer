@@ -4,7 +4,7 @@
 // of who wrote to whom, of contemporaries or of topics, kept because it serves other questions.
 
 import { initViewMenu } from '../view-menu.js';
-import { debounce, foldText, searchableText, motionMs, personKey, letterSenders, letterRecipients, letterParties, escapeHtml, subjectsByKey } from '../utils.js';
+import { debounce, foldText, searchableText, motionMs, personKey, letterSenders, letterRecipients, letterParties, personsByKey, escapeHtml, subjectsByKey } from '../utils.js';
 import { NETWORK_DEFAULTS } from '../constants.js';
 import { elements } from '../dom-cache.js';
 import { formatNumber, plural } from '../formatters.js';
@@ -184,7 +184,7 @@ function updateNetworkTypeOptions() {
     // "By kind" promises a distinction; without organisations in the data there is none to make,
     // so the same option is the plain single colour and says so
     hasOrganizations = allLetters.some(l =>
-        l.sender?.isOrganization || letterRecipients(l).some(r => r?.isOrganization));
+        [...letterParties(l).values()].some(person => person.isOrganization));
     const typeOption = elements.getById('network-color-mode')?.querySelector('option[value="type"]');
     if (typeOption) typeOption.textContent = hasOrganizations ? 'Person oder Organisation' : 'Einheitlich';
 
@@ -249,6 +249,27 @@ export function defaultNetworkThreshold(letters, type, ceiling) {
 }
 
 /**
+ * The sender-recipient pairs of a letter, each pair once: every sender with every recipient, but
+ * nobody with those who sent or received the letter beside them, and no letter to oneself.
+ * @param {Object} letter
+ * @returns {Array<{a: string, b: string, forward: boolean, backward: boolean}>} keys in order, with
+ *   the direction a to b (forward) and b to a (backward)
+ */
+export function letterPairs(letter) {
+    const pairs = new Map();
+    for (const from of personsByKey(letterSenders(letter)).keys()) {
+        for (const to of personsByKey(letterRecipients(letter)).keys()) {
+            if (from === to) continue;
+            const [a, b] = from < to ? [from, to] : [to, from];
+            const pair = pairs.get(`${a}|${b}`) || { a, b, forward: false, backward: false };
+            if (from === a) pair.forward = true; else pair.backward = true;
+            pairs.set(`${a}|${b}`, pair);
+        }
+    }
+    return [...pairs.values()];
+}
+
+/**
  * Build the correspondence network (US-11): persons as nodes, an edge joins sender and recipient
  * and counts their letters in both directions. Only pairs with at least minLetters letters are
  * kept, then at most maxNodes persons by their letters in the dataset.
@@ -269,20 +290,14 @@ export function buildCorrespondenceNetwork(letters, minLetters, maxNodes) {
     };
 
     letters.forEach(letter => {
-        const senders = letterSenders(letter);
-        const recipients = letterRecipients(letter);
         letterParties(letter).forEach((person, key) => touch(key, person, letter.year));
         // Every sender is joined with every recipient, but not with those who sent it beside them
-        for (const [sender, recipient] of senders.flatMap(s => recipients.map(r => [s, r]))) {
-            const from = personKey(sender);
-            const to = personKey(recipient);
-            // A letter to oneself or with one side unknown is no correspondence between two persons
-            if (!from || !to || from === to) continue;
-            const [a, b] = [from, to].sort();
+        for (const { a, b, forward, backward } of letterPairs(letter)) {
             if (!pairs.has(`${a}|${b}`)) pairs.set(`${a}|${b}`, { source: a, target: b, count: 0, forward: 0, backward: 0 });
             const pair = pairs.get(`${a}|${b}`);
             pair.count++;
-            if (from === a) pair.forward++; else pair.backward++;
+            if (forward) pair.forward++;
+            if (backward) pair.backward++;
         }
     });
 
@@ -324,28 +339,26 @@ export function buildContemporariesNetwork(letters, minYears, maxNodes) {
 
     letters.forEach(letter => {
         const year = letter.year;
-        const senderId = personKey(letter.sender);
-        const senderName = letter.sender?.name;
-
-        if (!year || !senderId || !senderName) return;
-
-        // Track person info
-        if (!personInfo.has(senderId)) {
-            personInfo.set(senderId, {
-                id: senderId,
-                name: senderName,
-                years: new Set(),
-                letterCount: 0,
-                firstYear: year,
-                lastYear: year,
-                isOrganization: Boolean(letter.sender.isOrganization)
-            });
-        }
-        const info = personInfo.get(senderId);
-        info.years.add(year);
-        info.letterCount++;
-        info.firstYear = Math.min(info.firstYear, year);
-        info.lastYear = Math.max(info.lastYear, year);
+        if (!year) return;
+        personsByKey(letterSenders(letter)).forEach((sender, senderId) => {
+            if (!sender.name) return;
+            if (!personInfo.has(senderId)) {
+                personInfo.set(senderId, {
+                    id: senderId,
+                    name: sender.name,
+                    years: new Set(),
+                    letterCount: 0,
+                    firstYear: year,
+                    lastYear: year,
+                    isOrganization: Boolean(sender.isOrganization)
+                });
+            }
+            const info = personInfo.get(senderId);
+            info.years.add(year);
+            info.letterCount++;
+            info.firstYear = Math.min(info.firstYear, year);
+            info.lastYear = Math.max(info.lastYear, year);
+        });
     });
 
     // Pair comparison over year bitmasks: comparing Sets pair by pair took seconds with a few
@@ -1152,19 +1165,15 @@ function letterTime(letter) {
  */
 export function mostConnectedPerson(letters) {
     const people = new Map();
-    const entry = (key, person) => {
-        if (!people.has(key)) people.set(key, { id: key, name: person?.name || key, partners: new Set(), letters: 0 });
-        return people.get(key);
-    };
     letters.forEach(letter => {
-        letterParties(letter).forEach((person, key) => { entry(key, person).letters++; });
-        letterSenders(letter).forEach(sender => letterRecipients(letter).forEach(recipient => {
-            const from = personKey(sender);
-            const to = personKey(recipient);
-            if (!from || !to || to === from) return;
-            entry(from, sender).partners.add(to);
-            entry(to, recipient).partners.add(from);
-        }));
+        letterParties(letter).forEach((person, key) => {
+            if (!people.has(key)) people.set(key, { id: key, name: person.name || key, partners: new Set(), letters: 0 });
+            people.get(key).letters++;
+        });
+        letterPairs(letter).forEach(({ a, b }) => {
+            people.get(a).partners.add(b);
+            people.get(b).partners.add(a);
+        });
     });
     let best = null;
     people.forEach(p => {
@@ -1201,15 +1210,13 @@ export function buildEgoNetwork(letters, centreId) {
         centreLetters.push(letter);
         // The partner is the other side of a sender-recipient pair, as in the whole network;
         // two senders or two recipients of the same letter did not write to each other
-        const sentByCentre = letterSenders(letter).some(s => personKey(s) === centreId);
-        const others = sentByCentre
-            ? letterRecipients(letter).map(personKey).filter(k => k && k !== centreId)
-            : letterSenders(letter).map(personKey).filter(Boolean);
         const time = letterTime(letter);
-        new Set(others).forEach(key => {
+        letterPairs(letter).filter(({ a, b }) => a === centreId || b === centreId).forEach(({ a, b, forward, backward }) => {
+            const key = a === centreId ? b : a;
             const p = partners.get(key) || { letters: 0, toCentre: 0, fromCentre: 0, first: null, firstYear: null, lastYear: null };
             p.letters++;
-            if (sentByCentre) p.fromCentre++; else p.toCentre++;
+            if (a === centreId ? forward : backward) p.fromCentre++;
+            if (a === centreId ? backward : forward) p.toCentre++;
             if (time !== null) {
                 if (p.first === null || time < p.first) p.first = time;
                 const year = Math.floor(time);
@@ -1224,10 +1231,8 @@ export function buildEgoNetwork(letters, centreId) {
     const mentioned = new Map();
     const links = new Map();
     centreLetters.forEach(letter => {
-        const writer = personKey(letter.sender);
-        const partner = writer === centreId
-            ? letterRecipients(letter).map(personKey).find(k => k && k !== centreId)
-            : writer;
+        const writers = [...personsByKey(letterSenders(letter)).keys()];
+        const others = letterPairs(letter).flatMap(({ a, b }) => (a === centreId ? [b] : b === centreId ? [a] : []));
         const seen = new Set();
         (letter.mentions?.persons || []).forEach(person => {
             const key = personKey(person);
@@ -1236,9 +1241,10 @@ export function buildEgoNetwork(letters, centreId) {
             note(key, person);
             const m = mentioned.get(key) || { letters: 0, partners: new Map() };
             m.letters++;
-            if (partner) m.partners.set(partner, (m.partners.get(partner) || 0) + 1);
+            others.forEach(partner => m.partners.set(partner, (m.partners.get(partner) || 0) + 1));
             mentioned.set(key, m);
-            if (writer && writer !== key) {
+            for (const writer of writers) {
+                if (writer === key) continue;
                 const linkKey = `${writer}>${key}`;
                 links.set(linkKey, { writer, mentioned: key, letters: (links.get(linkKey)?.letters || 0) + 1 });
             }
@@ -1261,15 +1267,13 @@ export function buildEgoNetwork(letters, centreId) {
     // Letters between two correspondents, which the circle shows as chords
     const chords = new Map();
     letters.forEach(letter => {
-        const from = personKey(letter.sender);
-        if (!partners.has(from)) return;
-        new Set(letterRecipients(letter).map(personKey)).forEach(to => {
-            if (!to || to === from || !partners.has(to)) return;
-            const [a, b] = from < to ? [from, to] : [to, from];
+        letterPairs(letter).forEach(({ a, b, forward, backward }) => {
+            if (!partners.has(a) || !partners.has(b)) return;
             const key = `${a}|${b}`;
             const c = chords.get(key) || { key, a, b, letters: 0, aToB: 0, bToA: 0 };
             c.letters++;
-            if (from === a) c.aToB++; else c.bToA++;
+            if (forward) c.aToB++;
+            if (backward) c.bToA++;
             chords.set(key, c);
         });
     });
@@ -1759,10 +1763,7 @@ function renderEgoNetwork() {
     // A correspondent stands in the colour of the most frequent language of its letters with the
     // centre, as on the start view and in the space-time view (design.md, rule 5)
     const languageOf = centreId ? dominantLanguages(letters, letter => {
-        const from = personKey(letter.sender);
-        const to = letterRecipients(letter).map(personKey);
-        if (from === centreId) return to.filter(k => k && k !== centreId);
-        return to.includes(centreId) && from ? [from] : [];
+        return letterPairs(letter).flatMap(({ a, b }) => (a === centreId ? [b] : b === centreId ? [a] : []));
     }) : new Map();
 
     if (!model || model.inner.length === 0) {

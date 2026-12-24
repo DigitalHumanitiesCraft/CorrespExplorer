@@ -1,7 +1,7 @@
 // Places View
 // Place browsing, filtering and coordinate resolution
 
-import { escapeHtml, debounce, showToast, placeKey, personKey, foldText, searchableText, isKnownPlace } from '../utils.js';
+import { escapeHtml, debounce, showToast, placeKey, letterSenders, personsByKey, foldText, searchableText, isKnownPlace } from '../utils.js';
 import { addEntityToBasket } from '../basket.js';
 import { getPlacePrecisionClass } from '../formatters.js';
 import { elements } from '../dom-cache.js';
@@ -136,8 +136,7 @@ export function indexPlaces(letters) {
         const place = index[placeId];
         place.letterCount++;
         if (letter.year) place.years.push(letter.year);
-        const senderId = personKey(letter.sender);
-        if (senderId) place.senders.add(senderId);
+        for (const senderId of personsByKey(letterSenders(letter)).keys()) place.senders.add(senderId);
     });
 
     // Sender count and year range over all letters describe the place itself in the list
@@ -182,7 +181,7 @@ export function countLettersByPlace(letters) {
         const entry = counts[placeKey(letter.place_sent)] ||= { count: 0, inferred: 0, senders: new Set(), yearMin: null, yearMax: null };
         entry.count++;
         if (letter.place_sent.inferred) entry.inferred++;
-        if (letter.sender) entry.senders.add(personKey(letter.sender));
+        for (const senderId of personsByKey(letterSenders(letter)).keys()) entry.senders.add(senderId);
         if (letter.year) {
             entry.yearMin = entry.yearMin === null ? letter.year : Math.min(entry.yearMin, letter.year);
             entry.yearMax = entry.yearMax === null ? letter.year : Math.max(entry.yearMax, letter.year);
@@ -364,9 +363,8 @@ function renderPlaceDetail(placeId) {
     const yearCounts = {};
     const languages = {};
     placeLetters.forEach(letter => {
-        const senderId = personKey(letter.sender);
-        if (senderId) {
-            const entry = senders.get(senderId) || { name: letter.sender.name || senderId, count: 0 };
+        for (const [senderId, sender] of personsByKey(letterSenders(letter))) {
+            const entry = senders.get(senderId) || { name: sender.name || senderId, count: 0 };
             entry.count++;
             senders.set(senderId, entry);
         }

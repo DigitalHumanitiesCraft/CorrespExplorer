@@ -5,7 +5,7 @@
 import { LANGUAGE_COLORS, MAP_DEFAULTS, NO_LANGUAGE, languageLabel } from '../constants.js';
 import { languageCategory, languageColor } from '../selection-ui.js';
 import { isInBasket } from '../basket.js';
-import { escapeHtml, ignoreMissingStyleImages, showToast, personKey, placeKey } from '../utils.js';
+import { escapeHtml, ignoreMissingStyleImages, showToast, letterSenders, personsByKey, placeKey } from '../utils.js';
 import { elements } from '../dom-cache.js';
 import { readTokens, toggleBasketButton } from './view-support.js';
 
@@ -87,9 +87,8 @@ export function aggregateLettersByPlace(letters, placesIndex) {
         places[placeId].letter_count++;
         places[placeId].letterIds.push(letter.id);
         if (letter.year) places[placeId].years.add(letter.year);
-        const senderId = personKey(letter.sender);
-        if (senderId) {
-            places[placeId].senderCounts[senderId] ??= { count: 0, name: letter.sender.name || senderId };
+        for (const [senderId, sender] of personsByKey(letterSenders(letter))) {
+            places[placeId].senderCounts[senderId] ??= { count: 0, name: sender.name || senderId };
             places[placeId].senderCounts[senderId].count++;
         }
         if (letter.language?.code) {
