@@ -161,7 +161,7 @@ function setBusy(busy) {
 // Persons and collections are two groups of the listbox, each with a visible label, because a
 // first reader could not tell them apart in one list. Options keep one running index for the
 // keyboard, since `options` lists persons before collections.
-const GROUPS = [['archive', 'Personen im Hugo Schuchardt Archiv'], ['person', 'Personen in correspSearch, über viele Editionen'], ['file', 'Editionen in correspSearch']];
+const GROUPS = [['archive', 'Im Hugo Schuchardt Archiv, öffnet das Profil der Person'], ['person', 'Personen in correspSearch, über viele Editionen'], ['file', 'Editionen in correspSearch']];
 
 function renderOption(item, index) {
     const option = element('li', { id: 'collection-search-option-' + index, className: 'collection-search__option' },
@@ -300,7 +300,8 @@ async function search() {
             options = held;
             renderList();
         } else closeList();
-        status.textContent = (held.length ? heldText() + '. ' : '') + 'correspSearch ist gerade nicht erreichbar.';
+        status.textContent = (held.length ? heldText() : 'Kein Treffer im Hugo Schuchardt Archiv')
+            + '. correspSearch ist gerade nicht erreichbar, versuchen Sie es später erneut.';
     }
 }
 
@@ -378,7 +379,7 @@ async function refresh() {
         renderDetail(false);
     } catch (error) {
         if (signal.aborted) return;
-        panel.replaceChildren(element('p', { className: 'collection-search__note' }, 'correspSearch ist gerade nicht erreichbar.'));
+        panel.replaceChildren(element('p', { className: 'collection-search__note' }, 'correspSearch ist gerade nicht erreichbar, versuchen Sie es später erneut.'));
     }
 }
 
@@ -396,7 +397,7 @@ function renderDetail(loading) {
         const group = element('div', { className: 'collection-search__roles' });
         group.setAttribute('role', 'group');
         group.setAttribute('aria-label', 'Rolle');
-        for (const [value, label] of [['', 'alle'], ['sent', 'schreibt'], ['received', 'erhält']]) {
+        for (const [value, label] of [['', 'alle Briefe'], ['sent', 'geschriebene'], ['received', 'erhaltene']]) {
             const button = element('button', { type: 'button' }, label);
             button.setAttribute('aria-pressed', String(role === value));
             button.addEventListener('click', () => {
@@ -439,17 +440,17 @@ function renderDetail(loading) {
         });
         bars.append(button);
     }
-    if (profile.decades.length) body.push(element('p', { className: 'collection-search__note' }, 'Briefe je Jahrzehnt'), bars);
+    if (profile.decades.length) body.push(element('p', { className: 'collection-search__note' }, 'Briefe je Jahrzehnt. Ein Balken wählt sein Jahrzehnt aus, ein zweiter Klick hebt die Wahl auf.'), bars);
     if (profile.decades.some(entry => entry.total === null)) {
         const retry = element('button', { type: 'button', className: 'collection-search__retry' }, 'Erneut zählen');
         retry.addEventListener('click', () => refresh());
         body.push(element('p', { className: 'collection-search__note' }, 'Ein Teil der Jahrzehnte ließ sich nicht zählen. ', retry));
     } else {
         const dated = profile.decades.reduce((sum, entry) => sum + entry.total, 0);
-        if (profile.undated > 0) body.push(element('p', { className: 'collection-search__note' }, plural(profile.undated, 'Brief', 'Briefe') + ' ohne Datum'));
+        if (profile.undated > 0 && decade === null) body.push(element('p', { className: 'collection-search__note' }, plural(profile.undated, 'Brief', 'Briefe') + ' ohne Datum'));
         // correspSearch counts a letter with a date range in every decade it touches, so the
         // decades can add up to more than the total
-        if (dated > profile.total - profile.undated) body.push(element('p', { className: 'collection-search__note' }, 'Briefe mit Datumsspanne zählen in jedem berührten Jahrzehnt.'));
+        if (dated > profile.total - profile.undated) body.push(element('p', { className: 'collection-search__note' }, 'Ein Brief, dessen Datum über mehrere Jahrzehnte reicht, zählt in jedem davon.'));
     }
     const total = selectedTotal();
     const limit = API_DEFAULTS.correspSearchMaxLetters;

@@ -905,14 +905,14 @@
                     </div>
                 </form>
                 <form id="collection-search" class="collection-search" role="search" aria-label="Veröffentlichte Briefe suchen">
-                    <label for="collection-search-query">Oder veröffentlichte Briefe suchen</label>
+                    <label for="collection-search-query">Oder veröffentlichte Briefe einer Person oder Edition suchen</label>
                     <div class="collection-search__field">
-                        <input type="search" id="collection-search-query" class="data-source__url" placeholder="Person oder Edition, etwa Goethe" autocomplete="off" spellcheck="false" aria-describedby="collection-search-source">
+                        <input type="search" id="collection-search-query" class="data-source__url" placeholder="Name oder Titel, etwa Goethe" autocomplete="off" spellcheck="false" aria-describedby="collection-search-source">
                     </div>
                     <ul id="collection-search-options" class="collection-search__options" role="listbox" aria-label="Treffer" hidden></ul>
                     <p id="collection-search-status" class="collection-search__status" role="status"></p>
                     <section id="collection-search-detail" class="collection-search__detail" hidden></section>
-                    <p id="collection-search-source" class="collection-search__source">Durchsucht das Hugo Schuchardt Archiv und <a href="https://correspsearch.net/" target="_blank" rel="noopener">correspSearch</a>, ein Verzeichnis der Briefe vieler Editionen. Ihr Suchtext bleibt im Browser. An correspSearch gehen nur Kennungen der Treffer, um deren Briefe zu zählen und zu laden.</p>
+                    <p id="collection-search-source" class="collection-search__source">Durchsucht das Hugo Schuchardt Archiv und <a href="https://correspsearch.net/" target="_blank" rel="noopener">correspSearch</a>, ein Verzeichnis der Briefe vieler Editionen. Ihr Suchtext bleibt im Browser. Schon beim Suchen fragt er bei correspSearch die Briefzahl der Treffer ab und sendet dafür deren Kennungen, etwa die GND-Nummer einer Person.</p>
                 </form>
                 <div class="data-feedback">
                     <p id="loading-state" class="data-status hidden" role="status"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i> <span id="loading-text"></span></p>

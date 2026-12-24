@@ -1,5 +1,5 @@
 /* Search of public letter holdings in the dialog "Briefdaten öffnen": field, hits, letters per decade.
-   Design: knowledge/design.md, Bestandssuche im Importdialog. */
+   Design: knowledge/design.md, Suche nach veröffentlichten Briefen. */
 .collection-search { margin-block-start: var(--space-xl); }
 .collection-search > label {
     display: block;
@@ -51,7 +51,7 @@
     cursor: pointer;
 }
 .collection-search__option:is(:hover, [aria-selected="true"]) { background: var(--color-bg-light); }
-.collection-search__option strong { font-weight: 600; }
+.collection-search__option strong { color: var(--color-link); font-weight: 600; }
 .collection-search__option small,
 .collection-search__count { color: var(--color-text-light); font-size: var(--font-size-sm); }
 .collection-search__count { white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -60,6 +60,8 @@
     font-size: var(--font-size-sm);
 }
 .collection-search__status:empty { display: none; }
+/* Read before the search; beside a chosen hit it would only push the button out of the window */
+.collection-search__detail:not([hidden]) ~ .collection-search__source { display: none; }
 .collection-search__source a { color: var(--color-link); }
 .collection-search__detail { margin-block: var(--space-md); }
 .collection-search__roles {
@@ -94,6 +96,8 @@
 .collection-search__decade:disabled { cursor: default; }
 .collection-search__value { visibility: hidden; font-variant-numeric: tabular-nums; color: var(--color-text); }
 .collection-search__decade:is(:hover, :focus-visible, [aria-pressed="true"]) .collection-search__value { visibility: visible; }
+/* Up to eight decades leave room for every number, on a phone as well */
+.collection-search__decades:not(:has(> :nth-child(9))) .collection-search__value { visibility: visible; }
 .collection-search__bar {
     align-self: end;
     block-size: calc(var(--share) * 100%);

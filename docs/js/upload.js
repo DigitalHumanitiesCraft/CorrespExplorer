@@ -233,6 +233,7 @@ async function showConfigDialog(data, sourceInfo, signal) {
     hideLoading();
     // Without the close event, which would abort this very import
     dataModal.classList.add('hidden');
+    collectionSearch?.then(search => search?.resetCollectionSearch());
     pendingData = data;
     pendingSourceInfo = sourceInfo;
 
