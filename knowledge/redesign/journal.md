@@ -28,6 +28,8 @@ Waiting for the operator:
 - Whether the page on five letters in two Schönbach editions stays.
 - The stories in specification.md, which need researchers.
 
+- Whether the files listed by correspSearch may be fetched once to count period, persons and letters, and whether files under an open licence may be shipped as prepared copies (data.md, Holdings listed by correspSearch).
+
 In progress:
 
 - Draft A of the start page is revised outside the repository. Then density, counts and understanding are checked, and the operator sees it beside the published page.
@@ -52,6 +54,13 @@ Candidates for removal, not removed:
 Not read: the chapter "Chronologies of the Republic of Letters" in Hotson and Wallnig (2019), which probably uses rows on a shared time axis.
 
 ## Entries
+
+### 2026-12-24 One page, enlarged parts and an entry page
+
+- Trigger: the operator's statement on draft A (verbatim in design.md).
+- Found: by a sample of every host, about half of the 512 files listed by correspSearch open directly in a browser.
+- Changed: FR-09 to FR-11 in specification.md, the decision on the start page in project.md.
+- Evidence: data.md, Holdings listed by correspSearch.
 
 ### 2026-12-24 Three drafts compared with the published start page
 

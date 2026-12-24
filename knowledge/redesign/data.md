@@ -102,6 +102,12 @@ What follows for the application:
 
 Of the holdings studied, each with 600 letters or more has at least 97 percent of its letters around one person. Topics occur only in the Schuchardt archive. A holding with many central persons, such as the Theologenbriefwechsel with 18,993 letters, must work as well.
 
+## Holdings listed by correspSearch
+
+The bundled directory `docs/data/atlas/catalog.json`, retrieved on 28 November 2026, lists 512 CMIF files with title, provider and address. It holds no period and no number of letters. On 24 December 2026 up to four files per host were requested as a browser on another site would. The 87 hosts divide into those that permit this and those that do not, and by that sample about half of the files can be opened directly in the browser. Among the large hosts, correspSearch storage and GitHub permit it, the Technical University of Darmstadt, GitLab and Zenodo do not. Some addresses no longer answer.
+
+For the other half two ways remain. The interface of correspSearch delivers ten letters per request, which suits small editions only. A copy prepared in advance and shipped with the application would open at once, needs an open licence of each file and becomes outdated until it is prepared again. Such a preparation would also supply period, persons and number of letters for the entry page.
+
 ## Known traps
 
 - Two letters on one day by the same person are two letters (424 and 425 of 10 June 1883).

@@ -231,6 +231,18 @@ Rückmeldungen und Antworten zum Atlas bis zum 24. Dezember 2026 gelten einer Se
 
 Die Sätze des Operators stehen hier wörtlich und vollständig, in der Folge, in der er sie gab, damit sie jeden Umbau überleben. Die Sätze vom 2026-11-14 stammen aus diktierten Eingaben, „Fuse“ ist als „Views“ zu lesen, „Staat“ als „Start“, Namen in eckigen Klammern sind ergänzt. Jeder Satz hat eine Zeile dazu, was daraus folgte und ob es am Bildschirm steht. „Am Bildschirm“ heißt bei den Einträgen vom November im Code am Stand `65ea4b8` vorhanden. Abgenommen hat der Operator nichts davon, seine Zustimmungen sind als solche genannt.
 
+### 2026-12-24, zum besten Entwurf neben der alten Startseite
+
+> zeig mir den besten entwurf neben der alten startseite
+
+Vorgelegt waren die veröffentlichte Startseite, Entwurf A vor seiner Überarbeitung und Entwurf A nach der Wahl von Lacombe, mit der Frage, ob es in diese Richtung gehen soll:
+
+> kann man das so machen dass man jeder view auch groß machen kann? also dass es nur eine single page applikation gibt.
+>
+> und einen header und footer small. udn dass man dann wieder zru start seit ekommt. weil man mussj aander cmif daten laden könne udn das man auch über corresp searck alle bestände explorern kann auswähöen und dann kommt man ins corresexplorer ui
+
+Folge: FR-09 bis FR-11 in specification.md. Entwurf A wird darum erweitert. Die Startseite, die er am selben Tag streichen ließ („kann ganz weg“), kommt damit in anderer Form zurück, als Ort der Auswahl eines Bestands. Eine ausdrückliche Zustimmung zur Gestaltung von Entwurf A ist das nicht.
+
 ### 2026-12-24, zum ersten fertigen Ausschnitt
 
 Vorgelegt waren fünf Bilder (Start, Thema, einzelner Brief, Start auf Englisch, Handy) und die lokale Adresse, mit der Frage, ob der Rest nach dieser Darstellung gebaut werden soll:

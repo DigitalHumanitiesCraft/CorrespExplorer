@@ -35,6 +35,10 @@ This document says what the redesigned application has to do, how a person can t
 - FR-07 An open letter shows the letters of the days around it and leads to the edition with one click.
 - FR-08 Own files, web addresses and published letters can be opened, letters can be kept and exported, and every state has a link. Old addresses lead to their successor.
 
+- FR-09 The application is one page. Each part can be opened large and closed again, with the selection kept and more of the data visible. Criterion: enlarging, closing and the browser's back button work without a reload, and the address holds the state. Operator, 24 December 2026.
+- FR-10 A small header and a small footer stand in every state. The name of the application leads to the entry page. Criterion: from every state one click reaches the entry page. Operator, 24 December 2026.
+- FR-11 The entry page offers a file of one's own, an address, and every edition listed by correspSearch to browse, search and open. Opening one leads into the application. Criterion: any listed edition can be chosen, and where it cannot be loaded the entry says so before the click. Operator, 24 December 2026.
+
 | Holding | What the start page has to handle |
 |---|---|
 | Schuchardt | everything at once, most exchanges surviving from one side |
@@ -86,6 +90,7 @@ Built is the first slice, described in [design.md](design.md#the-first-slice). I
 
 - Context: next to the published overview the slice shows no map, no languages, much empty surface and no clear centre. The agent had not made this comparison before showing the slice. The operator asked whether the new version was better.
 - Choice: the start page shows time, place and persons together. The exchange opens large after a choice and keeps the form of the rows. Three independent drafts explore how, and the comparison with the published page decides which one the operator sees.
+- Addition: the application has two places, the entry page where a holding is chosen, and the view of the holding. Start page means the second in this document.
 - Justification: every larger holding studied records time, persons and places ([data.md](data.md#what-the-holdings-contain)). The strength of the rows lies in the single exchange.
 - Effect: five of five blind viewers preferred draft A to the published page ([evaluation.md](evaluation.md#comparison-with-the-published-start-page)). The operator has seen the plan and has not decided on it.
 

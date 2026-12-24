@@ -40,7 +40,7 @@ These rules hold for every version.
 |---|---|---|
 | Exploring one holding comes before comparing editions | The comparison served few cases and shaped the whole interface | operator, 29 November 2026 |
 | Who wrote to whom is the basic relation, and the time figure is never grouped by decade | Decades hide pauses and beginnings | operator, 5 November 2026 |
-| The Atlas workspace and the start page are gone | "kann ganz weg" | operator, 24 December 2026 |
+| The Atlas workspace and the old start page are gone. A new entry page serves only to choose a holding | "kann ganz weg", then the wish to choose among all holdings of correspSearch | operator, 24 December 2026 |
 | Desktop comes first, the phone gets a reduced and useful view | Researchers work at a desk | operator, 23 December 2026 |
 | The knowledge base is not served by the website | Only a curated build is meant for readers | operator |
 | The redesign may rethink structure, navigation and every visualization | The current version is reliable and overloaded, and it lacks a guiding idea | operator, 24 December 2026 |
