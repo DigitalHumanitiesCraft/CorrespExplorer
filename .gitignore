@@ -38,3 +38,6 @@ data/analysis-report.md
 
 # Test files  
 docs/test-*.html
+
+# Copies of published editions, built locally and shipped only after the release
+docs/app/data/editions/

@@ -27,7 +27,7 @@ Waiting for the operator:
 - The rule that equal letters in different files are named and never merged. A session decided it, and nobody confirmed it.
 - Whether the page on five letters in two Schönbach editions stays.
 - The stories in specification.md, which need researchers.
-- Whether the CMIF files that a browser cannot read may be shipped as prepared copies with attribution (data.md, Holdings listed by correspSearch).
+- Whether the copies of the CMIF files that a browser cannot read may be published with the application. The operator allowed them for local use ("Ja, lokal aufnehmen"), and `docs/app/data/editions/` stays out of Git until the release (data.md, Holdings listed by correspSearch).
 
 In progress:
 

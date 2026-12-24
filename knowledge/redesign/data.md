@@ -116,7 +116,7 @@ The bundled directory `docs/data/atlas/catalog.json`, retrieved on 28 November 2
 | Readable by a page on another site | 254 files with 124,672 letters. The largest, among them Haeckel, Lavater, the Theologenbriefwechsel and Goethe, are not |
 | Licences | CC0 or CC BY in almost every file, one CC BY-SA. 23 files name an address that does not exist (`by/null`) |
 
-For the files a browser cannot read, the interface of correspSearch delivers ten letters per request, which suits small editions only. A copy prepared in advance and shipped with the application opens at once and is outdated until it is prepared again. The licences named in the files permit it with attribution. Whether it is done is the operator's decision.
+For the files a browser cannot read, the interface of correspSearch delivers ten letters per request, which suits small editions only. For the others the new application holds copies, which the operator allowed on 24 December 2026 for local use. `preprocessing/build_edition_copies.py` packs the fetched files unchanged and compressed into `docs/app/data/editions/`, a folder Git ignores, so that no push publishes them. Its index names title, provider, source, licence and the day of the copy. Of the 229 files with letters that a browser cannot read, two have no copy, the Briefsammlung Trew because its licence address does not exist (`by/null`) and one edition because its XML is broken. A copy is outdated until it is prepared again. `verification/app/check_edition_copies.py` opens every copy with the application's own import and compares the letters with the counted number.
 
 ## Known traps
 

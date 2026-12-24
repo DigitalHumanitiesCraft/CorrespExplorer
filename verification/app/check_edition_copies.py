@@ -1,0 +1,64 @@
+"""Open every packed edition copy in a browser and compare its letters with the counted number.
+
+Needs a running server for docs/. Usage: python verification/app/check_edition_copies.py <address of docs/>
+"""
+
+import asyncio
+import json
+import sys
+import time
+from pathlib import Path
+
+from playwright.async_api import async_playwright
+
+INDEX = Path(__file__).resolve().parents[2] / "docs" / "app" / "data" / "editions" / "index.json"
+PAGES = 5
+OPEN = """async source => {
+    const { openCopy } = await import('/app/js/copies.js');
+    const start = performance.now();
+    try {
+        const data = await openCopy(source);
+        return { letters: data.letters.length, skipped: data.meta.skippedRecords || 0,
+            merged: data.meta.mergedRecords || 0, ms: performance.now() - start };
+    } catch (error) { return { error: error.message.slice(0, 160) }; }
+}"""
+
+
+async def work(browser, address: str, queue: list[dict], results: list[tuple]) -> None:
+    page = await browser.new_page()
+    await page.goto(address + "/app/index.html")
+    while queue:
+        copy = queue.pop(0)
+        results.append((copy, await page.evaluate(OPEN, copy["source"])))
+
+
+async def main() -> None:
+    address = sys.argv[1].rstrip("/")
+    queue = sorted(json.loads(INDEX.read_text(encoding="utf-8"))["copies"], key=lambda c: -c["letters"])
+    total = len(queue)
+    results: list[tuple] = []
+    start = time.time()
+    async with async_playwright() as play:
+        browser = await play.chromium.launch()
+        await asyncio.gather(*(work(browser, address, queue, results) for _ in range(PAGES)))
+        await browser.close()
+    failed = [(c, r) for c, r in results if "error" in r]
+    other = [(c, r) for c, r in results if "error" not in r and r["letters"] != c["letters"]]
+    print(
+        total,
+        "copies,",
+        len(failed),
+        "failed,",
+        len(other),
+        "with another number",
+        round(time.time() - start),
+        "s",
+    )
+    for copy, result in failed + other:
+        print(copy["file"], copy["title"][:60], copy["letters"], result)
+    slow = sorted((r["ms"], c["title"][:50]) for c, r in results if "ms" in r)[-5:]
+    print("slowest while", PAGES, "run at once", slow)
+    sys.exit(bool(failed))
+
+
+asyncio.run(main())
