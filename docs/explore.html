@@ -36,6 +36,7 @@
     <link rel="stylesheet" href="css/calendar-history.css">
     <link rel="stylesheet" href="css/exchange-year-chart.css">
     <link rel="stylesheet" href="css/import-dialog.css">
+    <link rel="stylesheet" href="css/collection-search.css">
     <link rel="stylesheet" href="css/site-frame.css">
     <script type="module" src="js/site-frame.js"></script>
 </head>
@@ -94,7 +95,7 @@
         </nav>
         <div class="nav-links">
             <button type="button" id="sidebar-toggle" class="nav-link filter-sidebar-toggle" aria-controls="explore-sidebar" aria-expanded="false" hidden>Filter</button>
-            <button type="button" id="open-data" class="dashboard-import" aria-label="Eigene Briefdaten öffnen"><span class="dashboard-import__own">Eigene </span><span class="dashboard-import__what">Brief</span><span class="dashboard-import__data">daten </span>öffnen</button>
+            <button type="button" id="open-data" class="dashboard-import" aria-label="Briefdaten öffnen"><span class="dashboard-import__what">Brief</span><span class="dashboard-import__data">daten </span>öffnen</button>
             <button type="button" class="nav-link" popovertarget="dashboard-tools" aria-label="Weitere Werkzeuge">Mehr</button>
             <div id="dashboard-tools" popover>
             <a href="explore.html?json=data/hsa-letters.json&amp;view=comparison&amp;compareA=34446283&amp;compareB=18030027&amp;compareYear=1913" class="nav-link">HSA-Briefwechsel vergleichen</a>
@@ -882,7 +883,7 @@
         </div>
     </div>
 
-    <!-- Source of one's own letter data -->
+    <!-- Source of letter data: file, web address, search of public holdings -->
     <div id="data-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="data-modal-title">
         <div class="modal-content">
             <div class="modal-header">
@@ -893,7 +894,7 @@
                 <p>Wählen Sie eine CMIF-Datei (.xml). In diesem Format veröffentlichen Editionen, wer wem wann und von wo geschrieben hat. Ihre Datei bleibt im Browser.</p>
                 <div class="data-source">
                     <input id="file-input" class="hidden" type="file" accept=".xml,application/xml,text/xml" multiple>
-                    <button type="button" id="file-choose" class="btn btn-primary">Dateien auswählen</button>
+                    <button type="button" id="file-choose" class="btn btn-secondary">Dateien auswählen</button>
                     <span class="data-source__drop">oder auf die Seite ziehen</span>
                 </div>
                 <form id="url-form" novalidate>
@@ -903,8 +904,20 @@
                         <button type="submit" id="url-submit" class="btn btn-secondary">Laden</button>
                     </div>
                 </form>
-                <p id="loading-state" class="data-status hidden" role="status"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i> <span id="loading-text"></span></p>
-                <p id="error-message" class="data-status data-status--error hidden" role="alert"></p>
+                <form id="collection-search" class="collection-search" role="search" aria-label="Veröffentlichte Briefe suchen">
+                    <label for="collection-search-query">Oder veröffentlichte Briefe suchen</label>
+                    <div class="collection-search__field">
+                        <input type="search" id="collection-search-query" class="data-source__url" placeholder="Person oder Edition, etwa Goethe" autocomplete="off" spellcheck="false" aria-describedby="collection-search-source">
+                    </div>
+                    <ul id="collection-search-options" class="collection-search__options" role="listbox" aria-label="Treffer" hidden></ul>
+                    <p id="collection-search-status" class="collection-search__status" role="status"></p>
+                    <section id="collection-search-detail" class="collection-search__detail" hidden></section>
+                    <p id="collection-search-source" class="collection-search__source">Durchsucht das Hugo Schuchardt Archiv und <a href="https://correspsearch.net/" target="_blank" rel="noopener">correspSearch</a>, ein Verzeichnis der Briefe vieler Editionen. Ihr Suchtext bleibt im Browser. An correspSearch gehen nur Kennungen der Treffer, um deren Briefe zu zählen und zu laden.</p>
+                </form>
+                <div class="data-feedback">
+                    <p id="loading-state" class="data-status hidden" role="status"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i> <span id="loading-text"></span></p>
+                    <p id="error-message" class="data-status data-status--error hidden" role="alert"></p>
+                </div>
             </div>
         </div>
     </div>

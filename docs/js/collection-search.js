@@ -1,18 +1,18 @@
-// Collection search on the Atlas entry: text to correspSearch queries.
+// Search of public letter holdings in the dialog "Briefdaten öffnen": text to correspSearch queries.
+// upload.js loads this module when the dialog opens; the registers follow when the field is used.
 // The correspSearch API v2.0 has no name or full-text search; it filters by authority URIs
 // (s = person, c = CMIF file, d = period). This module maps typed text onto such URIs from three
-// sources, counts each candidate with the API and opens the composed query in the Atlas
-// (atlas.html?source=..., the existing import path with its fetch limit).
+// sources, counts each candidate with the API and hands the composed query to the import.
 //
-// Before all of that it looks among the persons of the bundled Hugo Schuchardt Archiv
-// (data/atlas/archive-persons.json, preprocessing/build_archive_persons.mjs), with those who are only
-// mentioned there. Such a hit needs no request and opens the profile of the person in the explorer.
+// Before all of that it looks among the correspondents of the bundled Hugo Schuchardt Archiv
+// (data/atlas/archive-persons.json, preprocessing/build_archive_persons.mjs). Such a hit needs no
+// request and opens the profile of the person in the explorer.
 //
 // Further sources: the bundled CMIF directory of correspSearch (catalogue-index.js), the GND persons with
 // letters in correspSearch (data/atlas/correspsearch-persons.json, built from the correspSearch
 // BEACON list and lobid-gnd by preprocessing/build_correspsearch_persons.py) and the VIAF persons
 // of the Hugo Schuchardt Archiv (data/atlas/people.json). Typed text stays in the browser; only
-// counts and queries go to correspsearch.net (about.html says so).
+// counts and queries go to correspsearch.net (the dialog and about.html say so).
 
 import { openCatalogueIndex, searchCatalogueIndex } from './catalogue-index.js';
 import { createListbox } from './combobox.js';
@@ -23,19 +23,18 @@ import { API_DEFAULTS } from './constants.js';
 import { fetchWithRetry as paced } from './correspsearch-api.js';
 
 const API = 'https://correspsearch.net/api/v2.0/tei-json.xql';
-const MAX_PERSONS = 6;
+const MAX_PERSONS = 5;
 const MAX_FILES = 3;
-const MAX_ARCHIVE = 5;
+const MAX_ARCHIVE = 3;
 const ARCHIVE_VIEW = 'explore.html?json=data/hsa-letters.json&view=persons&person=';
 const PARALLEL = 2;
-
+const LAST_YEAR = 2100;
 
 const root = document.getElementById('collection-search');
 const input = document.getElementById('collection-search-query');
 const list = document.getElementById('collection-search-options');
 const status = document.getElementById('collection-search-status');
 const panel = document.getElementById('collection-search-detail');
-const intro = document.getElementById('collection-search-intro');
 const field = input.parentElement;
 
 const counts = new Map();
@@ -49,6 +48,7 @@ let role = '';
 let decade = null;
 let profile = null;
 let openFirst = false;
+let openQuery = () => {};
 
 const element = (tag, props = {}, ...children) => {
     const node = Object.assign(document.createElement(tag), props);
@@ -106,9 +106,10 @@ async function loadPeople() {
 
 async function loadArchive() {
     archive ??= fetch(new URL('../data/atlas/archive-persons.json', import.meta.url)).then(r => r.ok ? r.json() : [])
-        .then(rows => rows.map(([name, key, letters, mentions]) => ({
+        // Who is only mentioned has no letters to open; the persons list of the explorer finds them
+        .then(rows => rows.filter(([, , letters]) => letters).map(([name, key, letters, mentions]) => ({
             kind: 'archive', name, key, letters, mentions, fold: foldText(name), href: ARCHIVE_VIEW + encodeURIComponent(key),
-            total: letters + mentions, detail: letters && mentions ? 'in ' + plural(mentions, 'weiterem Brief', 'weiteren Briefen') + ' genannt' : ''
+            total: letters, detail: mentions ? 'in ' + plural(mentions, 'weiterem Brief', 'weiteren Briefen') + ' genannt' : ''
         }))).catch(() => []);
     return archive;
 }
@@ -126,7 +127,7 @@ async function loadPersons() {
 // matches (surname equal to a typed word, then the name starting with the input) and then by how
 // richly the GND describes the person (life dates and occupations). This is a heuristic: the
 // correspSearch count decides the final order among the counted candidates.
-// A person who also appears in a collection bundled with the Atlas (the HSA index) ranks higher:
+// A person who also appears in the bundled archive (the HSA index) ranks higher:
 // typing "Hugo" then counts Hugo Schuchardt before the many sparsely documented Hugos.
 function rankPersons(rows, tokens, bundled = new Set()) {
     const phrase = tokens.join(' ');
@@ -149,8 +150,6 @@ const setActive = next => box.setActive(next);
 const closeList = () => box.close();
 
 function countText(item) {
-    if (item.kind === 'archive') return item.letters ? plural(item.letters, 'Brief', 'Briefe')
-        : 'nur erwähnt, in ' + plural(item.mentions, 'Brief', 'Briefen');
     if (item.total === undefined) return 'zählt …';
     return item.total === null ? 'Briefzahl offen' : plural(item.total, 'Brief', 'Briefe');
 }
@@ -162,11 +161,11 @@ function setBusy(busy) {
 // Persons and collections are two groups of the listbox, each with a visible label, because a
 // first reader could not tell them apart in one list. Options keep one running index for the
 // keyboard, since `options` lists persons before collections.
-const GROUPS = [['archive', 'Hugo Schuchardt Archiv'], ['person', 'Personen in correspSearch, über viele Editionen'], ['file', 'Bestände in correspSearch']];
+const GROUPS = [['archive', 'Personen im Hugo Schuchardt Archiv'], ['person', 'Personen in correspSearch, über viele Editionen'], ['file', 'Editionen in correspSearch']];
 
 function renderOption(item, index) {
     const option = element('li', { id: 'collection-search-option-' + index, className: 'collection-search__option' },
-        element('span', {}, element('strong', {}, item.name), item.detail ? element('small', {}, ' ' + item.detail) : ''),
+        element('span', {}, element('strong', {}, item.name), item.detail ? element('small', {}, ' ' + item.detail.split('; ').slice(0, 2).join(', ')) : ''),
         element('span', { className: 'collection-search__count' }, countText(item)));
     option.setAttribute('role', 'option');
     option.setAttribute('aria-selected', 'false');
@@ -195,6 +194,7 @@ function renderList() {
     }));
     list.hidden = !options.length;
     input.setAttribute('aria-expanded', String(!list.hidden));
+    if (!list.hidden) list.scrollIntoView({ block: 'nearest' });
 }
 
 async function search() {
@@ -205,14 +205,12 @@ async function search() {
         closeList();
         setBusy(false);
         status.textContent = '';
-        if (document.activeElement === input) showIntro();
         return;
     }
     request = new AbortController();
     const { signal } = request;
     status.textContent = 'Suche …';
     setBusy(true);
-    hideIntro();
     let held = [];
     let heldTotal = 0;
     const heldText = () => (heldTotal > held.length ? held.length + ' von ' + heldTotal + ' Treffern' : plural(held.length, 'Treffer', 'Treffer')) + ' im Hugo Schuchardt Archiv';
@@ -293,7 +291,7 @@ async function search() {
             ? [held.length && heldText(),
                 (outside || !held.length) && plural(outside, 'Treffer', 'Treffer') + ' mit Briefen in correspSearch'].filter(Boolean).join(', ')
                 + (outside ? '.' : '. In correspSearch kein Treffer.')
-            : 'Kein Treffer für „' + query + '“, weder im Hugo Schuchardt Archiv noch in correspSearch. In correspSearch sind nur Personen mit Normdatensatz (GND oder VIAF) und registrierte Briefverzeichnisse zu finden.';
+            : 'Kein Treffer für „' + query + '“, weder im Hugo Schuchardt Archiv noch in correspSearch. In correspSearch sind nur Personen mit Normdatensatz (GND oder VIAF) und registrierte Editionen zu finden.';
         if (uncounted) status.textContent += ' ' + plural(uncounted, 'Treffer ließ', 'Treffer ließen') + ' sich nicht zählen.';
     } catch (error) {
         if (signal.aborted) return;
@@ -302,11 +300,10 @@ async function search() {
             options = held;
             renderList();
         } else closeList();
-        status.textContent = (held.length ? heldText() + '. ' : '') + 'correspSearch ist gerade nicht erreichbar. Eigene CMIF-Dateien lassen sich weiter öffnen.';
+        status.textContent = (held.length ? heldText() + '. ' : '') + 'correspSearch ist gerade nicht erreichbar.';
     }
 }
 
-// The API sorts by date with undated letters last: the first and the last page bound the period.
 function datesOf(data) {
     const descriptions = data?.teiHeader?.profileDesc?.correspDesc;
     return [descriptions].flat().filter(Boolean).flatMap(description => [description.correspAction].flat())
@@ -315,27 +312,42 @@ function datesOf(data) {
         .filter(Number.isInteger).filter(year => year > 0);
 }
 
+// The API sorts by date with undated letters last, so the first page and the last dated one bound
+// the period. How many letters carry a date says a query over every year.
 async function loadProfile(item, signal) {
     const base = queryFor(item, { period: null });
     const first = await count(base, signal);
     if (!first.total) return { total: 0, decades: [] };
     const perPage = Math.max(1, [first.data?.teiHeader?.profileDesc?.correspDesc].flat().filter(Boolean).length);
-    const lastPage = Math.ceil(first.total / perPage);
+    const { total: dated } = await count({ ...base, d: '1000-' + LAST_YEAR }, signal);
+    const undated = first.total - dated;
     const pages = [first.data];
-    for (let page = lastPage; page > 1 && page >= lastPage - 1; page--) {
-        const response = await paced(apiUrl({ ...base, x: String(page) }), signal);
-        if (response.ok) pages.push(await response.json());
-        if (datesOf(pages.at(-1)).length) break;
+    const lastPage = Math.ceil(dated / perPage);
+    if (lastPage > 1) {
+        const response = await paced(apiUrl({ ...base, x: String(lastPage) }), signal);
+        if (!response.ok) throw new Error('correspSearch antwortet mit Fehler ' + response.status + '.');
+        pages.push(await response.json());
     }
     const years = pages.flatMap(datesOf);
-    if (!years.length) return { total: first.total, decades: [] };
+    if (!years.length) return { total: first.total, undated, decades: [] };
     const from = Math.floor(Math.min(...years) / 10) * 10;
-    const to = Math.floor(Math.max(...years) / 10) * 10;
+    let to = Math.floor(Math.max(...years) / 10) * 10;
+    // For large result sets the API leaves its last pages empty (34,315 letters of Goethe, 2026-12-24);
+    // then the last decade is the latest one from which on it still counts letters
+    if (lastPage > 1 && !datesOf(pages.at(-1)).length) {
+        let beyond = LAST_YEAR;
+        while (beyond - to > 10) {
+            const middle = to + Math.ceil((beyond - to) / 20) * 10;
+            const { total } = await count({ ...base, d: middle + '-' + LAST_YEAR }, signal);
+            if (total) to = middle;
+            else beyond = middle;
+        }
+    }
     const starts = [];
     for (let year = from; year <= to; year += 10) starts.push(year);
     const results = await limited(starts.map(start => () => count(queryFor(item, { period: start }), signal)));
     // A failed count stays unknown (null); it is never shown as zero.
-    return { total: first.total, decades: starts.map((start, index) => ({
+    return { total: first.total, undated, decades: starts.map((start, index) => ({
         start, total: results[index] instanceof Error ? null : results[index]?.total ?? null })) };
 }
 
@@ -378,8 +390,8 @@ function selectedTotal() {
 
 function renderDetail(loading) {
     panel.hidden = false;
-    const heading = element('h2', { className: 'collection-search__name', id: 'collection-search-name' }, chosen.name);
-    const head = element('div', { className: 'collection-search__head' }, heading);
+    panel.setAttribute('aria-label', chosen.name);
+    const body = [];
     if (chosen.kind === 'person') {
         const group = element('div', { className: 'collection-search__roles' });
         group.setAttribute('role', 'group');
@@ -395,9 +407,8 @@ function renderDetail(loading) {
             });
             group.append(button);
         }
-        head.append(group);
+        body.push(group);
     }
-    const body = [head];
     if (loading || !profile) {
         body.push(element('p', { className: 'collection-search__note' }, 'Briefe je Jahrzehnt werden gezählt …'));
         panel.setAttribute('aria-busy', 'true');
@@ -428,84 +439,35 @@ function renderDetail(loading) {
         });
         bars.append(button);
     }
-    if (profile.decades.length) body.push(bars);
+    if (profile.decades.length) body.push(element('p', { className: 'collection-search__note' }, 'Briefe je Jahrzehnt'), bars);
     if (profile.decades.some(entry => entry.total === null)) {
         const retry = element('button', { type: 'button', className: 'collection-search__retry' }, 'Erneut zählen');
         retry.addEventListener('click', () => refresh());
         body.push(element('p', { className: 'collection-search__note' }, 'Ein Teil der Jahrzehnte ließ sich nicht zählen. ', retry));
     } else {
         const dated = profile.decades.reduce((sum, entry) => sum + entry.total, 0);
-        if (profile.total > dated) body.push(element('p', { className: 'collection-search__note' }, plural(profile.total - dated, 'Brief', 'Briefe') + ' ohne Datum'));
+        if (profile.undated > 0) body.push(element('p', { className: 'collection-search__note' }, plural(profile.undated, 'Brief', 'Briefe') + ' ohne Datum'));
         // correspSearch counts a letter with a date range in every decade it touches, so the
-        // decades can add up to more than the total; then no undated remainder can be named.
-        if (dated > profile.total) body.push(element('p', { className: 'collection-search__note' }, 'Briefe mit Datumsspanne zählen in jedem berührten Jahrzehnt.'));
+        // decades can add up to more than the total
+        if (dated > profile.total - profile.undated) body.push(element('p', { className: 'collection-search__note' }, 'Briefe mit Datumsspanne zählen in jedem berührten Jahrzehnt.'));
     }
     const total = selectedTotal();
-    const url = apiUrl(queryFor(chosen));
-    const shown = new URL(url);
-    const copy = element('button', { type: 'button', className: 'collection-search__copy', title: 'API-Abfrage kopieren' });
-    copy.setAttribute('aria-label', 'API-Abfrage kopieren');
-    copy.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
-    copy.addEventListener('click', async () => {
-        try {
-            await navigator.clipboard.writeText(url);
-            status.textContent = 'API-Abfrage kopiert.';
-        } catch {
-            status.textContent = 'Kopieren nicht möglich. Die Abfrage steht in der Zeile daneben.';
-        }
-    });
-    const code = element('code', { className: 'collection-search__query', title: 'Abfrage an die correspSearch-API: s Person, c CMIF-Datei, d Zeitraum, ::sent und ::received Rolle' },
-        shown.pathname.split('/').pop() + decodeURIComponent(shown.search));
     const limit = API_DEFAULTS.correspSearchMaxLetters;
-    const open = element('a', { className: 'collection-search__open' },
-        total > limit ? 'Erste ' + formatNumber(limit) + ' von ' + plural(total, 'Brief', 'Briefen') + ' im Atlas öffnen'
-            : plural(total, 'Brief', 'Briefe') + ' im Atlas öffnen');
-    open.href = 'atlas.html?source=' + encodeURIComponent(url);
-    if (!total) open.removeAttribute('href');
-    body.push(element('div', { className: 'collection-search__actions' },
-        element('span', { className: 'collection-search__api' },
-            element('span', { className: 'collection-search__api-label' }, 'API-Abfrage'), code, copy), open));
+    const open = element('button', { type: 'button', className: 'btn btn-primary collection-search__open', disabled: !total },
+        total > limit ? 'Erste ' + formatNumber(limit) + ' von ' + plural(total, 'Brief', 'Briefen') + ' laden'
+            : plural(total, 'Brief', 'Briefe') + ' laden');
+    open.addEventListener('click', () => openQuery(apiUrl(queryFor(chosen)), holdingName()));
+    body.push(open);
     panel.replaceChildren(...body);
+    open.scrollIntoView({ block: 'nearest' });
 }
 
-// The overview names what the search covers, with its real sizes and a few starting points.
-const EXAMPLES = [['Archiv', 'Saussure'], ['Archiv', 'Spitzer'], ['Archiv', 'Urquijo'], ['Personen', 'Goethe'], ['Personen', 'Humboldt'], ['Personen', 'Schuchardt'],
-    ['Bestände', 'Schnitzler'], ['Bestände', 'Weber'], ['Bestände', 'Bullinger']];
-let introBuilt = false;
-async function buildIntro() {
-    if (introBuilt) return;
-    introBuilt = true;
-    const [gnd, catalogue] = await Promise.all([loadPersons(), openCatalogueIndex().catch(() => ({ entries: [] }))]);
-    const group = (title, text, kind) => {
-        const chips = EXAMPLES.filter(([k]) => k === kind).map(([, term]) => {
-            const chip = element('button', { type: 'button', className: 'collection-search__example' }, term);
-            chip.addEventListener('mousedown', event => event.preventDefault());
-            chip.addEventListener('click', () => {
-                input.value = term;
-                input.focus();
-                search();
-            });
-            return chip;
-        });
-        return element('div', { className: 'collection-search__intro-group' },
-            element('strong', {}, title), element('span', {}, text), element('span', { className: 'collection-search__examples' }, ...chips));
-    };
-    intro.replaceChildren(
-        group('Hugo Schuchardt Archiv', formatNumber((await loadArchive()).length) + ' Personen, die schreiben, Briefe erhalten oder darin genannt sind.', 'Archiv'),
-        group('Personen', formatNumber(gnd.length) + ' Korrespondierende mit Briefen in correspSearch, nach Namen.', 'Personen'),
-        group('Bestände', formatNumber(catalogue.entries.length) + ' registrierte Briefverzeichnisse, nach Titel oder Anbieter.', 'Bestände'));
+// The API returns no title for a query, so the holding is named by what was searched
+function holdingName() {
+    const who = chosen.kind === 'person'
+        ? { '': 'Briefe von und an ', sent: 'Briefe von ', received: 'Briefe an ' }[role] + chosen.name : chosen.name;
+    return who + (decade === null ? '' : ', ' + decade + '–' + (decade + 9));
 }
-function showIntro() {
-    if (input.value.trim().length >= 3) return;
-    buildIntro().then(() => { if (document.activeElement === input || intro.contains(document.activeElement)) intro.hidden = false; });
-}
-function hideIntro() {
-    intro.hidden = true;
-}
-input.addEventListener('focus', showIntro);
-input.addEventListener('blur', event => { if (!intro.contains(event.relatedTarget)) hideIntro(); });
-intro.addEventListener('focusout', event => { if (event.relatedTarget !== input && !intro.contains(event.relatedTarget)) hideIntro(); });
-intro.addEventListener('keydown', event => { if (event.key === 'Escape') { hideIntro(); input.focus(); } });
 
 input.setAttribute('role', 'combobox');
 input.setAttribute('aria-autocomplete', 'list');
@@ -517,17 +479,24 @@ input.addEventListener('input', () => {
     clearTimeout(timer);
     options = [];
     closeList();
+    panel.hidden = true;
     timer = setTimeout(search, 300);
 });
-input.addEventListener('focus', () => { if (options.length && input.value.trim() !== chosen?.name) renderList(); });
+// The registers are large, so they load with the first use of the field and not with the dialog
+input.addEventListener('focus', () => {
+    loadArchive();
+    loadPeople();
+    loadPersons();
+    openCatalogueIndex().catch(() => {});
+}, { once: true });
 list.addEventListener('mousedown', event => event.preventDefault());
-input.addEventListener('blur', closeList);
 input.addEventListener('keydown', event => {
     if (event.isComposing) return;
-    if (event.key === 'Escape' && (!list.hidden || !intro.hidden)) {
+    if (event.key === 'Escape' && !list.hidden) {
+        // The first Escape closes the hits, the next one the dialog
         event.preventDefault();
+        event.stopPropagation();
         closeList();
-        hideIntro();
         return;
     }
     if (event.key === 'Enter') {
@@ -545,10 +514,22 @@ input.addEventListener('keydown', event => {
 });
 root.addEventListener('submit', event => event.preventDefault());
 
-// The search field in the header of a holding hands over what is no name of a holding
-const handedOver = new URLSearchParams(location.search).get('suche');
-if (handedOver) {
-    input.value = handedOver;
-    input.focus();
-    search();
+/** @param {function(string, string): void} open - takes the address of the query and a name for the holding */
+export function connectCollectionSearch(open) {
+    openQuery = open;
+    // Typed or focused while this module was still loading
+    if (document.activeElement === input) input.dispatchEvent(new Event('focus'));
+    if (input.value.trim()) search();
+}
+
+export function resetCollectionSearch() {
+    request?.abort();
+    clearTimeout(timer);
+    chosen = profile = null;
+    options = [];
+    root.reset();
+    closeList();
+    setBusy(false);
+    status.textContent = '';
+    panel.hidden = true;
 }
