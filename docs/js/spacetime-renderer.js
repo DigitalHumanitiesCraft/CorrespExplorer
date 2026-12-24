@@ -41,51 +41,6 @@ export function groupSpaceTimeRows(rows) {
     return { buckets, bySite, groups: [...buckets.values()] };
 }
 
-function traceRing(path, points) {
-    path.moveTo(...points[0]);
-    for (let i = 1; i < points.length; i++) path.lineTo(...points[i]);
-    path.closePath();
-}
-
-const groundPaths = new WeakMap();
-
-function groundPath(rings, project) {
-    let path = groundPaths.get(rings);
-    if (!path) {
-        path = new Path2D();
-        for (const ring of rings) traceRing(path, ring);
-        groundPaths.set(rings, path);
-    }
-    // The floor is affine. Transform its path in Canvas and stroke in screen coordinates so
-    // outlines stay the same width at every pitch and zoom.
-    const [x, y] = project([0, 0]);
-    const [eastX, eastY] = project([1, 0]);
-    const [northX, northY] = project([0, 1]);
-    const projected = new Path2D();
-    projected.addPath(path, new DOMMatrix([eastX - x, eastY - y, northX - x, northY - y, x, y]));
-    return projected;
-}
-
-function drawCanvasGround(ctx, floor, rings, project, { sea, land, frame, coast }) {
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    traceRing(ctx, floor);
-    ctx.fillStyle = sea;
-    ctx.fill();
-    ctx.strokeStyle = frame;
-    ctx.stroke();
-    if (!rings.length) return;
-    ctx.save();
-    ctx.clip();
-    const countries = groundPath(rings, project);
-    ctx.fillStyle = land;
-    ctx.fill(countries);
-    ctx.strokeStyle = coast;
-    ctx.lineWidth = 0.85;
-    ctx.stroke(countries);
-    ctx.restore();
-}
-
 export function countryRings(features, [west, east, south, north]) {
     return features.flatMap(({ geometry }) => {
         const polygons = geometry?.type === "Polygon" ? [geometry.coordinates]
@@ -167,28 +122,6 @@ function projector(config,camera,viewport) {
     };
 }
 
-export function groundProjection(config, camera, viewport) {
-    const projectScene = projector(config, camera, viewport);
-    const year = config.years[0];
-    const project = (lon, lat) => projectScene(lon, lat, year);
-    const [west, , south] = config.bounds;
-    const [x0, y0] = project(west, south);
-    const [eastX, eastY] = project(west + 1, south);
-    const [northX, northY] = project(west, south + 1);
-    const ex = eastX - x0, ey = eastY - y0;
-    const nx = northX - x0, ny = northY - y0;
-    const determinant = ex * ny - nx * ey;
-    return {
-        project,
-        unproject(x, y) {
-            // The ground projection is affine. An edge-on floor cannot identify a unique location.
-            if (!Number.isFinite(determinant) || Math.abs(determinant) < 1e-9) return null;
-            if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-            const dx = x - x0, dy = y - y0;
-            return [west + (dx * ny - nx * dy) / determinant, south + (ex * dy - dx * ey) / determinant];
-        }
-    };
-}
 function markSize(count, max, top, comparison = false) {
     if (top) return areaRadius(count, max, 54);
     const width = 3.2 + areaRadius(count, 1, 1.6);
@@ -457,108 +390,4 @@ export function drawSpacetimeScene(svg, { camera, viewport, config, dataset, flo
     renderedMarks.set(svg, { base, axis, marks, placesLayer, countsLayer, groups, bySite: rowsBySite,
         knownPlaces, top: camera.top, geo: point?.geo, year: point?.year, points: scenePoints, origins: markOrigins });
     return scenePoints;
-}
-export function prepareAtlasMotion({config,groups,knownPlaces,bySite,dataset}) {
-    const band = ({geo,year,rows})=>{
-        const {lon,lat,name}=knownPlaces.get(geo);
-        return {lon,lat,name,year,geo,count:rows.length,segments:cachedSegmentsForRows(rows, config.series)};
-    };
-    const bands=groups.map(band);
-    const locations=[...bySite].sort((a,b)=>b[1].length-a[1].length);
-    const datedLocations = locations.filter(([, rows]) => rows.some(row => Number.isFinite(row.year)));
-    const datedSites = new Set(datedLocations.map(([geo]) => geo));
-    const sites = locations.map(([geo, rows]) => ({ ...band({ geo, year: null, rows }), dated: datedSites.has(geo) }));
-    const stems=datedLocations
-        .slice(0,dataset==='hsa'?30:20).map(([geo,rows])=>({
-        ...knownPlaces.get(geo),last:Math.max(...rows.map(r=>r.year))
-    }));
-    return {bands,sites,stems};
-}
-export function drawAtlasMotion(canvas,{config,camera,viewport,floorRings,point,dataset,motion,topColor,emphasizedSites}) {
-    const project=projector(config,camera,viewport);
-    const ctx=canvas.getContext('2d');
-    const {width,height,ratio}=viewport;
-    ctx.setTransform(ratio,0,0,ratio,0,0);
-    ctx.clearRect(0,0,width,height);
-    const corners = mapCorners(config.bounds);
-    const floor=corners.map(p=>project(...p));
-    function line(from,to) {
-        ctx.beginPath();
-        ctx.moveTo(...from);
-        ctx.lineTo(...to);
-        ctx.stroke();
-    }
-    drawCanvasGround(ctx, floor, floorRings, ([lon, lat]) => project(lon, lat), GROUND_COLORS);
-    ctx.lineWidth=.7;
-    if(!camera.top){
-        ctx.strokeStyle='#92978c';
-        for(const site of motion.stems)line(project(site.lon,site.lat),project(site.lon,site.lat,site.last));
-        const [min,max]=config.years;
-        const first=floor.reduce((a,b,i)=>b[0]<floor[a][0]?i:a,0);
-        const second=first%2===0?first+1:first-1;
-        ctx.strokeStyle='#c7c3b3';
-        for(let year=min;year<=max;year+=dataset==='hsa'?15:10){
-            line(project(...corners[first],year),project(...corners[second],year));
-        }
-    }
-    const bands=camera.top?(point?.year?motion.bands.filter(band=>band.year===point.year):motion.sites):motion.bands;
-    const maxCount=bands.reduce((max,band)=>Math.max(max,band.count),1);
-    let activeBand;
-    function paint(band,active){
-        const [x,y]=project(band.lon,band.lat,band.year??config.years[0]);
-        const w = markSize(band.count, maxCount, camera.top, config.comparison);
-        const height = active ? 7 : config.comparison ? 6 : 4;
-        let left=x-w/2;
-        ctx.globalAlpha=point&&!active?.57:1;
-        let angle=-Math.PI/2;
-        const segments = camera.top && topColor ? [[topColor, 1]] : band.segments;
-        for(const [color,fraction] of segments){
-            const part=w*fraction;
-            ctx.fillStyle=color;
-            if(camera.top){
-                const end=angle+fraction*Math.PI*2;
-                ctx.beginPath();
-                ctx.moveTo(x,y);
-                ctx.arc(x,y,w/2,angle,end);
-                ctx.closePath();
-                ctx.fill();
-                angle=end;
-            } else ctx.fillRect(left, y - height / 2, part, height);
-            left+=part;
-        }
-        ctx.globalAlpha=1;
-        if(active){
-            ctx.strokeStyle='#273a3e';
-            ctx.lineWidth=1.5;
-            if(camera.top){ctx.beginPath();ctx.arc(x,y,w/2+4,0,Math.PI*2);ctx.stroke();}
-            else ctx.strokeRect(x-w/2-4,y-7,w+8,14);
-        }
-    }
-    for(const band of bands){
-        if(band.geo===point?.geo&&band.year===point.year)activeBand=band;
-        else paint(band,false);
-    }
-    if(activeBand)paint(activeBand,true);
-    if (emphasizedSites?.size) {
-        const style = getComputedStyle(canvas);
-        const labelSites = camera.top ? bands : motion.sites.filter(site => site.dated);
-        ctx.save();
-        ctx.font = `700 ${width < 700 ? 17 : 14}px ${style.getPropertyValue('--font-base').trim()}`;
-        ctx.strokeStyle = style.getPropertyValue('--color-bg').trim();
-        ctx.fillStyle = style.getPropertyValue('--color-text').trim();
-        ctx.lineWidth = 4;
-        ctx.lineJoin = 'round';
-        for (const site of labelSites) {
-            if (!emphasizedSites.has(site.geo)) continue;
-            const [x, y] = project(site.lon, site.lat);
-            const offset = camera.top ? markSize(site.count, maxCount, true) / 2 + 5 : 7;
-            const right = x + offset + ctx.measureText(site.name).width < width - 4;
-            ctx.textAlign = right ? 'left' : 'right';
-            const labelX = x + (right ? offset : -offset);
-            const labelY = y + (camera.top ? 5 : 14);
-            ctx.strokeText(site.name, labelX, labelY);
-            ctx.fillText(site.name, labelX, labelY);
-        }
-        ctx.restore();
-    }
 }
