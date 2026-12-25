@@ -2,7 +2,7 @@
 export default {
     // Header, footer and messages of the one page. The words of the two pages are in text-entry.js and text-explorer.js.
     shell: {
-        sources: 'Quellen und Lizenzen', code: 'Quellcode', close: 'Meldung schließen',
+        sources: 'Quellen und Lizenzen', close: 'Meldung schließen',
         loading: 'Briefdaten werden geladen',
         problems: {
             unreachable: ({ host }) => `${host} ist nicht erreichbar oder erlaubt keinen Abruf aus dem Browser. Die heruntergeladene Datei lässt sich hier öffnen.`,

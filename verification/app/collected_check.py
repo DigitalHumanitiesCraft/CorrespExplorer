@@ -204,6 +204,31 @@ def check_panel(r: Reader) -> None:
     r.until(SHUT, "the empty panel closes")
 
 
+def check_help(r: Reader) -> None:
+    """The help lies over both pages in both languages and gives them back as they were."""
+    page = r.page
+    for query in ("", "source=schuchardt&letter-language=fr&"):
+        for language, title in (("de", "Hilfe"), ("en", "Help")):
+            page.goto(f"{r.base}/app/?{query}lang={language}")
+            page.wait_for_function("document.documentElement.dataset.ready")
+            before = page.url
+            page.click("#to-help")
+            r.until("document.querySelector('#help')?.open === true", "the help opens")
+            r.check("its title", page.inner_text("#help-title") == title)
+            signs = page.locator("#help .signs li")
+            r.check(
+                "a picture for every sign",
+                signs.count() == page.locator("#help .signs svg > :first-child").count() > 5,
+            )
+            r.check(
+                "the imprint",
+                page.locator("#help .links a[href='https://dhcraft.org/imprint/']").count() == 1,
+            )
+            page.keyboard.press("Escape")
+            r.until("!document.querySelector('#help').open", "Escape closes the help")
+            r.check("the page under it is as before", page.url == before, page.url)
+
+
 def check_screens(r: Reader) -> None:
     """Nothing beside the window, over another text or cut, with long names as well."""
     for size, options in ((DESKTOP, {}), (PHONE, {"has_touch": True, "is_mobile": True})):
@@ -415,6 +440,7 @@ def check_storage(r: Reader) -> None:
 
 PARTS: dict[str, Callable[[Reader], None]] = {
     "panel": check_panel,
+    "help": check_help,
     "screens": check_screens,
     "files": check_files,
     "own": check_own,

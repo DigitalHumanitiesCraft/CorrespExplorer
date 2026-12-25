@@ -12,7 +12,7 @@ const LANGUAGE_HUES = {
 };
 const SPARE_HUES = [['#a540bb', '#8a2aa0'], ['#90b888', '#3f6238']];
 const PLACE_HUES = [['#53348a', '#53348a'], ['#e97a4e', '#a8451f'], ['#2ba3b0', '#0f6a75'], ['#942058', '#942058'], ['#b9c93f', '#5f6312']];
-const REST_COLOUR = '#66727d';
+export const REST_COLOUR = '#66727d';
 const UNKNOWN_COLOUR = '#dbd2c3';
 /** All colours but the two most frequent of a small row, lighter than the rest and darker than what is not chosen. */
 export const OTHERS_COLOUR = '#a3afb8';

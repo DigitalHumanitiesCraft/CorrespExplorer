@@ -18,8 +18,9 @@ let own = null;         // letters of the reader's own file, kept only while the
 let loading = null;
 let panel = null;       // the collected letters, over either page
 let drawn = null;       // address of what the page shows, without the panel
+let help = null;        // the help, over either page
 let about = null;       // the sources of the open holding, over the explorer
-let wasOver = null;     // which of the two was open
+let wasOver = null;     // which of them was open
 let problem = null;     // an error stays readable on the page it leads back to
 
 function notice(text, alert = false) {
@@ -72,17 +73,23 @@ async function showAbout() {
     if (overNow() === 'about' && shownData) about.show(shownData);
 }
 
+async function showHelp() {
+    help ??= (await import('./help.js')).createHelp();
+    if (overNow() === 'help') help.show();
+}
+
 /** What stands over the page. In the entry the sources are a panel of its own. */
 function overNow() {
     const asked = query();
-    return asked.has('collected') ? 'collected' : asked.has('source') && asked.get('show') === 'sources' ? 'about' : null;
+    return asked.has('help') ? 'help' : asked.has('collected') ? 'collected' : asked.has('source') && asked.get('show') === 'sources' ? 'about' : null;
 }
 
 function frame() {
     document.documentElement.lang = language;
-    for (const id of ['sources', 'code']) $(id).textContent = t.shell[id];
-    const inside = query().has('source') ? stateWithout('collected') : {};
-    for (const [id, parameters] of [['home', {}], ['sources', { ...inside, show: 'sources' }]]) {
+    $('sources').textContent = t.shell.sources;
+    $('to-help').textContent = t.help.link;
+    const inside = query().has('source') ? stateWithout('collected', 'help') : {};
+    for (const [id, parameters] of [['home', {}], ['sources', { ...inside, show: 'sources' }], ['to-help', { ...stateWithout('collected'), help: 1 }]]) {
         $(id).href = href(parameters);
         $(id).onclick = follow(parameters);
     }
@@ -150,10 +157,12 @@ async function draw() {
     frame();
     const state = query(), over = overNow(), turned = over !== wasOver;
     state.delete('collected');
+    state.delete('help');
     if (state.has('source')) state.delete('show');
     wasOver = over;
     if (over !== 'collected') panel?.hide();
     if (over !== 'about') about?.hide();
+    if (over !== 'help') help?.hide();
     // Opening and closing the panel leaves the page under it as it is, with what is scrolled in it
     if (!turned || drawn !== `${state}`) {
         drawn = `${state}`;
@@ -161,6 +170,7 @@ async function draw() {
     }
     if (over === 'collected') await showCollected();
     if (over === 'about') await showAbout();
+    if (over === 'help') await showHelp();
 }
 
 /** Reads a file of the reader and opens it. The letters never leave the browser. */
