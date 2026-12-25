@@ -3,13 +3,13 @@
 import { button, make } from './dom.js';
 import { NONE, surname } from './holding.js';
 import { number, percent, t } from './language.js';
-import { DIM, FROM, OTHERS_COLOUR, TO, UNKNOWN_GROUP, isOutside, partnersOf, withoutRecord } from './explorer-model.js';
+import { DIM, FROM, REST_COLOUR, TO, UNKNOWN_GROUP, isOutside, partnersOf, withoutRecord } from './explorer-model.js';
 import { after, atPlace, hasPart, hasShare, isChosen, taking, without } from './explorer-state.js';
 import { FONT, countYears, drawBars, grid, mainGroups, prepare, rowScale } from './explorer-draw.js';
 import { chosenYears, geometry, gutter, isNarrow } from './explorer-figure.js';
 import { directionWord, languageWord, lettersWord, topicWord } from './explorer-words.js';
 
-const LEAST_HEIGHT = 25, MOST_SPARE = 14, AIR = 8, AIR_EVEN = 5, EVEN_HEIGHT = 27;
+const LEAST_HEIGHT = 27, MOST_SPARE = 14, AIR = 8, AIR_EVEN = 5, EVEN_HEIGHT = 27;
 /** On a phone the name stands in a line above the figure, beside it there would be room for half of it. */
 const NAME_LINE = 18;
 const lineAbove = () => (isNarrow() ? NAME_LINE : 0), leastHeight = () => (isNarrow() ? NAME_LINE + 22 : LEAST_HEIGHT);
@@ -32,7 +32,7 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
     const canvas = make('canvas', { class: 'rows', 'aria-hidden': 'true' }), names = make('div', { class: 'names' });
     const box = make('div', { class: 'rows-scroll' }, canvas, names);
     section.replaceChildren(head, box);
-    section.style.setProperty('--others', OTHERS_COLOUR);
+    section.style.setProperty('--others', REST_COLOUR);
     box.addEventListener('scroll', () => draw(), { passive: true });
     names.addEventListener('focusin', () => { if (!isOverview()) draw(); });
     let rows = [], scale = 1, shownKind = null, shownChosen = '', version = -1;
@@ -195,7 +195,7 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
             return placed;
         });
         names.style.height = `${y}px`;
-        // The grey for the other colours is named once, above the persons
+        // In a row the grey also holds values that have a colour above, so it is named once more, above the persons
         const isLeftOut = ({ item }) => item.letters.some(i => m.group[i] !== UNKNOWN_GROUP && !mainOf(item).includes(m.group[i]));
         if (kind === 'persons' && isCalm() && rows.slice(0, count).some(isLeftOut)) head.append(make('span', { class: 'others' }, t.explorer.others[m.byPlace ? 'places' : 'languages']));
         // On a phone the rows end with a whole one, the word above them leads to all

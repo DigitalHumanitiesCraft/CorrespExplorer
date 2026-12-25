@@ -1,0 +1,137 @@
+{
+ "date": "2026-12-25",
+ "viewers": "language-model agents in the named roles, one run each",
+ "state": "91b67af",
+ "question": "Same questions as in start-page-comparison-2026-12-25-c.json, other viewers, and in addition where they would click for two letters lists and how they read the entry page",
+ "judgements": {
+  "v1": {
+   "role": "historian",
+   "seen_first": "built",
+   "schuchardt": [
+    "built",
+    "clearly"
+   ],
+   "goethe": [
+    "built",
+    "clearly"
+   ],
+   "brentano": [
+    "built",
+    "very clearly"
+   ],
+   "overall": [
+    "built",
+    "clearly"
+   ],
+   "more_beautiful": "built",
+   "calmer": "published",
+   "understood_faster": "published"
+  },
+  "v2": {
+   "role": "literary scholar",
+   "seen_first": "published",
+   "schuchardt": [
+    "built",
+    "clearly"
+   ],
+   "goethe": [
+    "built",
+    "very clearly"
+   ],
+   "brentano": [
+    "built",
+    "very clearly"
+   ],
+   "overall": [
+    "built",
+    "very clearly"
+   ],
+   "more_beautiful": "built",
+   "calmer": "published",
+   "understood_faster": "built"
+  },
+  "v3": {
+   "role": "editor of an edition",
+   "seen_first": "built",
+   "schuchardt": [
+    "built",
+    "clearly"
+   ],
+   "goethe": [
+    "built",
+    "clearly"
+   ],
+   "brentano": [
+    "built",
+    "very clearly"
+   ],
+   "overall": [
+    "built",
+    "clearly"
+   ],
+   "more_beautiful": "built",
+   "calmer": "published",
+   "understood_faster": "published"
+  },
+  "v4": {
+   "role": "information designer",
+   "seen_first": "published",
+   "schuchardt": [
+    "built",
+    "clearly"
+   ],
+   "goethe": [
+    "built",
+    "very clearly"
+   ],
+   "brentano": [
+    "built",
+    "very clearly"
+   ],
+   "overall": [
+    "built",
+    "clearly"
+   ],
+   "more_beautiful": "built",
+   "calmer": "published",
+   "understood_faster": "published"
+  },
+  "v5": {
+   "role": "student",
+   "seen_first": "built",
+   "schuchardt": [
+    "built",
+    "narrowly"
+   ],
+   "goethe": [
+    "built",
+    "clearly"
+   ],
+   "brentano": [
+    "built",
+    "very clearly"
+   ],
+   "overall": [
+    "built",
+    "clearly"
+   ],
+   "more_beautiful": "built",
+   "calmer": "published",
+   "understood_faster": "published"
+  }
+ },
+ "clicks": "all five name the number 447 and the word of the key, which are right, and hesitate because neither is underlined while other links are",
+ "entry_page": "all five read form and thickness rightly, all guess that lower means more letters, none is sure",
+ "still_weak": [
+  "bars below the line first read as negative values",
+  "\"erhielt\" and \"schrieb\" of the rows against \"von\" and \"an\" beside the figure",
+  "two greys not told apart",
+  "colour means language in one holding and place in another",
+  "many small remainder lines",
+  "strip of colours repeats its key"
+ ],
+ "published_better": [
+  "calm",
+  "understood faster"
+ ]
+}

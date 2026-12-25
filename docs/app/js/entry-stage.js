@@ -65,7 +65,7 @@ export function createStage(root, { people, links, first, last }, { onPerson, on
                 ...fit(list, {
                     from, to, along: b - a, height: height - AXIS - 8, names: NAMES, size: sizeOf,
                     clear: small ? [] : [[0, 440, whole ? 204 : 128], ...corner],
-                    scale: whole ? .15 : .3, enough: small ? .07 : whole ? .05 : .045,
+                    scale: whole ? .15 : .3, enough: small ? .07 : whole ? .035 : .045,
                     least: least(), pad: .5, spare: small ? 10 : 20,
                     mark: beside && { i: beside.person.i, along, across: k => Math.max(measured(k) * k, small ? 36 : 18) }
                 })

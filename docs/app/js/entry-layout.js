@@ -1,10 +1,12 @@
 // Lays the people along time, the most letters nearest to the axis. The thickness in a year is the number
-// of letters of that year, on one scale for all. In every year a named person with more letters lies nearer
-// to the axis than one with fewer, and all those without a name lie beyond the named ones.
+// of letters of that year, on one scale for all. Of two named persons the one with more letters always
+// lies nearer to the axis, because readers take the height for a rank, or less than a line of text farther from it. In every year all those without a name
+// lie beyond the named ones.
 export const GAP = 5;   // px between a name and the first letter of its form
 const AIR = 7;          // px at least between a name and every other form, so more than to its own
 const NAME_PAD = 1.2;   // px beside a form with a name
 const TIE = 3;          // px between a form and the name that stands on it
+export const LEVEL = 20; // px that still read as the same height
 const ROUNDS = 8;       // halvings in the search for the scale
 
 /** A year with one letter stays visible. */
@@ -61,12 +63,13 @@ export function place(list, options) {
         return fits;
     };
 
+    let last = 0;
     for (const [rank, { person, n, first, end }] of list.entries()) {
         const a = first - from, b = end - from, named = rank < options.names, pad = named ? NAME_PAD : options.pad;
         // Half the thickness in each year, asked for again and again below
         const halves = Float64Array.from({ length: b - a + 1 }, (_, i) => thickness(person.at(first + i), scale, least) / 2 + pad);
         const half = c => halves[c - a];
-        let c = 0;
+        let c = named ? Math.max(0, last - LEVEL) : 0;
         for (let i = a; i <= b; i++) c = Math.max(c, floor[i] + half(i));
 
         if (!named) {
@@ -109,6 +112,7 @@ export function place(list, options) {
         for (let i = a; i <= b; i++) fits = raise(i, i, c + half(i)) && fits;
         if (bracket) fits = raise(bracket[0], bracket[1], c + bracket[2]) && fits;
         if (!fits) return null;
+        last = Math.max(last, c);
         placed.set(person.i, { c, side, up, start: x + from, first, end, n });
     }
     return placed;

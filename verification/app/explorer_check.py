@@ -101,9 +101,12 @@ NUMBERS = """() => [...document.querySelectorAll('#page a.n')].filter(a => a.off
 # Values in lists, keys and rows have no line at rest, a link that stands alone has one
 WRONG_LINES = """() => {
   const has = e => { const s = getComputedStyle(e); return s.textDecorationLine === 'underline' && !/, 0\\)$/.test(s.textDecorationColor); };
-  const all = (selector, wanted) => [...document.querySelectorAll(selector)].filter(e => e.checkVisibility() && !e.matches(':hover, :focus-visible') && has(e) !== wanted).map(e => `${wanted ? 'none' : 'line'} ${e.textContent}`);
+  const all = (selector, wanted) => [...document.querySelectorAll(selector)].filter(e => e.checkVisibility() && !e.matches(':hover, :focus-visible') && !e.closest('.keys:hover, .names > div:hover') && has(e) !== wanted).map(e => `${wanted ? 'none' : 'line'} ${e.textContent}`);
   return [...all('.names a, .names button, .key a, .side a, #extent > .n:first-child', false), ...all('#extent .more, #extent b + .n, #outside a, #ends a, #unmapped a, .rows-head .grow, #letters-head .grow', true)];
 }"""
+# Under the pointer a row and the key show what in them leads on
+LINES_UNDER = """() => [...document.querySelectorAll('.names a.n, .keys a.n')]
+  .filter(e => !/, 0\\)$/.test(getComputedStyle(e).textDecorationColor)).map(e => e.textContent)"""
 # What changes on a value under the pointer
 UNDER = "e => { const s = getComputedStyle(e); return [s.textDecorationColor, s.backgroundColor].join(' '); }"
 CUT = """() => {
@@ -1563,6 +1566,14 @@ def check_colours(r: Reader) -> None:
     for source in (ARCHIVE, *(r.source(name) for name in LANGUAGE_FILES)):
         r.open(source)
         colours = r.page.evaluate(key)
+        if source == ARCHIVE:
+            r.page.mouse.move(2, 2)
+            r.equal("no line at rest", r.page.evaluate(LINES_UNDER), [])
+            r.page.locator("#persons .names > div").first.hover()
+            r.equal("the numbers of a row", r.page.evaluate(LINES_UNDER), ["289", "235"])
+            r.page.locator(".keys .key").last.hover()
+            r.equal("the whole key", len(r.page.evaluate(LINES_UNDER)), len(colours))
+            r.page.mouse.move(2, 2)
         r.check(f"{source}, coloured by language", len(colours.keys() & FIXED.keys()) >= 2, colours)
         for name, colour in colours.items():
             seen[name].add(source)
@@ -2228,8 +2239,8 @@ MUTATIONS = [
         "letters between others stand in the row",
         "kinds5",
         "explorer-rows.js",
-        "{ class: 'zero', title: words.none }, words.no)",
-        "{ class: 'zero' }, words.oneSided)",
+        "                : make('span', { class: 'zero', title: words.none }, words.no);",
+        "                : make('span', { class: 'zero' }, words.oneSided);",
     ),
     (
         "the key keeps the order of the whole holding",
@@ -2260,6 +2271,13 @@ MUTATIONS = [
         "}",
     ),
     (
+        "nothing in a row shows that it leads on",
+        "colours",
+        "explorer.css",
+        ":is(.keys, .names > div):hover a.n",
+        ":is(.keys, .names > div):hover a.none",
+    ),
+    (
         "the word for the list leads elsewhere",
         "kinds5",
         "explorer.js",
@@ -2284,8 +2302,8 @@ MUTATIONS = [
         "a row leads to the other side",
         "kinds5",
         "explorer-rows.js",
-        "{ ...row.patch, direction }",
-        "{ ...row.patch, direction: 1 - direction }",
+        "{ ...row.patch, direction, view: null }",
+        "{ ...row.patch, direction: 1 - direction, view: null }",
     ),
     (
         "the edge of the map moves",
@@ -2327,7 +2345,7 @@ MUTATIONS = [
         "a pause among some letters",
         "pauses",
         "explorer-figure.js",
-        "['place', 'topic', 'language', 'mention', 'direction'].some",
+        "['place', 'topic', 'language', 'mention', 'lack', 'direction'].some",
         "[].some",
     ),
     (
@@ -2356,8 +2374,8 @@ MUTATIONS = [
         "the pause of one direction",
         "pauses",
         "explorer-figure.js",
-        "'mention', 'direction'].some",
-        "'mention'].some",
+        "'lack', 'direction'].some",
+        "'lack'].some",
     ),
     (
         "a step keeps the day of the letter before",
@@ -2582,6 +2600,16 @@ def main() -> int:
     start = partial(run, f"http://127.0.0.1:{server.server_port}", files, titles)
     if arguments.mutations:
         part, parts = map(int, arguments.mutations.split("/"))
+        # A fault whose place in the code has changed is named before the long run
+        gone = [
+            name
+            for name, _, file, old, _ in MUTATIONS
+            if (ROOT / "docs/app" / file.rsplit(".", 1)[-1] / file).read_text(encoding="utf-8").count(old)
+            != 1
+        ]
+        if gone:
+            print("the place to change is gone:", *gone, sep="\n")
+            return 1
         chosen = MUTATIONS[part - 1 :: parts]
         with ThreadPoolExecutor(5) as pool:
             results = list(pool.map(lambda one: start(one[1], one[2:]), chosen))

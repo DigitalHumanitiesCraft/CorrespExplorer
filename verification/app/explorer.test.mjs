@@ -10,7 +10,7 @@ import test from 'node:test';
 import { expandArchive } from '../../docs/app/js/archive.js';
 import { PALE, countYears, drawBars, mainGroups } from '../../docs/app/js/explorer-draw.js';
 import { EARTH, createGeo, isInside, readWay, wayTo, withNumbers } from '../../docs/app/js/explorer-geo.js';
-import { AREAS, BETWEEN, FROM, GROUPS, INEXACT, OPEN, OTHERS_COLOUR, REST, REST_GROUP, TO, UNMAPPED, UNMAPPED_REST, areasOf, createModel, daysAround, exchangeOf, exchangeWith, filter, groupColour, longestPause, viewpoint } from '../../docs/app/js/explorer-model.js';
+import { AREAS, BETWEEN, FROM, GROUPS, INEXACT, OPEN, REST, REST_GROUP, TO, UNMAPPED, UNMAPPED_REST, areasOf, createModel, daysAround, exchangeOf, exchangeWith, filter, groupColour, longestPause, viewpoint } from '../../docs/app/js/explorer-model.js';
 import { createOrder } from '../../docs/app/js/explorer-list.js';
 import { suggestions } from '../../docs/app/js/explorer-search.js';
 import { EMPTY, UNDATED, adding, after, atPlace, beyondFrame, inYears, isChosen, opening, readState, taking, writeState } from '../../docs/app/js/explorer-state.js';
@@ -159,10 +159,10 @@ test('a small row keeps the two most frequent colours, and no letter is lost wit
     const colours = [0, 1, 2, 3, 4].map(g => groupColour(m, g));
     assert.equal(areaOf(calm, colours.slice(2)), 0);
     for (const colour of colours.slice(0, 2)) assert.ok(Math.abs(areaOf(calm, [colour]) - areaOf(whole, [colour])) < 0.01);
-    const others = [...colours.slice(2), groupColour(m, REST_GROUP)];
-    assert.ok(Math.abs(areaOf(calm, [OTHERS_COLOUR]) - areaOf(whole, others)) / areaOf(whole, others) < 0.02);
-    // The grey of a small row is neither that of the remaining values nor that of letters outside the choice
-    assert.ok(![groupColour(m, REST_GROUP), PALE].includes(OTHERS_COLOUR));
+    // The remaining values join the grey they have in the large figure, because two greys were not told apart
+    const grey = groupColour(m, REST_GROUP), others = [...colours.slice(2), grey];
+    assert.ok(Math.abs(areaOf(calm, [grey]) - areaOf(whole, others)) / areaOf(whole, others) < 0.02);
+    assert.notEqual(grey, PALE);
     // Fewer than two languages leave fewer colours, never one that has no letter
     assert.deepEqual(mainGroups(m, m.languages.find(({ key }) => key === 'it').letters).map(g => m.language.top[g].key), ['it']);
 });

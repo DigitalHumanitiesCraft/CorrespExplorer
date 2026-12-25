@@ -32,7 +32,7 @@ Question: which published letters are there, and when were they written?
 
 The form comes from the second of two drafts, scale, title, search field and note on files from the first. Of three fresh readers two had preferred the second.
 
-The height of a form means nothing. It follows from the size and the free space, and it is read as a rank. This is the known weakness of the page.
+Of two named forms the one with more letters of a definite year stands nearer to the time axis, or less than a line of text (20 px) farther from it. The help says so. Viewers read the height as a rank before it was one, so the page now keeps to that reading. The pale forms fill the space above the named ones, and their height means nothing.
 
 ## Page of a holding
 
@@ -58,7 +58,7 @@ Rules that hold on it:
 - The word "Farbe" before the bar says what colour stands for. Colour means language. Where one language has nearly all letters or fewer than half name one, colour means the place of writing, from a palette of its own. Where fewer than half have a place either, everything has one colour and the bar is absent.
 - Persons, places and languages stand by number, largest first. The remaining and the missing ones come last.
 - In the start view the height of a row grows with the root of its largest year, so that small exchanges stay readable. Within a row all years have one scale. Heights of two rows cannot be compared there, so no scale is written beside them. The enlarged rows and the phone have one common scale.
-- A row of the start view keeps the two most frequent colours of its letters, and all others are one light grey, named above the rows. Among chosen letters and in enlarged rows every colour is shown, because a colour left out could then be that of most letters.
+- A row of the start view keeps the two most frequent colours of its letters, and all others are grey, named above the rows as further languages or places. It is the same grey as that of the remaining values in the large figure, because two greys were not told apart. The words above the rows are needed, since the grey of a row also holds values that have a colour in the large figure. Among chosen letters and in enlarged rows every colour is shown, because a colour left out could then be that of most letters.
 - Letters without the central person are in no bar and are counted below the figure. Chosen there, the figure and the rows show exactly these letters, without sides.
 - A year typed in full takes effect at once. An open letter always fits the choice above it, and a step to a letter outside gives up the part of the choice that does not fit. With one direction chosen no pause is named.
 - On the enlarged map every name has its number.
@@ -191,8 +191,8 @@ Two viewers of the corrected page and one of the ways followed on 25 December 20
 | Seen | Answer |
 |---|---|
 | the way back is found by both, and both read the light grey as further places or languages | kept |
-| on the desktop names, words of the key and numbers are still not read as clickable | open |
-| light grey ("weitere") and dark grey ("übrige") are not told apart | both signs stand in the help |
+| on the desktop names, words of the key and numbers are still not read as clickable | under the pointer the whole key and the numbers of a row get their lines. Without the pointer the doubt remains |
+| light grey ("weitere") and dark grey ("übrige") are not told apart | one grey for both |
 | the curves are read as letters between places, width as number, colour as place of writing. The direction is read from the width with little certainty | the help names it, the tooltip writes it with an arrow |
 | the rings are a guess | in the help |
 | most destinations of a chosen place have no name | named with their numbers |
@@ -204,7 +204,7 @@ Two viewers of the corrected page and one of the ways followed on 25 December 20
 - Position carries meaning first. Direction is above or below the line, colour is language or place and never both.
 - Ink blue is text and links. The hues of languages and of places differ, so that no colour stands for a language in one holding and for a place in another.
 - Six languages have one colour in every holding, German blue, French red, Italian green, Spanish yellow, English light blue, Latin brown. Another language with a twentieth of the letters or more takes one of two spare colours, violet or pale green, which belong to no language. The rest is dark grey and "ohne Angabe" sand everywhere. Places are too many for fixed colours and take theirs by number. No choice changes a colour. `explorer_check.py colours` tests this on five holdings.
-- Brown is at least 13 from every other colour of the languages (OKLab, times 100, the three kinds of colour blindness included) and 8 from those of places, the spare colours 9 and 7. The light grey of the rows is at least 11 from the dark grey, from sand and from the pale tone of letters outside the choice.
+- Brown is at least 13 from every other colour of the languages (OKLab, times 100, the three kinds of colour blindness included) and 8 from those of places, the spare colours 9 and 7.
 - The five hues of places are at least 9 apart (OKLab, times 100) for people with red or green blindness, and 7 or more from every hue of a language. The smallest distance among the languages is that of green and blue for blue-yellow blindness, about 6.
 - A position that encodes a value is never moved for legibility without a sign.
 - The axis is unbroken. A year without letters stays.

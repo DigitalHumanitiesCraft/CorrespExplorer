@@ -323,11 +323,11 @@ def check_own(r: Reader) -> None:
     page = r.page
     xml = (ROOT / "docs" / "data" / "schoenbach.xml").read_text(encoding="utf-8")
     keep_own = """async () => {
-      const { openFile } = await import('./js/sources.js');
+      const { openFiles } = await import('./js/sources.js');
       const { collection } = await import('./js/collection.js');
       const { openHolding } = await import('./js/holding.js');
       const { createModel } = await import('./js/explorer-model.js');
-      const data = await openFile(window.dropped);
+      const data = await openFiles([window.dropped]);
       const { keys } = createModel(openHolding(data));
       return collection.addAll(data, data.letters.map((letter, i) => [keys[i], letter]));
     }"""

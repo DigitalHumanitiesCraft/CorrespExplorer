@@ -30,14 +30,16 @@ Waiting for the operator:
 
 Known weaknesses of the built pages:
 
-- The height of a form on the entry page means nothing and is read as a rank.
-- The start view shows more than before and needs longer to be understood than the published one. All ten viewers of the second and third comparison said so. The calmer page of 25 December has not been compared yet.
-- Numbers in the rows and the large numbers beside the figure lead to letters, and no viewer expected it. On the desktop this holds for names and the words of the key too.
+- The start view shows more than the published one and is less calm, which all eighteen viewers of the last comparisons said. Sixteen of them also understood the published one faster. The calmer page has not changed this.
+- "erhielt" and "schrieb" in the rows mean the person of the row, "von" and "an" beside the figure the central person. Every viewer of the last comparison had to read it twice.
+- Colour means language in one holding and place of writing in another, and only the word before the key says so.
+- The remainders stand in many small lines, and most viewers would gather them in one place.
+- Names, numbers in the rows and words of the key lead to letters. Viewers point at the right one and hesitate, because they have no line until the pointer is on their row or key. The large numbers beside the figure are not taken for links.
 - The direction of a way is read from its width with little certainty.
 - In a holding with ways between hundreds of places, such as Lavater, single ways can only be followed after a choice.
 - Where most letters have no year, as in "Leibniz 1889", the rows of persons are nearly empty although their numbers are large.
 - Letters without a place stand below the map in the Schuchardt archive, but only in the key of the colours with Brentano and Goethe.
-- The large list has 76 text elements, above the limit of 70.
+- The large list has 76 text elements, and the open help beside the page more, both above the limit of 70.
 - A row of the page does not say whether the place of a letter comes from a number or from its name. Only the panel of sources gives their number.
 - With few located letters the map takes much space for little (Munch).
 - "ohne Koordinaten" remains where it is not joined with regions, and two viewers did not understand it.
@@ -71,6 +73,18 @@ Candidates for removal, not removed:
 Not read: the chapter "Chronologies of the Republic of Letters" in Hotson and Wallnig (2019), which probably uses rows on a shared time axis.
 
 ## Entries
+
+### 2026-12-25 The calmer page compared and repaired
+
+- Trigger: the operator's sentence "ja, beginn die Kurationsrunde mit den Verweisen und Journalen / fixe das alles", passed on by the coordinating session as an order for the old journal, the broken links and the weak points of the start page.
+- Done: the older entries of `knowledge/journal.md` stand word for word in `knowledge/journal-archive.md` and with one line each in the journal, and no link in `knowledge/*.md` leads nowhere any more.
+- Found: five viewers preferred the calmer page for every holding, found the published one calmer, and four understood it faster ([evaluation.md](evaluation.md#comparison-with-the-published-start-page)). All guessed that a lower form on the entry page has more letters. That was true for most pairs of named forms and wrong for 23 of 325.
+- Decided: named forms stand in the order of their letters, with a tolerance of one line of text. A strict order cost three names, among them Leibniz with the number of letters without a year. The forms became flatter for it.
+- Decided: one grey for all values without a colour of their own, and lines under the values of a row or key while the pointer is on it.
+- Rejected: arrows before "erhielt" and "schrieb" and the words "übrige je Zeile", because three further viewers did not understand them better. Leaving the grey of the rows without words, because it would then be read as the remaining languages of the large figure.
+- Corrected: the browser tests of the published application had not been run after the change of the addresses that name nobody, and one test still expected an address of VIAF without a number as the key of a person. The test and data.md now state the new rule. `collected_check.py` called a function by its former name.
+- Changed: `docs/app/js/entry-layout.js`, `docs/app/js/entry-stage.js`, `docs/app/js/explorer-draw.js`, `docs/app/js/explorer-rows.js`, `docs/app/css/explorer.css`, the help, tests, design.md, evaluation.md, `knowledge/data.md`, `knowledge/uncertainty-specification.md`.
+- Evidence: `entry.test.mjs` compares all pairs of named forms, the part `colours` of `explorer_check.py` reads the lines at rest and under the pointer, and both have a deliberate error in the mutation run.
 
 ### 2026-12-25 The gaps against the published version closed
 

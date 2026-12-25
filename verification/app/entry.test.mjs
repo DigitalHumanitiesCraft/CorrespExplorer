@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { fit, place, ranked, thickness } from '../../docs/app/js/entry-layout.js';
+import { LEVEL, fit, place, ranked, thickness } from '../../docs/app/js/entry-layout.js';
 import { createModel, lastYear, natural, offAxis, titleOf } from '../../docs/app/js/entry-model.js';
 import { licenceOf } from '../../docs/app/js/entry-panels.js';
 import words from '../../docs/app/js/text-entry.js';
@@ -89,7 +89,7 @@ test('names and titles read as a person would write them', () => {
 });
 
 const OPTIONS = {
-    along: 1228, height: 696, clear: [[0, 440, 204]], names: 26, scale: .15, enough: .05, least: 1.2, pad: .5, spare: 20,
+    along: 1228, height: 696, clear: [[0, 440, 204]], names: 26, scale: .15, enough: .035, least: 1.2, pad: .5, spare: 20,
     size: (person, n) => ({ along: 130, across: n > 12000 ? 24 : 16 })
 };
 for (const [from, to] of [[model.first, model.last], [1780, 1820], [1500, 1599], [1743, 1839]]) {
@@ -98,8 +98,11 @@ for (const [from, to] of [[model.first, model.last], [1780, 1820], [1500, 1599],
         assert.equal(at.size, list.length, 'everybody is placed');
         const { scale } = fit(list, { ...OPTIONS, from, to });
         for (const a of list) for (const b of list) {
-            if (a === b || a.first > b.end || b.first > a.end) continue;
+            if (a === b) continue;
             const [x, y] = [at.get(a.person.i), at.get(b.person.i)];
+            // Named forms stand in the order of their letters, also where they share no year
+            if (x.side && y.side && a.n > b.n) assert.ok(x.c <= y.c + LEVEL, `${a.person.name} below ${b.person.name}`);
+            if (a.first > b.end || b.first > a.end) continue;
             if (x.side && a.n > b.n) assert.ok(x.c < y.c, `${a.person.name} before ${b.person.name}`);
             for (let year = Math.max(a.first, b.first); year <= Math.min(a.end, b.end); year++) {
                 const need = (thickness(a.person.at(year), scale, 1.2) + thickness(b.person.at(year), scale, 1.2)) / 2;

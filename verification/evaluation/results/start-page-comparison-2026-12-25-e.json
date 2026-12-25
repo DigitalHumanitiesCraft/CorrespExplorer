@@ -1,0 +1,90 @@
+{
+ "date": "2026-12-25",
+ "viewers": "language-model agents in the named roles, one run each",
+ "state": "91b67af with changes that were not committed: one grey named \"übrige je Zeile\", arrows before \"erhielt\" and \"schrieb\", named forms of the entry page in the order of their letters",
+ "question": "Same questions as in start-page-comparison-2026-12-25-c.json, other viewers, and in addition where they would click for two letters lists and how they read the entry page",
+ "judgements": {
+  "v6": {
+   "role": "historian",
+   "seen_first": "published",
+   "schuchardt": [
+    "built",
+    "clearly"
+   ],
+   "goethe": [
+    "built",
+    "very clearly"
+   ],
+   "brentano": [
+    "built",
+    "very clearly"
+   ],
+   "overall": [
+    "built",
+    "very clearly"
+   ],
+   "more_beautiful": "built",
+   "calmer": "published",
+   "understood_faster": "built"
+  },
+  "v7": {
+   "role": "librarian of manuscripts",
+   "seen_first": "built",
+   "schuchardt": [
+    "built",
+    "clearly"
+   ],
+   "goethe": [
+    "built",
+    "clearly"
+   ],
+   "brentano": [
+    "built",
+    "very clearly"
+   ],
+   "overall": [
+    "built",
+    "clearly"
+   ],
+   "more_beautiful": "built",
+   "calmer": "published",
+   "understood_faster": "published"
+  },
+  "v8": {
+   "role": "student of linguistics",
+   "seen_first": "published",
+   "schuchardt": [
+    "built",
+    "clearly"
+   ],
+   "goethe": [
+    "built",
+    "clearly"
+   ],
+   "brentano": [
+    "built",
+    "very clearly"
+   ],
+   "overall": [
+    "built",
+    "clearly"
+   ],
+   "more_beautiful": "built",
+   "calmer": "published",
+   "understood_faster": "published"
+  }
+ },
+ "clicks": "as before, right in all three, with the same hesitation",
+ "entry_page": "all three conclude from the picture that lower means more letters, which now holds, and say that it is written nowhere",
+ "still_weak": [
+  "\"übrige je Zeile\" not understood (all three)",
+  "the arrows did not help, \"erhielt\" and \"schrieb\" still had to be read twice (all three)",
+  "colour means language in one holding and place in another (all three)",
+  "many small remainder lines (all three)"
+ ],
+ "consequence": "arrows and the words \"übrige je Zeile\" taken back, the earlier words \"weitere Sprachen\" and \"weitere Orte\" stand beside the one grey",
+ "published_better": [
+  "calm",
+  "understood faster (two of three)"
+ ]
+}

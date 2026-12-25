@@ -2,7 +2,7 @@
 // views draw, in the same colours.
 import { make } from './dom.js';
 import { outward } from './entry-panels.js';
-import { OTHERS_COLOUR, REST_COLOUR } from './explorer-model.js';
+import { REST_COLOUR } from './explorer-model.js';
 import { t } from './language.js';
 import { createOver } from './over.js';
 
@@ -28,7 +28,8 @@ const SIGNS = {
     ring: () => [draw('circle', { cx: 22, cy: 14, r: 5, fill: '#fff', stroke: '#55636f', 'stroke-width': 1.6 })],
     faint: () => [dot(14, 10, 3, '#c0cad0'), dot(27, 17, 5, '#c0cad0')],
     rest: () => [rect(16, 8, 12, 12, REST_COLOUR)],
-    others: () => [rect(16, 8, 12, 12, OTHERS_COLOUR)],
+    others: () => [rect(8, 13.5, 28, 1, '#14263d'), rect(12, 5, 7, 5, REST_COLOUR), rect(12, 10, 7, 4, BLUE), rect(21, 7, 7, 3, REST_COLOUR), rect(21, 10, 7, 4, RED)],
+    form: () => [draw('path', { d: 'M3,14H10L15,10L20,12L26,5L32,8L36,14L32,20L26,23L20,16L15,18L10,14Z', fill: BLUE }), rect(2, 13.5, 9, 1, BLUE)],
     handle: () => [rect(21.5, 2, 1, 16, '#14263d'), draw('rect', { x: 17.5, y: 12, width: 9, height: 14, rx: 2.5, fill: '#fff', stroke: '#14263d' })],
     plus: () => [draw('path', { d: 'M22,8V20M16,14H28', stroke: '#14263d', 'stroke-width': 1.8 })],
     cross: () => [draw('path', { d: 'M17.5,9.5L26.5,18.5M26.5,9.5L17.5,18.5', stroke: '#14263d', 'stroke-width': 1.8 })]

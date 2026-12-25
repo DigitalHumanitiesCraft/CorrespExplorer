@@ -1,5 +1,5 @@
 // Draws letters by year: one axis for the large figure and for every row below it.
-import { BETWEEN, FROM, GROUPS, OPEN, OTHERS_COLOUR, REST_GROUP, UNKNOWN_GROUP, groupColour } from './explorer-model.js';
+import { BETWEEN, FROM, GROUPS, OPEN, REST_COLOUR, REST_GROUP, UNKNOWN_GROUP, groupColour } from './explorer-model.js';
 
 export const INK = '#14263d';
 export const QUIET = '#55636f';
@@ -59,7 +59,8 @@ export function mainGroups(m, letters) {
 }
 
 /** Bars above and below a line, stacked by colour group from the line outwards. Letters without a year have no
-    place in it. With `kept` only these groups have their colour, the others are one lighter grey. */
+    place in it. With `kept` only these groups have their colour, the others join the grey of the remaining values.
+    Two greys side by side were not told apart. */
 export function drawBars(g, m, counts, geo, base, k, { pale = false, kept = null } = {}) {
     const { x, w } = geo, [first] = m.span;
     const gap = w > 5 ? 1 : w > 3 ? 0.5 : 0;
@@ -84,7 +85,7 @@ export function drawBars(g, m, counts, geo, base, k, { pale = false, kept = null
             if (pale) { put((side ? counts.down : counts.up)[slot], PALE); continue; }
             for (let part = 0; part < GROUPS; part++) {
                 const count = counts.sides[side][slot * GROUPS + part];
-                if (part === UNKNOWN_GROUP) put(others, OTHERS_COLOUR);
+                if (part === UNKNOWN_GROUP) put(others, REST_COLOUR);
                 if (kept && part !== UNKNOWN_GROUP && !kept.includes(part)) others += count;
                 else put(count, groupColour(m, part));
             }

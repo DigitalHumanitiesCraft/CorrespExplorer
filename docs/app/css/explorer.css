@@ -9,6 +9,8 @@ body[data-page="explorer"] {
      own, there it comes with the pointer or the keyboard. */
   a.n, .more { text-decoration: underline; text-decoration-color: var(--faint); text-decoration-thickness: 1px; text-underline-offset: 4px; }
   :is(.key, .names, .side) a.n:not(:hover, :focus-visible), #extent a.n:not(:hover, :focus-visible, b + a) { text-decoration-color: transparent; }
+  /* A key or a row under the pointer shows at once what in it leads on */
+  :is(.keys, .names > div):hover a.n { text-decoration-color: var(--faint); }
   a.n:hover, .more:hover { text-decoration-color: currentColor; }
 
   h1 { font: 700 18px/24px var(--serif); overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }

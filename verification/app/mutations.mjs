@@ -23,6 +23,7 @@ const MUTATIONS = [
     ['a period in the wrong order', 'language.js', 'from <= to ? { from, to } : { from: to, to: from }', '{ from, to }'],
     ['topics by their name in the interface', 'explorer-search.js', ', topicLanguage(p.key))', ')'],
     ['an exchange holds both persons', 'holding.js', 'persons: pair,', 'persons: [pair[0]],'],
+    ['a higher form has fewer letters', 'entry-layout.js', 'named ? Math.max(0, last - LEVEL) : 0', '0'],
     ['a missing translation', 'en.js', '        loading: ', '        loads: '],
     ['a German text in English', 'text-explorer.js', "otherPlaces: 'other places of writing'", "otherPlaces: 'übrige Schreiborte'"],
     ['plural in English', 'text-explorer.js', "n === 1 ? 'letter' : 'letters'", "n < 2 ? 'letter' : 'letters'"],
@@ -90,7 +91,7 @@ fs.mkdirSync(path.join(copy, 'docs/data'));
 fs.cpSync(path.join(root, 'docs/vendor/d3'), path.join(copy, 'docs/vendor/d3'), { recursive: true });
 for (const name of ['hsa-compact.json', 'hsa-letters.json']) fs.copyFileSync(path.join(root, 'docs/data', name), path.join(copy, 'docs/data', name));
 
-const run = () => spawnSync(process.execPath, ['--test', ...['domain', 'language', 'places', 'explorer', 'collected'].map(name => path.join(copy, `verification/app/${name}.test.mjs`))], { encoding: 'utf8', cwd: copy });
+const run = () => spawnSync(process.execPath, ['--test', ...['domain', 'language', 'places', 'explorer', 'collected', 'entry'].map(name => path.join(copy, `verification/app/${name}.test.mjs`))], { encoding: 'utf8', cwd: copy });
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
 const own = MUTATIONS.filter((_, i) => i % parts === part - 1);
 let survived = 0;

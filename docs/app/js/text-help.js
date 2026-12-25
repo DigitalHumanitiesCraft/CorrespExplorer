@@ -12,7 +12,8 @@ export default {
             ring: 'Ein Ort, an dem die gezeigten Briefe nur ankamen.',
             faint: 'Orte mit Briefen außerhalb der Auswahl.',
             rest: 'Alle Sprachen oder Orte ohne eigene Farbe zusammen.',
-            others: 'In der Zeile einer Person haben nur ihre zwei häufigsten Sprachen oder Orte eine Farbe, die weiteren sind hellgrau.',
+            others: 'In der Zeile einer Person haben nur ihre zwei häufigsten Sprachen oder Orte eine Farbe, alle anderen sind dort grau.',
+            form: 'Auf der Startseite steht jede Form für eine Edition oder die Editionen einer Person, so dick wie die Briefe eines Jahres. Je näher eine Form mit Namen an der Zeitachse steht, desto mehr datierte Briefe hat sie.',
             handle: 'Der Griff an beiden Enden der Zeitachse. Ziehen wählt einen Zeitraum.',
             plus: 'Fügt der Auswahl etwas hinzu.',
             cross: 'Nimmt etwas aus der Auswahl heraus.'
@@ -59,7 +60,8 @@ export default {
             ring: 'A place where the letters shown only arrived.',
             faint: 'Places with letters outside the choice.',
             rest: 'All languages or places without a colour of their own.',
-            others: 'In the row of a person only their two most frequent languages or places have a colour, the others are light grey.',
+            others: 'In the row of a person only their two most frequent languages or places have a colour, all others are grey there.',
+            form: 'On the start page each form stands for one edition or the editions of one person, as thick as the letters of a year. The nearer a form with a name stands to the time axis, the more dated letters it has.',
             handle: 'The handle at both ends of the time axis. Drag it to choose a period.',
             plus: 'Adds something to the choice.',
             cross: 'Takes something out of the choice.'

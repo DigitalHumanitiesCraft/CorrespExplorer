@@ -93,6 +93,10 @@ Second result of 25 December 2026, on state 5b063ca. The page had become denser,
 
 Third result of 25 December 2026, on state 1b51557. Five other viewers answered the same questions. All five again preferred the built page for every holding and clearly in sum, and none named the repaired faults. All five again found the published page calmer and faster to understand. What remains weak is the amount shown at once, the small rows in many colours, the two boxes and the column of letters without a year (`verification/evaluation/results/start-page-comparison-2026-12-25-c.json`).
 
+Fourth result of 25 December 2026, on state 91b67af, the calmer page. Five other viewers all preferred the built page for every holding and in sum, four of them for Schuchardt clearly and one narrowly. All five found the built page more beautiful and the published one calmer, and four understood the published one faster. Asked where they would click, all five pointed at the right place and hesitated, because values have no line while other links have one. They read the entry page rightly and all guessed that a lower form has more letters, which was not always so (`verification/evaluation/results/start-page-comparison-2026-12-25-d.json`).
+
+Three more viewers saw the page after the first repairs. They preferred it for every holding too, found the published one calmer, and two of three understood the published one faster. Two of the repairs had no effect and were taken back, arrows before "erhielt" and "schrieb" and the words "übrige je Zeile" (`verification/evaluation/results/start-page-comparison-2026-12-25-e.json`). The calmer page has therefore narrowed the distance in calm and speed without closing it. How researchers judge this is open.
+
 ### Conditions for the later requirements
 
 Added on 24 December 2026 after a review found that no criterion covers them. They stand beside the seven criteria and replace none. Criterion 4 keeps its place, because the start view shows the rows of the largest persons.
