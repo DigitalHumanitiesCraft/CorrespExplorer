@@ -16,7 +16,7 @@ A person known only by name stays apart per edition and has no key, because equa
 The files keep the licences of their editions, which editions.json names. What is written here are
 counts, names and titles taken from them.
 
-Usage: python -X utf8 -I preprocessing/build_entry.py C:/Users/chris/Backups/correspsearch-cmif/2026-12-24
+Usage: python -X utf8 -I preprocessing/build_entry.py <folder of fetched files> docs/app/data/entry --retrieved 2026-12-24
            docs/app/data/entry --retrieved 2026-12-24
 """
 
