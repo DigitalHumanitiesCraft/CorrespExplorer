@@ -236,6 +236,9 @@ body[data-page="explorer"] {
 @media (max-width: 1100px) {
   body[data-page="explorer"] {
     #search { flex-basis: 220px; }
+    /* The name of the publisher gives way, licence and date of the copy stay whole */
+    #foot { gap: 16px; }
+    #origin > :first-child { flex-shrink: 1; min-width: 0; }
   }
 }
 
