@@ -25,9 +25,9 @@ const FIGURES = {
     places: 'map', map: 'map', 'place-years': 'map', spacetime: 'map', space: 'map', topics: 'topics'
 };
 /** Choices without a counterpart here, whatever their value. */
-const WITHOUT = ['receiving', 'precise', 'known', 'located', 'search'];
+const WITHOUT = ['precise', 'known', 'located', 'search'];
 const ATLAS_WITHOUT = ['receiving', 'series', 'dateReading', 'pair', 'comparePair', 'open'];
-const CHOICES = ['yearMin', 'yearMax', 'year', 'undated', 'langs', 'person', 'partner', 'mention', 'subject', 'place', 'feat', 'letter', 'day',
+const CHOICES = ['yearMin', 'yearMax', 'year', 'undated', 'langs', 'person', 'partner', 'mention', 'subject', 'place', 'receiving', 'feat', 'letter', 'day',
     'calendarYear', 'calendarDay', 'compareA', 'compareB', 'compareC', 'compareYear', 'placeDetail', ...WITHOUT];
 
 const isoDay = date => date.toISOString().slice(0, 10);
@@ -110,6 +110,8 @@ function readExplorer(params, source) {
     parameters.topic = params.get('subject');
     const place = placeKey(params.get('place')) || (view === 'places' ? placeKey(params.get('placeDetail')) : null);
     if (place) parameters.place = [place];
+    // The places of receipt are the ends of ways here
+    if (params.get('receiving')) parameters.route = [`~${placeKey(params.get('receiving'))}`];
     if (params.has('langs')) {
         parameters['letter-language'] = list(params.get('langs'));
         if (!parameters['letter-language'].length) choice.lost.add('langs');
@@ -132,7 +134,7 @@ function readExplorer(params, source) {
     }
 
     choice.lose(params, ...WITHOUT);
-    if (params.get('placeRole') === 'received') choice.lost.add('placeRole');
+    if (params.get('placeRole') === 'received' && !parameters.route) choice.lost.add('placeRole');
     // A ranking by mentions is not offered
     if (view === 'mentions-flow' && !person && !parameters.mentions) choice.lost.add('view');
     if (params.get('variant') === 'mentions') choice.lost.add('variant');
@@ -146,7 +148,7 @@ function readExplorer(params, source) {
 function finish(parameters, view, letters) {
     const figure = FIGURES[view];
     const taken = { persons: parameters.person || parameters.mentions, map: parameters.place, topics: parameters.topic };
-    const chosen = ['person', 'mentions', 'topic', 'place', 'letter-language', 'direction', 'start', 'undated'].some(key => [parameters[key]].flat().some(Boolean));
+    const chosen = ['person', 'mentions', 'topic', 'place', 'route', 'letter-language', 'direction', 'start', 'undated'].some(key => [parameters[key]].flat().some(Boolean));
     if (parameters.letter) return;
     if (letters) { if (!chosen) parameters.list = 1; }
     else if (figure && !taken[figure]) parameters.view = figure;

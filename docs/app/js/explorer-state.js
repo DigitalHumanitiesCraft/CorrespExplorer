@@ -1,17 +1,17 @@
 // The state of the explorer as an address and back. Every value stands there by its key, and what the open
 // holding does not know is left out, so the rest of a link still works.
 import { NONE, datePeriod } from './holding.js';
-import { BETWEEN, DIM, FROM, OPEN, PLACE_GROUPS, REST, TO, filter, isDate, placesOf, viewpoint } from './explorer-model.js';
-import { placeNumbers, readPlace } from './explorer-geo.js';
+import { NO_GOAL, OFF_GOAL, BETWEEN, DIM, FROM, OPEN, PLACE_GROUPS, REST, TO, filter, isDate, placesOf, viewpoint } from './explorer-model.js';
+import { readPlace, readWay, wayTo, withNumbers } from './explorer-geo.js';
 
 /** Topics, languages and places by key, the persons of the figure and the letter by number. */
 export const EMPTY = Object.freeze({
-    persons: Object.freeze([]), mention: null, places: Object.freeze([]), beyond: null, placeNumbers: null, topics: Object.freeze([]), languages: Object.freeze([]),
+    persons: Object.freeze([]), mention: null, places: Object.freeze([]), beyond: null, placeNumbers: null, ways: Object.freeze([]), wayNumbers: null, topics: Object.freeze([]), languages: Object.freeze([]),
     direction: null, start: null, end: null, undated: false, letter: null, view: null, list: false, sort: null
 });
 const DIRECTIONS = { from: FROM, to: TO, between: BETWEEN, open: OPEN };
 const PARTS = {
-    person: ['persons'], mention: ['mention'], place: ['places', 'beyond'], topic: ['topics'], language: ['languages'],
+    person: ['persons'], mention: ['mention'], place: ['places', 'beyond'], route: ['ways'], topic: ['topics'], language: ['languages'],
     direction: ['direction'], time: ['start', 'end', 'undated']
 };
 /** What the letters can be sorted by, a minus before it turns the order. */
@@ -25,6 +25,8 @@ export const without = part => Object.fromEntries(PARTS[part].map(key => [key, E
 
 /** A place, or with a step the circle of the map that stands around it. */
 export const atPlace = (key, around = null) => ({ places: [around === null ? key : `${key}@${around}`], beyond: null });
+/** All letters to a place, or from one to the other. */
+export const onWay = (from, to) => ({ ways: [wayTo(from, to)] });
 export const beyondFrame = (step, box) => ({ places: [], beyond: [step, ...box] });
 export const inYears = (a, b = a) => ({ start: String(a), end: String(b), undated: false });
 export const UNDATED = Object.freeze({ start: null, end: null, undated: true });
@@ -60,6 +62,7 @@ export function opening(m, state, letter) {
     const next = { ...state, letter, view: null }, fail = filter(m, state)[letter];
     for (const part of PART_NAMES) if (fail & DIM[part]) Object.assign(next, without(part));
     if (fail & DIM.place) next.placeNumbers = null;
+    if (fail & DIM.route) next.wayNumbers = null;
     if (m.ego === null && !next.persons.length) next.direction = null;
     return next;
 }
@@ -75,6 +78,7 @@ export function writeState(m, source, s) {
         mentions: s.mention,
         place: s.places,
         beyond: s.beyond && s.beyond.join(','),
+        route: s.ways,
         topic: s.topics,
         'letter-language': s.languages,
         direction: s.direction === null ? null : Object.keys(DIRECTIONS).find(word => DIRECTIONS[word] === s.direction),
@@ -104,7 +108,9 @@ export function readState(m, geo, query, views, unknown = []) {
         .map(word => { const { key, around } = readPlace(m, word); return around === null ? key : `${key}@${around}`; }))];
     const beyond = (query.get('beyond') || '').match(/^(-?\d{1,2}),(-?\d{1,5}),(-?\d{1,5}),(-?\d{1,5}),(-?\d{1,5})$/);
     if (beyond && m.mapped) s.beyond = beyond.slice(1).map(Number);
-    s.placeNumbers = placeNumbers(m, geo, s);
+    s.ways = all('route', word => m.ways && (readWay(m, word) || word === NO_GOAL || word === OFF_GOAL), 'goals')
+        .map(word => { const way = readWay(m, word), text = end => (end.around === null ? end.key : `${end.key}@${end.around}`); return way ? wayTo(way.from && text(way.from), text(way.to)) : word; });
+    Object.assign(s, withNumbers(m, geo, s));
 
     const start = query.get('start');
     const end = query.get('end') ?? start;

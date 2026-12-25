@@ -40,12 +40,14 @@ export const UNMAPPED_REST = '_unmapped-rest';
 export const AREAS = '_areas';
 export const AREAS_REST = '_areas-rest';
 export const INEXACT = '_inexact';
+/** Letters without a place of receipt, and with one that has no point on the map, as they stand for a way. */
+export const NO_GOAL = NONE, OFF_GOAL = UNMAPPED;
 export const PLACE_GROUPS = [NONE, REST, UNMAPPED, UNMAPPED_REST, AREAS, AREAS_REST, INEXACT];
 
 /** Whether a letter was sent by the person the page or row is about, received, or passed between others. */
 export const FROM = 0, TO = 1, BETWEEN = 2, OPEN = 3;
 
-export const DIM = { person: 1, place: 2, topic: 4, language: 8, time: 16, direction: 32, mention: 64 };
+export const DIM = { person: 1, place: 2, topic: 4, language: 8, time: 16, direction: 32, mention: 64, route: 128 };
 
 const byWeight = (a, b) => b.letters.length - a.letters.length || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 
@@ -117,16 +119,25 @@ export function createModel(holding) {
     places.forEach((place, p) => { for (const i of place.letters) placeOf[i] = p; });
     places.push({ key: NONE, name: '', letters: holding.facts.flatMap((f, i) => (f.place === NONE ? [i] : [])), area: null, at: null });
 
+    // Places that only received letters follow, as the ends of ways. No letter was written there
+    const known = new Set(places.map(place => place.key));
+    for (const { key, name, letters } of holding.goals.values()) {
+        if (known.has(key)) continue;
+        const own = letters.flatMap(i => holding.letters[i].places_received.filter(place => (place.name || placeKey(place)) === name));
+        const area = own.find(place => place.area)?.area || null, at = area ? null : own.map(place => placeCoordinates(place)).find(Boolean);
+        places.push({ key, name, letters: [], area, at: at ? [at.lon, at.lat] : null });
+    }
+
     // A town with two numbers is one place, and an address may name it by the other one
     const placeAt = numbers(places);
     holding.letters.forEach((letter, i) => { const key = placeKey(letter.place_sent); if (key && placeOf[i] !== noPlace && !placeAt.has(key)) placeAt.set(key, placeOf[i]); });
 
     const language = group(languages, n, languageHues);
-    const place = group(places.slice(0, -1), n, () => PLACE_HUES);
+    const place = group(places.slice(0, noPlace), n, () => PLACE_HUES);
     // Fewer than one in a hundred without a language join the remaining letters instead of a part of their own.
     const joined = language.known > 0 && language.known < n && n - language.known < n * 0.01;
     if (joined) language.of.forEach((g, i) => { if (g === UNKNOWN_GROUP) language.of[i] = REST_GROUP; });
-    const mapped = places.some(p => p.at);
+    const mapped = places.some(p => p.at && p.letters.length);
     const oneLanguage = language.known < n * ENOUGH || language.first >= language.known * ONE_LANGUAGE;
     const byPlace = place.known >= n * ENOUGH && (oneLanguage || !mapped);
     const plain = !byPlace && language.known < n * ENOUGH;
@@ -134,6 +145,7 @@ export function createModel(holding) {
     const model = {
         holding, n, people, places, topics, languages, year, noPlace, placeOf, language, place, byPlace, plain, mapped, joined,
         personAt: numbers(people), placeAt, topicAt: numbers(topics), languageAt: numbers(languages),
+        goalsOf: holding.facts.map(f => f.goals.map(key => placeAt.get(key))),
         group: plain ? new Uint8Array(n) : (byPlace ? place : language).of,
         order: byDate(holding, holding.letters.map((_, i) => i)),
         span: holding.years && [holding.years.min, holding.years.max],
@@ -149,6 +161,10 @@ export function createModel(holding) {
     // With two correspondents the exchange is the page
     model.pair = model.ego !== null && model.others.length < 2;
     model.partner = model.pair ? model.others[0] ?? null : null;
+    // Ways are part of the overview where most letters name a place of receipt, elsewhere of the enlarged map only
+    const directed = model.goalsOf.filter((goals, i) => places[placeOf[i]].at && goals.some(p => places[p].at)).length;
+    model.ways = directed > 0;
+    model.mostlyWays = holding.facts.filter(f => f.goals.length).length >= n * ENOUGH && directed > 0;
     model.undatedDates = holding.letters.some((letter, i) => !year[i] && letter.date);
     model.inexact = holding.letters.some(letter => letter.dateTo || letter.dateBound || letter.dateInferred);
     return model;
@@ -189,14 +205,14 @@ export const isOutside = direction => direction === BETWEEN || direction === OPE
 const areas = new WeakMap();
 /** Countries and regions by letters. The three with most letters are named, the rest is a group. */
 export function areasOf(m) {
-    if (!areas.has(m)) areas.set(m, m.places.map((_, p) => p).filter(p => m.places[p].area).sort((a, b) => byWeight(m.places[a], m.places[b])));
+    if (!areas.has(m)) areas.set(m, m.places.map((_, p) => p).filter(p => m.places[p].area && m.places[p].letters.length).sort((a, b) => byWeight(m.places[a], m.places[b])));
     return areas.get(m);
 }
 export const NAMED_AREAS = 3;
 
 /** The places a word of the address stands for, as numbers. */
 export function placesOf(m, word) {
-    const all = m.places.map((_, p) => p).filter(p => p !== m.noPlace);
+    const all = m.places.map((_, p) => p).filter(p => p !== m.noPlace && m.places[p].letters.length);
     const lacking = p => !m.places[p].at && !m.places[p].area;
     const coloured = new Set(m.place.top.map(entry => m.placeAt.get(entry.key)));
     switch (word) {
@@ -206,7 +222,7 @@ export function placesOf(m, word) {
     case INEXACT: return all.filter(p => !m.places[p].at);
     case AREAS: return [...areasOf(m)];
     case AREAS_REST: return areasOf(m).slice(NAMED_AREAS);
-    default: return m.placeAt.has(word) ? [m.placeAt.get(word)] : [];
+    default: return m.placeAt.has(word) && m.places[m.placeAt.get(word)].letters.length ? [m.placeAt.get(word)] : [];
     }
 }
 /** The languages a word of the address stands for, as keys. */
@@ -215,6 +231,9 @@ export function languagesOf(m, word) {
     const rest = m.languages.filter(entry => !m.language.top.some(top => top.key === entry.key)).map(entry => entry.key);
     return m.joined ? [...rest, NONE] : rest;
 }
+
+/** Whether a letter has no place of receipt, or none with a point on the map. */
+export const lacksGoal = (m, i, word) => (word === NO_GOAL ? !m.goalsOf[i].length : m.goalsOf[i].length > 0 && !m.goalsOf[i].some(p => m.places[p].at));
 
 /** One bit per part of the choice a letter fails, 0 means it is chosen. */
 export function filter(m, state) {
@@ -229,6 +248,8 @@ export function filter(m, state) {
         for (const p of state.placeNumbers) inside[p] = 1;
         keep(DIM.place, i => inside[m.placeOf[i]]);
     }
+    if (state.wayNumbers) keep(DIM.route, i => state.wayNumbers.some(({ from, to, lacks }) => (lacks ? lacksGoal(m, i, lacks)
+        : (!from || from.has(m.placeOf[i])) && m.goalsOf[i].some(p => to.has(p)))));
     if (state.topics.length) among(DIM.topic, state.topics.flatMap(key => (key === NONE ? m.holding.facts.flatMap((f, i) => (f.topics.length ? [] : [i])) : m.holding.topics.get(key).letters)));
     if (state.languages.length) { const keys = new Set(state.languages.flatMap(word => languagesOf(m, word))); keep(DIM.language, i => keys.has(m.holding.facts[i].language)); }
     if (state.direction !== null) { const { side } = viewpoint(m, state.persons); keep(DIM.direction, i => side[i] === state.direction); }

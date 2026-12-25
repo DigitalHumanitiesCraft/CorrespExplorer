@@ -26,6 +26,10 @@ export function createGeo(m) {
     const flat = projection().precision(0);
     for (const place of located) place.xy = flat(place.at);
     located.sort((a, b) => b.count - a.count || a.p - b.p);
+    // Places that only received letters, by the number of these
+    const arrived = new Map();
+    if (m.ways) for (const goals of m.goalsOf) for (const p of goals) if (!m.places[p].letters.length && m.places[p].at) arrived.set(p, (arrived.get(p) || 0) + 1);
+    const goals = [...arrived].map(([p, count]) => ({ p, count, at: m.places[p].at, xy: flat(m.places[p].at) })).sort((a, b) => b.count - a.count || a.p - b.p);
     const unit = located[0]?.count ?? 1;
     const globe = d3.geoNaturalEarth1().rotate([-10, 0]).scale(1).translate([0, 0]);
     const beyond = p => european && Boolean(m.places[p].at) && !inEurope(m.places[p].at);
@@ -51,7 +55,22 @@ export function createGeo(m) {
         cache.set(step, { heads, of });
         return cache.get(step);
     }
-    return { european, located, projection, globe, beyond, circles, unit };
+    /** Where ways begin and end at this step: the circles, and rings for the places that only received letters. A place on a circle belongs to it. */
+    const ends = new Map();
+    function endsOf(step) {
+        if (ends.has(step)) return ends.get(step);
+        const { heads, of } = circles(step), f = 2 ** (step / 2), rings = [], known = new Map(of);
+        for (const { p, count, xy: [x, y] } of goals) {
+            const r = Math.max(LEAST, Math.sqrt(count / unit) * LARGEST), near = k => Math.hypot(k.x - x, k.y - y) * f < k.r + (r < 4 ? r : 0);
+            const ring = heads.find(near) ?? rings.find(near) ?? { p, x, y, count: 0, r, members: [], isRing: true };
+            if (ring.isRing && !ring.members.length) rings.push(ring);
+            if (ring.isRing) { ring.members.push(p); ring.count += count; }
+            known.set(p, ring);
+        }
+        ends.set(step, { rings, of: known });
+        return ends.get(step);
+    }
+    return { european, located, goals, endsOf, projection, globe, beyond, circles, unit };
 }
 
 /** A part of the map as whole units of the projection, so that the address and the map draw the same edge. */
@@ -78,3 +97,29 @@ export function placeNumbers(m, geo, { places, beyond }) {
     }
     return new Set(numbers);
 }
+
+/** Between the two places of a way as it stands in an address, "2657896~2811204@1". Without the first it is every letter to the second. */
+const WAY = '~';
+export const wayTo = (from, to) => `${from ?? ''}${WAY}${to}`;
+/** The two ends of a way, or null where the holding does not have them. A key can hold the sign itself, so every split is tried. */
+export function readWay(m, word) {
+    for (let at = word.indexOf(WAY); at >= 0; at = word.indexOf(WAY, at + 1)) {
+        const [from, to] = [word.slice(0, at), word.slice(at + 1)].map(part => part && readPlace(m, part));
+        if (to && m.placeAt.has(to.key) && (!from || m.placeAt.has(from.key))) return { from: from || null, to };
+    }
+    return null;
+}
+
+/** The numbers behind the chosen ways of a state, or null when none is chosen. */
+function wayNumbers(m, geo, { ways }) {
+    if (!ways.length) return null;
+    /** A place, or all places of its circle or ring. */
+    const all = ({ key, around }) => {
+        const p = m.placeAt.get(key), { of } = geo.endsOf(Number.isInteger(around) ? around : 0);
+        return new Set(Number.isInteger(around) && of.has(p) ? [...of].filter(([, end]) => end === of.get(p)).map(([other]) => other) : [p]);
+    };
+    return ways.map(word => { const way = readWay(m, word); return way ? { from: way.from && all(way.from), to: all(way.to) } : { lacks: word }; });
+}
+
+/** A state with the numbers of what its words mean on the map. */
+export const withNumbers = (m, geo, state) => ({ ...state, placeNumbers: placeNumbers(m, geo, state), wayNumbers: wayNumbers(m, geo, state) });

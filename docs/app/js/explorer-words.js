@@ -2,9 +2,9 @@
 import { subjectsByKey } from '../../js/utils.js';
 import { LANGUAGES, dateText, language, languageName, number, t } from './language.js';
 import { NONE, datePeriod, isoDay, spokenName, surname } from './holding.js';
-import { readPlace } from './explorer-geo.js';
+import { readPlace, readWay } from './explorer-geo.js';
 import { PART_NAMES, hasPart, removing, without } from './explorer-state.js';
-import { AREAS, AREAS_REST, BETWEEN, FROM, INEXACT, OPEN, REST, TO, UNMAPPED, UNMAPPED_REST } from './explorer-model.js';
+import { NO_GOAL, AREAS, AREAS_REST, BETWEEN, FROM, INEXACT, OPEN, REST, TO, UNMAPPED, UNMAPPED_REST } from './explorer-model.js';
 
 const shortDate = iso => {
     const [year, month, day] = iso.split('-');
@@ -105,6 +105,15 @@ export function placeWord(m, word) {
     const { name } = m.places[m.placeAt.get(key)];
     return around === null ? name : words.around(name);
 }
+/** A way between two places as the arrow of the list names it, or the letters to one. */
+export function wayWord(m, word) {
+    const way = readWay(m, word), words = t.explorer;
+    if (!way) return word === NO_GOAL ? words.noGoal : words.goalUnmapped;
+    const [from, to] = [way.from, way.to].map(end => end && (end.around === null ? m.places[m.placeAt.get(end.key)].name : words.around(m.places[m.placeAt.get(end.key)].name)));
+    return from ? `${from} → ${to}` : words.sentTo(to);
+}
+/** The places a letter went to, by name. */
+export const goalNames = (m, i) => m.goalsOf[i].map(p => m.places[p].name).join(', ');
 const yearsWord = ({ start, end }) => (start === end ? dateText(start) : start.length === 4 && end.length === 4 ? `${start}–${end}` : spanText(start, end));
 export const undatedWord = m => (m.undatedDates ? t.explorer.unsure : t.explorer.undated);
 
@@ -117,6 +126,7 @@ export function choices(m, state) {
         person: () => each('persons', p => m.people[p].name),
         mention: () => [one('mention', words.mentions(m.holding.nameOf(state.mention)))],
         place: () => [...each('places', word => placeWord(m, word)), ...(state.beyond ? [{ word: words.beyond, rest: { ...state, beyond: null } }] : [])],
+        route: () => each('ways', word => wayWord(m, word)),
         topic: () => each('topics', key => (key === NONE ? words.noTopic : words.topic(topicWord(m.holding, key)))),
         language: () => each('languages', key => (key === NONE ? words.noLanguage : key === REST ? words.otherLanguages : languageWord(m, key))),
         direction: () => [one('direction', directionWord(m, state.persons[0], state.direction))],

@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import test from 'node:test';
 import { expandArchive } from '../../docs/app/js/archive.js';
 import { PALE, countYears, drawBars, mainGroups } from '../../docs/app/js/explorer-draw.js';
-import { EARTH, createGeo, isInside, placeNumbers } from '../../docs/app/js/explorer-geo.js';
+import { EARTH, createGeo, isInside, readWay, wayTo, withNumbers } from '../../docs/app/js/explorer-geo.js';
 import { AREAS, BETWEEN, FROM, GROUPS, INEXACT, OPEN, OTHERS_COLOUR, REST, REST_GROUP, TO, UNMAPPED, UNMAPPED_REST, areasOf, createModel, daysAround, exchangeOf, exchangeWith, filter, groupColour, longestPause, viewpoint } from '../../docs/app/js/explorer-model.js';
 import { createOrder } from '../../docs/app/js/explorer-list.js';
 import { suggestions } from '../../docs/app/js/explorer-search.js';
@@ -33,7 +33,7 @@ const m = open(), geo = createGeo(m);
 const views = ['persons', 'map', 'languages', 'topics', 'letters'];
 const at = (list, name) => list.findIndex(entry => entry.name === name);
 const person = name => at(m.people, name), place = name => m.places[at(m.places, name)].key;
-const complete = patch => { const state = { ...EMPTY, ...patch }; return { ...state, placeNumbers: placeNumbers(m, geo, state) }; };
+const complete = patch => withNumbers(m, geo, { ...EMPTY, ...patch });
 const chosen = (patch, model = m) => { const fail = filter(model, complete(patch)); return model.order.filter(i => !fail[i]); };
 const sorted = list => [...list].sort((a, b) => a - b);
 const query = (state, model = m) => {
@@ -377,6 +377,17 @@ test('choosing the same again takes it back, another choice closes the letter', 
     assert.ok(!isChosen(after(m, state, { persons: [LACOMBE] })));
     assert.deepEqual(after(m, state, atPlace(place('Graz'))).persons, [LACOMBE]);
     assert.deepEqual(after(m, after(m, state, atPlace(place('Graz'), 1)), atPlace(place('Graz'), 1)).places, []);
+});
+
+test('a way is read from an address with one end or both, and only with places of the holding', () => {
+    const [graz, wien] = [place('Graz'), place('Wien')];
+    assert.deepEqual(readWay(m, wayTo(graz, wien)), { from: { key: graz, around: null }, to: { key: wien, around: null } });
+    assert.deepEqual(readWay(m, `${graz}@2~${wien}@-1`), { from: { key: graz, around: 2 }, to: { key: wien, around: -1 } });
+    assert.deepEqual(readWay(m, wayTo(null, wien)), { from: null, to: { key: wien, around: null } });
+    for (const word of [graz, `${graz}~`, '~', `nowhere~${wien}`, `${graz}~nowhere`]) assert.equal(readWay(m, word), null, word);
+    // The archive names no place of receipt, so a way in a link is reported and shows all letters
+    const lost = [], state = readState(m, geo, new URLSearchParams(`route=${graz}~${wien}`), views, lost);
+    assert.deepEqual([m.ways, state.ways, lost], [false, [], [['goals', `${graz}~${wien}`]]]);
 });
 
 test('the search names the number of letters it leads to', () => {

@@ -136,6 +136,8 @@ body[data-page="explorer"] {
   /* Many chips stand below the number, beside it they would be a column */
   &:not(.large) #letters-head:has(#chosen button:nth-child(3)) { flex-wrap: wrap; row-gap: 6px; }
   &:not(.large) #chosen:has(button:nth-child(3)) { order: 3; flex: 1 0 100%; }
+  /* Both ends of a way are to be read */
+  &:not(.large) #chosen button:only-child { max-width: min(370px, 100%); }
   #chosen span { overflow: hidden; text-overflow: ellipsis; }
   #chosen button:hover { background: #c6d6de; }
   #letters-scroll { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--faint) transparent; }

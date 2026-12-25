@@ -896,7 +896,9 @@ def check_map(r: Reader) -> None:
             seen.add(tip)
             page.mouse.click(x, y)
             r.equal(f"circle {tip!r} {query}", r.shown(), int(found[1].replace(".", "")))
-            r.check("a place stands in the address", "place" in r.state(), page.url)
+            # Between two circles lies a way, a ring only received letters
+            is_way = "→" in tip or (" hierher" in tip and " von hier" not in tip)
+            r.check(f"{tip!r} stands in the address", ("route" if is_way else "place") in r.state(), page.url)
             r.go(before)
             tried += 1
         r.check(f"circles found on {source} {query}", tried > 7, tried)
@@ -1575,6 +1577,114 @@ def check_colours(r: Reader) -> None:
     r.check("a further language has a colour", "Hebräisch" in seen, dict(seen))
 
 
+def ways_of(path: Path) -> list[tuple[str | None, list[str]]]:
+    """For every letter the first place of writing and all places of receipt, by number or else by name."""
+    table = json.loads((ROOT / "docs/app/data/places.json").read_text(encoding="utf-8"))
+    found = []
+
+    def key(node: ET.Element) -> str | None:
+        number = re.search(r"geonames\.org/(\d+)", node.get("ref") or "")
+        name = " ".join("".join(node.itertext()).split())
+        return (
+            number[1] if number else table["byName"].get(name) or (name if not UNNAMED.search(name) else None)
+        )
+
+    for desc in (n for n in ET.parse(path).iter() if local(n) == "correspDesc"):
+        sides: dict[str, list[str | None]] = {"sent": [], "received": []}
+        for action in desc:
+            if local(action) == "correspAction" and action.get("type") in sides:
+                sides[action.get("type")] += [key(n) for n in action.iter() if local(n) == "placeName"]
+        found.append((next(iter(sides["sent"]), None), [*dict.fromkeys(filter(None, sides["received"]))]))
+    return found
+
+
+def check_ways(r: Reader) -> None:
+    """From where to where letters went, counted in the file without the application."""
+    page = r.page
+    located = json.loads((ROOT / "docs/app/data/places.json").read_text(encoding="utf-8"))["places"]
+    is_point = {number for number, place in located.items() if len(place) == 2}
+    drawn = """() => window.explorerMap.ways.map(w => [w.from, w.to].map(p => {
+      const { m } = window.explorerMap, i = m.places[p].letters[0], all = m.holding.letters;
+      const at = i !== undefined ? all[i].place_sent : all.flatMap(l => l.places_received || []).find(x => (x.geonames_id || x.name) === m.places[p].key);
+      return at.geonames_id || at.foundByName;
+    }).concat(w.letters))"""
+    for kind in ("letters between others, late years", "two persons"):
+        source = r.source(kind)
+        letters = ways_of(r.files[source])
+        r.open(source, "view=map")
+        wanted = Counter(
+            (start, goal)
+            for start, goals in letters
+            for goal in goals
+            if start in is_point and goal in is_point and goal != start
+        )
+        seen = Counter({(start, goal): n for start, goal, n in page.evaluate(drawn)})
+        r.check(f"{kind}, ways", wanted == seen, [*(wanted - seen).items(), *(seen - wanted).items()][:6])
+        lacking = page.locator("#unmapped a[href*='route=_none']")
+        none = sum(not goals for _, goals in letters)
+        r.equal(
+            f"{kind}, without a goal",
+            r.number("#unmapped a[href*='route=_none']") if none else lacking.count(),
+            none,
+        )
+        # The strongest way, clicked where no circle covers it
+        way = page.evaluate("""() => { const { laid, m } = window.explorerMap, map = window.explorerMap, box = document.getElementById('map').getBoundingClientRect();
+          for (const way of [...laid].sort((a, b) => b.hit - a.hit)) for (const [x, y] of way.points) {
+            const at = [x + box.x, y + box.y], found = map.nearest({ clientX: at[0], clientY: at[1] });
+            if (found?.isWay && found.a === way.a && found.b === way.b) return { at, hit: way.hit, key: m.places[way.from.main].key, names: [way.from, way.to].map(e => m.places[e.main].name) };
+          } }""")
+        page.mouse.move(*way["at"])
+        tip = page.inner_text("#tip")
+        r.check(f"{kind}, the way is named", all(name in tip for name in way["names"]) and "→" in tip, tip)
+        page.mouse.click(*way["at"])
+        r.equal(f"{kind}, letters of the way", r.shown(), way["hit"])
+        chip = page.inner_text("#chosen button span")
+        r.check(f"{kind}, chip of the way", all(name in chip for name in way["names"]), chip)
+        address = page.url
+        # A name where letters only arrive says how many, and leads to them
+        r.open(source, f"place={way['key']}")
+        goals = page.locator("#map-labels div", has_text=re.compile(r" \d+$"))
+        r.check(f"{kind}, destinations are named", goals.count() > 0)
+        if goals.count():
+            named = goals.first.inner_text()
+            goals.first.locator(".name").click()
+            r.equal(f"{kind}, letters to {named}", r.shown(), int(named.rsplit(" ", 1)[1].replace(".", "")))
+        page.goto(address)
+        page.wait_for_selector("#letters-count")
+        r.equal(
+            f"{kind}, the address holds the way", (r.shown(), page.is_visible("#notice")), (way["hit"], False)
+        )
+        # Every letter to the end of this way, wherever it was written
+        goal = wanted.most_common(1)[0][0][1]
+        name = page.evaluate(
+            "([g]) => { const { m } = window.explorerMap; return m.places.find(p => p.key === g)?.key; }",
+            [goal],
+        )
+        if name:
+            r.open(source, f"route=~{name}&view=letters")
+            r.equal(f"{kind}, letters to a place", r.shown(), sum(goal in goals for _, goals in letters))
+            column = page.evaluate(
+                "[...document.querySelectorAll('#letters-list a > :nth-child(2)')].map(e => e.textContent)"
+            )
+            r.check(
+                f"{kind}, the table names both places",
+                column and all(" → " in text for text in column),
+                column[:3],
+            )
+            page.click("#letters-list a >> nth=0")
+            r.check(f"{kind}, the letter names both places", " → " in page.inner_text("#letter .facts"))
+    # Where few letters name a place of receipt the ways are part of the enlarged map only, without any they are absent
+    few = r.source("central person, 22,000 letters")
+    for query, ways in (("", 0), ("view=map", 1)):
+        r.open(few, query)
+        r.equal(
+            f"few places of receipt {query}", min(1, page.evaluate("window.explorerMap.ways.length")), ways
+        )
+    r.open(ARCHIVE, "view=map")
+    r.equal("no place of receipt", page.evaluate("window.explorerMap.ways.length"), 0)
+    r.equal("no word about it", page.locator("#unmapped a[href*='route=']").count(), 0)
+
+
 def check_dates(r: Reader) -> None:
     """A period of a whole year or month reads as that, and a name for no place is none."""
     r.open(r.source("two persons, no map, one year"))
@@ -1610,9 +1720,31 @@ PARTS: dict[str, Callable[[Reader], None]] = {
     "several": check_several,
     "sorted": check_sorted,
     "steps": check_steps,
+    "ways": check_ways,
     "words": check_words,
 }
 MUTATIONS = [
+    (
+        "a way counts in both directions",
+        "ways",
+        "explorer.js",
+        "const key = `${placeOf[i]} ${to}`,",
+        "const key = [placeOf[i], to].sort().join(' '),",
+    ),
+    (
+        "a way leads to every letter from its start",
+        "ways",
+        "explorer-model.js",
+        "&& m.goalsOf[i].some(p => to.has(p))",
+        "",
+    ),
+    (
+        "letters without a goal are not named",
+        "ways",
+        "explorer.js",
+        "if (lost) parts.push(",
+        "if (lost < 0) parts.push(",
+    ),
     (
         "rows by all their letters",
         "kinds1",

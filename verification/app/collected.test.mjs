@@ -47,6 +47,7 @@ const ADDRESSES = [
     [`explore.html?${HSA}&view=timeline&year=1887&langs=de`, { source: 'schuchardt', 'letter-language': 'de', start: '1887' }],
     [`explore.html?${HSA}&view=spacetime&place=2778067&year=1913&drawer=1`, { source: 'schuchardt', place: '2778067', start: '1913' }],
     [`explore.html?view=places&${HSA}&placeDetail=2778067`, { source: 'schuchardt', place: '2778067' }],
+    [`explore.html?view=places&${HSA}&receiving=2778067&placeRole=received`, { source: 'schuchardt', route: '~2778067', view: 'map' }],
     [`explore.html?view=letters&${HSA}&search=Leo`, { source: 'schuchardt', list: '1' }, ['search']],
     [`explore.html?view=letters&${HSA}&letter=o%3Ahsa.letter.654`, { source: 'schuchardt', letter: 'o:hsa.letter.654' }],
     [`explore.html?view=activity&${HSA}&calendarYear=1921`, { source: 'schuchardt', start: '1921' }],

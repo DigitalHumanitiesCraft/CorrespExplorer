@@ -39,7 +39,8 @@ const near = (a, b) => Math.abs(a.lat - b.lat) < 0.3 && Math.abs(a.lon - b.lon) 
 function placeKeys(letters) {
     const byName = new Map();
     const keys = new Map();
-    for (const { place_sent: place } of letters) {
+    // The places of writing come first, so a place keeps its key where it is only known from the places of receipt too
+    for (const place of [...letters.map(letter => letter.place_sent), ...letters.flatMap(letter => letter.places_received ?? [])]) {
         if (!isKnownPlace(place) || keys.has(placeKey(place))) continue;
         const twin = place.name && (byName.get(place.name) || []).find(other => near(other, place));
         const key = twin ? twin.key : placeKey(place);
@@ -71,7 +72,7 @@ class Register {
 
 /**
  * Everything the views need about a holding.
- * `facts[i]` holds the keys of letter i, `rowOf` the exchanges with the letters of both directions.
+ * `goals` are the places of receipt. `facts[i]` holds the keys of letter i, `rowOf` the exchanges with the letters of both directions.
  */
 export function openHolding({ meta, letters }) {
     const ego = findEgo(letters);
@@ -79,6 +80,7 @@ export function openHolding({ meta, letters }) {
     const placeOf = placeKeys(letters);
     const persons = new Register();
     const places = new Register();
+    const goals = new Register();
     const topics = new Register();
     const languages = new Register();
     const rows = new Map();
@@ -97,6 +99,8 @@ export function openHolding({ meta, letters }) {
         }
         const place = isKnownPlace(letter.place_sent) ? placeOf.get(placeKey(letter.place_sent)) : NONE;
         if (place !== NONE) places.add(place, letter.place_sent.name, i);
+        const goalKeys = [...new Set((letter.places_received ?? []).filter(isKnownPlace).map(one => placeOf.get(placeKey(one))))];
+        for (const one of letter.places_received ?? []) if (isKnownPlace(one)) goals.add(placeOf.get(placeKey(one)), one.name || placeKey(one), i);
         const topicKeys = [];
         for (const [key, topic] of subjectsByKey(letter)) {
             topics.add(key, topic.label, i);
@@ -119,7 +123,7 @@ export function openHolding({ meta, letters }) {
             rows.get(key).letters.push(i);
         }
         return {
-            senders: [...senders.keys()], parties: [...parties.keys()], mentioned: [...mentioned], place,
+            senders: [...senders.keys()], parties: [...parties.keys()], mentioned: [...mentioned], place, goals: goalKeys,
             topics: topicKeys, language, period: letterPeriod(letter)
         };
     });
@@ -131,7 +135,7 @@ export function openHolding({ meta, letters }) {
         ego: ego && { key: ego.id },
         years: datedYearRange(letters),
         rowOf: rows,
-        persons: persons.entries, places: places.close(), topics: topics.close(), languages: languages.close(),
+        persons: persons.entries, places: places.close(), goals: goals.close(), topics: topics.close(), languages: languages.close(),
         nameOf
     };
 }

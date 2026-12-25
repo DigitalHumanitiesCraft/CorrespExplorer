@@ -5,7 +5,7 @@ import { compare, language, t } from './language.js';
 import { groupColour } from './explorer-model.js';
 import { isNarrow } from './explorer-figure.js';
 import { SORTS } from './explorer-state.js';
-import { correspondents, languageWord, letterDate, placeName } from './explorer-words.js';
+import { correspondents, goalNames, languageWord, letterDate, placeName } from './explorer-words.js';
 
 const LINE = 28;
 /** So many characters of the names fit in the small list. Beyond it first names are initials, or the recipient would be cut off. */
@@ -59,7 +59,7 @@ export function createList(page) {
             // Date and place stand together before the names, like the head of a letter. Behind the names a place would read as
             // that of the recipient
             const date = letterDate(m.holding.letters[i], { short: true });
-            const parts = isLarge ? [[date], [place], [who], [key === NONE ? t.explorer.noLanguage : languageWord(m, key)]] : [[`${date}, ${place}`], [who, all]];
+            const parts = isLarge ? [[date], [m.goalsOf[i].length ? `${place} → ${goalNames(m, i)}` : place], [who], [key === NONE ? t.explorer.noLanguage : languageWord(m, key)]] : [[`${date}, ${place}`], [who, all]];
             const link = page.linkTo(make('a', {}, parts.map(([text, title = text]) => make('span', { title }, text))), { ...page.state, letter: i });
             link.dataset.letter = i;
             link.style.setProperty('--c', groupColour(m, m.group[i]));

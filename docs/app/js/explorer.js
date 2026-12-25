@@ -8,11 +8,11 @@ import { NONE } from './holding.js';
 import { dateText, language, number, t } from './language.js';
 import { closeTo, follow, go, href, query } from './route.js';
 import {
-    AREAS, AREAS_REST, DIM, GROUPS, INEXACT, NAMED_AREAS, REST, REST_GROUP, UNKNOWN_GROUP, UNMAPPED, UNMAPPED_REST,
-    areasOf, createModel, filter, groupColour, isOutside, nameColour, placesOf, viewpoint
+    AREAS, AREAS_REST, DIM, GROUPS, INEXACT, NAMED_AREAS, NO_GOAL, OFF_GOAL, REST, REST_GROUP, UNKNOWN_GROUP, UNMAPPED, UNMAPPED_REST,
+    areasOf, createModel, filter, groupColour, isOutside, lacksGoal, nameColour, placesOf, viewpoint
 } from './explorer-model.js';
-import { createGeo, placeNumbers, readPlace, stepOf } from './explorer-geo.js';
-import { EMPTY, adding, after, atPlace, beyondFrame, hasPart, isChosen, opening, readState, taking, writeState } from './explorer-state.js';
+import { createGeo, placeNumbers, readPlace, stepOf, withNumbers } from './explorer-geo.js';
+import { EMPTY, adding, after, atPlace, beyondFrame, hasPart, isChosen, onWay, opening, readState, taking, writeState } from './explorer-state.js';
 import { PALE } from './explorer-draw.js';
 import { PlaceMap } from './explorer-map.js';
 import { createFigure, isNarrow, wantedDomain } from './explorer-figure.js';
@@ -59,14 +59,14 @@ export function createExplorer({ source, data, holding }) {
         m, $, state: { ...EMPTY }, version: 0, domain: m.span && wantedDomain(m, EMPTY), whole: null, wanted: null, held: null, listing: false, fail: null, pale: 0, chosen: [], look: null, figureScale: 0,
         address: state => writeState(m, source, state),
         /** How many letters a state holds. */
-        count(state) { return filter(m, { ...state, placeNumbers: placeNumbers(m, geo, state) }).reduce((sum, fail) => sum + !fail, 0); },
+        count(state) { return filter(m, withNumbers(m, geo, state)).reduce((sum, fail) => sum + !fail, 0); },
         go(state, options) { go(page.address(state), options); },
         choose(patch) { page.go(after(m, page.state, patch)); },
         add(patch) { page.go(adding(m, page.state, patch)); },
         /** The sign beside everything that can join the values already chosen. */
         plus(name, run) { return button('+', run, { class: 'plus', title: t.explorer.plus(name), 'aria-label': t.explorer.plus(name) }); },
         /** A state shown while the reader still drags, without a step in the address. */
-        preview(state) { page.state = { ...state, placeNumbers: placeNumbers(m, geo, state) }; cancelAnimationFrame(timers.preview); timers.preview = requestAnimationFrame(() => update()); },
+        preview(state) { page.state = withNumbers(m, geo, state); cancelAnimationFrame(timers.preview); timers.preview = requestAnimationFrame(() => update()); },
         linkTo(node, state) { node.href = href(page.address(state)); node.onclick = follow(page.address(state)); return node; },
         /** A number of letters is always a link to exactly these letters, so it also leaves an enlarged part. */
         lettersLink(text, patch, { class: name = '', ...rest } = {}) {
@@ -158,6 +158,7 @@ export function createExplorer({ source, data, holding }) {
         $('strip').hidden = !parts.length;
     }
 
+    const showsWays = () => m.mostlyWays || (m.ways && page.state.view === 'map');
     /** The line below the map: what the map cannot show. */
     function drawUnmapped(moved = false) {
         const box = $('unmapped'), before = document.body.classList.contains('mapped');
@@ -228,6 +229,13 @@ export function createExplorer({ source, data, holding }) {
             if (!m.byPlace) add(words.noPlace, count.get(m.noPlace), atPlace(NONE));
             for (const p of shown) add(m.places[p].name, count.get(p), atPlace(m.places[p].key));
             if (!joined) add(shown.length ? words.otherAreas : words.areas, sum(areas.slice(shown.length)), atPlace(shown.length ? AREAS_REST : AREAS));
+        }
+        // Letters without an end of their way are in the circles and in no line
+        if (showsWays() && !hasPart(state, 'route')) {
+            const lost = [[words.noGoal, NO_GOAL], [words.goalUnmapped, OFF_GOAL]].map(([word, key]) => ({ word, ways: [key], letters: page.chosen.reduce((all, i) => all + lacksGoal(m, i, key), 0) })).filter(one => one.letters);
+            // Beside other parts both are one number
+            const shown = state.view || lost.length < 2 ? lost : [{ word: words.goalInexact, ways: [NO_GOAL, OFF_GOAL], letters: lost[0].letters + lost[1].letters }];
+            for (const { word, ways, letters } of shown) parts.push(page.lettersLink(`${word} ${number(letters)}`, { ways }));
         }
         return parts;
     }
@@ -304,17 +312,30 @@ export function createExplorer({ source, data, holding }) {
         mapWord();
         const { placeOf } = m, narrow = isNarrow(), open = document.body.classList.contains('open');
         const earth = !remote || narrow || m.pair ? null : large ? 'inset' : open ? null : 'below';
-        map.resize(large ? [22, 40, 24, earth ? 480 : 40] : m.pair || narrow ? [26, 70, 26, 70] : open ? [document.body.classList.contains('chosen') ? 70 : 100, 50, 24, 40] : earth ? [104, 30, 22, 26] : [108, 40, 40, 34], earth, large ? 27 : page.listing && !narrow ? 3 : open && !narrow ? 5 : 7);
+        map.resize(large ? [22, 40, 24, earth ? 480 : 40] : m.pair || narrow ? [26, 70, 26, 70] : open ? [document.body.classList.contains('chosen') ? 70 : 100, 50, 24, 40] : earth ? [104, 30, 22, 26] : [108, 40, 40, 34], earth, large ? 27 : page.listing && !narrow ? (showsWays() ? 6 : 3) : open && !narrow ? 5 : 7);
         const shown = [], possible = new Array(m.places.length).fill(0);
         for (const i of chosen) (shown[placeOf[i]] ??= new Array(GROUPS).fill(0))[m.group[i]]++;
         for (let i = 0; i < m.n; i++) if (!(fail[i] & ~DIM.place)) possible[placeOf[i]]++;
         const own = state.places.map(word => m.placeAt.get(readPlace(m, word).key)).filter(p => p !== undefined);
-        map.set({ shown, possible, chosen: new Set(!own.length && state.letter !== null ? [placeOf[state.letter]] : own), further: hasPart(state, 'place'), counted: large });
+        // Every way by its two places, with the letters of each colour. Those outside the choice of ways stay pale
+        const ways = new Map();
+        if (showsWays()) for (let i = 0; i < m.n; i++) {
+            if (fail[i] & ~DIM.route || !m.places[placeOf[i]].at) continue;
+            for (const to of m.goalsOf[i]) {
+                if (!m.places[to].at || to === placeOf[i]) continue;
+                const key = `${placeOf[i]} ${to}`, way = ways.get(key) ?? ways.set(key, { from: placeOf[i], to, letters: 0, parts: new Array(GROUPS).fill(0) }).get(key);
+                way.letters++;
+                if (!fail[i]) way.parts[m.group[i]]++;
+            }
+        }
+        map.set({ ways: [...ways.values()], letters: chosen, shown, possible, chosen: new Set(!own.length && state.letter !== null ? [placeOf[state.letter]] : own), further: hasPart(state, 'place'), counted: large });
         // The frame follows persons, topics and languages, a chosen place or period keeps the map still
-        const key = [state.persons, state.mention, state.topics, state.languages, state.beyond, box.width, box.height].join('|');
+        const key = [state.persons, state.mention, state.topics, state.languages, state.ways, state.beyond, box.width, box.height].join('|');
         if (key !== drawn || resize) {
             const counts = [], kept = state.beyond ? 0 : DIM.place;
             for (let i = 0; i < m.n; i++) if (!(fail[i] & ~kept & ~DIM.time & ~DIM.direction)) counts[placeOf[i]] = (counts[placeOf[i]] || 0) + 1;
+            // Both ends of a way are in the frame
+            for (const { to, parts } of ways.values()) counts[to] = (counts[to] || 0) + parts.reduce((a, b) => a + b, 0);
             map.target = map.frame(counts) ?? map.frame(totals) ?? map.frame(m.places.map((_, p) => (geo.beyond(p) ? 0 : 1))) ?? { k: 400, x: map.w / 2, y: map.h / 2 };
             map.moveTo(map.target, !first && !resize && !still.matches);
             drawn = key;
@@ -445,9 +466,17 @@ export function createExplorer({ source, data, holding }) {
     if (m.mapped) {
         map = new PlaceMap(m, geo, { canvas: $('map'), labels: $('map-labels'), word: $('map-word') }, {
             pick: ([main, ...others], step, further) => page[further ? 'add' : 'choose'](atPlace(m.places[main].key, others.length ? step : null)),
+            go: ([from, to], further) => page[further ? 'add' : 'choose'](onWay(from, to)),
             plus: page.plus,
             moved: () => { map.target = map.view; clearTimeout(timers.settle); timers.settle = setTimeout(() => { if (!map.earth) drawUnmapped(true); }, 120); },
-            tip: (circle, x, y) => tip(circle && `${circle.hits.length > 1 ? t.explorer.around(m.places[circle.main].name) : m.places[circle.main].name}\n${lettersWord(circle.possible)}`, x, y)
+            tip(found, x, y) {
+                if (!found) return tip(null);
+                const say = t.explorer, name = p => m.places[p].name, around = ({ main, members }) => (members.length > 1 ? say.around(name(main)) : name(main));
+                if (found.isWay) return tip(`${around(found.from)} → ${around(found.to)}\n${lettersWord(found.letters)}`, x, y);
+                const lines = found.isRing ? [] : [found.arrivals ? say.written(found.possible, number(found.possible)) : lettersWord(found.possible)];
+                if (found.arrivals) lines.push(say.arrived(found.arrivals, number(found.arrivals)));
+                return tip([found.isRing ? around(found) : around({ main: found.main, members: found.hits }), ...lines].join('\n'), x, y);
+            }
         });
         world ??= fetch(WORLD).then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); });
         world.then(shape => { if (!removed) map.setWorld(shape); }, error => { world = undefined; console.warn(error); });
@@ -473,7 +502,7 @@ export function createExplorer({ source, data, holding }) {
             tip(null);
             if (changed) { forget(); foot(); }
             update({ first, resize: changed && !first });
-            return unknown.length ? t.explorer.notFound(unknown.map(([kind, value]) => `${t.explorer.kinds[kind]} ${value}`)) : '';
+            return unknown.length ? t.explorer.notFound(unknown.map(([kind, value]) => `${t.explorer.kinds[kind]} ${value.replace(/^~/, '').replace('~', ' → ')}`)) : '';
         },
         remove() {
             removed = true;

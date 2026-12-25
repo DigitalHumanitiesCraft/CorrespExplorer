@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const MUTATIONS = [
+    ['a way with an unknown place is no way', 'explorer-geo.js', 'if (to && m.placeAt.has(to.key)', 'if (to'],
+    ['an old link to a place of receipt', 'old-links.js', '= [`~${placeKey(', '= [`${placeKey('],
     ['mentions of a party are not counted twice', 'holding.js', '|| parties.has(key)', ''],
     ['missing topics are counted', 'explorer-model.js', '(f.topics.length ? [] : [i])', '(f.topics.length ? [i] : [])'],
     ['colours need half of the letters', 'explorer-model.js', 'place.known >= n * ENOUGH && ', 'place.known > 0 && '],
@@ -88,7 +90,7 @@ fs.mkdirSync(path.join(copy, 'docs/data'));
 fs.cpSync(path.join(root, 'docs/vendor/d3'), path.join(copy, 'docs/vendor/d3'), { recursive: true });
 for (const name of ['hsa-compact.json', 'hsa-letters.json']) fs.copyFileSync(path.join(root, 'docs/data', name), path.join(copy, 'docs/data', name));
 
-const run = () => spawnSync(process.execPath, ['--test', ...['domain', 'language', 'places', 'explorer'].map(name => path.join(copy, `verification/app/${name}.test.mjs`))], { encoding: 'utf8', cwd: copy });
+const run = () => spawnSync(process.execPath, ['--test', ...['domain', 'language', 'places', 'explorer', 'collected'].map(name => path.join(copy, `verification/app/${name}.test.mjs`))], { encoding: 'utf8', cwd: copy });
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
 const own = MUTATIONS.filter((_, i) => i % parts === part - 1);
 let survived = 0;

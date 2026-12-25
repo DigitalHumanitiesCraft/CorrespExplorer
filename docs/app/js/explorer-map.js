@@ -9,12 +9,14 @@ const PALE = '#c0cad0', LAND = '#f3f6f5', SEA = '#d9e5ea', BORDER = '#d5dee3', I
 const LEAST_WIDTH = 90;
 const LARGEST_NAMED = 3;
 const PLUS = 16;
+/** Ways become thinner towards their end, so both directions between two places are told apart. */
+const WAY_POINTS = 24, WAY_END = 0.12, WAY_BEND = 0.16, WAY_NEAR = 4;
 const sum = list => list.reduce((a, b) => a + b, 0);
 
 export class PlaceMap {
-    /** `on` holds pick(places, step, further), tip(circle, x, y), moved() and plus(name). */
+    /** `on` holds pick(places, step, further), go(ends, further), tip(circle or way, x, y), moved() and plus(name). */
     constructor(m, geo, { canvas, labels, word }, on) {
-        Object.assign(this, { m, geo, canvas, labels, word, on, view: null, circles: [] });
+        Object.assign(this, { m, geo, canvas, labels, word, on, view: null, circles: [], ways: [], laid: [] });
         this.projection = geo.projection().precision(0.5);
         // Outlines are projected once at a base scale, moving the map only transforms them
         this.outline = geo.projection().precision(0).clipExtent([[-4000, -4000], [4000, 4000]]);
@@ -47,7 +49,7 @@ export class PlaceMap {
 
     /** The frame that holds nearly all of the given letters, without the places the earth shows. */
     frame(counts) {
-        const points = this.geo.located.filter(({ p }) => counts[p] && !this.geo.beyond(p)).map(({ p, xy }) => ({ xy, count: counts[p] }));
+        const points = [...this.geo.located, ...this.geo.goals].filter(({ p }) => counts[p] && !this.geo.beyond(p)).map(({ p, xy }) => ({ xy, count: counts[p] }));
         if (!points.length) return null;
         const total = sum(points.map(point => point.count));
         const cut = (axis, share) => {
@@ -92,7 +94,16 @@ export class PlaceMap {
 
     /** `shown` has the chosen letters of a place by colour, `possible` those it would add to the choice. */
     /** With `further` every name has a plus that adds its place to those chosen, with `counted` the number of its letters. */
-    set({ shown, possible, chosen, further, counted }) { Object.assign(this, { shown, possible, chosen, further, counted }); }
+    set({ ways, letters, shown, possible, chosen, further, counted }) { Object.assign(this, { ways, letters, shown, possible, chosen, further, counted, arrived: new Map() }); }
+
+    /** How many of the letters shown went to each end of ways at a step, wherever they were written. A letter to two places of a circle is one. */
+    arrivals(step, of) {
+        if (this.arrived.has(step)) return this.arrived.get(step);
+        const counts = new Map();
+        for (const i of this.letters) for (const end of new Set(this.m.goalsOf[i].map(p => of.get(p)))) if (end) counts.set(end, (counts.get(end) || 0) + 1);
+        this.arrived.set(step, counts);
+        return counts;
+    }
 
     draw() {
         const g = prepare(this.canvas, this.w, this.full);
@@ -106,7 +117,12 @@ export class PlaceMap {
         if (this.earth) this.drawEarth(g);
 
         this.circles = this.place(f).sort((a, b) => (a.hit > 0) - (b.hit > 0) || b.r - a.r);
-        for (const circle of this.circles) this.drawCircle(g, circle);
+        this.layWays(f);
+        for (const way of this.laid) this.drawWay(g, way);
+        for (const circle of this.circles) {
+            if (!circle.isRing) this.drawCircle(g, circle);
+            if (circle.arrivals && !circle.hit) this.drawRing(g, circle);
+        }
         this.label();
     }
 
@@ -142,6 +158,59 @@ export class PlaceMap {
             return { ...circle, parts, hits, main, hit: sum(parts), possible: sum(hits.map(p => this.possible[p])), r: this.radius(circle.count) };
         });
     }
+
+    /** The ways between the circles of this step, as curves that bend to the right of their direction. */
+    layWays(f) {
+        this.laid = [];
+        if (!this.ways.length) return;
+        const step = stepOf(this.view.k), { rings, of } = this.geo.endsOf(step), joined = new Map(), arrivals = this.arrivals(step, of);
+        for (const { from, to, letters, parts } of this.ways) {
+            const [a, b] = [of.get(from), of.get(to)];
+            if (!a || !b || a === b) continue;
+            const key = `${a.p} ${b.p}`, way = joined.get(key) ?? joined.set(key, { isWay: true, a, b, letters: 0, parts: new Array(GROUPS).fill(0) }).get(key);
+            way.letters += letters;
+            parts.forEach((n, g) => { way.parts[g] += n; });
+        }
+        const at = ({ x, y }) => [this.view.x + x * f, this.view.y + y * f], most = Math.max(...[...joined.values()].map(way => sum(way.parts)));
+        const end = head => ({ main: head.p, members: head.members });
+        for (const way of joined.values()) {
+            const [x0, y0] = at(way.a), [x1, y1] = at(way.b);
+            if (![x0, y0, x1, y1].every(Number.isFinite)) continue;
+            const mx = (x0 + x1) / 2 - (y1 - y0) * WAY_BEND, my = (y0 + y1) / 2 + (x1 - x0) * WAY_BEND;
+            const points = Array.from({ length: WAY_POINTS + 1 }, (_, i) => { const t = i / WAY_POINTS, s = 1 - t; return [s * s * x0 + 2 * s * t * mx + t * t * x1, s * s * y0 + 2 * s * t * my + t * t * y1]; });
+            const hit = sum(way.parts), weight = Math.sqrt(hit / most);
+            this.laid.push({ ...way, from: end(way.a), to: end(way.b), step, points, hit, weight, width: Math.max(1.2, weight * this.room * 0.62) });
+        }
+        this.laid.sort((a, b) => (a.hit > 0) - (b.hit > 0) || b.letters - a.letters);
+        for (const circle of this.circles) circle.arrivals = arrivals.get(of.get(circle.main)) || 0;
+        for (const ring of rings) {
+            const [x, y] = at(ring), count = arrivals.get(ring) || 0;
+            if (count && x > 0 && x < this.w && y > 0 && y < this.h) this.circles.push({ isRing: true, x, y, step, main: ring.p, members: ring.members, hits: [], parts: [], count: 0, hit: 0, possible: 0, arrivals: count, r: this.radius(count) });
+        }
+    }
+
+    drawWay(g, { points, width, weight, hit, parts }) {
+        const sides = [[], []];
+        points.forEach(([x, y], i) => {
+            const [ax, ay] = points[Math.max(0, i - 1)], [bx, by] = points[Math.min(points.length - 1, i + 1)], length = Math.hypot(bx - ax, by - ay) || 1;
+            const half = width / 2 * (1 - (1 - WAY_END) * i / (points.length - 1)), nx = -(by - ay) / length * half, ny = (bx - ax) / length * half;
+            sides[0].push([x + nx, y + ny]);
+            sides[1].unshift([x - nx, y - ny]);
+        });
+        g.save();
+        g.beginPath(); g.rect(0, 0, this.w, this.h); g.clip();
+        g.beginPath();
+        for (const point of sides.flat()) g.lineTo(...point);
+        g.closePath();
+        // A single letter is a hint, a way of many letters is seen first
+        g.globalAlpha = hit ? 0.16 + 0.5 * weight : 0.2;
+        g.fillStyle = hit ? groupColour(this.m, parts.indexOf(Math.max(...parts))) : PALE;
+        g.fill();
+        g.restore();
+    }
+
+    /** A place that only received the letters shown. */
+    drawRing(g, { x, y, arrivals }) { g.beginPath(); g.arc(x, y, Math.max(2.4, this.radius(arrivals)), 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#55636f'; g.lineWidth = 1.4; g.stroke(); }
 
     drawCircle(g, { x, y, r, hit, count, parts }) {
         const dot = (radius, colour) => { g.beginPath(); g.arc(x, y, radius, 0, 7); g.fillStyle = colour; g.fill(); };
@@ -193,7 +262,7 @@ export class PlaceMap {
         const fits = (b, { globe }) => b[0] > 4 && b[2] < this.w - 4 && b[1] > 2 && b[3] < this.full - 2 && !meets(b, texts)
             && (globe ? b[1] > earth.y && b[2] < earth.x + earth.w : !onEarth(b));
         const isChosen = circle => circle.members.some(p => this.chosen.has(p));
-        const ranked = this.circles.filter(circle => circle.hit || isChosen(circle) || (this.further && circle.possible)).sort((a, b) => isChosen(b) - isChosen(a) || b.hit - a.hit || b.possible - a.possible);
+        const ranked = this.circles.filter(circle => circle.hit || circle.arrivals || isChosen(circle) || (this.further && circle.possible)).sort((a, b) => isChosen(b) - isChosen(a) || (b.hit || b.arrivals) - (a.hit || a.arrivals) || b.possible - a.possible);
         for (const circle of ranked.slice(0, this.names * 2)) {
             if (circle.globe || !circle.hit) continue;
             const r = this.radius(circle.hit) * 0.75;
@@ -206,7 +275,8 @@ export class PlaceMap {
         /** `must` goes on to the corners, further away and over other large circles until the name has a place. */
         const put = (circle, p, must) => {
             if (names.some(name => name.p === p) || (circle.globe ? far >= 3 : near >= this.names)) return;
-            const { name } = m.places[p], plus = this.further && !this.chosen.has(p), text = this.counted ? `${name} ${number(this.possible[p])}` : name, w = this.measure.measureText(text).width + 3 + (plus ? PLUS : 0);
+            // Where the letters shown only arrive, the name leads to them and says how many they are
+            const isGoal = circle.arrivals > 0 && !circle.hit, { name } = m.places[p], plus = this.further && !this.chosen.has(p) && !isGoal, text = isGoal ? `${name} ${number(circle.arrivals)}` : this.counted ? `${name} ${number(this.possible[p])}` : name, w = this.measure.measureText(text).width + 3 + (plus ? PLUS : 0);
             const r = Math.max(this.radius(circle.hit), circle.hit < circle.count ? circle.r : 0) + 3;
             const beside = d => [[circle.x + d, circle.y - 8], [circle.x - d - w, circle.y - 8], [circle.x - w / 2, circle.y - d - 15], [circle.x - w / 2, circle.y + d - 2]];
             const across = d => [[circle.x + d, circle.y - d - 14], [circle.x + d, circle.y + d - 2], [circle.x - d - w, circle.y - d - 14], [circle.x - d - w, circle.y + d - 2]];
@@ -218,15 +288,15 @@ export class PlaceMap {
             if (!spot) return;
             texts.push([spot[0] - 3, spot[1] - 1, spot[2] + 3, spot[3] + 1]);
             if (circle.globe) far++; else near++;
-            names.push({ id: `${circle.globe ? 'earth' : 'map'} ${p} ${plus}`, p, name, text, plus, isOff: !circle.hit, x: spot[0], y: spot[1] });
+            names.push({ id: `${circle.globe ? 'earth' : 'map'} ${p} ${plus} ${isGoal}`, p, name, text, plus, isOff: !circle.hit && !circle.arrivals, goal: isGoal ? this.words(circle, circle.step) : null, x: spot[0], y: spot[1] });
         };
         // The chosen place, the places with a colour of their own and the largest circles come before all others
         for (const circle of ranked) for (const p of circle.members) if (this.chosen.has(p)) put(circle, p, true);
         for (const circle of ranked) if (colouredOf(circle).length) put(circle, colouredOf(circle)[0], true);
-        for (const circle of ranked.filter(circle => circle.hit).slice(0, LARGEST_NAMED)) if (!colouredOf(circle).length) put(circle, circle.main, true);
+        for (const circle of ranked.filter(circle => circle.hit || circle.arrivals).slice(0, LARGEST_NAMED)) if (!colouredOf(circle).length) put(circle, circle.main, true);
         for (const circle of ranked.slice(0, 260)) for (const p of [...colouredOf(circle), circle.main]) put(circle, p, false);
         d3.select(this.labels).selectAll('div').data(names, d => d.id).join(enter => enter.append(d => make('div', {},
-            d.plus ? this.on.plus(d.name, () => this.on.pick([d.p], null, true)) : null, button(d.name, () => this.on.pick([d.p], null), { class: 'name' }))))
+            d.plus ? this.on.plus(d.name, () => this.on.pick([d.p], null, true)) : null, button(d.name, () => (d.goal ? this.on.go([null, d.goal]) : this.on.pick([d.p], null)), { class: 'name' }))))
             .style('left', d => `${d.x}px`).style('top', d => `${d.y}px`).classed('off', d => d.isOff).style('color', d => (coloured.has(d.p) && !d.isOff ? nameColour(m, coloured.get(d.p)) : null))
             .each((d, i, nodes) => { const name = nodes[i].lastChild; name.textContent = d.text; name.setAttribute('aria-pressed', String(this.chosen.has(d.p))); });
     }
@@ -236,12 +306,26 @@ export class PlaceMap {
         const box = this.canvas.getBoundingClientRect(), x = clientX - box.left, y = clientY - box.top;
         let best = null, least = 7;
         for (const circle of this.circles) {
-            if (!circle.possible) continue;
+            if (!circle.possible && !circle.isRing) continue;
             const distance = Math.hypot(circle.x - x, circle.y - y) - (circle.hit ? circle.r : Math.min(circle.r, 4));
             if (distance < least) { best = circle; least = distance; }
         }
+        return best ?? this.nearestWay(x, y);
+    }
+    nearestWay(x, y) {
+        let best = null, least = WAY_NEAR;
+        for (const way of this.laid) {
+            way.points.forEach(([px, py], i) => {
+                if (!i) return;
+                const [ax, ay] = way.points[i - 1], dx = px - ax, dy = py - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+                const distance = Math.max(0, Math.hypot(ax + dx * t - x, ay + dy * t - y) - way.width / 2 * (1 - i / way.points.length));
+                if (distance < least) { best = way; least = distance; }
+            });
+        }
         return best;
     }
+    /** A way or ring as it stands in an address. */
+    words({ main, members }, step) { const { key } = this.m.places[main]; return members.length > 1 ? `${key}@${step}` : key; }
 
     zoom(factor, x = this.w / 2, y = this.h / 2) {
         const k = Math.max(60, Math.min(12000, this.view.k * factor)), f = k / this.view.k;
@@ -271,7 +355,10 @@ export class PlaceMap {
         canvas.addEventListener('pointerup', event => {
             const circle = last && moved < 4 && this.nearest(event);
             last = null;
-            if (circle) this.on.pick([circle.main, ...circle.hits.filter(p => p !== circle.main)], circle.step, event.ctrlKey || event.metaKey || event.shiftKey);
+            const further = event.ctrlKey || event.metaKey || event.shiftKey;
+            if (circle?.isWay) this.on.go([this.words(circle.from, circle.step), this.words(circle.to, circle.step)], further);
+            else if (circle?.isRing) this.on.go([null, this.words(circle, circle.step)], further);
+            else if (circle) this.on.pick([circle.main, ...circle.hits.filter(p => p !== circle.main)], circle.step, further);
         });
         canvas.addEventListener('keydown', event => {
             const by = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[event.key];

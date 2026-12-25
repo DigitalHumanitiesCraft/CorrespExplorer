@@ -1,7 +1,7 @@
 // One field for persons, places, topics, languages and dates.
 import { foldText, searchableText, wordsMatcher } from '../../js/utils.js';
 import { make } from './dom.js';
-import { atPlace, inYears } from './explorer-state.js';
+import { atPlace, inYears, onWay } from './explorer-state.js';
 import { compare, dateText, languageName, number, readSpan, t, topicLanguage } from './language.js';
 import { placeWords } from './places.js';
 import { languageNames, spanText, topicWord } from './explorer-words.js';
@@ -30,6 +30,8 @@ export function findEntries(holding, query) {
         if (p.letters.length && p.mentions.length) test('alsoMentioned', p, p.name, Math.min(p.mentions.length, p.letters.length - 0.5));
     }
     for (const p of holding.places.values()) test('places', p, p.name, p.letters.length, namesOf(holding, p));
+    // The same town as a place of receipt comes right behind it as a place of writing
+    for (const p of holding.goals.values()) test('goals', p, p.name, Math.min(p.letters.length, (holding.places.get(p.key)?.letters.length ?? Infinity) - 0.5), placeWords(holding.letters[p.letters[0]].places_received.find(place => place.name === p.name)));
     for (const p of holding.topics.values()) test('topics', p, p.name, p.letters.length, topicLanguage(p.key));
     for (const p of holding.languages.values()) test('languages', p, languageName(p.key, p.name), p.letters.length, languageNames(p.key));
     return found.sort((a, b) => b.start - a.start || b.weight - a.weight || compare(a.name, b.name));
@@ -44,7 +46,7 @@ export function suggestions(m, query, countOf) {
         if (m.span && Number(span.from.slice(0, 4)) <= m.span[1] && Number(span.to.slice(0, 4)) >= m.span[0]) found.push({ list: 'dates', name: span.from === span.to ? dateText(span.from) : spanText(span.from, span.to), patch: inYears(span.from, span.to) });
     }
     const patch = {
-        persons: key => ({ persons: [m.personAt.get(key)] }), mentioned: key => ({ mention: key }), alsoMentioned: key => ({ mention: key }), places: key => atPlace(key),
+        persons: key => ({ persons: [m.personAt.get(key)] }), mentioned: key => ({ mention: key }), alsoMentioned: key => ({ mention: key }), places: key => atPlace(key), goals: key => onWay(null, key),
         topics: key => ({ topics: [key] }), languages: key => ({ languages: [key] })
     };
     for (const { list, key, name } of findEntries(m.holding, query).slice(0, MOST)) found.push({ list, name: list === 'topics' ? topicWord(m.holding, key) : name, patch: patch[list](key) });

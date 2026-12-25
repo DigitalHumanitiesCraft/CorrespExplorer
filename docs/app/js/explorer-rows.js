@@ -121,6 +121,7 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
         list.sort((a, b) => chosen.has(b.item.value) - chosen.has(a.item.value) || b.sum - a.sum || b.hits - a.hits || b.item.letters.length - a.item.letters.length);
         drawHead(kind, list.filter(({ item, hits }) => hits && item.value !== NONE).length);
         if (rowsOf) section.style.height = `${head.offsetHeight + rowsOf(list.length) * (lowest + 2) + 14}px`;
+        box.style.maxHeight = '';
         const H = box.clientHeight;
         if (!H) { rows = []; return; }
         // A row keeps its years outside chosen years or a direction as pale bars, every other choice leaves them out
@@ -150,6 +151,8 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
             height = Math.floor(Math.min(H / count, needed(count) + MOST_SPARE));
             k = Math.min(full, (height - AIR_EVEN) / tallest(count));
             largest = full;
+            // No row is cut below the last one that belongs beside a list
+            if (page.listing && !rowsOf) box.style.maxHeight = `${count * height}px`;
         }
         // On one scale all rows after the first would be flat. The busiest year of a row grows with its root, within the
         // row all years keep one scale, and no letter becomes larger than in the figure above
