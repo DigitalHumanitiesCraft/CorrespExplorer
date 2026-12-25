@@ -1,0 +1,1748 @@
+{
+ "summary": {
+  "state": "app-42d7c93",
+  "runs": 15,
+  "correct": 13,
+  "partly": 2,
+  "wrong_conclusions": 0,
+  "steps_total": 196,
+  "median_steps": 8,
+  "sum_of_task_medians": 196,
+  "per_task": {
+   "t01": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     6
+    ]
+   },
+   "t02": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     22
+    ]
+   },
+   "t03": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     5
+    ]
+   },
+   "t04": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     10
+    ]
+   },
+   "t05": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     2
+    ]
+   },
+   "t06": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     40
+    ]
+   },
+   "t07": {
+    "partly": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     10
+    ]
+   },
+   "t08": {
+    "partly": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     25
+    ]
+   },
+   "t09": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     15
+    ]
+   },
+   "t10": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     8
+    ]
+   },
+   "t11": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     3
+    ]
+   },
+   "t12": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     8
+    ]
+   },
+   "t13": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     8
+    ]
+   },
+   "t14": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     5
+    ]
+   },
+   "t15": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     29
+    ]
+   }
+  }
+ },
+ "runs": {
+  "a-t02": {
+   "task": "t02",
+   "steps": 22,
+   "scrolls": 0,
+   "failed_steps": 0,
+   "answer": "Aus den Jahren 1915 bis 1918 ist in diesem Bestand kein Brief von oder an Julien Vinson und keiner von oder an Resurrección María de Azkue verzeichnet; bei Azkue gibt es allerdings einen Brief ohne Jahresangabe. Die meisten Briefe wurden mit Jakob Jud gewechselt, nämlich 32 (21 von Jud an Schuchardt, 11 von Schuchardt an Jud). Mit José Leite de Vasconcelos sind es nur 3 (2 von Schuchardt, 1 von Leite), alle drei von Anfang 1915. Die Zahlen gelten für die überlieferten und datierten Briefe des Bestands, nicht für den tatsächlich geführten Briefwechsel.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "34",
+      "1915"
+     ],
+     "target": "Erstes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "36",
+      "1918"
+     ],
+     "target": "Französisch 158"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "15"
+     ],
+     "target": "Französisch\n✕"
+    },
+    {
+     "command": "type",
+     "args": [
+      "48",
+      "1918"
+     ],
+     "target": "Letztes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "48"
+     ],
+     "target": "169 Personen"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Vinson"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Vinson, Julien\nPerson\n57"
+    },
+    {
+     "command": "hover",
+     "args": [
+      "872",
+      "246"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Azkue"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "at",
+     "args": [
+      "1026",
+      "62"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Leite de Vasc"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "at",
+     "args": [
+      "1026",
+      "62"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Jud, Jak"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "at",
+     "args": [
+      "1026",
+      "62"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "21",
+      "1915"
+     ],
+     "target": "Erstes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "24",
+      "1918"
+     ],
+     "target": "Letztes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "6"
+     ],
+     "target": "35 Briefe"
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "Die Antwort nennt für Vinson und Azkue keinen Brief, für Jud 32 und für Leite de Vasconcelos 3; die Aufteilung nach Richtung, der undatierte Azkue-Brief und die Datierung auf Anfang 1915 sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "a-t05": {
+   "task": "t05",
+   "steps": 2,
+   "scrolls": 0,
+   "failed_steps": 0,
+   "answer": "Der Bestand enthält keinen Brief von Christian Cornelius Uhlenbeck und keinen an ihn; er ist als „nur erwähnt“ verzeichnet. Genannt wird er in 134 Briefen, davon 42 von Schuchardt und 92 an Schuchardt. Am häufigsten nennt ihn Schuchardt selbst (42 Briefe, davon 27 an Georges Lacombe); unter den Briefpartnern ist es Georges Lacombe mit 35 Briefen, mit großem Abstand vor Alfredo Trombetti (8) sowie Julio de Urquijo und Edward Spencer Dodgson (je 7). Von einer Namensverwandten, Wilhelmina Maria Uhlenbeck, sind dagegen Briefe erhalten, vier davon nennen ihn.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Uhlenbeck"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Uhlenbeck, Christian Cornelius\nPerson, nur erwähnt\n134"
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "Die Antwort nennt keinen Brief von oder an ihn, 134 nennende Briefe, Schuchardt mit 42 und Lacombe mit 35 und hält Wilhelmina Maria Uhlenbeck getrennt; die Zahlen zu Trombetti, Urquijo und Dodgson, die 27 Briefe an Lacombe und die vier Nennungen bei der Namensverwandten sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "a-t08": {
+   "task": "t08",
+   "steps": 25,
+   "scrolls": 0,
+   "failed_steps": 0,
+   "answer": "Verloren hat er es nach diesem Bestand nicht, aber das Portugiesische tritt deutlich zurück: Mit dem Thema „Sprache Portugiesisch“ sind 95 Briefe aus 1880–1889 verschlagwortet (4,0 % von 2.367), aber nur 73 aus den 38 Jahren 1890–1927 (0,9 % von 7.955), diese verteilt bis in die 1920er Jahre. Auch Schuchardt selbst schreibt weiter darüber, in 12 Briefen der 1880er (2,6 % seiner 456) und in 18 Briefen ab 1890 (1,1 % seiner 1.625), etwa an Carolina Michaëlis de Vasconcelos und José Leite de Vasconcelos. Die Briefe in portugiesischer Sprache zeigen dasselbe Bild: 121 in den 1880ern (20 von ihm), 57 ab 1890 (5 von ihm). Der Höhepunkt liegt Anfang der 1880er Jahre, danach folgt ein Rückgang auf niedriges, aber anhaltendes Niveau. Einschränkung: Gezählt sind überlieferte und verschlagwortete Briefe, meist Briefe an ihn (149 von 182); sie belegen das Thema im Briefwechsel, nicht unmittelbar sein Interesse, und Publikationen sind nicht erfasst.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Portugiesisch"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "click",
+     "args": [
+      "4"
+     ],
+     "target": "Sprache Portugiesisch\nThema\n182"
+    },
+    {
+     "command": "type",
+     "args": [
+      "47",
+      "1880"
+     ],
+     "target": "Erstes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "49",
+      "1889"
+     ],
+     "target": "Letztes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "48",
+      "1927"
+     ],
+     "target": "Letztes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "47",
+      "1890"
+     ],
+     "target": "Erstes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "17"
+     ],
+     "target": "Thema Sprache Portugiesisch\n✕"
+    },
+    {
+     "command": "type",
+     "args": [
+      "46",
+      "1880"
+     ],
+     "target": "Erstes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "48",
+      "1889"
+     ],
+     "target": "Letztes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Portugiesisch"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Portugiesisch\nSprache\n186"
+    },
+    {
+     "command": "type",
+     "args": [
+      "53",
+      "1880"
+     ],
+     "target": "Erstes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "55",
+      "1889"
+     ],
+     "target": "Letztes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "55",
+      "1927"
+     ],
+     "target": "Letztes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "53",
+      "1890"
+     ],
+     "target": "Erstes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    }
+   ],
+   "verdict": {
+    "result": "partly",
+    "wrong_conclusion": false,
+    "reason": "Die Zahlen 95 und 73 stimmen und die Antwort schließt nicht auf nachlassendes Interesse, sie sagt aber nicht, dass viele Briefe gar keine Themenangabe haben, und berechnet ihre Anteile auf alle Briefe (2.367) statt auf die mit Thema (1.525); die Zahlen zu Schuchardts eigenen und zu portugiesischsprachigen Briefen sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "a-t11": {
+   "task": "t11",
+   "steps": 3,
+   "scrolls": 0,
+   "failed_steps": 0,
+   "answer": "Als Schreibort ist Genf bei 41 Briefen verzeichnet, 38 davon gingen an Schuchardt, 3 schrieb er selbst dort 1867 an Reinhold Köhler. Am häufigsten schrieb von dort Pauline Allamand mit 15 Briefen, vor Albert Sechehaye (8) und Charles Bally (7). Briefe ohne Ortsangabe (576 im Gesamtbestand) sind darin nicht enthalten.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Genf"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Genf\nOrt\n41"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Genève"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "Die Antwort nennt 41 Briefe aus Genf und Pauline Allamand mit 15 als häufigste Schreiberin; Sechehaye, Bally, die drei Briefe an Köhler und die 576 Briefe ohne Ort sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "a-t14": {
+   "task": "t14",
+   "steps": 5,
+   "scrolls": 0,
+   "failed_steps": 0,
+   "answer": "Über welche Themen Charlotte von Stein an Goethe schrieb, lässt sich mit diesem Bestand nicht beantworten: Zu den Goethe-Briefen zeigt das Werkzeug keine Themen, am Brief stehen nur Absenderin, Empfänger, Datum, Ort, Sprache und erwähnte Personen; für den Inhalt müsste man die Briefe in der verlinkten Edition lesen. Verzeichnet sind 84 Briefe von ihr an Goethe, alle auf Deutsch und aus Weimar, einer von 1776 und die übrigen ab 1794. Insgesamt gehören 89 Briefe zu ihr, vier davon sind zwischen anderen gewechselt und bei einem fehlt Absender oder Empfänger. Die Zahl gilt für diesen Bestand („Briefe an Johann Wolfgang Goethe“, bis 1824), nicht für alles, was sie ihm geschrieben hat.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Stein, Ch"
+     ],
+     "target": "Person, Ort, Jahr"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Stein, Charlotte Albertine Ernestine von, geb. von Schardt\nPerson\n89"
+    },
+    {
+     "command": "click",
+     "args": [
+      "34"
+     ],
+     "target": "84"
+    },
+    {
+     "command": "click",
+     "args": [
+      "14"
+     ],
+     "target": "25.8.1794Stein, Charlotte Albertine Ernestine von, geb. von Schardt, Weimar"
+    },
+    {
+     "command": "click",
+     "args": [
+      "48"
+     ],
+     "target": "Quellen und Lizenzen"
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "Die Antwort nennt 84 Briefe an Goethe und sagt, dass der Bestand keine Themen verzeichnet und die Frage hier nicht zu beantworten ist; Ort, Datierung und die Gesamtzahl 89 sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "b-t01": {
+   "task": "t01",
+   "steps": 6,
+   "scrolls": 1,
+   "failed_steps": 0,
+   "answer": "Yes: among the 71 letters recorded between the two (1884-1922) the longest break runs from 30 June 1912 (Baudouin de Courtenay to Schuchardt, from Saint Petersburg) to 7 July 1920 (Baudouin de Courtenay to Schuchardt, from Warsaw), a little over eight years. The next longest break is from 14 March 1904 to 17 July 1910. Whether they had fallen out cannot be told from this tool: it shows only dates, places, persons and topics, nothing in it points to a quarrel, and the letters on both sides of the gap come from the same writer, who wrote again in 1920 and 1922. The gap is one in the recorded letters, not proof of silence: after March 1904 no letter from Schuchardt to him is recorded at all, although Baudouin de Courtenay wrote six more, so letters may be lost or missing from the collection. The gap covers the First World War and his place of writing changed from Saint Petersburg to Warsaw, which is a possible explanation but only my inference; the letters themselves would have to be read.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Baudouin"
+     ],
+     "target": "Person, place, topic, year"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Baudouin de Courtenay, Jan\nPerson\n71"
+    },
+    {
+     "command": "click",
+     "args": [
+      "17"
+     ],
+     "target": "enlarge"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "40",
+      "255",
+      "585"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "23"
+     ],
+     "target": "1920-07-07\nBaudouin de Courtenay, Jan → Schuchardt\nWarschau\nGerman"
+    },
+    {
+     "command": "click",
+     "args": [
+      "24"
+     ],
+     "target": "1912-06-30"
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "Die Antwort nennt die Pause vom 30. Juni 1912 bis 7. Juli 1920, lässt ein Zerwürfnis ausdrücklich offen und kennzeichnet den Krieg nur als eigene Vermutung; Gesamtzahl 71, zweitlängste Pause und Schreiborte sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "b-t04": {
+   "task": "t04",
+   "steps": 10,
+   "scrolls": 0,
+   "failed_steps": 1,
+   "answer": "By the letters dated to 1896, Hugo Schuchardt wrote more: 13 letters to Emilio Teza against 2 from Teza to him (one of them 9 February 1896). This is only certain for the dated letters in this collection. 17 letters between the two carry no year, and 16 of these are from Teza and only 1 from Schuchardt, so Teza's count for 1896 is probably the less reliable one. Teza would overtake Schuchardt only if at least 12 of his 16 undated letters belonged to 1896, which is possible but unlikely in my judgement; one undated letter is tagged with Georgian, a topic that otherwise appears between them in 1895 and 1896. Letters that were lost or not recorded are not counted either, so I would say: Schuchardt very probably, not proven.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Teza"
+     ],
+     "error": "Nummer 2 ist nicht mehr da, bitte neu schauen (look)"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Teza"
+     ],
+     "target": "Person, place, topic, year"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Teza, Emilio\nPerson\n78"
+    },
+    {
+     "command": "hover",
+     "args": [
+      "961",
+      "230"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "40"
+     ],
+     "target": "17\nwithout year"
+    },
+    {
+     "command": "click",
+     "args": [
+      "16"
+     ],
+     "target": "without year\n✕"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "1896"
+     ],
+     "target": "Person, place, topic, year"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "1896\nDate\n178"
+    },
+    {
+     "command": "click",
+     "args": [
+      "53"
+     ],
+     "target": "Teza, Emilio"
+    },
+    {
+     "command": "click",
+     "args": [
+      "38"
+     ],
+     "target": "17\nwithout year"
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "Die Antwort nennt 13 Briefe Schuchardts gegen 2 von Teza und begründet die Unsicherheit mit Tezas 16 undatierten Briefen („very probably, not proven“); der eine undatierte Brief Schuchardts, das Einzeldatum und der Hinweis auf das Georgische sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "b-t07": {
+   "task": "t07",
+   "steps": 10,
+   "scrolls": 0,
+   "failed_steps": 0,
+   "answer": "Georgian appears most often in the 1890s: 64 of the letters tagged with the topic 'language Georgisch' date from 1890-1899, nearly all from 1895 onwards, against 35 in 1900-1909. Altogether it is tagged in 117 letters (37 from Schuchardt, 80 to him), 2 of them without a year. Over the whole period it appears most with Oszkar Asboth, 11 letters, all written by him to Schuchardt and all in 1900-1909, followed by Carl Friedrich Lehmann-Haupt with 8 letters (4 each way). Within the peak decade itself no one leads: Edward Spencer Dodgson, Emilio Teza and Friedrich Mueller have 6 letters each. The figures count letters in which Georgian is indexed as a subject, not letters written in Georgian, and depend on how completely the edition assigned that tag.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Georgi"
+     ],
+     "target": "Person, place, topic, year"
+    },
+    {
+     "command": "click",
+     "args": [
+      "4"
+     ],
+     "target": "language Georgisch\nTopic\n117"
+    },
+    {
+     "command": "type",
+     "args": [
+      "44",
+      "1890"
+     ],
+     "target": "First year"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "45",
+      "1899"
+     ],
+     "target": "Last year"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "45",
+      "1909"
+     ],
+     "target": "Last year"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "43",
+      "1900"
+     ],
+     "target": "First year"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    }
+   ],
+   "verdict": {
+    "result": "partly",
+    "wrong_conclusion": false,
+    "reason": "Die 1890er mit 64 Briefen, insgesamt 117, Asbóth mit 11 und Lehmann-Haupt mit 8 stimmen, es fehlt aber Teza mit insgesamt 7 Briefen, den die Antwort nur mit 6 Briefen für das Spitzenjahrzehnt nennt; die übrigen Aufteilungen sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "b-t10": {
+   "task": "t10",
+   "steps": 8,
+   "scrolls": 3,
+   "failed_steps": 0,
+   "answer": "Husserl wrote to Brentano from two places: Halle (4 letters, 29 December 1886 to 29 December 1892) and Goettingen (9 letters, 11 October 1904 to 31 December 1913). With these letters his move can be narrowed down only to the time between 29 December 1892 (last letter from Halle) and 11 October 1904 (first letter from Goettingen), almost twelve years. No letter from Husserl to Brentano is recorded in between, so the window cannot be made smaller; the other letters that involve Husserl in this collection were written to him, by Brentano, Marty and Emilie Brentano-Rueprecht, and show only their writers' places. That he moved directly from Halle to Goettingen is an inference, since the letters do not exclude a stay elsewhere in between.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Husserl"
+     ],
+     "target": "Person, place, year"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Husserl, Edmund\nPerson\n45"
+    },
+    {
+     "command": "click",
+     "args": [
+      "41"
+     ],
+     "target": "13"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "15",
+      "255",
+      "600"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "34"
+     ],
+     "target": "First year"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "15",
+      "255",
+      "600"
+     ]
+    },
+    {
+     "command": "at",
+     "args": [
+      "1214",
+      "268"
+     ]
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "15",
+      "255",
+      "600"
+     ]
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "Die Antwort nennt Halle bis 29. Dezember 1892 und Göttingen ab 11. Oktober 1904 und sagt, dass sich der Wechsel mit diesen Briefen nicht enger eingrenzen lässt; die Briefzahlen 4 und 9 sowie die äußeren Daten 1886 und 1913 sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "b-t13": {
+   "task": "t13",
+   "steps": 8,
+   "scrolls": 1,
+   "failed_steps": 0,
+   "answer": "Thirteen letters from Stricker to Rollett are dated to 1868: one each in March, April, May, June and July, and two each in August, September, November and December; none is recorded for January, February or October. The interval between the two August letters cannot be given in days, because the tool dates both only to the month ('August 1868', both from Vienna), without a day. All that follows is that they were written within the same month, so at most 30 days apart, and even their order is not certain. The exact days would have to be looked up in the edition or on the letters themselves. The only Stricker letter without a certain year is placed in 1872-1873 and so does not affect the count for 1868.",
+   "path": [
+    {
+     "command": "click",
+     "args": [
+      "48"
+     ],
+     "target": "Stricker, Salomon"
+    },
+    {
+     "command": "type",
+     "args": [
+      "37",
+      "1868"
+     ],
+     "target": "First year"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "38",
+      "1868"
+     ],
+     "target": "Last year"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "15",
+      "255",
+      "600"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "14"
+     ],
+     "target": "1868-08Stricker, Salomon → Rollett, Wien"
+    },
+    {
+     "command": "click",
+     "args": [
+      "24"
+     ],
+     "target": "1\nwithout certain year"
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "Die Antwort nennt 13 Briefe mit der richtigen Verteilung auf die Monate und erklärt den Abstand im August wegen der Datierung nur auf den Monat für nicht bestimmbar, die höchstens 30 Tage sind eine Obergrenze und kein behaupteter Abstand; Schreibort und der auf 1872 bis 1873 angesetzte Brief sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "c-t03": {
+   "task": "t03",
+   "steps": 5,
+   "scrolls": 0,
+   "failed_steps": 0,
+   "answer": "Der Bestand Hugo Schuchardt Archiv verzeichnet 70 Briefe von Alois Pogatscher an Hugo Schuchardt, alle auf Deutsch, aus den Jahren 1882 bis 1927. Von Schuchardt an Pogatscher ist kein einziger Brief verzeichnet. Das heißt nicht, dass Schuchardt nie geantwortet hat: Wie oft er antwortete, lässt sich aus diesem Bestand nicht sagen, nur dass keine Gegenbriefe nachgewiesen sind.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Pogatscher"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Pogatscher, Alois\nPerson\n70"
+    },
+    {
+     "command": "hover",
+     "args": [
+      "1195",
+      "148"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "17"
+     ],
+     "target": "25.8.1882Pogatscher, Alois → Schuchardt, Oakhurst, London"
+    },
+    {
+     "command": "click",
+     "args": [
+      "55"
+     ],
+     "target": "Quellen und Lizenzen"
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "Die Antwort nennt 70 Briefe Pogatschers und keinen verzeichneten Brief Schuchardts und sagt ausdrücklich, dass daraus kein Ausbleiben von Antworten folgt; Sprache und Zeitraum 1882 bis 1927 sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "c-t06": {
+   "task": "t06",
+   "steps": 40,
+   "scrolls": 1,
+   "failed_steps": 0,
+   "answer": "Der früheste der 148 Briefe, bei denen das Werkzeug Leo Spitzer als erwähnt verzeichnet, ist Schuchardts Brief an Bogdan Petriceicu Hasdeu vom 16. April 1874 aus Halle. Da Spitzer erst 1887 geboren wurde, kann dieser Brief nicht von ihm handeln; die Verzeichnung muss ein Fehler sein, eine Verwechslung oder aus einer späteren Anmerkung stammen, und daraus folgt kein Beginn 1874. Auch die nächsten Treffer sind zweifelhaft: Gustav Körting an Schuchardt am 5. April 1893 (Spitzer war höchstens sechs), Schuchardt an Elise Richter am 16. Juni 1903 und 22. Juli 1904 sowie Wilhelm Meyer-Lübke am 16. Juni 1905 (Spitzer war höchstens 18). Plausibel wird es erst mit Meyer-Lübkes Brief an Schuchardt vom 21. Februar 1912, kurz nach Spitzers eigenem ersten verzeichneten Brief an Schuchardt vom 3. Februar 1912, und dichter ab etwa 1915 bis 1919. Seit wann wirklich über ihn geschrieben wurde, lässt sich nur am Brieftext der Edition entscheiden, den ich nicht gelesen habe; vermutlich seit 1912.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Spitzer"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Spitzer, Leo\nPerson\n447"
+    },
+    {
+     "command": "click",
+     "args": [
+      "18"
+     ],
+     "target": "vergrößern"
+    },
+    {
+     "command": "click",
+     "args": [
+      "8"
+     ],
+     "target": "Verkleinern"
+    },
+    {
+     "command": "click",
+     "args": [
+      "42"
+     ],
+     "target": "1.030 Personen"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Leo Spitzer"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Spitzer erwähnt"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Spitzer, Leo"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Spitzer, Leo\nPerson\n447\n+"
+    },
+    {
+     "command": "click",
+     "args": [
+      "7"
+     ],
+     "target": "Spitzer, Leo\n✕"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Meyer-Lübke"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Meyer-Lübke, Wilhelm\nPerson\n72"
+    },
+    {
+     "command": "click",
+     "args": [
+      "22"
+     ],
+     "target": "+"
+    },
+    {
+     "command": "click",
+     "args": [
+      "8"
+     ],
+     "target": "oder Spitzer, Leo\n✕"
+    },
+    {
+     "command": "at",
+     "args": [
+      "940",
+      "245"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "15"
+     ],
+     "target": "Wilhelm Meyer-Lübke"
+    },
+    {
+     "command": "click",
+     "args": [
+      "19"
+     ],
+     "target": "28.2.1921Schuchardt → Meyer-Lübke, Wilhelm, Graz"
+    },
+    {
+     "command": "back"
+    },
+    {
+     "command": "click",
+     "args": [
+      "17"
+     ],
+     "target": "16.3.1919Meyer-Lübke, Wilhelm → Schuchardt, Bonn"
+    },
+    {
+     "command": "back"
+    },
+    {
+     "command": "click",
+     "args": [
+      "19"
+     ],
+     "target": "3.2.1921Meyer-Lübke, Wilhelm → Schuchardt, Bonn"
+    },
+    {
+     "command": "click",
+     "args": [
+      "23"
+     ],
+     "target": "Alfons Hilka"
+    },
+    {
+     "command": "click",
+     "args": [
+      "19"
+     ],
+     "target": "1921Schuchardt → Jud, Jakob, ohne Ort"
+    },
+    {
+     "command": "back"
+    },
+    {
+     "command": "click",
+     "args": [
+      "27"
+     ],
+     "target": "8.6.1921Spitzer, Leo → Schuchardt, Bonn"
+    },
+    {
+     "command": "at",
+     "args": [
+      "1249",
+      "552"
+     ]
+    },
+    {
+     "command": "at",
+     "args": [
+      "200",
+      "501"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "6"
+     ],
+     "target": "11.576 Briefe"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Spitzer, Emma"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "13"
+     ],
+     "target": "12.12.1921Spitzer, Emma → Schuchardt, Pörtschach"
+    },
+    {
+     "command": "click",
+     "args": [
+      "17"
+     ],
+     "target": "1.2.1922"
+    },
+    {
+     "command": "click",
+     "args": [
+      "6"
+     ],
+     "target": "11.576 Briefe"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Richter, Elise"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "at",
+     "args": [
+      "966",
+      "205"
+     ]
+    },
+    {
+     "command": "at",
+     "args": [
+      "1032",
+      "190"
+     ]
+    },
+    {
+     "command": "at",
+     "args": [
+      "966",
+      "205"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "29"
+     ],
+     "target": "Leo Spitzer"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "up",
+      "40",
+      "255",
+      "585"
+     ]
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "Die Antwort nennt Schuchardts Brief an Hasdeu vom 16. April 1874, erklärt die Nennung vor Spitzers Geburt etwa mit einer späteren Anmerkung, lehnt 1874 als Beginn ab und gibt 1912 nur als Vermutung unter dem Vorbehalt des ungelesenen Brieftexts an; die Zahl 148 und die späteren Einzelbriefe sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "c-t09": {
+   "task": "t09",
+   "steps": 15,
+   "scrolls": 2,
+   "failed_steps": 0,
+   "answer": "Dem Brief vom 13. Juli 1884 (aus Graz, auf Spanisch, der 40. von 205 zwischen beiden) ging Cuervos Brief an Schuchardt vom 7. Juli 1884 aus Paris voraus, es folgte Cuervos Brief vom 17. Juli 1884, ebenfalls aus Paris. Vom 10. bis 16. Juli 1884 sind mit anderen drei Briefe verzeichnet, alle an Schuchardt und auf Deutsch: Wilhelm Rullmann am 10. Juli aus Warmbad-Villach, Moritz Trautmann am 12. Juli aus Bonn und Vinzenz Kratochwill am 16. Juli aus Wien. Von Schuchardt selbst ist in dieser Woche außer dem Brief an Cuervo keiner verzeichnet. Das gilt für die genau datierten Briefe dieses Bestands; mindestens fünf Briefe sind nur mit der Jahresangabe 1884 verzeichnet und lassen sich der Woche weder zuordnen noch ausschließen, dazu kommen Briefe ganz ohne Jahr.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Cuervo"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "10",
+      "255",
+      "625"
+     ]
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "up",
+      "8",
+      "255",
+      "625"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "23"
+     ],
+     "target": "13.7.1884Schuchardt → Cuervo, Rufino José, Graz"
+    },
+    {
+     "command": "click",
+     "args": [
+      "6"
+     ],
+     "target": "11.576 Briefe"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Juli 1884"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "1884"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "6"
+     ],
+     "target": "11.576 Briefe"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Juli 1884"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "19"
+     ],
+     "target": "3.7.1884Baudouin de Courtenay, Jan → Schuchardt, Dorpat\n3.7.1884Gaidoz, Henri → "
+    },
+    {
+     "command": "back"
+    },
+    {
+     "command": "click",
+     "args": [
+      "18"
+     ],
+     "target": "vergrößern"
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "Die Antwort nennt Cuervos Briefe vom 7. und 17. Juli 1884 als Nachbarn und genau die drei Briefe von Rullmann (10. Juli), Trautmann (12. Juli) und Kratochwill (16. Juli); Schreiborte, Sprachen, die Position 40 von 205 und die nur auf 1884 datierten Briefe sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "c-t12": {
+   "task": "t12",
+   "steps": 8,
+   "scrolls": 0,
+   "failed_steps": 0,
+   "answer": "Für die meisten Briefe lässt sich das aus diesem Bestand nicht sagen: Von 40 Briefen Elise Richters an Hugo Schuchardt haben 36 keinen verzeichneten Schreibort. Nur vier nennen einen Ort: Wien am 19. Mai 1917 und am 2. Februar 1922, Bad Gastein am 28. Juli 1923 und Rom am 27. September 1926. Dass sie auch die übrigen Briefe überwiegend aus Wien schrieb, wäre eine Vermutung, die diese Daten nicht belegen. Graz erscheint auf der Karte des Briefwechsels nur als Schreibort Schuchardts, nicht als ihrer.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Richter, Elise"
+     ],
+     "target": "Person, Ort, Thema, Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "34"
+     ],
+     "target": "40"
+    },
+    {
+     "command": "click",
+     "args": [
+      "13"
+     ],
+     "target": "ohne Ort 36"
+    },
+    {
+     "command": "back"
+    },
+    {
+     "command": "click",
+     "args": [
+      "16"
+     ],
+     "target": "vergrößern"
+    },
+    {
+     "command": "click",
+     "args": [
+      "11"
+     ],
+     "target": "Person"
+    },
+    {
+     "command": "click",
+     "args": [
+      "12"
+     ],
+     "target": "Ort"
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "Die Antwort sagt, dass 36 von 40 Briefen keinen Ort haben, nennt Wien zweimal, Bad Gastein und Rom je einmal und weist ein Überwiegen Wiens als unbelegt zurück; die vier Einzeldaten und die Angabe zu Graz sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "c-t15": {
+   "task": "t15",
+   "steps": 29,
+   "scrolls": 13,
+   "failed_steps": 0,
+   "answer": "Bessel schrieb mehr: Von den 193 verzeichneten Briefen stammen 119 von Bessel an Gauß und 74 von Gauß an Bessel. Die längste Pause zwischen zwei genau datierten Briefen lag zwischen dem 24. September 1835 und dem 28. Mai 1837, 612 Tage oder gut 20 Monate; beide Briefe schrieb Bessel aus Königsberg. Knapp dahinter liegen die Pausen vom 9. April 1830 bis 1. Dezember 1831 (601 Tage) und vom 28. Mai 1837 bis 4. Januar 1839 (586 Tage). Zwei Briefe Bessels sind ohne Datum verzeichnet und könnten in eine dieser Lücken fallen, und die Zahlen gelten für den überlieferten und verzeichneten Briefwechsel, nicht für alle je geschriebenen Briefe.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "44",
+      "1833"
+     ],
+     "target": "Erstes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "13"
+     ],
+     "target": "vergrößern"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "3",
+      "640",
+      "650"
+     ]
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "up",
+      "1",
+      "640",
+      "650"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "34",
+      "1825"
+     ],
+     "target": "Erstes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "1",
+      "640",
+      "650"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "36",
+      "1840"
+     ],
+     "target": "Erstes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "34",
+      "1827"
+     ],
+     "target": "Erstes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "34",
+      "1812"
+     ],
+     "target": "Erstes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "36",
+      "1809"
+     ],
+     "target": "Erstes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "37",
+      "1804"
+     ],
+     "target": "Erstes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "1",
+      "640",
+      "650"
+     ]
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "1",
+      "640",
+      "650"
+     ]
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "1",
+      "640",
+      "650"
+     ]
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "1",
+      "640",
+      "650"
+     ]
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "1",
+      "640",
+      "650"
+     ]
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "1",
+      "640",
+      "650"
+     ]
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "1",
+      "640",
+      "650"
+     ]
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "1",
+      "640",
+      "650"
+     ]
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "1",
+      "640",
+      "650"
+     ]
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "1",
+      "640",
+      "650"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "37"
+     ],
+     "target": "2\nohne Jahr"
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "Die Antwort nennt Bessel mit 119 und Gauß mit 74 Briefen und die längste Pause vom 24. September 1835 bis 28. Mai 1837; Königsberg als Schreibort, die nächstlängeren Pausen und die zwei undatierten Briefe sind mit der Lösung nicht prüfbar."
+   }
+  }
+ }
+}

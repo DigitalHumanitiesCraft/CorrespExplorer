@@ -133,6 +133,21 @@ Both languages are tested with mouse and keyboard at 1280 by 800, 1440 by 900 an
 
 Two or three researchers work first on a question of their own and then on three tasks of the set. An observer notes where they look first, what they click in vain, every conclusion they state and how they get to a letter. Their judgement is recorded in their own words. The material for this session is written in Phase 6.
 
+### The whole explorer, a second interim check
+
+On 25 December 2026 three fresh testers solved the fifteen tasks once on state 42d7c93, ten in German and five in English, and a separate scorer judged the answers without knowing the version. 13 answers are correct, two are partly correct, and none contains a wrong conclusion. The runs took 196 steps in sum, more than the 171 of the public version and far from the limit of 114, so criterion 2 fails on this state.
+
+Four tasks need more than two steps above their present median, and the logs show why.
+
+- Leo Spitzer's first mention took 40 steps. The search offered mentions only for persons who wrote no letters, so the tester found them by chance in a single letter.
+- The longest pause between Gauß and Bessel took 29 steps. The public version names the longest pause and the new one had dropped it.
+- The four correspondents in four years took 22 steps. Choosing a hit of the search discarded the years without notice, which a second tester met as well.
+- The week around the letter to Cuervo took 15 steps, because a letter offered no way to the letters of the same days.
+
+The answer on the Portuguese topic is only partly correct because the page did not say how many letters have no topic. That is a fault of the page. The other partly correct answer leaves out the third most frequent correspondent on Georgian, which the question does not ask for.
+
+The results stand in `verification/evaluation/results/tasks-app-42d7c93.json`. The faults named here are repaired before the next check, and since the builders now know these tasks, the six unknown tasks weigh more in the final judgement.
+
 ## Results so far
 
 Three sketched ideas were judged on 24 December 2026 by two critics with separate roles and a reader without prior knowledge, all of them language-model agents. Both critics recommended the rows by person independently and rejected the field of letters as a frame. Their objections and the answers to them stand in [design.md](design.md).
