@@ -1,0 +1,146 @@
+{
+ "date": "2026-12-25",
+ "state": "5b063ca",
+ "question": "Two pages with the same three holdings in the same size, neutral letters, changing order. Which convinces more, which would you work with, which is more beautiful, calmer, understood faster?",
+ "viewers": "language-model agents in the named roles, one run each",
+ "judgements": {
+  "v1": {
+   "role": "historian",
+   "seen_first": "published",
+   "schuchardt": [
+    "built",
+    "very clearly"
+   ],
+   "goethe": [
+    "built",
+    "narrowly to clearly"
+   ],
+   "brentano": [
+    "built",
+    "clearly"
+   ],
+   "overall": [
+    "built",
+    "clearly"
+   ],
+   "calmer": "published",
+   "understood_faster": "published"
+  },
+  "v2": {
+   "role": "literary scholar",
+   "seen_first": "built",
+   "schuchardt": [
+    "built",
+    "very clearly"
+   ],
+   "goethe": [
+    "built",
+    "narrowly"
+   ],
+   "brentano": [
+    "built",
+    "clearly"
+   ],
+   "overall": [
+    "built",
+    "clearly"
+   ],
+   "calmer": "published",
+   "understood_faster": "published"
+  },
+  "v3": {
+   "role": "editor of an edition",
+   "seen_first": "published",
+   "schuchardt": [
+    "built",
+    "clearly to very clearly"
+   ],
+   "goethe": [
+    "built",
+    "narrowly to clearly"
+   ],
+   "brentano": [
+    "built",
+    "very clearly"
+   ],
+   "overall": [
+    "built",
+    "clearly"
+   ],
+   "calmer": "published",
+   "understood_faster": "published"
+  },
+  "v4": {
+   "role": "information designer",
+   "seen_first": "built",
+   "schuchardt": [
+    "built",
+    "very clearly"
+   ],
+   "goethe": [
+    "built",
+    "clearly"
+   ],
+   "brentano": [
+    "built",
+    "clearly"
+   ],
+   "overall": [
+    "built",
+    "clearly"
+   ],
+   "calmer": "published",
+   "understood_faster": "published"
+  },
+  "v5": {
+   "role": "first-year student",
+   "seen_first": "built",
+   "schuchardt": [
+    "built",
+    "clearly"
+   ],
+   "goethe": [
+    "built",
+    "narrowly"
+   ],
+   "brentano": [
+    "built",
+    "very clearly"
+   ],
+   "overall": [
+    "built",
+    "clearly"
+   ],
+   "calmer": "published",
+   "understood_faster": "published"
+  }
+ },
+ "why_built": [
+  "who wrote and who received",
+  "language, place and time in one colour",
+  "gaps are named",
+  "one-sided exchanges"
+ ],
+ "weak_in_built_named_by_all": [
+  "palette of the places",
+  "order of persons and places does not follow the numbers shown",
+  "\"25 andere\" in the rows",
+  "meaning of colour changes between holdings unsaid",
+  "block of the letters without a year looks like a stray piece",
+  "names cut off"
+ ],
+ "weak_in_built_named_by_most": [
+  "\"Sprachen\" above the bar of places",
+  "one empty box for two meanings",
+  "Leipzig with a colour but not on the map",
+  "more than a minute until above and below are understood"
+ ],
+ "published_better": [
+  "calm",
+  "understood faster",
+  "menu with named ways, visible filter and export",
+  "one total per person",
+  "ranked list of places",
+  "shares in percent"
+ ]
+}

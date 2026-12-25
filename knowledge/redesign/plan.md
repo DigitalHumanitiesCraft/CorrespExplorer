@@ -78,9 +78,9 @@ Beside it, and only with the operator's confirmation in this session, the genera
 
 Order of parts, each ended by tests, a look in the browser and a commit:
 
-1. What the comparison with the published page still misses: a course over time for topics, more persons at once, choice of several values, a visible way to choose years.
+1. What the comparison with the published page still misses: a course over time for topics, more persons at once, choice of several values, a visible way to choose years. Done on 25 December 2026.
 2. From where to where letters went, for the holdings that name places of receipt.
-3. Collecting, export and shareable links, redirects of the old addresses.
+3. Collecting, export and shareable links, redirects of the old addresses. Collecting and export are done on 25 December 2026. The translation of the old addresses is built and tested and takes effect with the release.
 4. Phone, help and project page.
 5. Removal of the old interface and its tests, update of the README and the project instructions.
 

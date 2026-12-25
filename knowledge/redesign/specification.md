@@ -77,7 +77,9 @@ Persona. A historian or linguist who works with the letters of one person and re
 
 Built in `docs/app/` and checked by script on 25 December 2026: the entry with all listed editions (FR-11), the page of a holding for every kind of holding in the table above (FR-01 to FR-07), enlarging and closing (FR-09), header and footer (FR-10). An own file, a web address and a copy can be opened, and every state has a link.
 
-Not built: keeping and exporting letters and the redirects of old addresses (rest of FR-08), sending and receiving places together in one view (FR-12), the choice of several persons, topics or languages at once, sorting of the list.
+Added the same day: the choice of several persons, topics, places or languages, sorting of the list, collecting and export (FR-08).
+
+Not built: sending and receiving places together in one view (FR-12). The translation of old addresses exists and takes effect with the release.
 
 ## Decisions
 

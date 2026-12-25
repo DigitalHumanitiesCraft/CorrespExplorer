@@ -89,6 +89,8 @@ Result of 24 December 2026. Five viewers in different roles saw the published pa
 
 Result of 25 December 2026. Two further viewers compared the built page for Schuchardt with the published overview, each in another order. Both preferred the built page, and both would miss the menu, the handles for the years and the longer lists of the published one ([design.md](design.md#what-viewers-said), `verification/evaluation/results/start-page-comparison-2026-12-25.json`). A third saw only the entry page and named its purpose, the meaning of a form and of its thickness, and was unsure about the pale forms and the height.
 
+Second result of 25 December 2026, on state 5b063ca. The page had become denser, so five fresh viewers in different roles compared it with the published page for Schuchardt, Goethe and Brentano, in changing order. All five preferred the built page, for every holding and clearly in sum, because it shows who wrote and who received, joins language, place and time, and names its gaps. All five also found the published page calmer and faster to understand. Their common objections were the colours of the places, the order of persons and places, unexplained words in the rows and the missing Leipzig. They are repaired after this comparison and not judged again yet (`verification/evaluation/results/start-page-comparison-2026-12-25-b.json`).
+
 ### Conditions for the later requirements
 
 Added on 24 December 2026 after a review found that no criterion covers them. They stand beside the seven criteria and replace none. Criterion 4 keeps its place, because the start view shows the rows of the largest persons.
