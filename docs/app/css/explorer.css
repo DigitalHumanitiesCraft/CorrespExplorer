@@ -102,7 +102,9 @@ body[data-page="explorer"] {
   &.topical #persons { grid-row: 3; }
 
   #map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
-  #map-labels div { position: absolute; display: flex; height: 16px; font-weight: 600; white-space: nowrap; line-height: 16px; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff, 0 0 5px #fff; }
+  #map-labels div { position: absolute; display: flex; height: 16px; font-weight: 600; white-space: nowrap; line-height: 16px; }
+  /* A button does not inherit the shadow of its parent */
+  #map-labels button { text-shadow: 2px 0 0 var(--land), -2px 0 0 var(--land), 0 2px 0 var(--land), 0 -2px 0 var(--land), 1.5px 1.5px 0 var(--land), -1.5px 1.5px 0 var(--land), 1.5px -1.5px 0 var(--land), -1.5px -1.5px 0 var(--land), 0 0 4px var(--land); }
   #map-labels .plus { width: 16px; height: 16px; line-height: 15px; color: inherit; }
   #map-labels .off { color: var(--quiet); }
   #map-labels .name:hover { text-decoration: underline; text-underline-offset: 3px; }
