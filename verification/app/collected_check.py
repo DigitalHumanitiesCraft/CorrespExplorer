@@ -176,6 +176,19 @@ def check_panel(r: Reader) -> None:
     r.until(SHUT, "a click beside it closes it")
     r.check("the letter is still open", page.is_visible("#read") and "letter" in r.state(), page.url)
 
+    chosen = r.state()
+    page.click("#sources")
+    r.until("document.querySelector('#about')?.open === true", "the sources open over the letters")
+    r.check("and keep the choice", r.state() == {**chosen, "show": "sources"}, page.url)
+    r.check("the letter stays under them", page.locator("#read").count() == 1)
+    named = page.inner_text("#about-parts")
+    r.check(
+        "they name holding and licence", "Hugo Schuchardt Archiv" in named and "CC BY 4.0" in named, named
+    )
+    page.keyboard.press("Escape")
+    r.until("!document.querySelector('#about').open", "Escape closes them")
+    r.check("Escape leads back to the letter", r.state() == chosen, page.url)
+
     page.click("#collected")
     r.until(OPEN, "open again")
     page.click("#collected-foot .clear")

@@ -6,7 +6,8 @@ import { licenceOf } from './entry-panels.js';
 import { letterDate } from './explorer-words.js';
 import { spokenName } from './holding.js';
 import { counted, dateText, number, t } from './language.js';
-import { closeTo, follow, href, query } from './route.js';
+import { createOver } from './over.js';
+import { follow, href, query } from './route.js';
 import { FORMATS, lostInCmif, save } from './save.js';
 
 /** Runs with every change of the collection for as long as the element is in the page. */
@@ -59,18 +60,9 @@ const inTime = (a, b) => (a.letter.date || '9').localeCompare(b.letter.date || '
 
 /** `own` gives the open file of the reader, whose letters no address can lead to once another file is open. */
 export function createPanel(own) {
-    const close = () => { const state = Object.fromEntries([...new Set(query().keys())].map(key => [key, query().getAll(key)])); delete state.lang; delete state.collected; closeTo(state); };
-    const title = make('h1', { id: 'collected-title', tabIndex: -1 }), body = make('div', { id: 'collected-letters' }), foot = make('div', { id: 'collected-foot' });
-    const cross = button('×', close);
-    const dialog = make('dialog', {
-        id: 'collection', 'aria-labelledby': title.id, on: {
-            cancel: event => { event.preventDefault(); close(); },
-            click: event => { if (event.target === dialog) close(); },
-            // The pages take back a step of their own with Escape, here it is this panel
-            keydown: event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); } }
-        }
-    }, make('header', {}, title, cross), body, foot);
-    document.body.append(dialog);
+    const { dialog, title, body, cross, open, hide } = createOver('collected', { panel: 'collection', title: 'collected-title', body: 'collected-letters' });
+    const foot = make('div', { id: 'collected-foot' });
+    dialog.append(foot);
 
     function row(holding, reachable, { key, letter }) {
         const who = `${names(letterSenders(letter))} → ${names(letterRecipients(letter))}`, day = letterDate(letter);
@@ -114,10 +106,7 @@ export function createPanel(own) {
     collection.subscribe(() => { if (dialog.open) draw(); });
 
     return {
-        show() {
-            draw();
-            if (!dialog.open) { dialog.showModal(); title.focus(); body.scrollTop = 0; }
-        },
-        hide() { if (dialog.open) dialog.close(); }
+        show() { draw(); open(); },
+        hide
     };
 }

@@ -2,6 +2,7 @@
 import { collection } from './collection.js';
 import { openHolding } from './holding.js';
 import { LANGUAGES, counted, firstLanguage, language, t, useLanguage } from './language.js';
+import { stateWithout } from './over.js';
 import { follow, go, href, onRoute, query } from './route.js';
 import { OWN_FILE, openFile, openSource } from './sources.js';
 
@@ -12,11 +13,13 @@ const PAGES = { entry: () => import('./entry.js').then(m => m.createEntry), expl
 let page = null;
 let kind = '';
 let opened = null;      // source of the holding on the page
+let shownData = null;   // its letters as they were read
 let own = null;         // letters of the reader's own file, kept only while the page is open
 let loading = null;
 let panel = null;       // the collected letters, over either page
 let drawn = null;       // address of what the page shows, without the panel
-let wasOver = false;    // whether the panel was open
+let about = null;       // the sources of the open holding, over the explorer
+let wasOver = null;     // which of the two was open
 let problem = null;     // an error stays readable on the page it leads back to
 
 function notice(text, alert = false) {
@@ -51,10 +54,8 @@ async function showEntry() {
     page.show();
 }
 
-const stateNow = () => Object.fromEntries([...new Set(query().keys())].map(key => [key, query().getAll(key)]));
-
 function countCollected() {
-    const n = collection.count(), state = { ...stateNow(), collected: 1 };
+    const n = collection.count(), state = { ...stateWithout(), collected: 1 };
     $('collected').hidden = !n;
     $('collected').textContent = counted((_, s) => t.collected.link(s), n);
     $('collected').href = href(state);
@@ -63,18 +64,30 @@ function countCollected() {
 /** The code of the panel comes with its first opening. */
 async function showCollected() {
     panel ??= (await import('./collected.js')).createPanel(() => own);
-    if (query().has('collected')) panel.show();
+    if (overNow() === 'collected') panel.show();
+}
+async function showAbout() {
+    about ??= (await import('./about.js')).createAbout();
+    // A holding that could not be opened has led back to the entry meanwhile
+    if (overNow() === 'about' && shownData) about.show(shownData);
+}
+
+/** What stands over the page. In the entry the sources are a panel of its own. */
+function overNow() {
+    const asked = query();
+    return asked.has('collected') ? 'collected' : asked.has('source') && asked.get('show') === 'sources' ? 'about' : null;
 }
 
 function frame() {
     document.documentElement.lang = language;
     for (const id of ['sources', 'code']) $(id).textContent = t.shell[id];
-    for (const [id, parameters] of [['home', {}], ['sources', { show: 'sources' }]]) {
+    const inside = query().has('source') ? stateWithout('collected') : {};
+    for (const [id, parameters] of [['home', {}], ['sources', { ...inside, show: 'sources' }]]) {
         $(id).href = href(parameters);
         $(id).onclick = follow(parameters);
     }
     countCollected();
-    const state = stateNow();
+    const state = stateWithout();
     for (const link of $('ui').children) {
         link.href = href(state, link.lang);
         link.setAttribute('aria-label', NATIVE[link.lang]);
@@ -107,6 +120,7 @@ async function drawPage() {
         if (loading !== run) return;
         mount('explorer', create, { source, data, holding });
         opened = source;
+        shownData = data;
         notice('');
         page.show();
     } catch (error) {
@@ -128,16 +142,19 @@ async function draw() {
         history.replaceState(history.state, '', `?${state}`);
     }
     frame();
-    const state = query(), over = state.has('collected'), turned = over !== wasOver;
+    const state = query(), over = overNow(), turned = over !== wasOver;
     state.delete('collected');
+    if (state.has('source')) state.delete('show');
     wasOver = over;
-    if (!over) panel?.hide();
+    if (over !== 'collected') panel?.hide();
+    if (over !== 'about') about?.hide();
     // Opening and closing the panel leaves the page under it as it is, with what is scrolled in it
     if (!turned || drawn !== `${state}`) {
         drawn = `${state}`;
         await drawPage();
     }
-    if (over) await showCollected();
+    if (over === 'collected') await showCollected();
+    if (over === 'about') await showAbout();
 }
 
 /** Reads a file of the reader and opens it. The letters never leave the browser. */

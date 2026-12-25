@@ -16,10 +16,10 @@ export const persons = n => counted(t.entry.persons, n);
 export const span = (from, to) => from === null ? t.entry.undated : from === to ? `${from}` : `${from}–${to}`;
 export const link = (state, properties, ...children) =>
     make('a', { ...properties, href: href(state), on: { ...properties.on, click: follow(state) } }, ...children);
-const outward = (address, text) => make('a', { href: address, rel: 'noopener' }, text);
+export const outward = (address, text) => make('a', { href: address, rel: 'noopener' }, text);
 const heading = (text, title) => make('h1', { tabIndex: -1, title }, text);
 const facts = (...list) => make('div', { class: 'facts' }, list.map(text => make('span', {}, text)));
-const terms = pairs => make('dl', {}, pairs.flatMap(([term, value]) => [make('dt', {}, term), make('dd', {}, value)]));
+export const terms = pairs => make('dl', {}, pairs.flatMap(([term, value]) => [make('dt', {}, term), make('dd', {}, value)]));
 const closing = back => button('×', back, { id: 'close', ariaLabel: t.entry.back, title: t.entry.back });
 const sum = (list, value) => list.reduce((n, one) => n + value(one), 0);
 /** The letters that the time axis cannot show, by their reason. */
@@ -154,6 +154,14 @@ export function ownPanel({ openOwn, openAddress, typed, back }) {
     };
 }
 
+/** What the application itself is made of. */
+export const partsUsed = () => [
+    [t.entry.coordinates, outward('https://www.geonames.org', 'GeoNames, CC BY 4.0')],
+    [t.entry.outlines, outward('https://www.naturalearthdata.com', `Natural Earth, ${t.entry.publicDomain}`)],
+    [t.entry.typefaces, 'Inter, Merriweather, OFL 1.1'],
+    [t.entry.program, outward('https://d3js.org', 'D3, ISC')]
+];
+
 export function sourcesPanel(list, retrieved, { back }) {
     const licences = new Map();
     for (const { licence } of list) licences.set(licenceOf(licence), (licences.get(licenceOf(licence)) ?? 0) + 1);
@@ -162,10 +170,7 @@ export function sourcesPanel(list, retrieved, { back }) {
             [t.entry.letterData, outward('https://correspsearch.net', 'correspSearch')],
             [t.entry.retrieved, dateText(retrieved)],
             ...[...licences].sort((a, b) => b[1] - a[1]).map(([name, n]) => [name, editions(n)]),
-            [t.entry.coordinates, outward('https://www.geonames.org', 'GeoNames, CC BY 4.0')],
-            [t.entry.outlines, outward('https://www.naturalearthdata.com', `Natural Earth, ${t.entry.publicDomain}`)],
-            [t.entry.typefaces, 'Inter, Merriweather, OFL 1.1'],
-            [t.entry.program, outward('https://d3js.org', 'D3, ISC')]
+            ...partsUsed()
         ])]
     };
 }
