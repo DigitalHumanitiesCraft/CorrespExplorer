@@ -17,7 +17,6 @@ The files keep the licences of their editions, which editions.json names. What i
 counts, names and titles taken from them.
 
 Usage: python -X utf8 -I preprocessing/build_entry.py <folder of fetched files> docs/app/data/entry --retrieved 2026-12-24
-           docs/app/data/entry --retrieved 2026-12-24
 """
 
 import argparse
