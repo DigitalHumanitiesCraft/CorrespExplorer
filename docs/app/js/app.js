@@ -1,0 +1,134 @@
+// The one page: an address without a source shows the entry, an address with one shows its letters.
+import { openHolding } from './holding.js';
+import { LANGUAGES, firstLanguage, language, t, useLanguage } from './language.js';
+import { follow, go, href, onRoute, query } from './route.js';
+import { OWN_FILE, openFile, openSource } from './sources.js';
+
+const $ = id => document.getElementById(id);
+const NATIVE = { de: 'Deutsch', en: 'English' };
+// The code of a page is fetched when the page is first needed, so the entry does not wait for the figures of the letters
+const PAGES = { entry: () => import('./entry.js').then(m => m.createEntry), explorer: () => import('./explorer.js').then(m => m.createExplorer) };
+let page = null;
+let kind = '';
+let opened = null;      // source of the holding on the page
+let own = null;         // letters of the reader's own file, kept only while the page is open
+let loading = null;
+let problem = null;     // an error stays readable on the page it leads back to
+
+function notice(text, alert = false) {
+    const box = $('notice');
+    box.hidden = !text;
+    box.className = alert ? 'alert' : '';
+    box.setAttribute('role', alert ? 'alert' : 'status');
+    box.querySelector('p').textContent = text;
+    const close = box.querySelector('button');
+    close.hidden = !alert;
+    close.setAttribute('aria-label', t.shell.close);
+}
+const words = error => {
+    const say = t.shell.problems[error.code] || t.shell.problems.other;
+    return typeof say === 'function' ? say(error) : say;
+};
+
+/** Puts one of the two pages into the document. The page before gives back what it holds. */
+function mount(name, create, context) {
+    page?.remove();
+    kind = name;
+    document.body.dataset.page = name;
+    for (const place of ['bar', 'page']) $(place).replaceChildren($(`${name}-${place}`).content.cloneNode(true));
+    $('foot-bar').replaceChildren();
+    page = create(context);
+}
+async function showEntry() {
+    const create = await PAGES.entry();
+    if (query().get('source')) return;
+    if (kind !== 'entry') mount('entry', create, { openOwn });
+    opened = null;
+    page.show();
+}
+
+function frame() {
+    document.documentElement.lang = language;
+    for (const id of ['sources', 'code']) $(id).textContent = t.shell[id];
+    for (const [id, parameters] of [['home', {}], ['sources', { show: 'sources' }]]) {
+        $(id).href = href(parameters);
+        $(id).onclick = follow(parameters);
+    }
+    const state = Object.fromEntries([...new Set(query().keys())].map(key => [key, query().getAll(key)]));
+    for (const link of $('ui').children) {
+        link.href = href(state, link.lang);
+        link.setAttribute('aria-label', NATIVE[link.lang]);
+        if (link.lang === language) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
+        link.onclick = event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+            event.preventDefault();
+            useLanguage(link.lang, { remember: true });
+            history.replaceState(history.state, '', link.href);
+            draw();
+        };
+    }
+}
+
+async function draw() {
+    // The language chosen last stays, also on the pages the reader goes back to
+    if (query().get('lang') !== language) {
+        const state = query();
+        state.set('lang', language);
+        history.replaceState(history.state, '', `?${state}`);
+    }
+    frame();
+    loading?.abort();
+    loading = null;
+    const source = query().get('source');
+    notice(problem ? words(problem) : '', Boolean(problem));
+    problem = null;
+    if (!source) return showEntry();
+    if (source === opened) return page.show();
+
+    const run = loading = new AbortController();
+    notice(t.shell.loading);
+    try {
+        if (source === OWN_FILE && !own) throw Object.assign(new Error('own file'), { code: 'gone' });
+        const [create, data] = await Promise.all([PAGES.explorer(), source === OWN_FILE ? own : openSource(source, { signal: run.signal })]);
+        const holding = openHolding(data);
+        if (loading !== run) return;
+        mount('explorer', create, { source, data, holding });
+        opened = source;
+        notice('');
+        page.show();
+    } catch (error) {
+        if (loading !== run) return;
+        console.warn(error);
+        // Where the reader came from the entry, the page they chose on stays; a link leads to the plain entry
+        problem = error;
+        if (kind === 'entry' && history.state?.from) history.back();
+        else go({}, { replace: true });
+    }
+    loading = null;
+}
+
+/** Reads a file of the reader and opens it. The letters never leave the browser. */
+async function openOwn(file) {
+    notice(t.shell.loading);
+    try {
+        own = await openFile(file);
+        opened = null;
+        go({ source: OWN_FILE });
+    } catch (error) {
+        console.warn(error);
+        notice(words(error), true);
+    }
+}
+
+$('notice').querySelector('button').addEventListener('click', () => notice(''));
+addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || $('notice').hidden || !$('notice').classList.contains('alert')) return;
+    event.stopImmediatePropagation();
+    notice('');
+});
+
+useLanguage(firstLanguage(query().get('lang')));
+onRoute(draw);
+await Promise.all(['400 14px Inter', '600 14px Inter', '700 26px Merriweather'].map(font => document.fonts.load(font)));
+await draw();
+document.documentElement.dataset.ready = 'true';

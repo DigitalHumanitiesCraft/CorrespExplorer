@@ -1,57 +1,85 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>CorrespExplorer</title>
-    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-    <link rel="preload" href="../data/hsa-compact.json" as="fetch" crossorigin>
-    <link rel="stylesheet" href="css/fonts.css">
-    <link rel="stylesheet" href="css/app.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CorrespExplorer</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/entry.css">
+<link rel="stylesheet" href="css/explorer.css">
+<script defer src="../vendor/d3/d3.v7.min.js"></script>
+<script type="module" src="js/app.js"></script>
 </head>
 <body>
-    <a class="skip" href="#rows" id="skip"></a>
-    <header class="top">
-        <a class="brand" href="./" id="brand">CorrespExplorer</a>
-        <a class="holding" id="holding" href="https://gams.uni-graz.at/context:hsa" target="_blank" rel="noopener"></a>
-        <div class="search" id="search">
-            <input id="search-input" type="search" role="combobox" autocomplete="off" spellcheck="false" aria-expanded="false" aria-controls="search-list" aria-autocomplete="list">
-            <div class="search-list" id="search-list" role="listbox" hidden></div>
-        </div>
-        <div class="languages" id="languages" role="group"></div>
-    </header>
-    <main>
-        <div class="head">
-            <h1 id="heading" tabindex="-1"></h1>
-            <p class="note" id="note"></p>
-        </div>
-        <div class="work" id="work">
-            <section class="score" id="score">
-                <div class="line band">
-                    <div class="label">
-                        <span id="band-title"></span>
-                        <span class="years"><input id="from-year" inputmode="numeric" maxlength="4"> <span id="years-to"></span> <input id="to-year" inputmode="numeric" maxlength="4"></span>
-                    </div>
-                    <canvas id="band"></canvas>
-                </div>
-                <div class="line axis">
-                    <label class="label"><span id="order-label"></span> <select id="order"></select></label>
-                    <div class="ticks" id="ticks"></div>
-                    <div class="columns" aria-hidden="true"><span id="column-count"></span><span id="column-undated"></span></div>
-                </div>
-                <div class="rows" id="rows" tabindex="-1">
-                    <canvas id="marks" aria-hidden="true"></canvas>
-                    <ul id="names"></ul>
-                </div>
-                <p class="visually-hidden" id="keyboard"></p>
-            </section>
-            <button type="button" class="strip" id="strip"><span id="strip-label"></span><canvas id="strip-canvas"></canvas></button>
-            <aside class="panel" id="panel" hidden></aside>
-        </div>
-        <p class="source" id="source"></p>
-    </main>
-    <div class="tip" id="tip" hidden></div>
-    <p class="visually-hidden" id="live" aria-live="polite"></p>
-    <script type="module" src="js/main.js"></script>
+<header id="head">
+  <a id="home">CorrespExplorer</a>
+  <div id="bar"></div>
+  <nav id="ui"><a lang="de">DE</a><a lang="en">EN</a></nav>
+</header>
+<div id="notice" hidden><p></p><button type="button">×</button></div>
+<main id="page"></main>
+<footer id="foot">
+  <a id="sources"></a>
+  <a id="code" href="https://github.com/DigitalHumanitiesCraft/CorrespExplorer"></a>
+  <div id="foot-bar"></div>
+</footer>
+<div id="tip" role="status" hidden></div>
+
+<!-- One of the two pages is in the document at a time, so their ids never meet. -->
+<template id="entry-bar"><a id="own"></a></template>
+<template id="entry-page">
+  <section id="side">
+    <div id="intro"><h1 id="title" tabindex="-1"></h1><p id="sum"></p><a id="undated"></a></div>
+    <div id="search">
+      <input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+      <div id="hits" role="listbox" hidden></div>
+    </div>
+    <div id="more"><p><a id="file" class="link"></a><span id="stays"></span></p><p><span id="example"></span><a id="sample" class="link"></a></p></div>
+    <div id="info"></div>
+  </section>
+  <section id="stage" aria-busy="true">
+    <canvas id="picture" tabindex="0" role="application"></canvas>
+    <div id="names"></div>
+  </section>
+</template>
+<template id="explorer-bar">
+  <h1></h1>
+  <div id="search">
+    <input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+    <ul id="hits" role="listbox" hidden></ul>
+  </div>
+  <a id="others"></a>
+</template>
+<template id="explorer-page">
+  <p id="extent"></p>
+  <section id="place">
+    <canvas id="map" tabindex="0" role="application"></canvas>
+    <div id="map-labels"></div>
+    <div id="map-word"><span></span></div>
+    <div id="zoom"><button type="button" data-by="1.6">+</button><button type="button" data-by="0.625">−</button></div>
+  </section>
+  <div id="unmapped"></div>
+  <section id="letters" hidden>
+    <div id="letters-head"><strong id="letters-count" aria-live="polite"></strong><div id="chosen"></div></div>
+    <div id="letters-scroll" tabindex="0"><ol id="letters-list"></ol></div>
+    <article id="letter" hidden></article>
+  </section>
+  <section id="strip"></section>
+  <section id="time">
+    <canvas id="years" tabindex="0" role="slider"></canvas>
+    <div id="up" class="side"></div>
+    <div id="down" class="side"></div>
+    <a id="undated"></a>
+    <div id="ends"></div>
+  </section>
+  <section id="persons">
+    <span id="rows-label"></span>
+    <div id="persons-scroll"><canvas id="rows" aria-hidden="true"></canvas><div id="names"></div></div>
+    <a id="more-persons" class="more" data-grow="persons"></a>
+  </section>
+  <section id="topics"></section>
+</template>
 </body>
 </html>

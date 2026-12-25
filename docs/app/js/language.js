@@ -1,13 +1,15 @@
 // The chosen language with its text, numbers, dates and sorting.
 import de from './de.js';
 import en from './en.js';
+import entry from './text-entry.js';
+import explorer from './text-explorer.js';
 
-const CATALOGUES = { de, en };
+export const CATALOGUES = { de: { ...de, entry: entry.de, explorer: explorer.de }, en: { ...en, entry: entry.en, explorer: explorer.en } };
 const REGIONS = { de: 'de-DE', en: 'en-GB' };
 const STORED = 'correspexplorer-language';
 export const LANGUAGES = Object.keys(CATALOGUES);
 
-export let t = de;
+export let t = CATALOGUES.de;
 export let language = 'de';
 let numbers, dates, months, names, sorter;
 
@@ -33,14 +35,12 @@ export const number = n => numbers.format(n);
 export const compare = (a, b) => sorter.compare(a, b);
 export const counted = (form, n) => form(n, number(n));
 
-/** A date as exact as the source gives it, or the word for none. */
+/** A date as exact as the source gives it. */
 export function dateText(iso) {
-    if (!iso) return t.noDate;
     if (iso.length === 4) return iso;
     const date = new Date(iso.length === 7 ? `${iso}-01` : iso);
     return (iso.length === 7 ? months : dates).format(date);
 }
-export const dayText = (day, options) => new Intl.DateTimeFormat(REGIONS[language], { timeZone: 'UTC', ...options }).format(new Date(day * 86400000));
 
 /** Languages of letters are named by the browser. The source writes "None" for Ladin. */
 export function languageName(code, label) {
@@ -51,11 +51,6 @@ export function languageName(code, label) {
 export function topicLanguage(key) {
     const code = key.match(/lexvo\.org\/id\/iso639-3\/([a-z]{3})$/)?.[1];
     return code ? languageName(code, '') : '';
-}
-
-export function length(days) {
-    const years = Math.floor(days / 365.25);
-    return years >= 2 ? counted(t.years, years) : counted(t.months, Math.max(1, Math.round(days / 30.44)));
 }
 
 /** "13.7.1884", "7.1884", "13 July 1884", "Juli 1884", "1884" or an ISO date as the start of an ISO date. */

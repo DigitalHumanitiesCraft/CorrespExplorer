@@ -1,0 +1,51 @@
+/* What both pages share: colours, type, header, footer and messages. Each page keeps its own rules in
+   entry.css and explorer.css, all of them inside body[data-page="..."]. */
+:root {
+  --ink: #14263d;
+  --quiet: #55636f;
+  --faint: #a9b5be;
+  --line: #dfe6ea;
+  --paper: #fff;
+  --hover: #eef3f5;
+  --alert: #a82c17;
+  --edge: 26px;
+  --head: 40px;
+  --foot: 28px;
+  --serif: Merriweather, Georgia, serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: var(--paper); color: var(--ink); font: 400 14px/18px Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; overflow: hidden; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+a { color: inherit; text-decoration: none; cursor: pointer; }
+canvas { display: block; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+#head { height: var(--head); display: flex; align-items: center; gap: 22px; padding: 0 var(--edge); border-bottom: 1px solid var(--line); white-space: nowrap; }
+#home { font-weight: 600; }
+#bar { flex: 1; min-width: 0; display: flex; align-items: center; gap: 22px; }
+#ui { display: flex; gap: 10px; color: var(--quiet); }
+#ui [aria-current] { color: var(--ink); font-weight: 600; }
+#page { height: calc(100vh - var(--head) - var(--foot)); }
+#foot { height: var(--foot); display: flex; align-items: center; gap: 22px; padding: 0 var(--edge); border-top: 1px solid var(--line); color: var(--quiet); white-space: nowrap; }
+#foot-bar { display: contents; }
+#head a:hover, #foot a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+#notice { position: fixed; z-index: 40; top: calc(var(--head) + 14px); left: 50%; translate: -50% 0; max-width: min(620px, calc(100vw - 32px)); display: flex; gap: 14px; align-items: start; background: var(--ink); color: #fff; font-weight: 600; padding: 11px 16px; border-radius: 4px; }
+#notice.alert { background: var(--alert); }
+#notice p { overflow-wrap: anywhere; }
+#notice button { font-size: 18px; }
+#notice :focus-visible { outline-color: #fff; }
+#tip { position: fixed; z-index: 20; background: var(--ink); color: #fff; padding: 7px 11px; border-radius: 4px; pointer-events: none; white-space: pre; max-width: 420px; }
+
+@media (max-width: 760px) {
+  :root { --edge: 16px; }
+  body { overflow: auto; }
+  #head, #foot { height: auto; flex-wrap: wrap; gap: 6px 16px; padding-block: 10px; }
+  #ui { margin-left: auto; }
+  #bar { order: 3; flex: 0 0 100%; flex-wrap: wrap; }
+  #bar:empty { display: none; }
+  #page { height: auto; }
+}

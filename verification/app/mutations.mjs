@@ -8,46 +8,57 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const MUTATIONS = [
-    ['a year counts only when it lies wholly inside', 'holding.js', 'f.period.start >= start && f.period.end <= end', 'f.period.end >= start && f.period.start <= end'],
-    ['alternatives within one list', 'holding.js', 'keys.some(key => list.includes(key))', 'keys.every(key => list.includes(key))'],
     ['mentions of a party are not counted twice', 'holding.js', '|| parties.has(key)', ''],
-    ['missing topics are counted', 'holding.js', "if (!keys.length || keys[0] === NONE) without++;", 'if (keys[0] === NONE) without++;'],
+    ['missing topics are counted', 'explorer-model.js', '(f.topics.length ? [] : [i])', '(f.topics.length ? [i] : [])'],
+    ['colours need half of the letters', 'explorer-model.js', 'place.known >= n * ENOUGH && ', 'place.known > 0 && '],
+    ['a period of a whole month', 'explorer-words.js', '[4, 7].find(isWhole)', '[4].find(isWhole)'],
+    ['a period that is no whole year', 'explorer-words.js', ' && isoDay(datePeriod(dateTo.slice(0, length)).end) === dateTo', ''],
     ['one Vienna', 'holding.js', 'const key = twin ? twin.key : placeKey(place);', 'const key = placeKey(place);'],
-    ['a date to a year fills the year in a pause', 'holding.js', 'if (period.end > last.end) last = period;', 'if (period.end > last.end) last = { ...period, end: period.start };'],
     ['undated letters stand last', 'holding.js', '?.start ?? Infinity', '?.start ?? -Infinity'],
     ['the neighbour after', 'holding.js', 'dated[at + 1]', 'dated[at + 2]'],
-    ['no mark hides another', 'layout.js', 'this.levels[c] = level + levels', 'this.levels[c] = level'],
-    ['every dated letter is drawn', 'layout.js', "        if (!period) return;\n        const date", "        if (!period || period.end !== period.start) return;\n        const date"],
-    ['rows keep their distance', 'layout.js', 'y += above + below + gap;', 'y += above;'],
-    ['kept marks only without a chosen letter', 'layout.js', 'if (row.letters.some(letter => chosen.has(letter))) return', 'if (false) return'],
-    ['days around a letter', 'layout.js', 'const AROUND = 21;', 'const AROUND = 1;'],
-    ['a letter in the address', 'address.js', "query.set('letter', holding.letters[letter].id)", "query.set('letter', letter)"],
-    ['unknown values are named', 'address.js', 'if (!fits) unknown.push(value);', ''],
-    ['an unknown order is named', 'address.js', '!ORDERS.includes(wanted)) unknown', 'false) unknown'],
-    ['end of a period in the address', 'address.js', 'to: end || start', 'to: start'],
-    ['the beginning of a name first', 'search.js', 'b.start - a.start || b.weight', 'b.weight'],
+    ['the beginning of a name first', 'explorer-search.js', 'b.start - a.start || b.weight', 'b.weight'],
     ['impossible dates', 'language.js', '!== Number(d)) return null', '=== 99) return null'],
     ['a period in the wrong order', 'language.js', 'from <= to ? { from, to } : { from: to, to: from }', '{ from, to }'],
-    ['topics by their name in the interface', 'search.js', ', topicLanguage(p.key))', ')'],
-    ['letters of one side only', 'holding.js', 'side !== row.isAbove[0]', 'side === undefined'],
-    ['a missing translation', 'en.js', "    noDate: ", "    noDates: "],
-    ['a German text in English', 'en.js', /clear: '[^']*'/, "clear: 'Auswahl aufheben'"],
-    ['plural in English', 'en.js', "n === 1 ? 'letter' : 'letters'}`,\n    title", "n < 2 ? 'letter' : 'letters'}`,\n    title"],
+    ['topics by their name in the interface', 'explorer-search.js', ', topicLanguage(p.key))', ')'],
+    ['an exchange holds both persons', 'holding.js', 'persons: pair,', 'persons: [pair[0]],'],
+    ['a missing translation', 'en.js', '        loading: ', '        loads: '],
+    ['a German text in English', 'text-explorer.js', "otherPlaces: 'other places of writing'", "otherPlaces: 'übrige Schreiborte'"],
+    ['plural in English', 'text-explorer.js', "n === 1 ? 'letter' : 'letters'", "n < 2 ? 'letter' : 'letters'"],
     ['an area stands at no point', 'places.js', "if (area) place.area = area;\n        else if", 'if'],
     ['located places keep their coordinates', 'places.js', 'Object.assign(place, { lat, lon })', 'Object.assign(place, { lat })'],
-    ['a word outside the catalogues', 'panel.js', "const PAGE = 60;", "const PAGE = 60;\nconst note = 'Bitte warten Sie';"]
+    ['a word outside the catalogues', 'explorer.js', 'const LINE = 28;', "const LINE = 28;\nconst note = 'Bitte warten Sie';"],
+    ['a group of places is all others', 'explorer-model.js', 'return all.filter(p => !coloured.has(p));', 'return all;'],
+    ['a direction of the choice', 'explorer-model.js', 'side[i] === state.direction', 'side[i] !== state.direction'],
+    ['periods lie wholly inside the chosen years', 'explorer-model.js', 'period.start >= start && period.end <= end; }', 'period.end >= start && period.start <= end; }'],
+    ['joined languages', 'explorer-model.js', 'return m.joined ? [...rest, NONE] : rest;', 'return [...rest, NONE, m.language.top[0].key];'],
+    ['letters with one address are told apart', 'explorer-model.js', 'for (let copy = 2; taken.has(key); copy++)', 'for (let copy = 2; false; copy++)'],
+    ['letters without a year have their own place', 'explorer-draw.js', ': 0;\n        const at', ': 1;\n        const at'],
+    ['circles at the edge of the map', 'explorer-geo.js', '!isInside(box, [head.x, head.y])', 'isInside(box, [head.x, head.y])'],
+    ['a circle holds all its places', 'explorer-geo.js', 'head.members.push(place.p); head.count', 'head.count'],
+    ['a letter in the address', 'explorer-state.js', 'letter: s.letter === null ? null : m.keys[s.letter]', 'letter: s.letter'],
+    ['a person in the address', 'explorer-state.js', 'person: s.person === null ? null : m.people[s.person].key', 'person: s.person'],
+    ['unknown words of the address are ignored', 'explorer-state.js', '.filter(word => placesOf(m, word).length ||', '.filter(word => true ||'],
+    ['the step of the map in the address', 'explorer-state.js', 's.around = Number(around)', 's.around = 0'],
+    ['the same choice again takes it back', 'explorer-state.js', 'next[key] = EMPTY[key]', 'next[key] = patch[key]'],
+    ['another choice closes the letter', 'explorer-state.js', '{ ...state, ...patch, letter: null }', '{ ...state, ...patch }'],
+    ['the last day of a period', 'explorer-words.js', "'notAfter' ?", "'notBefore' ?"],
+    ['a period in short', 'explorer-words.js', "from.slice(5, 7) === to.slice(5, 7) ? ''", "from ? ''"],
 ];
 
 const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'correspexplorer-mutations-'));
 for (const part of ['docs/app', 'docs/js', 'verification/app']) fs.cpSync(path.join(root, part), path.join(copy, part), { recursive: true });
 fs.mkdirSync(path.join(copy, 'docs/data'));
+fs.cpSync(path.join(root, 'docs/vendor/d3'), path.join(copy, 'docs/vendor/d3'), { recursive: true });
 fs.copyFileSync(path.join(root, 'docs/data/hsa-compact.json'), path.join(copy, 'docs/data/hsa-compact.json'));
 
-const run = () => spawnSync(process.execPath, ['--test', ...['domain', 'language', 'places'].map(name => path.join(copy, `verification/app/${name}.test.mjs`))], { encoding: 'utf8', cwd: copy });
+const run = () => spawnSync(process.execPath, ['--test', ...['domain', 'language', 'places', 'explorer'].map(name => path.join(copy, `verification/app/${name}.test.mjs`))], { encoding: 'utf8', cwd: copy });
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
 const own = MUTATIONS.filter((_, i) => i % parts === part - 1);
 let survived = 0;
-if (run().status !== 0) throw new Error('The tests fail before any change');
+if (run().status !== 0) {
+    fs.rmSync(copy, { recursive: true });
+    throw new Error('The tests fail before any change');
+}
 for (const [name, file, from, to] of own) {
     const target = path.join(copy, 'docs/app/js', file);
     const code = fs.readFileSync(target, 'utf8');

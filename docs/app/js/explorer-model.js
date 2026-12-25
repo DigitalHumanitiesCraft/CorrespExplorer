@@ -1,0 +1,238 @@
+// What the explorer draws of an open holding. All letters, keys and periods come from openHolding(), this
+// module puts them into arrays by number and selects from these, so that 20,000 letters answer a click at once.
+import { axisYear, placeCoordinates } from '../../js/utils.js';
+import { NONE, byDate, datePeriod, isoDay } from './holding.js';
+
+// Five hues, one grey for the remaining letters, one light grey for letters without the value. Languages and
+// places have hues of their own, so a colour never changes its meaning between two holdings.
+const HUES = ['#1f4478', '#e2482d', '#2a9d78', '#eda81c', '#62b0e3'];
+const PLACE_HUES = ['#194d19', '#9d349d', '#e0afa3', '#8d7f44', '#452137'];
+// The same hues dark enough to be read as text on paper, land and sea.
+const NAMES = ['#1f4478', '#a83218', '#136048', '#7d5200', '#1a628f'];
+const PLACE_NAMES = ['#194d19', '#8c2a8c', '#8a4c3e', '#625722', '#452137'];
+const REST_COLOUR = '#7f8a93';
+const UNKNOWN_COLOUR = '#b3bdc4';
+
+const TOP = 5;
+const MIN_SHARE = 0.02;
+/** From this share of one language on, colouring by language says nothing, the places of writing take over. */
+const ONE_LANGUAGE = 0.9;
+/** Below this share of letters with a value the colours would mostly say that none is recorded. */
+const ENOUGH = 0.5;
+/** So many letters on each side may lie outside the axis when it would otherwise be stretched by them. */
+const TAIL = 0.005;
+const STRETCH = 1.35;
+
+export const REST_GROUP = 5;
+export const UNKNOWN_GROUP = 6;
+export const GROUPS = 7;
+
+/** Groups of values as they stand in an address. They are worked out from the holding, never listed. */
+export const REST = '_rest';
+export const UNMAPPED = '_unmapped';
+export const UNMAPPED_REST = '_unmapped-rest';
+export const AREAS = '_areas';
+export const AREAS_REST = '_areas-rest';
+export const PLACE_GROUPS = [NONE, REST, UNMAPPED, UNMAPPED_REST, AREAS, AREAS_REST];
+
+/** Whether a letter was sent by the person the page or row is about, received, or passed between others. */
+export const FROM = 0, TO = 1, BETWEEN = 2, OPEN = 3;
+
+export const DIM = { person: 1, place: 2, topic: 4, language: 8, time: 16, direction: 32, mention: 64 };
+
+const byWeight = (a, b) => b.letters.length - a.letters.length || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+
+/** The five most frequent values keep a group of their own, if each has two percent of the letters with a value. */
+function group(entries, n) {
+    const known = entries.reduce((sum, entry) => sum + entry.letters.length, 0);
+    const top = [...entries].sort(byWeight).filter(entry => entry.letters.length >= known * MIN_SHARE).slice(0, TOP);
+    const of = new Uint8Array(n).fill(UNKNOWN_GROUP);
+    for (const entry of entries) {
+        const at = top.indexOf(entry);
+        for (const i of entry.letters) of[i] = at < 0 ? REST_GROUP : at;
+    }
+    return { top, of, first: top[0]?.letters.length ?? 0, known };
+}
+
+/** The years between which nearly all letters lie. A few letters far away would leave the others no room. */
+function coreYears(years) {
+    const dated = [...years].filter(Boolean).sort((a, b) => a - b);
+    if (!dated.length) return null;
+    const cut = Math.floor(dated.length * TAIL);
+    const [from, to] = [dated[0], dated.at(-1)];
+    const [low, high] = [dated[cut], dated[dated.length - 1 - cut]];
+    return to - from + 1 > (high - low + 1) * STRETCH ? [low, high] : [from, to];
+}
+
+/** The key of a letter in an address. Several records can share one address of the edition, their dates tell
+    them apart, and only letters without any address and of the same day are told apart by their order. */
+function letterKeys(holding) {
+    const counts = new Map();
+    for (const { id } of holding.letters) counts.set(id, (counts.get(id) || 0) + 1);
+    const taken = new Set();
+    return holding.letters.map((letter, i) => {
+        // The import numbers letters without an address, and such a number changes with the next version
+        const numbered = !letter.url && /^letter-\d+$/.test(letter.id);
+        const { senders, parties } = holding.facts[i];
+        const base = numbered ? [letter.date || '', senders[0] || '', parties.find(key => !senders.includes(key)) || ''].join('~')
+            : counts.get(letter.id) > 1 ? `${letter.id}~${letter.date || ''}` : letter.id;
+        let key = base;
+        for (let copy = 2; taken.has(key); copy++) key = `${base}~${copy}`;
+        taken.add(key);
+        return key;
+    });
+}
+
+export function createModel(holding) {
+    const n = holding.letters.length;
+    const people = [...holding.persons.values()].filter(person => person.letters.length);
+    const places = [...holding.places.values()].map(({ key, name, letters }) => {
+        const own = letters.map(i => holding.letters[i].place_sent);
+        const area = own[0].area || null;
+        // A country or region can bring coordinates of its own, and still has no point to write from
+        const at = area ? null : own.map(place => placeCoordinates(place)).find(Boolean);
+        return { key, name, letters, area, at: at ? [at.lon, at.lat] : null };
+    });
+    const topics = [...holding.topics.values()];
+    const languages = [...holding.languages.values()];
+    const numbers = list => new Map(list.map((entry, i) => [entry.key, i]));
+
+    const year = Int16Array.from(holding.letters, (letter, i) => (holding.facts[i].period ? axisYear(letter) : 0));
+    const noPlace = places.length;
+    const placeOf = new Int32Array(n).fill(noPlace);
+    places.forEach((place, p) => { for (const i of place.letters) placeOf[i] = p; });
+    places.push({ key: NONE, name: '', letters: holding.facts.flatMap((f, i) => (f.place === NONE ? [i] : [])), area: null, at: null });
+
+    const language = group(languages, n);
+    const place = group(places.slice(0, -1), n);
+    // Fewer than one in a hundred without a language join the remaining letters instead of a part of their own.
+    const joined = language.known > 0 && language.known < n && n - language.known < n * 0.01;
+    if (joined) language.of.forEach((g, i) => { if (g === UNKNOWN_GROUP) language.of[i] = REST_GROUP; });
+    const mapped = places.some(p => p.at);
+    const oneLanguage = language.known < n * ENOUGH || language.first >= language.known * ONE_LANGUAGE;
+    const byPlace = place.known >= n * ENOUGH && (oneLanguage || !mapped);
+    const plain = !byPlace && language.known < n * ENOUGH;
+
+    const model = {
+        holding, n, people, places, topics, languages, year, noPlace, placeOf, language, place, byPlace, plain, mapped, joined,
+        personAt: numbers(people), placeAt: numbers(places), topicAt: numbers(topics), languageAt: numbers(languages),
+        group: plain ? new Uint8Array(n) : (byPlace ? place : language).of,
+        order: byDate(holding, holding.letters.map((_, i) => i)),
+        span: holding.years && [holding.years.min, holding.years.max],
+        core: coreYears(year),
+        keys: letterKeys(holding)
+    };
+    model.letterAt = new Map(model.keys.map((key, i) => [key, i]));
+    model.rank = new Int32Array(n);
+    model.order.forEach((i, rank) => { model.rank[i] = rank; });
+    model.ego = holding.ego ? model.personAt.get(holding.ego.key) : null;
+    model.egoSides = model.ego === null ? null : sides(model, model.ego);
+    model.others = people.map((_, p) => p).filter(p => p !== model.ego);
+    // With two correspondents the exchange is the page
+    model.pair = model.ego !== null && model.others.length < 2;
+    model.partner = model.pair ? model.others[0] ?? null : null;
+    model.undatedDates = holding.letters.some((letter, i) => !year[i] && letter.date);
+    model.inexact = holding.letters.some(letter => letter.dateTo || letter.dateBound || letter.dateInferred);
+    return model;
+}
+
+/** For every letter its side as seen from one person. */
+function sides(m, person) {
+    const { key } = m.people[person];
+    return Uint8Array.from(m.holding.facts, f => (f.senders.includes(key) ? FROM : f.parties.includes(key) ? TO
+        : f.senders.length && f.parties.length > f.senders.length ? BETWEEN : OPEN));
+}
+
+const seen = new WeakMap();
+/** The person the two sides of the figure belong to: the central one, or else the chosen one. */
+export function viewpoint(m, person) {
+    const about = m.ego ?? person;
+    if (about === null) return { about, side: null, one: 'all' };
+    if (about === m.ego) {
+        const side = m.egoSides;
+        return { about, side, one: !side.includes(FROM) ? 'to' : !side.includes(TO) ? 'from' : null };
+    }
+    if (!seen.has(m)) seen.set(m, new Map());
+    const known = seen.get(m);
+    if (!known.has(about)) known.set(about, sides(m, about));
+    return { about, side: known.get(about), one: null };
+}
+
+export const groupColour = (m, g) => (m.byPlace ? PLACE_HUES : HUES)[g] ?? (g === REST_GROUP ? REST_COLOUR : UNKNOWN_COLOUR);
+export const nameColour = (m, g) => (m.byPlace ? PLACE_NAMES : NAMES)[g] ?? '';
+
+const areas = new WeakMap();
+/** Countries and regions by letters. The three with most letters are named, the rest is a group. */
+export function areasOf(m) {
+    if (!areas.has(m)) areas.set(m, m.places.map((_, p) => p).filter(p => m.places[p].area).sort((a, b) => byWeight(m.places[a], m.places[b])));
+    return areas.get(m);
+}
+export const NAMED_AREAS = 3;
+
+/** The places a word of the address stands for, as numbers. */
+export function placesOf(m, word) {
+    const all = m.places.map((_, p) => p).filter(p => p !== m.noPlace);
+    const lacking = p => !m.places[p].at && !m.places[p].area;
+    const coloured = new Set(m.place.top.map(entry => m.placeAt.get(entry.key)));
+    switch (word) {
+    case REST: return all.filter(p => !coloured.has(p));
+    case UNMAPPED: return all.filter(lacking);
+    case UNMAPPED_REST: return all.filter(p => lacking(p) && !coloured.has(p));
+    case AREAS: return [...areasOf(m)];
+    case AREAS_REST: return areasOf(m).slice(NAMED_AREAS);
+    default: return m.placeAt.has(word) ? [m.placeAt.get(word)] : [];
+    }
+}
+/** The languages a word of the address stands for, as keys. */
+export function languagesOf(m, word) {
+    if (word !== REST) return [word];
+    const rest = m.languages.filter(entry => !m.language.top.some(top => top.key === entry.key)).map(entry => entry.key);
+    return m.joined ? [...rest, NONE] : rest;
+}
+
+/** One bit per part of the choice a letter fails, 0 means it is chosen. */
+export function filter(m, state) {
+    const fail = new Uint8Array(m.n);
+    const keep = (bit, test) => { for (let i = 0; i < m.n; i++) if (!test(i)) fail[i] |= bit; };
+    const among = (bit, letters) => { const inside = new Uint8Array(m.n); for (const i of letters) inside[i] = 1; keep(bit, i => inside[i]); };
+    if (state.person !== null) among(DIM.person, m.people[state.person].letters);
+    if (state.mention !== null) among(DIM.mention, m.holding.persons.get(state.mention).mentions);
+    if (state.placeNumbers) {
+        const inside = new Uint8Array(m.places.length);
+        for (const p of state.placeNumbers) inside[p] = 1;
+        keep(DIM.place, i => inside[m.placeOf[i]]);
+    }
+    if (state.topic !== null) among(DIM.topic, state.topic === NONE ? m.holding.facts.flatMap((f, i) => (f.topics.length ? [] : [i])) : m.holding.topics.get(state.topic).letters);
+    if (state.language !== null) { const keys = new Set(languagesOf(m, state.language)); keep(DIM.language, i => keys.has(m.holding.facts[i].language)); }
+    if (state.direction !== null) { const { side } = viewpoint(m, state.person); keep(DIM.direction, i => side[i] === state.direction); }
+    if (state.undated) keep(DIM.time, i => !m.year[i]);
+    else if (state.start) {
+        const { start } = datePeriod(state.start);
+        const { end } = datePeriod(state.end);
+        keep(DIM.time, i => { const { period } = m.holding.facts[i]; return period && period.start >= start && period.end <= end; });
+    }
+    return fail;
+}
+
+/** The exchange a letter belongs to, that with the chosen person where it has several recipients. */
+export function exchangeOf(m, i, person = null) {
+    const { senders, parties } = m.holding.facts[i];
+    const ego = m.holding.ego?.key;
+    const rows = [];
+    for (const from of senders) {
+        for (const to of parties) {
+            if (from === to) continue;
+            const row = m.holding.rowOf.get(from === ego ? to : to === ego ? from : [from, to].sort().join('\n'));
+            if (row && row.letters.includes(i)) rows.push(row);
+        }
+    }
+    const wanted = person === null ? null : m.people[person].key;
+    return rows.find(row => row.persons.includes(wanted)) || rows[0] || null;
+}
+
+/** Whether a text is a date of the calendar: 1884, 1884-07 or 1884-07-13. */
+export function isDate(text) {
+    if (!/^\d{4}(-\d{2}(-\d{2})?)?$/.test(text || '')) return false;
+    const { start } = datePeriod(text);
+    return Number.isFinite(start) && isoDay(start).startsWith(text);
+}

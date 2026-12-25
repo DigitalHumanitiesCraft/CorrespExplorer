@@ -1,0 +1,91 @@
+// One field for persons, places, topics, languages and dates.
+import { foldText, searchableText, wordsMatcher } from '../../js/utils.js';
+import { make } from './dom.js';
+import { datePeriod } from './holding.js';
+import { EMPTY, atPlace } from './explorer-state.js';
+import { compare, dateText, languageName, number, readSpan, t, topicLanguage } from './language.js';
+import { languageNames } from './explorer-words.js';
+
+const MOST = 9;
+
+/** Entries that fit the words, those whose name starts with the first word before others, then by weight. */
+export function findEntries(holding, query) {
+    const fits = wordsMatcher(query);
+    const first = foldText(query).split(/[\s,]+/)[0];
+    if (!first) return [];
+    const found = [];
+    const test = (list, entry, name, weight, other = '') => {
+        const text = searchableText(other ? `${name} ${other}` : name);
+        if (fits(text)) found.push({ list, key: entry.key, name, weight, start: text.split(/[\n\s,]+/).some(word => word === first) ? 2 : text.startsWith(first) ? 1 : 0 });
+    };
+    for (const p of holding.persons.values()) test(p.letters.length ? 'persons' : 'mentioned', p, p.name, p.letters.length || p.mentions.length);
+    for (const p of holding.places.values()) test('places', p, p.name, p.letters.length);
+    for (const p of holding.topics.values()) test('topics', p, p.name, p.letters.length, topicLanguage(p.key));
+    for (const p of holding.languages.values()) test('languages', p, languageName(p.key, p.name), p.letters.length, languageNames(p.key));
+    return found.sort((a, b) => b.start - a.start || b.weight - a.weight || compare(a.name, b.name));
+}
+
+/** The choices a query leads to, each with the number of letters it opens. */
+export function suggestions(m, query) {
+    const found = [];
+    const span = readSpan(query);
+    if (span) {
+        const { start } = datePeriod(span.from), { end } = datePeriod(span.to);
+        const count = m.holding.facts.filter(({ period }) => period && period.start >= start && period.end <= end).length;
+        if (count) found.push({ list: 'dates', name: span.from === span.to ? dateText(span.from) : t.explorer.span(dateText(span.from), dateText(span.to)), count, patch: { start: span.from, end: span.to } });
+    }
+    const patch = {
+        persons: key => ({ person: m.personAt.get(key) }), mentioned: key => ({ mention: key }), places: key => atPlace(key),
+        topics: key => ({ topic: key }), languages: key => ({ language: key })
+    };
+    for (const { list, key, name, weight } of findEntries(m.holding, query).slice(0, MOST)) found.push({ list, name, count: weight, patch: patch[list](key) });
+    return found;
+}
+
+export function createSearch(m, input, list, choose) {
+    let options = [], active = 0;
+    const show = () => {
+        const query = input.value.trim();
+        options = query ? suggestions(m, query) : [];
+        list.hidden = !query;
+        input.setAttribute('aria-expanded', String(Boolean(query)));
+        // Beside a long title the field stands so far right that the list has to begin before it
+        list.style.left = `${Math.min(0, innerWidth - 16 - list.offsetWidth - input.getBoundingClientRect().left)}px`;
+        list.replaceChildren(...options.map((option, i) => make('li', { id: `hit-${i}`, role: 'option', 'aria-selected': String(i === active),
+            on: { pointerdown: event => { event.preventDefault(); take(i); } } },
+        make('b', { title: option.name }, option.name), make('span', {}, t.explorer.kinds[option.list]), make('span', {}, number(option.count)))));
+        if (query && !options.length) list.append(make('li', { class: 'nothing', role: 'option', 'aria-disabled': 'true' }, t.explorer.nothing));
+        if (options.length) {
+            input.setAttribute('aria-activedescendant', `hit-${active}`);
+            list.children[active].scrollIntoView({ block: 'nearest' });
+        } else input.removeAttribute('aria-activedescendant');
+    };
+    const clear = () => { input.value = ''; active = 0; show(); };
+    const take = i => {
+        const option = options[i];
+        if (!option) return;
+        clear();
+        choose({ ...EMPTY, ...option.patch });
+    };
+    input.addEventListener('input', () => { active = 0; show(); });
+    input.addEventListener('focus', () => { if (input.value) show(); });
+    input.addEventListener('blur', () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); });
+    input.addEventListener('keydown', event => {
+        if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && options.length) {
+            event.preventDefault();
+            active = (active + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+            show();
+        } else if (event.key === 'Enter') take(active);
+        else if (event.key === 'Escape' && input.value) { event.stopPropagation(); clear(); }
+    });
+    return {
+        /** Names only what this holding has. */
+        label() {
+            const words = t.explorer.search;
+            const has = { persons: !m.pair, places: m.places.length > 1, topics: m.topics.length, dates: m.span };
+            const text = Object.keys(words).filter(kind => has[kind]).map(kind => words[kind]).join(', ');
+            input.placeholder = text && text[0].toUpperCase() + text.slice(1);
+            input.setAttribute('aria-label', input.placeholder);
+        }
+    };
+}
