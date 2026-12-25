@@ -40,11 +40,12 @@ Question: when, from where, with whom and in which languages was written, and by
 
 | Part | What it does |
 |---|---|
-| Figure of the years | letters from the central person above the line, letters to them below, divided by language, with the numbers of both sides at its end and the letters without a year before its beginning. When few letters are shown each is a tile of its own that opens the letter |
-| Rows of persons | the same figure in small for the persons with most letters, on the same axis |
+| Figure of the years | letters from the central person above the line, letters to them below, divided by language, with the numbers of both sides at its end and the letters without a year before its beginning. When few letters are shown each is a tile of its own that opens the letter. Two handles with typed years stand at the ends of the axis. In an exchange of two a bracket names the longest pause and its two days |
+| Rows of persons | the same figure in small for the persons with most letters, on the same axis, with both numbers. Beside an open list fewer persons with one number, and for a chosen person the number of letters that mention them |
 | Map | places of writing as circles by number, divided by the same colours, with a second map for the rest of the world. Letters without a point stand below it with their number |
-| Languages, topics | a bar with numbers, a line with the most frequent topics |
-| List and letter | appear in the lower left after a choice, the letter with date, places, topics, the letters before and after, and a button to the edition |
+| Languages, topics | a bar with numbers, the most frequent topics as rows on the same axis, and the number of letters without a topic |
+| List and letter | appear in the lower left after a choice. The large list can be sorted by date, person, place and language. A letter shows date, places, topics, the letters before and after, the way to all letters of the days around it, and a button to the edition |
+| Collected letters | a panel over both pages. Letters of several holdings are kept in the browser and saved as CSV, JSON or CMIF, letters of an own file only until the page is closed |
 
 Rules that hold on it:
 
@@ -53,7 +54,11 @@ Rules that hold on it:
 - Every part opens large in place and closes again with the choice kept.
 - Colour means language. Where one language has nearly all letters or fewer than half name one, colour means the place of writing, from a palette of its own. Where fewer than half have a place either, everything has one colour and the bar is absent.
 - Without a central person the figure has no lower side until a person is chosen. With two persons their exchange fills the page.
-- A part without data does not appear.
+- Several persons, places, topics or languages are joined with a plus at the other values once one is chosen. Values of one kind widen the choice, values of different kinds narrow it.
+- A hit of the search acts like a click. It replaces its own kind and keeps the rest, and its number is what the click opens within the present choice, zero included.
+- A pause lies between two letters dated to the day, and no less exactly dated letter may possibly lie between them. It is named from half a year on. Letters without a year stay visible beside it.
+- A part without data does not appear. Topics are the exception, because two testers could not tell a holding without topics from one that hides them, so the page says that none are recorded.
+- What stands over a page, the collected letters and the sources, leaves the choice under it untouched.
 - Years far from nearly all letters stand as a number beside the axis, so that a few letters do not press the others together.
 - Countries and regions get no point. Their letters are counted below the map.
 
@@ -68,7 +73,7 @@ Two fresh viewers, both language-model agents, compared the built page for Schuc
 | "Regionen" and "ohne Koordinaten" are not understood | one plain label for letters without an exact place |
 | "Baskisch" as a topic is read as the language of letters | marked as a language that is written about |
 
-The published page still does better: a menu names persons, places, time and topics, eight persons with one total instead of four with two numbers, a course over time for each topic, visible handles for the years, and export. The stacked chart without direction is understood faster.
+The viewers also found that the published page did better with a menu that names persons, places, time and topics, with eight persons, a course over time for each topic, visible handles for the years, and export. All but the menu were added afterwards, at the price of a denser start view with eleven small figures instead of four. The stacked chart without direction is still understood faster. The comparison has not been repeated since.
 
 ### Drafts before it
 

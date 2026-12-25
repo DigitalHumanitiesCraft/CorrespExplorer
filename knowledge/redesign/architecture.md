@@ -44,8 +44,12 @@ The application is one document, `docs/app/index.html`, with two pages. An addre
 | `holding.js` | identities, exchanges, choice, counts, neighbours, without the page or a language |
 | `entry*.js` | the entry: data and search, arrangement and drawing of the persons along time, the panels on the left |
 | `explorer*.js` | the page of a holding: model on top of `holding.js`, state, figure of the years, rows, map, single letter, search |
+| `collection.js`, `collected.js` | the kept letters and their panel |
+| `save.js`, `cmif-writer.js` | files from letters. CMIF is written so that the import reads the same letters again. Fields without a place in CMIF are named beside the button, and what the import normalizes is listed in `collected_check.py` |
+| `over.js`, `about.js` | panels over either page, the sources of the open holding |
+| `old-links.js` | translates addresses of the published application |
 | `dom.js` | builds elements, text never becomes markup |
-| `language.js`, `de.js`, `en.js`, `text-entry.js`, `text-explorer.js` | formats and the catalogues |
+| `language.js`, `de.js`, `en.js`, `text-entry.js`, `text-explorer.js`, `text-collected.js` | formats and the catalogues |
 
 An error of the import carries a code beside its German text (`failure` in `docs/js/utils.js`), and `de.js` and `en.js` hold the words for each code.
 
@@ -81,20 +85,20 @@ Two faults are repaired on the way. The key that joins mentions with corresponde
 
 A link holds the source of the holding, the choice, the enlarged part, the open letter and the language. Persons, places and topics stand in it by their authority or name, never by a position in the data. A value the holding does not know is ignored, and the rest is shown. A file of the reader stands in the address only as `source=file`, because no link can carry it. Every choice is one step back. The language chosen last stays on the way back.
 
-Not built yet: old addresses are to keep working. One tested function translates them. `person` and `partner` lead to the exchange, `subject`, `place`, `langs` and the year parameters to the corresponding choice, `letter` to the open letter, `view=map` and the place views to rows by place, `view=topics` to rows by topic, the comparison to its persons as rows, and removed views to the whole holding with the same choice. The pages `compare.html`, `briefwechsel.html`, `wissenskorb.html`, `atlas.html` and `start.html` lead to their successors. An unknown value is reported.
+Old addresses are translated by one tested function, `fromOldAddress` in `old-links.js`. No page calls it before the release, when the old pages become redirects. `person` and `partner` lead to the exchange, `subject`, `place`, `langs` and the year parameters to the corresponding choice, `letter` to the open letter, `view=map` and the place views to rows by place, `view=topics` to rows by topic, the comparison to its persons as rows, and removed views to the whole holding with the same choice. The pages `compare.html`, `briefwechsel.html`, `wissenskorb.html`, `atlas.html` and `start.html` lead to their successors. The function names every parameter that decided about letters and has no counterpart, and the page that calls it still has to show them.
 
-Links of the retired atlas are to regain their choice. The public version leads them to the overview and drops `from`, `to`, `place`, `day` and `year`, which have direct equivalents. The full list of parameters and redirects stands in `research-artefacts/redesign-2026-12/earlier-views/notes-late.md`. It comes from reading the code, and only the main redirects were followed in the browser.
+Links of the retired atlas regain their choice. The public version leads them to the overview and drops `from`, `to`, `place`, `day` and `year`, which have direct equivalents. The full list of parameters and redirects stands in `research-artefacts/redesign-2026-12/earlier-views/notes-late.md`. It comes from reading the code, and only the main redirects were followed in the browser.
 
 ## Security and privacy
 
 - Every value from data or from a service is escaped before it reaches the page, and links are limited to `http` and `https`.
 - `json` loads only files below `data/`, a list of files only names in its own folder.
 - No analytics, no keys, no fonts or libraries from other sites. The archive and the entry ask no other host. A web address as source is fetched from its server when the link is opened.
-- The identity of a local file is a hash of its bytes, so that a collection never mixes two sources.
+- Letters of a local file are never stored. Name, size and date of the file tell two of them apart while the page is open, so that a collection never mixes two sources.
 
 ## Tests
 
-Module tests in `verification/app/` run with `node --test`, import the production functions and use real letters. `mutations.mjs` breaks one rule after the other in a copy and expects a test to fail each time. `entry_check.py` and `explorer_check.py` use Playwright with a server of their own. The second counts the letters of holdings of every kind from their CMIF files without application code and compares them with what the page shows. For unnamed persons that count repeats the rule of the application and does not test it. `check_edition_copies.py` opens every copy and compares letters, years and places with the independent count. All take parts as arguments or run them side by side.
+Module tests in `verification/app/` run with `node --test`, import the production functions and use real letters. `mutations.mjs` breaks one rule after the other in a copy and expects a test to fail each time. `entry_check.py`, `explorer_check.py` and `collected_check.py` use Playwright with a server of their own. The second counts the letters of holdings of every kind from their CMIF files without application code and compares them with what the page shows. For unnamed persons that count repeats the rule of the application and does not test it. `check_edition_copies.py` opens every copy and compares letters, years and places with the independent count. All take parts as arguments or run them side by side.
 
 ## Risks
 
