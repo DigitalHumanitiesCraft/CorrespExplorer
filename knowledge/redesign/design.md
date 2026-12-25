@@ -40,7 +40,7 @@ Question: when, from where, with whom and in which languages was written, and by
 
 | Part | What it does |
 |---|---|
-| Figure of the years | letters from the central person above the line, letters to them below, divided by language, with the numbers of both sides beside the line at its end, marked by arrows up and down. The letters without a year are a column of the same scale on the same line, left of the first year. When few letters are shown each is a tile of its own that opens the letter. Two handles with typed years stand at the ends of the axis. In an exchange of two a bracket names the longest pause and its two days |
+| Figure of the years | letters from the central person above the line, letters to them below, divided by language, with the numbers of both sides beside the line at its end, marked by arrows up and down. What it cannot show is one line of numbers below it, letters without a year, letters between other people, letters without sender or recipient, and the few before or after the axis. When few letters are shown each is a tile of its own that opens the letter. Two handles with typed years stand at the ends of the axis. In an exchange of two a bracket names the longest pause and its two days |
 | Rows of persons | the same figure in small for the persons with most letters, on the same axis, with both numbers, ordered by their sum. Beside an open list fewer persons with one number, and for a chosen person the number of letters that mention them |
 | Map | places of writing as circles by number, divided by the same colours, with a second map for the rest of the world. Letters without a point stand below it with their number |
 | Languages, topics | a bar with numbers, the most frequent topics as rows on the same axis, and the number of letters without a topic |
@@ -49,13 +49,16 @@ Question: when, from where, with whom and in which languages was written, and by
 
 Rules that hold on it:
 
-- Underlined means that a click leads to what is named or counted. No other sign is used for it.
+- A link that stands alone is underlined. Values in lists, keys and rows have no line at rest, because a line under every value was a pattern of its own (operator, 25 December 2026). Under the pointer or the keyboard the row gets a light ground or the line. On the phone, where nothing answers a pointer, the names of persons and topics keep their line.
+- One number leads the page. After a choice it reads "447 von 11.576 Briefen" above the map, and the second number leads back to the whole holding.
+- In the small list date and place stand together before the names, as in the head of a letter. Behind the names a place would read as that of the recipient. The large list has a column for each.
 - A click chooses, and all parts follow at once. The chosen values stand as chips that take them away. Choosing the same again, Escape and the back button undo it. Steps from letter to letter are not steps of the history, so one step leads from any letter to the list.
 - Every part opens large in place and closes again with the choice kept.
-- Colour means language. Where one language has nearly all letters or fewer than half name one, colour means the place of writing, from a palette of its own. Where fewer than half have a place either, everything has one colour and the bar is absent.
+- The word "Farbe" before the bar says what colour stands for. Colour means language. Where one language has nearly all letters or fewer than half name one, colour means the place of writing, from a palette of its own. Where fewer than half have a place either, everything has one colour and the bar is absent.
 - Persons, places and languages stand by number, largest first. The remaining and the missing ones come last.
 - In the start view the height of a row grows with the root of its largest year, so that small exchanges stay readable. Within a row all years have one scale. Heights of two rows cannot be compared there, so no scale is written beside them. The enlarged rows and the phone have one common scale.
-- An empty box stands for letters without the central person, a half-filled one for letters without sender or recipient.
+- A row of the start view keeps the two most frequent colours of its letters, and all others are one light grey, named above the rows. Among chosen letters and in enlarged rows every colour is shown, because a colour left out could then be that of most letters.
+- Letters without the central person are in no bar and are counted below the figure. Chosen there, the figure and the rows show exactly these letters, without sides.
 - A year typed in full takes effect at once. An open letter always fits the choice above it, and a step to a letter outside gives up the part of the choice that does not fit. With one direction chosen no pause is named.
 - On the enlarged map every name has its number.
 - Without a central person the figure has no lower side until a person is chosen. With two persons their exchange fills the page.
@@ -74,7 +77,7 @@ Two fresh viewers, both language-model agents, compared the built page for Schuc
 | Criticised | Answer |
 |---|---|
 | No visible way to the list of letters | a link word beside the number of letters |
-| Names of persons do not look clickable | underlined like every other link |
+| Names of persons do not look clickable | underlined like every other link, taken back on the desktop the same day at the operator's word |
 | "Regionen" and "ohne Koordinaten" are not understood | one plain label for letters without an exact place |
 | "Baskisch" as a topic is read as the language of letters | marked as a language that is written about |
 
@@ -87,8 +90,8 @@ Five further viewers compared the denser page the same day for three holdings ([
 | colours of the places heavy and ugly | new palette of violet, orange, turquoise, wine red and lime |
 | order does not follow the numbers shown | ordered by number |
 | "25 andere" in the rows | left out, the letters stand beside the figure |
-| the block without a year looks like a stray piece | a column on the axis |
-| one empty box for two meanings | two marks |
+| the block without a year looks like a stray piece | a column on the axis, later a number below it |
+| one empty box for two meanings | two marks, later two numbers below the figure |
 | "Sprachen" above the bar of places | after the bar, as a line of its own |
 | Leipzig coloured but not on the map | found by its name ([data.md](data.md#coordinates)) |
 | up and down understood late | the words stand at the line with arrows |
@@ -171,10 +174,21 @@ Changed because of them:
 
 Kept although readers asked about it: the years stand to the right of their line, the frame around a letter without an exact day is wider than a box, and the name of the application is not explained on the screen. These belong in the help of Phase 5.
 
+Three further viewers, again language-model agents, saw only pictures of the calmer page, two for the desktop and two for the phone ([evaluation.md](evaluation.md#what-looks-clickable-without-lines)).
+
+| Criticised | Answer |
+|---|---|
+| the light grey of the rows is explained nowhere (all three) | named above the rows |
+| names give no sign on the phone (two of three) | underlined on the phone |
+| no way back to all letters seen beside "447 von 11.576 Briefen" (all three) | the second number is underlined |
+
 ## Visual rules
 
 - Position carries meaning first. Direction is above or below the line, colour is language or place and never both.
-- Ink blue is text and links. The five hues of languages and the five of places differ, so that no colour stands for a language in one holding and for a place in another. The five hues of places are at least 9 apart (OKLab, times 100) for people with red or green blindness, and 7 or more from every hue of a language. The smallest distance among the languages is that of green and blue for blue-yellow blindness, about 6.
+- Ink blue is text and links. The hues of languages and of places differ, so that no colour stands for a language in one holding and for a place in another.
+- Six languages have one colour in every holding, German blue, French red, Italian green, Spanish yellow, English light blue, Latin brown. Another language with a twentieth of the letters or more takes one of two spare colours, violet or pale green, which belong to no language. The rest is dark grey and "ohne Angabe" sand everywhere. Places are too many for fixed colours and take theirs by number. No choice changes a colour. `explorer_check.py colours` tests this on five holdings.
+- Brown is at least 13 from every other colour of the languages (OKLab, times 100, the three kinds of colour blindness included) and 8 from those of places, the spare colours 9 and 7. The light grey of the rows is at least 11 from the dark grey, from sand and from the pale tone of letters outside the choice.
+- The five hues of places are at least 9 apart (OKLab, times 100) for people with red or green blindness, and 7 or more from every hue of a language. The smallest distance among the languages is that of green and blue for blue-yellow blindness, about 6.
 - A position that encodes a value is never moved for legibility without a sign.
 - The axis is unbroken. A year without letters stays.
 - No line may be read as continuous contact. The base line of a row runs across the whole period, in the same pale tone in every row.
@@ -234,6 +248,24 @@ Verweise auf Dokumente, die es in diesem Ordner nicht gibt, etwa `atlas.md` und 
 Rückmeldungen und Antworten zum Atlas bis zum 24. Dezember 2026 gelten einer Seite, die es nicht mehr gibt. Sie bleiben im Wortlaut stehen.
 
 Die Sätze des Operators stehen hier wörtlich und vollständig, in der Folge, in der er sie gab, damit sie jeden Umbau überleben. Die Sätze vom 2026-11-14 stammen aus diktierten Eingaben, „Fuse“ ist als „Views“ zu lesen, „Staat“ als „Start“, Namen in eckigen Klammern sind ergänzt. Jeder Satz hat eine Zeile dazu, was daraus folgte und ob es am Bildschirm steht. „Am Bildschirm“ heißt bei den Einträgen vom November im Code am Stand `65ea4b8` vorhanden. Abgenommen hat der Operator nichts davon, seine Zustimmungen sind als solche genannt.
+
+### 2026-12-25, zur ruhigeren Seite
+
+Diese Sätze schrieb der Operator in einer anderen Session. Sie wurden von dort weitergegeben, und der letzte wurde in deren Verlauf nachgelesen:
+
+> ich finde die neue seite ganz gut. welche optimierungen siehst du?
+
+> sprachen sind zu viel unterstrichen? was ist wenn es keine sprach info gibt?
+
+> einheitliche und durchdachtw peojekt übergreifende farben sinnvill
+
+> sonst gut odee?
+
+> ich meinte farben nur innerhalb correspexplorere
+
+> ja, gib der CorrespExplorer-Session den Auftrag
+
+Folge: Der Auftrag umfasste sechs Punkte und dazu feste Farben und weniger Striche. Umgesetzt sind der Schreibort beim Datum, zwei Farben je Zeile, eine Zeile mit Zahlen statt Säule und Kästen, eine führende Zahl nach einer Wahl, das Wort „Farbe“ vor dem Balken, feste Farben für sechs Sprachen und Werte ohne Strich in Listen und Legenden. Die Namen der blassen Linien auf der Startseite erschienen schon vorher unter Zeiger und Pfeiltasten. Ohne Angaben zur Sprache steht die Farbe für den Schreibort. Eine Abnahme oder Freigabe ist das nicht.
 
 ### 2026-12-25, zu den beiden eingebauten Seiten
 

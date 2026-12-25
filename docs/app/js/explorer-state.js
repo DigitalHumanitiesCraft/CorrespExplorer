@@ -15,7 +15,7 @@ const PARTS = {
     direction: ['direction'], time: ['start', 'end', 'undated']
 };
 /** What the letters can be sorted by, a minus before it turns the order. */
-export const SORTS = ['date', 'person', 'place', 'language'];
+export const SORTS = ['date', 'place', 'person', 'language'];
 export const PART_NAMES = Object.keys(PARTS);
 const filled = value => (Array.isArray(value) ? value.length > 0 : value !== null && value !== false);
 export const hasPart = (state, part) => PARTS[part].some(key => filled(state[key]));

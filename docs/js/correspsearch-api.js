@@ -4,6 +4,7 @@
 
 import { parseAuthorityRef, parseGeoNamesRef, safeUrl, classifyDate, cleanId, buildIndices, failure } from './utils.js';
 import { API_DEFAULTS } from './constants.js';
+import { languageCodes } from './language-codes.js';
 
 const list = value => Array.isArray(value) ? value : value == null ? [] : [value];
 
@@ -299,8 +300,8 @@ function transformLetter(csLetter, index) {
         extractPlaceFromAction({ ...action, placeName }))).filter(Boolean);
     const notes = list(csLetter.note).flatMap(note => list(note?.ref));
     const textUrl = safeUrl(notes.find(ref => ref?.type?.includes('isAvailableAsTEIfile'))?.target);
-    const language = notes.find(ref => ref?.type?.includes('hasLanguage'));
-    const code = typeof language?.target === 'string' && language.target.split(/[:/#]/).at(-1);
+    const language = notes.find(ref => ref?.type?.includes('hasLanguage') && languageCodes(ref.target).length);
+    const [code] = languageCodes(language?.target);
     const mentions = notes.filter(ref => ref?.type?.includes('mentionsPerson')).map(ref => {
         const authority = parseAuthorityRef(ref.target);
         return { name: ref['#text'] || '', id: authority?.id || null, authority: authority?.type || null };

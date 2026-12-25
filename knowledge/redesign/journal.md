@@ -32,7 +32,9 @@ Known weaknesses of the built pages:
 
 - The height of a form on the entry page means nothing and is read as a rank.
 - An unknown value in a link is ignored without a word, although evaluation.md asks for a report.
-- The start view shows more than before and needs longer to be understood than the published one. All ten viewers of the second and third comparison said so.
+- The start view shows more than before and needs longer to be understood than the published one. All ten viewers of the second and third comparison said so. The calmer page of 25 December has not been compared yet.
+- Numbers in the rows and the large numbers beside the figure lead to letters, and no viewer expected it.
+- Where most letters have no year, as in "Leibniz 1889", the rows of persons are nearly empty although their numbers are large.
 - Letters without a place stand below the map in the Schuchardt archive, but only in the key of the colours with Brentano and Goethe.
 - The large list has 76 text elements, above the limit of 70.
 - A row of the page does not say whether the place of a letter comes from a number or from its name. Only the panel of sources gives their number.
@@ -63,6 +65,15 @@ Candidates for removal, not removed:
 Not read: the chapter "Chronologies of the Republic of Letters" in Hotson and Wallnig (2019), which probably uses rows on a shared time axis.
 
 ## Entries
+
+### 2026-12-25 A calmer page with one colour for each language
+
+- Trigger: six points of the operator with fixed colours and fewer lines, passed on by another session (design.md, Rückmeldungen).
+- Found: import counted `la` and `lat`, `de` and `deu`, `fr` and `fra` as different languages. In a list "Spitzer, Leo → Schuchardt, Leipzig" read as if Schuchardt were in Leipzig. The states after a choice had never been measured for density, and the choice of a language was over the limit before this step too.
+- Decided: six fixed colours and two spare ones for languages, two colours for each small row, numbers below the figure instead of a column and boxes. Beside a list stand fewer persons, so that the choice stays within the limit.
+- Rejected: a column of its own for the place in the small list, because it added one text to every row and broke the density limit.
+- Changed: `docs/app/`, `docs/js/language-codes.js`, `docs/js/cmif-parser.js`, `docs/js/correspsearch-api.js`, `verification/app/`, design.md, data.md, evaluation.md.
+- Evidence: `explorer_check.py` with three more holdings and the part `colours`, `mutations.mjs`, the tests of the published application, density of the start views and of two choices within the limit of 70.
 
 ### 2026-12-25 The tasks solved, the page compared again, places found by their name
 

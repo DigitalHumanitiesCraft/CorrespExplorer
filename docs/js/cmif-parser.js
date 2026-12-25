@@ -5,6 +5,7 @@
 import { isCorrespSearchUrl, fetchFromCorrespSearchUrl } from './correspsearch-api.js';
 import { parseAuthorityRef, parseGeoNamesRef, safeUrl, classifyDate, cleanId, buildIndices, isUnknownPlaceName, isUnnamedPerson, httpErrorMessage, failure, letterRecipients } from './utils.js';
 import { LANGUAGE_LABELS } from './constants.js';
+import { LANGUAGE_CODES_639_2, languageCodes } from './language-codes.js';
 
 const TEI_NS = 'http://www.tei-c.org/ns/1.0';
 
@@ -932,12 +933,6 @@ export function isNoDate(text) {
 }
 
 // ISO 639-2 codes of record descriptions, mapped to the codes of the label table
-const LANGUAGE_CODES_639_2 = {
-    ger: 'de', deu: 'de', eng: 'en', fre: 'fr', fra: 'fr', ita: 'it', spa: 'es', por: 'pt',
-    lat: 'la', hun: 'hu', dut: 'nl', nld: 'nl', cze: 'cs', ces: 'cs', pol: 'pl', rus: 'ru',
-    swe: 'sv', dan: 'da', nor: 'no', yid: 'yi', heb: 'he'
-};
-
 /**
  * Language of a letter described as a record: the first language of msContents/textLang
  */
@@ -960,23 +955,20 @@ function noteRefs(notes) {
 }
 
 /**
- * Language of the letter from the first hasLanguage ref of its notes
+ * Language of the letter, the first its notes name. It counts under this one, `further` keeps the others
  * @param {Element[]} notes - notes that are direct children of correspDesc
  */
 function extractLanguage(notes) {
+    const named = new Map();
     for (const ref of noteRefs(notes)) {
-        const type = ref.getAttribute('type') || '';
-        if (type.includes('hasLanguage')) {
-            const target = ref.getAttribute('target');
-            const code = extractLanguageCode(target);
+        if (!(ref.getAttribute('type') || '').includes('hasLanguage')) continue;
+        for (const code of languageCodes(ref.getAttribute('target'))) {
             // The edition's own label (ref text) names codes outside the shared table
-            return {
-                code,
-                label: LANGUAGE_LABELS[code] || ref.textContent.trim() || code
-            };
+            if (!named.has(code)) named.set(code, LANGUAGE_LABELS[code] || ref.textContent.trim() || code);
         }
     }
-    return null;
+    const [[code, label] = [], ...others] = named;
+    return code ? { code, label, ...(others.length && { further: others.map(([code, label]) => ({ code, label })) }) } : null;
 }
 
 /**
@@ -1034,32 +1026,6 @@ function extractMentions(notes) {
     }
 
     return mentions;
-}
-
-/**
- * Extract language code from target
- */
-function extractLanguageCode(target) {
-    if (!target) return null;
-
-    // Direct code (de, fr, en, etc.)
-    if (/^[a-z]{2,3}$/.test(target)) {
-        return target;
-    }
-
-    // Lexvo URL
-    const lexvoMatch = target.match(/lexvo\.org\/id\/iso639-3\/([a-z]{3})/);
-    if (lexvoMatch) return lexvoMatch[1];
-
-    // BCP 47 named as a web address, as in the Gauss and Bessel edition; region and script are dropped
-    const bcpMatch = target.match(/\/bcp47\/([a-z]{2,3})(?:-|$)/i);
-    if (bcpMatch) return bcpMatch[1].toLowerCase();
-
-    // HSA Language URL
-    const hsaMatch = target.match(/hsa\.languages#L\.(\d+)/);
-    if (hsaMatch) return `hsa-lang-${hsaMatch[1]}`;
-
-    return target;
 }
 
 /**

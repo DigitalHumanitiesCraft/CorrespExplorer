@@ -60,9 +60,9 @@ export function partiesOf(m, i) {
     return { from: senders, to: parties.filter(key => !senders.includes(key)) };
 }
 /** Who wrote to whom, in a line. The central person is named briefly, or not at all where all letters are theirs. */
-export function correspondents(m, i, { one }) {
+export function correspondents(m, i, { one }, isBrief = false) {
     const { from, to } = partiesOf(m, i), ego = m.holding.ego?.key, partner = m.partner === null ? null : m.people[m.partner].key;
-    const names = keys => (keys.length ? keys.map(key => (key === ego || key === partner ? surname(m.holding.nameOf(key)) : m.holding.nameOf(key))).join('; ') : t.explorer.unknown);
+    const names = keys => (keys.length ? keys.map(key => (key === ego || key === partner ? surname(m.holding.nameOf(key)) : isBrief ? m.holding.nameOf(key).replace(/^([^,]+, \p{L})[^,]*$/u, '$1.') : m.holding.nameOf(key))).join('; ') : t.explorer.unknown);
     if (one === 'to' && to.length === 1 && to[0] === ego) return names(from);
     if (one === 'from' && from.length === 1 && from[0] === ego) return names(to);
     return `${names(from)} → ${names(to)}`;

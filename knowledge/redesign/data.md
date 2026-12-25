@@ -157,6 +157,8 @@ What follows for the application:
 - Two correspondents have an authority without a number (letters 12206 and 11658), so the number is tested and never the authority.
 - One VIAF number (10370821) stands for two persons in the archive, Jacob Stürzinger and Eva Seifert. They count as one correspondent, and the application does not correct it.
 - Ladin is coded as `None` in the source and is a language.
+- Files write one language in several ways, `la` and `lat`, `de`, `deu` and `ger`, `de-AT`, or as a web address. `docs/js/language-codes.js` makes one code of them. A field with several languages ("la, de" in the letters of Leibniz) counts by the first, and the letter names them all. "en|de" and "de/fr" leave open which language it is and count as none, as one edition writes so on all its letters (Tieck 1937).
+- In "Leibniz 1889" the authority number of Leibniz rises by one from record to record in some thirty letters (118571250, 118571251 and on), which looks like a column filled in a spreadsheet. The application follows the numbers, so these letters count as letters between other people.
 - Geneva has coordinates in both coordinate tables and none in the letter file, which leaves 41 letters off the map until the archive too passes through `places.js`.
 - Letters loaded through correspSearch are not checked for implausible years, and their persons and places carry no precision. The redesign treats both ways of loading alike.
 - German words reach the data layer today, as labels of languages, partial dates and titles. They move to the interface before a second language is added.

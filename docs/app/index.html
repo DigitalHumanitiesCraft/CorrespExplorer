@@ -55,7 +55,7 @@
   <a id="others"></a>
 </template>
 <template id="explorer-page">
-  <p id="extent"></p>
+  <p id="extent" aria-live="polite"></p>
   <section id="place">
     <canvas id="map" tabindex="0" role="application"></canvas>
     <div id="map-labels"></div>
@@ -73,8 +73,8 @@
     <canvas id="years" tabindex="0" role="slider"></canvas>
     <div id="up" class="side"></div>
     <div id="down" class="side"></div>
-    <a id="undated"></a>
     <div id="ends"></div>
+    <p id="outside"></p>
   </section>
   <section id="persons"></section>
   <section id="topics"></section>

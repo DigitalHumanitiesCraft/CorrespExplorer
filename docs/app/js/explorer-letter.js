@@ -2,7 +2,7 @@
 import { isKnownPlace, safeUrl } from '../../js/utils.js';
 import { make } from './dom.js';
 import { NONE, neighbours, spokenName, surname } from './holding.js';
-import { number, t } from './language.js';
+import { languageName, number, t } from './language.js';
 import { FROM, TO, daysAround, exchangeOf } from './explorer-model.js';
 import { EMPTY, atPlace } from './explorer-state.js';
 import { languageWord, letterDate, lettersWord, partiesOf, spanText, topicWord } from './explorer-words.js';
@@ -18,10 +18,12 @@ export function letterView(m, i, { persons, link, step }) {
         m.pair || key === holding.ego?.key ? { ...EMPTY, direction: key === holding.ego?.key ? direction : 1 - direction } : { ...EMPTY, persons: [m.personAt.get(key)] })), ', ') : [words.unknown]);
     const received = [...new Set((letter.places_received || []).filter(isKnownPlace).map(place => place.name).filter(Boolean))];
     const place = f.place === NONE ? words.noPlace : link(m.places[m.placeOf[i]].name, { ...EMPTY, ...atPlace(f.place) });
+    const further = (letter.language?.further ?? []).map(one => languageName(one.code, one.label));
     const facts = [
         [letterDate(letter)],
-        received.length ? [place, ` → ${received.join(', ')}`] : [place],
-        ...(f.language === NONE ? [] : [[link(languageWord(m, f.language), { ...EMPTY, languages: [f.language] })]])
+        // Alone behind the names a place would read as that of the recipient
+        received.length ? [place, ` → ${received.join(', ')}`] : f.place === NONE ? [place] : [`${words.writtenIn} `, place],
+        ...(f.language === NONE ? [] : [[link(languageWord(m, f.language), { ...EMPTY, languages: [f.language] }), further.map(name => `, ${name}`)]])
     ];
     const own = safeUrl(letter.url), edition = safeUrl(holding.meta.sourceUrl) || safeUrl(holding.meta.publishers?.[0]?.url);
     const url = own || edition;

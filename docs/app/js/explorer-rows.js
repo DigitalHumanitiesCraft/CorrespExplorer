@@ -3,9 +3,9 @@
 import { button, make } from './dom.js';
 import { NONE, surname } from './holding.js';
 import { number, t } from './language.js';
-import { DIM, FROM, TO } from './explorer-model.js';
+import { DIM, FROM, OTHERS_COLOUR, TO, UNKNOWN_GROUP, isOutside } from './explorer-model.js';
 import { after, atPlace, hasPart, isChosen, without } from './explorer-state.js';
-import { FONT, countYears, drawBars, grid, prepare, rowScale } from './explorer-draw.js';
+import { FONT, countYears, drawBars, grid, mainGroups, prepare, rowScale } from './explorer-draw.js';
 import { chosenYears, geometry, gutter, isNarrow } from './explorer-figure.js';
 import { directionWord, languageWord, lettersWord, topicWord } from './explorer-words.js';
 
@@ -14,7 +14,7 @@ const LEAST_HEIGHT = 25, MOST_SPARE = 14, AIR = 8, AIR_EVEN = 5, EVEN_HEIGHT = 2
 const NAME_LINE = 18;
 const lineAbove = () => (isNarrow() ? NAME_LINE : 0), leastHeight = () => (isNarrow() ? NAME_LINE + 22 : LEAST_HEIGHT);
 const STEADY = 20;
-const BESIDE_LIST = 5, BESIDE_CHOSEN = 4;
+const BESIDE_LIST = 4, BESIDE_CHOSEN = 2;
 /** Room for the plus before a name. */
 const PLUS = 20;
 const PARTS = { persons: 'person', topics: 'topic', languages: 'language', places: 'place' };
@@ -32,6 +32,7 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
     const canvas = make('canvas', { class: 'rows', 'aria-hidden': 'true' }), names = make('div', { class: 'names' });
     const box = make('div', { class: 'rows-scroll' }, canvas, names);
     section.replaceChildren(head, box);
+    section.style.setProperty('--others', OTHERS_COLOUR);
     box.addEventListener('scroll', () => draw(), { passive: true });
     names.addEventListener('focusin', () => { if (!isOverview()) draw(); });
     let rows = [], scale = 1, shownKind = null, shownChosen = '', version = -1;
@@ -65,7 +66,11 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
         a list of letters persons have one number too, their sides stand in the enlarged part. */
     const isBrief = () => isOverview() && (shownKind === 'topics' || page.listing);
     /** So many persons stand beside a list of letters: the chosen ones and a few others. */
-    const mostRows = chosen => (isOverview() && page.listing && !rowsOf ? Math.max(BESIDE_LIST, chosen + BESIDE_CHOSEN) : Infinity);
+    const mostRows = chosen => (isOverview() && page.listing && !rowsOf ? (chosen ? chosen + BESIDE_CHOSEN : BESIDE_LIST) : Infinity);
+
+    /** The rows of the overview keep two colours each. Among chosen letters a colour left out could be that of most of them. */
+    const isCalm = () => isOverview() && !isChosen(page.state) && !m.plain;
+    const mainOf = item => (item.kept ??= mainGroups(m, item.letters));
 
     /** Without a central person a row shows what its person wrote above the line and received below it. */
     function lookOf(row) {
@@ -119,8 +124,8 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
         const H = box.clientHeight;
         if (!H) { rows = []; return; }
         // A row keeps its years outside chosen years or a direction as pale bars, every other choice leaves them out
-        const plain = !isChosen({ ...state, ...without(part), ...without('time'), ...without('direction') });
-        const measured = list.map(({ item, hits }) => ({ item, hits, counts: plain ? wholeOf(item) : counted(item, i => !(fail[i] & ~bit & ~DIM.time & ~DIM.direction)), low: Boolean(lookOf(item).one) }));
+        const plain = !isChosen({ ...state, ...without(part), ...without('time'), ...(isOutside(state.direction) ? {} : without('direction')) });
+        const measured = list.map(({ item, hits }) => ({ item, hits, counts: plain ? wholeOf(item) : counted(item, i => !(fail[i] & ~bit & ~page.pale)), low: Boolean(lookOf(item).one) }));
         const up = (row, k) => row.counts.maxUp * k, down = (row, k) => (row.low ? 0 : row.counts.maxDown * k);
         const size = (row, k) => Math.max(lowest, above + Math.ceil(up(row, k) + down(row, k)) + AIR);
         const total = (count, k) => { let sum = 0; for (let i = 0; i < count; i++) sum += size(measured[i], k); return sum; };
@@ -160,6 +165,9 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
             return placed;
         });
         names.style.height = `${y}px`;
+        // The grey for the other colours is named once, above the persons
+        const isLeftOut = ({ item }) => item.letters.some(i => m.group[i] !== UNKNOWN_GROUP && !mainOf(item).includes(m.group[i]));
+        if (kind === 'persons' && isCalm() && rows.slice(0, count).some(isLeftOut)) head.append(make('span', { class: 'others' }, t.explorer.others[m.byPlace ? 'places' : 'languages']));
         // While further rows are added in an enlarged part it stays where the last one was clicked
         if (isOverview() || before !== kind || (String([...chosen]) !== shownChosen && chosen.size < 2)) box.scrollTop = 0;
         shownChosen = String([...chosen]);
@@ -197,7 +205,9 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
     const columnWidth = () => (isNarrow() ? 68 : page.state.view ? 124 : 72);
     /** The upper side of a row comes first. A person receives what the central person wrote. */
     function columnsOf(kind) {
-        const { one } = page.look, words = t.explorer, isPerson = kind === 'persons';
+        const { one, side, own } = page.look, words = t.explorer, isPerson = kind === 'persons';
+        // Letters between other people have no direction
+        if (own && !side) return [];
         if (m.ego === null) return isPerson ? [[FROM, words.rowWrote], [TO, words.rowReceived]] : [];
         const both = isPerson ? [[FROM, words.rowReceived], [TO, words.rowWrote]] : [[FROM, directionWord(m, m.ego, FROM)], [TO, directionWord(m, m.ego, TO)]];
         return one ? both.filter(([direction]) => direction === (one === 'to' ? TO : FROM)) : both;
@@ -213,12 +223,12 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
         // For the keyboard an enlarged part has one row beyond each edge, so the tab key reaches it and scrolls on
         const beyond = isOverview() ? -8 : names.contains(document.activeElement) ? 30 : 0, seen = rows.filter(row => row.y + row.h > top - beyond && row.y < top + H + beyond);
         if (m.span) {
-            const geo = { ...geometry(W + (isNarrow() ? 16 : 0), page.domain, Boolean(state.view)), undatedX: null };
+            const geo = geometry(W + (isNarrow() ? 16 : 0), page.domain, Boolean(state.view));
             const years = chosenYears(state);
             let scaled = false;
             if (years) { g.fillStyle = 'rgb(217 229 234 / .55)'; g.fillRect(geo.x(years[0]), 0, (years[1] - years[0] + 1) * geo.w, H); }
             if (!isNarrow()) grid(g, geo, 0, H);
-            const cut = hasPart(state, 'time') || state.direction !== null || isCut;
+            const cut = hasPart(state, 'time') || (page.pale & DIM.direction && state.direction !== null) || isCut;
             for (const row of seen) {
                 const base = row.y - top + row.base;
                 if (isNarrow()) grid(g, geo, row.y - top + NAME_LINE + 2, row.y - top + row.h);
@@ -226,8 +236,8 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
                 const taken = widthOf(row.name) * (row.isOn ? 1.06 : 1) + (isCut ? PLUS : 0) < geo.x0 - 40 ? null : [row.y - top, row.y - top + row.h];
                 scaled ||= scale !== null && !isBrief() && !isNarrow() && row.y + row.h > top + 1 && rowScale(g, geo, base, scale, row.counts.maxUp, row.counts.maxDown, taken);
                 g.fillStyle = '#c3ced5'; g.fillRect(geo.x0, base - 0.5, geo.x1 - geo.x0, 1);
-                if (cut) drawBars(g, m, row.counts, geo, base, row.scale, true);
-                drawBars(g, m, cut ? counted(row.item, i => !fail[i] && (!isCut || row.isOn)) : row.counts, geo, base, row.scale);
+                if (cut) drawBars(g, m, row.counts, geo, base, row.scale, { pale: true });
+                drawBars(g, m, cut ? counted(row.item, i => !fail[i] && (!isCut || row.isOn)) : row.counts, geo, base, row.scale, { kept: isCalm() ? mainOf(row.item) : null });
             }
         }
         d3.select(names).selectAll('div').data(seen, row => row.id).join(enter => enter.append(row => make('div', {}, button('', () => page.choose(row.patch), { class: 'name', title: row.name })))).order()

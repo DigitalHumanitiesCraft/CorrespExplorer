@@ -82,7 +82,7 @@ const further = action => element('correspAction', { type: action.type === 'unbe
 function note({ language, mentions = {}, textUrl }) {
     const ref = (type, target, label, cert = null) => element('ref', { type: `cmif:${type}`, target, cert }, text(label));
     const refs = [
-        language && ref('hasLanguage', language.code, language.label),
+        ...(language ? [language, ...(language.further || [])] : []).map(({ code, label }) => ref('hasLanguage', code, label)),
         ...(mentions.persons || []).map(one => ref('mentionsPerson', personAddress(one), one.name, one.cert)),
         ...(mentions.places || []).map(one => ref('mentionsPlace', placeAddress(one), one.name)),
         ...(mentions.orgs || []).map(one => ref('mentionsOrg', personAddress(one), one.name)),

@@ -5,8 +5,10 @@ body[data-page="explorer"] {
   --land: #f3f6f5;
   --gutter: 178px;
 
-  /* One sign for every number that leads to what it counts. */
+  /* A link that stands alone is underlined. In lists, keys and rows a line under every value would be a pattern of its
+     own, there it comes with the pointer or the keyboard. */
   a.n, .more { text-decoration: underline; text-decoration-color: var(--faint); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  :is(.key, .names, .side) a.n:not(:hover, :focus-visible), #extent a.n:not(:hover, :focus-visible, b + a) { text-decoration-color: transparent; }
   a.n:hover, .more:hover { text-decoration-color: currentColor; }
 
   h1 { font: 700 18px/24px var(--serif); overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
@@ -14,7 +16,7 @@ body[data-page="explorer"] {
   /* The field gives way before the title is cut */
   #search { position: relative; flex: 0 1000 300px; min-width: 200px; margin: 0 auto; }
   #q { width: 100%; height: 28px; border: 0; border-radius: 4px; background: var(--hover); padding: 0 12px; }
-  #q::placeholder { color: var(--quiet); opacity: 1; }
+  #q::placeholder { color: var(--quiet); opacity: 1; text-overflow: ellipsis; }
   #hits { position: absolute; top: 34px; left: 0; width: 480px; max-height: 60vh; overflow: hidden; z-index: 30; background: var(--paper); box-shadow: 0 8px 30px rgb(20 38 61 / .22); border-radius: 4px; list-style: none; padding: 6px 0; }
   #hits li { display: flex; gap: 14px; padding: 7px 12px; cursor: pointer; }
   #hits li:is([aria-selected="true"], :hover):not(.nothing) { background: var(--hover); }
@@ -32,10 +34,13 @@ body[data-page="explorer"] {
   #unmapped { grid-area: 4 / 1; align-self: end; z-index: 1; }
   #extent { grid-area: 1 / 1 / 4 / 2; align-self: start; z-index: 2; padding: 14px 0 0 var(--edge); pointer-events: none; white-space: nowrap; text-shadow: 0 0 6px var(--land), 0 0 12px var(--land); font-weight: 600; font-size: 18px; line-height: 24px; }
   #extent a { pointer-events: auto; }
-  #extent :is(.n, strong) { display: block; width: max-content; font: 700 36px/46px var(--serif); letter-spacing: -.02em; text-underline-offset: 6px; }
+  #extent b { display: inline-block; font: 700 36px/46px var(--serif); letter-spacing: -.02em; }
+  &:not(.chosen, .pair) #extent > :is(.n, b) { display: block; width: max-content; }
+  &:is(.chosen, .pair) #extent > .n { margin-right: 12px; }
+  #extent > b:has(+ .n) { margin-right: 4px; }
+  &.pair #extent > b:has(+ span, + .grow) { margin-right: 12px; }
+  #extent .n { text-underline-offset: 6px; }
   #extent span { display: inline-block; margin: 2px 12px 0 0; }
-  &.chosen:not(.large) #extent :is(.n, strong), &.pair #extent :is(.n, strong) { font: inherit; letter-spacing: 0; text-underline-offset: 4px; }
-  &:is(.pair, .chosen:not(.large)) #extent :is(.n, strong) { display: inline; margin-right: 12px; }
   &:is(.pair, .chosen:not(.large)) #extent :is(span, .grow) { margin-top: 0; }
   #strip { grid-area: 1 / 2; margin: 14px var(--edge) 0 0; min-width: 0; }
   #time { grid-area: 2 / 2; position: relative; margin-top: 14px; }
@@ -68,17 +73,15 @@ body[data-page="explorer"] {
   .side .below::before { content: '↓ ' / ''; }
   .side a { pointer-events: auto; }
   .side .big { display: block; width: max-content; font: 700 26px/32px var(--serif); letter-spacing: -.01em; }
-  .side a.n:not(.big) { display: block; color: var(--quiet); margin-top: 4px; }
-  .side a.n:not(.big)::before { content: ''; display: inline-block; width: 8px; height: 10px; border: 1px solid var(--ink); margin-right: 7px; }
-  .side a.open::before { background: linear-gradient(to bottom right, transparent 50%, var(--ink) 50%); }
   .side .zero { display: block; color: var(--quiet); }
-  #undated { position: absolute; transform: translateX(-50%); line-height: 20px; color: var(--quiet); }
-  #pause { position: absolute; top: 0; height: 20px; line-height: 20px; white-space: pre; text-align: center; z-index: 2; padding: 0 5px; background: var(--paper); }
+  /* what the figure cannot show */
+  #outside { position: absolute; left: 0; right: var(--edge); bottom: 0; display: flex; flex-wrap: wrap; gap: 0 18px; padding: 4px 0 8px; line-height: 20px; color: var(--quiet); }
+  #ends { position: absolute; left: 0; right: var(--edge); }
   #ends a { position: absolute; bottom: 3px; color: var(--quiet); }
-  #ends .early { left: 0; }
-  /* The word below the column of the letters without a year stands on the lowest line */
-  #ends .above { bottom: 24px; }
-  #ends .late { right: var(--edge); }
+  #ends .late { right: 0; }
+  #outside:empty { padding: 0; }
+  #outside .most { color: var(--ink); font-weight: 600; }
+  #pause { position: absolute; top: 0; height: 20px; line-height: 20px; white-space: pre; text-align: center; z-index: 2; padding: 0 5px; background: var(--paper); }
 
   /* the handles at both ends of the years */
   .grip { position: absolute; top: 0; width: 24px; margin-left: -12px; cursor: ew-resize; touch-action: none; }
@@ -92,14 +95,16 @@ body[data-page="explorer"] {
   .rows-head { flex: none; position: relative; height: 24px; margin-right: var(--edge); line-height: 24px; font-weight: 600; }
   .rows-head .grow { color: inherit; font-weight: 600; }
   .rows-head .aside { margin-left: 18px; font-weight: 400; color: var(--quiet); }
+  .rows-head .others { position: absolute; left: var(--gutter); font-weight: 400; color: var(--quiet); }
+  .rows-head .others::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: var(--others); }
+  .rows-head:has(.aside) .others { display: none; }
   .side-word { position: absolute; right: 0; font-weight: 400; color: var(--quiet); }
   .rows-scroll { position: relative; flex: 1; min-height: 0; width: 100%; overflow-y: auto; scrollbar-width: none; }
   .rows { position: sticky; top: 0; pointer-events: none; z-index: 1; }
   .names { position: absolute; inset: 0 0 auto 0; }
   .names > div { position: absolute; left: 0; right: var(--edge); display: flex; align-items: center; }
-  .names .name { position: absolute; inset: 0; width: 100%; border-radius: 3px; white-space: nowrap; text-decoration: underline 1px var(--faint); text-underline-offset: 4px; }
+  .names .name { position: absolute; inset: 0; width: 100%; border-radius: 3px; white-space: nowrap; }
   .names .name:hover, .names .on .name { background: var(--hover); }
-  .names .name:hover { text-decoration-color: currentColor; }
   .names .on .name { font-weight: 600; }
   .names .name:focus-visible { outline-offset: -2px; }
   .names .off .name { color: var(--quiet); }
@@ -125,6 +130,7 @@ body[data-page="explorer"] {
   #letters { grid-column: 1; padding-left: var(--edge); display: flex; flex-direction: column; min-height: 0; }
   #letters-head { display: flex; align-items: center; gap: 14px; padding: 8px 0 10px; min-width: 0; }
   #letters-count { font: 700 26px/32px var(--serif); letter-spacing: -.01em; white-space: nowrap; }
+  #letters-count.back { font: inherit; letter-spacing: 0; color: var(--quiet); }
   #chosen { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
   #chosen button { display: flex; gap: 8px; background: var(--sea); border-radius: 4px; padding: 6px 10px; font-weight: 600; max-width: min(250px, 100%); white-space: nowrap; }
   /* Many chips stand below the number, beside it they would be a column */
@@ -140,10 +146,9 @@ body[data-page="explorer"] {
   .keeping .keep:disabled { text-decoration: none; }
   #letters-list { position: relative; list-style: none; padding: 0; }
   #letters-list li { position: absolute; left: 0; right: 6px; height: 28px; }
-  #letters-list a { display: block; height: 28px; line-height: 28px; padding-left: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #letters-list a { display: grid; grid-template-columns: 186px minmax(0, 1fr); column-gap: 12px; height: 28px; line-height: 28px; padding-left: 14px; white-space: nowrap; }
+  #letters-list span { overflow: hidden; text-overflow: ellipsis; }
   #letters-list a::before { content: ''; position: absolute; left: 0; top: 5px; width: 4px; height: 18px; background: var(--c); }
-  #letters-list time { display: inline-block; min-width: 82px; margin-right: 10px; }
-  :lang(en) & #letters-list time { min-width: 90px; }
   #letters-list :is(a:hover, .on a) { background: var(--hover); }
   #letters-list a:focus-visible { outline-offset: -2px; }
 
@@ -169,14 +174,14 @@ body[data-page="explorer"] {
     :is(#place, #unmapped) { display: none; }
     #letters { grid-area: 1 / 1 / 5 / 2; padding-top: 84px; }
   }
-  &.mapless.chosen:not(.large) #letters { padding-top: 44px; }
+  &.mapless.chosen:not(.large) #letters { padding-top: 68px; }
   &.yearless:not(.large) #persons { grid-row: 2 / 5; margin-top: 14px; }
 
   /* two correspondents: their exchange is the page */
   &.pair {
     #page { grid-template-rows: auto auto 74px minmax(0, 1fr); }
     #extent { padding-top: 14px; }
-    #strip { grid-area: 1 / 1 / 2 / 3; margin: 48px var(--edge) 0; }
+    #strip { grid-area: 1 / 1 / 2 / 3; margin: 68px var(--edge) 0; }
     #time { grid-area: 2 / 1 / 3 / 3; margin-left: var(--edge); }
     #place { grid-area: 4 / 1; margin-bottom: 0; }
     #unmapped { grid-area: 3 / 1; height: auto; padding-bottom: 6px; align-self: center; }
@@ -216,11 +221,10 @@ body[data-page="explorer"] {
     :is(#place, #unmapped) { display: none; }
     #letters { display: contents; }
     #letters-head { grid-area: 1 / 1; padding-inline: var(--edge); }
-    #letters-sort, #letters-list a { display: grid; grid-template-columns: 170px minmax(0, 1fr) minmax(0, 260px) 160px; column-gap: 20px; }
+    #letters-sort, #letters-list a { display: grid; grid-template-columns: 170px minmax(0, 260px) minmax(0, 1fr) 160px; column-gap: 20px; }
     #letters-sort { grid-area: 4 / 1; align-self: start; margin: 14px calc(var(--edge) + 6px) 4px var(--edge); padding-left: 14px; font-weight: 600; justify-items: start; }
     #letters-scroll { grid-area: 4 / 1 / 6 / 2; margin: 44px var(--edge) 42px; }
     #letters > .keeping { grid-area: 5 / 1; align-self: end; margin: 0 var(--edge); padding: 6px 0; }
-    #letters-list span { overflow: hidden; text-overflow: ellipsis; }
   }
   &.two[data-view="persons"] #time { grid-row: 3 / 6; }
   #zoom button { width: 32px; height: 32px; background: var(--paper); font-size: 18px; font-weight: 600; text-align: center; }
@@ -256,6 +260,11 @@ body[data-page="explorer"] {
     #origin > * { max-width: 100%; }
     .names > div { right: 0; }
     .rows-head { margin-right: 0; height: auto; }
+    .rows-head .others { position: static; display: block; }
+    /* Without a pointer nothing but the line says that a name leads on */
+    .names .name { text-decoration: underline 1px var(--faint); text-underline-offset: 4px; }
+    #strip .line { flex-wrap: wrap; row-gap: 6px; }
+    #strip .line > :first-child, #strip .bar { flex: 1 0 100%; }
     .rows-head .mentions { display: block; margin-left: 0; }
     #pause { height: 40px; }
     .names > div { align-items: start; line-height: 20px; }
@@ -264,16 +273,14 @@ body[data-page="explorer"] {
     #topics { padding-bottom: 14px; }
     .side { right: 16px; width: 82px; text-align: right; overflow-wrap: anywhere; }
     .side .big { margin-left: auto; }
-    #outside { top: 100%; left: 16px; width: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 14px; }
-    #ends .early { left: 16px; }
-    /* Beside the last year and its handle there is no room */
-    #ends .late { right: 6px; bottom: 46px; }
+    #outside { top: 100%; bottom: auto; left: 16px; right: 16px; }
     #letters-head { flex-wrap: wrap; }
     #chosen { order: 3; flex: 1 0 100%; }
     #page > #letters { order: 2; height: 320px; flex: none; padding-top: 0; }
     #page > #place { order: 3; height: 300px; flex: none; padding: 0; }
-    #page > #unmapped { order: 4; height: auto; }
-    #page > #persons { order: 5; height: 420px; flex: none; }
+    #page > #unmapped { order: 4; height: auto; padding-bottom: 4px; }
+    #letters-list a { grid-template-columns: 152px minmax(0, 1fr); column-gap: 8px; }
+    #page > #persons { order: 5; height: 446px; flex: none; }
     #topics { order: 6; }
     #foot { height: auto; flex-wrap: wrap; gap: 4px 16px; padding-block: 8px; }
     #origin { margin-left: 0; flex-wrap: wrap; gap: 4px 16px; }
@@ -287,8 +294,7 @@ body[data-page="explorer"] {
       #letters-sort { order: 3; width: auto; margin: 0 16px; padding: 0; display: flex; gap: 22px; }
       #letters-scroll { order: 4; flex: none; height: 70vh; margin: 0 16px; }
       #letters > .keeping { order: 5; margin: 0 16px; }
-      #letters-list a { grid-template-columns: 78px minmax(0, 1fr) 84px; column-gap: 10px; }
-      #letters-list time { min-width: 0; margin: 0; }
+      #letters-list a { grid-template-columns: 78px 84px minmax(0, 1fr); column-gap: 10px; }
       #letters-list a > :last-child { display: none; }
     }
   }

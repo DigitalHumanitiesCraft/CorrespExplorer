@@ -3,18 +3,24 @@
 import { axisYear, placeCoordinates, placeKey } from '../../js/utils.js';
 import { NONE, byDate, datePeriod, isoDay } from './holding.js';
 
-// Five hues, one grey for the remaining letters, one light grey for letters without the value. Languages and
-// places have hues of their own, so a colour never changes its meaning between two holdings.
-const HUES = ['#1f4478', '#e2482d', '#2a9d78', '#eda81c', '#4a9fdb'];
-const PLACE_HUES = ['#53348a', '#e97a4e', '#2ba3b0', '#942058', '#b9c93f'];
-// The same hues dark enough to be read as text on paper, land and sea.
-const NAMES = ['#1f4478', '#a83218', '#136048', '#7d5200', '#1a628f'];
-const PLACE_NAMES = ['#53348a', '#a8451f', '#0f6a75', '#942058', '#5f6312'];
+// A colour, and beside it the same dark enough to be read as text on paper, land and sea. A language has one
+// colour in all holdings. Any other language that matters in a holding takes one of the spare ones there, which
+// belong to no language. Places are too many for that, theirs go by number and are a set of their own.
+const LANGUAGE_HUES = {
+    de: ['#1f4478', '#1f4478'], fr: ['#e2482d', '#a83218'], it: ['#2a9d78', '#136048'], es: ['#eda81c', '#7d5200'],
+    en: ['#4a9fdb', '#1a628f'], la: ['#6b3f16', '#6b3f16']
+};
+const SPARE_HUES = [['#a540bb', '#8a2aa0'], ['#90b888', '#3f6238']];
+const PLACE_HUES = [['#53348a', '#53348a'], ['#e97a4e', '#a8451f'], ['#2ba3b0', '#0f6a75'], ['#942058', '#942058'], ['#b9c93f', '#5f6312']];
 const REST_COLOUR = '#66727d';
 const UNKNOWN_COLOUR = '#dbd2c3';
+/** All colours but the two most frequent of a small row, lighter than the rest and darker than what is not chosen. */
+export const OTHERS_COLOUR = '#a3afb8';
 
 const TOP = 5;
 const MIN_SHARE = 0.02;
+/** From this share on a language without a colour of its own takes a spare one. */
+const SPARE_SHARE = 0.05;
 /** From this share of one language on, colouring by language says nothing, the places of writing take over. */
 const ONE_LANGUAGE = 0.9;
 /** Below this share of letters with a value the colours would mostly say that none is recorded. */
@@ -43,16 +49,23 @@ export const DIM = { person: 1, place: 2, topic: 4, language: 8, time: 16, direc
 
 const byWeight = (a, b) => b.letters.length - a.letters.length || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 
+/** The most frequent languages with their colours, those without a fixed one only as far as the spare ones go. */
+function languageHues(sorted, known) {
+    const spare = SPARE_HUES.values();
+    return sorted.map(entry => LANGUAGE_HUES[entry.key] ?? (entry.letters.length >= known * SPARE_SHARE ? spare.next().value : undefined));
+}
+
 /** The five most frequent values keep a group of their own, if each has two percent of the letters with a value. */
-function group(entries, n) {
+function group(entries, n, coloursOf) {
     const known = entries.reduce((sum, entry) => sum + entry.letters.length, 0);
-    const top = [...entries].sort(byWeight).filter(entry => entry.letters.length >= known * MIN_SHARE).slice(0, TOP);
+    const sorted = [...entries].sort(byWeight).filter(entry => entry.letters.length >= known * MIN_SHARE), all = coloursOf(sorted, known);
+    const top = sorted.filter((_, at) => all[at]).slice(0, TOP), hues = all.filter(Boolean).slice(0, TOP);
     const of = new Uint8Array(n).fill(UNKNOWN_GROUP);
     for (const entry of entries) {
         const at = top.indexOf(entry);
         for (const i of entry.letters) of[i] = at < 0 ? REST_GROUP : at;
     }
-    return { top, of, first: top[0]?.letters.length ?? 0, known };
+    return { top, of, hues, first: sorted[0]?.letters.length ?? 0, known };
 }
 
 /** The years between which nearly all letters lie. A few letters far away would leave the others no room. */
@@ -108,8 +121,8 @@ export function createModel(holding) {
     const placeAt = numbers(places);
     holding.letters.forEach((letter, i) => { const key = placeKey(letter.place_sent); if (key && placeOf[i] !== noPlace && !placeAt.has(key)) placeAt.set(key, placeOf[i]); });
 
-    const language = group(languages, n);
-    const place = group(places.slice(0, -1), n);
+    const language = group(languages, n, languageHues);
+    const place = group(places.slice(0, -1), n, () => PLACE_HUES);
     // Fewer than one in a hundred without a language join the remaining letters instead of a part of their own.
     const joined = language.known > 0 && language.known < n && n - language.known < n * 0.01;
     if (joined) language.of.forEach((g, i) => { if (g === UNKNOWN_GROUP) language.of[i] = REST_GROUP; });
@@ -164,8 +177,14 @@ export function viewpoint(m, persons) {
     return { about, side: known.get(about), one: null };
 }
 
-export const groupColour = (m, g) => (m.byPlace ? PLACE_HUES : HUES)[g] ?? (g === REST_GROUP ? REST_COLOUR : UNKNOWN_COLOUR);
-export const nameColour = (m, g) => (m.byPlace ? PLACE_NAMES : NAMES)[g] ?? '';
+/** Where nothing is told apart by colour all letters have this one. */
+const PLAIN = [LANGUAGE_HUES.de];
+const huesOf = m => (m.plain ? PLAIN : (m.byPlace ? m.place : m.language).hues);
+export const groupColour = (m, g) => huesOf(m)[g]?.[0] ?? (g === REST_GROUP ? REST_COLOUR : UNKNOWN_COLOUR);
+export const nameColour = (m, g) => huesOf(m)[g]?.[1] ?? '';
+
+/** Letters without the central person have no side. They are counted below the figure and drawn only when chosen. */
+export const isOutside = direction => direction === BETWEEN || direction === OPEN;
 
 const areas = new WeakMap();
 /** Countries and regions by letters. The three with most letters are named, the rest is a group. */

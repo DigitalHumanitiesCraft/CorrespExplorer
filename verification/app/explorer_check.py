@@ -56,6 +56,17 @@ KINDS = {
     "both kinds of remaining letters, little room": "https://correspsearch.net/storage/avhumboldt/USA.xml",
     "one letter": f"{WEB}/arthur-schnitzler/schnitzler-cmif/main/1954_Schnitzler-an-Friedell.xml",
 }
+KINDS |= {
+    "letters in several languages": "Correspondence Metadata for Joseph von Hammer-Purgstall: Correspondence",
+    "mostly French and Latin": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0049",
+    "codes of three letters": "Die sozinianischen Briefwechsel",
+}
+LANGUAGE_FILES = (
+    "languages, many places beyond Europe",
+    "letters in several languages",
+    "mostly French and Latin",
+    "codes of three letters",
+)
 # Every place with a colour that stands on the map, and its largest circle, without a name there
 UNNAMED_CIRCLES = """() => {
   const { m, circles, shown } = window.explorerMap;
@@ -87,12 +98,14 @@ for (const target of [window, document]) {
 """
 NUMBERS = """() => [...document.querySelectorAll('#page a.n')].filter(a => a.offsetParent && !a.closest('#letter, #extent, #letters-sort, #pause'))
   .map(a => ({ text: a.innerText.replace(/\\s+/g, ' '), href: a.href, on: a.closest('.on') !== null }))"""
-# Names of rows without the line every other link has
-PLAIN_NAMES = """() => {
-  const line = getComputedStyle(document.querySelector('#page a.n:not(#extent a)')), names = [...document.querySelectorAll('.names .name')];
-  const same = e => ['textDecorationLine', 'textDecorationColor', 'textDecorationThickness', 'textUnderlineOffset'].every(key => getComputedStyle(e)[key] === line[key]);
-  return names.filter(e => !same(e)).map(e => e.textContent);
+# Values in lists, keys and rows have no line at rest, a link that stands alone has one
+WRONG_LINES = """() => {
+  const has = e => { const s = getComputedStyle(e); return s.textDecorationLine === 'underline' && !/, 0\\)$/.test(s.textDecorationColor); };
+  const all = (selector, wanted) => [...document.querySelectorAll(selector)].filter(e => e.checkVisibility() && !e.matches(':hover, :focus-visible') && has(e) !== wanted).map(e => `${wanted ? 'none' : 'line'} ${e.textContent}`);
+  return [...all('.names a, .names button, .key a, .side a, #extent > .n:first-child', false), ...all('#extent .more, #extent b + .n, #outside a, #ends a, #unmapped a, .rows-head .grow, #letters-head .grow', true)];
 }"""
+# What changes on a value under the pointer
+UNDER = "e => { const s = getComputedStyle(e); return [s.textDecorationColor, s.backgroundColor].join(' '); }"
 CUT = """() => {
   const seen = [...document.querySelectorAll('#page a, #page button, #page .zero, #strip span, #head *, #foot *')]
     .filter(e => e.checkVisibility() && !e.closest('.names, #letters-list, #letter, #map-labels'));
@@ -100,7 +113,7 @@ CUT = """() => {
     .map(e => e.id || e.textContent.slice(0, 40));
 }"""
 OVERLAP = """() => {
-  const texts = '#extent a, #extent strong, #extent span, #unmapped a, #unmapped > span, #letters-count, #chosen button, #strip .line > span:first-child, .keys a, .side a, .side .zero, #ends a, #undated, .rows-head > *, #letters-head > .grow, #letters-sort a, #map-word';
+  const texts = '#extent a, #extent b, #extent span, #unmapped a, #unmapped > span, #letters-count, #chosen button, #strip .line > span:first-child, .keys a, .side a, .side .zero, #ends a, #outside a, .rows-head > *, #letters-head > .grow, #letters-sort a, #map-word';
   const boxes = [...document.querySelectorAll(texts)].filter(e => e.checkVisibility() && e.textContent.trim()).map(e => [e.textContent.trim(), e.getBoundingClientRect(), e]);
   const out = [];
   boxes.forEach(([name, a, one], i) => { for (const [other, b, two] of boxes.slice(i + 1)) {
@@ -112,7 +125,7 @@ OVERLAP = """() => {
 
 
 # What stands where a name is missing, in the files used here
-UNNAMED = re.compile(r"^\W*$|^\W*(unbekannt|unknown|ukjent|anonym|N\. ?N\.)\W*$", re.IGNORECASE)
+UNNAMED = re.compile(r"^\W*$|^\W*(unbekannt|unknown|ukjent|anonym|N\.? ?N\.?)\W*$", re.IGNORECASE)
 
 
 NO_PLACE = re.compile(r"^\[?(unbekannt|unknown|ohne ort|(o\.\s*o|s\.\s*l)\.|\?)\]?$", re.IGNORECASE)
@@ -156,6 +169,18 @@ def year_of(date: ET.Element | None) -> int | None:
     )
 
 
+CODES = {"deu": "de", "ger": "de", "fra": "fr", "fre": "fr", "lat": "la", "ita": "it", "eng": "en"}
+
+
+def language_of(target: str) -> str | None:
+    """The first language a target names. "la, de" names two, "en|de" and "de/fr" leave open which it is."""
+    code = target.strip().split("/bcp47/")[-1] if "//" in target else target.strip()
+    if not code or re.search(r"\w\s*[|/]\s*\w", code):
+        return None
+    first = re.split(r"[\s,;]+", code)[0].split("-")[0].lower()
+    return CODES.get(first, first)
+
+
 class Letters:
     """The letters of a CMIF file as this script reads them."""
 
@@ -188,7 +213,7 @@ class Letters:
                     and "hasLanguage" in (ref.get("type") or "")
                     and not letter["language"]
                 ):
-                    letter["language"] = (ref.get("target") or "").split("/")[-1]
+                    letter["language"] = language_of(ref.get("target") or "")
             self.all.append(letter)
         self.drop_far_years()
 
@@ -318,14 +343,21 @@ class Reader:
         except TimeoutError:
             self.check(name, False, self.page.url)
 
-    def number(self, selector: str = "#letters-count") -> int:
+    def number(self, selector: str = "") -> int:
+        """The leading number, above the map or in an enlarged part in its head."""
+        selector = selector or ("#extent" if self.page.is_visible("#extent") else "#letters-count")
         words = self.page.text_content(selector) or ""
         found = re.search(r"\d[\d.]*", words)
         return int(found[0].replace(".", "")) if found else 0 if words == "Keine Briefe" else -1
 
     def shown(self) -> int:
-        """How many letters are chosen, where the list has no head of its own all of them."""
-        return self.number() if self.page.is_visible("#letters-head") else self.number("#extent")
+        """How many letters are chosen, or all of them where nothing is chosen."""
+        return self.number()
+
+    def outside(self, query: str) -> int:
+        """The number a link below the figure names for letters the figure cannot show."""
+        link = self.page.locator(f"#outside a[href*='{query}']")
+        return int(re.match(r"[\d.]+", link.inner_text())[0].replace(".", "")) if link.count() else 0
 
     def go(self, address: str) -> None:
         """Follow a link as a click does, without drawing the whole page anew."""
@@ -361,8 +393,16 @@ def check_links(r: Reader, name: str) -> None:
 
 
 def check_list_word(r: Reader, name: str, total: int) -> None:
-    """The word beside the number of all letters leads to all of them, from every state but their list itself."""
+    """The word beside the number of all letters leads to all of them, and beside a choice their number leads back."""
     page, word = r.page, r.page.locator("#extent .more:not([data-grow])")
+    if page.locator("#chosen button").count() and "list" not in r.state() and not word.count():
+        number = page.locator("#extent .n")
+        r.equal(
+            f"{name}, beside the number of the choice", int(re.sub(r"\D", "", number.inner_text())), total
+        )
+        number.click()
+        r.equal(f"{name}, back to all letters", (r.state(), r.shown()), ({}, total))
+        return
     if not word.count():
         there = page.is_visible("#letters-list a") and page.locator("#chosen button").count() == 0
         r.check(f"{name}, without the word the list is there", there or "list" in r.state(), page.url)
@@ -410,11 +450,6 @@ def check_order(r: Reader, name: str) -> None:
     below = page.evaluate("""() => { const [keys, words] = ['.keys', '.words'].map(s => document.querySelector(`#strip ${s}`)?.getBoundingClientRect());
       return !keys || !words || words.top >= keys.bottom; }""")
     r.check(f"{name}, the languages follow the key of the places", below)
-    marks = page.evaluate("""() => ['between', 'open'].map(kind => { const link = document.querySelector(`.side a.${kind}`);
-      return link && getComputedStyle(link, '::before').backgroundImage; })""")
-    r.check(
-        f"{name}, two kinds outside the exchange, two marks", not all(marks) or marks[0] != marks[1], marks
-    )
 
 
 def check_kind(r: Reader, names: list[str]) -> None:
@@ -427,7 +462,11 @@ def check_kind(r: Reader, names: list[str]) -> None:
         everybody = Counter(
             word for letter in letters.all for words in letter["sent"] + letter["received"] for word in words
         )
+        # By the number of the register, as one name can stand beside several numbers
+        numbered = Counter({word: n for word, n in everybody.items() if word.startswith("http")})
         central = everybody.most_common(1)[0][0]
+        if numbered and numbered.most_common(1)[0][1] * 10 > everybody[central] * 9:
+            central = numbered.most_common(1)[0][0]
         r.equal(f"{name}, all letters", r.number("#extent"), total)
         # Colours stand for something only where at least half of the letters have it
         placed = sum(
@@ -447,25 +486,25 @@ def check_kind(r: Reader, names: list[str]) -> None:
         undated = years.pop(None, 0)
         r.equal(
             f"{name}, without a year",
-            r.number("#undated") if page.is_visible("#undated") else 0,
+            r.outside("undated=1"),
             undated if years else 0,
         )
+        sides = {side: letters.count(side=side, about=central) for side in ("from", "to", "between", "open")}
+        r.equal(f"{name}, the sides hold all letters", sum(sides.values()), total)
+        if years and "no central person" not in name:
+            for side in ("between", "open"):
+                r.equal(f"{name}, {side}, below the figure", r.outside(f"direction={side}"), sides[side])
         if not years:
             r.check(f"{name} has no time axis", not page.is_visible("#time"))
             r.check(f"{name} says no year", not page.is_visible("#extent span"))
         check_order(r, name)
         check_links(r, name)
         start = page.url
-        r.equal(f"{name}, names without a line", page.evaluate(PLAIN_NAMES), [])
+        r.equal(f"{name}, lines below links", page.evaluate(WRONG_LINES), [])
         check_list_word(r, name, total)
         beside = f"start={years.most_common(1)[0][0]}" if years else f"person={quote(central, safe='')}"
         r.go(f"{start}&{beside}")
         if page.locator("#chosen button").count():
-            r.check(
-                f"{name}, a word for the list beside a choice",
-                page.is_visible("#extent .more:not([data-grow])"),
-                page.url,
-            )
             r.equal(f"{name}, beside a choice, over another", page.evaluate(OVERLAP), [])
             check_order(r, f"{name}, beside a choice")
             check_list_word(r, f"{name}, beside a choice", total)
@@ -630,7 +669,7 @@ def check_pauses(r: Reader) -> None:
     page, letters = r.page, archive()
     # Counted from the file: 193 letters, two of them without a date
     r.open(r.source("two persons, a long pause"))
-    r.equal("Gauss and Bessel", (r.shown(), r.number("#undated")), (193, 2))
+    r.equal("Gauss and Bessel", (r.shown(), r.outside("undated=1")), (193, 2))
     r.equal(
         "their longest pause",
         page.inner_text("#pause"),
@@ -714,7 +753,7 @@ def check_pauses(r: Reader) -> None:
     r.equal("another choice begins at the top", page.evaluate(top), 0)
     # Nobody wrote between 1915 and 1918, which the page says in words
     r.open(ARCHIVE, f"person={key_of('Menéndez Pidal')}&start=1915&end=1918")
-    r.equal("no letters", page.inner_text("#letters-count"), "Keine Briefe")
+    r.equal("no letters", page.inner_text("#extent"), "0 von 11.576 Briefen")
     r.equal("their row is still there", page.locator("#persons .on .name").count(), 1)
     # Letters without a topic, and a holding without any
     r.open(ARCHIVE, "start=1890")
@@ -1047,7 +1086,7 @@ def check_steps(r: Reader) -> None:
     before, count = r.state(), r.number()
     page.click("#ui a[lang=en]")
     r.equal("another language keeps the choice", (r.state(), r.number()), (before, count))
-    r.check("the words change", "letters" in page.text_content("#letters-count"))
+    r.check("the words change", " of 11,576 letters" in page.text_content("#extent"))
     r.equal(
         "no German word is left",
         re.findall(r"\b(?:Briefe|von|ohne|Sprachen|weitere)\b", page.inner_text("#page")),
@@ -1055,7 +1094,7 @@ def check_steps(r: Reader) -> None:
     )
     copied = r.window(DESKTOP)
     copied.goto(page.url)
-    copied.wait_for_selector("#letters-count")
+    copied.wait_for_selector("#letters-list a")
     r.equal("a copied link shows the same", copied.text_content("#letters"), page.text_content("#letters"))
     r.open(ARCHIVE, "person=nobody&place=nowhere&letter-language=fr&letter=none&view=chaos")
     r.equal("what is not known is ignored, the rest shown", r.number(), 1393)
@@ -1407,7 +1446,7 @@ def check_sorted(r: Reader) -> None:
     def column(name: str) -> list[str]:
         return page.evaluate(
             "n => [...document.querySelectorAll('#letters-list a')].sort((a, b) => parseFloat(a.parentNode.style.top) - parseFloat(b.parentNode.style.top)).map(a => a.children[n].textContent)",
-            {"person": 1, "place": 2}[name],
+            {"place": 1, "person": 2}[name],
         )
 
     seen = r.listed()
@@ -1419,7 +1458,7 @@ def check_sorted(r: Reader) -> None:
     seen = r.listed()
     # A year alone stands before its days, and with equal days the order stays
     r.check("the last day first", dates[seen[0]].startswith("1890-12"), dates[seen[0]])
-    for i, name in ((1, "person"), (2, "place")):
+    for i, name in ((1, "place"), (2, "person")):
         page.click(f"#letters-sort a >> nth={i}")
         r.equal(f"by {name}", r.state()["sort"], [name])
         up = column(name)
@@ -1473,6 +1512,53 @@ def check_archive(r: Reader) -> None:
     check_few_places(r)
 
 
+# The colours of the languages that have one of their own, written down here a second time on purpose
+FIXED = {
+    "Deutsch": "#1f4478",
+    "Französisch": "#e2482d",
+    "Italienisch": "#2a9d78",
+    "Spanisch": "#eda81c",
+    "Englisch": "#4a9fdb",
+    "Latein": "#6b3f16",
+}
+REST_COLOURS = {"übrige": "#66727d", "ohne Angabe": "#dbd2c3"}
+
+
+def check_colours(r: Reader) -> None:
+    """A language has the same colour in every holding, and a choice changes none."""
+    key = """() => Object.fromEntries([...document.querySelectorAll('.keys .key')].map(e =>
+      [e.querySelector('a').textContent.replace(/ [\\d.]+$/, ''), getComputedStyle(e).getPropertyValue('--c').trim()]))"""
+    seen: dict[str, set[str]] = defaultdict(set)
+    for source in (ARCHIVE, *(r.source(name) for name in LANGUAGE_FILES)):
+        r.open(source)
+        colours = r.page.evaluate(key)
+        r.check(f"{source}, coloured by language", len(colours.keys() & FIXED.keys()) >= 2, colours)
+        for name, colour in colours.items():
+            seen[name].add(source)
+            wanted = {**FIXED, **REST_COLOURS}.get(name)
+            r.check(
+                f"{source}, {name}",
+                colour == wanted if wanted else colour not in {*FIXED.values(), *REST_COLOURS.values()},
+                colour,
+            )
+        r.equal(f"{source}, no colour twice", len(set(colours.values())), len(colours))
+        whole = r.page.url
+        for link in r.page.evaluate(
+            "[...document.querySelectorAll('#persons .name')].slice(0, 4).map(a => a.href)"
+        ):
+            r.go(link)
+            chosen = r.page.evaluate(key)
+            lit = {n: c for n, c in chosen.items() if c != "#d3dbe0"}
+            r.check(f"{source}, a person chosen", lit.items() <= colours.items(), (lit, colours))
+        r.go(whole)
+    r.check(
+        "every fixed colour was seen twice",
+        all(len(seen[name]) > 1 for name in FIXED if name != "Spanisch"),
+        dict(seen),
+    )
+    r.check("a further language has a colour", "Hebräisch" in seen, dict(seen))
+
+
 def check_dates(r: Reader) -> None:
     """A period of a whole year or month reads as that, and a name for no place is none."""
     r.open(r.source("two persons, no map, one year"))
@@ -1487,11 +1573,19 @@ EXPOSE = ("explorer.js", "map = new PlaceMap(", "map = window.explorerMap = new 
 # So many of the largest files are opened for the names on their maps
 MANY = 40
 LABELS = 4
-GROUPS = [list(KINDS)[0:1], list(KINDS)[1:2], list(KINDS)[2:4], list(KINDS)[4:9], list(KINDS)[9:]]
+GROUPS = [
+    list(KINDS)[0:1],
+    list(KINDS)[1:2],
+    list(KINDS)[2:4],
+    list(KINDS)[4:9],
+    list(KINDS)[9:19],
+    list(KINDS)[19:],
+]
 PARTS: dict[str, Callable[[Reader], None]] = {
     **{f"kinds{i + 1}": partial(check_kind, names=names) for i, names in enumerate(GROUPS)},
     **{f"labels{i + 1}": partial(check_labels, part=i, parts=LABELS) for i in range(LABELS)},
     "archive": check_archive,
+    "colours": check_colours,
     "dates": check_dates,
     "ends": check_ends,
     "keeping": check_keeping,
@@ -1532,11 +1626,18 @@ MUTATIONS = [
         "if (spoken) parts.unshift(spoken);",
     ),
     (
-        "one mark for two kinds outside the exchange",
+        "letters between others are not counted below the figure",
         "kinds3",
+        "explorer-figure.js",
+        "sides[BETWEEN] && entry(",
+        "false && entry(",
+    ),
+    (
+        "a line below every value",
+        "kinds5",
         "explorer.css",
-        ".side a.open::before { background: linear-gradient(to bottom right, transparent 50%, var(--ink) 50%); }",
-        "",
+        "text-decoration-color: transparent; }",
+        "}",
     ),
     (
         "the word for the list leads elsewhere",
@@ -1630,7 +1731,7 @@ MUTATIONS = [
         "shownChoice === choice ? shownLetter : null",
         "shownLetter",
     ),
-    ("few places are a number", "archive", "explorer.js", "const FEW_PLACES = 3;", "const FEW_PLACES = 0;"),
+    ("few places are a number", "archive", "explorer.js", "FEW_BESIDE_LIST = 1;", "FEW_BESIDE_LIST = 0;"),
     (
         "the pause of one direction",
         "pauses",
@@ -1715,8 +1816,22 @@ MUTATIONS = [
         "letters without a year are lost",
         "kinds5",
         "explorer-figure.js",
-        "const lost = counts.up[0] + counts.down[0];",
-        "const lost = counts.up[0];",
+        "if (!m.year[i]) undated++;",
+        "if (!m.year[i]) continue;",
+    ),
+    (
+        "a language takes the colour of its rank",
+        "colours",
+        "explorer-model.js",
+        "LANGUAGE_HUES[entry.key] ?? (",
+        "PLACE_HUES[sorted.indexOf(entry)] ?? (",
+    ),
+    (
+        "a filter gives the colours anew",
+        "colours",
+        "explorer.js",
+        "link.style.setProperty('--c', lit[g] ? groupColour(m, g) : PALE);",
+        "link.style.setProperty('--c', lit[g] ? groupColour(m, groups.indexOf(g)) : PALE);",
     ),
     (
         "steps between letters pile up",
@@ -1823,7 +1938,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("parts", nargs="*", metavar="part", help=", ".join(PARTS))
     parser.add_argument("--files", type=Path, default=newest_files())
-    parser.add_argument("--mutations", action="store_true")
+    parser.add_argument("--mutations", nargs="?", const="1/1", metavar="part/parts")
     arguments = parser.parse_args()
     if not arguments.files or not (arguments.files / "manifest.json").exists():
         print("The files of the editions are missing, preprocessing/fetch_cmif_directory.py fetches them")
@@ -1842,9 +1957,11 @@ def main() -> int:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     start = partial(run, f"http://127.0.0.1:{server.server_port}", files, titles)
     if arguments.mutations:
+        part, parts = map(int, arguments.mutations.split("/"))
+        chosen = MUTATIONS[part - 1 :: parts]
         with ThreadPoolExecutor(5) as pool:
-            results = list(pool.map(lambda one: start(one[1], one[2:]), MUTATIONS))
-        for (name, *_), found in zip(MUTATIONS, results, strict=True):
+            results = list(pool.map(lambda one: start(one[1], one[2:]), chosen))
+        for (name, *_), found in zip(chosen, results, strict=True):
             print("found   " if found else "SURVIVED", name, "|", (found or [""])[0][:110].replace("\n", " "))
         return int(not all(results))
     with ThreadPoolExecutor(len(PARTS)) as pool:

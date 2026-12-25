@@ -8,9 +8,9 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import test from 'node:test';
 import { expandArchive } from '../../docs/app/js/archive.js';
-import { countYears, drawBars } from '../../docs/app/js/explorer-draw.js';
+import { PALE, countYears, drawBars, mainGroups } from '../../docs/app/js/explorer-draw.js';
 import { EARTH, createGeo, isInside, placeNumbers } from '../../docs/app/js/explorer-geo.js';
-import { AREAS, BETWEEN, FROM, GROUPS, INEXACT, OPEN, REST, REST_GROUP, TO, UNMAPPED, UNMAPPED_REST, areasOf, createModel, daysAround, exchangeOf, exchangeWith, filter, longestPause, viewpoint } from '../../docs/app/js/explorer-model.js';
+import { AREAS, BETWEEN, FROM, GROUPS, INEXACT, OPEN, OTHERS_COLOUR, REST, REST_GROUP, TO, UNMAPPED, UNMAPPED_REST, areasOf, createModel, daysAround, exchangeOf, exchangeWith, filter, groupColour, longestPause, viewpoint } from '../../docs/app/js/explorer-model.js';
 import { createOrder } from '../../docs/app/js/explorer-list.js';
 import { suggestions } from '../../docs/app/js/explorer-search.js';
 import { EMPTY, UNDATED, adding, after, atPlace, beyondFrame, inYears, isChosen, opening, readState, taking, writeState } from '../../docs/app/js/explorer-state.js';
@@ -19,6 +19,7 @@ import { NONE, datePeriod, isoDay, openHolding } from '../../docs/app/js/holding
 import { useLanguage } from '../../docs/app/js/language.js';
 import { locate, withPlaces } from '../../docs/app/js/places.js';
 import { matchesLetterFilters } from '../../docs/js/letter-filters.js';
+import { languageCodes } from '../../docs/js/language-codes.js';
 import { mentionKeyIn } from '../../docs/js/utils.js';
 
 globalThis.d3 = createRequire(import.meta.url)('../../docs/vendor/d3/d3.v7.min.js');
@@ -132,26 +133,45 @@ test('years, colours and letters without a year add up', () => {
     assert.deepEqual(m.language.top.map(entry => entry.key), ['de', 'fr', 'it', 'es', 'en']);
 });
 
-test('letters without a year have the size of the others, and the two kinds outside the exchange differ', () => {
-    /** Every box and every half box that is drawn, with its area. */
-    const drawn = (letters, side, undatedColumns = 1) => {
-        const boxes = [], g = { save() {}, restore() {}, rect() {}, clip() {}, fillRect: (x, y, w, h) => boxes.push({ x, area: w * h }), strokeRect: () => { g.outlines++; }, beginPath() {}, moveTo() {}, lineTo() {}, fill: () => { g.halves++; }, outlines: 0, halves: 0 };
-        const geo = { x0: 100, w: 8, x: year => 100 + (year - m.span[0]) * 8, undatedX: 20, undatedW: 8 * undatedColumns, undatedColumns };
-        const counts = countYears(m, letters, { side });
-        drawBars(g, m, counts, geo, 200, 4);
-        return { boxes, counts, outlines: g.outlines, halves: g.halves };
-    };
-    const area = boxes => boxes.reduce((sum, box) => sum + box.area, 0);
-    const letters = chosen({}), sides = Uint8Array.from(letters, () => FROM);
-    for (const columns of [1, 3]) {
-        const { boxes, counts } = drawn(letters, sides, columns), undated = boxes.filter(({ x }) => x < 100), dated = boxes.filter(({ x }) => x >= 100);
-        assert.ok(counts.up[0] > 100);
-        assert.ok(Math.abs(area(undated) / counts.up[0] - area(dated) / (letters.length - counts.up[0])) < 0.01, `${columns}`);
-    }
-    // The same letters as letters between other people and as letters without sender or recipient
-    const between = drawn(letters, sides.map(() => BETWEEN)), open = drawn(letters, sides.map(() => OPEN));
-    assert.ok(between.outlines > 50 && between.halves === 0, `${between.outlines} ${between.halves}`);
-    assert.equal(open.halves, open.outlines);
+/** Everything drawBars() draws, as colour and area. */
+const drawn = (letters, side, options) => {
+    const boxes = [], g = { save() {}, restore() {}, beginPath() {}, rect() {}, clip() {}, fillRect(x, y, w, h) { boxes.push({ colour: this.fillStyle, area: w * h }); } };
+    drawBars(g, m, countYears(m, letters, { side }), { x0: 0, x1: 9999, w: 8, x: year => (year - m.span[0]) * 8 }, 200, 4, options);
+    return boxes;
+};
+const areaOf = (boxes, colours) => boxes.filter(({ colour }) => colours.includes(colour)).reduce((sum, { area }) => sum + area, 0);
+
+test('the figure draws the dated letters of the central person only, the others are counted apart', () => {
+    const letters = chosen({}), dated = letters.filter(i => m.year[i]), sides = Uint8Array.from(letters, (_, i) => i % 4);
+    const all = drawn(letters, sides).reduce((sum, { area }) => sum + area, 0);
+    const own = dated.filter(i => sides[i] === FROM || sides[i] === TO).length;
+    // A gap of one pixel and four pixels for each letter
+    assert.ok(Math.abs(all / (7 * 4) - own) < 1, `${all / 28} ${own}`);
+    const counts = countYears(m, letters, { side: sides }), sum = list => list.reduce((a, b) => a + b, 0);
+    assert.equal(sum(counts.between), letters.filter(i => sides[i] === BETWEEN).length);
+    assert.equal(sum(counts.open), letters.filter(i => sides[i] === OPEN).length);
+});
+
+test('a small row keeps the two most frequent colours, and no letter is lost with the others', () => {
+    const letters = chosen({}), kept = mainGroups(m, letters);
+    assert.deepEqual(kept.map(g => m.language.top[g].key), ['de', 'fr']);
+    const whole = drawn(letters, m.egoSides), calm = drawn(letters, m.egoSides, { kept });
+    const colours = [0, 1, 2, 3, 4].map(g => groupColour(m, g));
+    assert.equal(areaOf(calm, colours.slice(2)), 0);
+    for (const colour of colours.slice(0, 2)) assert.ok(Math.abs(areaOf(calm, [colour]) - areaOf(whole, [colour])) < 0.01);
+    const others = [...colours.slice(2), groupColour(m, REST_GROUP)];
+    assert.ok(Math.abs(areaOf(calm, [OTHERS_COLOUR]) - areaOf(whole, others)) / areaOf(whole, others) < 0.02);
+    // The grey of a small row is neither that of the remaining values nor that of letters outside the choice
+    assert.ok(![groupColour(m, REST_GROUP), PALE].includes(OTHERS_COLOUR));
+    // Fewer than two languages leave fewer colours, never one that has no letter
+    assert.deepEqual(mainGroups(m, m.languages.find(({ key }) => key === 'it').letters).map(g => m.language.top[g].key), ['it']);
+});
+
+test('the codes of a language', () => {
+    const cases = { de: 'de', 'de-AT': 'de', ger: 'de', deu: 'de', lat: 'la', fra: 'fr', 'la, de': 'la de', 'en he': 'en he', 'en|de': '', 'de/fr': '', '': '', None: 'None',
+        'http://www.iana.org/bcp47/fr': 'fr', 'http://lexvo.org/id/iso639-3/ita': 'it' };
+    for (const [target, wanted] of Object.entries(cases)) assert.equal(languageCodes(target).join(' '), wanted, target);
+    assert.deepEqual(languageCodes(null), []);
 });
 
 test('at every step of the map each place stands in one circle, and nearer circles hold fewer places', () => {

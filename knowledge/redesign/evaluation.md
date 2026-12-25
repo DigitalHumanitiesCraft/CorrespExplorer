@@ -156,6 +156,10 @@ After the faults were repaired, three other fresh testers solved the tasks on st
 
 Each task was solved by one tester per round, so both sums are single runs and no medians. The testers of the second round were told to do one action at a time, those of the first bundled some. Since the builders now know these tasks, the six unknown tasks weigh more in the final judgement.
 
+### What looks clickable without lines
+
+On 25 December 2026 three fresh language-model agents, as historian, student with a phone and interaction designer, saw four pictures of the page after the lines under values had been taken away, Brentano and a chosen person of the Schuchardt archive on the desktop and the Schuchardt archive on the phone. All three were sure of the underlined links. Names of persons, topics and the words of the key they would "probably" try on the desktop and less so on the phone. The numbers in the rows and the large numbers beside the figure they would not have tried. All three read the first letter of the list rightly as written by Spitzer in Leipzig to Schuchardt, and all three took "447 von 11.576" rightly. The numbers in rows lead to one side of an exchange, which a click on the name and the numbers beside the figure reach as well. What was changed because of the answers stands in [design.md](design.md#what-viewers-said), and no viewer has seen the page since. The judgements stand in `verification/evaluation/results/clickable-2026-12-25.json`.
+
 ## Results so far
 
 Three sketched ideas were judged on 24 December 2026 by two critics with separate roles and a reader without prior knowledge, all of them language-model agents. Both critics recommended the rows by person independently and rejected the field of letters as a frame. Their objections and the answers to them stand in [design.md](design.md).

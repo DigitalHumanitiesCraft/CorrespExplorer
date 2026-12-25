@@ -3,10 +3,13 @@ import { make } from './dom.js';
 import { NONE } from './holding.js';
 import { compare, language, t } from './language.js';
 import { groupColour } from './explorer-model.js';
+import { isNarrow } from './explorer-figure.js';
 import { SORTS } from './explorer-state.js';
 import { correspondents, languageWord, letterDate, placeName } from './explorer-words.js';
 
 const LINE = 28;
+/** So many characters of the names fit in the small list. Beyond it first names are initials, or the recipient would be cut off. */
+const FITS = 34, FITS_NARROW = 20;
 
 /** All letters in the wanted order. What a letter lacks stands last in both directions, equal values by date. */
 export function createOrder(m) {
@@ -52,9 +55,12 @@ export function createList(page) {
         const from = Math.max(0, Math.floor(box.scrollTop / LINE) - beyond), to = Math.min(lines.length, Math.ceil((box.scrollTop + box.clientHeight) / LINE) + beyond);
         // For the keyboard there is one line beyond each edge. Lines stay while they are seen, or it would lose its place
         d3.select(list).selectAll('li').data(lines.slice(from, to).map((i, j) => ({ i, j: from + j })), d => d.i).join(enter => enter.append(({ i }) => {
-            const who = correspondents(m, i, page.look), place = placeName(m, i), all = `${who}, ${place}`, key = m.holding.facts[i].language;
-            const rest = isLarge ? [who, place, key === NONE ? t.explorer.noLanguage : languageWord(m, key)].map(text => make('span', { title: text }, text)) : [all];
-            const link = page.linkTo(make('a', { title: isLarge ? null : all }, make('time', {}, letterDate(m.holding.letters[i], { short: true })), rest), { ...page.state, letter: i });
+            const all = correspondents(m, i, page.look), who = isLarge || all.length <= (isNarrow() ? FITS_NARROW : FITS) ? all : correspondents(m, i, page.look, true), place = placeName(m, i), key = m.holding.facts[i].language;
+            // Date and place stand together before the names, like the head of a letter. Behind the names a place would read as
+            // that of the recipient
+            const date = letterDate(m.holding.letters[i], { short: true });
+            const parts = isLarge ? [[date], [place], [who], [key === NONE ? t.explorer.noLanguage : languageWord(m, key)]] : [[`${date}, ${place}`], [who, all]];
+            const link = page.linkTo(make('a', {}, parts.map(([text, title = text]) => make('span', { title }, text))), { ...page.state, letter: i });
             link.dataset.letter = i;
             link.style.setProperty('--c', groupColour(m, m.group[i]));
             return make('li', {}, link);

@@ -1,0 +1,40 @@
+{
+ "date": "2026-12-25",
+ "state": "working state before the commit that adds this file, without the three corrections named in design.md",
+ "question": "Which elements look clickable, what do the colours stand for, how many letters out of how many, who wrote the first letter where",
+ "viewers": "language-model agents in the named roles, one run each, four pictures and no other information",
+ "judgements": {
+  "historian": {
+   "underlined": "sure",
+   "names_desktop": "probably",
+   "names_phone": "probably, less confident",
+   "key_words": "probably",
+   "numbers_in_rows": "would not have tried",
+   "large_side_numbers": "would not have tried",
+   "light_grey": "not explained, guessed as other places",
+   "chosen": "447 of 11,576",
+   "first_letter": "Spitzer to Schuchardt, written in Leipzig, inferred"
+  },
+  "student with a phone": {
+   "underlined": "sure",
+   "names_phone": "probably",
+   "key_words": "probably, could be a key only",
+   "numbers_in_rows": "looks like plain text",
+   "large_side_numbers": "looks like plain text",
+   "light_grey": "not explained, guessed as a paler rest",
+   "chosen": "447 of 11,576",
+   "first_letter": "Spitzer to Schuchardt, written in Leipzig, inferred"
+  },
+  "interaction designer": {
+   "underlined": "clear",
+   "names_desktop": "most would try",
+   "names_phone": "fewer would try",
+   "key_words": "some would try on the desktop, hardly anyone on the phone",
+   "numbers_in_rows": "few would try",
+   "large_side_numbers": "almost nobody would try",
+   "light_grey": "not explained, probably a paler rest",
+   "chosen": "447 of 11,576",
+   "first_letter": "by Leo Spitzer to Schuchardt, Leipzig"
+  }
+ }
+}
