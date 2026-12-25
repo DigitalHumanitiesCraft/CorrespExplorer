@@ -42,9 +42,10 @@ Question: when, from where, with whom and in which languages was written, and by
 |---|---|
 | Figure of the years | letters from the central person above the line, letters to them below, divided by language, with the numbers of both sides beside the line at its end, marked by arrows up and down. What it cannot show is one line of numbers below it, letters without a year, letters between other people, letters without sender or recipient, and the few before or after the axis. When few letters are shown each is a tile of its own that opens the letter. Two handles with typed years stand at the ends of the axis. In an exchange of two a bracket names the longest pause and its two days |
 | Rows of persons | the same figure in small for the persons with most letters, on the same axis, with both numbers, ordered by their sum. Beside an open list fewer persons with one number, and for a chosen person the number of letters that mention them |
-| Map | places of writing as circles by number, divided by the same colours, with a second map for the rest of the world. Letters without a point stand below it with their number |
+| Map | places of writing as circles by number, divided by the same colours, with a second map for the rest of the world. Where the holding names places of receipt, the ways of the letters as curves, and rings for places that only received. Letters without a point or without a place of receipt stand below it with their number |
 | Languages, topics | a bar with numbers, the most frequent topics as rows on the same axis, and the number of letters without a topic |
 | List and letter | appear in the lower left after a choice. The large list can be sorted by date, person, place and language. A letter shows date, places, topics, the letters before and after, the way to all letters of the days around it, and a button to the edition |
+| Help | a panel over both pages with every sign as a small picture, the counting rules, what happens with own files, and the links to imprint, feedback and source code |
 | Collected letters | a panel over both pages. Letters of several holdings are kept in the browser and saved as CSV, JSON or CMIF, letters of an own file only until the page is closed |
 
 Rules that hold on it:
@@ -69,6 +70,9 @@ Rules that hold on it:
 - What stands over a page, the collected letters and the sources, leaves the choice under it untouched.
 - Years far from nearly all letters stand as a number beside the axis, so that a few letters do not press the others together.
 - Countries and regions get no point. Their letters are counted below the map.
+- A way is wide at the place of writing and narrow at the place of receipt, has the colour of most of its letters and bends to the right of its direction, so both directions between two places stay apart. Its width and its strength grow with the root of its letters. The first drawing gave all ways one strength, and Lavater with more than 20,000 letters was one dark patch.
+- The overview shows ways only where at least half of the letters name a place of receipt. Below that a few lines would look like the whole. The enlarged map shows them in every holding that has any.
+- Beside a chosen place its destinations bear their names and the number of letters that arrived there, and the name leads to these letters. A chosen way brings both its ends into the frame.
 
 ### What viewers said
 
@@ -182,6 +186,19 @@ Three further viewers, again language-model agents, saw only pictures of the cal
 | names give no sign on the phone (two of three) | underlined on the phone |
 | no way back to all letters seen beside "447 von 11.576 Briefen" (all three) | the second number is underlined |
 
+Two viewers of the corrected page and one of the ways followed on 25 December 2026, again language-model agents with pictures only.
+
+| Seen | Answer |
+|---|---|
+| the way back is found by both, and both read the light grey as further places or languages | kept |
+| on the desktop names, words of the key and numbers are still not read as clickable | open |
+| light grey ("weitere") and dark grey ("übrige") are not told apart | both signs stand in the help |
+| the curves are read as letters between places, width as number, colour as place of writing. The direction is read from the width with little certainty | the help names it, the tooltip writes it with an arrow |
+| the rings are a guess | in the help |
+| most destinations of a chosen place have no name | named with their numbers |
+| the net behind a chosen way distracts | paler |
+| search hint, last row and dates are cut on the phone | repaired, see [Phone](#phone) |
+
 ## Visual rules
 
 - Position carries meaning first. Direction is above or below the line, colour is language or place and never both.
@@ -206,7 +223,7 @@ German and English have the same standing. The first visit follows the browser, 
 
 ## Phone
 
-The parts stand below each other in one direction of scrolling. After a choice the list comes first, then figure, map, persons and topics.
+The parts stand below each other in one direction of scrolling. After a choice the list comes first, then figure, map, persons and topics. The search has a line of its own. Names stand above their bars, so the figure starts at the left edge and has the width to itself. The rows of persons end with a whole row, and the word above them leads to all.
 
 ## Accessibility
 

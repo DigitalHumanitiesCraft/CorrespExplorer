@@ -79,7 +79,7 @@ Built in `docs/app/` and checked by script on 25 December 2026: the entry with a
 
 Added the same day: the choice of several persons, topics, places or languages, sorting of the list, collecting and export (FR-08).
 
-Not built: sending and receiving places together in one view (FR-12). The translation of old addresses exists and takes effect with the release.
+Added the same day as well: the ways between places of writing and of receipt (FR-12), checked against an independent count of every pair of places in two holdings, and the help. The translation of old addresses exists and takes effect with the release.
 
 ## Decisions
 

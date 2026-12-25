@@ -63,7 +63,8 @@ Every figure, list, export and collection uses the same functions.
 8. A date counts in a unit of time only when it lies wholly inside it. A letter dated to a year counts in the year and in no month. Spans over several years, spans whose end lies before their beginning, single bounds and implausible years stand beside the axis with their number. The import, the entry and the counting script use one rule for this, and `check_edition_copies.py` compares them on every copy.
 9. A pause is never longer than the dates allow. A letter dated to a year fills the whole year.
 10. A central person is someone involved in at least half of the letters. Without one there is no "from" and "to".
-11. Totals are counted from the letters and never read from the statistics in a file.
+11. A letter with several places of receipt belongs to the way to each of them and counts once in every sum. A letter that arrived where it was written has no way. Letters without a place of receipt and those whose place has no point are counted apart.
+12. Totals are counted from the letters and never read from the statistics in a file.
 
 ## Uncertainty
 

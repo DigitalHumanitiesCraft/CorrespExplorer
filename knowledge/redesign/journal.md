@@ -31,9 +31,10 @@ Waiting for the operator:
 Known weaknesses of the built pages:
 
 - The height of a form on the entry page means nothing and is read as a rank.
-- An unknown value in a link is ignored without a word, although evaluation.md asks for a report.
 - The start view shows more than before and needs longer to be understood than the published one. All ten viewers of the second and third comparison said so. The calmer page of 25 December has not been compared yet.
-- Numbers in the rows and the large numbers beside the figure lead to letters, and no viewer expected it.
+- Numbers in the rows and the large numbers beside the figure lead to letters, and no viewer expected it. On the desktop this holds for names and the words of the key too.
+- The direction of a way is read from its width with little certainty.
+- In a holding with ways between hundreds of places, such as Lavater, single ways can only be followed after a choice.
 - Where most letters have no year, as in "Leibniz 1889", the rows of persons are nearly empty although their numbers are large.
 - Letters without a place stand below the map in the Schuchardt archive, but only in the key of the colours with Brentano and Goethe.
 - The large list has 76 text elements, above the limit of 70.
@@ -53,7 +54,7 @@ Not yet asked of the sources:
 - In which exchanges the gaps are so large that a comparison misleads.
 - How the CMIF file of the archive relates to the surviving papers. The correspondence of Theodor Linschmann is missing.
 - What a researcher should see when a letter stands in several editions.
-- Whether routes between places answer a question of researchers, now that a third of all records name the place of receipt.
+- Whether the ways between places, now built, answer a question of researchers.
 - The final criteria on steps and on unknown tasks can only be checked when all parts are built.
 
 Candidates for removal, not removed:
@@ -65,6 +66,16 @@ Candidates for removal, not removed:
 Not read: the chapter "Chronologies of the Republic of Letters" in Hotson and Wallnig (2019), which probably uses rows on a shared time axis.
 
 ## Entries
+
+### 2026-12-25 Ways of the letters, phone, help
+
+- Trigger: the remaining parts of Phase 5.
+- Found: 67 of 232 copies name a place of receipt on at least half of their letters, 118 on any. A number beside a destination that sums the drawn ways is too small, because letters written at a place without a point arrive there too, so arrivals are counted from the letters. The mutation run did not include the tests of the old addresses, so an error in them would have passed.
+- Decided: curves that narrow towards the place of receipt instead of arrows, ways in the overview only where most letters have one, the help as a panel with the signs as pictures instead of a page.
+- Rejected: one strength for all ways (dark patch with Lavater), two separate links for letters without and with an unlocated place of receipt beside other parts (two lines of links, density limit).
+- Corrected: a link with an unknown value now says so. On the phone search hint, dates and last row were cut.
+- Changed: `docs/app/`, `verification/app/`, design.md, specification.md, architecture.md, data.md, evaluation.md, plan.md.
+- Evidence: part `ways` of `explorer_check.py` compares every pair of places with a count of its own in the files of Weber and of Sauer and Seuffert, part `help` of `collected_check.py`, both mutation runs, `check_edition_copies.py` without a difference, density of the views with ways within the limit of 70.
 
 ### 2026-12-25 A calmer page with one colour for each language
 
