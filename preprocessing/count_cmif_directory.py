@@ -25,7 +25,9 @@ UNKNOWN = re.compile(
     r"|^(einen? )?unbekannte[nr]?( person)?$",
     re.IGNORECASE,
 )
-UNKNOWN_PLACE = re.compile(r"^\W*$|^\[?((ort )?unbekannt|unknown|ohne ort|(o\. ?o|s\. ?l)\.\??)\]?$", re.IGNORECASE)
+UNKNOWN_PLACE = re.compile(
+    r"^\W*$|^\[?((ort )?unbekannt|unknown|ohne ort|ort n\. ?e\.|(o\. ?o|s\. ?l)\.\??)\]?$", re.IGNORECASE
+)
 SPAN_START = ("from", "notBefore")
 SPAN_END = ("to", "notAfter")
 GEONAMES = re.compile(r"geonames\.org/(\d+)")
@@ -44,6 +46,11 @@ def local(node: ET.Element) -> str:
 
 def text(node: ET.Element) -> str:
     return " ".join("".join(node.itertext()).split())
+
+
+def by_name(node: ET.Element) -> str:
+    """The name of a place without the brackets of the editor, as the import reads it."""
+    return re.sub(r"^\[([^\[\]]*)\]$", r"\1", text(node)).strip()
 
 
 def person_key(node: ET.Element) -> str | None:
@@ -106,7 +113,7 @@ def split_years(years: Counter, ranged: Counter) -> tuple[dict[int, int], int]:
     return {y: kept[y] for y in sorted(kept)}, far.total()
 
 
-def count(folder: Path, located: set[str], item: tuple[str, dict]) -> dict:
+def count(folder: Path, located: set[str], sure: set[str], item: tuple[str, dict]) -> dict:
     source, record = item
     result = {
         "title": record["title"],
@@ -171,7 +178,9 @@ def count(folder: Path, located: set[str], item: tuple[str, dict]) -> dict:
                         elif name == "placeName" and kind == "received":
                             goal = goal or not UNKNOWN_PLACE.match(text(child))
                             number = GEONAMES.search(child.get("ref") or "")
-                            goal_mapped = goal_mapped or (number is not None and number[1] in located)
+                            goal_mapped = goal_mapped or (
+                                number[1] in located if number else by_name(child) in sure
+                            )
                         elif name == "placeName" and kind == "sent" and place is None:
                             place = child
                 received_at += goal
@@ -189,7 +198,7 @@ def count(folder: Path, located: set[str], item: tuple[str, dict]) -> dict:
                     placed += 1
                     places[text(place)] += 1
                     numbered += number is not None
-                    mapped += number is not None and number[1] in located
+                    mapped += number[1] in located if number else by_name(place) in sure
                 relations = {ref.get("type") or "" for ref in node.iter() if ref.get("type")}
                 languages += any("hasLanguage" in r for r in relations)
                 topics += any("mentionsSubject" in r for r in relations)
@@ -243,11 +252,12 @@ def main() -> None:
     arguments = parser.parse_args()
     manifest = json.loads((arguments.folder / "manifest.json").read_text(encoding="utf-8"))
     work = [item for item in manifest.items() if item[1]["status"] == 200]
-    located = {
-        n for n, p in json.loads(COORDINATES.read_text(encoding="utf-8"))["places"].items() if len(p) == 2
-    }
+    table = json.loads(COORDINATES.read_text(encoding="utf-8"))
+    located = {n for n, p in table["places"].items() if len(p) == 2}
     with ProcessPoolExecutor(6) as pool:
-        records = list(pool.map(partial(count, arguments.folder, located), work, chunksize=4))
+        records = list(
+            pool.map(partial(count, arguments.folder, located, set(table["byName"])), work, chunksize=4)
+        )
     arguments.output.with_name(arguments.output.stem + "-persons.json").write_text(
         json.dumps(persons_of(records), ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )

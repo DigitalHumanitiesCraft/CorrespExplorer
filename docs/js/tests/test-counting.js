@@ -103,7 +103,7 @@ export const CountingTests = {
                 const years = aggregatePlaceYears(all);
                 assertEqual(years.places.map(place => place.key).sort().join(), places, 'Orte nach Jahren');
                 assertEqual(years.withoutPlace, 5, 'Briefe ohne Ort nach Jahren');
-                for (const name of ['Unbekannt', 's. l.', 'S.l.', 'o. O.', 'o.O.', '[o. O.]', 'ohne Ort', 'Unknown', '?']) {
+                for (const name of ['Unbekannt', 's. l.', 'S.l.', 'o. O.', 'o.O.', '[o. O.]', 'ohne Ort', 'Ort n. e.', 'Unknown', '?']) {
                     assert(!isKnownPlace({ name }), `${name} ist kein Ort`);
                 }
                 for (const name of ['Region, Unbekannt', 'Oos', 'Stuttgart?']) assert(isKnownPlace({ name }), `${name} ist ein Ort`);

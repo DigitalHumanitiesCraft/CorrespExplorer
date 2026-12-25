@@ -275,11 +275,12 @@ class Reader:
             name = url.rsplit("/", 1)[-1]
             changes = [change for change in (EXPOSE, self.change) if change and change[0] == name]
             if changes:
-                code = (ROOT / "docs/app/js" / name).read_text(encoding="utf-8")
+                kind = name.rsplit(".", 1)[-1]
+                code = (ROOT / "docs/app" / kind / name).read_text(encoding="utf-8")
                 for _, old, new in changes:
                     assert code.count(old) == 1, f"the place to change is gone: {old}"
                     code = code.replace(old, new)
-                route.fulfill(body=code, content_type="text/javascript")
+                route.fulfill(body=code, content_type=f"text/{'css' if kind == 'css' else 'javascript'}")
             else:
                 route.continue_()
         elif url in self.files:
@@ -378,6 +379,44 @@ def check_list_word(r: Reader, name: str, total: int) -> None:
     r.check(f"{name}, no choice is left", set(r.state()) <= {"list"}, page.url)
 
 
+def check_order(r: Reader, name: str) -> None:
+    """Rows, key and bar follow the numbers that stand there, and each part says what it belongs to."""
+    page = r.page
+
+    def numbers(texts: list[str]) -> list[int]:
+        return [int(found[0].replace(".", "")) for text in texts if (found := re.search(r"[\d.]+$", text))]
+
+    rows = page.evaluate("""() => [...document.querySelectorAll('.names > div')].filter(row => !row.closest('[inert]') && !row.matches('.on'))
+      .map(row => [...row.querySelectorAll('a:not(.name), .zero')].map(e => e.textContent))""")
+    odd = [text for row in rows for text in row if not re.fullmatch(r"[\d.]+|keine", text)]
+    r.equal(f"{name}, a row holds numbers of its two sides only", odd, [])
+    # Beside a list of letters a row has one number, behind the name
+    names = page.evaluate("""() => [...document.querySelectorAll('.names > div:not(.on) .name')]
+      .filter(e => !e.closest('[inert]')).map(e => e.textContent)""")
+    sums = [sum(numbers(row or [name])) for row, name in zip(rows, names, strict=True)]
+    r.equal(f"{name}, rows by their numbers", sums, sorted(sums, reverse=True))
+    keys = page.evaluate(
+        """() => [...document.querySelectorAll('.keys a')].map(a => [a.textContent, a.href])"""
+    )
+    own = numbers([text for text, address in keys if not re.search(r"=_(rest|none)", address)])
+    r.equal(f"{name}, the key by its numbers", own, sorted(own, reverse=True))
+    r.check(
+        f"{name}, what is left stands last", all(re.search(r"=_(rest|none)", a) for _, a in keys[len(own) :])
+    )
+    bar = page.evaluate(
+        "() => [...document.querySelectorAll('#strip .bar i')].map(i => Number(i.style.flexGrow))"
+    )
+    r.equal(f"{name}, the bar has the parts of the key", bar, numbers([text for text, _ in keys]))
+    below = page.evaluate("""() => { const [keys, words] = ['.keys', '.words'].map(s => document.querySelector(`#strip ${s}`)?.getBoundingClientRect());
+      return !keys || !words || words.top >= keys.bottom; }""")
+    r.check(f"{name}, the languages follow the key of the places", below)
+    marks = page.evaluate("""() => ['between', 'open'].map(kind => { const link = document.querySelector(`.side a.${kind}`);
+      return link && getComputedStyle(link, '::before').backgroundImage; })""")
+    r.check(
+        f"{name}, two kinds outside the exchange, two marks", not all(marks) or marks[0] != marks[1], marks
+    )
+
+
 def check_kind(r: Reader, names: list[str]) -> None:
     for name in names:
         source = r.source(name)
@@ -414,6 +453,7 @@ def check_kind(r: Reader, names: list[str]) -> None:
         if not years:
             r.check(f"{name} has no time axis", not page.is_visible("#time"))
             r.check(f"{name} says no year", not page.is_visible("#extent span"))
+        check_order(r, name)
         check_links(r, name)
         start = page.url
         r.equal(f"{name}, names without a line", page.evaluate(PLAIN_NAMES), [])
@@ -427,6 +467,7 @@ def check_kind(r: Reader, names: list[str]) -> None:
                 page.url,
             )
             r.equal(f"{name}, beside a choice, over another", page.evaluate(OVERLAP), [])
+            check_order(r, f"{name}, beside a choice")
             check_list_word(r, f"{name}, beside a choice", total)
         r.go(start)
         # Persons, places and languages of the page, counted in the file
@@ -1462,6 +1503,41 @@ PARTS: dict[str, Callable[[Reader], None]] = {
     "words": check_words,
 }
 MUTATIONS = [
+    (
+        "rows by all their letters",
+        "kinds1",
+        "explorer-rows.js",
+        "b.sum - a.sum || b.hits",
+        "b.hits",
+    ),
+    (
+        "letters between others stand in the row",
+        "kinds5",
+        "explorer-rows.js",
+        "{ class: 'zero', title: words.none }, words.no)",
+        "{ class: 'zero' }, words.oneSided)",
+    ),
+    (
+        "the key keeps the order of the whole holding",
+        "kinds2",
+        "explorer.js",
+        "|| counts[b] - counts[a]);",
+        "|| a - b);",
+    ),
+    (
+        "the languages stand above the bar of the places",
+        "kinds3",
+        "explorer.js",
+        "if (spoken) parts.push(spoken);",
+        "if (spoken) parts.unshift(spoken);",
+    ),
+    (
+        "one mark for two kinds outside the exchange",
+        "kinds3",
+        "explorer.css",
+        ".side a.open::before { background: linear-gradient(to bottom right, transparent 50%, var(--ink) 50%); }",
+        "",
+    ),
     (
         "the word for the list leads elsewhere",
         "kinds5",

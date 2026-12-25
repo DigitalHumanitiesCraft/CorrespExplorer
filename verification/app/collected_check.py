@@ -59,7 +59,7 @@ AGAIN = """async ({ file, source }) => {
   const collection = createCollection({ storage: () => null, limit: Infinity });
   collection.addAll(data, data.letters.map((letter, i) => [String(i), letter]));
   const { letters } = await importCMIF(contentOf('xml', collection.all()));
-  const concluded = new Set(['lat', 'lon', 'area', 'records', 'recordsDiffer', 'sharedSignature', 'parallels',
+  const concluded = new Set(['lat', 'lon', 'area', 'foundByName', 'records', 'recordsDiffer', 'sharedSignature', 'parallels',
     'dateImplausible', 'signature', 'objectPids', 'category', 'label', 'precision', 'authority']);
   const wrong = [];
   const none = value => value === null || value === undefined || value === '' || value.length === 0;

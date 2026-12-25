@@ -5,13 +5,13 @@ import { NONE, byDate, datePeriod, isoDay } from './holding.js';
 
 // Five hues, one grey for the remaining letters, one light grey for letters without the value. Languages and
 // places have hues of their own, so a colour never changes its meaning between two holdings.
-const HUES = ['#1f4478', '#e2482d', '#2a9d78', '#eda81c', '#62b0e3'];
-const PLACE_HUES = ['#194d19', '#9d349d', '#e0afa3', '#8d7f44', '#452137'];
+const HUES = ['#1f4478', '#e2482d', '#2a9d78', '#eda81c', '#4a9fdb'];
+const PLACE_HUES = ['#53348a', '#e97a4e', '#2ba3b0', '#942058', '#b9c93f'];
 // The same hues dark enough to be read as text on paper, land and sea.
 const NAMES = ['#1f4478', '#a83218', '#136048', '#7d5200', '#1a628f'];
-const PLACE_NAMES = ['#194d19', '#8c2a8c', '#8a4c3e', '#625722', '#452137'];
-const REST_COLOUR = '#7f8a93';
-const UNKNOWN_COLOUR = '#b3bdc4';
+const PLACE_NAMES = ['#53348a', '#a8451f', '#0f6a75', '#942058', '#5f6312'];
+const REST_COLOUR = '#66727d';
+const UNKNOWN_COLOUR = '#dbd2c3';
 
 const TOP = 5;
 const MIN_SHARE = 0.02;

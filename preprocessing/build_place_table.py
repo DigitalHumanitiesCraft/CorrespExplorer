@@ -9,6 +9,9 @@ A place is also found by its other names. Those are kept that a file uses for th
 knows for it, with the main name of GeoNames, because its list of names alone is not reliable ("Genua"
 stands there for Geneva).
 
+Many files name a place without a GeoNames number. Such a place is found by its name where nearly all
+letters that carry this name together with a number mean one and the same town.
+
 The report beside the output lists what a person has to judge: numbers without coordinates, areas,
 and numbers that contradict the name in the file.
 
@@ -45,6 +48,9 @@ JOINED = {
 SEAT = re.compile(rb"\tP\tPPL(C|A|A2)\t")
 # The first-level divisions of Slovenia are its municipalities
 MUNICIPALITIES = {"SI"}
+# A name stands for a town when at least so many letters give it a number, and this share the same town
+SURE_LETTERS = 20
+SURE_SHARE = 0.99
 AREA = re.compile(r"^(CONT|PCL.*|ADM1H?|RGNH?|RGNE|TERR|ZN|OCN|SEA|ISLS)$")
 
 
@@ -81,6 +87,11 @@ def plain(name: str) -> str:
 def parts_of(written: str) -> list[str]:
     """The name as written, and its parts beside a comma, bracket or bar."""
     return [written, *re.split(r"[,(/\[\];|?)]", written)]
+
+
+def unbracketed(name: str) -> str:
+    """The name without the brackets by which an editor supplies it, as the import reads it."""
+    return name[1:-1].strip() if re.fullmatch(r"\[[^\[\]]*\]", name) else name
 
 
 def same_name(written: str, known: set[str]) -> bool:
@@ -176,6 +187,20 @@ def main() -> None:
         if len(names) > 1:
             other_names[number] = sorted(names.values())
 
+    # Several numbers of one town count together, the most used one stands for them
+    of_name: dict[str, Counter] = {}
+    for number in places:
+        for name, letters in written(number).items():
+            if "?" not in name:  # a doubted place is not made certain
+                of_name.setdefault(unbracketed(name), Counter())[number] += letters
+    sure: dict[str, str] = {}
+    for name, numbers in sorted(of_name.items()):
+        main, _ = min(numbers.items(), key=lambda item: (-item[1], int(item[0])))
+        same = sum(n for number, n in numbers.items() if not far(places[number], places[main], 0.3))
+        known = plain(name) in names_of(rows[JOINED.get(main, main)])
+        if known and len(places[main]) == 2 and same >= SURE_LETTERS and same >= SURE_SHARE * numbers.total():
+            sure[name] = main
+
     # A number contradicts its name when the name fits another used number far away and not this one
     by_name: dict[str, list[str]] = {}
     for number in places:
@@ -195,12 +220,15 @@ def main() -> None:
         "license_url": "https://creativecommons.org/licenses/by/4.0/",
         "retrieved": arguments.retrieved,
         "format": "GeoNames number: [lat, lon] or, for an area, [lat, lon, feature code]. "
-        "names: the names files and GeoNames use for a number, where there are several",
+        "names: the names files and GeoNames use for a number, where there are several. "
+        "byName: the number for a name that files give without one",
     }
     arguments.output.parent.mkdir(parents=True, exist_ok=True)
     arguments.output.write_text(
         json.dumps(
-            {"meta": meta, "places": places, "names": other_names}, ensure_ascii=False, separators=(",", ":")
+            {"meta": meta, "places": places, "names": other_names, "byName": sure},
+            ensure_ascii=False,
+            separators=(",", ":"),
         )
         + "\n",
         encoding="utf-8",

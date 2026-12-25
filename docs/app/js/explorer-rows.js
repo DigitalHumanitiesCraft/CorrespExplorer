@@ -3,7 +3,7 @@
 import { button, make } from './dom.js';
 import { NONE, surname } from './holding.js';
 import { number, t } from './language.js';
-import { BETWEEN, DIM, FROM, OPEN, TO } from './explorer-model.js';
+import { DIM, FROM, TO } from './explorer-model.js';
 import { after, atPlace, hasPart, isChosen, without } from './explorer-state.js';
 import { FONT, countYears, drawBars, grid, prepare, rowScale } from './explorer-draw.js';
 import { chosenYears, geometry, gutter, isNarrow } from './explorer-figure.js';
@@ -14,7 +14,7 @@ const LEAST_HEIGHT = 25, MOST_SPARE = 14, AIR = 8, AIR_EVEN = 5, EVEN_HEIGHT = 2
 const NAME_LINE = 18;
 const lineAbove = () => (isNarrow() ? NAME_LINE : 0), leastHeight = () => (isNarrow() ? NAME_LINE + 22 : LEAST_HEIGHT);
 const STEADY = 20;
-const BESIDE_LIST = 6, BESIDE_CHOSEN = 4;
+const BESIDE_LIST = 5, BESIDE_CHOSEN = 4;
 /** Room for the plus before a name. */
 const PLUS = 20;
 const PARTS = { persons: 'person', topics: 'topic', languages: 'language', places: 'place' };
@@ -82,6 +82,15 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
     const counted = (row, test = null) => { const { side, one } = lookOf(row); return countYears(m, row.letters, { side, one, test }); };
     const wholeOf = row => { if (!wholes.has(row.id)) wholes.set(row.id, counted(row)); return wholes.get(row.id); };
 
+    /** What the numbers of a row say together: with two sides the letters of both, not those to other people. */
+    function sumOf({ item, hits }, bit) {
+        const { side, one } = lookOf(item);
+        if (isBrief() || !side) return hits;
+        let sum = 0;
+        for (const i of item.letters) if (!(page.fail[i] & ~bit) && side[i] <= TO && (!one || side[i] === (one === 'to' ? TO : FROM))) sum++;
+        return sum;
+    }
+
     function layout() {
         const { state, fail } = page, kind = kindOf(state.view), above = lineAbove(), lowest = leastHeight();
         if (!kind) { rows = []; shownKind = null; return; }
@@ -102,8 +111,9 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
             // A chosen value stays in sight where the rest of the choice leaves it no letter
             if (hits || chosen.has(item.value)) list.push({ item, hits });
         }
-        // Chosen rows stand first, so all of them are seen
-        list.sort((a, b) => chosen.has(b.item.value) - chosen.has(a.item.value) || b.hits - a.hits || b.item.letters.length - a.item.letters.length);
+        // Chosen rows stand first, so all of them are seen, the others by the numbers that stand in the row
+        for (const row of list) row.sum = sumOf(row, bit);
+        list.sort((a, b) => chosen.has(b.item.value) - chosen.has(a.item.value) || b.sum - a.sum || b.hits - a.hits || b.item.letters.length - a.item.letters.length);
         drawHead(kind, list.filter(({ item, hits }) => hits && item.value !== NONE).length);
         if (rowsOf) section.style.height = `${head.offsetHeight + rowsOf(list.length) * (lowest + 2) + 14}px`;
         const H = box.clientHeight;
@@ -127,20 +137,25 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
         while (count < measured.length && total(count + 1, k) <= H) count++;
         // Beside each other on the overview the rows have one height, which reads as calmly as a table
         const even = isOverview() && !isNarrow(), tallest = rowsShown => d3.max(measured.slice(0, rowsShown), row => row.counts.maxUp + (row.low ? 0 : row.counts.maxDown)) || 1;
-        let height = 0;
+        let height = 0, largest = k;
         if (even) {
             const full = kind !== 'persons' || !page.figureScale ? STEADY : page.figureScale, needed = rowsShown => Math.max(rowsOf ? lowest : EVEN_HEIGHT, tallest(rowsShown) * full + AIR_EVEN);
             count = least;
             while (count < most && needed(count + 1) * (count + 1) <= H) count++;
             height = Math.floor(Math.min(H / count, needed(count) + MOST_SPARE));
             k = Math.min(full, (height - AIR_EVEN) / tallest(count));
+            largest = full;
         }
+        // On one scale all rows after the first would be flat. The busiest year of a row grows with its root, within the
+        // row all years keep one scale, and no letter becomes larger than in the figure above
+        const peak = row => row.counts.maxUp + (row.low ? 0 : row.counts.maxDown) || 1, own = row => (even ? Math.min(largest, k * Math.sqrt(tallest(count) / Math.min(peak(row), tallest(count)))) : k);
         const spare = Math.max(0, Math.floor((H - total(count, k)) / count));
-        scale = k;
+        // A line of the scale stands only where it holds for all rows
+        scale = even && k < largest ? null : k;
         let y = 0;
         rows = measured.map((row, i) => {
-            const h = height || size(row, k) + (i < count ? Math.min(spare, MOST_SPARE) : 0), inner = up(row, k) + down(row, k);
-            const placed = { ...row.item, item: row.item, hits: row.hits, counts: row.counts, low: row.low, y, h, base: row.low ? h - 5 : above + (h - above - inner) / 2 + up(row, k), isOn: chosen.has(row.item.value) };
+            const h = height || size(row, k) + (i < count ? Math.min(spare, MOST_SPARE) : 0), scaled = own(row), inner = up(row, scaled) + down(row, scaled);
+            const placed = { ...row.item, scale: scaled, item: row.item, hits: row.hits, counts: row.counts, low: row.low, y, h, base: row.low ? h - 5 : above + (h - above - inner) / 2 + up(row, scaled), isOn: chosen.has(row.item.value) };
             y += h;
             return placed;
         });
@@ -209,10 +224,10 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
                 if (isNarrow()) grid(g, geo, row.y - top + NAME_LINE + 2, row.y - top + row.h);
                 // One row names the scale of all, the first where the number does not run into a name
                 const taken = widthOf(row.name) * (row.isOn ? 1.06 : 1) + (isCut ? PLUS : 0) < geo.x0 - 40 ? null : [row.y - top, row.y - top + row.h];
-                scaled ||= !isBrief() && !isNarrow() && row.y + row.h > top + 1 && rowScale(g, geo, base, scale, row.counts.maxUp, row.counts.maxDown, taken);
+                scaled ||= scale !== null && !isBrief() && !isNarrow() && row.y + row.h > top + 1 && rowScale(g, geo, base, scale, row.counts.maxUp, row.counts.maxDown, taken);
                 g.fillStyle = '#c3ced5'; g.fillRect(geo.x0, base - 0.5, geo.x1 - geo.x0, 1);
-                if (cut) drawBars(g, m, row.counts, geo, base, scale, true);
-                drawBars(g, m, cut ? counted(row.item, i => !fail[i] && (!isCut || row.isOn)) : row.counts, geo, base, scale);
+                if (cut) drawBars(g, m, row.counts, geo, base, row.scale, true);
+                drawBars(g, m, cut ? counted(row.item, i => !fail[i] && (!isCut || row.isOn)) : row.counts, geo, base, row.scale);
             }
         }
         d3.select(names).selectAll('div').data(seen, row => row.id).join(enter => enter.append(row => make('div', {}, button('', () => page.choose(row.patch), { class: 'name', title: row.name })))).order()
@@ -241,22 +256,17 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
 
     /** The same sides as in the large figure, a side without letters says so. */
     function numbersOf(row) {
-        const { fail, state } = page, { side, one } = lookOf(row), words = t.explorer;
+        const { fail } = page, { side, one } = lookOf(row), words = t.explorer;
         if (!side) return [page.lettersLink(number(row.hits), row.patch)];
         const counts = [0, 0, 0, 0];
         for (const i of row.letters) if (!fail[i]) counts[side[i]]++;
-        // Letters to others than the central person belong to no side and are named where one is empty
-        const kind = counts[BETWEEN] ? BETWEEN : OPEN, others = state.direction === null && counts[kind];
         const about = m.ego === null ? row.name : surname(m.people[m.ego].name);
         const say = (node, count, word) => { node.title = `${lettersWord(count)} ${word}`; node.setAttribute('aria-label', `${node.title}, ${row.name}`); return node; };
-        const aside = () => say(page.lettersLink(words.others(number(others)), { ...row.patch, direction: kind }), others, kind === BETWEEN ? words.between(about) : words.oneSided);
         const sides = (one ? [one === 'to' ? TO : FROM] : [FROM, TO]);
-        let isNamed = false;
         return sides.map((direction, i) => {
-            const count = counts[direction], hasOthers = !count && others && !isNamed;
-            if (hasOthers) isNamed = true;
+            const count = counts[direction];
             const node = count ? say(page.lettersLink(number(count), { ...row.patch, direction }), count, (direction ? words.to : words.from)(about))
-                : hasOthers ? aside() : make('span', { class: 'zero', title: words.none }, words.no);
+                : make('span', { class: 'zero', title: words.none }, words.no);
             node.style.right = `${(sides.length - 1 - i) * columnWidth()}px`;
             return node;
         });

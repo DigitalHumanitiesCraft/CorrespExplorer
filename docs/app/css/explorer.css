@@ -46,6 +46,7 @@ body[data-page="explorer"] {
   .line > :first-child { flex: none; width: var(--gutter); font-weight: 600; }
   .line .bar { flex: 1; display: flex; height: 14px; gap: 1px; }
   .bar i { display: block; min-width: 2px; }
+  .keys + .line { margin-top: 6px; }
   .line .words { display: flex; gap: 18px; min-width: 0; }
   .keys { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 6px; margin-top: 5px; font-weight: 600; }
   .keys a, .words a { display: flex; gap: .5ch; min-width: 0; max-width: 260px; white-space: nowrap; }
@@ -60,16 +61,23 @@ body[data-page="explorer"] {
   .plus:hover { color: var(--ink); background: var(--hover); }
 
   #years { width: 100%; cursor: crosshair; touch-action: none; }
-  .side { position: absolute; right: var(--edge); width: 140px; text-align: right; pointer-events: none; }
+  .side { position: absolute; right: 14px; pointer-events: none; }
+  /* The arrows say which side of the line the words mean */
+  .side .word { display: block; }
+  .side .above::before { content: '↑ ' / ''; }
+  .side .below::before { content: '↓ ' / ''; }
   .side a { pointer-events: auto; }
-  .side .big { display: block; width: max-content; margin-left: auto; font: 700 26px/32px var(--serif); letter-spacing: -.01em; }
+  .side .big { display: block; width: max-content; font: 700 26px/32px var(--serif); letter-spacing: -.01em; }
   .side a.n:not(.big) { display: block; color: var(--quiet); margin-top: 4px; }
   .side a.n:not(.big)::before { content: ''; display: inline-block; width: 8px; height: 10px; border: 1px solid var(--ink); margin-right: 7px; }
+  .side a.open::before { background: linear-gradient(to bottom right, transparent 50%, var(--ink) 50%); }
   .side .zero { display: block; color: var(--quiet); }
-  #undated { position: absolute; left: 42px; color: var(--quiet); white-space: pre; }
+  #undated { position: absolute; transform: translateX(-50%); line-height: 20px; color: var(--quiet); }
   #pause { position: absolute; top: 0; height: 20px; line-height: 20px; white-space: pre; text-align: center; z-index: 2; padding: 0 5px; background: var(--paper); }
   #ends a { position: absolute; bottom: 3px; color: var(--quiet); }
   #ends .early { left: 0; }
+  /* The word below the column of the letters without a year stands on the lowest line */
+  #ends .above { bottom: 24px; }
   #ends .late { right: var(--edge); }
 
   /* the handles at both ends of the years */
@@ -198,7 +206,6 @@ body[data-page="explorer"] {
     #strip { grid-area: 2 / 1; margin: 0 var(--edge); }
     #time { grid-area: 3 / 1; margin-left: var(--edge); }
     #persons { grid-area: 4 / 1 / 6 / 2; margin-left: var(--edge); }
-    .side { width: 250px; }
     #place { grid-area: 3 / 1 / 5 / 2; margin: 14px 0 0; }
     #unmapped { grid-area: 5 / 1; height: auto; min-height: 48px; max-height: 120px; overflow-y: auto; padding-block: 10px; }
     #unmapped span { flex: none; }
@@ -255,10 +262,12 @@ body[data-page="explorer"] {
     .names .name { line-height: 20px; padding-top: 0; display: flex; align-items: start; }
     .names .plus { height: 20px; line-height: 18px; }
     #topics { padding-bottom: 14px; }
-    .side { right: 16px; width: 82px; hyphens: auto; overflow-wrap: anywhere; }
+    .side { right: 16px; width: 82px; text-align: right; overflow-wrap: anywhere; }
+    .side .big { margin-left: auto; }
     #outside { top: 100%; left: 16px; width: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 14px; }
-    #undated { width: 74px; white-space: pre-wrap; }
     #ends .early { left: 16px; }
+    /* Beside the last year and its handle there is no room */
+    #ends .late { right: 6px; bottom: 46px; }
     #letters-head { flex-wrap: wrap; }
     #chosen { order: 3; flex: 1 0 100%; }
     #page > #letters { order: 2; height: 320px; flex: none; padding-top: 0; }

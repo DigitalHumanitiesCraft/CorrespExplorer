@@ -89,8 +89,9 @@ const NAMES = Object.fromEntries(LANGUAGES.map(code => [code, new Intl.DisplayNa
 /** The names of a language in all languages of the interface, for the search. */
 export const languageNames = code => LANGUAGES.map(own => { try { return NAMES[own].of(code) || ''; } catch { return ''; } }).join(' ');
 
-/** The central person by surname, which the whole page is about, any other person by the full name. */
-export const viewpointName = (m, person) => (m.ego === null ? spokenName(m.people[person].name) : surname(m.people[m.ego].name));
+/** The central person by surname, which the whole page is about, any other person by the full name. An addition in
+    brackets would only make the word long, the page names nobody else. */
+export const viewpointName = (m, person) => (m.ego === null ? spokenName(m.people[person].name) : surname(m.people[m.ego].name).replace(/\s*\([^)]*\)/, ''));
 export const directionWord = (m, person, direction) => ({
     [FROM]: () => t.explorer.from(viewpointName(m, person)), [TO]: () => t.explorer.to(viewpointName(m, person)),
     [BETWEEN]: () => t.explorer.between(viewpointName(m, person)), [OPEN]: () => t.explorer.oneSided

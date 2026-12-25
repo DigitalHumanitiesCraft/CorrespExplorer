@@ -53,14 +53,16 @@ class Register {
     entries = new Map();
     add(key, name, index, field = 'letters') {
         let entry = this.entries.get(key);
-        if (!entry) this.entries.set(key, entry = { key, name, letters: [], mentions: [], names: new Map() });
-        entry.names.set(name, (entry.names.get(name) || 0) + 1);
+        if (!entry) this.entries.set(key, entry = { key, name, letters: [], mentions: [], names: { letters: new Map(), mentions: new Map() } });
+        const names = entry.names[field];
+        names.set(name, (names.get(name) || 0) + 1);
         if (entry[field].at(-1) !== index) entry[field].push(index);
     }
-    /** One key can have several spellings, the most frequent one is shown. */
+    /** One key can have several spellings. The most frequent one is shown, that of the correspondents before that of the mentions. */
     close() {
         for (const entry of this.entries.values()) {
-            entry.name = [...entry.names].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+            const { letters, mentions } = entry.names;
+            entry.name = [...(letters.size ? letters : mentions)].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
             delete entry.names;
         }
         return this.entries;

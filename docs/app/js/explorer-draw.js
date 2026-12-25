@@ -1,8 +1,8 @@
 // Draws letters by year: one axis for the large figure and for every row below it.
-import { BETWEEN, FROM, GROUPS, OPEN, groupColour } from './explorer-model.js';
+import { BETWEEN, FROM, GROUPS, OPEN, TO, groupColour } from './explorer-model.js';
 
 export const INK = '#14263d';
-const QUIET = '#55636f';
+export const QUIET = '#55636f';
 export const PALE = '#d3dbe0';
 const GRID = '#e3e9ed';
 export const DIVIDER = '#9fb0bc';
@@ -34,25 +34,34 @@ export function countYears(m, letters, { side = null, one = false, test = null }
     const [first, last] = m.span ?? [0, -1];
     const slots = last - first + 2;
     const above = new Uint16Array(slots * GROUPS), below = new Uint16Array(slots * GROUPS);
-    const others = new Uint16Array(slots), up = new Uint16Array(slots), down = new Uint16Array(slots);
+    const between = new Uint16Array(slots), open = new Uint16Array(slots), up = new Uint16Array(slots), down = new Uint16Array(slots);
     for (const i of letters) {
         if (test && !test(i)) continue;
         const slot = m.year[i] ? m.year[i] - first + 1 : 0;
         const at = side ? side[i] : FROM;
         const top = one || at === FROM;
         (top ? up : down)[slot]++;
-        if (at === BETWEEN || at === OPEN) others[slot]++;
+        if (at === BETWEEN) between[slot]++;
+        else if (at === OPEN) open[slot]++;
         else (top ? above : below)[slot * GROUPS + m.group[i]]++;
     }
     const highest = counts => { let max = 0; for (let slot = 1; slot < slots; slot++) if (counts[slot] > max) max = counts[slot]; return max; };
     // Letters without a year are no peak of any year, so they do not set the height
-    return { sides: [above, below], others, up, down, one: one || !side, maxUp: highest(up), maxDown: highest(down) };
+    return { sides: [above, below], between, open, up, down, one: one || !side, maxUp: highest(up), maxDown: highest(down) };
 }
 
-/** Bars above and below a line, stacked by colour group from the line outwards. Letters without a year stand
-    apart as a wide low block of the same area per letter. A geometry without undatedX leaves them out. */
+/** A letter between other people is an empty box, one without sender or recipient a box filled by half. */
+function mark(g, x, y, w, h, isHalf) {
+    g.strokeStyle = g.fillStyle = INK; g.lineWidth = 1;
+    g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    if (isHalf) { g.beginPath(); g.moveTo(x + w, y); g.lineTo(x + w, y + h); g.lineTo(x, y + h); g.fill(); }
+}
+
+/** Bars above and below a line, stacked by colour group from the line outwards. Letters without a year stand on
+    the same line before the first year, in columns as wide as a year. Where one would be too high there are
+    several, so a letter has the same size everywhere. A geometry without undatedX leaves them out. */
 export function drawBars(g, m, counts, geo, base, k, pale) {
-    const { x, w, undatedX, undatedW } = geo;
+    const { x, w, undatedX, undatedW, undatedColumns } = geo;
     const [first] = m.span;
     const gap = w > 5 ? 1 : w > 3 ? 0.5 : 0;
     g.save();
@@ -62,25 +71,28 @@ export function drawBars(g, m, counts, geo, base, k, pale) {
     g.clip();
     for (let slot = undatedX === null ? 1 : 0; slot < counts.up.length; slot++) {
         if (!counts.up[slot] && !counts.down[slot]) continue;
+        const columns = slot ? 1 : undatedColumns, wide = slot ? w : undatedW / columns;
         const each = slot ? k : k * w / undatedW;
-        const left = slot ? x(first + slot - 1) + gap / 2 : undatedX;
-        const width = slot ? w - gap : undatedW;
+        const left = slot ? x(first + slot - 1) + gap / 2 : undatedX + gap / 2;
+        const width = wide - gap;
         if (slot && (left + w < geo.x0 || left > geo.x1)) continue;
         for (const side of [0, 1]) {
             const sign = side ? 1 : -1;
             let at = base + sign;
-            const put = (count, colour, hollow) => {
+            const put = (count, colour, isOutside, isHalf) => {
                 if (!count) return;
                 const h = Math.max(count * each, 0.7);
                 const top = sign < 0 ? at - h : at;
-                if (hollow && h > 2.5) { g.strokeStyle = colour; g.lineWidth = 1; g.strokeRect(left + 0.5, top + 0.5, width - 1, h - 1); }
-                else { g.fillStyle = colour; g.fillRect(left, top, width, h); }
+                for (let column = 0; column < columns; column++) {
+                    if (isOutside && h > 2.5) mark(g, left + column * wide, top, width, h, isHalf);
+                    else { g.fillStyle = colour; g.fillRect(left + column * wide, top, width, h); }
+                }
                 at += sign * h;
             };
             if (pale) { put((side ? counts.down : counts.up)[slot], PALE); continue; }
             for (let part = 0; part < GROUPS; part++) put(counts.sides[side][slot * GROUPS + part], groupColour(m, part));
-            // Letters between other people are outlined, they do not belong to the exchange of the person
-            if (side === (counts.one ? 0 : 1)) put(counts.others[slot], INK, true);
+            // Both do not belong to the exchange of the person
+            if (side === (counts.one ? 0 : 1)) { put(counts.between[slot], INK, true); put(counts.open[slot], INK, true, true); }
         }
     }
     g.restore();
@@ -106,9 +118,10 @@ export function tiles(m, letters, { side, one }, geo, base, room, isOn, small = 
     const placed = [];
     for (const [key, list] of slots) {
         const year = key >> 1, below = key % 2;
-        const across = year ? columns : Math.max(1, Math.floor(geo.undatedW / size));
+        // Letters without a year stand as those of a year do, side by side where they would be higher than the figure
+        const across = year ? columns : Math.max(columns, Math.ceil(list.length / Math.max(1, Math.floor(room[below] / size) - 1)));
         // One letter alone stands in the middle of its year
-        const left = year ? geo.x(year) + (geo.w - Math.min(columns, list.length) * size) / 2 : geo.undatedX;
+        const left = (year ? geo.x(year) + geo.w / 2 : geo.undatedX + geo.undatedW / 2) - Math.min(across, list.length) * size / 2;
         list.forEach((i, j) => {
             const row = Math.floor(j / across);
             placed.push({ i, x: left + (j % across) * size, y: below ? base + 2 + row * size : base - 2 - (row + 1) * size, size, on: isOn(i) });
@@ -120,7 +133,7 @@ export function tiles(m, letters, { side, one }, geo, base, room, isOn, small = 
 export function drawTiles(g, m, placed, { side }, open) {
     for (const tile of placed) {
         const gap = tile.size > 7 ? 1.5 : 0.8, s = tile.size - gap;
-        if (side && side[tile.i] > 1 && tile.on) { g.strokeStyle = INK; g.lineWidth = 1; g.strokeRect(tile.x + 0.5, tile.y + 0.5, s - 1, s - 1); }
+        if (side && side[tile.i] > TO && tile.on) mark(g, tile.x, tile.y, s, s, side[tile.i] === OPEN);
         else { g.fillStyle = tile.on ? groupColour(m, m.group[tile.i]) : PALE; g.fillRect(tile.x, tile.y, s, s); }
     }
     const mine = placed.find(tile => tile.i === open);

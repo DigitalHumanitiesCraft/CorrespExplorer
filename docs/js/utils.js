@@ -742,6 +742,8 @@ const UNKNOWN_PLACE_PATTERNS = [
     /^(Ort )?unbekannt$/i,
     /^Unknown$/i,
     /^\[?ohne Ort\]?$/i,
+    // "Ort nicht ermittelt" in the letters to Goethe
+    /^Ort n\. ?e\.$/i,
     // "o. O." and "s. l." (sine loco), as editions abbreviate it
     /^\[?(o\.\s*O|s\.\s*l)\.\??\]?$/i,
     /^\[?\?\]?$/

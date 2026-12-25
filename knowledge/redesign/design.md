@@ -40,8 +40,8 @@ Question: when, from where, with whom and in which languages was written, and by
 
 | Part | What it does |
 |---|---|
-| Figure of the years | letters from the central person above the line, letters to them below, divided by language, with the numbers of both sides at its end and the letters without a year before its beginning. When few letters are shown each is a tile of its own that opens the letter. Two handles with typed years stand at the ends of the axis. In an exchange of two a bracket names the longest pause and its two days |
-| Rows of persons | the same figure in small for the persons with most letters, on the same axis, with both numbers. Beside an open list fewer persons with one number, and for a chosen person the number of letters that mention them |
+| Figure of the years | letters from the central person above the line, letters to them below, divided by language, with the numbers of both sides beside the line at its end, marked by arrows up and down. The letters without a year are a column of the same scale on the same line, left of the first year. When few letters are shown each is a tile of its own that opens the letter. Two handles with typed years stand at the ends of the axis. In an exchange of two a bracket names the longest pause and its two days |
+| Rows of persons | the same figure in small for the persons with most letters, on the same axis, with both numbers, ordered by their sum. Beside an open list fewer persons with one number, and for a chosen person the number of letters that mention them |
 | Map | places of writing as circles by number, divided by the same colours, with a second map for the rest of the world. Letters without a point stand below it with their number |
 | Languages, topics | a bar with numbers, the most frequent topics as rows on the same axis, and the number of letters without a topic |
 | List and letter | appear in the lower left after a choice. The large list can be sorted by date, person, place and language. A letter shows date, places, topics, the letters before and after, the way to all letters of the days around it, and a button to the edition |
@@ -53,6 +53,11 @@ Rules that hold on it:
 - A click chooses, and all parts follow at once. The chosen values stand as chips that take them away. Choosing the same again, Escape and the back button undo it. Steps from letter to letter are not steps of the history, so one step leads from any letter to the list.
 - Every part opens large in place and closes again with the choice kept.
 - Colour means language. Where one language has nearly all letters or fewer than half name one, colour means the place of writing, from a palette of its own. Where fewer than half have a place either, everything has one colour and the bar is absent.
+- Persons, places and languages stand by number, largest first. The remaining and the missing ones come last.
+- In the start view the height of a row grows with the root of its largest year, so that small exchanges stay readable. Within a row all years have one scale. Heights of two rows cannot be compared there, so no scale is written beside them. The enlarged rows and the phone have one common scale.
+- An empty box stands for letters without the central person, a half-filled one for letters without sender or recipient.
+- A year typed in full takes effect at once. An open letter always fits the choice above it, and a step to a letter outside gives up the part of the choice that does not fit. With one direction chosen no pause is named.
+- On the enlarged map every name has its number.
 - Without a central person the figure has no lower side until a person is chosen. With two persons their exchange fills the page.
 - Several persons, places, topics or languages are joined with a plus at the other values once one is chosen. Values of one kind widen the choice, values of different kinds narrow it.
 - A hit of the search acts like a click. It replaces its own kind and keeps the rest, and its number is what the click opens within the present choice, zero included.
@@ -73,7 +78,20 @@ Two fresh viewers, both language-model agents, compared the built page for Schuc
 | "Regionen" and "ohne Koordinaten" are not understood | one plain label for letters without an exact place |
 | "Baskisch" as a topic is read as the language of letters | marked as a language that is written about |
 
-The viewers also found that the published page did better with a menu that names persons, places, time and topics, with eight persons, a course over time for each topic, visible handles for the years, and export. All but the menu were added afterwards, at the price of a denser start view with eleven small figures instead of four. The stacked chart without direction is still understood faster. The comparison has not been repeated since.
+The viewers also found that the published page did better with a menu that names persons, places, time and topics, with eight persons, a course over time for each topic, visible handles for the years, and export. All but the menu were added afterwards, at the price of a denser start view with eleven small figures instead of four. The stacked chart without direction is still understood faster.
+
+Five further viewers compared the denser page the same day for three holdings ([evaluation.md](evaluation.md#comparison-with-the-published-start-page)). All preferred it and all found the published page calmer.
+
+| Criticised by all or most | Answer |
+|---|---|
+| colours of the places heavy and ugly | new palette of violet, orange, turquoise, wine red and lime |
+| order does not follow the numbers shown | ordered by number |
+| "25 andere" in the rows | left out, the letters stand beside the figure |
+| the block without a year looks like a stray piece | a column on the axis |
+| one empty box for two meanings | two marks |
+| "Sprachen" above the bar of places | after the bar, as a line of its own |
+| Leipzig coloured but not on the map | found by its name ([data.md](data.md#coordinates)) |
+| up and down understood late | the words stand at the line with arrows |
 
 ### Drafts before it
 
@@ -156,7 +174,7 @@ Kept although readers asked about it: the years stand to the right of their line
 ## Visual rules
 
 - Position carries meaning first. Direction is above or below the line, colour is language or place and never both.
-- Ink blue is text and links. The five hues of languages and the five of places differ, so that a colour never changes its meaning between two holdings.
+- Ink blue is text and links. The five hues of languages and the five of places differ, so that no colour stands for a language in one holding and for a place in another. The five hues of places are at least 9 apart (OKLab, times 100) for people with red or green blindness, and 7 or more from every hue of a language. The smallest distance among the languages is that of green and blue for blue-yellow blindness, about 6.
 - A position that encodes a value is never moved for legibility without a sign.
 - The axis is unbroken. A year without letters stays.
 - No line may be read as continuous contact. The base line of a row runs across the whole period, in the same pale tone in every row.

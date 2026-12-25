@@ -9,13 +9,13 @@ import { openHolding } from '../../docs/app/js/holding.js';
 import { locate } from '../../docs/app/js/places.js';
 
 const read = path => JSON.parse(fs.readFileSync(new URL(`../../docs/${path}`, import.meta.url), 'utf8'));
-const { places, names } = read('app/data/places.json');
+const table = read('app/data/places.json'), { places, names, byName } = table;
 const bare = () => {
     const data = expandArchive(read('data/hsa-compact.json'));
     for (const { place_sent: place } of data.letters) if (place) { delete place.lat; delete place.lon; }
     return data;
 };
-const archive = locate(bare(), places);
+const archive = locate(bare(), table);
 const placeOf = id => archive.letters.find(letter => letter.place_sent?.geonames_id === id).place_sent;
 const near = ([lat, lon], wantedLat, wantedLon) => assert.ok(Math.abs(lat - wantedLat) < 0.1 && Math.abs(lon - wantedLon) < 0.1, `${lat} ${lon}`);
 
@@ -53,4 +53,17 @@ test('a place is known by the names of other editions, and by no name of another
     // A file names Gmunden with the number of Vienna
     assert.ok(!names['2761369'].includes('Gmunden'));
     assert.ok(Object.keys(names).every(id => places[id]));
+});
+
+test('a place without a number is found by a name that means one town', () => {
+    assert.equal(byName.Leipzig, '2879139');
+    // Frankfurt lies on the Main and on the Oder, Freiburg in Germany and in Switzerland
+    for (const name of ['Frankfurt', 'Freiburg', 'Karlsbad']) assert.equal(byName[name], undefined);
+    const data = bare(), letter = data.letters.find(({ place_sent: place }) => place?.geonames_id === '2879139');
+    delete letter.place_sent.geonames_id;
+    const { place_sent: place } = locate(data, table).letters[data.letters.indexOf(letter)];
+    near([place.lat, place.lon], 51.34, 12.37);
+    assert.equal(place.foundByName, '2879139');
+    assert.equal(place.geonames_id, undefined);
+    assert.ok(archive.letters.every(({ place_sent: other }) => !other?.geonames_id || !other.foundByName));
 });

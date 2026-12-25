@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import test from 'node:test';
 import { expandArchive } from '../../docs/app/js/archive.js';
-import { countYears } from '../../docs/app/js/explorer-draw.js';
+import { countYears, drawBars } from '../../docs/app/js/explorer-draw.js';
 import { EARTH, createGeo, isInside, placeNumbers } from '../../docs/app/js/explorer-geo.js';
 import { AREAS, BETWEEN, FROM, GROUPS, INEXACT, OPEN, REST, REST_GROUP, TO, UNMAPPED, UNMAPPED_REST, areasOf, createModel, daysAround, exchangeOf, exchangeWith, filter, longestPause, viewpoint } from '../../docs/app/js/explorer-model.js';
 import { createOrder } from '../../docs/app/js/explorer-list.js';
@@ -24,8 +24,10 @@ import { mentionKeyIn } from '../../docs/js/utils.js';
 globalThis.d3 = createRequire(import.meta.url)('../../docs/vendor/d3/d3.v7.min.js');
 useLanguage('de');
 const file = JSON.parse(fs.readFileSync(new URL('../../docs/data/hsa-compact.json', import.meta.url), 'utf8'));
-const table = JSON.parse(fs.readFileSync(new URL('../../docs/app/data/places.json', import.meta.url), 'utf8')).places;
+const table = JSON.parse(fs.readFileSync(new URL('../../docs/app/data/places.json', import.meta.url), 'utf8'));
 const open = change => { const data = locate(expandArchive(structuredClone(file)), table); change?.(data); return createModel(openHolding(data)); };
+/** A place without a number is known by its name, where that means one town only. */
+const numberOf = at => table.places[at?.geonames_id || (Object.hasOwn(table.byName, at?.name) ? table.byName[at.name] : null)];
 const m = open(), geo = createGeo(m);
 const views = ['persons', 'map', 'languages', 'topics', 'letters'];
 const at = (list, name) => list.findIndex(entry => entry.name === name);
@@ -52,11 +54,11 @@ test('every choice holds the letters that fit it in the source file', () => {
     const from = (...names) => x => names.includes(x.place_sent?.name);
     const subjects = x => (x.mentions?.subjects || []).map(subject => subject.label);
     const unplaced = x => !x.place_sent || x.place_sent.name === 'Unbekannt';
-    const hasNoPoint = x => !unplaced(x) && !table[x.place_sent.geonames_id];
+    const hasNoPoint = x => !unplaced(x) && !numberOf(x.place_sent);
     const french = x => x.language?.code === 'fr';
     const cases = [
         [{}, () => true], [{ persons: [LACOMBE] }, lacombe], [atPlace(place('Graz')), from('Graz')], [{ places: [place('Genf'), place('Wien')] }, from('Genf', 'Wien')],
-        [atPlace(NONE), unplaced], [atPlace(UNMAPPED), hasNoPoint], [atPlace(INEXACT), x => hasNoPoint(x) || (!unplaced(x) && table[x.place_sent.geonames_id].length > 2)], [{ topics: [topic] }, x => subjects(x).includes(topicName)], [{ topics: [NONE] }, x => !subjects(x).length],
+        [atPlace(NONE), unplaced], [atPlace(UNMAPPED), hasNoPoint], [atPlace(INEXACT), x => hasNoPoint(x) || (!unplaced(x) && numberOf(x.place_sent).length > 2)], [{ topics: [topic] }, x => subjects(x).includes(topicName)], [{ topics: [NONE] }, x => !subjects(x).length],
         [{ languages: ['fr'] }, french], [inYears(1884), x => x.date?.startsWith('1884')], [inYears(1880, 1889), x => x.date?.startsWith('188')],
         // A letter dated to a year is not one of a month or a day in it
         [{ start: '1884-07', end: '1884-07' }, x => x.date?.startsWith('1884-07')], [{ start: '1884-07-13', end: '1884-07-13' }, x => x.date === '1884-07-13'], [UNDATED, x => !x.date],
@@ -121,13 +123,35 @@ test('years, colours and letters without a year add up', () => {
         const letters = chosen(patch), counts = countYears(m, letters, { side: m.egoSides });
         const sum = list => list.reduce((a, b) => a + b, 0);
         assert.equal(sum(counts.up) + sum(counts.down), letters.length);
-        assert.equal(sum(counts.sides[0]) + sum(counts.sides[1]) + sum(counts.others), letters.length);
+        assert.equal(sum(counts.sides[0]) + sum(counts.sides[1]) + sum(counts.between) + sum(counts.open), letters.length);
         assert.equal(counts.up[0] + counts.down[0], letters.filter(i => m.holding.facts[i].period === null).length);
         const slot = 1912 - m.span[0] + 1;
         assert.equal(counts.up[slot] + counts.down[slot], letters.filter(i => m.holding.letters[i].date?.startsWith('1912')).length);
     }
     assert.ok(m.group.every(g => g < GROUPS));
     assert.deepEqual(m.language.top.map(entry => entry.key), ['de', 'fr', 'it', 'es', 'en']);
+});
+
+test('letters without a year have the size of the others, and the two kinds outside the exchange differ', () => {
+    /** Every box and every half box that is drawn, with its area. */
+    const drawn = (letters, side, undatedColumns = 1) => {
+        const boxes = [], g = { save() {}, restore() {}, rect() {}, clip() {}, fillRect: (x, y, w, h) => boxes.push({ x, area: w * h }), strokeRect: () => { g.outlines++; }, beginPath() {}, moveTo() {}, lineTo() {}, fill: () => { g.halves++; }, outlines: 0, halves: 0 };
+        const geo = { x0: 100, w: 8, x: year => 100 + (year - m.span[0]) * 8, undatedX: 20, undatedW: 8 * undatedColumns, undatedColumns };
+        const counts = countYears(m, letters, { side });
+        drawBars(g, m, counts, geo, 200, 4);
+        return { boxes, counts, outlines: g.outlines, halves: g.halves };
+    };
+    const area = boxes => boxes.reduce((sum, box) => sum + box.area, 0);
+    const letters = chosen({}), sides = Uint8Array.from(letters, () => FROM);
+    for (const columns of [1, 3]) {
+        const { boxes, counts } = drawn(letters, sides, columns), undated = boxes.filter(({ x }) => x < 100), dated = boxes.filter(({ x }) => x >= 100);
+        assert.ok(counts.up[0] > 100);
+        assert.ok(Math.abs(area(undated) / counts.up[0] - area(dated) / (letters.length - counts.up[0])) < 0.01, `${columns}`);
+    }
+    // The same letters as letters between other people and as letters without sender or recipient
+    const between = drawn(letters, sides.map(() => BETWEEN)), open = drawn(letters, sides.map(() => OPEN));
+    assert.ok(between.outlines > 50 && between.halves === 0, `${between.outlines} ${between.halves}`);
+    assert.equal(open.halves, open.outlines);
 });
 
 test('at every step of the map each place stands in one circle, and nearer circles hold fewer places', () => {
@@ -222,7 +246,7 @@ test('an address of the published pages finds a person who is only mentioned and
 
 test('countries and regions are places of their own without a point on the map', () => {
     const { letters } = expandArchive(structuredClone(file));
-    const inArea = letters.flatMap(({ place_sent: from }, i) => (table[from?.geonames_id]?.[2] ? [i] : []));
+    const inArea = letters.flatMap(({ place_sent: from }, i) => (numberOf(from)?.[2] ? [i] : []));
     assert.deepEqual(sorted(chosen(atPlace(AREAS))), inArea);
     assert.deepEqual(areasOf(m).slice(0, 2).map(p => m.places[p].name), ['Dominica', 'Vorarlberg']);
     assert.ok(areasOf(m).every(p => m.places[p].at === null));
@@ -432,4 +456,9 @@ test('a date is written as exact as it is known', () => {
     assert.deepEqual(span('1776-02-01', '1776-02-29'), ['Februar 1776', '2.1776']);
     assert.deepEqual(span('1777-03-01', '1778-04-30'), ['März 1777 bis April 1778', '3.1777–4.1778']);
     assert.deepEqual(span('1777-01-01', '1777-12-30'), ['1. Januar bis 30. Dezember 1777', '1.1.–30.12.1777']);
+});
+
+test('a person bears the name of their letters, also where mentions with the same number name another', () => {
+    assert.equal(m.holding.persons.get('10370821').name, 'Stürzinger, Jacob');
+    assert.equal(m.holding.persons.get('71525296').name, 'Boehmer, Eduard');
 });

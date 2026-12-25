@@ -149,6 +149,8 @@ export class PlaceMap {
         if (hit < count) { dot(r, PALE); rim(r, '#fff', 0.8); }
         if (!hit) return;
         const radius = this.radius(hit);
+        // A white edge keeps light points apart from the sea
+        if (radius < 4) dot(radius + 0.9, '#fff');
         if (radius < 4) dot(radius, groupColour(this.m, parts.indexOf(Math.max(...parts))));
         else {
             let from = -Math.PI / 2;
@@ -159,7 +161,7 @@ export class PlaceMap {
                 from = to;
             });
         }
-        if (radius > 6) rim(radius, '#fff', 1); else rim(radius, 'rgb(255 255 255 / .45)', 0.6);
+        if (radius > 6) rim(radius, '#fff', 1);
     }
 
     drawEarth(g) {

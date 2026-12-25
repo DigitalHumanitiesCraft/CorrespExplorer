@@ -122,7 +122,7 @@ test('the last year of an edition follows from its years', () => {
 
 test('both languages hold the same texts, every text is used and every used text exists', () => {
     const folder = new URL('../../docs/app/js/', import.meta.url);
-    const code = readdirSync(folder).filter(name => /^entry.*\.js$/.test(name)).map(name => readFileSync(new URL(name, folder), 'utf8')).join('\n');
+    const code = readdirSync(folder).filter(name => /^(entry.*|about)\.js$/.test(name)).map(name => readFileSync(new URL(name, folder), 'utf8')).join('\n');
     const used = new Set([...code.matchAll(/\bt\.entry\.(\w+)/g)].map(match => match[1]));
     assert.deepEqual(Object.keys(words.de).sort(), Object.keys(words.en).sort());
     assert.deepEqual(Object.keys(words.de).sort(), [...used].sort());

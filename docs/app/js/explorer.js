@@ -119,7 +119,6 @@ export function createExplorer({ source, data, holding }) {
     const placeOfGroup = g => (g === REST_GROUP ? REST : g === UNKNOWN_GROUP ? NONE : m.place.top[g].key);
     const languageOfGroup = g => (g === REST_GROUP ? REST : g === UNKNOWN_GROUP ? NONE : m.language.top[g].key);
     const groupWord = g => (g === REST_GROUP ? t.explorer.rest : g === UNKNOWN_GROUP ? t.explorer.noPlace : m.place.top[g].name);
-    const middleYear = m.place.top.map(({ letters }) => { const years = letters.map(i => m.year[i]).filter(Boolean).sort((a, b) => a - b); return years[years.length >> 1] ?? Infinity; });
     function drawStrip() {
         const { fail, state } = page, words = t.explorer;
         const count = (of, bit) => { const counts = new Array(GROUPS).fill(0); for (let i = 0; i < m.n; i++) if (!(fail[i] & ~bit)) counts[of[i]]++; return counts; };
@@ -132,7 +131,8 @@ export function createExplorer({ source, data, holding }) {
             return make('span', { class: 'key' }, state[part].length && !state[part].includes(value) ? page.plus(word, () => page.add(patch)) : null, link);
         };
         const languages = count(m.language.of, DIM.language), parts = [];
-        if (m.byPlace && m.language.known) parts.push(line(words.languages, make('span', { class: 'words' }, used(languages).map(g => key(languageWord(m, languageOfGroup(g)), languages[g], { languages: [languageOfGroup(g)] })))));
+        const bySize = counts => used(counts).sort((a, b) => Math.max(a, REST_GROUP - 1) - Math.max(b, REST_GROUP - 1) || counts[b] - counts[a]);
+        const spoken = m.byPlace && m.language.known && line(words.languages, make('span', { class: 'words' }, bySize(languages).map(g => key(languageWord(m, languageOfGroup(g)), languages[g], { languages: [languageOfGroup(g)] }))));
         if (!m.plain) {
             const bit = m.byPlace ? DIM.place : DIM.language, counts = m.byPlace ? count(m.place.of, bit) : languages;
             const value = i => (m.byPlace ? (m.placeOf[i] === m.noPlace ? null : m.placeOf[i]) : holding.facts[i].language === NONE ? null : holding.facts[i].language);
@@ -140,8 +140,7 @@ export function createExplorer({ source, data, holding }) {
             for (let i = 0; i < m.n; i++) if (!(fail[i] & ~bit) && value(i) !== null) kinds.add(value(i));
             const lit = new Array(GROUPS).fill(false);
             for (const i of page.chosen) lit[m.group[i]] = true;
-            // Places stand in the order of their years, so the row reads as the course of a life
-            const groups = m.byPlace ? used(counts).sort((a, b) => (middleYear[a] ?? 9000 + a) - (middleYear[b] ?? 9000 + b)) : used(counts);
+            const groups = bySize(counts);
             const bar = make('span', { class: 'bar' }, groups.map(g => { const piece = make('i'); piece.style.cssText = `flex:${counts[g]} 0 0;background:${lit[g] ? groupColour(m, g) : PALE}`; return piece; }));
             const keys = make('div', { class: 'keys' }, groups.map(g => {
                 const link = key(m.byPlace ? groupWord(g) : languageWord(m, languageOfGroup(g)), counts[g], m.byPlace ? atPlace(placeOfGroup(g)) : { languages: [languageOfGroup(g)] }, g < REST_GROUP ? '' : 'rest');
@@ -152,6 +151,8 @@ export function createExplorer({ source, data, holding }) {
             const text = words.parts[COLOURS](kinds.size, number(kinds.size));
             if (groups.length) parts.push(line(state.view ? text : growLink(COLOURS, text, words.enlargePart(text)), bar), keys);
         }
+        // The languages come after the bar and its key, with which they have nothing to do
+        if (spoken) parts.push(spoken);
         $('strip').replaceChildren(...parts);
         $('strip').hidden = !parts.length;
     }

@@ -5,7 +5,7 @@ import { BETWEEN, DIM, FROM, OPEN, TO, exchangeWith, longestPause } from './expl
 import { datePeriod, isoDay } from './holding.js';
 import { createEnds } from './explorer-ends.js';
 import { UNDATED, hasPart, inYears, opening } from './explorer-state.js';
-import { DIVIDER, FONT, INK, MOST_PER_LETTER, axis, countYears, drawBars, drawTiles, grid, markPause, prepare, scaleLines, tiles } from './explorer-draw.js';
+import { DIVIDER, FONT, INK, QUIET, MOST_PER_LETTER, axis, countYears, drawBars, drawTiles, grid, markPause, prepare, scaleLines, tiles } from './explorer-draw.js';
 import { correspondents, lasting, lettersWord, letterDate, placeName, undatedWord, viewpointName } from './explorer-words.js';
 
 export const NARROW = 900;
@@ -14,6 +14,8 @@ export const gutter = large => (isNarrow() ? 118 : large ? 290 : 178);
 const FOOT = 30, HEAD = 6;
 /** Above the letters of two persons stand the words and the bracket of their longest pause. */
 const PAUSE_WORDS = 20, PAUSE_ROOM = 14;
+/** With two persons the word that enlarges the figure stands above the numbers of the sides. */
+const ENLARGE = 24;
 /** A shorter pause would be no wider than the letters of a year. */
 const LEAST_PAUSE = 183;
 /** A day as a part of its year on the axis. */
@@ -27,9 +29,11 @@ const FEWEST_YEARS = 9, FEWEST_OF_PERSON = 12;
 export function geometry(width, [d0, d1], large) {
     const x0 = gutter(large), right = width - (isNarrow() ? 16 : 26);
     const x1 = right - (isNarrow() ? 84 : large ? 256 : 146), w = (x1 - x0) / (d1 - d0);
-    return { x0, x1, right, d0, d1, w, x: year => x0 + (year - d0) * w, undatedX: 0, undatedW: isNarrow() ? 14 : 34 };
+    return { x0, x1, right, d0, d1, w, x: year => x0 + (year - d0) * w };
 }
-const MOST_UNDATED = 90, MOST_UNSURE = 50; // the longer word beside the block needs more room
+/** Between the column of the letters without a year and the first year there is room for its field and the scale. */
+const UNDATED_GAP = 34, UNDATED_GAP_NARROW = 27, MOST_UNDATED = 84;
+const UNDATED_WORDS = 20; // room for the number above the column and for the letters before the first year below it
 const widen = ([from, to], least) => {
     const spare = Math.max(0, least - (to - from + 1));
     return [from - Math.ceil(spare / 2), to + Math.floor(spare / 2) + 1];
@@ -48,7 +52,7 @@ export function createFigure(page) {
     const { m, $ } = page;
     const canvas = $('years');
     const pauses = new Map();
-    let figure = {}, drag = null;
+    let figure = {}, drag = null, hasOutside = false;
 
     /** The height all letters need at their largest. A few letters leave the rest of the room to the other parts. */
     function fit(W, H, { maxUp, maxDown }, one, few, head) {
@@ -78,24 +82,26 @@ export function createFigure(page) {
         const pause = pauseOf(state), head = pause ? HEAD + PAUSE_WORDS * (isNarrow() ? 2 : 1) + PAUSE_ROOM : HEAD;
         const { small, H } = fit(W, box.height, counts, look.one, few, head);
         if (H < box.height) $('time').style.height = `${H}px`;
-        // A long name beside the axis needs more room above and below it
         const pen = canvas.getContext('2d');
         pen.font = FONT;
-        const nameLines = look.side && !look.one ? Math.ceil(pen.measureText(t.explorer.from(viewpointName(m, state.persons[0]))).width / (isNarrow() ? 78 : state.view ? 210 : 100)) : 1;
-        const room = H - FOOT - head, least = (isNarrow() ? 84 : m.pair ? 88 : 66) + Math.max(0, nameLines - 2) * 18;
+        const room = H - FOOT - head, least = isNarrow() ? 84 : m.pair ? 88 : 66;
         const { maxUp: up, maxDown: down } = counts;
-        const base = look.one ? head + room : head + Math.max(least - 6, Math.min(room - least, up / (up + down || 1) * room));
+        // The words of both sides stand at the line, which moves where they need more room above or below it
+        const base = placeSides(letters, look.one ? head + room : head + Math.max(least - 6, Math.min(room - least, up / (up + down || 1) * room)), H - FOOT);
         const scale = Math.min(MOST_PER_LETTER, up ? (base - head) / up : Infinity, down ? (head + room - base) / down : Infinity);
-        // Many letters without a year get a wider block, not one that runs out of the figure
-        const each = scale * geometry(W, page.wanted, Boolean(state.view)).w, lost = Math.max(counts.up[0] / (base - head), counts.down[0] / (head + room - base || 1));
-        const undatedW = isNarrow() ? Math.min(24, Math.max(14, Math.ceil(each * lost))) : Math.min(m.undatedDates ? MOST_UNSURE : MOST_UNDATED, Math.max(34, Math.ceil(each * lost)));
-        figure = { W, H, letters, counts, base, scale, few: few && !small, undatedW, pause, head, room: [base - head, head + room - base] };
+        // More letters without a year than fit above each other stand in several columns
+        const { w, x0 } = geometry(W + (isNarrow() ? 16 : 0), page.wanted, Boolean(state.view));
+        const spare = [base - head, head + room - base].map(space => Math.max(1, space - UNDATED_WORDS));
+        const undatedColumns = Math.max(1, Math.ceil(scale * Math.max(counts.up[0] / spare[0], counts.down[0] / spare[1]) - 0.01));
+        const undatedW = Math.min(MOST_UNDATED, Math.max(6, undatedColumns * w)), word = Math.max(undatedW, pen.measureText(undatedWord(m)).width);
+        const undated = { undatedW, undatedColumns, undatedX: x0 - (isNarrow() ? UNDATED_GAP_NARROW : UNDATED_GAP) - (word + undatedW) / 2, reach: word / 2 + 4 };
+        figure = { W, H, letters, counts, base, scale, few: few && !small, undated, pause, head, room: [base - head, head + room - base] };
         return figure;
     }
 
     function draw() {
         const { W, H, letters, counts, base, scale, few, room } = figure, { state, look, fail } = page;
-        const g = prepare(canvas, W, H), geo = { ...geometry(W + (isNarrow() ? 16 : 0), page.domain, Boolean(state.view)), undatedW: figure.undatedW };
+        const g = prepare(canvas, W, H), geo = { ...geometry(W + (isNarrow() ? 16 : 0), page.domain, Boolean(state.view)), ...figure.undated };
         const years = chosenYears(state), low = H - FOOT + 4;
         if (years) { g.fillStyle = '#e9f0f4'; g.fillRect(geo.x(years[0]), 0, (years[1] - years[0] + 1) * geo.w, low); }
         grid(g, geo, 0, low);
@@ -110,15 +116,30 @@ export function createFigure(page) {
             drawBars(g, m, cut ? countYears(m, page.chosen, { side: look.side, one: look.one }) : counts, geo, base, scale);
         }
         g.fillStyle = INK; g.fillRect(geo.x0, base - 0.5, geo.x1 - geo.x0, 1.5);
-        if (counts.up[0] + counts.down[0]) g.fillRect(geo.undatedX, base - 0.5, geo.undatedW, 1.5);
+        if (counts.up[0] + counts.down[0]) {
+            const middle = geo.undatedX + geo.undatedW / 2, wide = d3.max(figure.tiles ?? [], tile => (m.year[tile.i] ? 0 : tile.x + tile.size - middle)) ?? geo.undatedW / 2;
+            const half = Math.max(wide, 10) + 4;
+            g.fillRect(middle - half, base - 0.5, 2 * half, 1.5);
+            g.fillStyle = DIVIDER; g.fillRect(middle + half, base - 0.5, geo.x0 - middle - half, 1);
+            g.font = FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = QUIET; g.fillText(undatedWord(m), middle, H - 12);
+            placeUndated(geo);
+        }
         g.fillStyle = DIVIDER; g.fillRect(geo.x1, base - 0.5, geo.right - geo.x1, 1);
         figure.geo = geo;
         axis(g, geo, H - 12, ends.place());
     }
 
-    /** The two sides are named once, at the line they belong to. */
-    function nameSides() {
-        const { state, look, fail } = page, { H, base, letters, counts } = figure;
+    /** The number of letters without a year stands above their column. */
+    function placeUndated(geo) {
+        const { counts, base, scale } = figure, own = figure.tiles?.filter(({ i, y }) => !m.year[i] && y < base);
+        const height = own ? d3.max(own, tile => base - tile.y) ?? 0 : counts.up[0] * scale * geo.w / geo.undatedW;
+        $('undated').style.top = `${Math.max(0, base - height - 24)}px`;
+        $('undated').style.left = `${geo.undatedX + geo.undatedW / 2 + $('years').offsetLeft}px`;
+    }
+
+    /** The two sides are named once, at the line they belong to. Both words stand next to it, the numbers behind them. */
+    function placeSides(letters, wanted, low) {
+        const { state, look, fail } = page;
         const bySide = [0, 0, 0, 0];
         let ownSender = 0;
         if (look.side) for (const i of letters) if (!(fail[i] & ~DIM.direction)) {
@@ -130,37 +151,41 @@ export function createFigure(page) {
         const name = viewpointName(m, state.persons[0] ?? m.ego ?? 0);
         // Between two persons each side is named by its writer
         const received = other === null ? words.to(name) : words.from(m.people[other].name.split(',')[0]);
-        const side = (direction, text) => [bySide[direction] ? page.lettersLink(number(bySide[direction]), { direction }, { class: 'big' })
-            : make('span', { class: 'zero' }, words.none), text];
+        const wordOf = (text, way = '') => make('span', { class: `word ${way}`.trim() }, text);
+        const numberOf = direction => (bySide[direction] ? page.lettersLink(number(bySide[direction]), { direction }, { class: 'big' })
+            : make('span', { class: 'zero' }, words.none));
         const outside = [];
-        if (bySide[BETWEEN]) outside.push(page.lettersLink(`${words.between(viewpointName(m, state.persons[0]))}\u00a0${number(bySide[BETWEEN])}`, { direction: BETWEEN }));
-        if (bySide[OPEN]) outside.push(page.lettersLink(`${ownSender === bySide[OPEN] ? words.noRecipient : words.oneSided}\u00a0${number(bySide[OPEN])}`, { direction: OPEN }));
+        if (bySide[BETWEEN]) outside.push(page.lettersLink(`${words.between(viewpointName(m, state.persons[0]))}\u00a0${number(bySide[BETWEEN])}`, { direction: BETWEEN }, { class: 'between' }));
+        if (bySide[OPEN]) outside.push(page.lettersLink(`${ownSender === bySide[OPEN] ? words.noRecipient : words.oneSided}\u00a0${number(bySide[OPEN])}`, { direction: OPEN }, { class: 'open' }));
         // On a phone the sides are too narrow for these links, they get a line below the figure
         document.getElementById('outside')?.remove();
         const below = isNarrow() && outside.length ? make('div', { id: 'outside', class: 'side' }, outside.splice(0)) : null;
         if (below) $('time').append(below);
         $('time').style.marginBottom = below ? `${below.offsetHeight}px` : '';
-        const up = !look.side ? [] : look.one === 'to' ? [...side(TO, words.to(name)), ...outside] : look.one === 'from' ? [...side(FROM, words.from(name)), ...outside] : side(FROM, words.from(name));
+        const up = !look.side ? [] : look.one === 'to' ? [numberOf(TO), wordOf(words.to(name)), ...outside] : look.one === 'from' ? [numberOf(FROM), wordOf(words.from(name)), ...outside] : [numberOf(FROM), wordOf(words.from(name), 'above')];
         $('up').replaceChildren(...up);
-        $('up').style.bottom = `${H - base + (look.one ? 8 : 6)}px`;
-        $('down').replaceChildren(...(look.one ? [] : [...side(TO, received), ...outside]));
-        $('down').style.top = `${base + 4}px`;
-        // Below a low axis there is no room for them, then as many stand above it as reach the least beyond the figure
-        if (outside.length && !look.one) {
-            const over = () => Math.max(0, $('up').offsetHeight + 6 - base) + Math.max(0, $('down').offsetHeight + 4 - (H - FOOT - base));
-            const place = above => { $('down').append(...outside); $('up').prepend(...outside.slice(0, above)); };
-            place(d3.least(d3.range(outside.length + 1), above => { place(above); return over(); }));
-        }
+        $('down').replaceChildren(...(look.one ? [] : [wordOf(received, 'below'), numberOf(TO), ...outside]));
+        const { x1 } = geometry($('time').offsetWidth, page.wanted, Boolean(state.view));
+        for (const id of ['up', 'down']) $(id).style.left = isNarrow() ? '' : `${x1 + 16}px`;
+        hasOutside = bySide[BETWEEN] > 0;
+        if (look.one || !look.side) return wanted;
+        // As many of these links stand above the line as leave it closest to where the letters want it
+        const place = above => { $('down').append(...outside); $('up').prepend(...outside.slice(0, above)); };
+        const taken = m.pair && !state.view ? ENLARGE : 0;
+        const lineFor = () => Math.max(taken + $('up').offsetHeight + 6, Math.min(low - 4 - $('down').offsetHeight, wanted));
+        place(d3.least(d3.range(outside.length + 1), above => { place(above); return Math.abs(lineFor() - wanted); }));
+        return lineFor();
+    }
 
+    function nameSides() {
+        const { H, base, counts } = figure;
+        $('up').style.bottom = `${H - base + (page.look.one ? 8 : 6)}px`;
+        $('down').style.top = `${base + 4}px`;
         const lost = counts.up[0] + counts.down[0];
-        const undated = lost ? page.lettersLink(`${number(lost)}\n${undatedWord(m)}`, UNDATED, { id: 'undated' }) : make('span', { id: 'undated', hidden: true });
-        undated.style.top = `${base - (look.one ? 38 : 18)}px`;
-        undated.style.left = `${figure.undatedW + (isNarrow() ? 22 : 8)}px`;
+        const undated = lost ? page.lettersLink(number(lost), UNDATED, { id: 'undated', 'aria-label': `${lettersWord(lost)} ${undatedWord(m)}` }) : make('span', { id: 'undated', hidden: true });
         $('undated').replaceWith(undated);
-        // The longer word breaks on a phone and then ends where the block stands
-        if (isNarrow() && lost && look.one) undated.style.top = `${base - undated.offsetHeight}px`;
         nameEnds();
-        namePause(bySide[BETWEEN] > 0);
+        namePause(hasOutside);
     }
 
     /** Words above the bracket, a way to the letter before the pause. The next one is one step from there. With
@@ -184,7 +209,7 @@ export function createFigure(page) {
         const within = (from, to) => { let n = 0; for (let year = from; year <= to; year++) n += counts.up[year - first + 1] + counts.down[year - first + 1]; return n; };
         const early = d0 > first ? within(first, d0 - 1) : 0, late = d1 <= last ? within(d1, last) : 0;
         $('ends').replaceChildren(...[
-            early && page.lettersLink(t.explorer.before(number(early), d0), inYears(first, d0 - 1), { class: 'early' }),
+            early && page.lettersLink(t.explorer.before(number(early), d0), inYears(first, d0 - 1), { class: counts.up[0] + counts.down[0] ? 'early above' : 'early' }),
             late && page.lettersLink(t.explorer.since(number(late), d1 - 1), inYears(d1, last), { class: 'late' })
         ].filter(Boolean));
     }
@@ -196,19 +221,21 @@ export function createFigure(page) {
         const x = at(event), y = event.clientY - canvas.getBoundingClientRect().top;
         return figure.tiles?.find(tile => x >= tile.x && x < tile.x + tile.size && y >= tile.y && y < tile.y + tile.size);
     };
+    const isUndated = event => { const { geo, counts } = figure; return counts.up[0] + counts.down[0] > 0 && Math.abs(at(event) - geo.undatedX - geo.undatedW / 2) < geo.reach; };
     function tellYear(event) {
-        const { look, state } = page, { counts } = figure, year = yearAt(event), slot = year - m.span[0] + 1;
-        const up = counts.up[slot] ?? 0, down = counts.down[slot] ?? 0, others = counts.others[slot] ?? 0;
+        const { look, state } = page, { counts } = figure, year = isUndated(event) ? undatedWord(m) : yearAt(event), slot = isUndated(event) ? 0 : year - m.span[0] + 1;
+        const up = counts.up[slot] ?? 0, down = counts.down[slot] ?? 0, between = counts.between[slot] ?? 0, open = counts.open[slot] ?? 0, others = between + open;
         const words = t.explorer, name = look.side && viewpointName(m, state.persons[0]);
         const lines = !look.side ? [lettersWord(up)] : look.one === 'to' ? [`${number(up - others)} ${words.to(name)}`] : look.one === 'from' ? [`${number(up - others)} ${words.from(name)}`]
             : [`${number(up)} ${words.from(name)}`, `${number(down - others)} ${words.to(name)}`];
-        if (others) lines.push(`${words.between(name)} ${number(others)}`);
+        if (between) lines.push(`${words.between(name)} ${number(between)}`);
+        if (open) lines.push(`${words.oneSided} ${number(open)}`);
         page.tip([year, ...lines].join('\n'), event.clientX, event.clientY);
     }
     const ends = createEnds(page, { figure: () => figure, foot: FOOT });
     canvas.addEventListener('pointerdown', event => {
         const tile = tileAt(event);
-        if (!tile && !isOnAxis(event)) return;
+        if (!tile && !isOnAxis(event) && !isUndated(event)) return;
         drag = { from: isOnAxis(event) ? yearAt(event) : null, tile, before: page.state, years: null };
         canvas.setPointerCapture(event.pointerId);
     });
@@ -222,10 +249,10 @@ export function createFigure(page) {
             return;
         }
         const tile = tileAt(event);
-        canvas.style.cursor = tile ? 'pointer' : isOnAxis(event) ? 'crosshair' : 'default';
+        canvas.style.cursor = tile || isUndated(event) ? 'pointer' : isOnAxis(event) ? 'crosshair' : 'default';
         page.point(tile ? tile.i : null);
         if (tile) page.tip([letterDate(m.holding.letters[tile.i]), correspondents(m, tile.i, {}).replace(' → ', '\n→ '), placeName(m, tile.i)].join('\n'), event.clientX, event.clientY);
-        else if (isOnAxis(event)) tellYear(event);
+        else if (isOnAxis(event) || isUndated(event)) tellYear(event);
         else page.tip(null);
     });
     canvas.addEventListener('pointerup', event => {
@@ -238,6 +265,7 @@ export function createFigure(page) {
         if (years) page.go({ ...before, ...inYears(...years), letter: null, list: false });
         else if (tile && tileAt(event) === tile) page.go(opening(m, before, tile.i));
         else if (from !== null) page.choose(inYears(from));
+        else if (isUndated(event)) page.choose(UNDATED);
     });
     canvas.addEventListener('pointercancel', () => { if (drag) { const { before } = drag; drag = null; page.preview(before); } });
     canvas.addEventListener('pointerleave', () => { page.tip(null); page.point(null); });

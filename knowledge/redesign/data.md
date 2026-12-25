@@ -115,6 +115,8 @@ Of the holdings studied, each with 600 letters or more has at least 97 percent o
 - 62 numbers mean a canton, a province or a city state while the file writes the name of the town, for example Basel, Bremen or Zürich. The town is taken.
 - 683 numbers are also in the table of the published application, which comes from Wikidata. 659 agree within ten kilometres, and 21 of the other 24 are countries and regions.
 
+Many files name a place without a GeoNames number, with another number or none, for example Leipzig in the letters to Goethe and München in 2,400 records with a number of the German National Library. Since 25 December 2026 such a place is found by its name when at least 20 records of all files give this name a GeoNames number and at least 99 percent of them mean the same town (788 names). "Frankfurt", "Freiburg" and "Karlsbad" fail this test and stay without a point, and so does every name with a question mark. This is an inference of the application and no statement of the edition. The panel of sources gives the number of these letters for each holding. "Ort n. e." in the letters to Goethe is read as a place not found out and counts as no place.
+
 About 178 numbers contradict the name written beside them, on about 1,200 mentions. In one group "Berlin" stands 152 times with the number of Sztynort in Masuria, in another "Detmold" 85 times with that of Dessau. The list comes from comparing names, so it also holds harmless cases such as "St. Cloud". The application follows the number and corrects nothing, so a wrong number puts the letter at a wrong place. Whether it should warn the reader is open.
 
 ## Holdings listed by correspSearch
@@ -131,7 +133,7 @@ The bundled directory `docs/data/atlas/catalog.json`, retrieved on 28 November 2
 | One side only | in 131 files the main person wrote either all letters or none |
 | Exact day | 85 percent of the records. 8 percent have no year, in 306 files |
 | Place of dispatch | 88 percent of the records, with a GeoNames number 85 percent. 10 files have no number at all |
-| Coordinates | 85 percent of the records with the new table, 49 percent with that of the published application. In 41 files fewer than half of the letters stand on the map |
+| Coordinates | 87 percent of the records, of which 2 percent are found by the name of the place. The table of the published application reaches 49 percent. In 40 files fewer than half of the letters stand on the map |
 | Place of receipt | 32 percent of the records in 266 files, in 148 of them on at least half. Nearly complete with Lavater, Wieland, Spohr and Schnitzler, absent or rare with Schuchardt, both Goethe files, Trew and Leibniz |
 | Languages | 23 percent of the records, in 155 files |
 | Topics | the Schuchardt archive only |

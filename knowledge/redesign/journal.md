@@ -32,15 +32,15 @@ Known weaknesses of the built pages:
 
 - The height of a form on the entry page means nothing and is read as a rank.
 - An unknown value in a link is ignored without a word, although evaluation.md asks for a report.
-- Several persons, topics or languages cannot be chosen at once, the list cannot be sorted, and pauses and the days around a letter are no longer drawn. Whether the pauses return is open, since task t01 asks for the longest one.
+- The start view shows more than before and needs longer to be understood than the published one. All five viewers of the second comparison said so.
+- The large list has 76 text elements, above the limit of 70.
+- A row of the page does not say whether the place of a letter comes from a number or from its name. Only the panel of sources gives their number.
 - With few located letters the map takes much space for little (Munch).
-- With a single region chosen, the line below the map gives the number of its letters and leads to those of all regions. Read in the code, not tried.
 - "ohne Koordinaten" remains where it is not joined with regions, and two viewers did not understand it.
-- Places are not found by their English names ("Geneva").
 - One letter in the edition of Goethe is dated 1972 to 1792. It counts as a letter without a definite year.
 - Whether a letter whose place name contradicts its number is marked for the reader (data.md, Coordinates).
 - For unnamed persons the independent count in `explorer_check.py` repeats the rule of the application.
-- The fifteen tasks of evaluation.md have not been solved with the built pages.
+- `fromOldAddress` in `docs/app/js/old-links.js` translates the old addresses, but no page calls it until the release.
 
 Found on the published page, not repaired: with the letters to Goethe the small map writes "Jena" beside the large circle of Weimar, the language code "vls" appears without a name, and Leipzig is missing from the map without being named.
 
@@ -62,6 +62,17 @@ Candidates for removal, not removed:
 Not read: the chapter "Chronologies of the Republic of Letters" in Hotson and Wallnig (2019), which probably uses rows on a shared time axis.
 
 ## Entries
+
+### 2026-12-25 The tasks solved, the page compared again, places found by their name
+
+- Trigger: the operator's consent to build on ("Ja, weiterbauen").
+- Built: the course of topics over time, several persons, topics and places at once, handles and fields for the years, a list that can be sorted, collecting and export, the longest pause and the days around a letter, the sources over the letters.
+- Found: the fifteen tasks took 196 steps in the first round and 104 in the second, against 171 on the published page. No answer drew a wrong conclusion. One is partly correct in the second round.
+- Found: five of five viewers preferred the page to the published one, and all five found the published one calmer. Persons bore the name that mentions use most and not the one of their letters ("Schiller, Johann Christoph Friedrich" for "Schiller, Friedrich"). The halo of the names on the map never worked, because buttons do not inherit a shadow.
+- Decided: a pause counts only between letters dated to the day with no less exactly dated letter possibly between them. A place without a number is found by its name where 99 percent of all other records mean one town by it.
+- Rejected: taking the names of places from GeoNames alone, because its list has "Genua" for Geneva.
+- Changed: `docs/app/`, `docs/js/utils.js`, `preprocessing/build_place_table.py`, `preprocessing/count_cmif_directory.py`, design.md, architecture.md, data.md, evaluation.md.
+- Evidence: `verification/evaluation/results/`, `verification/app/`. No copy of an edition differs from the independent count.
 
 ### 2026-12-25 Entry and page of a holding built into one application
 
