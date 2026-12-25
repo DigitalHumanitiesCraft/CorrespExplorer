@@ -1,0 +1,146 @@
+{
+ "date": "2026-12-25",
+ "state": "1b51557",
+ "question": "Same questions as in start-page-comparison-2026-12-25-b.json, five other viewers, at most 450 words each",
+ "viewers": "language-model agents in the named roles, one run each",
+ "judgements": {
+  "v1": {
+   "role": "historian",
+   "seen_first": "built",
+   "schuchardt": [
+    "built",
+    "clearly"
+   ],
+   "goethe": [
+    "built",
+    "clearly"
+   ],
+   "brentano": [
+    "built",
+    "very clearly"
+   ],
+   "overall": [
+    "built",
+    "clearly"
+   ],
+   "more_beautiful": "built, narrowly",
+   "calmer": "published",
+   "understood_faster": "published"
+  },
+  "v2": {
+   "role": "literary scholar",
+   "seen_first": "published",
+   "schuchardt": [
+    "built",
+    "very clearly"
+   ],
+   "goethe": [
+    "built",
+    "narrowly"
+   ],
+   "brentano": [
+    "built",
+    "very clearly"
+   ],
+   "overall": [
+    "built",
+    "clearly"
+   ],
+   "more_beautiful": "built, for Goethe published",
+   "calmer": "published",
+   "understood_faster": "published"
+  },
+  "v3": {
+   "role": "editor of an edition",
+   "seen_first": "published",
+   "schuchardt": [
+    "built",
+    "clearly"
+   ],
+   "goethe": [
+    "built",
+    "narrowly to clearly"
+   ],
+   "brentano": [
+    "built",
+    "very clearly"
+   ],
+   "overall": [
+    "built",
+    "clearly"
+   ],
+   "more_beautiful": "built",
+   "calmer": "published",
+   "understood_faster": "published"
+  },
+  "v4": {
+   "role": "information designer",
+   "seen_first": "published",
+   "schuchardt": [
+    "built",
+    "clearly"
+   ],
+   "goethe": [
+    "built",
+    "narrowly"
+   ],
+   "brentano": [
+    "built",
+    "very clearly"
+   ],
+   "overall": [
+    "built",
+    "clearly"
+   ],
+   "more_beautiful": "built",
+   "calmer": "published",
+   "understood_faster": "published"
+  },
+  "v5": {
+   "role": "first-year student",
+   "seen_first": "built",
+   "schuchardt": [
+    "built",
+    "clearly"
+   ],
+   "goethe": [
+    "built",
+    "clearly"
+   ],
+   "brentano": [
+    "built",
+    "very clearly"
+   ],
+   "overall": [
+    "built",
+    "clearly"
+   ],
+   "more_beautiful": "built",
+   "calmer": "published",
+   "understood_faster": "published"
+  }
+ },
+ "no_longer_named": [
+  "colours of the places as ugly",
+  "order that does not follow the numbers",
+  "\"25 andere\"",
+  "Leipzig missing on the map",
+  "\"Sprachen\" taken for the bar of places"
+ ],
+ "still_weak": [
+  "too much at once, rows of persons too small for so many colours",
+  "colour means language in one holding and place in another, unsaid",
+  "empty and half-filled box",
+  "column without a year looks like an error at first",
+  "letters without a place stand below the map in one holding and only in the key in another"
+ ],
+ "published_better": [
+  "calm",
+  "understood faster",
+  "menu, filter and export in sight",
+  "one large simple figure of time",
+  "one total per person",
+  "ranked list of places",
+  "shares in percent"
+ ]
+}

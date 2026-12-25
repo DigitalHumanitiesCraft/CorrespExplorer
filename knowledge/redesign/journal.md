@@ -32,7 +32,8 @@ Known weaknesses of the built pages:
 
 - The height of a form on the entry page means nothing and is read as a rank.
 - An unknown value in a link is ignored without a word, although evaluation.md asks for a report.
-- The start view shows more than before and needs longer to be understood than the published one. All five viewers of the second comparison said so.
+- The start view shows more than before and needs longer to be understood than the published one. All ten viewers of the second and third comparison said so.
+- Letters without a place stand below the map in the Schuchardt archive, but only in the key of the colours with Brentano and Goethe.
 - The large list has 76 text elements, above the limit of 70.
 - A row of the page does not say whether the place of a letter comes from a number or from its name. Only the panel of sources gives their number.
 - With few located letters the map takes much space for little (Munch).
