@@ -30,7 +30,7 @@ The Hugo Schuchardt Archiv (University of Graz, CC BY 4.0) is the only bundled h
 | Weight of the two-sided exchanges | 5,750 letters, half of the holding |
 | Size of an exchange | median 2 letters, 411 with one letter, the thirty largest hold 46 percent of all letters |
 | Dates | 10,991 to the day, 115 to the month, 166 to the year, 304 without a date |
-| Places of dispatch | 774 known places. 10,292 letters can be mapped, 708 stand at places without coordinates, 576 have no known place |
+| Places of dispatch | 774 known places. The published application maps 10,292 letters. The new one maps 10,977, 23 stand at a region or a place without coordinates, and 576 have no known place |
 | Topics | 1,622 on 6,635 letters, with 23,020 assignments; 4,584 letters have several |
 | Persons mentioned | 2,080 on 6,551 letters. 1,377 of them neither write nor receive |
 | Languages | 18, German on 7,896 letters |
@@ -53,7 +53,7 @@ The Hugo Schuchardt Archiv (University of Graz, CC BY 4.0) is the only bundled h
 
 Every figure, list, export and collection uses the same functions.
 
-1. A person is identified by the authority number, then by the register number of the edition, then by the name. Persons with a name only are compared with mentions by a joined key, because 79 correspondents carry an identifier only where they are mentioned.
+1. A person is identified by the authority number, then by the register number of the edition, then by the name. Persons with a name only are compared with mentions by a joined key, because 79 correspondents carry an identifier only where they are mentioned. A person bears the name that the letters they wrote or received use most. Mentions decide only for persons who are no party of any letter.
 2. A person counts once per letter and role. An exchange joins every named sender with every named recipient, once per letter.
 3. Placeholders such as "Unbekannt", "Anonymus", "N. N.", "?" or "s. l." are no persons and no places. Their letters count, and their number is stated.
 4. A person counts as mentioned only on letters of which they are no party. "Only mentioned" means neither writing nor receiving anywhere in the holding.
@@ -63,7 +63,7 @@ Every figure, list, export and collection uses the same functions.
 8. A date counts in a unit of time only when it lies wholly inside it. A letter dated to a year counts in the year and in no month. Spans over several years, spans whose end lies before their beginning, single bounds and implausible years stand beside the axis with their number. The import, the entry and the counting script use one rule for this, and `check_edition_copies.py` compares them on every copy.
 9. A pause is never longer than the dates allow. A letter dated to a year fills the whole year.
 10. A central person is someone involved in at least half of the letters. Without one there is no "from" and "to".
-11. A letter with several places of receipt belongs to the way to each of them and counts once in every sum. A letter that arrived where it was written has no way. Letters without a place of receipt and those whose place has no point are counted apart.
+11. A letter with several places of receipt belongs to the way to each of them and counts once in every sum. A letter that arrived where it was written has no way. Letters without a place of receipt and those whose place has no point are counted apart. The arrivals at a place are counted from the letters, because letters written at a place without a point arrive too and have no way on the map.
 12. Totals are counted from the letters and never read from the statistics in a file.
 13. Where the letters of a person or several files are opened together, a letter recorded in several editions counts once for each, and the number of such letters is named. Nothing is merged. Persons with numbers of different authority files stay apart, even with one name. Persons without any number are joined by an equal name, as rule 1 says for one holding, so two people of one name in two editions become one. A short number of an edition (`#p7`) is read together with its edition.
 14. A person has an authority record if any of their letters gives a number of GND, VIAF, Library of Congress, BnF, Wikidata or Kalliope. The register of an edition is none. The address `correspSearch.net/unknown` and an authority file without a number name nobody, and the people behind them are told apart by their names.
@@ -132,15 +132,16 @@ The bundled directory `docs/data/atlas/catalog.json`, retrieved on 28 November 2
 | Files with letters | 483 of 512. 25 could not be fetched, 4 gave no letters because their XML is broken or is no CMIF |
 | Records of letters | 400,616, dated 1417 to 2010. One file breaks off in the middle and is counted up to there. The listed Schuchardt file has 11,648 letters, 72 more than the bundled one |
 | Size | 91 files with 500 letters or more, 12 with 10,000 or more, 35 with fewer than ten |
-| Persons | 46,332, of whom 5,085 occur in more than one file. Names without an authority number are kept apart per file |
+| Persons | 46,445, of whom 5,082 occur in more than one file. Names without an authority number are kept apart per file |
 | Around one person | 468 files have a person involved in at least half of the letters, 108 have exactly two persons. 15 files have no such person, among them the Theologenbriefwechsel (18,993 letters, 3,393 persons, nobody on more than nine percent) and the Briefsammlung Trew |
-| One side only | in 131 files the main person wrote either all letters or none |
-| Exact day | 85 percent of the records. 8 percent have no year, in 306 files |
+| One side only | in 109 of the 375 files with more than two persons the main person wrote either all letters or none |
+| Exact day | 85 percent of the records. 8 percent have no year, in 307 files |
 | Place of dispatch | 88 percent of the records, with a GeoNames number 85 percent. 10 files have no number at all |
 | Coordinates | 87 percent of the records, of which 2 percent are found by the name of the place. The table of the published application reaches 49 percent. In 40 files fewer than half of the letters stand on the map |
 | Place of receipt | 32 percent of the records in 266 files, in 148 of them on at least half. Nearly complete with Lavater, Wieland, Spohr and Schnitzler, absent or rare with Schuchardt, both Goethe files, Trew and Leibniz |
 | Languages | 23 percent of the records, in 155 files |
 | Topics | the Schuchardt archive only |
+| Mentioned persons | 21 of the readable files, and in each of them only a part of the letters |
 | Calendar | named for one letter in one file |
 | In several files | at least 5,490 letters, found by equal day and equal authority numbers on both sides. Letters without these numbers were not compared |
 | Readable by a page on another site | 249 files with 112,997 letters. The header of the answer allows it for 254, but four have an `http` address, and the server of the Carl-Maria-von-Weber-Gesamtausgabe asks browsers for a check that a script cannot pass. The largest, among them Haeckel, Lavater, the Theologenbriefwechsel and Goethe, are not |
@@ -163,8 +164,9 @@ What follows for the application:
 - Ladin is coded as `None` in the source and is a language.
 - Files write one language in several ways, `la` and `lat`, `de`, `deu` and `ger`, `de-AT`, or as a web address. `docs/js/language-codes.js` makes one code of them. A field with several languages ("la, de" in the letters of Leibniz) counts by the first, and the letter names them all. "en|de" and "de/fr" leave open which language it is and count as none, as one edition writes so on all its letters (Tieck 1937).
 - In "Leibniz 1889" the authority number of Leibniz rises by one from record to record in some thirty letters (118571250, 118571251 and on), which looks like a column filled in a spreadsheet. The application follows the numbers, so these letters count as letters between other people.
-- Geneva has coordinates in both coordinate tables and none in the letter file, which leaves 41 letters off the map until the archive too passes through `places.js`.
-- Letters loaded through correspSearch are not checked for implausible years, and their persons and places carry no precision. The redesign treats both ways of loading alike.
-- German words reach the data layer today, as labels of languages, partial dates and titles. They move to the interface before a second language is added.
+- 38 files give persons without an authority record the address `correspSearch.net/unknown`. Taken as a number it makes one person of many, six of them in the letters of Mathilde Franziska Anneke and dozens in the edition of Wieland. The published application had this fault, and the repair in `docs/js/` reaches it with the release.
+- Geneva has coordinates in both coordinate tables and none in the letter file. The published application therefore leaves 41 letters off the map. The new one takes all coordinates from its own table.
+- The import writes German words into the data, as labels of languages, in the title of a joined holding and for a date without a year. The new application names languages by their codes and dates without a year in the language of the page.
+- Three files name a day or month without a year (`--04-14`), 13 times in all. Such a letter has no place on the axis. It shows the words of the source, and where the source has none, in three letters, the page writes day and month itself.
 - Zero is a valid coordinate. Weekdays are not named before 1700, because sources seldom state the calendar.
 - correspSearch delivers ten letters per page and refuses fast series of requests with status 429, which a browser sees as a network error.

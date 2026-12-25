@@ -31,7 +31,7 @@ This document says what the redesigned application has to do, how a person can t
 - FR-03 A reservation that prevents a false conclusion stands one step away from what it concerns, reachable by pointer, touch and keyboard. Missing data are named as a short number where they are missing. Criterion: no letter leaves a figure without being counted there.
 - FR-04 The exchange with a person shows who wrote when, sent above the line and received below. Criterion: beginning, longest pause, end and a missing side can be read from it.
 - FR-05 A choice of a person, a place, a year or another value changes every part at once and leads to the letters. One step leads back. Criterion: the number in heading, figure and list is the same.
-- FR-06 The page follows the holding. A part without data does not appear, and the others use its space. Criterion: the holdings in the table below each open to a filled page without an empty part.
+- FR-06 The page follows the holding. A part without data does not appear, and the others use its space. One line names what the holding does not record and leads to the numbers, so that this does not contradict FR-03. Criterion: the holdings in the table below each open to a filled page without an empty part.
 - FR-07 An open letter shows the letters of the days around it and leads to the edition with one click.
 - FR-08 Own files, web addresses and published letters can be opened, letters can be kept and exported, and every state has a link. Old addresses lead to their successor.
 - FR-09 The application is one page. Each part can be opened large and closed again, with the selection kept and more of the data visible. Criterion: enlarging, closing and the browser's back button work without a reload, and the address holds the state. Operator, 24 December 2026.
@@ -337,14 +337,14 @@ Choosing, sorting, enlarging, going back and changing the language belong to eve
 
 | Published story | What becomes of it |
 |---|---|
-| US-01, US-38 | US-71. Opening many files at once (US-38) is not built |
+| US-01, US-38 | US-71 |
 | US-02 | FR-08 without a story of its own |
 | US-03, US-46 | dropped, their start page is gone. The archive stands on the entry page as example |
 | US-04, US-05, US-27, US-40 | US-70. What a holding records is no longer visible before it is opened (US-40) |
 | US-06, US-41 | US-67, for places of receipt US-68 |
 | US-07 | FR-05, a chosen place shows who wrote from there |
 | US-08 | US-66 |
-| US-09, US-10, US-49 | US-56. The letters between two persons who are not central cannot be chosen (US-58) |
+| US-09, US-10, US-49 | US-56, for two persons who are not central US-58 |
 | US-11, US-42 | dropped as a view. Around one person the network repeats the list of correspondents. Lost are the connections in holdings without a central person and the way from a person to the third persons their letters mention |
 | US-12, US-15, US-16, US-18, US-19, US-26, US-43, US-47, US-48 | no story, they describe operation and are covered by FR-05 and FR-13 |
 | US-13 | FR-07. Mentioned places are not shown |
@@ -352,7 +352,7 @@ Choosing, sorting, enlarging, going back and changing the language belong to eve
 | US-17, US-24, US-25, US-54 | US-62 |
 | US-20 | US-65 |
 | US-21, US-22 | US-64 |
-| US-23, search for published letters (no number) | US-69. The link from a person to correspSearch and the joint opening of their letters from several editions are not built |
+| US-23, search for published letters (no number) | US-69. The link from a person to correspSearch is not built |
 | US-28, US-32, US-34 | dropped. The list by date and the figure of the years remain, a calendar of single days does not |
 | US-29, US-30 | dropped, the new application asks Wikidata nothing |
 | US-31 | US-58, and the position of a letter within its exchange in US-61 |
@@ -373,6 +373,8 @@ Added the same day: the choice of several persons, topics, places or languages, 
 
 Added the same day as well: the ways between places of writing and of receipt (FR-12), checked against an independent count of every pair of places in two holdings, and the help. The translation of old addresses exists and takes effect with the release.
 
+Added last on that day, to close the gaps against the published version: the letters between any two persons, the share of a topic with each person, several files or the letters of one person from all editions as one holding, the numbers of everything missing in the panel of sources, and the values an edition inferred.
+
 ## Decisions
 
 ### D-01 Rows of exchanges as guiding idea
@@ -388,7 +390,7 @@ Added the same day as well: the ways between places of writing and of receipt (F
 - Choice: the start page shows time, place and persons together. The exchange opens large after a choice and keeps the form of the rows. The rows of the largest persons stay on it in small. Three independent drafts explored how, and the comparison with the published page decided which one the operator saw.
 - Addition: the application has two places, the entry page where a holding is chosen, and the view of the holding. Start page means the second in this document.
 - Justification: every larger holding studied records time, persons and places ([data.md](data.md#what-the-holdings-contain)). The strength of the rows lies in the single exchange.
-- Effect: five of five blind viewers, all language-model agents, preferred draft A to the published page ([evaluation.md](evaluation.md#comparison-with-the-published-start-page)). The operator has seen the draft beside the published page and answered with further requirements (FR-09 to FR-11), without an explicit approval of its design.
+- Effect: five of five blind viewers, all language-model agents, preferred draft A to the published page ([evaluation.md](evaluation.md#comparison-with-the-published-start-page)). The operator has seen the draft beside the published page and answered with further requirements (FR-09 to FR-11). On 25 December 2026 the operator agreed to go on building on these pages, which is no acceptance of the design.
 
 ### D-03 No explanatory sentence (operator, 24 December 2026)
 

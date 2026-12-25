@@ -57,7 +57,7 @@ Not yet asked of the sources:
 - How the CMIF file of the archive relates to the surviving papers. The correspondence of Theodor Linschmann is missing.
 - What a researcher should see when a letter stands in several editions.
 - Whether the ways between places, now built, answer a question of researchers.
-- The final criteria on steps and on unknown tasks can only be checked when all parts are built.
+- The final criteria on steps and on unknown tasks, and loading, response and frame rate of the built page, are checked in Phase 6.
 
 Open in the new application itself:
 
@@ -73,6 +73,15 @@ Candidates for removal, not removed:
 Not read: the chapter "Chronologies of the Republic of Letters" in Hotson and Wallnig (2019), which probably uses rows on a shared time axis.
 
 ## Entries
+
+### 2026-12-25 Lasting findings moved into the responsible documents
+
+- Trigger: the operator's sentence "sorge dafür das alle sessiosn sauber alles fertig machen, alel skruatiern udn dann auch destillieren", passed on by the coordinating session.
+- Found: several statements described the plan of 24 December or the published application as the present state, among them the table of reused modules, the exception for topics and three functions called "not built" that are built. Counts of persons and undated letters were a few below the entry data. Three letters of Otto Nicolai dated `--02-03` and alike, without words in the source, showed a German sentence in the English page.
+- Corrected: these statements and numbers. A letter with a day but no year is written in the language of the page, and a saved CMIF file keeps the value of the source instead of the German sentence.
+- Changed: all documents of this folder except research-questions.md, `docs/js/utils.js`, `docs/js/cmif-parser.js`, and in `docs/app/js/` the words, the languages and the CMIF writer.
+- Evidence: an independent language-model agent read the documents against the code and named fifteen points, each checked in the files before it was corrected. Persons, mentions and one-sided files were counted again from the entry data and the fetched files. A new test and a planted fault cover the date without a year.
+- Still open: how the page built since 24 December loads and responds was never measured.
 
 ### 2026-12-25 The calmer page compared and repaired
 
@@ -90,7 +99,7 @@ Not read: the chapter "Chronologies of the Republic of Letters" in Hotson and Wa
 
 - Trigger: the operator's order "Lücken zuerst schließen", given before Phase 6.
 - Built: the letters between any two persons, the share of a topic with each person, several files and several editions as one holding, one line for what a holding does not record, the numbers of everything missing in the panel of sources, and what of a letter the edition inferred.
-- Found: only 21 of the 512 fetched files record mentions, and 20 of these leave them out for a part of their letters. The import kept the origin of an inferred place and date, but not of a person. "anonym" and "Anonymus" counted as the name of a person, so all anonymous letters of an edition belonged to one writer. An empty box below the map took the clicks meant for the choices above it.
+- Found: only 21 of the 512 fetched files record mentions, and all of them leave them out for a part of their letters (a first count gave 20). The import kept the origin of an inferred place and date, but not of a person. "anonym" and "Anonymus" counted as the name of a person, so all anonymous letters of an edition belonged to one writer. An empty box below the map took the clicks meant for the choices above it.
 - Found: 38 editions give persons without a record the address `correspSearch.net/unknown`, and both the import and the counting script took it for one person. In the letters of Mathilde Franziska Anneke six people were one, in the edition of Wieland dozens. The published application has the same error until the release. The script for the entry data had stopped working when places by name were added.
 - Decided: a part without data disappears and one line names it, which settles FR-03 against FR-06. The line is a link to the numbers, and the map of the earth names two places instead of three, because the start view stood at the density limit.
 - Corrected: letters that mention only their own writer were counted as letters without mentions. The independent count of the check found it. An independent reviewer read the difference and found 22 faults, the worst of them a stop of the page when a person was chosen beside a central person, which no check had tried. A fresh viewer read the bars of a partner in the wrong direction, because they stood opposite to the figure above, and read "Sicheres Jahr 304" as the number of dated letters. All of this is corrected, and the checks now choose a person in every test holding.

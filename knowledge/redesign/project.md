@@ -9,7 +9,7 @@ method:
 status: draft
 language: en
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 authors: [Christopher Pollin]
 related: [research-questions, specification, data, design, architecture, evaluation, plan]
 ---
@@ -29,7 +29,7 @@ The application shows metadata and leads to the edition for the text. It shows n
 These rules hold for every version.
 
 - Everything runs in the browser without a server of our own. A file that a user opens never leaves that browser, and its content does not appear in the address.
-- There are no API keys in delivered code and no libraries loaded from other sites. The base map comes from OpenFreeMap and loads only when a map is shown.
+- There are no API keys in delivered code and no libraries loaded from other sites. The new application draws its map from outlines that ship with it and needs no map server. The published one loads its base map from OpenFreeMap when a map is shown.
 - Requests to Wikidata, GeoNames and correspSearch start on an explicit action, because they pass an identifier or a query to a third party. A shared link with a correspSearch query loads that query on opening, which the operator decided on 29 October 2026. The bundled list of editions and the copies are loaded from our own site.
 - Nothing is invented. Every number comes from the loaded data, and no placeholder data ship.
 - Code is under MIT, text under CC BY 4.0. Data keep the licence of their source.
@@ -59,4 +59,4 @@ The project GOSSIP develops a shared letter model, for which CorrespExplorer is 
 
 ## Abilities without a view
 
-The following were removed with the Atlas and are candidates, without a commitment: a person's roles in two holdings, two readings of one date, several holdings as year series, two sending places compared in space and time, pairs of sending and receiving place, and the same source recognised in two editions.
+The following were removed with the Atlas and are candidates, without a commitment: a person's roles in two holdings, two readings of one date, several holdings as year series, two sending places compared in space and time, and a single source followed through its editions. Pairs of sending and receiving place came back as ways, and a joined holding names letters recorded in several editions.

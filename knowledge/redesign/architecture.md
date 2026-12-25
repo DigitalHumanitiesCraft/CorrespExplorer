@@ -16,17 +16,17 @@ related: [project, specification, data, design, evaluation, plan]
 
 # Architecture
 
-This document describes the technical approach of the redesign. The entry and the page of a holding are built in `docs/app/` and described as they stand. What belongs to later parts is written as a plan.
+This document describes the technical approach of the redesign. The entry and the page of a holding are built in `docs/app/` and described as they stand. What takes effect with the release is named as such.
 
 ## Approach
 
 The application stays a static site of ES modules without a build step, served by GitHub Pages. A toolchain would buy type checks and bundling at the price of a second runtime for a tool that has to stay maintainable for years. The threshold is reviewed if the first load misses its target because of the number of modules.
 
-The new interface grows in its own folder beside the present one. The present application stays runnable until Phase 5, because it is the baseline of the evaluation and the source of the reused modules.
+The new interface grows in its own folder beside the present one. The present application stays runnable until the release, because it is the baseline of the evaluation and the source of the reused modules.
 
 | Layer | Content | Rule |
 |---|---|---|
-| Import | CMIF, TEI, correspSearch, bundled files | returns letters and coded messages, no sentences |
+| Import | CMIF, TEI, correspSearch, bundled files | returns letters and coded messages. The German sentences beside the codes serve the published application |
 | Domain | identity, counting, dates, exchanges, topics, places | pure functions without access to the page |
 | State | the address is the state, read and written in one place | every view reads it, no view keeps a copy |
 | Layout | turns letters and selection into positions | pure functions, testable with real data |
@@ -68,19 +68,19 @@ Copies of editions lie compressed in `docs/app/data/editions/`, about 11 MB for 
 
 The entry reads three files in `docs/app/data/entry/`, which `preprocessing/build_entry.py` derives from the fetched CMIF files with the counting of `count_cmif_directory.py`. Editions are identified by the address of their file. The register of persons, 2.8 MB, loads only for a search. An edition is offered for opening when its server lets a browser read the file or a copy lies here, so an application shipped without copies tells the truth by itself.
 
-Letters expanded from this form share their person and place objects. The functions that add coordinates write into these objects and have to be adapted.
+Letters expanded from this form share their person and place objects. `withPlaces` in `places.js` writes the coordinates once into the shared places when a holding is opened. Nothing else may write into shared objects.
 
 ## Reuse
 
 | Decision | Modules |
 |---|---|
-| Unchanged | filter test, exchanges by year, export, storage of the loaded holding, totals, small land outlines |
-| Reused after separating text and page code | parser, correspSearch, coordinates, Wikidata, `utils.js`, state, network model (pairs and central person), basket, evidence of a letter, search for published letters |
-| Pure functions moved out of the old views | sorting and grouping letters, pauses, intervals and bins, topic profiles, place counts, neighbours of a letter |
-| Replaced | all views, `explore.js`, filter column, import dialog, collection page, formatters |
+| Imported from `docs/js/` | `cmif-parser.js`, `utils.js`, `network-model.js` (central person) and `export.js` |
+| Needed by these four | `correspsearch-api.js`, `constants.js`, `language-codes.js` and `research-paths.js` |
+| Used by tests of the new application only | `letter-filters.js`, for comparing both counts |
+| Served to the published application only, removed with it at the release | every other module of `docs/js/`, unless the page on five letters stays |
 | Outside the redesign | the page on five letters in two Schönbach editions, until the operator decides |
 
-Two faults are repaired on the way. The key that joins mentions with correspondents becomes the default, so that 79 persons are no longer listed twice. Letters from correspSearch pass through the same checks as letters from files.
+Two faults were repaired on the way. The key that joins mentions with correspondents is the default, so that 79 persons are no longer listed twice. Letters from correspSearch pass through the same checks as letters from files.
 
 ## Addresses
 
@@ -101,12 +101,22 @@ Links of the retired atlas regain their choice. The public version leads them to
 
 Module tests in `verification/app/` run with `node --test`, import the production functions and use real letters. `mutations.mjs` breaks one rule after the other in a copy and expects a test to fail each time. `entry_check.py`, `explorer_check.py` and `collected_check.py` use Playwright with a server of their own. The second counts the letters of holdings of every kind from their CMIF files without application code and compares them with what the page shows. For unnamed persons that count repeats the rule of the application and does not test it. `check_edition_copies.py` opens every copy and compares letters, years and places with the independent count. All take parts as arguments or run them side by side.
 
+What the checks missed once and now have to do:
+
+- The published application shares the import. After a change in `docs/js/` every command of `.github/workflows/tests.yml` runs, because the tests of the new application do not notice what breaks in the published one.
+- `explorer_check.py` chooses a person in every kind of holding. A stop of the page beside a central person went unnoticed as long as only the opening of these holdings was checked.
+- A count that repeats a rule of the application proves nothing about the rule. The counting script and the import both took the address of unknown persons for one person, and no comparison of the two could show it.
+- A planted fault first has to find its place in the code. `--mutations` names every fault whose place is gone and stops.
+- The density of a view is measured with `check_ui_density.cjs --profile work --viewport wide` from the operator's repository `active-work-ui`, at 1280 by 800 pixels. It counts what the first screen shows, and its limits, among them 70 text elements, come from the operator's interface rules. The enlarged list of letters and the open help exceed that limit.
+- It is measured in one browser at a time and also after a choice. Several browsers at once measured empty pages and passed them.
+- Response times of two versions are measured alternately under the same load.
+
 ## Risks
 
 | Risk | Answer |
 |---|---|
 | The page does not suit a kind of holding | `explorer_check.py` runs over holdings with one, two and no central person, without languages, places or years, and with 14 to 22,333 letters |
-| Historians read rows more slowly than a sorted table | The public version, whose lists can be sorted, is the baseline of the task set. A sortable table of exchanges alone was never tried as an alternative, and the list cannot be sorted yet |
+| Historians read rows more slowly than a sorted table | The public version, whose lists can be sorted, is the baseline of the task set. The list of letters can be sorted, and the rows of persons go by number or, for a topic, by share. A sortable table of exchanges alone was never tried as an alternative |
 | The figure is beautiful and still not understood | Fresh readers without any explaining text before every presentation, researchers in Phase 6 |
 | A new start page solves tasks and convinces less than the old one | The comparison described in evaluation.md before anyone builds further |
 | Marks of three pixels are hard to hit | The target is the row in a year, and single letters are chosen close up or in the list |

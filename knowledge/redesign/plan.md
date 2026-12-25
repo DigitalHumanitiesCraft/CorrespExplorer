@@ -19,14 +19,14 @@ related: [project, research-questions, specification, data, design, architecture
 
 # Redesign plan
 
-CorrespExplorer is rebuilt as an application that lets researchers understand a body of letters. This document holds the order of work, the gates at which the operator decides, and the evidence each phase has to leave behind. Phase 4b is done, and the operator agreed on 25 December 2026 to build on its pages. The phase in progress is 5. The concept itself stands in [design.md](design.md), the tasks and pass criteria in [evaluation.md](evaluation.md).
+CorrespExplorer is rebuilt as an application that lets researchers understand a body of letters. This document holds the order of work, the gates at which the operator decides, and the evidence each phase has to leave behind. Phase 4b is done, and the operator agreed on 25 December 2026 to build on its pages. Phase 5 is built except for the removal of the old interface, which belongs to the release. Phase 6 comes next. The concept itself stands in [design.md](design.md), the tasks and pass criteria in [evaluation.md](evaluation.md).
 
 ## Working arrangement
 
 - Branch `redesign/2026-12`, cut from `review-fixes-2026-12-24` (commit `d70b699`), in the separate working folder `CorrespExplorer-redesign`. The folder `CorrespExplorer` with `main` and the public site stay untouched.
 - Commits are local. Pushing, merging, publishing and paid model calls need the operator's explicit yes.
 - The new knowledge core grows in `knowledge/redesign/` beside the old documents. After the operator has agreed to the deletions, the old documents go and the core moves up to `knowledge/`.
-- The old application under `docs/` stays runnable until Phase 5, because it is the baseline of the evaluation and the source of the reused modules.
+- The old application under `docs/` stays runnable until the release, because it is the baseline of the evaluation and the source of the reused modules.
 - One main session decides, integrates and commits. Subagents read, build bounded parts with separate write paths, test and review. No two agents write the same file.
 
 ## Phases and gates
@@ -82,7 +82,8 @@ Order of parts, each ended by tests, a look in the browser and a commit:
 2. From where to where letters went, for the holdings that name places of receipt. Done on 25 December 2026.
 3. Collecting, export and shareable links, redirects of the old addresses. Collecting and export are done on 25 December 2026. The translation of the old addresses is built and tested and takes effect with the release.
 4. Phone, help and project page. Done on 25 December 2026. The project page is part of the help.
-5. Removal of the old interface and its tests, update of the README and the project instructions.
+5. Gaps against the published version (specification.md, Range of functions). Done on 25 December 2026.
+6. With the release, removal of the old interface and its tests, update of the README and the project instructions.
 
 Search, opening of files, addresses and published letters, and the views for every kind of holding were planned here and are built with Phase 4b.
 

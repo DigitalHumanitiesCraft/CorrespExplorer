@@ -32,7 +32,7 @@ Question: which published letters are there, and when were they written?
 
 The form comes from the second of two drafts, scale, title, search field and note on files from the first. Of three fresh readers two had preferred the second.
 
-Of two named forms the one with more letters of a definite year stands nearer to the time axis, or less than a line of text (20 px) farther from it. The help says so. Viewers read the height as a rank before it was one, so the page now keeps to that reading. The pale forms fill the space above the named ones, and their height means nothing.
+Of two named forms the one with more letters of a definite year stands nearer to the time axis, or less than a line of text (20 px) farther from it. The help says so. Viewers read the height as a rank before it was one, so the page now keeps to that reading. Without the tolerance three names would not fit, among them Leibniz with the number of letters without a year. The pale forms fill the space above the named ones, and their height means nothing.
 
 ## Page of a holding
 
@@ -46,13 +46,14 @@ Question: when, from where, with whom and in which languages was written, and by
 | Languages, topics | a bar with numbers, the most frequent topics as rows on the same axis, and the number of letters without a topic |
 | List and letter | appear in the lower left after a choice. The large list can be sorted by date, person, place and language. A letter shows date, places, topics, the letters before and after, the way to all letters of the days around it, and a button to the edition |
 | Help | a panel over both pages with every sign as a small picture, the counting rules, what happens with own files, and the links to imprint, feedback and source code |
+| Sources | a panel over both pages with origin, licence and date of the copy, the numbers of letters that lack something, each leading to them, and the ways of saving |
 | Collected letters | a panel over both pages. Letters of several holdings are kept in the browser and saved as CSV, JSON or CMIF, letters of an own file only until the page is closed |
 
 Rules that hold on it:
 
 - A link that stands alone is underlined. Values in lists, keys and rows have no line at rest, because a line under every value was a pattern of its own (operator, 25 December 2026). Under the pointer or the keyboard the row gets a light ground or the line. On the phone, where nothing answers a pointer, the names of persons and topics keep their line.
 - One number leads the page. After a choice it reads "447 von 11.576 Briefen" above the map, and the second number leads back to the whole holding.
-- In the small list date and place stand together before the names, as in the head of a letter. Behind the names a place would read as that of the recipient. The large list has a column for each.
+- In the small list date and place stand together before the names, as in the head of a letter. Behind the names a place would read as that of the recipient. The large list has a column for each. A column for the place in the small list would add one text to every row and exceed the limit of 70 texts.
 - A click chooses, and all parts follow at once. The chosen values stand as chips that take them away. Choosing the same again, Escape and the back button undo it. Steps from letter to letter are not steps of the history, so one step leads from any letter to the list.
 - Every part opens large in place and closes again with the choice kept.
 - The word "Farbe" before the bar says what colour stands for. Colour means language. Where one language has nearly all letters or fewer than half name one, colour means the place of writing, from a palette of its own. Where fewer than half have a place either, everything has one colour and the bar is absent.
@@ -66,10 +67,10 @@ Rules that hold on it:
 - Several persons, places, topics or languages are joined with a plus at the other values once one is chosen. Values of one kind widen the choice, values of different kinds narrow it.
 - A hit of the search acts like a click. It replaces its own kind and keeps the rest, and its number is what the click opens within the present choice, zero included.
 - A pause lies between two letters dated to the day, and no less exactly dated letter may possibly lie between them. It is named from half a year on. Letters without a year stay visible beside it.
-- A part without data does not appear. Topics are the exception, because two testers could not tell a holding without topics from one that hides them, so the page says that none are recorded.
+- A part without data does not appear. Two testers could not tell a holding without topics from one that hides them, so one line below the map names everything the holding does not record and leads to the numbers in the panel of sources.
 - What stands over a page, the collected letters and the sources, leaves the choice under it untouched.
 - Years far from nearly all letters stand as a number beside the axis, so that a few letters do not press the others together.
-- Countries and regions get no point. Their letters are counted below the map.
+- Countries and regions get no point. Their letters are counted below the map. Many small regions are one number there, because naming each gave fourteen names for 22 letters. Few or large ones, and all on the enlarged map, are named.
 - A way is wide at the place of writing and narrow at the place of receipt, has the colour of most of its letters and bends to the right of its direction, so both directions between two places stay apart. Its width and its strength grow with the root of its letters. The first drawing gave all ways one strength, and Lavater with more than 20,000 letters was one dark patch.
 - The overview shows ways only where at least half of the letters name a place of receipt. Below that a few lines would look like the whole. The enlarged map shows them in every holding that has any.
 - Beside a chosen place its destinations bear their names and the number of letters that arrived there, and the name leads to these letters. A chosen way brings both its ends into the frame.
@@ -97,12 +98,14 @@ Five further viewers compared the denser page the same day for three holdings ([
 | the block without a year looks like a stray piece | a column on the axis, later a number below it |
 | one empty box for two meanings | two marks, later two numbers below the figure |
 | "Sprachen" above the bar of places | after the bar, as a line of its own |
+| colour means language in one holding and place in another, and nothing says so | only the word before the bar says it, named again in every later round |
+| names cut off | not named in the three later rounds |
 | Leipzig coloured but not on the map | found by its name ([data.md](data.md#coordinates)) |
 | up and down understood late | the words stand at the line with arrows |
 
 ### Drafts before it
 
-Three drafts were made by designers who did not know of each other's work, with the letters of Schuchardt, Goethe, Brentano, and Gauss and Bessel. Draft A, one time axis with the map beside it and one colour per language, was first in all five rankings and is what was built. From draft B, in which the map fills the page and lines lead from persons to places, came colour by place where languages are missing. Draft C, smooth silhouettes, suggested values between years.
+Three drafts were made by designers who did not know of each other's work, with the letters of Schuchardt, Goethe, Brentano, and Gauss and Bessel. Draft A, one time axis with the map beside it and one colour per language, was first in all five rankings in sum and is what was built. From draft B, in which the map fills the page and lines lead from persons to places, came colour by place where languages are missing. Draft C, smooth silhouettes, suggested values between years.
 
 ## Guiding idea
 
@@ -178,6 +181,8 @@ Changed because of them:
 
 Kept although readers asked about it: the years stand to the right of their line, the frame around a letter without an exact day is wider than a box, and the name of the application is not explained on the screen. These belong in the help of Phase 5.
 
+### What viewers said of the page of 25 December 2026
+
 Three further viewers, again language-model agents, saw only pictures of the calmer page, two for the desktop and two for the phone ([evaluation.md](evaluation.md#what-looks-clickable-without-lines)).
 
 | Criticised | Answer |
@@ -211,7 +216,7 @@ Two viewers of the corrected page and one of the ways followed on 25 December 20
 - No line may be read as continuous contact. The base line of a row runs across the whole period, in the same pale tone in every row.
 - No sentence calls a gap a deficit of the partner's data. The interface says "ohne Jahr" or "keine verzeichnet".
 - Oblique and three-dimensional figures are excluded. In the space-time view 30 percent of clicks hit another place, and years were misread by nine years in the median.
-- Type is Merriweather for titles and large numbers and Inter for everything else, in four sizes from 14 to 36 pixels, on white. The earlier versions used Lato on a cream ground.
+- Type is Merriweather for titles and large numbers and Inter for everything else, in few sizes from 14 pixels, on white. The earlier versions used Lato on a cream ground.
 
 ## Motion
 
@@ -230,6 +235,8 @@ The parts stand below each other in one direction of scrolling. After a choice t
 All links, tiles and circles can be reached with the keyboard, and each speaks its name and number. The list is the text alternative of every selection. Text reaches a contrast of 4.5 to 1 and graphic parts 3 to 1, except the deliberately pale rest, whose content the list and the numbers repeat. Targets are at least 24 by 24 pixels or have an equivalent of that size.
 
 ## What earlier versions did better
+
+The right column is the concept of 24 December 2026. Not built are the lane for mentions, the order of places by longitude and the strip of all exchanges.
 
 | Earlier view | Worth taking over | How it returns |
 |---|---|---|
