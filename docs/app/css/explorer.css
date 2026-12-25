@@ -243,14 +243,15 @@ body[data-page="explorer"] {
 @media (max-width: 900px) {
   body[data-page="explorer"], body[data-page="explorer"].large {
     --edge: 16px;
-    --gutter: 118px;
+    --gutter: 46px;
     overflow: auto;
     #head { height: auto; flex-wrap: wrap; gap: 6px 16px; padding-block: 10px; }
-    #ui { margin-left: auto; }
-    #bar { order: 3; flex: 0 0 100%; flex-wrap: wrap; gap: 6px 16px; }
-    h1 { order: 1; width: 100%; white-space: normal; }
-    #others { order: 3; }
-    #search { order: 2; flex: 1 1 200px; margin: 0; }
+    /* The search has a line of its own, so its words are not cut */
+    #bar { display: contents; }
+    #others { margin-left: auto; }
+    #collected, #ui { order: 1; margin-left: 0; }
+    h1 { order: 2; width: 100%; white-space: normal; }
+    #search { order: 3; flex: 0 0 100%; margin: 0; }
     #hits { width: calc(100vw - 32px); }
     #page { height: auto; display: flex; flex-direction: column; gap: 12px; }
     #page > * { width: 100%; margin: 0; padding-inline: 16px; }
@@ -276,12 +277,11 @@ body[data-page="explorer"] {
     .side { right: 16px; width: 82px; text-align: right; overflow-wrap: anywhere; }
     .side .big { margin-left: auto; }
     #outside { top: 100%; bottom: auto; left: 16px; right: 16px; }
-    #letters-head { flex-wrap: wrap; }
-    #chosen { order: 3; flex: 1 0 100%; }
-    #page > #letters { order: 2; height: 320px; flex: none; padding-top: 0; }
+    /* A row cut in half says that the list goes on */
+    #page > #letters { order: 2; height: 304px; flex: none; padding-top: 0; }
     #page > #place { order: 3; height: 300px; flex: none; padding: 0; }
     #page > #unmapped { order: 4; height: auto; padding-bottom: 4px; }
-    #letters-list a { grid-template-columns: 152px minmax(0, 1fr); column-gap: 8px; }
+    #letters-list a { grid-template-columns: 156px minmax(0, 1fr); column-gap: 4px; }
     #page > #persons { order: 5; height: 446px; flex: none; }
     #topics { order: 6; }
     #foot { height: auto; flex-wrap: wrap; gap: 4px 16px; padding-block: 8px; }
@@ -296,7 +296,7 @@ body[data-page="explorer"] {
       #letters-sort { order: 3; width: auto; margin: 0 16px; padding: 0; display: flex; gap: 22px; }
       #letters-scroll { order: 4; flex: none; height: 70vh; margin: 0 16px; }
       #letters > .keeping { order: 5; margin: 0 16px; }
-      #letters-list a { grid-template-columns: 78px 84px minmax(0, 1fr); column-gap: 10px; }
+      #letters-list a { grid-template-columns: 84px 82px minmax(0, 1fr); column-gap: 8px; }
       #letters-list a > :last-child { display: none; }
     }
   }

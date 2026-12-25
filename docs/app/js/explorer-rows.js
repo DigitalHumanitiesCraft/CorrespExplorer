@@ -121,6 +121,7 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
         list.sort((a, b) => chosen.has(b.item.value) - chosen.has(a.item.value) || b.sum - a.sum || b.hits - a.hits || b.item.letters.length - a.item.letters.length);
         drawHead(kind, list.filter(({ item, hits }) => hits && item.value !== NONE).length);
         if (rowsOf) section.style.height = `${head.offsetHeight + rowsOf(list.length) * (lowest + 2) + 14}px`;
+        else section.style.height = '';
         box.style.maxHeight = '';
         const H = box.clientHeight;
         if (!H) { rows = []; return; }
@@ -171,6 +172,8 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
         // The grey for the other colours is named once, above the persons
         const isLeftOut = ({ item }) => item.letters.some(i => m.group[i] !== UNKNOWN_GROUP && !mainOf(item).includes(m.group[i]));
         if (kind === 'persons' && isCalm() && rows.slice(0, count).some(isLeftOut)) head.append(make('span', { class: 'others' }, t.explorer.others[m.byPlace ? 'places' : 'languages']));
+        // On a phone the rows end with a whole one, the word above them leads to all
+        if (isOverview() && isNarrow() && !rowsOf && rows[count]) section.style.height = `${section.clientHeight - box.clientHeight + rows[count].y}px`;
         // While further rows are added in an enlarged part it stays where the last one was clicked
         if (isOverview() || before !== kind || (String([...chosen]) !== shownChosen && chosen.size < 2)) box.scrollTop = 0;
         shownChosen = String([...chosen]);

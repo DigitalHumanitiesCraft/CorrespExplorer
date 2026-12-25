@@ -1742,8 +1742,8 @@ MUTATIONS = [
         "letters without a goal are not named",
         "ways",
         "explorer.js",
-        "if (lost) parts.push(",
-        "if (lost < 0) parts.push(",
+        ".filter(one => one.letters)",
+        ".filter(one => one.letters < 0)",
     ),
     (
         "rows by all their letters",
@@ -2054,7 +2054,7 @@ MUTATIONS = [
         "listControls(data, Array.from(page.chosen,",
         "listControls(data, Array.from(page.chosen.slice(1),",
     ),
-    ("an unknown place is named", "dates", "explorer-letter.js", ".filter(isKnownPlace)", ""),
+    ("an unknown place is named", "dates", "holding.js", ".filter(isKnownPlace).map(one", ".map(one"),
     (
         "the position of a letter",
         "steps",

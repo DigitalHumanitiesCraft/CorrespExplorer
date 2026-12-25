@@ -10,7 +10,7 @@ import { correspondents, lasting, lettersWord, letterDate, placeName, viewpointN
 
 export const NARROW = 900;
 export const isNarrow = () => innerWidth <= NARROW;
-export const gutter = large => (isNarrow() ? 118 : large ? 290 : 178);
+export const gutter = large => (isNarrow() ? 46 : large ? 290 : 178);
 const FOOT = 30, HEAD = 6;
 /** Above the letters of two persons stand the words and the bracket of their longest pause. */
 const PAUSE_WORDS = 20, PAUSE_ROOM = 14;
