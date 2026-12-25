@@ -24,6 +24,8 @@ const MUTATIONS = [
     ['topics by their name in the interface', 'explorer-search.js', ', topicLanguage(p.key))', ')'],
     ['an exchange holds both persons', 'holding.js', 'persons: pair,', 'persons: [pair[0]],'],
     ['a higher form has fewer letters', 'entry-layout.js', 'named ? Math.max(0, last - LEVEL) : 0', '0'],
+    ['German words for a date without a year', 'explorer-words.js', 'letter.dateYearless ? yearlessText(letter.dateYearless) : letter.dateText', 'letter.dateText'],
+    ['a date without a year lost in a saved file', 'cmif-writer.js', 'words || letter.dateYearless ||', 'words ||'],
     ['a missing translation', 'en.js', '        loading: ', '        loads: '],
     ['a German text in English', 'text-explorer.js', "otherPlaces: 'other places of writing'", "otherPlaces: 'übrige Schreiborte'"],
     ['plural in English', 'text-explorer.js', "n === 1 ? 'letter' : 'letters'", "n < 2 ? 'letter' : 'letters'"],

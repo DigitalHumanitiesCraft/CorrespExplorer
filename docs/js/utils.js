@@ -448,7 +448,9 @@ export function classifyDate({ when, from, to, notBefore, notAfter, cert } = {})
         const month = new Date(Date.UTC(2000, Number(partial[1]) - 1, 1)).toLocaleDateString('de-DE', { month: 'long', timeZone: 'UTC' });
         return {
             date: null, dateTo: null, year: null, precision: 'unknown', certainty,
-            text: `${partial[2] ? `${Number(partial[2])}. ` : ''}${month}, Jahr unbekannt`
+            text: `${partial[2] ? `${Number(partial[2])}. ` : ''}${month}, Jahr unbekannt`,
+            // The statement itself, for an interface in another language
+            yearless: partial[0]
         };
     }
 

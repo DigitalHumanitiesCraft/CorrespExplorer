@@ -220,6 +220,7 @@ function mergePart(group) {
         // The date in words comes with its own mark; a dated lead keeps the mark of its date
         if (!letter.date && !letter.dateText && other.dateText) {
             letter.dateText = other.dateText;
+            if (other.dateYearless) letter.dateYearless = other.dateYearless;
             letter.dateCertainty = other.dateCertainty;
             if (other.dateInferred) letter.dateInferred = true;
             else delete letter.dateInferred;
@@ -545,6 +546,7 @@ function extractLetter(desc, index) {
         // their shape
         ...(dateInfo.inferred && { dateInferred: true }),
         ...(dateInfo.text && { dateText: dateInfo.text }),
+        ...(dateInfo.yearless && { dateYearless: dateInfo.yearless }),
         ...(dateInfo.wording && { dateWording: dateInfo.wording }),
         ...(dateInfo.elements && { dateElements: dateInfo.elements }),
         ...(dateInfo.bound && { dateBound: dateInfo.bound }),
@@ -916,6 +918,8 @@ function extractDate(action, { preserveSingle = false } = {}) {
         // A placeholder for no date shows nothing, so nothing is shown as inferred
         inferred: (info.date || text) ? isInferred(dateEl) : false,
         text: !info.date && text ? text : null,
+        // The words of the source come first, only without them the interface writes its own
+        yearless: text && text === info.text ? info.yearless : null,
         // The wording behind a machine-readable date, shown where that date is implausible
         wording: info.date && text ? text : null,
         supplied: supplied ? cleanText(supplied.textContent) : null

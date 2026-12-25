@@ -1,6 +1,6 @@
 // How a letter, a date and a chosen value are named, in the list, in the letter and in the choice.
 import { isKnownPlace, isUnnamedPerson, letterRecipients, letterSenders, placeKey, subjectsByKey } from '../../js/utils.js';
-import { LANGUAGES, dateText, language, languageName, number, t } from './language.js';
+import { LANGUAGES, dateText, language, languageName, number, t, yearlessText } from './language.js';
 import { NONE, datePeriod, isoDay, spokenName, surname } from './holding.js';
 import { readPlace, readWay } from './explorer-geo.js';
 import { PART_NAMES, hasPart, removing, without } from './explorer-state.js';
@@ -45,7 +45,7 @@ function plainSpan({ date, dateTo }) {
 /** The date of a letter as exact as the source gives it. Dates the edition inferred stand in brackets. */
 export function letterDate(letter, { short = false } = {}) {
     const say = short ? shortDate : dateText, words = t.explorer;
-    if (!letter.date) return letter.dateText ? asInferred({ inferred: letter.dateInferred }, letter.dateText) : words.noDate;
+    if (!letter.date) return letter.dateText ? asInferred({ inferred: letter.dateInferred }, letter.dateYearless ? yearlessText(letter.dateYearless) : letter.dateText) : words.noDate;
     const [date, dateTo] = plainSpan(letter);
     const text = letter.dateBound === 'notBefore' ? (short ? words.shortEarliest : words.atEarliest)(say(letter.date))
         : letter.dateBound === 'notAfter' ? (short ? words.shortLatest : words.atLatest)(say(letter.date))

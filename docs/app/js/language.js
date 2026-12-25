@@ -47,6 +47,12 @@ export function dateText(iso) {
     return (iso.length === 7 ? months : dates).format(date);
 }
 
+/** A day or month of an unknown year, written "--04-14" or "--04" in the source. */
+export function yearlessText(value) {
+    const [month, day] = value.slice(2).split('-'), form = { month: 'long', ...(day && { day: 'numeric' }), timeZone: 'UTC' };
+    return t.explorer.yearUnknown(new Intl.DateTimeFormat(REGIONS[language], form).format(new Date(`2000-${month}-${day || '01'}`)));
+}
+
 /** Languages of letters are named by the browser. The source writes "None" for Ladin. */
 export function languageName(code, label) {
     try { return names.of(code === 'None' ? 'lld' : code) || label; } catch { return label; }

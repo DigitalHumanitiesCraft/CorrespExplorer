@@ -4,7 +4,7 @@ const PRECISION = { 4: 'year', 7: 'month', 10: 'day' };
 
 export function expandArchive(file) {
     const { columns } = file;
-    // Letters share these objects, so nothing may write into them
+    // Letters share these objects. Only places.js writes into them, the coordinates of a place, once
     const mentioned = file.persons.map(([name, id, authority]) => ({ name, id, authority }));
     const parties = mentioned.map(person => ({ ...person, precision: person.id ? 'identified' : 'named' }));
     const topics = file.topics.map(([uri, label, category]) => ({ uri: uri === null ? null : file.topicStart + uri, label, category }));

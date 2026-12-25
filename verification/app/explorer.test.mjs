@@ -16,11 +16,12 @@ import { suggestions } from '../../docs/app/js/explorer-search.js';
 import { EMPTY, UNDATED, adding, after, atPlace, beyondFrame, inYears, isChosen, opening, readState, taking, writeState } from '../../docs/app/js/explorer-state.js';
 import { choices, lasting, letterDate, spanText, topicWord } from '../../docs/app/js/explorer-words.js';
 import { NONE, datePeriod, isoDay, openHolding } from '../../docs/app/js/holding.js';
+import { toCmif } from '../../docs/app/js/cmif-writer.js';
 import { useLanguage } from '../../docs/app/js/language.js';
 import { locate, withPlaces } from '../../docs/app/js/places.js';
 import { matchesLetterFilters } from '../../docs/js/letter-filters.js';
 import { languageCodes } from '../../docs/js/language-codes.js';
-import { mentionKeyIn } from '../../docs/js/utils.js';
+import { classifyDate, mentionKeyIn } from '../../docs/js/utils.js';
 
 globalThis.d3 = createRequire(import.meta.url)('../../docs/vendor/d3/d3.v7.min.js');
 useLanguage('de');
@@ -489,6 +490,18 @@ test('a language as a subject is told apart from the language of the letters', (
 
 test('previous and next letter belong to the same exchange', () => {
     for (const i of m.people[LACOMBE].letters.slice(0, 40)) assert.equal(exchangeOf(m, i, []).letters.length, 524);
+});
+
+test('a day of an unknown year is written in the language of the page', () => {
+    // "--02-03" stands without words in the letters of Otto Nicolai
+    const { text: dateText, yearless: dateYearless } = classifyDate({ when: '--02-03' }), letter = { dateText, dateYearless };
+    assert.equal(letterDate(letter), '3. Februar, Jahr unbekannt');
+    useLanguage('en');
+    try { assert.equal(letterDate(letter), '3 February, year unknown'); } finally { useLanguage('de'); }
+    // A saved file keeps the value of the source and none of the words written here
+    assert.match(toCmif([{ letters: [{ letter: { ...letter, senders: [] } }], meta: {}, title: 'Nicolai' }], '2026-12-25'), /<date when="--02-03"\/>/);
+    // Words of the source stay as they are
+    assert.equal(letterDate({ dateText: '14. April' }), '14. April');
 });
 
 test('a date is written as exact as it is known', () => {

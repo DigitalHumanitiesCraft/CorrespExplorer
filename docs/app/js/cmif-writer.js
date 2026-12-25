@@ -37,14 +37,14 @@ const place = one => element('placeName', { type: one.type, ref: placeAddress(on
 function dates(letter) {
     if (letter.dateElements) return letter.dateElements.map(one => original('date', one));
     const { date, dateTo, dateBound, datePrecision: precision } = letter;
-    const words = letter.dateText ?? letter.dateWording ?? '';
-    const when = !date ? {}
+    const words = letter.dateYearless ? letter.dateWording ?? '' : letter.dateText ?? letter.dateWording ?? '';
+    const when = !date ? (letter.dateYearless ? { when: letter.dateYearless } : {})
         : dateBound ? { [dateBound]: date }
             : precision === 'range' ? (date === dateTo ? { notBefore: date, notAfter: dateTo } : { from: date, to: dateTo })
                 : dateTo ? (precision === 'unknown' ? { to: dateTo } : { when: date, to: dateTo })
                     : precision === 'unknown' ? { from: date } : { when: date };
     return [
-        date || words || letter.dateCertainty ? element('date', { ...when, cert: letter.dateCertainty, ana: letter.dateInferred ? '#inferred' : null }, text(words)) : false,
+        date || words || letter.dateYearless || letter.dateCertainty ? element('date', { ...when, cert: letter.dateCertainty, ana: letter.dateInferred ? '#inferred' : null }, text(words)) : false,
         letter.dateSupplied ? element('date', { ana: '#supplied' }, text(letter.dateSupplied)) : false
     ];
 }
