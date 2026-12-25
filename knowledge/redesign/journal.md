@@ -31,18 +31,16 @@ Waiting for the operator:
 Known weaknesses of the built pages:
 
 - The start view shows more than the published one and is less calm, which all eighteen viewers of the last comparisons said. Sixteen of them also understood the published one faster. The calmer page has not changed this.
-- "erhielt" and "schrieb" in the rows mean the person of the row, "von" and "an" beside the figure the central person. Every viewer of the last comparison had to read it twice.
+- "erhielt" and "schrieb" in the rows mean the person of the row, "von" and "an" beside the figure the central person. Viewers read the rows rightly at once and have to infer that they mean the central person. The opposite wording was tried and was worse.
 - Colour means language in one holding and place of writing in another, and only the word before the key says so.
-- The remainders stand in many small lines, and most viewers would gather them in one place.
 - Names, numbers in the rows and words of the key lead to letters. Viewers point at the right one and hesitate, because they have no line until the pointer is on their row or key. The large numbers beside the figure are not taken for links.
 - The direction of a way is read from its width with little certainty.
 - In a holding with ways between hundreds of places, such as Lavater, single ways can only be followed after a choice.
 - Where most letters have no year, as in "Leibniz 1889", the rows of persons are nearly empty although their numbers are large.
-- Letters without a place stand below the map in the Schuchardt archive, but only in the key of the colours with Brentano and Goethe.
 - The large list has 76 text elements, and the open help beside the page more, both above the limit of 70.
 - A row of the page does not say whether the place of a letter comes from a number or from its name. Only the panel of sources gives their number.
 - With few located letters the map takes much space for little (Munch).
-- "ohne Koordinaten" remains where it is not joined with regions, and two viewers did not understand it.
+- "ohne Koordinaten" remains after a choice where it is not joined with regions, and viewers did not understand it. "ohne genauen Ort" beside "ohne Ort" is not explained on the page.
 - One letter in the edition of Goethe is dated 1972 to 1792. It counts as a letter without a definite year.
 - Whether a letter whose place name contradicts its number is marked for the reader (data.md, Coordinates).
 - For unnamed persons the independent count in `explorer_check.py` repeats the rule of the application.
@@ -73,6 +71,15 @@ Candidates for removal, not removed:
 Not read: the chapter "Chronologies of the Republic of Letters" in Hotson and Wallnig (2019), which probably uses rows on a shared time axis.
 
 ## Entries
+
+### 2026-12-25 Missing details gathered, words above the rows tried and taken back
+
+- Trigger: the operator's answer "Ja, beides" to the proposal to use "von" and "an" above the rows and to gather the small lines of remainders, and then to begin Phase 6.
+- Found: all four viewers read "von" and "an" beside a name the wrong way round at first, and all found the gathered line calmer. In the holding "Alexander v. Humboldt und die USA" more than a quarter of the letters lay outside the map, among them Washington, which has a colour of its own.
+- Decided: "erhielt" and "schrieb" stay. Two lines, one with the largest gaps and one for what no letter has. The second map appears also where a tenth of the letters come from beyond Europe.
+- Rejected: naming each gap from one percent of the letters on, because nine items stood in one line.
+- Changed: `docs/app/js/explorer.js`, `explorer-rows.js`, `explorer-figure.js`, `explorer-draw.js`, `text-explorer.js`, `docs/app/css/explorer.css`, `verification/app/`, design.md, evaluation.md, specification.md.
+- Evidence: `check_missing_line` in `explorer_check.py` compares the lines with the panel in every test holding, and the new rules have planted faults in the mutation run.
 
 ### 2026-12-25 Lasting findings moved into the responsible documents
 

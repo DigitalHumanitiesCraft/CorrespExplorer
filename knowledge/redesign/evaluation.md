@@ -170,6 +170,10 @@ On 25 December 2026 three fresh language-model agents, as historian, student wit
 
 On 25 December 2026 one fresh language-model agent, as literary scholar, saw three pictures of the letters of Frank Wedekind, the enlarged map, the way from München to Berlin and the letters from Paris. It read the curves as letters between two places, width as number and colour as place of writing, and named Berlin as the main destination of München. The direction it inferred from the width with moderate to low certainty, and the meaning of the rings was a guess. For Paris it missed the names of the destinations, which were added afterwards. Another agent, as historian, answered six questions with the help and missed the words on collecting, the file formats and the handles, which were added too. Both are single runs without a comparison, and their answers are recorded only here.
 
+### The gathered lines on missing details
+
+On 25 December 2026 four fresh language-model agents, as historian, interaction designer, librarian and student, compared pictures of three holdings before and after two changes, the words "von" and "an" above the rows and one line for all that is missing. The order changed, and nobody told them which was which. All four preferred the earlier page for the two holdings with both directions and gave the words above the rows as the reason. Three preferred the changed page for Goethe, where a single column reads "an Goethe". All four found the gathered line calmer. What followed stands in [design.md](design.md#what-viewers-said-of-the-page-of-25-december-2026). The corrected page was not shown to further viewers for this question.
+
 ### What the checks with viewers taught
 
 - A page can solve all tasks and still convince less than the one before it. The comparison with the published page therefore comes before the operator sees anything.

@@ -131,7 +131,8 @@ body[data-page="explorer"] {
   #unmapped:empty { pointer-events: none; }
   #unmapped span { flex: 0 0 100%; font-weight: 600; }
   #unmapped .named { font-weight: 600; }
-  #lacking { flex: 0 0 100%; color: var(--quiet); }
+  #lacking { flex: 0 0 100%; padding-right: 8px; color: var(--quiet); }
+  #lacking span { display: block; flex: none; font-weight: 400; }
 
   #letters { grid-column: 1; padding-left: var(--edge); display: flex; flex-direction: column; min-height: 0; }
   #letters-head { display: flex; align-items: center; gap: 14px; padding: 8px 0 10px; min-width: 0; }

@@ -1,4 +1,4 @@
-"""Measure the frames per second while the rows are scrolled and years are dragged, unthrottled.
+"""Measure the frames per second while the enlarged persons are scrolled and years are dragged, unthrottled.
 
 python verification/evaluation/frame_rate.py <address> <ready>
 """
@@ -25,19 +25,21 @@ RESULT = """() => {
 
 
 def scroll(page: Page) -> None:
-    page.mouse.move(600, 500)
+    page.click('[data-grow="persons"]')
+    page.wait_for_timeout(500)
+    page.mouse.move(600, 600)
     for _ in range(120):
         page.mouse.wheel(0, 240)
         page.wait_for_timeout(16)
 
 
 def drag(page: Page) -> None:
-    box = page.locator("#band").bounding_box()
-    y = box["y"] + box["height"] / 2
-    page.mouse.move(box["x"] + 20, y)
+    box = page.locator(".grip").first.bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    page.mouse.move(x, y)
     page.mouse.down()
     for i in range(120):
-        page.mouse.move(box["x"] + 20 + i * 5, y)
+        page.mouse.move(x + i * 3, y)
         page.wait_for_timeout(16)
     page.mouse.up()
 

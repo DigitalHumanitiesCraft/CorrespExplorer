@@ -29,12 +29,14 @@ const LONG = 26;
 const SHORT = 10;
 /** With so few letters their list is as much of an overview as the map, so both are shown. */
 const FEW = 60;
-/** From so many places beyond Europe on they get a map of the earth of their own. */
-const MANY_REMOTE = 25;
+/** From so many places beyond Europe on, or such a share of the letters, they get a map of the earth of their own. */
+const MANY_REMOTE = 25, REMOTE_SHARE = 0.1;
 /** So few places without coordinates are named one by one, fewer where the line has no room for them. */
 const FEW_PLACES = 3, FEW_BESIDE_LIST = 1;
 /** A region with a smaller share of the letters is not named on the overview, nor are so few letters without coordinates. */
 const SMALL = 0.005;
+/** So many gaps are named with their number on the undivided page. */
+const NAMED_GAPS = 3;
 const WORLD = new URL('../../vendor/natural-earth/countries-110m.geo.json', import.meta.url);
 let world;
 const $ = id => document.getElementById(id);
@@ -47,7 +49,8 @@ export function createExplorer({ source, data, holding }) {
     const title = () => (archive ? t.explorer.archive.title : (data.meta.title || data.sourceInfo?.name || '').replace(/\s+/g, ' ').trim());
     const COLOURS = m.byPlace ? 'places' : 'languages';
     const views = [...(m.pair && !m.span ? [] : ['persons']), ...(m.mapped ? ['map'] : []), ...(m.plain ? [] : [COLOURS]), ...(m.topics.length ? ['topics'] : []), 'letters'];
-    const remote = geo.located.filter(({ p }) => geo.beyond(p)).length > MANY_REMOTE;
+    const beyond = geo.located.filter(({ p }) => geo.beyond(p));
+    const remote = beyond.length > MANY_REMOTE || beyond.reduce((all, { p }) => all + m.places[p].letters.length, 0) >= m.n * REMOTE_SHARE;
     const totals = m.places.map(place => place.letters.length);
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     /** Where the list is part of the overview, the address needs no word for it. */
@@ -159,29 +162,44 @@ export function createExplorer({ source, data, holding }) {
         $('strip').hidden = !parts.length;
     }
 
-    /** What the whole holding has for no letter, in words. */
-    function lackingWords() {
-        const say = t.explorer, { facts } = m.holding, { about, one } = viewpoint(m, []), none = test => !facts.some(test);
-        return [
-            about !== null && (one === 'to' ? say.lettersFrom : one === 'from' ? say.lettersTo : null)?.(viewpointName(m, about)),
-            none(f => f.period) && say.lacking.years, none(f => f.place !== NONE) && say.lacking.places, none(f => f.goals.length) && say.lacking.goals,
-            !m.topics.length && say.lacking.topics, !m.languages.length && say.lacking.languages, m.holding.letters.every((_, i) => LACKS.mention(m, i)) && say.lacking.mentions
-        ].filter(Boolean);
+    /** The undivided page. It gathers all that is missing in one line, after a choice each part counts its own again. */
+    page.isWhole = () => !isChosen(page.state) && !page.state.view && !page.state.list && page.state.letter === null;
+    /** Most letters stand in no year, which the figure of the years has to say itself. */
+    page.isMostlyUndated = count => count * 2 > page.chosen.length;
+    /** Everything letters of the whole holding lack, with their number, and the word where all of them lack it. */
+    let lacks = null;
+    function missing() {
+        const say = t.explorer, { lacking } = say;
+        const rows = [
+            [UNDATED, undatedWord(m), lacking.years], [atPlace(NONE), say.noPlace, lacking.places], [atPlace(INEXACT), say.inexact],
+            [{ ways: [NO_GOAL] }, say.noGoal, lacking.goals], ...(m.ways ? [[{ ways: [OFF_GOAL] }, say.goalInexact]] : []), [{ lack: 'sender' }, say.lacks.sender], [{ lack: 'recipient' }, say.lacks.recipient],
+            [{ topics: [NONE] }, say.noTopic, lacking.topics], [{ languages: [NONE] }, say.noLanguage, lacking.languages], [{ lack: 'mention' }, say.lacks.mention, lacking.mentions]
+        ];
+        lacks ??= rows.map(([patch]) => taking(m, { ...EMPTY }, patch)).map(state => ({ state, count: page.count(state) }));
+        return lacks.map((one, k) => ({ ...one, word: rows[k][1], none: rows[k][2] })).filter(({ count }) => count);
     }
-    /** One line on the undivided page, which leads to the numbers of everything that is missing. */
-    page.lackLine = () => {
-        const lacking = isChosen(page.state) || page.state.view || page.state.list || page.state.letter !== null ? [] : lackingWords();
+    /** What is missing in two lines, one with the numbers of the largest gaps and one for what no letter has. Both
+        lead to all numbers. */
+    page.lackLine = (most = NAMED_GAPS) => {
+        if (!page.isWhole()) return [];
+        const say = t.explorer, { about, one } = viewpoint(m, []), all = missing(), isAll = ({ count, none }) => count === m.n && none;
+        const side = about !== null && (one === 'to' ? say.lettersFrom : one === 'from' ? say.lettersTo : null)?.(viewpointName(m, about));
+        const partly = all.filter(entry => !isAll(entry)), onPage = partly.filter(({ state }) => state.lack !== 'mention');
+        // Mentions are no part of the undivided page, their gaps are in the panel only. Letters without a year come
+        // first, because the figure of the years leaves them out without a mark
+        const byWeight = ({ state, count }) => (state.undated ? Infinity : count);
+        const chosen = new Set([...onPage].sort((a, b) => byWeight(b) - byWeight(a)).slice(0, Math.min(NAMED_GAPS, Math.max(1, most))));
+        const large = onPage.filter(entry => chosen.has(entry)), some = large.map(({ count, word }) => `${number(count)} ${word}`);
+        if (large.length < partly.length) some.push(say.furtherGaps);
+        const none = [side, ...all.filter(isAll).map(({ none: word }) => word)].filter(Boolean);
         const over = { ...stateWithout(), show: 'sources' };
-        return lacking.length ? [make('a', { id: 'lacking', class: 'n', href: href(over), on: { click: follow(over) } }, t.explorer.lackingLine(lacking.join(', ')))] : [];
+        const lines = [some.length && say.missingLine(some.join(', ')), none.length && say.lackingLine(none.join(', '))].filter(Boolean);
+        return lines.length ? [make('a', { id: 'lacking', class: 'n', href: href(over), on: { click: follow(over) } }, lines.map(line => make('span', {}, line)))] : [];
     };
     /** How many letters lack something, each with the way to them. */
     function gaps() {
         const say = t.explorer, whole = { ...EMPTY };
-        const rows = [
-            [undatedWord(m), UNDATED], [say.noPlace, atPlace(NONE)], [say.unmapped, atPlace(UNMAPPED)], [say.noGoal, { ways: [NO_GOAL] }], [say.lacks.sender, { lack: 'sender' }],
-            [say.lacks.recipient, { lack: 'recipient' }], [say.noTopic, { topics: [NONE] }], [say.noLanguage, { languages: [NONE] }], [say.lacks.mention, { lack: 'mention' }]
-        ].map(([word, patch]) => [word, taking(m, whole, patch)]).map(([word, state]) => [word, state, page.count(state)]).filter(([, , count]) => count);
-        const found = rows.map(([word, state, count]) => [word, count === m.n ? say.allLetters : page.linkTo(make('a', { class: 'n' }, lettersWord(count)), state)]);
+        const found = missing().map(({ word, state, count }) => [word, count === m.n ? say.allLetters : page.linkTo(make('a', { class: 'n' }, lettersWord(count)), state)]);
         const centre = m.ego === null ? null : m.people[m.ego].key, all = m.people.length - (centre === null ? 0 : 1);
         const persons = [...withoutRecord(m)].filter(key => key !== centre).length;
         if (persons) found.push([say.noRecord, page.linkTo(make('a', { class: 'n' }, say.someOf(number(persons), say.parts.persons(all, number(all)))), { ...whole, lack: 'record', view: m.pair ? null : 'persons' })]);
@@ -194,8 +212,8 @@ export function createExplorer({ source, data, holding }) {
         const box = $('unmapped'), before = document.body.classList.contains('mapped');
         for (let few = page.listing ? FEW_BESIDE_LIST : FEW_PLACES; few >= 0; few--) {
             const parts = unmappedParts(few);
-            if (parts.length) parts.unshift(make('span', {}, t.explorer.offMap));
-            parts.push(...page.lackLine());
+            if (parts.length && !page.isWhole()) parts.unshift(make('span', {}, t.explorer.offMap));
+            parts.push(...page.lackLine(few));
             document.body.classList.toggle('lacking', parts.at(-1)?.id === 'lacking');
             document.body.classList.toggle('mapped', !parts.length);
             box.replaceChildren(...parts);
@@ -211,10 +229,16 @@ export function createExplorer({ source, data, holding }) {
         const count = new Map();
         for (const i of page.chosen) count.set(m.placeOf[i], (count.get(m.placeOf[i]) || 0) + 1);
         const sum = numbers => numbers.reduce((all, p) => all + (count.get(p) || 0), 0);
+        const beyond = () => {
+            if (!map || map.earth) return;
+            const step = stepOf(map.target.k), patch = beyondFrame(step, map.edges(map.target)), outside = sum([...placeNumbers(m, geo, patch)]);
+            if (outside) parts.push(page.lettersLink(page.isWhole() ? `${lettersWord(outside)} ${words.beyond}` : `${words.beyond} ${number(outside)}`, patch));
+        };
+        if (page.isWhole()) { beyond(); return parts; }
         const free = !hasPart(state, 'place'), lacking = [...count.keys()].filter(p => p !== m.noPlace && !m.places[p].at && !m.places[p].area);
         const named = [];
         // The coloured places without coordinates are named here in the words of the row above the time axis
-        if (m.byPlace && free && (state.view || !isChosen(state))) m.place.top.forEach(({ key }, g) => {
+        if (m.byPlace && free && state.view) m.place.top.forEach(({ key }, g) => {
             const p = m.placeAt.get(key);
             if (!lacking.includes(p)) return;
             const link = page.lettersLink(`${m.places[p].name} ${number(count.get(p))}`, atPlace(key), { class: 'named' });
@@ -225,7 +249,7 @@ export function createExplorer({ source, data, holding }) {
         const others = lacking.filter(p => !named.includes(p));
         // A country or region has no point. Many small ones are one number until the map is enlarged
         const areas = areasOf(m), small = areas.length > 0 && m.places[areas[0]].letters.length < m.n * SMALL;
-        const shown = state.view || ((areas.length <= NAMED_AREAS || !small) && !isChosen(state)) ? areas.slice(0, NAMED_AREAS) : [];
+        const shown = state.view ? areas.slice(0, NAMED_AREAS) : [];
         const present = p => count.get(p) > 0, isShort = p => m.places[p].name.length <= LONG;
         // Few places without a point are named, a number alone would hide which ones they are
         const byName = (list, word, patch) => {
@@ -252,11 +276,7 @@ export function createExplorer({ source, data, holding }) {
         }
         else if (joined) byName([...others, ...areas], words.inexact, atPlace(INEXACT));
         else byName(others, named.length ? words.unmappedRest : words.unmapped, atPlace(named.length ? UNMAPPED_REST : UNMAPPED));
-        if (map && !map.earth) {
-            const step = stepOf(map.target.k), box_ = map.edges(map.target), patch = beyondFrame(step, box_);
-            const outside = sum([...placeNumbers(m, geo, patch)]);
-            if (outside) parts.push(page.lettersLink(`${words.beyond} ${number(outside)}`, patch));
-        }
+        beyond();
         if (free) {
             if (!m.byPlace) add(words.noPlace, count.get(m.noPlace), atPlace(NONE));
             for (const p of shown) add(m.places[p].name, count.get(p), atPlace(m.places[p].key));

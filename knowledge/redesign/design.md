@@ -40,9 +40,9 @@ Question: when, from where, with whom and in which languages was written, and by
 
 | Part | What it does |
 |---|---|
-| Figure of the years | letters from the central person above the line, letters to them below, divided by language, with the numbers of both sides beside the line at its end, marked by arrows up and down. What it cannot show is one line of numbers below it, letters without a year, letters between other people, letters without sender or recipient, and the few before or after the axis. When few letters are shown each is a tile of its own that opens the letter. Two handles with typed years stand at the ends of the axis. In an exchange of two a bracket names the longest pause and its two days |
+| Figure of the years | letters from the central person above the line, letters to them below, divided by language, with the numbers of both sides beside the line at its end, marked by arrows up and down. What it cannot show is one line of numbers below it after a choice, letters without a year, letters between other people, letters without sender or recipient, and the few before or after the axis. On the undivided page the letters without a year stand in the lines on missing details instead, unless most letters lack one. When few letters are shown each is a tile of its own that opens the letter. Two handles with typed years stand at the ends of the axis. In an exchange of two a bracket names the longest pause and its two days |
 | Rows of persons | the same figure in small for the persons with most letters, on the same axis, with both numbers, ordered by their sum. Beside an open list fewer persons with one number, and for a chosen person the number of letters that mention them |
-| Map | places of writing as circles by number, divided by the same colours, with a second map for the rest of the world. Where the holding names places of receipt, the ways of the letters as curves, and rings for places that only received. Letters without a point or without a place of receipt stand below it with their number |
+| Map | places of writing as circles by number, divided by the same colours, with a second map for the rest of the world where more than 25 places or a tenth of the letters lie there. Where the holding names places of receipt, the ways of the letters as curves, and rings for places that only received. Below it stand the letters outside the frame and two lines on missing details, and after a choice the letters without a point or a place of receipt |
 | Languages, topics | a bar with numbers, the most frequent topics as rows on the same axis, and the number of letters without a topic |
 | List and letter | appear in the lower left after a choice. The large list can be sorted by date, person, place and language. A letter shows date, places, topics, the letters before and after, the way to all letters of the days around it, and a button to the edition |
 | Help | a panel over both pages with every sign as a small picture, the counting rules, what happens with own files, and the links to imprint, feedback and source code |
@@ -59,7 +59,7 @@ Rules that hold on it:
 - The word "Farbe" before the bar says what colour stands for. Colour means language. Where one language has nearly all letters or fewer than half name one, colour means the place of writing, from a palette of its own. Where fewer than half have a place either, everything has one colour and the bar is absent.
 - Persons, places and languages stand by number, largest first. The remaining and the missing ones come last.
 - In the start view the height of a row grows with the root of its largest year, so that small exchanges stay readable. Within a row all years have one scale. Heights of two rows cannot be compared there, so no scale is written beside them. The enlarged rows and the phone have one common scale.
-- A row of the start view keeps the two most frequent colours of its letters, and all others are grey, named above the rows as further languages or places. It is the same grey as that of the remaining values in the large figure, because two greys were not told apart. The words above the rows are needed, since the grey of a row also holds values that have a colour in the large figure. Among chosen letters and in enlarged rows every colour is shown, because a colour left out could then be that of most letters.
+- A row of the start view keeps the two most frequent colours of its letters, and all others are grey, named above the rows as the remaining languages or places, with the word of the key. It is the same grey as that of the remaining values in the large figure, because two greys were not told apart. The words above the rows are needed, since the grey of a row also holds values that have a colour in the large figure. Among chosen letters and in enlarged rows every colour is shown, because a colour left out could then be that of most letters.
 - Letters without the central person are in no bar and are counted below the figure. Chosen there, the figure and the rows show exactly these letters, without sides.
 - A year typed in full takes effect at once. An open letter always fits the choice above it, and a step to a letter outside gives up the part of the choice that does not fit. With one direction chosen no pause is named.
 - On the enlarged map every name has its number.
@@ -67,7 +67,9 @@ Rules that hold on it:
 - Several persons, places, topics or languages are joined with a plus at the other values once one is chosen. Values of one kind widen the choice, values of different kinds narrow it.
 - A hit of the search acts like a click. It replaces its own kind and keeps the rest, and its number is what the click opens within the present choice, zero included.
 - A pause lies between two letters dated to the day, and no less exactly dated letter may possibly lie between them. It is named from half a year on. Letters without a year stay visible beside it.
-- A part without data does not appear. Two testers could not tell a holding without topics from one that hides them, so one line below the map names everything the holding does not record and leads to the numbers in the panel of sources.
+- A part without data does not appear. Two testers could not tell a holding without topics from one that hides them, so the undivided page names in one place below the map what is missing. The first line has the letters without a year and the largest other gaps, three at most, and says when there are more. The second names what no letter of the holding has. Both lead to all numbers in the panel of sources. Letters without a year come first, because the figure of the years leaves them out without a mark.
+- Above two columns of a row stand "erhielt" and "schrieb", said from the person of the row. "von" and "an" with arrows, the words beside the large figure, were built and taken back, because all four viewers first read "von 289" beside a name as letters from that person. A single column has the name of the central person, "an Goethe", which nobody misread.
+- Where one side of the figure is too low for the first step of the scale, its smaller number stands on both sides, so that one scale is seen.
 - What stands over a page, the collected letters and the sources, leaves the choice under it untouched.
 - Years far from nearly all letters stand as a number beside the axis, so that a few letters do not press the others together.
 - Countries and regions get no point. Their letters are counted below the map. Many small regions are one number there, because naming each gave fourteen names for 22 letters. Few or large ones, and all on the enlarged map, are named.
@@ -265,6 +267,18 @@ Read in full by research agents on 24 December 2026 according to their own state
 - Rodrigues, N., Dennig, F. L., Brandt, V., Keim, D. A., & Weiskopf, D. (2024). Comparative Evaluation of Animated Scatter Plot Transitions. https://arxiv.org/abs/2401.04692
 - Tuominen, J., et al. (2022). CoCo. CEUR-WS, 3232, 415–423. https://ceur-ws.org/Vol-3232/paper41.pdf
 
+Four viewers of the gathered lines and of "von" and "an" above the rows, the same day, again language-model agents with pictures only, each with the version before beside it.
+
+| Seen | Answer |
+|---|---|
+| "von" and "an" beside a name are read the wrong way round at first (all four) | "erhielt" and "schrieb" again |
+| the gathered line is calmer (all four) | kept |
+| letters without a year of Goethe and without a place of Brentano no longer named | the letters without a year and the largest gaps are always named |
+| what no letter has stands among numbers | a line of its own |
+| "…" does not say what follows | "weitere Lücken" |
+| "weitere Sprachen" beside "übrige" for the same grey | one word |
+| 50 above seems as high as 200 below | the same first number on both sides |
+
 ## Rückmeldungen des Operators
 
 Verweise auf Dokumente, die es in diesem Ordner nicht gibt, etwa `atlas.md` und `testing.md`, meinen die älteren Dokumente unter `knowledge/`.
@@ -272,6 +286,12 @@ Verweise auf Dokumente, die es in diesem Ordner nicht gibt, etwa `atlas.md` und 
 Rückmeldungen und Antworten zum Atlas bis zum 24. Dezember 2026 gelten einer Seite, die es nicht mehr gibt. Sie bleiben im Wortlaut stehen.
 
 Die Sätze des Operators stehen hier wörtlich und vollständig, in der Folge, in der er sie gab, damit sie jeden Umbau überleben. Die Sätze vom 2026-11-14 stammen aus diktierten Eingaben, „Fuse“ ist als „Views“ zu lesen, „Staat“ als „Start“, Namen in eckigen Klammern sind ergänzt. Jeder Satz hat eine Zeile dazu, was daraus folgte und ob es am Bildschirm steht. „Am Bildschirm“ heißt bei den Einträgen vom November im Code am Stand `65ea4b8` vorhanden. Abgenommen hat der Operator nichts davon, seine Zustimmungen sind als solche genannt.
+
+### 2026-12-25, zu zwei Änderungen der Startansicht
+
+> Ja, beides
+
+Antwort auf die Frage, ob zuerst „von“ und „an“ über die Zeilen kommen und die kleinen Restzeilen zusammengefasst werden und danach Phase 6 folgt. Maßstab: none. Folge: Die Restzeilen sind zusammengefasst. „von“ und „an“ standen über den Zeilen und wurden zurückgenommen, weil vier von vier Betrachtern sie zuerst falsch herum lasen. Am Bildschirm noch nicht gesehen.
 
 ### 2026-12-25, beim Schließen der Lücken
 

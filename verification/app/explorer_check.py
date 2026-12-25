@@ -455,6 +455,52 @@ def check_order(r: Reader, name: str) -> None:
     r.check(f"{name}, the languages follow the key of the places", below)
 
 
+def check_missing_line(r: Reader, name: str, total: int, undated: int) -> None:
+    """The undivided page names the largest gaps with the numbers of the panel, and what no letter has."""
+    page = r.page
+    parts = page.locator("#lacking span").all_inner_texts()
+    if page.evaluate("['mapless', 'yearless'].every(word => document.body.classList.contains(word))"):
+        # Without a map and years the letters themselves stand there and say what they lack
+        r.check(f"{name}, the letters stand there", page.locator("[data-letter]").count() == total, parts)
+        return
+    said = next((part for part in parts if part.startswith("Fehlende Angaben: ")), "")
+    absent = next((part for part in parts if part.startswith("Nicht verzeichnet: ")), "")
+    r.check(
+        f"{name}, two lines for what is missing",
+        len(parts) == bool(said) + bool(absent) and "NaN" not in said,
+        parts,
+    )
+    named = {word: value for value, word in re.findall(r"([\d.]+) (ohne [^,]+)", said)}
+    start = page.url
+    r.go(f"{start}&show=sources")
+    page.wait_for_selector("#about-parts dl")
+    panel = page.evaluate(GAPS)
+    r.go(start)
+    r.until("!document.querySelector('#about').open", f"{name}, the panel is closed")
+    counted = {
+        word: int(text.split()[0].replace(".", ""))
+        for word, text in panel.items()
+        if text != "alle Briefe" and word != "ohne Normdaten"
+    }
+    dated = [word for word in counted if word.endswith("Jahr")]
+    r.equal(f"{name}, without a year", sum(counted[word] for word in dated), undated)
+    rest = sorted((word for word in counted if word not in dated), key=lambda word: -counted[word])
+    largest = [word for word in dated + rest if word != "ohne Erwähnungen"][: max(1, len(named))]
+    r.equal(
+        f"{name}, the largest gaps with their numbers",
+        {word: int(value.replace(".", "")) for word, value in named.items()},
+        {word: counted[word] for word in largest},
+    )
+    r.check(f"{name}, at most three gaps", len(named) <= 3, said)
+    r.equal(f"{name}, the line says that there is more", "weitere Lücken" in said, len(named) < len(counted))
+    everyone = [word for word, text in panel.items() if text == "alle Briefe"]
+    r.equal(
+        f"{name}, what no letter has",
+        len([word for word in absent.split(", ") if word and not re.search("Briefe (von|an) ", word)]),
+        len(everyone) if absent else 0,
+    )
+
+
 def check_kind(r: Reader, names: list[str]) -> None:
     for name in names:
         source = r.source(name)
@@ -487,16 +533,18 @@ def check_kind(r: Reader, names: list[str]) -> None:
             r.equal(f"{name}, {what}", page.evaluate(script), [])
         years = Counter(letter["year"] for letter in letters.all)
         undated = years.pop(None, 0)
-        r.equal(
-            f"{name}, without a year",
-            r.outside("undated=1"),
-            undated if years else 0,
-        )
+        check_missing_line(r, name, total, undated if years else 0)
+        outside = page.locator("#unmapped > a:not(#lacking)").all_inner_texts()
+        far = sum(int(text.split()[0].replace(".", "")) for text in outside if "außerhalb" in text)
+        r.check(f"{name}, the map leaves out few letters", far * 10 < total, (far, total))
         sides = {side: letters.count(side=side, about=central) for side in ("from", "to", "between", "open")}
         r.equal(f"{name}, the sides hold all letters", sum(sides.values()), total)
         if years and "no central person" not in name:
+            r.go(f"{page.url}&view=persons")
             for side in ("between", "open"):
                 r.equal(f"{name}, {side}, below the figure", r.outside(f"direction={side}"), sides[side])
+            page.go_back()
+            r.until("document.querySelector('#extent').checkVisibility()", f"{name}, the undivided page")
         if not years:
             r.check(f"{name} has no time axis", not page.is_visible("#time"))
             r.check(f"{name} says no year", not page.is_visible("#extent span"))
@@ -680,7 +728,11 @@ def check_pauses(r: Reader) -> None:
     page, letters = r.page, archive()
     # Counted from the file: 193 letters, two of them without a date
     r.open(r.source("two persons, a long pause"))
-    r.equal("Gauss and Bessel", (r.shown(), r.outside("undated=1")), (193, 2))
+    r.equal("Gauss and Bessel", r.shown(), 193)
+    r.go(f"{page.url}&view=persons")
+    r.equal("two of them without a year", r.outside("undated=1"), 2)
+    page.go_back()
+    r.until("document.querySelector('#extent').checkVisibility()", "back to both")
     r.equal(
         "their longest pause",
         page.inner_text("#pause"),
@@ -780,7 +832,7 @@ def check_pauses(r: Reader) -> None:
     r.equal(
         "what is missing is named",
         page.inner_text("#lacking"),
-        "Nicht verzeichnet: Briefe an Goethe, Empfangsorte, Themen, Sprachen, Erwähnungen",
+        "Fehlende Angaben: 81 ohne sicheres Jahr, weitere Lücken\nNicht verzeichnet: Briefe an Goethe, Empfangsorte, Themen, Sprachen, Erwähnungen",
     )
 
 
@@ -831,7 +883,6 @@ def check_archive_places(r: Reader) -> None:
     }
     others = {"weitere Regionen": sum(regions[name] for name in ranked[3:])}
     for query, wanted in (
-        ("", {"ohne genauen Ort": lacking.total() + regions.total(), "ohne Ort": nowhere}),
         ("view=map", {**without, **{name: regions[name] for name in ranked[:3]}, **others}),
     ):
         r.open(ARCHIVE, query)
@@ -1993,9 +2044,24 @@ def check_gaps(r: Reader) -> None:
         "ohne Thema": sum(not (x.get("mentions") or {}).get("subjects") for x in letters),
         "ohne Erwähnungen": sum(not (x.get("mentions") or {}).get("persons") for x in letters),
         "ohne Normdaten": len(bare),
+        "ohne genauen Ort": 23,
     }
+    undated = sum(not x["date"] for x in letters)
+    said = f"Fehlende Angaben: {undated} ohne Jahr, {wanted['ohne Ort']} ohne Ort, {wanted['ohne Thema']:,} ohne Thema, weitere Lücken"
+    said = said.replace(",", "#").replace("# ", ", ").replace("#", ".")
     r.open(ARCHIVE)
-    r.equal("the line of the archive", page.inner_text("#lacking"), "Nicht verzeichnet: Empfangsorte")
+    r.equal(
+        "the lines of the archive",
+        page.locator("#lacking span").all_inner_texts(),
+        [said, "Nicht verzeichnet: Empfangsorte"],
+    )
+    r.equal(
+        "the words above the rows are said from the person beside them",
+        page.locator("#persons .side-word").evaluate_all(
+            "all => all.map(word => [word.innerText, word.title])"
+        ),
+        [["erhielt", "erhielt"], ["schrieb", "schrieb"]],
+    )
     page.click("#lacking")
     page.wait_for_selector("#about-parts dl:nth-of-type(3) dd")
     seen = page.evaluate(GAPS)
@@ -2292,6 +2358,41 @@ MUTATIONS = [
         "name: topic.name",
     ),
     (
+        "the words above the rows are exchanged",
+        "gaps",
+        "explorer-rows.js",
+        "[[FROM, words.rowReceived], [TO, words.rowWrote]]",
+        "[[FROM, words.rowWrote], [TO, words.rowReceived]]",
+    ),
+    (
+        "letters from afar stay off the map",
+        "kinds5",
+        "explorer.js",
+        "REMOTE_SHARE = 0.1;",
+        "REMOTE_SHARE = 2;",
+    ),
+    (
+        "the line does not say that there is more",
+        "gaps",
+        "explorer.js",
+        "if (large.length < partly.length)",
+        "if (false)",
+    ),
+    (
+        "undated letters are named nowhere",
+        "kinds5",
+        "explorer.js",
+        "[UNDATED, undatedWord(m), lacking.years], ",
+        "",
+    ),
+    (
+        "regions are no missing place",
+        "gaps",
+        "explorer.js",
+        "[atPlace(INEXACT), say.inexact]",
+        "[atPlace(UNMAPPED), say.inexact]",
+    ),
+    (
         "regions are missing from one number",
         "archive",
         "explorer.js",
@@ -2309,8 +2410,8 @@ MUTATIONS = [
         "the edge of the map moves",
         "map",
         "explorer.js",
-        "if (outside) parts.push(page.lettersLink(`${words.beyond} ${number(outside)}`",
-        "if (outside) parts.push(page.lettersLink(`${words.beyond} ${number(outside + 1)}`",
+        "outside = sum([...placeNumbers(m, geo, patch)]);",
+        "outside = sum([...placeNumbers(m, geo, patch)]) + 1;",
     ),
     ("a circle chooses its largest place only", "map", "explorer.js", "others.length ? step : null", "null"),
     (
@@ -2395,7 +2496,7 @@ MUTATIONS = [
         "letters without a topic beside a topic",
         "pauses",
         "explorer-rows.js",
-        "if (state.topics.length) return [];",
+        "if (state.topics.length || page.isWhole()) return [];",
         "",
     ),
     ("a year waits for Enter", "ends", "explorer-ends.js", r"if (/^\d{4}$/.test(field.value)) enter();", ""),
@@ -2452,7 +2553,7 @@ MUTATIONS = [
     ),
     (
         "letters without a year are lost",
-        "kinds5",
+        "pauses",
         "explorer-figure.js",
         "if (!m.year[i]) undated++;",
         "if (!m.year[i]) continue;",

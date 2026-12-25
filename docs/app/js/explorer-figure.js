@@ -127,9 +127,9 @@ export function createFigure(page) {
         const ends = [early && entry(words.before(number(early), d0), inYears(first, d0 - 1), 'early'), late && entry(words.since(number(late), d1 - 1), inYears(d1, last), 'late')].filter(Boolean);
         $('ends').replaceChildren(...(isNarrow() ? [] : ends));
         $('outside').replaceChildren(...[
-            undated && entry((m.undatedDates ? words.countUnsure : words.countUndated)(number(undated)), UNDATED, undated * 2 > page.chosen.length ? 'most' : ''),
+            undated && (!page.isWhole() || page.isMostlyUndated(undated)) && entry((m.undatedDates ? words.countUnsure : words.countUndated)(number(undated)), UNDATED, page.isMostlyUndated(undated) ? 'most' : ''),
             sides[BETWEEN] && entry(`${number(sides[BETWEEN])} ${words.between(viewpointName(m, state.persons[0]))}`, { direction: BETWEEN }),
-            sides[OPEN] && entry(`${number(sides[OPEN])} ${hasRecipient ? words.oneSided : words.noRecipient}`, { direction: OPEN }),
+            sides[OPEN] && !page.isWhole() && entry(`${number(sides[OPEN])} ${hasRecipient ? words.oneSided : words.noRecipient}`, { direction: OPEN }),
             // At the ends of the axis a phone has no room for them
             ...(isNarrow() ? ends : []),
             // Beside a map it stands below the map

@@ -31,7 +31,7 @@ This document says what the redesigned application has to do, how a person can t
 - FR-03 A reservation that prevents a false conclusion stands one step away from what it concerns, reachable by pointer, touch and keyboard. Missing data are named as a short number where they are missing. Criterion: no letter leaves a figure without being counted there.
 - FR-04 The exchange with a person shows who wrote when, sent above the line and received below. Criterion: beginning, longest pause, end and a missing side can be read from it.
 - FR-05 A choice of a person, a place, a year or another value changes every part at once and leads to the letters. One step leads back. Criterion: the number in heading, figure and list is the same.
-- FR-06 The page follows the holding. A part without data does not appear, and the others use its space. One line names what the holding does not record and leads to the numbers, so that this does not contradict FR-03. Criterion: the holdings in the table below each open to a filled page without an empty part.
+- FR-06 The page follows the holding. A part without data does not appear, and the others use its space. Two lines name the largest gaps and what the holding does not record and lead to the numbers, so that this does not contradict FR-03. Criterion: the holdings in the table below each open to a filled page without an empty part.
 - FR-07 An open letter shows the letters of the days around it and leads to the edition with one click.
 - FR-08 Own files, web addresses and published letters can be opened, letters can be kept and exported, and every state has a link. Old addresses lead to their successor.
 - FR-09 The application is one page. Each part can be opened large and closed again, with the selection kept and more of the data visible. Criterion: enlarging, closing and the browser's back button work without a reload, and the address holds the state. Operator, 24 December 2026.
@@ -311,7 +311,7 @@ Acceptance criterion: without a click the researcher names the period, the main 
 
 Status: proposal (agent), 2026-12-24.
 
-Today: built. A part without data disappears (FR-06), and one line below the map names what the holding does not record (FR-03). No test has put this criterion to a reader.
+Today: built. A part without data disappears (FR-06), and two lines below the map name the largest gaps and what the holding does not record (FR-03). No test has put this criterion to a reader.
 
 Derivation: FR-01, FR-03, FR-06.
 

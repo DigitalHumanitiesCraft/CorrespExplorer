@@ -44,6 +44,7 @@ const MUTATIONS = [
     ['joined languages', 'explorer-model.js', 'return m.joined ? [...rest, NONE] : rest;', 'return [...rest, NONE, m.language.top[0].key];'],
     ['letters with one address are told apart', 'explorer-model.js', 'for (let copy = 2; taken.has(key); copy++)', 'for (let copy = 2; false; copy++)'],
     ['letters between others are drawn again', 'explorer-draw.js', 'if (at === BETWEEN) { between[slot]++; continue; }', 'if (at === BETWEEN) between[slot]++;'],
+    ['the scale differs above and below', 'explorer-draw.js', 'lowest < step ? [lowest] : []', 'lowest < step && limit < step ? [lowest] : []'],
     ['the other colours of a row are lost', 'explorer-draw.js', 'others += count;', 'others = count;'],
     ['a row keeps its two rarest colours', 'explorer-draw.js', 'counts[b] - counts[a]).slice(0, 2)', 'counts[a] - counts[b]).slice(0, 2)'],
     ['circles at the edge of the map', 'explorer-geo.js', '!isInside(box, [head.x, head.y])', 'isInside(box, [head.x, head.y])'],

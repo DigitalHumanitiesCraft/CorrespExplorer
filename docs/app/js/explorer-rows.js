@@ -17,6 +17,8 @@ const STEADY = 20;
 const BESIDE_LIST = 4, BESIDE_CHOSEN = 2;
 /** Room for the plus before a name. */
 const PLUS = 20;
+/** Room for the word above a single column, which has no other beside it. */
+const ALONE = 130;
 const PARTS = { persons: 'person', topics: 'topic', languages: 'language', places: 'place' };
 const KEYS = { persons: 'persons', topics: 'topics', languages: 'languages', places: 'places' };
 
@@ -214,9 +216,10 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
         // Without any letter there is nothing to enlarge
         if (!count) return head.replaceChildren(...(kind === 'persons' ? asides(kind) : []));
         if (isShare(kind)) return head.replaceChildren(name, ...shareHead());
-        head.replaceChildren(name, ...asides(kind), ...(isBrief() || (chosen && around() === null && page.state[KEYS[kind]].length < 2) ? [] : columnsOf(kind).map(([direction, word], i, all) => {
-            // A name too long for its column stands at the large numbers above, in the same order
-            const node = make('span', { class: 'side-word', title: word }, widthOf(word) < columnWidth() - 8 ? word : word.split(' ')[0]);
+        head.replaceChildren(name, ...asides(kind), ...(isBrief() || (chosen && around() === null && page.state[KEYS[kind]].length < 2) ? [] : columnsOf(kind).map(([, word], i, all) => {
+            // A name too long for one of the columns stands at the large numbers above, in the same order
+            const isLong = all.some(([, other]) => widthOf(other) >= (all.length > 1 ? columnWidth() - 8 : ALONE));
+            const node = make('span', { class: 'side-word', title: word }, isLong ? word.split(' ')[0] : word);
             node.style.right = `${(all.length - 1 - i) * columnWidth()}px`;
             return node;
         })));
@@ -244,7 +247,7 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
         const { state, fail } = page, words = t.explorer;
         if (kind === 'topics') {
             // Beside a chosen topic it would count letters outside the choice
-            if (state.topics.length) return [];
+            if (state.topics.length || page.isWhole()) return [];
             let lacking = 0;
             m.holding.facts.forEach(({ topics }, i) => { if (!topics.length && !(fail[i] & ~DIM.topic)) lacking++; });
             return lacking ? [page.lettersLink(`${words.noTopic} ${number(lacking)}`, { topics: [NONE] }, { class: 'aside' })] : [];
@@ -261,7 +264,8 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
         if (own && !side) return [];
         if (around() !== null && isPerson) return [FROM, TO].map(direction => [direction, directionWord(m, around(), direction)]);
         if (m.ego === null) return isPerson ? [[FROM, words.rowWrote], [TO, words.rowReceived]] : [];
-        const both = isPerson ? [[FROM, words.rowReceived], [TO, words.rowWrote]] : [[FROM, directionWord(m, m.ego, FROM)], [TO, directionWord(m, m.ego, TO)]];
+        // Beside a name "from" would be read as from this person. A single column has room for the name of the central one
+        const both = isPerson && !one ? [[FROM, words.rowReceived], [TO, words.rowWrote]] : [FROM, TO].map(direction => [direction, directionWord(m, m.ego, direction)]);
         return one ? both.filter(([direction]) => direction === (one === 'to' ? TO : FROM)) : both;
     }
 

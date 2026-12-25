@@ -163,9 +163,10 @@ export function grid(g, geo, y0, y1) {
 export function scaleLines(g, geo, base, k, up, down, format) {
     const step = ROUND.find(s => s * k > 44) ?? 1000;
     g.font = FONT; g.textAlign = 'right'; g.textBaseline = 'middle';
+    // A side too low for the first step has a smaller number, and the other side has it too, so that one scale is seen
+    const lowest = Math.min(...[up, down].filter(limit => limit).map(limit => (limit >= step ? step : ROUND.findLast(value => value <= limit && value * k > 14) ?? step)));
     for (const [limit, sign] of [[up, -1], [down, 1]]) {
-        const first = limit >= step ? step : ROUND.findLast(value => value <= limit && value * k > 14);
-        for (let value = first; value <= limit; value += step) {
+        for (const value of [...(lowest < step ? [lowest] : []), ...d3.range(step, limit + 1, step)].filter(one => one <= limit)) {
             const y = Math.round(base + sign * (value * k + 1));
             // At the upper edge a number would be cut in half
             if (y < 9) break;

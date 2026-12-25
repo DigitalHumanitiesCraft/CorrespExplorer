@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import test from 'node:test';
 import { expandArchive } from '../../docs/app/js/archive.js';
-import { PALE, countYears, drawBars, mainGroups } from '../../docs/app/js/explorer-draw.js';
+import { PALE, countYears, drawBars, mainGroups, scaleLines } from '../../docs/app/js/explorer-draw.js';
 import { EARTH, createGeo, isInside, readWay, wayTo, withNumbers } from '../../docs/app/js/explorer-geo.js';
 import { AREAS, BETWEEN, FROM, GROUPS, INEXACT, OPEN, REST, REST_GROUP, TO, UNMAPPED, UNMAPPED_REST, areasOf, createModel, daysAround, exchangeOf, exchangeWith, filter, groupColour, longestPause, viewpoint } from '../../docs/app/js/explorer-model.js';
 import { createOrder } from '../../docs/app/js/explorer-list.js';
@@ -520,4 +520,16 @@ test('a date is written as exact as it is known', () => {
 test('a person bears the name of their letters, also where mentions with the same number name another', () => {
     assert.equal(m.holding.persons.get('10370821').name, 'Stürzinger, Jacob');
     assert.equal(m.holding.persons.get('71525296').name, 'Boehmer, Eduard');
+});
+
+test('both sides of the axis have the same first number of the scale', () => {
+    const read = (up, down) => {
+        const written = [];
+        scaleLines({ fillRect() {}, fillText: (text, _, y) => written.push([Number(text), y]) }, { x0: 0, x1: 100 }, 300, .4, up, down, String);
+        return { up: written.filter(([, y]) => y < 300).map(([n]) => n), down: written.filter(([, y]) => y > 300).map(([n]) => n) };
+    };
+    // The upper side is too low for the step of the lower one, as in the archive
+    assert.deepEqual(read(99, 409), { up: [50], down: [50, 200, 400] });
+    assert.deepEqual(read(409, 409), { up: [200, 400], down: [200, 400] });
+    assert.deepEqual(read(409, 0), { up: [200, 400], down: [] });
 });
