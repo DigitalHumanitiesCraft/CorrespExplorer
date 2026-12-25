@@ -1,0 +1,39 @@
+/* The collected letters: the link in the header, the panel over both pages, and the controls beside a letter or a list. */
+#collection { position: fixed; inset: var(--head) 0 var(--foot) auto; width: min(440px, 100vw); height: auto; max-height: none; max-width: none; border: 0; border-left: 1px solid var(--line); padding: 0; background: var(--paper); color: var(--ink); overflow: hidden; }
+#collection[open] { display: flex; flex-direction: column; }
+#collection::backdrop { background: rgb(20 38 61 / .16); }
+/* The pages have rules of their own for their h1, which must not reach in here */
+#collection h1 { font: 700 22px/28px var(--serif); letter-spacing: normal; outline: 0; order: 0; width: auto; padding: 0; }
+#collection h2 { font-size: 14px; font-weight: 600; }
+#collection header { display: flex; justify-content: space-between; align-items: start; padding: 18px 12px 12px 22px; }
+#collection header button { font-size: 22px; line-height: 28px; width: 32px; text-align: center; }
+#collected-letters { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 18px 22px; }
+#collected-letters section + section { margin-top: 26px; }
+#collected-letters p, #collected-letters time { color: var(--quiet); }
+#collected-letters ol { list-style: none; padding: 0; margin-top: 8px; }
+/* A list can hold as many letters as the collection, only those in view are laid out */
+#collected-letters li { display: flex; gap: 8px; border-top: 1px solid var(--line); content-visibility: auto; contain-intrinsic-height: auto 52px; }
+#collected-letters li > :first-child { flex: 1; min-width: 0; padding: 7px 0; overflow-wrap: anywhere; }
+#collected-letters li :is(span, time) { display: block; }
+#collected-letters li button { width: 32px; font-size: 18px; text-align: center; color: var(--quiet); }
+#collected-letters li:hover { background: var(--hover); }
+#collected-letters li button:hover { color: var(--ink); }
+#collected-letters h2 a:hover, #collected-foot button:hover { text-decoration: underline; text-underline-offset: 4px; }
+#collected-letters :focus-visible { outline-offset: -2px; }
+#collected-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 18px; padding: 12px 22px; border-top: 1px solid var(--line); }
+#collected-foot:empty { display: none; }
+/* Both controls in the explorer, under a letter or a list */
+.keeping { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; padding: 10px 0; }
+.saving { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.saving > span { color: var(--quiet); }
+.saving button, .keep { font-weight: 600; }
+#letters > .keeping { border-top: 1px solid var(--line); padding-right: var(--edge); }
+.keeping button:not(:disabled):hover { text-decoration: underline; text-underline-offset: 4px; }
+.keep:disabled { font-weight: 400; color: var(--quiet); cursor: default; }
+
+@media (max-width: 760px) {
+  #collection { inset: 0; width: 100vw; border: 0; }
+  #collected-letters li button { width: 44px; }
+  #collected-foot, #collected-foot .saving { align-items: center; }
+  #collected-foot button { padding-block: 8px; }
+}

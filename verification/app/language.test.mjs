@@ -31,7 +31,7 @@ test('both catalogues hold the same texts of the same kind', () => {
 
 test('no text is the same in both languages unless it is meant to be', () => {
     // Names, and words both languages share
-    const same = new Set(['title.app', 'monthInput', 'explorer.search.persons', 'explorer.kinds.persons', 'explorer.archive.title', 'explorer.topic']);
+    const same = new Set(['title.app', 'monthInput', 'explorer.search.persons', 'explorer.kinds.persons', 'explorer.archive.title', 'explorer.topic', 'explorer.sorts.person']);
     const english = new Map(paths(en));
     const shape = value => (typeof value === 'function' ? value.toString().replace(/^[^=]*=>/, '').replace(/\$\{[^}]*\}/g, '') : String(value));
     const equal = paths(de).filter(([key, value]) => /[a-zäöü]{3}/i.test(shape(value)) && shape(value) === shape(english.get(key))).map(p => p[0]);

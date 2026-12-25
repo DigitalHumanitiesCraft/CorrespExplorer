@@ -1,10 +1,11 @@
 // The chosen language with its text, numbers, dates and sorting.
 import de from './de.js';
 import en from './en.js';
+import collected from './text-collected.js';
 import entry from './text-entry.js';
 import explorer from './text-explorer.js';
 
-export const CATALOGUES = { de: { ...de, entry: entry.de, explorer: explorer.de }, en: { ...en, entry: entry.en, explorer: explorer.en } };
+export const CATALOGUES = { de: { ...de, entry: entry.de, explorer: explorer.de, collected: collected.de }, en: { ...en, entry: entry.en, explorer: explorer.en, collected: collected.en } };
 const REGIONS = { de: 'de-DE', en: 'en-GB' };
 const STORED = 'correspexplorer-language';
 export const LANGUAGES = Object.keys(CATALOGUES);

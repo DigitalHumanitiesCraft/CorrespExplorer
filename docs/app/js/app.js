@@ -1,6 +1,7 @@
 // The one page: an address without a source shows the entry, an address with one shows its letters.
+import { collection } from './collection.js';
 import { openHolding } from './holding.js';
-import { LANGUAGES, firstLanguage, language, t, useLanguage } from './language.js';
+import { LANGUAGES, counted, firstLanguage, language, t, useLanguage } from './language.js';
 import { follow, go, href, onRoute, query } from './route.js';
 import { OWN_FILE, openFile, openSource } from './sources.js';
 
@@ -13,6 +14,9 @@ let kind = '';
 let opened = null;      // source of the holding on the page
 let own = null;         // letters of the reader's own file, kept only while the page is open
 let loading = null;
+let panel = null;       // the collected letters, over either page
+let drawn = null;       // address of what the page shows, without the panel
+let wasOver = false;    // whether the panel was open
 let problem = null;     // an error stays readable on the page it leads back to
 
 function notice(text, alert = false) {
@@ -47,6 +51,21 @@ async function showEntry() {
     page.show();
 }
 
+const stateNow = () => Object.fromEntries([...new Set(query().keys())].map(key => [key, query().getAll(key)]));
+
+function countCollected() {
+    const n = collection.count(), state = { ...stateNow(), collected: 1 };
+    $('collected').hidden = !n;
+    $('collected').textContent = counted((_, s) => t.collected.link(s), n);
+    $('collected').href = href(state);
+    $('collected').onclick = follow(state);
+}
+/** The code of the panel comes with its first opening. */
+async function showCollected() {
+    panel ??= (await import('./collected.js')).createPanel(() => own);
+    if (query().has('collected')) panel.show();
+}
+
 function frame() {
     document.documentElement.lang = language;
     for (const id of ['sources', 'code']) $(id).textContent = t.shell[id];
@@ -54,7 +73,8 @@ function frame() {
         $(id).href = href(parameters);
         $(id).onclick = follow(parameters);
     }
-    const state = Object.fromEntries([...new Set(query().keys())].map(key => [key, query().getAll(key)]));
+    countCollected();
+    const state = stateNow();
     for (const link of $('ui').children) {
         link.href = href(state, link.lang);
         link.setAttribute('aria-label', NATIVE[link.lang]);
@@ -69,14 +89,7 @@ function frame() {
     }
 }
 
-async function draw() {
-    // The language chosen last stays, also on the pages the reader goes back to
-    if (query().get('lang') !== language) {
-        const state = query();
-        state.set('lang', language);
-        history.replaceState(history.state, '', `?${state}`);
-    }
-    frame();
+async function drawPage() {
     loading?.abort();
     loading = null;
     const source = query().get('source');
@@ -107,12 +120,32 @@ async function draw() {
     loading = null;
 }
 
+async function draw() {
+    // The language chosen last stays, also on the pages the reader goes back to
+    if (query().get('lang') !== language) {
+        const state = query();
+        state.set('lang', language);
+        history.replaceState(history.state, '', `?${state}`);
+    }
+    frame();
+    const state = query(), over = state.has('collected'), turned = over !== wasOver;
+    state.delete('collected');
+    wasOver = over;
+    if (!over) panel?.hide();
+    // Opening and closing the panel leaves the page under it as it is, with what is scrolled in it
+    if (!turned || drawn !== `${state}`) {
+        drawn = `${state}`;
+        await drawPage();
+    }
+    if (over) await showCollected();
+}
+
 /** Reads a file of the reader and opens it. The letters never leave the browser. */
 async function openOwn(file) {
     notice(t.shell.loading);
     try {
         own = await openFile(file);
-        opened = null;
+        opened = drawn = null;
         go({ source: OWN_FILE });
     } catch (error) {
         console.warn(error);
@@ -129,6 +162,7 @@ addEventListener('keydown', event => {
 
 useLanguage(firstLanguage(query().get('lang')));
 onRoute(draw);
+collection.subscribe(countCollected);
 await Promise.all(['400 14px Inter', '600 14px Inter', '700 26px Merriweather'].map(font => document.fonts.load(font)));
 await draw();
 document.documentElement.dataset.ready = 'true';

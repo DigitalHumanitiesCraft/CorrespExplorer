@@ -38,6 +38,7 @@ export async function openSource(source, { signal, progress = null } = {}) {
 /** A file stays in the browser: it is read here and sent nowhere. */
 export async function openFile(file, { signal } = {}) {
     const data = await withPlaces(await importCMIF(file, null, { signal }));
-    data.sourceInfo = { type: 'file', source: OWN_FILE, name: file.name };
+    // Tells two files apart while the page is open, it stands in no address and in no storage
+    data.sourceInfo = { type: 'file', source: OWN_FILE, name: file.name, identity: `${file.name}|${file.size}|${file.lastModified}` };
     return data;
 }
