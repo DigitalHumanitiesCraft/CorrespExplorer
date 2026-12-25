@@ -44,7 +44,7 @@ A view of the application can answer each question from metadata, and each names
 3. What is there from, to and about one person? Most of the persons mentioned in the archive never wrote to Schuchardt. Mentions are recorded incompletely, and the source file does not separate the letter from the editor's commentary.
 4. With whom and when does a topic appear? Topics are assigned by the edition. A letter without a topic has not been shown to lack one, and a topic that appears with two correspondents has not been shown to pass from one to the other.
 5. What surrounds one letter, in the same exchange and in the same days? Closeness in time is no connection in content.
-6. From where was written, and how does that change? The place of receipt is missing in the Schuchardt archive and in most of the largest editions, so no route can be shown there. About a third of all records listed by correspSearch name it ([data.md](data.md#holdings-listed-by-correspsearch)), and whether routes answer a question of researchers is open.
+6. From where was written, and how does that change? The place of receipt is missing in the Schuchardt archive and in most of the largest editions, so no way can be shown there. About a third of all records listed by correspSearch name it ([data.md](data.md#holdings-listed-by-correspsearch)). The ways are built, and whether they answer a question of researchers is open.
 7. Where are letters, dates, places or descriptions missing, and what can therefore not be said?
 
 Every question ends with letters that someone reads or keeps. Choosing, listing, keeping and exporting letters therefore belong to every view and are no question of their own.
@@ -54,7 +54,7 @@ Metadata do not show what a letter says, how intensely a topic was discussed, ho
 ## Open
 
 - Which situations hold from the operator's and from researchers' point of view, and which matter most.
-- The studies cover neither creole studies nor the dispute over sound laws. Editors and archivists who check a holding do not appear as users, although question 7 serves them.
+- The studies cover neither creole studies nor the dispute over sound laws. Editors and archivists who check a holding do not appear as users, although question 7 serves them. The editor is a persona of [specification.md](specification.md#epics-and-user-stories) on assumption only.
 
 ## Sources
 

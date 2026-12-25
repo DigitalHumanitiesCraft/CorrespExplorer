@@ -25,7 +25,7 @@ Waiting for the operator:
 - Whether small built letters may be used in tests, although the project rule forbids them. Until a decision only real files are used.
 - The rule that equal letters in different files are named and never merged. A session decided it, and nobody confirmed it.
 - Whether the page on five letters in two Schönbach editions stays.
-- The stories in specification.md, which need researchers.
+- The stories in specification.md, which need researchers, and the published stories proposed there for dropping, of which the operator had accepted or commissioned US-01 to US-39, US-41, US-49 and the direction of the search for published letters.
 - Whether the copies of the CMIF files that a browser cannot read may be published with the application. The operator allowed them for local use ("Ja, lokal aufnehmen"), and `docs/app/data/editions/` stays out of Git until the release (data.md, Holdings listed by correspSearch).
 
 Known weaknesses of the built pages:
@@ -57,6 +57,20 @@ Not yet asked of the sources:
 - Whether the ways between places, now built, answer a question of researchers.
 - The final criteria on steps and on unknown tasks can only be checked when all parts are built.
 
+Behind the published version, found while writing the stories:
+
+- In a holding without a central person the letters between two persons cannot be chosen (US-58).
+- With a topic chosen, the number of all letters of a person is missing beside those on the topic, and nothing orders by share (US-62).
+- Nothing says that mentions are recorded incompletely (US-57).
+- Several files cannot be opened as one holding, although plan.md names Stefan Zweig Digital as a test holding (US-71).
+- The letters of one person from several editions cannot be opened together (US-69).
+- The number of persons without an authority number is not named (US-66).
+
+Open in the new application itself:
+
+- FR-03 wants missing data named, and FR-06 lets a part without data disappear. For languages and places of receipt nothing is said (US-70), nor for the missing side of a holding in one direction (US-59).
+- Letters without a recipient are not counted where the central person wrote them (US-66), an inferred place has no sign, and the brackets of an inferred date are not explained (US-73).
+
 Candidates for removal, not removed:
 
 - "Results so far" in evaluation.md, because design.md says the same in "Why this idea".
@@ -66,6 +80,15 @@ Candidates for removal, not removed:
 Not read: the chapter "Chronologies of the Republic of Letters" in Hotson and Wallnig (2019), which probably uses rows on a shared time axis.
 
 ## Entries
+
+### 2026-12-25 Epics and stories put in order
+
+- Trigger: the operator's words, passed on by another session, "haben wir in allen projekten schoal r centred design epics und user stories? ich will dass das in jedem specification.md abgebildet ist. lass usn das mal sauber durchgehen überall".
+- Found: the draft named epics in its heading and had none, and its numbers US-01 to US-08 meant other stories than in the published specification, whose numbers stand in tests, code and journal. Checking each story in the running page and in the code showed points at which the new application is behind the published one, listed under Open. architecture.md said that old place views lead to rows by place, and the code leads them to the map.
+- Decided: epics after the research situations, numbers from US-56 on, an editor as a persona marked as assumption, and one table with the fate of every published story instead of a repair of the old document.
+- Corrected: an independent reviewer found that several stories were called met although the page meets them only in part, that goals of the old stories were lost in the table without being named, and that reception had no epic. All of it is worked in.
+- Changed: specification.md, research-questions.md, architecture.md.
+- Evidence: `docs/app/` read in the browser with a topic, a person, mentions from a year on and an open letter of the Schuchardt archive.
 
 ### 2026-12-25 Ways of the letters, phone, help
 
