@@ -465,13 +465,15 @@ export function createExplorer({ source, data, holding }) {
     const forget = () => { rows.forget(); topics.forget(); };
     let shownLanguage = null;
     return {
+        /** Draws the state of the address and gives back in words what of it the holding does not have. */
         show() {
-            const first = shownLanguage === null, changed = shownLanguage !== language;
-            page.state = readState(m, geo, query(), views);
+            const unknown = [], first = shownLanguage === null, changed = shownLanguage !== language;
+            page.state = readState(m, geo, query(), views, unknown);
             shownLanguage = language;
             tip(null);
             if (changed) { forget(); foot(); }
             update({ first, resize: changed && !first });
+            return unknown.length ? t.explorer.notFound(unknown.map(([kind, value]) => `${t.explorer.kinds[kind]} ${value}`)) : '';
         },
         remove() {
             removed = true;

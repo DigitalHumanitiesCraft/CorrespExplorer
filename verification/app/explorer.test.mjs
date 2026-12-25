@@ -238,9 +238,15 @@ test('a place is found by its names in other languages and shown as the source n
     assert.deepEqual(places('Vienna')[0], ['Wien', from('Wien')]);
 });
 
-test('what the holding does not know is ignored and the rest still holds', () => {
+test('what the holding does not know is reported and the rest still holds', () => {
     const wrong = 'person=nobody&mentions=nobody&place=nowhere&topic=none&letter-language=xx&direction=up&start=abc&letter=none&view=chaos&sort=size';
-    assert.deepEqual(readState(m, geo, new URLSearchParams(wrong), views), complete({}));
+    const unknown = [];
+    assert.deepEqual(readState(m, geo, new URLSearchParams(wrong), views, unknown), complete({}));
+    assert.deepEqual(unknown.sort(), [['dates', 'abc'], ['languages', 'xx'], ['letters', 'none'], ['persons', 'nobody'], ['places', 'nowhere'], ['topics', 'none']]);
+    // Someone who is only mentioned is known, also as an old address calls them
+    const known = [], { key: named } = [...m.holding.persons.values()].find(p => p.mentions.length && !p.letters.length);
+    for (const address of [`person=${named}`, `mentions=${named}`, 'start=1890&end=1899', 'letter-language=_none', '']) readState(m, geo, new URLSearchParams(address), views, known);
+    assert.deepEqual(known, []);
     const { key } = m.people[LACOMBE];
     const half = readState(m, geo, new URLSearchParams(`person=${encodeURIComponent(key)}&place=nowhere&place=${encodeURIComponent(place('Graz'))}&start=1912&end=1911`), views);
     assert.deepEqual(half, complete({ persons: [LACOMBE], ...atPlace(place('Graz')) }));

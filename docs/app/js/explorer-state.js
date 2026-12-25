@@ -88,17 +88,19 @@ export function writeState(m, source, s) {
     };
 }
 
-export function readState(m, geo, query, views) {
+/** `unknown` collects what the address names and the holding does not have, as pairs of a kind and the value. */
+export function readState(m, geo, query, views, unknown = []) {
     const s = { ...EMPTY };
-    const all = (name, isKnown) => [...new Set(query.getAll(name))].filter(isKnown);
+    const all = (name, isKnown, kind) => [...new Set(query.getAll(name))].filter(value => { const known = isKnown(value); if (!known && kind && !value.startsWith('_')) unknown.push([kind, value]); return known; });
     s.persons = all('person', key => m.personAt.has(key)).map(key => m.personAt.get(key));
     // Addresses of the published pages call everybody a person, also those who are only mentioned
     const mention = query.get('mentions') ?? (s.persons.length ? null : query.get('person'));
     if (m.holding.persons.get(mention)?.mentions.length) s.mention = mention;
-    s.topics = all('topic', key => m.topicAt.has(key) || (key === NONE && m.topics.length));
-    s.languages = all('letter-language', key => m.languageAt.has(key) || ((key === NONE || key === REST) && m.languages.length));
+    for (const key of new Set([...query.getAll('person'), ...query.getAll('mentions')])) if (!m.personAt.has(key) && key !== s.mention) unknown.push(['persons', key]);
+    s.topics = all('topic', key => m.topicAt.has(key) || (key === NONE && m.topics.length), 'topics');
+    s.languages = all('letter-language', key => m.languageAt.has(key) || ((key === NONE || key === REST) && m.languages.length), 'languages');
 
-    s.places = [...new Set(all('place', word => { const { key } = readPlace(m, word); return placesOf(m, key).length || (PLACE_GROUPS.includes(key) && key === NONE); })
+    s.places = [...new Set(all('place', word => { const { key } = readPlace(m, word); return placesOf(m, key).length || (PLACE_GROUPS.includes(key) && key === NONE); }, 'places')
         .map(word => { const { key, around } = readPlace(m, word); return around === null ? key : `${key}@${around}`; }))];
     const beyond = (query.get('beyond') || '').match(/^(-?\d{1,2}),(-?\d{1,5}),(-?\d{1,5}),(-?\d{1,5}),(-?\d{1,5})$/);
     if (beyond && m.mapped) s.beyond = beyond.slice(1).map(Number);
@@ -109,11 +111,13 @@ export function readState(m, geo, query, views) {
     if (query.get('undated') === '1') s.undated = true;
     else if (isDate(start) && isDate(end) && start.slice(0, 4) <= end.slice(0, 4) && datePeriod(start).start <= datePeriod(end).end
         && m.span && Number(end.slice(0, 4)) >= m.span[0] && Number(start.slice(0, 4)) <= m.span[1]) Object.assign(s, { start, end });
+    else if (start !== null) unknown.push(['dates', end === start ? start : `${start}–${end}`]);
     const direction = DIRECTIONS[query.get('direction')];
     if (direction !== undefined && viewpoint(m, s.persons).side) s.direction = direction;
 
     const letter = query.get('letter');
     if (letter !== null && m.letterAt.has(letter)) s.letter = m.letterAt.get(letter);
+    else if (letter !== null) unknown.push(['letters', letter]);
     if (views.includes(query.get('view')) && s.letter === null) s.view = query.get('view');
     s.list = query.get('list') === '1' && !isChosen(s);
     const sort = query.get('sort');

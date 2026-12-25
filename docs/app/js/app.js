@@ -102,6 +102,12 @@ function frame() {
     }
 }
 
+/** A link can name what the holding does not have. The page then shows the rest and says so. */
+function showExplorer() {
+    const unknown = page.show();
+    if (unknown) notice(unknown, true);
+}
+
 async function drawPage() {
     loading?.abort();
     loading = null;
@@ -109,7 +115,7 @@ async function drawPage() {
     notice(problem ? words(problem) : '', Boolean(problem));
     problem = null;
     if (!source) return showEntry();
-    if (source === opened) return page.show();
+    if (source === opened) return showExplorer();
 
     const run = loading = new AbortController();
     notice(t.shell.loading);
@@ -122,7 +128,7 @@ async function drawPage() {
         opened = source;
         shownData = data;
         notice('');
-        page.show();
+        showExplorer();
     } catch (error) {
         if (loading !== run) return;
         console.warn(error);

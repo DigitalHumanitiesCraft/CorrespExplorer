@@ -1145,6 +1145,22 @@ def check_words(r: Reader) -> None:
             not re.search(r"[\u00b7\u2014;]", texts.replace("; ", ", ") if "person" in query else texts),
             query,
         )
+    # A link with something this holding does not have shows the rest and says what is missing
+    r.open(ARCHIVE, "person=71397982&topic=nothing&start=1700")
+    r.equal(
+        "an unknown value is named",
+        page.inner_text("#notice p"),
+        "Nicht in dieser Sammlung: Thema nothing, Datum 1700",
+    )
+    r.equal("the known value still holds", page.locator("#chosen button").count(), 1)
+    page.click("#ui [lang=en]")
+    r.equal(
+        "an unknown value is named in English",
+        page.inner_text("#notice p"),
+        "Not in this collection: Topic nothing, Date 1700",
+    )
+    page.click("#persons .name >> nth=0")
+    r.check("the message goes with the next choice", not page.is_visible("#notice"))
     # The tab key goes through every control and never gets lost
     r.open(ARCHIVE)
     reached = set()
