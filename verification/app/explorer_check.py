@@ -42,6 +42,7 @@ KINDS = {
     "long names, hardly any places": "https://emunch.no/CMIF_Output_Default.xml",
     "no coordinates": "Frank Wedekinds Korrespondenz digital",
     "languages, many places beyond Europe": "Buber-Korrespondenzen Digital – Briefe ohne Modulzuordnung",
+    "two persons, a long pause": "https://tueditions.ulb.tu-darmstadt.de/g/pa000018-0019",
     "two persons": "Briefwechsel Sauer-Seuffert, Digitale Edition",
     "only from the central person": "Briefe von Johann Wolfgang Goethe (1764-1832)",
     "only to the central person, places beyond Europe": "Internationale Geschäftskorrespondenz von L. Kniffler",
@@ -84,7 +85,7 @@ for (const target of [window, document]) {
   };
 }
 """
-NUMBERS = """() => [...document.querySelectorAll('#page a.n')].filter(a => a.offsetParent && !a.closest('#letter, #extent, #letters-sort'))
+NUMBERS = """() => [...document.querySelectorAll('#page a.n')].filter(a => a.offsetParent && !a.closest('#letter, #extent, #letters-sort, #pause'))
   .map(a => ({ text: a.innerText.replace(/\\s+/g, ' '), href: a.href, on: a.closest('.on') !== null }))"""
 # Names of rows without the line every other link has
 PLAIN_NAMES = """() => {
@@ -317,8 +318,9 @@ class Reader:
             self.check(name, False, self.page.url)
 
     def number(self, selector: str = "#letters-count") -> int:
-        found = re.search(r"\d[\d.]*", self.page.text_content(selector) or "")
-        return int(found[0].replace(".", "")) if found else -1
+        words = self.page.text_content(selector) or ""
+        found = re.search(r"\d[\d.]*", words)
+        return int(found[0].replace(".", "")) if found else 0 if words == "Keine Briefe" else -1
 
     def shown(self) -> int:
         """How many letters are chosen, where the list has no head of its own all of them."""
@@ -349,8 +351,8 @@ def check_links(r: Reader, name: str) -> None:
     before = r.page.url
     links = [link for link in r.page.evaluate(NUMBERS) if not link["on"]]
     for link in links:
-        # The number stands first or last, "9 vor 1795" and "Übrige 5"
-        found = re.search(r"^\d[\d.]*|\d[\d.]*$", link["text"])
+        # The number stands first or last, "9 vor 1795" and "Übrige 5", or in words, "erwähnt in 3 Briefen"
+        found = re.search(r"^\d[\d.]*|\d[\d.]*$|\d[\d.]*(?= Brief)", link["text"])
         r.go(link["href"])
         r.equal(f"{name}, {link['text']}", r.shown(), int(found[0].replace(".", "")))
     r.go(before)
@@ -582,11 +584,109 @@ def check_topic_names(r: Reader, letters: list[dict]) -> None:
     r.check("in English", "language Etruskisch" in page.inner_text("#letter"), page.inner_text("#letter"))
 
 
+def check_pauses(r: Reader) -> None:
+    """The longest pause of two persons, the days around a letter and who is mentioned."""
+    page, letters = r.page, archive()
+    # Counted from the file: 193 letters, two of them without a date
+    r.open(r.source("two persons, a long pause"))
+    r.equal("Gauss and Bessel", (r.shown(), r.number("#undated")), (193, 2))
+    r.equal(
+        "their longest pause",
+        page.inner_text("#pause"),
+        "Längste Pause 1 Jahr 8 Monate, 24.9.1835 – 28.5.1837",
+    )
+    r.equal("nothing over it", page.evaluate(OVERLAP), [])
+    page.click("#pause")
+    r.check("the letter before it", "24. September 1835" in page.inner_text("#letter .facts"), page.url)
+    page.click("#letter .steps a >> nth=-1")
+    r.check("the next letter ends it", "28. Mai 1837" in page.inner_text("#letter .facts"), page.url)
+
+    def name(letter: dict, side: str) -> str:
+        return (letter[side] or {}).get("name") or ""
+
+    def key_of(start: str) -> str:
+        return next(
+            x[s]["id"] for x in letters for s in ("sender", "recipient") if name(x, s).startswith(start)
+        )
+
+    r.open(ARCHIVE, f"person={key_of('Baudouin de Courtenay')}")
+    r.equal("in the archive", page.inner_text("#pause"), "Längste Pause 8 Jahre, 30.6.1912 – 7.7.1920")
+    for query in ("letter-language=de", "place=2778067"):
+        r.go(f"{page.url}&{query}")
+        r.equal(f"no pause among some letters, {query}", page.locator("#pause").count(), 0)
+    # The days around a letter lead to all letters of these days
+    day = next(x for x in letters if x["date"] == "1884-07-13" and name(x, "recipient").startswith("Cuervo"))
+    r.open(ARCHIVE, f"person={key_of('Cuervo')}&letter={day['id']}")
+    near = sorted(
+        x["id"] for x in letters if len(x["date"] or "") == 10 and "1884-07-10" <= x["date"] <= "1884-07-16"
+    )
+    r.equal(
+        "the days around", page.inner_text("#letter .around"), f"10. bis 16. Juli 1884, {len(near)} Briefe"
+    )
+    page.click("#letter .around a")
+    r.equal("without the person", (set(r.state()), sorted(r.listed())), ({"start", "end"}, near))
+    # Who is mentioned, from the page of the person and by the search
+    r.open(ARCHIVE, f"person={key_of('Spitzer, Leo')}")
+    page.click("#persons .mentions")
+    r.equal("those who mention a person", (list(r.state()), r.shown()), (["mentions"], 148))
+    r.open(ARCHIVE)
+    page.fill("#q", "Spitzer, Leo")
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press("Enter")
+    r.equal("the second hit", (list(r.state()), r.shown()), (["mentions"], 148))
+    # A new choice made in a letter begins at the top of the list, the letter closed goes on where it was
+    r.open(ARCHIVE, f"person={key_of('Lacombe')}")
+    top = "document.getElementById('letters-scroll').scrollTop"
+    page.evaluate(f"{top} = 6000")
+    page.wait_for_timeout(100)
+    page.click("#letters-list a >> nth=3")
+    page.keyboard.press("Escape")
+    r.until(f"{top} > 5000", "a closed letter keeps the place in the list")
+    page.click("#letters-list a >> nth=3")
+    page.click("#letter .choices a >> nth=-1")
+    r.equal("another choice begins at the top", page.evaluate(top), 0)
+    # Nobody wrote between 1915 and 1918, which the page says in words
+    r.open(ARCHIVE, f"person={key_of('Menéndez Pidal')}&start=1915&end=1918")
+    r.equal("no letters", page.inner_text("#letters-count"), "Keine Briefe")
+    r.equal("their row is still there", page.locator("#persons .on .name").count(), 1)
+    # Letters without a topic, and a holding without any
+    r.open(ARCHIVE, "start=1890")
+    lacking = sum(
+        (x["date"] or "").startswith("1890") and not (x.get("mentions") or {}).get("subjects")
+        for x in letters
+    )
+    r.equal("without a topic", page.inner_text("#topics .aside"), f"ohne Thema {lacking}")
+    r.open(r.source("only from the central person"))
+    r.equal("no topics", page.inner_text("#topics"), "Keine Themen verzeichnet")
+
+
+def check_few_places(r: Reader) -> None:
+    """Where one or two places have no point the line below the map names them."""
+    table = json.loads((ROOT / "docs/app/data/places.json").read_text(encoding="utf-8"))["places"]
+    lacking: dict[str, Counter] = defaultdict(Counter)
+    for letter in archive():
+        place = letter.get("place_sent") or {}
+        if (
+            place
+            and not UNNAMED.search(place["name"])
+            and len(table.get(str(place.get("geonames_id"))) or []) != 2
+        ):
+            for side in ("sender", "recipient"):
+                lacking[(letter[side] or {}).get("id")][place["name"]] += 1
+    few = [(key, places) for key, places in lacking.items() if key and key != "3301" and len(places) == 1]
+    for key, places in few[:6]:
+        r.open(ARCHIVE, f"person={key}")
+        texts = r.page.locator("#unmapped a").all_inner_texts()
+        [(place, count)] = places.items()
+        r.check(f"person {key}, {place}", f"{place} {count}" in texts, texts)
+    r.check("such persons were seen", len(few) > 3, len(few))
+
+
 def check_archive_places(r: Reader) -> None:
     """The line below the map names what has no point, counted from the letters and the table of places."""
     table = json.loads((ROOT / "docs/app/data/places.json").read_text(encoding="utf-8"))["places"]
     regions: dict[str, Counter] = defaultdict(Counter)
-    lacking = nowhere = 0
+    nowhere, lacking = 0, Counter()
     for letter in archive():
         place = letter.get("place_sent") or {}
         entry = table.get(str(place.get("geonames_id"))) or []
@@ -596,14 +696,18 @@ def check_archive_places(r: Reader) -> None:
             # Two names with one number are one region under its more frequent name
             regions[place["geonames_id"]][place["name"]] += 1
         elif not entry:
-            lacking += 1
+            lacking[place["name"]] += 1
     numbers = {key: names.total() for key, names in regions.items()}
     regions = Counter({names.most_common(1)[0][0]: names.total() for names in regions.values()})
     ranked = sorted(regions, key=lambda name: (-regions[name], name))
-    without = {"ohne Koordinaten": lacking, "ohne Ort": nowhere}
+    # A few places are named, many are one number
+    without = {
+        **(lacking if len(lacking) < 4 else {"ohne Koordinaten": lacking.total()}),
+        "ohne Ort": nowhere,
+    }
     others = {"weitere Regionen": sum(regions[name] for name in ranked[3:])}
     for query, wanted in (
-        ("", {"ohne genauen Ort": lacking + regions.total(), "ohne Ort": nowhere}),
+        ("", {"ohne genauen Ort": lacking.total() + regions.total(), "ohne Ort": nowhere}),
         ("view=map", {**without, **{name: regions[name] for name in ranked[:3]}, **others}),
     ):
         r.open(ARCHIVE, query)
@@ -828,24 +932,29 @@ def check_steps(r: Reader) -> None:
             f"{part}: the keyboard is where it was",
         )
 
-    # Search
+    # Search. Every hit replaces its own kind and keeps the others
+    kinds: set[str] = set()
     for words, wanted in (
         ("lacombe georges", "person"),
-        ("Genf", "place"),
+        ("Paris", "place"),
         ("Portuguese", "letter-language|topic"),
         ("1915 bis 1918", "start"),
         ("13.7.1884", "start"),
+        ("urquijo", "person"),
     ):
         page.fill("#q", words)
         page.wait_for_selector("#hit-0")
-        count = page.locator("#hit-0 span").last.text_content()
+        count = page.locator("#hit-0 > span").nth(1).text_content()
         page.keyboard.press("Enter")
         r.check(f"search {words}", bool(re.search(wanted, " ".join(r.state()))), page.url)
         r.equal(f"search {words} leads to its number", r.number(), int(count.replace(".", "")))
+        kinds |= {next(key for key in r.state() if re.fullmatch(wanted, key))}
+        r.equal(f"search {words} keeps the rest", set(r.state()) - {"end"}, kinds)
+        r.equal(f"search {words}, a chip for each", page.locator("#chosen button").count(), len(kinds))
     page.fill("#q", "gibtesnicht")
     r.check("the search says that it found nothing", page.is_visible("#hits .nothing"))
     page.keyboard.press("Escape")
-    r.equal("Escape in the search changes nothing else", list(r.state()), ["start"])
+    r.equal("Escape in the search changes nothing else", set(r.state()), kinds)
 
     # Language and copied link
     query = "letter-language=fr&start=1890&end=1899&direction=to"
@@ -1016,6 +1125,20 @@ def check_several(r: Reader) -> None:
     r.open(ARCHIVE, "person=34446283&person=18030027")
     page.click("#persons .off .name >> nth=0")
     r.equal("a name chooses one person", len(r.state()["person"]), 1)
+    # Four with many letters and one with few, all of them seen in every part that fills the page
+    everybody = Counter(name for x in letters for name in names(x) - {None, "Schuchardt, Hugo"})
+    ids = {(x[s] or {}).get("name"): (x[s] or {}).get("id") for x in letters for s in ("sender", "recipient")}
+    many = {name: ids[name] for name in [*[n for n, _ in everybody.most_common(4)], min(everybody)]}
+    for view in ("letters", "persons"):
+        r.open(ARCHIVE, "&".join(f"person={quote(key, safe='')}" for key in many.values()) + f"&view={view}")
+        r.equal(f"five persons, {view}, cut off", page.evaluate(CUT), [])
+        r.equal(f"five persons, {view}, over another", page.evaluate(OVERLAP), [])
+        above = page.evaluate(
+            "Math.min(...[...document.querySelectorAll('#chosen button')].map(b => b.getBoundingClientRect().top)) - document.getElementById('head').getBoundingClientRect().bottom"
+        )
+        r.check(f"five persons, {view}, below the head", above >= 0, above)
+    first = page.evaluate("[...document.querySelectorAll('#persons .name')].slice(0, 5).map(b => b.title)")
+    r.equal("the chosen ones stand first", set(first), set(many))
     # Places by their names on the map and by the search
     r.open(ARCHIVE, "place=2778067")
     town = page.get_attribute("#map-labels .plus >> nth=0", "aria-label")
@@ -1185,6 +1308,7 @@ def check_sorted(r: Reader) -> None:
     before = r.state()
     page.click("#letters-list a >> nth=3")
     r.check("a letter opens from it", page.is_visible("#letter h2"))
+    r.check("without the heads of the columns", not page.is_visible("#letters-sort"))
     page.keyboard.press("Escape")
     r.until("new URLSearchParams(location.search).get('view') === 'letters'", "Escape leads back to it")
     r.equal("with its order", r.state(), before)
@@ -1221,6 +1345,7 @@ def check_archive(r: Reader) -> None:
     check_topic_numbers(r)
     check_archive_lists(r)
     check_archive_places(r)
+    check_few_places(r)
 
 
 def check_dates(r: Reader) -> None:
@@ -1237,7 +1362,7 @@ EXPOSE = ("explorer.js", "map = new PlaceMap(", "map = window.explorerMap = new 
 # So many of the largest files are opened for the names on their maps
 MANY = 40
 LABELS = 4
-GROUPS = [list(KINDS)[0:1], list(KINDS)[1:2], list(KINDS)[2:4], list(KINDS)[4:8], list(KINDS)[8:]]
+GROUPS = [list(KINDS)[0:1], list(KINDS)[1:2], list(KINDS)[2:4], list(KINDS)[4:9], list(KINDS)[9:]]
 PARTS: dict[str, Callable[[Reader], None]] = {
     **{f"kinds{i + 1}": partial(check_kind, names=names) for i, names in enumerate(GROUPS)},
     **{f"labels{i + 1}": partial(check_labels, part=i, parts=LABELS) for i in range(LABELS)},
@@ -1246,6 +1371,7 @@ PARTS: dict[str, Callable[[Reader], None]] = {
     "ends": check_ends,
     "keeping": check_keeping,
     "map": check_map,
+    "pauses": check_pauses,
     "several": check_several,
     "sorted": check_sorted,
     "steps": check_steps,
@@ -1270,8 +1396,8 @@ MUTATIONS = [
         "regions are missing from one number",
         "archive",
         "explorer.js",
-        "sum([...others, ...areas])",
-        "sum(others)",
+        "byName([...others, ...areas], words.inexact",
+        "byName(others, words.inexact",
     ),
     (
         "a row leads to the other side",
@@ -1295,6 +1421,56 @@ MUTATIONS = [
         "if (state.letter !== null) closeLetter();\n        else if (state.view)",
         "if (state.view)",
     ),
+    (
+        "a hit of the search throws the rest away",
+        "steps",
+        "explorer.js",
+        "choose: patch => page.go(taking(m, page.state, patch))",
+        "choose: patch => page.go({ ...EMPTY, ...patch })",
+    ),
+    (
+        "the number of a hit is that of all letters",
+        "steps",
+        "explorer.js",
+        "countOf: patch => page.count(taking(m, page.state, patch))",
+        "countOf: patch => page.count(taking(m, EMPTY, patch))",
+    ),
+    (
+        "the pause leads to the letter after it",
+        "pauses",
+        "explorer-figure.js",
+        "letter: pause.before });",
+        "letter: pause.after });",
+    ),
+    (
+        "a pause among some letters",
+        "pauses",
+        "explorer-figure.js",
+        "['place', 'topic', 'language', 'mention'].some",
+        "[].some",
+    ),
+    (
+        "the days around keep the person",
+        "pauses",
+        "explorer.js",
+        "make('a', { class: 'n' }, text), { ...EMPTY, ...patch })",
+        "make('a', { class: 'n' }, text), { ...state, letter: null, ...patch, persons: state.persons })",
+    ),
+    (
+        "mentions beside the person",
+        "pauses",
+        "explorer-rows.js",
+        "patch = { persons: [], mention: key }",
+        "patch = { persons: [], mention: null }",
+    ),
+    (
+        "a new choice begins in the middle",
+        "pauses",
+        "explorer.js",
+        "shownChoice === choice ? shownLetter : null",
+        "shownLetter",
+    ),
+    ("few places are a number", "archive", "explorer.js", "const FEW_PLACES = 3;", "const FEW_PLACES = 0;"),
     ("a listener stays", "steps", "explorer.js", "            windowEvents.abort();\n", ""),
     (
         "the keyboard is lost after closing",
@@ -1370,8 +1546,8 @@ MUTATIONS = [
         "topics count twice",
         "archive",
         "explorer-rows.js",
-        "fitted(row.name, room, isBrief() ? ` ${number(row.hits)}`",
-        "fitted(row.name, room, isBrief() ? ` ${number(row.hits + 1)}`",
+        "=== row.hits) ? ` ${number(row.hits)}`",
+        "=== row.hits) ? ` ${number(row.hits + 1)}`",
     ),
     (
         "a typed year beyond the other end",

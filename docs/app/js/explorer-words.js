@@ -19,6 +19,21 @@ function shortSpan(from, to) {
     return `${day}.${from.slice(5, 7) === to.slice(5, 7) ? '' : `${month}.`}–${shortDate(to)}`;
 }
 
+/** "10. bis 16. Juli 1884", what both dates have in common is said once. */
+export function spanText(from, to) {
+    const [first, last] = [from, to].map(date => dateText(date).split(' '));
+    let same = 0;
+    if (first.length === last.length) while (same < first.length - 1 && first.at(-1 - same) === last.at(-1 - same)) same++;
+    return t.explorer.span(first.slice(0, first.length - same).join(' '), last.join(' '));
+}
+/** Whole years and months between two days given as numbers. */
+export function lasting(from, to) {
+    const [y1, m1, d1, y2, m2, d2] = [from, to].flatMap(day => isoDay(day).split('-').map(Number));
+    const months = (y2 - y1) * 12 + m2 - m1 - (d2 < d1 ? 1 : 0);
+    const { yearCount, monthCount } = t.explorer;
+    return [[Math.floor(months / 12), yearCount], [months % 12, monthCount]].filter(([n]) => n).map(([n, word]) => word(n)).join(' ');
+}
+
 /** A period from the first day of a year or month to the last of one is known to the year or month only. */
 function plainSpan({ date, dateTo }) {
     if (!dateTo || date.length < 10 || dateTo.length < 10 || !date.endsWith('-01')) return [date, dateTo];
@@ -34,7 +49,7 @@ export function letterDate(letter, { short = false } = {}) {
     const [date, dateTo] = plainSpan(letter);
     const text = letter.dateBound === 'notBefore' ? (short ? words.shortEarliest : words.atEarliest)(say(letter.date))
         : letter.dateBound === 'notAfter' ? (short ? words.shortLatest : words.atLatest)(say(letter.date))
-            : dateTo && dateTo !== date ? (short ? shortSpan(date, dateTo) : words.span(dateText(date), dateText(dateTo)))
+            : dateTo && dateTo !== date ? (short ? shortSpan(date, dateTo) : spanText(date, dateTo))
                 : say(date);
     return letter.dateInferred ? `[${text}]` : text;
 }
@@ -78,7 +93,7 @@ export const languageNames = code => LANGUAGES.map(own => { try { return NAMES[o
 export const viewpointName = (m, person) => (m.ego === null ? spokenName(m.people[person].name) : surname(m.people[m.ego].name));
 export const directionWord = (m, person, direction) => ({
     [FROM]: () => t.explorer.from(viewpointName(m, person)), [TO]: () => t.explorer.to(viewpointName(m, person)),
-    [BETWEEN]: () => t.explorer.between, [OPEN]: () => t.explorer.oneSided
+    [BETWEEN]: () => t.explorer.between(viewpointName(m, person)), [OPEN]: () => t.explorer.oneSided
 })[direction]();
 
 /** A chosen place, a group of places or a circle of the map. */
@@ -89,7 +104,7 @@ export function placeWord(m, word) {
     const { name } = m.places[m.placeAt.get(key)];
     return around === null ? name : words.around(name);
 }
-const yearsWord = ({ start, end }) => (start === end ? dateText(start) : start.length === 4 && end.length === 4 ? `${start}–${end}` : t.explorer.span(dateText(start), dateText(end)));
+const yearsWord = ({ start, end }) => (start === end ? dateText(start) : start.length === 4 && end.length === 4 ? `${start}–${end}` : spanText(start, end));
 export const undatedWord = m => (m.undatedDates ? t.explorer.unsure : t.explorer.undated);
 
 /** Every chosen value in words, each with the state that is left without it. */

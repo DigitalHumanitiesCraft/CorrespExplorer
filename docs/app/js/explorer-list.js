@@ -45,10 +45,12 @@ export function createList(page) {
     box.before(head);
     let lines = [], pointed = null;
     box.addEventListener('scroll', () => fill(), { passive: true });
+    list.addEventListener('focusin', () => fill());
 
     function fill() {
-        const isLarge = page.state.view === 'letters', from = Math.max(0, Math.floor(box.scrollTop / LINE) - 4), to = Math.min(lines.length, from + Math.ceil(box.clientHeight / LINE) + 9);
-        // Lines stay in the document while they are seen, or the keyboard would lose its place
+        const isLarge = page.state.view === 'letters', beyond = list.contains(document.activeElement) ? 1 : 0;
+        const from = Math.max(0, Math.floor(box.scrollTop / LINE) - beyond), to = Math.min(lines.length, Math.ceil((box.scrollTop + box.clientHeight) / LINE) + beyond);
+        // For the keyboard there is one line beyond each edge. Lines stay while they are seen, or it would lose its place
         d3.select(list).selectAll('li').data(lines.slice(from, to).map((i, j) => ({ i, j: from + j })), d => d.i).join(enter => enter.append(({ i }) => {
             const who = correspondents(m, i, page.look), place = placeName(m, i), all = `${who}, ${place}`, key = m.holding.facts[i].language;
             const rest = isLarge ? [who, place, key === NONE ? t.explorer.noLanguage : languageWord(m, key)].map(text => make('span', { title: text }, text)) : [all];
@@ -62,8 +64,7 @@ export function createList(page) {
     /** Each column is a link to its order, the present one says its direction and turns it. */
     function drawHead() {
         const { state } = page;
-        head.hidden = state.view !== 'letters';
-        if (head.hidden) return;
+        if (state.view !== 'letters') return;
         const now = state.sort ?? 'date', word = now.replace(/^-/, '');
         head.replaceChildren(...SORTS.map(sort => {
             const isOn = sort === word, next = isOn && !now.startsWith('-') ? `-${sort}` : sort;
@@ -79,7 +80,8 @@ export function createList(page) {
             lines = chosen;
             drawHead();
             box.style.maxHeight = '';
-            if (page.state.view !== 'letters') box.style.maxHeight = `${Math.max(LINE, Math.floor(box.clientHeight / LINE) * LINE)}px`;
+            // The last line is a whole one
+            box.style.maxHeight = `${Math.max(LINE, Math.floor(box.clientHeight / LINE) * LINE)}px`;
             list.style.height = `${lines.length * LINE}px`;
             const from = opened === null ? -1 : lines.indexOf(opened);
             box.scrollTop = from < 0 ? 0 : Math.max(0, (from - 2) * LINE);

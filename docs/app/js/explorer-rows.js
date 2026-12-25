@@ -4,7 +4,7 @@ import { button, make } from './dom.js';
 import { NONE, surname } from './holding.js';
 import { number, t } from './language.js';
 import { BETWEEN, DIM, FROM, OPEN, TO } from './explorer-model.js';
-import { atPlace, hasPart, isChosen, without } from './explorer-state.js';
+import { after, atPlace, hasPart, isChosen, without } from './explorer-state.js';
 import { FONT, countYears, drawBars, grid, prepare, rowScale } from './explorer-draw.js';
 import { chosenYears, geometry, gutter, isNarrow } from './explorer-figure.js';
 import { directionWord, languageWord, lettersWord, topicWord } from './explorer-words.js';
@@ -14,6 +14,7 @@ const LEAST_HEIGHT = 25, MOST_SPARE = 14, AIR = 8, AIR_EVEN = 5, EVEN_HEIGHT = 2
 const NAME_LINE = 18;
 const lineAbove = () => (isNarrow() ? NAME_LINE : 0), leastHeight = () => (isNarrow() ? NAME_LINE + 22 : LEAST_HEIGHT);
 const STEADY = 20;
+const BESIDE_LIST = 6, BESIDE_CHOSEN = 4;
 /** Room for the plus before a name. */
 const PLUS = 20;
 const PARTS = { persons: 'person', topics: 'topic', languages: 'language', places: 'place' };
@@ -32,7 +33,8 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
     const box = make('div', { class: 'rows-scroll' }, canvas, names);
     section.replaceChildren(head, box);
     box.addEventListener('scroll', () => draw(), { passive: true });
-    let rows = [], scale = 1, shownKind = null;
+    names.addEventListener('focusin', () => { if (!isOverview()) draw(); });
+    let rows = [], scale = 1, shownKind = null, shownChosen = '', version = -1;
 
     const widthOf = text => { if (!widths.has(text)) { pen.font = FONT; widths.set(text, pen.measureText(text).width); } return widths.get(text); };
     /** A name in one line with what has to stand behind it. The whole name is in the title. */
@@ -59,8 +61,11 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
         return entries.get(kind);
     };
     const isOverview = () => !page.state.view;
-    /** In the overview topics have their number behind the name, because the two sides belong to the persons. */
-    const isBrief = () => isOverview() && shownKind === 'topics';
+    /** In the overview topics have their number behind the name, because the two sides belong to the persons. Beside
+        a list of letters persons have one number too, their sides stand in the enlarged part. */
+    const isBrief = () => isOverview() && (shownKind === 'topics' || page.listing);
+    /** So many persons stand beside a list of letters: the chosen ones and a few others. */
+    const mostRows = chosen => (isOverview() && page.listing && !rowsOf ? Math.max(BESIDE_LIST, chosen + BESIDE_CHOSEN) : Infinity);
 
     /** Without a central person a row shows what its person wrote above the line and received below it. */
     function lookOf(row) {
@@ -81,15 +86,25 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
         const { state, fail } = page, kind = kindOf(state.view), above = lineAbove(), lowest = leastHeight();
         if (!kind) { rows = []; shownKind = null; return; }
         const part = PARTS[kind], bit = DIM[part], chosen = new Set(state[KEYS[kind]]), before = shownKind;
+        // A holding without topics says so where they would stand
+        box.hidden = kind === 'topics' && !m.topics.length;
+        if (box.hidden) {
+            head.replaceChildren(t.explorer.noTopics);
+            section.style.height = '';
+            rows = []; shownKind = null;
+            return;
+        }
         shownKind = kind;
         const list = [];
         for (const item of itemsOf(kind)) {
             let hits = 0;
             for (const i of item.letters) if (!(fail[i] & ~bit)) hits++;
-            if (hits) list.push({ item, hits });
+            // A chosen value stays in sight where the rest of the choice leaves it no letter
+            if (hits || chosen.has(item.value)) list.push({ item, hits });
         }
-        list.sort((a, b) => b.hits - a.hits || b.item.letters.length - a.item.letters.length);
-        drawHead(kind, list.filter(({ item }) => item.value !== NONE).length);
+        // Chosen rows stand first, so all of them are seen
+        list.sort((a, b) => chosen.has(b.item.value) - chosen.has(a.item.value) || b.hits - a.hits || b.item.letters.length - a.item.letters.length);
+        drawHead(kind, list.filter(({ item, hits }) => hits && item.value !== NONE).length);
         if (rowsOf) section.style.height = `${head.offsetHeight + rowsOf(list.length) * (lowest + 2) + 14}px`;
         const H = box.clientHeight;
         if (!H) { rows = []; return; }
@@ -101,7 +116,7 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
         const total = (count, k) => { let sum = 0; for (let i = 0; i < count; i++) sum += size(measured[i], k); return sum; };
         // The persons take the scale of the large figure, only where that would leave too few rows do they get
         // their own. Topics, languages and places spread over many persons and always have their own.
-        const least = Math.min(measured.length, rowsOf?.(list.length) ?? 8, Math.floor(H / (isOverview() && !rowsOf ? Math.max(lowest, EVEN_HEIGHT) : lowest)));
+        const most = Math.min(measured.length, mostRows(chosen.size)), least = Math.min(most, rowsOf?.(list.length) ?? 8, Math.floor(H / (isOverview() && !rowsOf ? Math.max(lowest, EVEN_HEIGHT) : lowest)));
         let k = kind !== 'persons' || !page.figureScale ? STEADY : page.figureScale;
         if (total(least, k) > H) {
             let low = 0, high = k;
@@ -110,15 +125,13 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
         }
         let count = least;
         while (count < measured.length && total(count + 1, k) <= H) count++;
-        // Chosen rows are always among those the overview shows
-        if (isOverview() && measured.some((row, i) => i >= count && chosen.has(row.item.value))) measured.sort((a, b) => chosen.has(b.item.value) - chosen.has(a.item.value));
         // Beside each other on the overview the rows have one height, which reads as calmly as a table
         const even = isOverview() && !isNarrow(), tallest = rowsShown => d3.max(measured.slice(0, rowsShown), row => row.counts.maxUp + (row.low ? 0 : row.counts.maxDown)) || 1;
         let height = 0;
         if (even) {
             const full = kind !== 'persons' || !page.figureScale ? STEADY : page.figureScale, needed = rowsShown => Math.max(rowsOf ? lowest : EVEN_HEIGHT, tallest(rowsShown) * full + AIR_EVEN);
             count = least;
-            while (count < measured.length && needed(count + 1) * (count + 1) <= H) count++;
+            while (count < most && needed(count + 1) * (count + 1) <= H) count++;
             height = Math.floor(Math.min(H / count, needed(count) + MOST_SPARE));
             k = Math.min(full, (height - AIR_EVEN) / tallest(count));
         }
@@ -132,8 +145,9 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
             return placed;
         });
         names.style.height = `${y}px`;
-        // A row chosen in an enlarged part stays where it was clicked
-        if (isOverview() || before !== kind) box.scrollTop = 0;
+        // While further rows are added in an enlarged part it stays where the last one was clicked
+        if (isOverview() || before !== kind || (String([...chosen]) !== shownChosen && chosen.size < 2)) box.scrollTop = 0;
+        shownChosen = String([...chosen]);
         if (before !== kind) names.replaceChildren();
     }
 
@@ -142,12 +156,26 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
         const words = t.explorer, text = words.parts[kind](count, number(count));
         const name = isOverview() ? page.growLink(kind, text, words.enlargePart(text)) : make('strong', {}, text);
         const chosen = hasPart(page.state, PARTS[kind]);
-        head.replaceChildren(name, ...(isBrief() || (chosen && page.state[KEYS[kind]].length < 2) ? [] : columnsOf(kind).map(([direction, word], i, all) => {
+        // Without any letter there is nothing to enlarge
+        if (!count) return head.replaceChildren();
+        head.replaceChildren(name, ...asides(kind), ...(isBrief() || (chosen && page.state[KEYS[kind]].length < 2) ? [] : columnsOf(kind).map(([direction, word], i, all) => {
             // A name too long for its column stands at the large numbers above, in the same order
             const node = make('span', { class: 'side-word', title: word }, widthOf(word) < columnWidth() - 8 ? word : word.split(' ')[0]);
             node.style.right = `${(all.length - 1 - i) * columnWidth()}px`;
             return node;
         })));
+    }
+    /** Letters without a topic, and those that mention the only chosen person. */
+    function asides(kind) {
+        const { state, fail } = page, words = t.explorer;
+        if (kind === 'topics') {
+            let lacking = 0;
+            m.holding.facts.forEach(({ topics }, i) => { if (!topics.length && !(fail[i] & ~DIM.topic)) lacking++; });
+            return lacking ? [page.lettersLink(`${words.noTopic} ${number(lacking)}`, { topics: [NONE] }, { class: 'aside' })] : [];
+        }
+        if (kind !== 'persons' || state.persons.length !== 1) return [];
+        const { key, name } = m.people[state.persons[0]], patch = { persons: [], mention: key }, count = page.count(after(m, state, patch));
+        return count ? [page.lettersLink(words.mentionedIn(surname(name), count, number(count)), patch, { class: 'aside mentions' })] : [];
     }
     const columnWidth = () => (isNarrow() ? 68 : page.state.view ? 124 : 72);
     /** The upper side of a row comes first. A person receives what the central person wrote. */
@@ -163,9 +191,10 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
         const { state, fail } = page, isCut = hasPart(state, PARTS[shownKind]);
         const H = box.clientHeight, W = box.clientWidth, top = box.scrollTop;
         if (!H) return;
-        const g = prepare(canvas, W, H);
-        // In an enlarged part one row beyond each edge is kept, so the tab key reaches it and scrolls on
-        const beyond = isOverview() ? -8 : 30, seen = rows.filter(row => row.y + row.h > top - beyond && row.y < top + H + beyond);
+        const g = prepare(canvas, W, H), held = page.version !== version ? [...names.children].findIndex(row => row.contains(document.activeElement)) : -1;
+        version = page.version;
+        // For the keyboard an enlarged part has one row beyond each edge, so the tab key reaches it and scrolls on
+        const beyond = isOverview() ? -8 : names.contains(document.activeElement) ? 30 : 0, seen = rows.filter(row => row.y + row.h > top - beyond && row.y < top + H + beyond);
         if (m.span) {
             const geo = { ...geometry(W + (isNarrow() ? 16 : 0), page.domain, Boolean(state.view)), undatedX: null };
             const years = chosenYears(state);
@@ -190,13 +219,15 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
             .property('inert', row => isOverview() && (row.y + row.h < top + 15 || row.y > top + H - 15))
             .classed('on', row => row.isOn).classed('off', row => isCut && !row.isOn)
             .each(function (row) { settle(this, row, isCut); });
+        // A plus is gone once it was used, the keyboard goes on at the row in its place
+        if (held >= 0 && !names.contains(document.activeElement)) names.children[Math.min(held, names.childElementCount - 1)]?.querySelector('.name').focus({ preventScroll: true });
     }
     function settle(node, row, isCut) {
         if (node.version === page.version) return;
         node.version = page.version;
         for (const old of node.querySelectorAll('a, .zero, .plus')) old.remove();
         const name = node.firstChild, further = isCut && !row.isOn, room = (isNarrow() ? box.clientWidth - 134 : gutter(Boolean(page.state.view)) - 12) - (isCut ? PLUS : 0);
-        name.textContent = fitted(row.name, room, isBrief() ? ` ${number(row.hits)}` : '');
+        name.textContent = fitted(row.name, room, isBrief() && !(row.isOn && page.chosen.length === row.hits) ? ` ${number(row.hits)}` : '');
         name.style.paddingLeft = isCut ? `${PLUS}px` : '';
         name.setAttribute('aria-label', `${row.name}, ${lettersWord(row.hits)}`);
         name.setAttribute('aria-pressed', String(row.isOn));
@@ -216,7 +247,7 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
         const kind = counts[BETWEEN] ? BETWEEN : OPEN, others = state.direction === null && counts[kind];
         const about = m.ego === null ? row.name : surname(m.people[m.ego].name);
         const say = (node, count, word) => { node.title = `${lettersWord(count)} ${word}`; node.setAttribute('aria-label', `${node.title}, ${row.name}`); return node; };
-        const aside = () => say(page.lettersLink(words.others(number(others)), { ...row.patch, direction: kind }), others, kind === BETWEEN ? words.between : words.oneSided);
+        const aside = () => say(page.lettersLink(words.others(number(others)), { ...row.patch, direction: kind }), others, kind === BETWEEN ? words.between(about) : words.oneSided);
         const sides = (one ? [one === 'to' ? TO : FROM] : [FROM, TO]);
         let isNamed = false;
         return sides.map((direction, i) => {

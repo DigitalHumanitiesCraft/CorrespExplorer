@@ -12,7 +12,7 @@ import {
     areasOf, createModel, filter, groupColour, nameColour, placesOf, viewpoint
 } from './explorer-model.js';
 import { createGeo, placeNumbers, readPlace, stepOf } from './explorer-geo.js';
-import { EMPTY, adding, after, atPlace, beyondFrame, hasPart, isChosen, readState, writeState } from './explorer-state.js';
+import { EMPTY, adding, after, atPlace, beyondFrame, hasPart, isChosen, readState, taking, writeState } from './explorer-state.js';
 import { PALE } from './explorer-draw.js';
 import { PlaceMap } from './explorer-map.js';
 import { createFigure, isNarrow, wantedDomain } from './explorer-figure.js';
@@ -30,6 +30,8 @@ const SHORT = 10;
 const FEW = 60;
 /** From so many places beyond Europe on they get a map of the earth of their own. */
 const MANY_REMOTE = 25;
+/** So few places without coordinates are named one by one, fewer where the line has no room for them. */
+const FEW_PLACES = 3;
 /** A region with a smaller share of the letters is not named on the overview, nor are so few letters without coordinates. */
 const SMALL = 0.005;
 const WORLD = new URL('../../vendor/natural-earth/countries-110m.geo.json', import.meta.url);
@@ -51,11 +53,13 @@ export function createExplorer({ source, data, holding }) {
     const listed = m.pair || m.n <= FEW || !m.mapped;
     const windowEvents = new AbortController();
     const timers = {};
-    let drawn = '', shownView, shownLetter, map = null, animation, removed = false;
+    let drawn = '', shownView, shownLetter, shownChoice, map = null, animation, removed = false;
 
     const page = {
-        m, $, state: { ...EMPTY }, version: 0, domain: m.span && wantedDomain(m, EMPTY), whole: null, wanted: null, held: null, fail: null, chosen: [], look: null, figureScale: 0,
+        m, $, state: { ...EMPTY }, version: 0, domain: m.span && wantedDomain(m, EMPTY), whole: null, wanted: null, held: null, listing: false, fail: null, chosen: [], look: null, figureScale: 0,
         address: state => writeState(m, source, state),
+        /** How many letters a state holds. */
+        count(state) { return filter(m, { ...state, placeNumbers: placeNumbers(m, geo, state) }).reduce((sum, fail) => sum + !fail, 0); },
         go(state, options) { go(page.address(state), options); },
         choose(patch) { page.go(after(m, page.state, patch)); },
         add(patch) { page.go(adding(m, page.state, patch)); },
@@ -96,6 +100,7 @@ export function createExplorer({ source, data, holding }) {
             const found = new Set();
             for (let i = 0; i < m.n; i++) if (!(page.fail[i] & ~DIM.place) && m.placeOf[i] !== m.noPlace) found.add(m.placeOf[i]);
             const text = words.parts.places(found.size, number(found.size));
+            $('map-word').hidden = !found.size;
             $('map-word').replaceChildren(state.view ? text : growLink('map', text, words.enlargePart(words.map)));
         }
         if (state.view) {
@@ -143,7 +148,7 @@ export function createExplorer({ source, data, holding }) {
                 return link;
             }));
             const text = words.parts[COLOURS](kinds.size, number(kinds.size));
-            parts.push(line(state.view ? text : growLink(COLOURS, text, words.enlargePart(text)), bar), keys);
+            if (groups.length) parts.push(line(state.view ? text : growLink(COLOURS, text, words.enlargePart(text)), bar), keys);
         }
         $('strip').replaceChildren(...parts);
         $('strip').hidden = !parts.length;
@@ -151,7 +156,21 @@ export function createExplorer({ source, data, holding }) {
 
     /** The line below the map: what the map cannot show. */
     function drawUnmapped(moved = false) {
-        const box = $('unmapped'), { state } = page, words = t.explorer, parts = [];
+        const box = $('unmapped'), before = document.body.classList.contains('mapped');
+        for (let few = FEW_PLACES; few >= 0; few--) {
+            const parts = unmappedParts(few);
+            document.body.classList.toggle('mapped', !parts.length);
+            if (parts.length) parts.unshift(make('span', {}, t.explorer.offMap));
+            box.replaceChildren(...parts);
+            if (box.scrollHeight <= box.clientHeight) break;
+        }
+        // The list of letters gains or loses the room of this line
+        if (moved && before !== document.body.classList.contains('mapped')) drawLetters();
+    }
+    function unmappedParts(few) {
+        const { state } = page, words = t.explorer, parts = [];
+        // An open letter has a place of its own, and its text needs the room
+        if (state.letter !== null) return parts;
         const count = new Map();
         for (const i of page.chosen) count.set(m.placeOf[i], (count.get(m.placeOf[i]) || 0) + 1);
         const sum = numbers => numbers.reduce((all, p) => all + (count.get(p) || 0), 0);
@@ -170,6 +189,13 @@ export function createExplorer({ source, data, holding }) {
         // A country or region has no point. Many small ones are one number until the map is enlarged
         const areas = areasOf(m), small = areas.length > 0 && m.places[areas[0]].letters.length < m.n * SMALL;
         const shown = state.view || ((areas.length <= NAMED_AREAS || !small) && !isChosen(state)) ? areas.slice(0, NAMED_AREAS) : [];
+        const present = p => count.get(p) > 0, isShort = p => m.places[p].name.length <= LONG;
+        // Few places without a point are named, a number alone would hide which ones they are
+        const byName = (list, word, patch) => {
+            const some = list.filter(present);
+            if (some.length > few || !some.every(isShort)) add(word, sum(list), patch);
+            else for (const p of some) add(m.places[p].name, count.get(p), atPlace(m.places[p].key));
+        };
         // With as few letters from places without coordinates both are one number
         const joined = small && !shown.length && placesOf(m, UNMAPPED).reduce((all, p) => all + totals[p], 0) < m.n * SMALL;
         const add = (word, letters, patch) => {
@@ -187,8 +213,8 @@ export function createExplorer({ source, data, holding }) {
                 if (areas.every(p => m.place.top.every(({ key }) => key !== m.places[p].key))) add(words.areas, sum(areas), atPlace(AREAS));
             }
         }
-        else if (joined) add(words.inexact, sum([...others, ...areas]), atPlace(INEXACT));
-        else add(named.length ? words.unmappedRest : words.unmapped, sum(others), atPlace(named.length ? UNMAPPED_REST : UNMAPPED));
+        else if (joined) byName([...others, ...areas], words.inexact, atPlace(INEXACT));
+        else byName(others, named.length ? words.unmappedRest : words.unmapped, atPlace(named.length ? UNMAPPED_REST : UNMAPPED));
         if (map && !map.earth) {
             const step = stepOf(map.target.k), box_ = map.edges(map.target), patch = beyondFrame(step, box_);
             const outside = sum([...placeNumbers(m, geo, patch)]);
@@ -199,14 +225,7 @@ export function createExplorer({ source, data, holding }) {
             for (const p of shown) add(m.places[p].name, count.get(p), atPlace(m.places[p].key));
             if (!joined) add(shown.length ? words.otherAreas : words.areas, sum(areas.slice(shown.length)), atPlace(shown.length ? AREAS_REST : AREAS));
         }
-        // An open letter has a place of its own, and its text needs the room
-        if (state.letter !== null) parts.length = 0;
-        const before = document.body.classList.contains('mapped');
-        document.body.classList.toggle('mapped', !parts.length);
-        // The list of letters gains or loses the room of this line
-        if (moved && before !== !parts.length) drawLetters();
-        if (parts.length) parts.unshift(make('span', {}, words.offMap));
-        box.replaceChildren(...parts);
+        return parts;
     }
 
     /* the chosen letters, as a list or one of them */
@@ -215,7 +234,7 @@ export function createExplorer({ source, data, holding }) {
         const { state, chosen } = page, words = t.explorer;
         const hasChoice = isChosen(state), letter = state.letter;
         if ($('letters').hidden) return;
-        const all = lettersWord(chosen.length), toList = { ...state, view: null, letter: null, list: !hasChoice && !listed };
+        const all = chosen.length ? lettersWord(chosen.length) : words.noLetters, toList = { ...state, view: null, letter: null, list: !hasChoice && !listed };
         const back = letter !== null || state.view;
         const heading = back ? page.linkTo(make('a', { class: 'n', 'aria-label': letter === null ? all : words.back(all) }, all), toList) : all;
         // Closing the letter is a step back where the list was before it
@@ -228,10 +247,15 @@ export function createExplorer({ source, data, holding }) {
         $('chosen').replaceChildren(...chips);
         // It takes room from the chips, and these decide how many lines of the list there are
         document.querySelector('#letters-head > .grow')?.remove();
-        if (!state.view && letter === null) $('letters-head').append(growLink('letters', words.enlarge, words.growList));
+        if (!state.view && letter === null && chosen.length) $('letters-head').append(growLink('letters', words.enlarge, words.growList));
         $('letters-scroll').hidden = letter !== null || Boolean(state.view && state.view !== 'letters');
         $('letter').hidden = letter === null;
         keeping();
+        $('letters-sort').hidden = letter !== null || state.view !== 'letters';
+        // The list goes on at a letter that was opened from it, another choice begins at its top
+        const choice = href(page.address({ ...state, letter: null, view: null, list: false }));
+        const opened = shownChoice === choice ? shownLetter : null;
+        shownChoice = choice;
         if (letter !== null) {
             $('letter').replaceChildren(...letterView(m, letter, {
                 persons: state.persons, link: (text, patch) => page.linkTo(make('a', { class: 'n' }, text), { ...EMPTY, ...patch }),
@@ -239,7 +263,7 @@ export function createExplorer({ source, data, holding }) {
             }));
             $('letter').append(make('p', { class: 'keeping' }, keepControl(data, m.keys[letter], holding.letters[letter])));
             if (shownLetter !== letter) $('letter').scrollTop = 0;
-        } else if (!$('letters-scroll').hidden) list.draw(chosen, typeof shownLetter === 'number' ? shownLetter : null);
+        } else if (!$('letters-scroll').hidden) list.draw(chosen, typeof opened === 'number' ? opened : null);
         shownLetter = letter;
     }
     /** Below the list the ways to keep and to save its letters. They wait until a handle is let go. */
@@ -247,7 +271,7 @@ export function createExplorer({ source, data, holding }) {
         const box = $('letters-scroll'), before = document.querySelector('#letters > .keeping');
         if (page.held && before && !box.hidden) return;
         before?.remove();
-        if (!box.hidden) box.after(make('p', { class: 'keeping' }, listControls(data, Array.from(page.chosen, i => [m.keys[i], holding.letters[i]]), choices(m, page.state).map(one => one.word))));
+        if (!box.hidden && page.chosen.length) box.after(make('p', { class: 'keeping' }, listControls(data, Array.from(page.chosen, i => [m.keys[i], holding.letters[i]]), choices(m, page.state).map(one => one.word))));
     }
     /** From letter to letter no step is added, so one step back leads to the list from any of them. */
     function stepLink(text, address) {
@@ -271,7 +295,7 @@ export function createExplorer({ source, data, holding }) {
         if (!map || !box.width) return;
         const { placeOf } = m, narrow = isNarrow(), open = document.body.classList.contains('open');
         const earth = !remote || narrow || m.pair ? null : large ? 'inset' : open ? null : 'below';
-        map.resize(large ? [22, 40, 24, earth ? 480 : 40] : m.pair || narrow ? [26, 70, 26, 70] : open ? [document.body.classList.contains('chosen') ? 76 : 100, 50, 24, 40] : earth ? [104, 30, 22, 26] : [108, 40, 40, 34], earth, large ? 27 : open && !narrow ? 5 : 7);
+        map.resize(large ? [22, 40, 24, earth ? 480 : 40] : m.pair || narrow ? [26, 70, 26, 70] : open ? [document.body.classList.contains('chosen') ? 52 : 100, 50, 24, 40] : earth ? [104, 30, 22, 26] : [108, 40, 40, 34], earth, large ? 27 : page.listing && !narrow ? 3 : open && !narrow ? 5 : 7);
         const shown = [], possible = new Array(m.places.length).fill(0);
         for (const i of chosen) (shown[placeOf[i]] ??= new Array(GROUPS).fill(0))[m.group[i]]++;
         for (let i = 0; i < m.n; i++) if (!(fail[i] & ~DIM.place)) possible[placeOf[i]]++;
@@ -306,6 +330,8 @@ export function createExplorer({ source, data, holding }) {
         page.look = viewpoint(m, state.persons);
         page.chosen = orderOf(state.sort, page.look.about).filter(i => !page.fail[i]);
         const large = state.view, choice = isChosen(state) || state.list || state.letter !== null;
+        // Beside a list or a letter all other parts step back
+        page.listing = choice && !large;
         const flags = {
             open: (choice || (listed && m.mapped)) && !m.pair && !large, chosen: choice, pair: m.pair && !large, two: m.pair, large, mapless: !m.mapped, yearless: !m.span, single: state.letter !== null,
             complete: m.pair && m.mapped && m.places.every((place, p) => p === m.noPlace || place.at), 'two-lines': !m.pair && (m.byPlace || m.places.some(place => place.area))
@@ -366,7 +392,7 @@ export function createExplorer({ source, data, holding }) {
         // The number leads to the list of all letters, or back from it, and only the way there has a word
         const list = !here && (next.list || listed) && page.linkTo(make('a', { class: 'more grow', 'aria-label': say.listAll }, say.list), next);
         const own = here && state.view === null && m.n > SHORT && growLink('letters', say.growList, say.growList);
-        $('extent').replaceChildren(here ? make('strong', {}, lettersWord(m.n)) : page.linkTo(all, next), ...[years && make('span', {}, years), list || own].filter(Boolean));
+        $('extent').replaceChildren(here ? make('strong', {}, lettersWord(m.n)) : page.linkTo(all, next), ...[years && !page.listing && make('span', {}, years), list || own].filter(Boolean));
         search.label();
         if (m.span) figure.words();
         const [nearer, away] = $('zoom').children;
@@ -394,13 +420,14 @@ export function createExplorer({ source, data, holding }) {
     }
 
     const search = createSearch(m, $('q'), $('hits'), {
-        choose: patch => page.go({ ...patch, view: page.state.view }), add: page.add,
+        choose: patch => page.go(taking(m, page.state, patch)), add: page.add,
+        countOf: patch => page.count(taking(m, page.state, patch)),
         isFurther: patch => Object.keys(patch).some(key => Array.isArray(patch[key]) && page.state[key].length > 0)
     });
     const figure = createFigure(page);
     // With two correspondents the exchange itself is the row
     const rows = createRows(page, $('persons'), { kindOf: view => (view === 'map' || view === 'letters' || (m.pair && (!view || view === 'persons')) ? null : view ?? 'persons') });
-    const topics = createRows(page, $('topics'), { kindOf: view => (view || m.pair || !m.topics.length ? null : 'topics'), rowsOf: count => Math.min(count, innerHeight < 860 ? 3 : innerHeight < 1000 ? 4 : 5) });
+    const topics = createRows(page, $('topics'), { kindOf: view => (view || m.pair ? null : 'topics'), rowsOf: count => Math.min(count, innerHeight < 860 ? 3 : innerHeight < 1000 ? 4 : 5) });
     const list = createList(page), orderOf = createOrder(m);
     if (m.mapped) {
         map = new PlaceMap(m, geo, { canvas: $('map'), labels: $('map-labels'), word: $('map-word') }, {

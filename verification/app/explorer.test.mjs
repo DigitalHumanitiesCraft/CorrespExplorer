@@ -10,12 +10,12 @@ import test from 'node:test';
 import { expandArchive } from '../../docs/app/js/archive.js';
 import { countYears } from '../../docs/app/js/explorer-draw.js';
 import { EARTH, createGeo, isInside, placeNumbers } from '../../docs/app/js/explorer-geo.js';
-import { AREAS, BETWEEN, FROM, GROUPS, INEXACT, OPEN, REST, REST_GROUP, TO, UNMAPPED, UNMAPPED_REST, areasOf, createModel, exchangeOf, filter, viewpoint } from '../../docs/app/js/explorer-model.js';
+import { AREAS, BETWEEN, FROM, GROUPS, INEXACT, OPEN, REST, REST_GROUP, TO, UNMAPPED, UNMAPPED_REST, areasOf, createModel, daysAround, exchangeOf, exchangeWith, filter, longestPause, viewpoint } from '../../docs/app/js/explorer-model.js';
 import { createOrder } from '../../docs/app/js/explorer-list.js';
 import { suggestions } from '../../docs/app/js/explorer-search.js';
-import { EMPTY, UNDATED, adding, after, atPlace, beyondFrame, inYears, isChosen, readState, writeState } from '../../docs/app/js/explorer-state.js';
-import { choices, letterDate, topicWord } from '../../docs/app/js/explorer-words.js';
-import { NONE, openHolding } from '../../docs/app/js/holding.js';
+import { EMPTY, UNDATED, adding, after, atPlace, beyondFrame, inYears, isChosen, readState, taking, writeState } from '../../docs/app/js/explorer-state.js';
+import { choices, lasting, letterDate, spanText, topicWord } from '../../docs/app/js/explorer-words.js';
+import { NONE, datePeriod, isoDay, openHolding } from '../../docs/app/js/holding.js';
 import { useLanguage } from '../../docs/app/js/language.js';
 import { locate } from '../../docs/app/js/places.js';
 import { matchesLetterFilters } from '../../docs/js/letter-filters.js';
@@ -41,6 +41,8 @@ const query = (state, model = m) => {
 const LACOMBE = person('Lacombe, Georges'), URQUIJO = m.people.findIndex(p => p.name.startsWith('Urquijo'));
 
 const count = patch => chosen(patch).length;
+/** The hits of the search beside a choice, counted as the page counts them. */
+const search = (words, state = complete({})) => suggestions(m, words, patch => count(taking(m, state, patch)));
 
 test('every choice holds the letters that fit it in the source file', () => {
     const { letters } = expandArchive(structuredClone(file));
@@ -303,17 +305,88 @@ test('choosing the same again takes it back, another choice closes the letter', 
 
 test('the search names the number of letters it leads to', () => {
     for (const words of ['lacombe', 'Genf', 'Portugiesisch', 'French', '13.7.1884', '1915 bis 1918', 'uhlenbeck', 'Baskisch']) {
-        const found = suggestions(m, words);
+        const found = search(words);
         assert.ok(found.length, words);
         for (const { name, patch, count } of found) assert.equal(chosen(patch).length, count, `${words}: ${name}`);
     }
-    assert.deepEqual(suggestions(m, 'gibtesnicht'), []);
+    // Nobody wrote in 1860, between the first letter and the next ones
+    assert.deepEqual(search('1860').map(({ count }) => count), [0]);
+    for (const words of ['gibtesnicht', '1700']) assert.deepEqual(search(words), [], words);
+});
+
+test('a hit of the search replaces its own kind and keeps the rest of the choice', () => {
+    const years = inYears(1915, 1918), state = complete({ persons: [LACOMBE], topics: [m.topics[7].key], ...years });
+    const [vinson] = search('Vinson, Julien', complete({ persons: [LACOMBE], ...years })), jud = search('Jud, Jakob', complete({ ...years }))[0];
+    assert.deepEqual([vinson.count, jud.count], [0, 32]);
+    const { persons, topics, start, end } = taking(m, state, jud.patch);
+    assert.deepEqual({ persons, topics, start, end }, { persons: [person('Jud, Jakob')], topics: state.topics, start: '1915', end: '1918' });
+    const dated = taking(m, { ...state, letter: 5 }, search('13.7.1884')[0].patch);
+    assert.deepEqual([dated.persons, dated.topics, dated.start, dated.end, dated.letter], [[LACOMBE], state.topics, '1884-07-13', '1884-07-13', null]);
+    assert.deepEqual(taking(m, complete(UNDATED), inYears(1884)).undated, false);
+    // The same hit again takes nothing back, which only a click on the page does
+    assert.deepEqual(taking(m, state, { persons: [LACOMBE] }).persons, [LACOMBE]);
+});
+
+test('whoever is mentioned has a hit of their own for it, also beside their letters', () => {
+    const { letters } = JSON.parse(fs.readFileSync(new URL('../../docs/data/hsa-letters.json', import.meta.url), 'utf8'));
+    const spitzer = m.people[person('Spitzer, Leo')], named = mentionKeyIn(letters);
+    const kinds = words => search(words).filter(({ name }) => name === words).map(({ list, count }) => [list, count]);
+    assert.deepEqual(kinds('Spitzer, Leo'), [['persons', 447], ['alsoMentioned', 148]]);
+    assert.equal(letters.filter(letter => matchesLetterFilters(letter, { mention: spitzer.key, mentionKey: named })).length, 148);
+    const uhlenbeck = [...m.holding.persons.values()].find(p => p.name.startsWith('Uhlenbeck, C'));
+    assert.deepEqual(kinds(uhlenbeck.name), [['mentioned', 134]]);
+    // A person others name more often than they wrote still comes first with their letters
+    const often = m.people.filter(p => p.mentions.length > p.letters.length + 5).slice(0, 40);
+    assert.ok(often.length > 20);
+    for (const { name } of often) assert.deepEqual(kinds(name).slice(0, 1).map(([list]) => list), ['persons'], name);
+    // Their own letters never mention them, so one replaces the other
+    const chosenOne = complete({ persons: [person('Spitzer, Leo'), LACOMBE] }), mention = { mention: spitzer.key };
+    assert.deepEqual([taking(m, chosenOne, mention).persons, after(m, chosenOne, mention).mention], [[LACOMBE], spitzer.key]);
+    assert.equal(taking(m, complete(mention), { persons: [person('Spitzer, Leo')] }).mention, null);
+    assert.equal(taking(m, complete(mention), { persons: [LACOMBE] }).mention, spitzer.key);
+});
+
+test('the longest pause lies between two letters dated to the day', () => {
+    const pause = (name, model = m) => { const found = longestPause(model, exchangeWith(model, [at(model.people, name)]).letters); return found && [isoDay(found.from), isoDay(found.to), lasting(found.from, found.to)]; };
+    assert.deepEqual(pause('Baudouin de Courtenay, Jan'), ['1912-06-30', '1920-07-07', '8 Jahre']);
+    // As docs/js/tests/test-mentions.js has it
+    assert.deepEqual(pause('D´Ovidio, Francesco'), ['1915-01-10', '1919-11-07', '4 Jahre 9 Monate']);
+    // Between the two days there is no letter of the exchange that could have been written then
+    const days = date => date && datePeriod(date);
+    let seen = 0, vague = 0;
+    for (const p of m.others.filter(p => m.people[p].letters.length > 20)) {
+        const { letters } = exchangeWith(m, [p]), found = longestPause(m, letters);
+        if (!found) continue;
+        seen++;
+        assert.deepEqual([found.before, found.after].map(i => m.holding.letters[i].date), [isoDay(found.from), isoDay(found.to)]);
+        const dates = letters.map(i => m.holding.letters[i].date).filter(Boolean);
+        assert.ok(dates.every(date => days(date).end <= found.from || days(date).start >= found.to), m.people[p].name);
+        // Without the letters dated to a month or year another pause can be longer
+        const exact = letters.filter(i => m.holding.letters[i].date?.length === 10);
+        if (longestPause(m, exact).days > found.days) vague++;
+    }
+    assert.ok(seen > 50 && vague > 0, `${seen} ${vague}`);
+    assert.equal(longestPause(m, m.people[LACOMBE].letters.slice(0, 1)), null);
+    // Several persons or none have no pause in common
+    assert.deepEqual([[], [m.ego], [LACOMBE, URQUIJO]].map(persons => exchangeWith(m, persons)), [null, null, null]);
+});
+
+test('the days around a letter hold the letters of all persons', () => {
+    const { letters } = m.holding, cuervo = letters.findIndex(({ date, recipient }) => date === '1884-07-13' && recipient.name.startsWith('Cuervo'));
+    const around = daysAround(m, cuervo);
+    assert.deepEqual(around, { start: '1884-07-10', end: '1884-07-16', count: letters.filter(({ date }) => date?.length === 10 && date >= '1884-07-10' && date <= '1884-07-16').length });
+    assert.equal(count({ start: around.start, end: around.end }), around.count);
+    assert.ok(around.count > 1);
+    for (const length of [4, 7]) assert.equal(daysAround(m, letters.findIndex(({ date }) => date?.length === length)), null);
+    assert.equal(daysAround(m, letters.findIndex(({ date }) => !date)), null);
+    assert.deepEqual([spanText(around.start, around.end), spanText('1884-06-29', '1884-07-05'), spanText('1884-12-30', '1885-01-05'), spanText('1884', '1885'), spanText('1884-07', '1884-09'), spanText('1884-07', '1884-08-16')],
+        ['10. bis 16. Juli 1884', '29. Juni bis 5. Juli 1884', '30. Dezember 1884 bis 5. Januar 1885', '1884 bis 1885', 'Juli bis September 1884', 'Juli 1884 bis 16. August 1884']);
 });
 
 test('a language as a subject is told apart from the language of the letters', () => {
     const topics = new Map(expandArchive(structuredClone(file)).letters.flatMap(({ mentions }) => mentions.subjects.map(({ label, category }) => [label, category])));
     for (const { key, name } of m.topics) assert.equal(topicWord(m.holding, key), ['lexvo', 'hsa_language'].includes(topics.get(name)) ? `Sprache ${name}` : name);
-    const found = suggestions(m, 'Baskisch');
+    const found = search('Baskisch');
     assert.deepEqual(['Sprache Baskisch', 'Baskisch'].map(name => found.find(entry => entry.name === name).list), ['topics', 'languages']);
     assert.equal(choices(m, complete({ topics: [m.topics.find(entry => entry.name === 'Latein').key] }))[0].word, 'Thema Sprache Latein');
 });
@@ -325,12 +398,12 @@ test('previous and next letter belong to the same exchange', () => {
 test('a date is written as exact as it is known', () => {
     const date = (letter, short) => letterDate(letter, { short });
     assert.deepEqual([date({ date: '1884-07-13' }, true), date({ date: '1884-07-13' }), date({ date: '1884-07' }, true), date({ date: '1884' }), date({})], ['13.7.1884', '13. Juli 1884', '7.1884', '1884', 'ohne Datum']);
-    assert.deepEqual([date({ date: '1884-07-10', dateTo: '1884-07-16' }, true), date({ date: '1884-07-10', dateTo: '1884-07-16' }), date({ date: '1884-07-10', dateTo: '1884-08-02' }, true)], ['10.–16.7.1884', '10. Juli 1884 bis 16. Juli 1884', '10.7.–2.8.1884']);
+    assert.deepEqual([date({ date: '1884-07-10', dateTo: '1884-07-16' }, true), date({ date: '1884-07-10', dateTo: '1884-07-16' }), date({ date: '1884-07-10', dateTo: '1884-08-02' }, true)], ['10.–16.7.1884', '10. bis 16. Juli 1884', '10.7.–2.8.1884']);
     assert.deepEqual([date({ date: '1884', dateBound: 'notAfter' }, true), date({ date: '1884', dateBound: 'notBefore' }), date({ date: '1884', dateInferred: true })], ['bis 1884', 'frühestens 1884', '[1884]']);
     const span = (date, dateTo) => [letterDate({ date, dateTo }), letterDate({ date, dateTo }, { short: true })];
     assert.deepEqual(span('1777-01-01', '1777-12-31'), ['1777', '1777']);
     assert.deepEqual(span('1777-03-01', '1777-03-31'), ['März 1777', '3.1777']);
     assert.deepEqual(span('1776-02-01', '1776-02-29'), ['Februar 1776', '2.1776']);
     assert.deepEqual(span('1777-03-01', '1778-04-30'), ['März 1777 bis April 1778', '3.1777–4.1778']);
-    assert.deepEqual(span('1777-01-01', '1777-12-30'), ['1. Januar 1777 bis 30. Dezember 1777', '1.1.–30.12.1777']);
+    assert.deepEqual(span('1777-01-01', '1777-12-30'), ['1. Januar bis 30. Dezember 1777', '1.1.–30.12.1777']);
 });

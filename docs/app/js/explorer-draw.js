@@ -138,6 +138,16 @@ export function yearTicks(geo) {
     return ticks;
 }
 
+/** The time without letters as a bracket above them, with lines down to the axis. */
+export function markPause(g, geo, from, to, y, base) {
+    const [left, right] = [from, to].map(year => Math.round(geo.x(year)));
+    g.fillStyle = DIVIDER;
+    for (const x of [left, right]) g.fillRect(x, y, 1, base - y);
+    g.fillStyle = INK;
+    g.fillRect(left, y, right - left + 1, 1.5);
+    for (const x of [left, right]) g.fillRect(x, y - 4, 1.5, 9);
+}
+
 export function grid(g, geo, y0, y1) {
     g.fillStyle = GRID;
     for (const year of yearTicks(geo)) g.fillRect(Math.round(geo.x(year)), y0, 1, y1 - y0);

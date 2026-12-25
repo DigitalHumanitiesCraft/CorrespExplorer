@@ -238,6 +238,44 @@ export function exchangeOf(m, i, persons = []) {
     return rows.find(row => row.persons.some(key => wanted.includes(key))) || rows[0] || null;
 }
 
+/** The exchange that fills the figure: of the two correspondents, or of the central and the only chosen person. */
+export function exchangeWith(m, persons) {
+    const other = m.ego === null ? null : m.pair ? m.partner : persons.length === 1 && persons[0] !== m.ego ? persons[0] : null;
+    return other === null ? null : m.holding.rowOf.get(m.people[other].key) ?? null;
+}
+
+/**
+ * The longest time between two letters dated to the day in which no other of the letters can have been written.
+ * One dated to a month, a year or a period could lie on any of its days, so no pause runs over it. A letter
+ * without a date or with one bound only says nothing about a pause, the figure shows its number beside the years.
+ * Gives the letters before and after it and their days, or null.
+ */
+export function longestPause(m, letters) {
+    const { facts, letters: all } = m.holding, days = [], vague = [];
+    for (const i of byDate(m.holding, letters)) {
+        const { period } = facts[i], { date, dateTo, dateBound, dateImplausible } = all[i];
+        if (period && period.start === period.end) { days.push({ i, day: period.start }); continue; }
+        if (!date || dateBound || dateImplausible) continue;
+        const ends = [date, dateTo ?? date].map(datePeriod);
+        vague.push({ start: Math.min(...ends.map(end => end.start)), end: Math.max(...ends.map(end => end.end)) });
+    }
+    let longest = null;
+    days.slice(1).forEach(({ i, day }, at) => {
+        const before = days[at], length = day - before.day;
+        if (length > (longest?.days ?? 0) && !vague.some(({ start, end }) => start < day && end > before.day)) longest = { before: before.i, after: i, from: before.day, to: day, days: length };
+    });
+    return longest;
+}
+
+/** The days around a letter with an exact day, and how many letters of all persons they hold. */
+const DAYS_AROUND = 3;
+export function daysAround(m, i) {
+    const { period } = m.holding.facts[i];
+    if (!period || period.start !== period.end) return null;
+    const start = period.start - DAYS_AROUND, end = period.end + DAYS_AROUND;
+    return { start: isoDay(start), end: isoDay(end), count: m.holding.facts.filter(({ period: other }) => other && other.start >= start && other.end <= end).length };
+}
+
 /** Whether a text is a date of the calendar: 1884, 1884-07 or 1884-07-13. */
 export function isDate(text) {
     if (!/^\d{4}(-\d{2}(-\d{2})?)?$/.test(text || '')) return false;

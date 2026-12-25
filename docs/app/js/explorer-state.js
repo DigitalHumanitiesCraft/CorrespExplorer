@@ -32,6 +32,9 @@ export const UNDATED = Object.freeze({ start: null, end: null, undated: true });
 /** What every change of the choice has in common. */
 function settle(m, state, next, patch) {
     next.letter = null;
+    // Letters that mention a person are those of others, so nobody is chosen in both ways
+    const named = m.personAt.get(next.mention);
+    if (next.persons.includes(named)) { if ('mention' in patch) next.persons = next.persons.filter(p => p !== named); else next.mention = null; }
     // Without a central person the direction belongs to the one chosen person and goes with them
     if (m.ego === null && String(next.persons) !== String(state.persons) && !('direction' in patch)) next.direction = null;
     if (isChosen(next)) next.list = false;
@@ -44,6 +47,8 @@ export function after(m, state, patch) {
     if (keys.every(key => String(state[key]) === String(patch[key]))) for (const key of keys) next[key] = EMPTY[key];
     return settle(m, state, next, patch);
 }
+/** What a hit of the search leads to: it replaces its own kind only and is never taken back. */
+export const taking = (m, state, patch) => settle(m, state, { ...state, ...patch }, patch);
 /** A further person, place, topic or language beside those already chosen. */
 export function adding(m, state, patch) {
     const next = { ...state };

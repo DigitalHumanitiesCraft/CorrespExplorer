@@ -1,10 +1,9 @@
 // One field for persons, places, topics, languages and dates.
 import { foldText, searchableText, wordsMatcher } from '../../js/utils.js';
 import { make } from './dom.js';
-import { datePeriod } from './holding.js';
-import { EMPTY, atPlace } from './explorer-state.js';
+import { atPlace, inYears } from './explorer-state.js';
 import { compare, dateText, languageName, number, readSpan, t, topicLanguage } from './language.js';
-import { languageNames, topicWord } from './explorer-words.js';
+import { languageNames, spanText, topicWord } from './explorer-words.js';
 
 const MOST = 9;
 
@@ -18,36 +17,39 @@ export function findEntries(holding, query) {
         const text = searchableText(other ? `${name} ${other}` : name);
         if (fits(text)) found.push({ list, key: entry.key, name, weight, start: text.split(/[\n\s,]+/).some(word => word === first) ? 2 : text.startsWith(first) ? 1 : 0 });
     };
-    for (const p of holding.persons.values()) test(p.letters.length ? 'persons' : 'mentioned', p, p.name, p.letters.length || p.mentions.length);
+    for (const p of holding.persons.values()) {
+        test(p.letters.length ? 'persons' : 'mentioned', p, p.name, p.letters.length || p.mentions.length);
+        // Right behind the person themselves, also where others name them more often than they wrote
+        if (p.letters.length && p.mentions.length) test('alsoMentioned', p, p.name, Math.min(p.mentions.length, p.letters.length - 0.5));
+    }
     for (const p of holding.places.values()) test('places', p, p.name, p.letters.length);
     for (const p of holding.topics.values()) test('topics', p, p.name, p.letters.length, topicLanguage(p.key));
     for (const p of holding.languages.values()) test('languages', p, languageName(p.key, p.name), p.letters.length, languageNames(p.key));
     return found.sort((a, b) => b.start - a.start || b.weight - a.weight || compare(a.name, b.name));
 }
 
-/** The choices a query leads to, each with the number of letters it opens. */
-export function suggestions(m, query) {
+/** The choices a query leads to, each with the number of letters it opens, which `countOf(patch)` knows. */
+export function suggestions(m, query, countOf) {
     const found = [];
     const span = readSpan(query);
     if (span) {
-        const { start } = datePeriod(span.from), { end } = datePeriod(span.to);
-        const count = m.holding.facts.filter(({ period }) => period && period.start >= start && period.end <= end).length;
-        if (count) found.push({ list: 'dates', name: span.from === span.to ? dateText(span.from) : t.explorer.span(dateText(span.from), dateText(span.to)), count, patch: { start: span.from, end: span.to } });
+        // Years without a letter are an answer, years outside the holding are none
+        if (m.span && Number(span.from.slice(0, 4)) <= m.span[1] && Number(span.to.slice(0, 4)) >= m.span[0]) found.push({ list: 'dates', name: span.from === span.to ? dateText(span.from) : spanText(span.from, span.to), patch: inYears(span.from, span.to) });
     }
     const patch = {
-        persons: key => ({ persons: [m.personAt.get(key)] }), mentioned: key => ({ mention: key }), places: key => atPlace(key),
+        persons: key => ({ persons: [m.personAt.get(key)] }), mentioned: key => ({ mention: key }), alsoMentioned: key => ({ mention: key }), places: key => atPlace(key),
         topics: key => ({ topics: [key] }), languages: key => ({ languages: [key] })
     };
-    for (const { list, key, name, weight } of findEntries(m.holding, query).slice(0, MOST)) found.push({ list, name: list === 'topics' ? topicWord(m.holding, key) : name, count: weight, patch: patch[list](key) });
-    return found;
+    for (const { list, key, name } of findEntries(m.holding, query).slice(0, MOST)) found.push({ list, name: list === 'topics' ? topicWord(m.holding, key) : name, patch: patch[list](key) });
+    return found.map(one => ({ ...one, count: countOf(one.patch) }));
 }
 
 /** `add` joins an entry to the choice, which `isFurther(patch)` allows where one of its kind is chosen. */
-export function createSearch(m, input, list, { choose, add, isFurther }) {
+export function createSearch(m, input, list, { choose, add, isFurther, countOf }) {
     let options = [], active = 0;
     const show = () => {
         const query = input.value.trim();
-        options = query ? suggestions(m, query) : [];
+        options = query ? suggestions(m, query, countOf) : [];
         list.hidden = !query;
         input.setAttribute('aria-expanded', String(Boolean(query)));
         // Beside a long title the field stands so far right that the list has to begin before it
@@ -68,7 +70,7 @@ export function createSearch(m, input, list, { choose, add, isFurther }) {
         const option = options[i];
         if (!option) return;
         clear();
-        if (further && isFurther(option.patch)) add(option.patch); else choose({ ...EMPTY, ...option.patch });
+        if (further && isFurther(option.patch)) add(option.patch); else choose(option.patch);
     };
     input.addEventListener('input', () => { active = 0; show(); });
     input.addEventListener('focus', () => { if (input.value) show(); });

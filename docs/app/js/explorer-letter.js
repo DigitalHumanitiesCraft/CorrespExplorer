@@ -3,9 +3,9 @@ import { isKnownPlace, safeUrl } from '../../js/utils.js';
 import { make } from './dom.js';
 import { NONE, neighbours, spokenName } from './holding.js';
 import { number, t } from './language.js';
-import { FROM, TO, exchangeOf } from './explorer-model.js';
+import { FROM, TO, daysAround, exchangeOf } from './explorer-model.js';
 import { EMPTY, atPlace } from './explorer-state.js';
-import { languageWord, letterDate, partiesOf, topicWord } from './explorer-words.js';
+import { languageWord, letterDate, lettersWord, partiesOf, spanText, topicWord } from './explorer-words.js';
 
 const spread = (nodes, between) => nodes.flatMap((node, i) => (i ? [between, node] : [node]));
 
@@ -27,6 +27,7 @@ export function letterView(m, i, { persons, link, step }) {
     const url = own || edition;
     const row = exchangeOf(m, i, persons);
     const near = row && neighbours(holding, row, i);
+    const around = daysAround(m, i);
     const beside = [[words.previous, near?.before], [words.next, near?.after]].filter(([, other]) => typeof other === 'number');
     const line = (name, content) => make('p', { class: 'choices' }, make('span', {}, name), make('span', {}, content));
     return [
@@ -35,6 +36,7 @@ export function letterView(m, i, { persons, link, step }) {
         url ? make('a', { id: 'read', href: url, target: '_blank', rel: 'noopener' }, `${own ? words.read : words.edition} ↗`) : null,
         near && row.letters.length > 1 ? make('p', { class: 'steps' }, make('span', {}, words.position(number(near.position), number(near.of))),
             beside.map(([word, other]) => make('span', {}, `${word} `, step(letterDate(holding.letters[other], { short: true }), other)))) : null,
+        around?.count > 1 ? make('p', { class: 'around' }, link(`${spanText(around.start, around.end)}, ${lettersWord(around.count)}`, { ...EMPTY, start: around.start, end: around.end })) : null,
         f.topics.length ? line(words.topics, spread(f.topics.map(key => link(topicWord(holding, key), { ...EMPTY, topics: [key] })), ', ')) : null,
         f.mentioned.length ? line(words.mentioned, spread(f.mentioned.map(key => link(spokenName(holding.nameOf(key)), { ...EMPTY, mention: key })), ', ')) : null
     ].filter(Boolean);
