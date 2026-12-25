@@ -26,7 +26,7 @@ const MUTATIONS = [
     ['plural in English', 'text-explorer.js', "n === 1 ? 'letter' : 'letters'", "n < 2 ? 'letter' : 'letters'"],
     ['an area stands at no point', 'places.js', "if (area) place.area = area;\n        else if", 'if'],
     ['located places keep their coordinates', 'places.js', 'Object.assign(place, { lat, lon })', 'Object.assign(place, { lat })'],
-    ['a word outside the catalogues', 'explorer.js', 'const LINE = 28;', "const LINE = 28;\nconst note = 'Bitte warten Sie';"],
+    ['a word outside the catalogues', 'explorer-list.js', 'const LINE = 28;', "const LINE = 28;\nconst note = 'Bitte warten Sie';"],
     ['a group of places is all others', 'explorer-model.js', 'return all.filter(p => !coloured.has(p));', 'return all;'],
     ['places without a point hold the regions', 'explorer-model.js', 'return all.filter(p => !m.places[p].at);', 'return all.filter(lacking);'],
     ['languages of the archive are subjects too', 'explorer-words.js', "['lexvo', 'hsa_language']", "['lexvo']"],
@@ -39,12 +39,23 @@ const MUTATIONS = [
     ['circles at the edge of the map', 'explorer-geo.js', '!isInside(box, [head.x, head.y])', 'isInside(box, [head.x, head.y])'],
     ['a circle holds all its places', 'explorer-geo.js', 'head.members.push(place.p); head.count', 'head.count'],
     ['a letter in the address', 'explorer-state.js', 'letter: s.letter === null ? null : m.keys[s.letter]', 'letter: s.letter'],
-    ['a person in the address', 'explorer-state.js', 'person: s.person === null ? null : m.people[s.person].key', 'person: s.person'],
-    ['unknown words of the address are ignored', 'explorer-state.js', '.filter(word => placesOf(m, word).length ||', '.filter(word => true ||'],
-    ['the step of the map in the address', 'explorer-state.js', 's.around = Number(around)', 's.around = 0'],
+    ['a person in the address', 'explorer-state.js', 'person: s.persons.map(p => m.people[p].key)', 'person: s.persons'],
+    ['unknown words of the address are ignored', 'explorer-state.js', 'return placesOf(m, key).length ||', 'return true ||'],
+    ['the step of the map in the address', 'explorer-geo.js', 'EARTH : Number(step)', 'EARTH : 0'],
     ['the same choice again takes it back', 'explorer-state.js', 'next[key] = EMPTY[key]', 'next[key] = patch[key]'],
-    ['another choice closes the letter', 'explorer-state.js', '{ ...state, ...patch, letter: null }', '{ ...state, ...patch }'],
+    ['another choice closes the letter', 'explorer-state.js', 'next.letter = null;', ''],
     ['the last day of a period', 'explorer-words.js', "'notAfter' ?", "'notBefore' ?"],
+    ['several persons are joined by "or"', 'explorer-model.js', 'state.persons.flatMap(p => m.people[p].letters)', 'm.people[state.persons.at(-1)].letters'],
+    ['several languages are joined by "or"', 'explorer-model.js', 'state.languages.flatMap(word', 'state.languages.slice(0, 1).flatMap(word'],
+    ['places and what lies beyond the edge', 'explorer-geo.js', 'if (beyond) ', 'if (beyond && !places.length) '],
+    ['the plus keeps what was chosen', 'explorer-state.js', 'new Set([...state[key], ...value])', 'new Set(value)'],
+    ['one value is taken away', 'explorer-state.js', 'filter(one => one !== value)', 'filter(one => one === value)'],
+    ['a further value says so', 'explorer-words.js', 'isFurther: i > 0', 'isFurther: false'],
+    ['the order of the list', 'explorer-list.js', "startsWith('-') ? -1 : 1", "startsWith('-') ? 1 : 1"],
+    ['what is missing stands last', 'explorer-list.js', '? Infinity : key * sign', '? Infinity * sign : key * sign'],
+    ['the list by the other person', 'explorer-list.js', 'party !== own', 'party === own'],
+    ['a person who is only mentioned', 'explorer-state.js', "(s.persons.length ? null : query.get('person'))", 'null'],
+    ['the second number of a town', 'explorer-model.js', 'placeAt.set(key, placeOf[i])', 'placeAt.size'],
     ['a period in short', 'explorer-words.js', "from.slice(5, 7) === to.slice(5, 7) ? ''", "from ? ''"],
 ];
 
@@ -52,7 +63,7 @@ const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'correspexplorer-mutations-')
 for (const part of ['docs/app', 'docs/js', 'verification/app']) fs.cpSync(path.join(root, part), path.join(copy, part), { recursive: true });
 fs.mkdirSync(path.join(copy, 'docs/data'));
 fs.cpSync(path.join(root, 'docs/vendor/d3'), path.join(copy, 'docs/vendor/d3'), { recursive: true });
-fs.copyFileSync(path.join(root, 'docs/data/hsa-compact.json'), path.join(copy, 'docs/data/hsa-compact.json'));
+for (const name of ['hsa-compact.json', 'hsa-letters.json']) fs.copyFileSync(path.join(root, 'docs/data', name), path.join(copy, 'docs/data', name));
 
 const run = () => spawnSync(process.execPath, ['--test', ...['domain', 'language', 'places', 'explorer'].map(name => path.join(copy, `verification/app/${name}.test.mjs`))], { encoding: 'utf8', cwd: copy });
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);

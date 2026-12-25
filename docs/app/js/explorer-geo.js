@@ -57,13 +57,24 @@ export function createGeo(m) {
 /** A part of the map as whole units of the projection, so that the address and the map draw the same edge. */
 export const isInside = ([x0, y0, x1, y1], [x, y]) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
 
+/** A chosen place as it stands in an address: its key or a group, and for a circle also the step of the map, "2950159@1". */
+export function readPlace(m, word) {
+    if (m.placeAt.has(word)) return { key: m.places[m.placeAt.get(word)].key, around: null };
+    const [, name, step] = word.match(/^(.+)@(earth|-?\d{1,2})$/) || [], place = m.places[m.placeAt.get(name)];
+    if (!place?.at) return { key: place?.key ?? name ?? word, around: null };
+    return { key: place.key, around: step === EARTH ? EARTH : Number(step) };
+}
+
 /** The numbers of the chosen places of a state, or null when no place is chosen. */
-export function placeNumbers(m, geo, { places, around, beyond }) {
+export function placeNumbers(m, geo, { places, beyond }) {
+    if (!places.length && !beyond) return null;
+    const numbers = places.flatMap(word => {
+        const { key, around } = readPlace(m, word);
+        return (around !== null && geo.circles(around).of.get(m.placeAt.get(key))?.members) || placesOf(m, key);
+    });
     if (beyond) {
         const [step, ...box] = beyond;
-        return new Set(geo.circles(step).heads.filter(head => !isInside(box, [head.x, head.y])).flatMap(head => head.members));
+        for (const head of geo.circles(step).heads) if (!isInside(box, [head.x, head.y])) numbers.push(...head.members);
     }
-    if (!places.length) return null;
-    if (around !== null) return new Set(geo.circles(around).of.get(m.placeAt.get(places[0]))?.members ?? placesOf(m, places[0]));
-    return new Set(places.flatMap(word => placesOf(m, word)));
+    return new Set(numbers);
 }

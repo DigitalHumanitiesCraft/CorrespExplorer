@@ -7,7 +7,6 @@ export const PALE = '#d3dbe0';
 const GRID = '#e3e9ed';
 export const DIVIDER = '#9fb0bc';
 export const FONT = '14px Inter, sans-serif';
-const BOLD = '600 14px Inter, sans-serif';
 const ROUND = [1, 2, 5, 10, 20, 50, 100, 200, 500];
 /** Letters never become larger than this, so that three letters do not fill the page. */
 export const MOST_PER_LETTER = 22;
@@ -160,18 +159,14 @@ export function scaleLines(g, geo, base, k, up, down, format) {
     }
 }
 
-/** The years below the figure, the chosen first and last one in bold. */
-export function axis(g, geo, y, chosen) {
-    const middle = year => geo.x(year) + geo.w / 2;
-    const ends = [...new Set(chosen || [])].filter(year => middle(year) > geo.x0 && middle(year) < geo.x1);
+/** The years below the figure, without those that would stand under one of the `taken` middles. */
+export function axis(g, geo, y, taken) {
     g.textBaseline = 'middle'; g.textAlign = 'center';
     g.font = FONT; g.fillStyle = QUIET;
-    for (const year of yearTicks(geo)) if (!ends.some(end => Math.abs(middle(end) - middle(year)) < 40)) g.fillText(year, middle(year), y);
-    g.font = BOLD; g.fillStyle = INK;
-    if (ends.length === 2 && middle(ends[1]) - middle(ends[0]) < 44) {
-        g.textAlign = 'right'; g.fillText(ends[0], middle(ends[0]) + 8, y);
-        g.textAlign = 'left'; g.fillText(ends[1], middle(ends[1]) - 2, y);
-    } else for (const end of ends) g.fillText(end, middle(end), y);
+    for (const year of yearTicks(geo)) {
+        const middle = geo.x(year) + geo.w / 2;
+        if (!taken.some(x => Math.abs(x - middle) < 44)) g.fillText(year, middle, y);
+    }
 }
 
 /** One line of the scale at the fuller side of a row, unless its number would stand in the `taken` part of the height. */

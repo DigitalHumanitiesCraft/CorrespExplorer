@@ -1,6 +1,6 @@
 // What the explorer draws of an open holding. All letters, keys and periods come from openHolding(), this
 // module puts them into arrays by number and selects from these, so that 20,000 letters answer a click at once.
-import { axisYear, placeCoordinates } from '../../js/utils.js';
+import { axisYear, placeCoordinates, placeKey } from '../../js/utils.js';
 import { NONE, byDate, datePeriod, isoDay } from './holding.js';
 
 // Five hues, one grey for the remaining letters, one light grey for letters without the value. Languages and
@@ -104,6 +104,10 @@ export function createModel(holding) {
     places.forEach((place, p) => { for (const i of place.letters) placeOf[i] = p; });
     places.push({ key: NONE, name: '', letters: holding.facts.flatMap((f, i) => (f.place === NONE ? [i] : [])), area: null, at: null });
 
+    // A town with two numbers is one place, and an address may name it by the other one
+    const placeAt = numbers(places);
+    holding.letters.forEach((letter, i) => { const key = placeKey(letter.place_sent); if (key && placeOf[i] !== noPlace && !placeAt.has(key)) placeAt.set(key, placeOf[i]); });
+
     const language = group(languages, n);
     const place = group(places.slice(0, -1), n);
     // Fewer than one in a hundred without a language join the remaining letters instead of a part of their own.
@@ -116,7 +120,7 @@ export function createModel(holding) {
 
     const model = {
         holding, n, people, places, topics, languages, year, noPlace, placeOf, language, place, byPlace, plain, mapped, joined,
-        personAt: numbers(people), placeAt: numbers(places), topicAt: numbers(topics), languageAt: numbers(languages),
+        personAt: numbers(people), placeAt, topicAt: numbers(topics), languageAt: numbers(languages),
         group: plain ? new Uint8Array(n) : (byPlace ? place : language).of,
         order: byDate(holding, holding.letters.map((_, i) => i)),
         span: holding.years && [holding.years.min, holding.years.max],
@@ -145,9 +149,10 @@ function sides(m, person) {
 }
 
 const seen = new WeakMap();
-/** The person the two sides of the figure belong to: the central one, or else the chosen one. */
-export function viewpoint(m, person) {
-    const about = m.ego ?? person;
+/** The person the two sides of the figure belong to: the central one, or else the only chosen one. Letters of
+    two chosen persons to others and to each other have no direction in common. */
+export function viewpoint(m, persons) {
+    const about = m.ego ?? (persons.length === 1 ? persons[0] : null);
     if (about === null) return { about, side: null, one: 'all' };
     if (about === m.ego) {
         const side = m.egoSides;
@@ -197,16 +202,17 @@ export function filter(m, state) {
     const fail = new Uint8Array(m.n);
     const keep = (bit, test) => { for (let i = 0; i < m.n; i++) if (!test(i)) fail[i] |= bit; };
     const among = (bit, letters) => { const inside = new Uint8Array(m.n); for (const i of letters) inside[i] = 1; keep(bit, i => inside[i]); };
-    if (state.person !== null) among(DIM.person, m.people[state.person].letters);
+    // Several values of one part are joined by "or", the parts by "and"
+    if (state.persons.length) among(DIM.person, state.persons.flatMap(p => m.people[p].letters));
     if (state.mention !== null) among(DIM.mention, m.holding.persons.get(state.mention).mentions);
     if (state.placeNumbers) {
         const inside = new Uint8Array(m.places.length);
         for (const p of state.placeNumbers) inside[p] = 1;
         keep(DIM.place, i => inside[m.placeOf[i]]);
     }
-    if (state.topic !== null) among(DIM.topic, state.topic === NONE ? m.holding.facts.flatMap((f, i) => (f.topics.length ? [] : [i])) : m.holding.topics.get(state.topic).letters);
-    if (state.language !== null) { const keys = new Set(languagesOf(m, state.language)); keep(DIM.language, i => keys.has(m.holding.facts[i].language)); }
-    if (state.direction !== null) { const { side } = viewpoint(m, state.person); keep(DIM.direction, i => side[i] === state.direction); }
+    if (state.topics.length) among(DIM.topic, state.topics.flatMap(key => (key === NONE ? m.holding.facts.flatMap((f, i) => (f.topics.length ? [] : [i])) : m.holding.topics.get(key).letters)));
+    if (state.languages.length) { const keys = new Set(state.languages.flatMap(word => languagesOf(m, word))); keep(DIM.language, i => keys.has(m.holding.facts[i].language)); }
+    if (state.direction !== null) { const { side } = viewpoint(m, state.persons); keep(DIM.direction, i => side[i] === state.direction); }
     if (state.undated) keep(DIM.time, i => !m.year[i]);
     else if (state.start) {
         const { start } = datePeriod(state.start);
@@ -216,8 +222,8 @@ export function filter(m, state) {
     return fail;
 }
 
-/** The exchange a letter belongs to, that with the chosen person where it has several recipients. */
-export function exchangeOf(m, i, person = null) {
+/** The exchange a letter belongs to, that with a chosen person where it has several recipients. */
+export function exchangeOf(m, i, persons = []) {
     const { senders, parties } = m.holding.facts[i];
     const ego = m.holding.ego?.key;
     const rows = [];
@@ -228,8 +234,8 @@ export function exchangeOf(m, i, person = null) {
             if (row && row.letters.includes(i)) rows.push(row);
         }
     }
-    const wanted = person === null ? null : m.people[person].key;
-    return rows.find(row => row.persons.includes(wanted)) || rows[0] || null;
+    const wanted = persons.map(p => m.people[p].key);
+    return rows.find(row => row.persons.some(key => wanted.includes(key))) || rows[0] || null;
 }
 
 /** Whether a text is a date of the calendar: 1884, 1884-07 or 1884-07-13. */

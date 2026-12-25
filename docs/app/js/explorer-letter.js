@@ -10,22 +10,22 @@ import { languageWord, letterDate, partiesOf, topicWord } from './explorer-words
 const spread = (nodes, between) => nodes.flatMap((node, i) => (i ? [between, node] : [node]));
 
 /** `link(text, patch)` is a choice of its own, `step(text, letter)` leads to another letter. */
-export function letterView(m, i, { person, link, step }) {
+export function letterView(m, i, { persons, link, step }) {
     const { holding } = m, letter = holding.letters[i], f = holding.facts[i], words = t.explorer;
     const { from, to } = partiesOf(m, i);
     // The central person has no exchange of their own to choose, but a side
     const who = (keys, direction) => (keys.length ? spread(keys.map(key => link(spokenName(holding.nameOf(key)),
-        m.pair || key === holding.ego?.key ? { ...EMPTY, direction: key === holding.ego?.key ? direction : 1 - direction } : { ...EMPTY, person: m.personAt.get(key) })), ', ') : [words.unknown]);
+        m.pair || key === holding.ego?.key ? { ...EMPTY, direction: key === holding.ego?.key ? direction : 1 - direction } : { ...EMPTY, persons: [m.personAt.get(key)] })), ', ') : [words.unknown]);
     const received = [...new Set((letter.places_received || []).filter(isKnownPlace).map(place => place.name).filter(Boolean))];
     const place = f.place === NONE ? words.noPlace : link(m.places[m.placeOf[i]].name, { ...EMPTY, ...atPlace(f.place) });
     const facts = [
         [letterDate(letter)],
         received.length ? [place, ` → ${received.join(', ')}`] : [place],
-        ...(f.language === NONE ? [] : [[link(languageWord(m, f.language), { ...EMPTY, language: f.language })]])
+        ...(f.language === NONE ? [] : [[link(languageWord(m, f.language), { ...EMPTY, languages: [f.language] })]])
     ];
     const own = safeUrl(letter.url), edition = safeUrl(holding.meta.sourceUrl) || safeUrl(holding.meta.publishers?.[0]?.url);
     const url = own || edition;
-    const row = exchangeOf(m, i, person);
+    const row = exchangeOf(m, i, persons);
     const near = row && neighbours(holding, row, i);
     const beside = [[words.previous, near?.before], [words.next, near?.after]].filter(([, other]) => typeof other === 'number');
     const line = (name, content) => make('p', { class: 'choices' }, make('span', {}, name), make('span', {}, content));
@@ -35,7 +35,7 @@ export function letterView(m, i, { person, link, step }) {
         url ? make('a', { id: 'read', href: url, target: '_blank', rel: 'noopener' }, `${own ? words.read : words.edition} ↗`) : null,
         near && row.letters.length > 1 ? make('p', { class: 'steps' }, make('span', {}, words.position(number(near.position), number(near.of))),
             beside.map(([word, other]) => make('span', {}, `${word} `, step(letterDate(holding.letters[other], { short: true }), other)))) : null,
-        f.topics.length ? line(words.topics, spread(f.topics.map(key => link(topicWord(holding, key), { ...EMPTY, topic: key })), ', ')) : null,
+        f.topics.length ? line(words.topics, spread(f.topics.map(key => link(topicWord(holding, key), { ...EMPTY, topics: [key] })), ', ')) : null,
         f.mentioned.length ? line(words.mentioned, spread(f.mentioned.map(key => link(spokenName(holding.nameOf(key)), { ...EMPTY, mention: key })), ', ')) : null
     ].filter(Boolean);
 }

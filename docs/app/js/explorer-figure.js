@@ -2,6 +2,7 @@
 import { make } from './dom.js';
 import { number, t } from './language.js';
 import { BETWEEN, DIM, FROM, OPEN, TO } from './explorer-model.js';
+import { createEnds } from './explorer-ends.js';
 import { UNDATED, hasPart, inYears } from './explorer-state.js';
 import { DIVIDER, FONT, INK, MOST_PER_LETTER, axis, countYears, drawBars, drawTiles, grid, prepare, scaleLines, tiles } from './explorer-draw.js';
 import { correspondents, lettersWord, letterDate, placeName, undatedWord, viewpointName } from './explorer-words.js';
@@ -28,10 +29,10 @@ const widen = ([from, to], least) => {
 };
 export const chosenYears = ({ start, end }) => (start ? [Number(start.slice(0, 4)), Number(end.slice(0, 4))] : null);
 
-/** First and last year the axis shows: nearly all letters, those of a chosen person, and always the chosen years. */
+/** First and last year the axis shows: nearly all letters, those of chosen persons, and always the chosen years. */
 export function wantedDomain(m, state) {
-    const own = state.person === null || state.person === m.ego ? [] : m.people[state.person].letters.map(i => m.year[i]).filter(Boolean);
-    const [from, to] = own.length ? widen([Math.min(...own), Math.max(...own)], FEWEST_OF_PERSON) : widen(m.core, FEWEST_YEARS);
+    const own = state.persons.filter(p => p !== m.ego).flatMap(p => m.people[p].letters.map(i => m.year[i]).filter(Boolean));
+    const [from, to] = own.length ? widen(d3.extent(own), FEWEST_OF_PERSON) : widen(m.core, FEWEST_YEARS);
     const years = chosenYears(state);
     return years ? [Math.min(from, years[0]), Math.max(to, years[1] + 1)] : [from, to];
 }
@@ -45,7 +46,7 @@ export function createFigure(page) {
     function fit(W, H, { maxUp, maxDown }, one, few) {
         const cell = geometry(W, page.wanted, Boolean(page.state.view)).w * 0.85;
         const tall = (maxUp + maxDown) * MOST_PER_LETTER, flat = (maxUp + maxDown) * Math.min(cell, MOST_PER_LETTER);
-        const small = few && page.state.person === null && !m.pair && cell < SMALL_TILE && flat < (H - FOOT) / 2;
+        const small = few && !page.state.persons.length && !m.pair && cell < SMALL_TILE && flat < (H - FOOT) / 2;
         const wanted = Math.max(one ? 130 : 200, (few && !small ? flat : tall) + 24) + FOOT + HEAD;
         return { small, H: isNarrow() ? H : Math.min(H, wanted) };
     }
@@ -57,13 +58,13 @@ export function createFigure(page) {
         // Letters outside chosen years or a chosen direction stay as pale bars
         const letters = m.order.filter(i => !(page.fail[i] & ~DIM.time & ~DIM.direction));
         const counts = countYears(m, letters, { side: look.side, one: look.one });
-        const few = state.person !== null || m.pair || letters.length <= 400;
+        const few = state.persons.length > 0 || m.pair || letters.length <= 400;
         const { small, H } = fit(W, box.height, counts, look.one, few);
         if (H < box.height) $('time').style.height = `${H}px`;
         // A long name beside the axis needs more room above and below it
         const pen = canvas.getContext('2d');
         pen.font = FONT;
-        const nameLines = look.side && !look.one ? Math.ceil(pen.measureText(t.explorer.from(viewpointName(m, state.person ?? m.ego))).width / (isNarrow() ? 78 : state.view ? 210 : 100)) : 1;
+        const nameLines = look.side && !look.one ? Math.ceil(pen.measureText(t.explorer.from(viewpointName(m, state.persons[0]))).width / (isNarrow() ? 78 : state.view ? 210 : 100)) : 1;
         const room = H - FOOT - HEAD, least = (isNarrow() ? 84 : m.pair ? 88 : 66) + Math.max(0, nameLines - 2) * 18;
         const { maxUp: up, maxDown: down } = counts;
         const base = look.one ? HEAD + room : HEAD + Math.max(least - 6, Math.min(room - least, up / (up + down || 1) * room));
@@ -93,8 +94,8 @@ export function createFigure(page) {
         g.fillStyle = INK; g.fillRect(geo.x0, base - 0.5, geo.x1 - geo.x0, 1.5);
         if (counts.up[0] + counts.down[0]) g.fillRect(geo.undatedX, base - 0.5, geo.undatedW, 1.5);
         g.fillStyle = DIVIDER; g.fillRect(geo.x1, base - 0.5, geo.right - geo.x1, 1);
-        axis(g, geo, H - 12, years);
         figure.geo = geo;
+        axis(g, geo, H - 12, ends.place());
     }
 
     /** The two sides are named once, at the line they belong to. */
@@ -107,8 +108,8 @@ export function createFigure(page) {
             if (look.side[i] === OPEN && !m.holding.letters[i].recipient) ownSender++;
         }
         const words = t.explorer;
-        const other = m.ego === null ? null : state.person !== null && state.person !== m.ego ? state.person : m.partner;
-        const name = viewpointName(m, state.person ?? m.ego ?? 0);
+        const other = m.ego === null ? null : state.persons.length === 1 && state.persons[0] !== m.ego ? state.persons[0] : m.partner;
+        const name = viewpointName(m, state.persons[0] ?? m.ego ?? 0);
         // Between two persons each side is named by its writer
         const received = other === null ? words.to(name) : words.from(m.people[other].name.split(',')[0]);
         const side = (direction, text) => [bySide[direction] ? page.lettersLink(number(bySide[direction]), { direction }, { class: 'big' })
@@ -164,12 +165,13 @@ export function createFigure(page) {
     function tellYear(event) {
         const { look, state } = page, { counts } = figure, year = yearAt(event), slot = year - m.span[0] + 1;
         const up = counts.up[slot] ?? 0, down = counts.down[slot] ?? 0, others = counts.others[slot] ?? 0;
-        const words = t.explorer, name = look.side && viewpointName(m, state.person);
+        const words = t.explorer, name = look.side && viewpointName(m, state.persons[0]);
         const lines = !look.side ? [lettersWord(up)] : look.one === 'to' ? [`${number(up - others)} ${words.to(name)}`] : look.one === 'from' ? [`${number(up - others)} ${words.from(name)}`]
             : [`${number(up)} ${words.from(name)}`, `${number(down - others)} ${words.to(name)}`];
         if (others) lines.push(`${number(others)} ${words.between}`);
         page.tip([year, ...lines].join('\n'), event.clientX, event.clientY);
     }
+    const ends = createEnds(page, { figure: () => figure, foot: FOOT });
     canvas.addEventListener('pointerdown', event => {
         const tile = tileAt(event);
         if (!tile && !isOnAxis(event)) return;
@@ -221,6 +223,7 @@ export function createFigure(page) {
             const years = chosenYears(page.state), [first, last] = m.span;
             const values = { label: t.explorer.years, valuemin: first, valuemax: last, valuenow: years?.[1] ?? first, valuetext: (years ?? [first, last]).join('–') };
             for (const [name, value] of Object.entries(values)) canvas.setAttribute(`aria-${name}`, value);
+            ends.words();
         }
     };
 }

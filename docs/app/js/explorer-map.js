@@ -1,5 +1,5 @@
 // The map of the places of writing: circles by letters, divided by colour group. Uses the global d3.
-import { make } from './dom.js';
+import { button, make } from './dom.js';
 import { GROUPS, groupColour, nameColour } from './explorer-model.js';
 import { BASE, EARTH, isInside, stepOf } from './explorer-geo.js';
 import { prepare } from './explorer-draw.js';
@@ -7,10 +7,11 @@ import { prepare } from './explorer-draw.js';
 const PALE = '#c0cad0', LAND = '#f3f6f5', SEA = '#d9e5ea', BORDER = '#d5dee3', INK = '#14263d';
 const LEAST_WIDTH = 90;
 const LARGEST_NAMED = 3;
+const PLUS = 16;
 const sum = list => list.reduce((a, b) => a + b, 0);
 
 export class PlaceMap {
-    /** `on` holds pick(places, step), tip(circle, x, y) and moved(). */
+    /** `on` holds pick(places, step, further), tip(circle, x, y), moved() and plus(name). */
     constructor(m, geo, { canvas, labels, word }, on) {
         Object.assign(this, { m, geo, canvas, labels, word, on, view: null, circles: [] });
         this.projection = geo.projection().precision(0.5);
@@ -89,7 +90,8 @@ export class PlaceMap {
     }
 
     /** `shown` has the chosen letters of a place by colour, `possible` those it would add to the choice. */
-    set({ shown, possible, chosen }) { Object.assign(this, { shown, possible, chosen }); }
+    /** With `further` every name has a plus that adds its place to those chosen. */
+    set({ shown, possible, chosen, further }) { Object.assign(this, { shown, possible, chosen, further }); }
 
     draw() {
         const g = prepare(this.canvas, this.w, this.full);
@@ -187,10 +189,10 @@ export class PlaceMap {
         const onEarth = b => earth && b[0] < earth.x + earth.w && b[2] > earth.x && b[3] > earth.y - 3;
         const fits = (b, { globe }) => b[0] > 4 && b[2] < this.w - 4 && b[1] > 2 && b[3] < this.full - 2 && !meets(b, texts)
             && (globe ? b[1] > earth.y && b[2] < earth.x + earth.w : !onEarth(b));
-        const isChosen = circle => circle.members.includes(this.chosen);
-        const ranked = this.circles.filter(circle => circle.hit || isChosen(circle)).sort((a, b) => isChosen(b) - isChosen(a) || b.hit - a.hit);
+        const isChosen = circle => circle.members.some(p => this.chosen.has(p));
+        const ranked = this.circles.filter(circle => circle.hit || isChosen(circle) || (this.further && circle.possible)).sort((a, b) => isChosen(b) - isChosen(a) || b.hit - a.hit || b.possible - a.possible);
         for (const circle of ranked.slice(0, this.names * 2)) {
-            if (circle.globe) continue;
+            if (circle.globe || !circle.hit) continue;
             const r = this.radius(circle.hit) * 0.75;
             discs.push([circle.x - r, circle.y - r, circle.x + r, circle.y + r]);
         }
@@ -200,8 +202,8 @@ export class PlaceMap {
         let near = 0, far = 0;
         /** `must` goes on to the corners, further away and over other large circles until the name has a place. */
         const put = (circle, p, must) => {
-            if (names.some(name => name.p === p) || (circle.globe ? far >= 4 : near >= this.names)) return;
-            const { name } = m.places[p], w = this.measure.measureText(name).width + 3;
+            if (names.some(name => name.p === p) || (circle.globe ? far >= 3 : near >= this.names)) return;
+            const { name } = m.places[p], plus = this.further && !this.chosen.has(p), w = this.measure.measureText(name).width + 3 + (plus ? PLUS : 0);
             const r = Math.max(this.radius(circle.hit), circle.hit < circle.count ? circle.r : 0) + 3;
             const beside = d => [[circle.x + d, circle.y - 8], [circle.x - d - w, circle.y - 8], [circle.x - w / 2, circle.y - d - 15], [circle.x - w / 2, circle.y + d - 2]];
             const across = d => [[circle.x + d, circle.y - d - 14], [circle.x + d, circle.y + d - 2], [circle.x - d - w, circle.y - d - 14], [circle.x - d - w, circle.y + d - 2]];
@@ -213,16 +215,17 @@ export class PlaceMap {
             if (!spot) return;
             texts.push([spot[0] - 3, spot[1] - 1, spot[2] + 3, spot[3] + 1]);
             if (circle.globe) far++; else near++;
-            names.push({ id: `${circle.globe ? 'earth' : 'map'} ${p}`, p, name, x: spot[0], y: spot[1] });
+            names.push({ id: `${circle.globe ? 'earth' : 'map'} ${p} ${plus}`, p, name, plus, isOff: !circle.hit, x: spot[0], y: spot[1] });
         };
         // The chosen place, the places with a colour of their own and the largest circles come before all others
-        for (const circle of ranked) if (isChosen(circle)) put(circle, this.chosen, true);
+        for (const circle of ranked) for (const p of circle.members) if (this.chosen.has(p)) put(circle, p, true);
         for (const circle of ranked) if (colouredOf(circle).length) put(circle, colouredOf(circle)[0], true);
         for (const circle of ranked.filter(circle => circle.hit).slice(0, LARGEST_NAMED)) if (!colouredOf(circle).length) put(circle, circle.main, true);
         for (const circle of ranked.slice(0, 260)) for (const p of [...colouredOf(circle), circle.main]) put(circle, p, false);
-        d3.select(this.labels).selectAll('button').data(names, d => d.id).join(enter => enter.append(d => make('button', { type: 'button', on: { click: () => this.on.pick([d.p], null) } }, d.name)))
-            .style('left', d => `${d.x}px`).style('top', d => `${d.y}px`).style('color', d => (coloured.has(d.p) ? nameColour(m, coloured.get(d.p)) : null))
-            .attr('aria-pressed', d => String(d.p === this.chosen));
+        d3.select(this.labels).selectAll('div').data(names, d => d.id).join(enter => enter.append(d => make('div', {},
+            d.plus ? this.on.plus(d.name, () => this.on.pick([d.p], null, true)) : null, button(d.name, () => this.on.pick([d.p], null), { class: 'name' }))))
+            .style('left', d => `${d.x}px`).style('top', d => `${d.y}px`).classed('off', d => d.isOff).style('color', d => (coloured.has(d.p) && !d.isOff ? nameColour(m, coloured.get(d.p)) : null))
+            .each((d, i, nodes) => nodes[i].lastChild.setAttribute('aria-pressed', String(this.chosen.has(d.p))));
     }
 
     /** The circle at a point of the screen that would lead to letters. */
@@ -265,7 +268,7 @@ export class PlaceMap {
         canvas.addEventListener('pointerup', event => {
             const circle = last && moved < 4 && this.nearest(event);
             last = null;
-            if (circle) this.on.pick([circle.main, ...circle.hits.filter(p => p !== circle.main)], circle.step);
+            if (circle) this.on.pick([circle.main, ...circle.hits.filter(p => p !== circle.main)], circle.step, event.ctrlKey || event.metaKey || event.shiftKey);
         });
         canvas.addEventListener('keydown', event => {
             const by = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[event.key];

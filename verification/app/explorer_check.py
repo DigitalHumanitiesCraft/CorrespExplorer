@@ -58,7 +58,7 @@ KINDS = {
 # Every place with a colour that stands on the map, and its largest circle, without a name there
 UNNAMED_CIRCLES = """() => {
   const { m, circles, shown } = window.explorerMap;
-  const named = new Set([...document.querySelectorAll('#map-labels button')].map(b => b.__data__.p));
+  const named = new Set([...document.querySelectorAll('#map-labels > div')].map(b => b.__data__.p));
   const coloured = m.byPlace ? m.place.top.map(entry => m.placeAt.get(entry.key)) : [];
   const out = [];
   for (const p of coloured) {
@@ -84,22 +84,22 @@ for (const target of [window, document]) {
   };
 }
 """
-NUMBERS = """() => [...document.querySelectorAll('#page a.n')].filter(a => a.offsetParent && !a.closest('#letter, #extent'))
+NUMBERS = """() => [...document.querySelectorAll('#page a.n')].filter(a => a.offsetParent && !a.closest('#letter, #extent, #letters-sort'))
   .map(a => ({ text: a.innerText.replace(/\\s+/g, ' '), href: a.href, on: a.closest('.on') !== null }))"""
 # Names of rows without the line every other link has
 PLAIN_NAMES = """() => {
-  const line = getComputedStyle(document.querySelector('#page a.n:not(#extent a)')), names = [...document.querySelectorAll('#names button span')];
+  const line = getComputedStyle(document.querySelector('#page a.n:not(#extent a)')), names = [...document.querySelectorAll('.names .name')];
   const same = e => ['textDecorationLine', 'textDecorationColor', 'textDecorationThickness', 'textUnderlineOffset'].every(key => getComputedStyle(e)[key] === line[key]);
   return names.filter(e => !same(e)).map(e => e.textContent);
 }"""
 CUT = """() => {
   const seen = [...document.querySelectorAll('#page a, #page button, #page .zero, #strip span, #head *, #foot *')]
-    .filter(e => e.checkVisibility() && !e.closest('#names, #letters-list, #letter, #map-labels'));
+    .filter(e => e.checkVisibility() && !e.closest('.names, #letters-list, #letter, #map-labels'));
   return seen.filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1); })
     .map(e => e.id || e.textContent.slice(0, 40));
 }"""
 OVERLAP = """() => {
-  const texts = '#extent a, #extent strong, #extent span, #unmapped a, #unmapped > span, #letters-count, #chosen button, #strip .line > span:first-child, .keys a, .side a, .side .zero, #ends a, #undated, #rows-label, #more-persons, #topics a, #map-word';
+  const texts = '#extent a, #extent strong, #extent span, #unmapped a, #unmapped > span, #letters-count, #chosen button, #strip .line > span:first-child, .keys a, .side a, .side .zero, #ends a, #undated, .rows-head > *, #letters-head > .grow, #letters-sort a, #map-word';
   const boxes = [...document.querySelectorAll(texts)].filter(e => e.checkVisibility() && e.textContent.trim()).map(e => [e.textContent.trim(), e.getBoundingClientRect(), e]);
   const out = [];
   boxes.forEach(([name, a, one], i) => { for (const [other, b, two] of boxes.slice(i + 1)) {
@@ -128,9 +128,15 @@ def text(node: ET.Element) -> str:
 def words_of(node: ET.Element) -> set[str]:
     """Everything the address may call a person or place: name, number of the register, local number."""
     ref = (node.get("ref") or "").strip()
-    return {text(node), ref, re.split(r"[/#=]", ref.rstrip("/"))[-1], (node.get("corresp") or "").strip()} - {
-        ""
-    }
+    # A few addresses of a register repeat the name behind the number, "viaf/59096754/#Madison,_James"
+    number = re.split(r"[/=]", ref.split("#")[0].rstrip("/"))[-1]
+    return {
+        text(node),
+        ref,
+        number,
+        re.split(r"[/#=]", ref.rstrip("/"))[-1],
+        (node.get("corresp") or "").strip(),
+    } - {""}
 
 
 def year_of(date: ET.Element | None) -> int | None:
@@ -259,7 +265,7 @@ class Reader:
         context.route("**/*", self.answer)
         page = context.new_page()
         page.set_default_timeout(15000)
-        page.on("pageerror", lambda error: self.found.append(f"script error at {page.url}: {error}"))
+        page.on("pageerror", lambda error: self.found.append(f"script error at {page.url}: {error.stack}"))
         return page
 
     def answer(self, route: object) -> None:
@@ -353,7 +359,7 @@ def check_links(r: Reader, name: str) -> None:
 
 def check_list_word(r: Reader, name: str, total: int) -> None:
     """The word beside the number of all letters leads to all of them, from every state but their list itself."""
-    page, word = r.page, r.page.locator("#extent .more")
+    page, word = r.page, r.page.locator("#extent .more:not([data-grow])")
     if not word.count():
         there = page.is_visible("#letters-list a") and page.locator("#chosen button").count() == 0
         r.check(f"{name}, without the word the list is there", there or "list" in r.state(), page.url)
@@ -414,14 +420,16 @@ def check_kind(r: Reader, names: list[str]) -> None:
         r.go(f"{start}&{beside}")
         if page.locator("#chosen button").count():
             r.check(
-                f"{name}, a word for the list beside a choice", page.is_visible("#extent .more"), page.url
+                f"{name}, a word for the list beside a choice",
+                page.is_visible("#extent .more:not([data-grow])"),
+                page.url,
             )
             r.equal(f"{name}, beside a choice, over another", page.evaluate(OVERLAP), [])
             check_list_word(r, f"{name}, beside a choice", total)
         r.go(start)
         # Persons, places and languages of the page, counted in the file
         rows = page.evaluate(
-            """() => [...document.querySelectorAll('#names > div')].flatMap(row => [...row.querySelectorAll('a')].map(a => [a.href, '']))"""
+            """() => [...document.querySelectorAll('.names > div')].flatMap(row => [...row.querySelectorAll('a')].map(a => [a.href, '']))"""
         )
         keys = page.evaluate(
             "() => [...document.querySelectorAll('.keys a, .words a')].map(a => [a.href, a.title])"
@@ -466,7 +474,7 @@ def check_kind(r: Reader, names: list[str]) -> None:
         if total < 3000 and page.is_visible("#letters-scroll"):
             listed = r.listed()
             r.equal(f"{name}, letters in the list", (len(listed), len(set(listed))), (total, total))
-        for view in ("persons", "map", "places", "languages"):
+        for view in ("persons", "map", "places", "languages", "letters"):
             r.go(f"{start}&view={view}")
             if "large" not in (page.get_attribute("body", "class") or ""):
                 continue
@@ -529,6 +537,9 @@ def check_archive_lists(r: Reader) -> None:
         "view=map",
         "view=languages",
         "view=topics",
+        "view=letters&sort=-person",
+        f"person={key}&person=18030027&letter-language=fr&letter-language=es",
+        "place=2778067&place=2988507@1",
         f"view=languages&person={key}",
         "list=1",
     ):
@@ -549,7 +560,7 @@ def check_topic_names(r: Reader, letters: list[dict]) -> None:
         for label, category in categories.items()
     }
     r.open(ARCHIVE)
-    line = page.evaluate("[...document.querySelectorAll('#topic-list a:not(.grow)')].map(a => a.title)")
+    line = page.evaluate("[...document.querySelectorAll('#topics .name')].map(a => a.title)")
     r.check("the line of topics", "Sprache Baskisch" in line and set(line) <= marked, line)
     page.fill("#q", "Baskisch")
     hits = page.evaluate(
@@ -559,7 +570,7 @@ def check_topic_names(r: Reader, letters: list[dict]) -> None:
     page.keyboard.press("Enter")
     r.equal("the choice", page.inner_text("#chosen button span"), "Thema Sprache Baskisch")
     r.open(ARCHIVE, "view=topics")
-    rows = page.evaluate("[...document.querySelectorAll('#names button')].map(b => b.title)")
+    rows = page.evaluate("[...document.querySelectorAll('#persons .name')].map(b => b.title)")
     r.check("the rows of topics", "Sprache Französisch" in rows and set(rows) <= marked, rows)
     r.open(ARCHIVE, "letter=o:hsa.letter.5377")
     r.check(
@@ -586,6 +597,7 @@ def check_archive_places(r: Reader) -> None:
             regions[place["geonames_id"]][place["name"]] += 1
         elif not entry:
             lacking += 1
+    numbers = {key: names.total() for key, names in regions.items()}
     regions = Counter({names.most_common(1)[0][0]: names.total() for names in regions.values()})
     ranked = sorted(regions, key=lambda name: (-regions[name], name))
     without = {"ohne Koordinaten": lacking, "ohne Ort": nowhere}
@@ -601,6 +613,23 @@ def check_archive_places(r: Reader) -> None:
             for text in texts
         }
         r.equal(f"archive {query}, not on the map", seen, wanted)
+    # With a place chosen that has no point, the line counts this place and leads to it
+    single = Counter(
+        place["geonames_id"]
+        for place in (letter.get("place_sent") or {} for letter in archive())
+        if place.get("geonames_id") and not table.get(str(place["geonames_id"]))
+    )
+    for key, count in [*numbers.items(), *single.items()][:6] + list(single.items())[-1:]:
+        r.open(ARCHIVE, f"place={key}")
+        texts = r.page.locator("#unmapped a").all_inner_texts()
+        r.check(f"place {key}, its line", len(texts) == 1 and texts[0].endswith(f" {count}"), texts)
+        r.equal(f"place {key}, its letters", r.shown(), count)
+        r.page.click("#unmapped a")
+        r.equal(f"place {key}, where the number leads", r.shown(), count)
+    key, other = list(numbers)[:2]
+    r.open(ARCHIVE, f"place={key}&place={other}&place=2778067")
+    texts = [int(text.split()[-1]) for text in r.page.locator("#unmapped a").all_inner_texts()]
+    r.equal("two regions beside a town", texts, [numbers[key], numbers[other]])
 
 
 def check_labels(r: Reader, part: int = 0, parts: int = 1) -> None:
@@ -659,7 +688,7 @@ def check_map(r: Reader) -> None:
             r.go(before)
             tried += 1
         r.check(f"circles found on {source} {query}", tried > 7, tried)
-        label = page.locator("#map-labels button").first
+        label = page.locator("#map-labels .name").first
         name = label.text_content()
         label.click()
         r.check(
@@ -680,7 +709,7 @@ def check_steps(r: Reader) -> None:
     page = r.page
     r.open(ARCHIVE)
     whole = page.url
-    page.click("#names button >> nth=0")
+    page.click("#persons .name >> nth=0")
     first = r.state()
     r.equal("a click on a name chooses the person", list(first), ["person"])
     lacombe = r.number()
@@ -783,7 +812,7 @@ def check_steps(r: Reader) -> None:
 
     # Parts fill the page and give the keyboard back
     for part, grow in (
-        ("persons", "#more-persons"),
+        ("persons", "#persons .grow"),
         ("map", "#map-word .grow"),
         ("languages", "#strip .grow"),
         ("topics", "#topics .grow"),
@@ -858,7 +887,14 @@ def check_steps(r: Reader) -> None:
 def check_words(r: Reader) -> None:
     """Names, contrast, keyboard and other screens."""
     page = r.page
-    for query in ("", "person=34446283&letter=o:hsa.letter.5377", "view=map", "view=topics"):
+    for query in (
+        "",
+        "person=34446283&letter=o:hsa.letter.5377",
+        "view=map",
+        "view=topics",
+        "view=letters",
+        "person=34446283&person=18030027",
+    ):
         r.open(ARCHIVE, query)
         nameless = page.evaluate("""() => [...document.querySelectorAll('a, button, input, canvas, section')]
           .filter(e => e.checkVisibility() && !e.hasAttribute('aria-hidden') && !(e.getAttribute('aria-label') || e.textContent.trim())).map(e => e.outerHTML.slice(0, 80))""")
@@ -879,7 +915,7 @@ def check_words(r: Reader) -> None:
     # The tab key goes through every control and never gets lost
     r.open(ARCHIVE)
     reached = set()
-    for _ in range(70):
+    for _ in range(90):
         page.keyboard.press("Tab")
         reached.add(
             page.evaluate(
@@ -898,7 +934,7 @@ def check_words(r: Reader) -> None:
     ):
         wide = r.window(size)
         for source in (ARCHIVE, r.source("no central person, many letters"), r.source("two persons")):
-            for query in ("", "start=1890"):
+            for query in ("", "start=1890", "view=letters"):
                 r.open(source, query, wide)
                 r.equal(f"{size['width']} {source} {query} cut off", wide.evaluate(CUT), [])
                 r.equal(f"{size['width']} {source} {query} over another", wide.evaluate(OVERLAP), [])
@@ -909,12 +945,12 @@ def check_words(r: Reader) -> None:
         r.source("no central person, 14 letters"),
         r.source("no year"),
     ):
-        for query in ("", "list=1", "view=persons"):
+        for query in ("", "list=1", "view=persons", "view=letters", "view=topics"):
             r.open(source, query, phone)
             width = phone.evaluate("document.documentElement.scrollWidth")
             r.equal(f"phone {source} {query}", width, PHONE["width"])
     r.open(ARCHIVE, "", phone)
-    phone.locator("#names button").first.click()
+    phone.locator("#persons .name").first.click()
     r.check(
         "a person can be chosen on the phone",
         "person=" in phone.url and phone.is_visible("#letters-list a"),
@@ -922,7 +958,267 @@ def check_words(r: Reader) -> None:
     )
 
 
+def check_several(r: Reader) -> None:
+    """Several values of one kind, chosen with the plus, hold the letters of all of them."""
+    page, letters = r.page, archive()
+
+    def names(letter: dict) -> set[str]:
+        return {(letter[side] or {}).get("name") for side in ("sender", "recipient")}
+
+    def subjects(letter: dict) -> set[str]:
+        return {s["uri"] for s in (letter.get("mentions") or {}).get("subjects") or []}
+
+    def hold(name: str, test: Callable[[dict], bool]) -> None:
+        r.equal(name, sorted(r.listed()), sorted(x["id"] for x in letters if test(x)))
+
+    r.open(ARCHIVE)
+    r.equal("nothing chosen, no plus", page.locator(".plus").count(), 0)
+    rows = page.evaluate("[...document.querySelectorAll('#persons .name')].map(b => b.title)")
+    r.check(
+        "seven persons at first sight", page.locator("#persons .names > div:not([inert])").count() >= 7, rows
+    )
+    page.click("#persons .name >> nth=0")
+    page.click(f"#persons .plus[aria-label*={json.dumps(rows[2])}]")
+    people = {rows[0], rows[2]}
+    r.equal("two persons in the address", len(r.state()["person"]), 2)
+    hold("two persons", lambda x: bool(names(x) & people))
+    r.equal(
+        "each has its own word",
+        page.locator("#chosen button span").all_inner_texts(),
+        [rows[0], f"oder {rows[2]}"],
+    )
+    r.equal(
+        "both rows are chosen",
+        page.evaluate("[...document.querySelectorAll('#persons .on .name')].map(b => b.title)"),
+        [rows[0], rows[2]],
+    )
+    check_links(r, "two persons")
+    page.click(".keys a:has-text('Französisch')")
+    page.click(".keys .plus[aria-label*='Deutsch']")
+    spoken = {"fr", "de"}
+    hold("and two languages", lambda x: bool(names(x) & people) and x["language"]["code"] in spoken)
+    page.click("#topics .name >> nth=0")
+    page.click("#topics .plus >> nth=0")
+    chosen = r.state()["topic"]
+    hold(
+        "and two topics",
+        lambda x: (
+            bool(names(x) & people) and x["language"]["code"] in spoken and bool(subjects(x) & set(chosen))
+        ),
+    )
+    r.equal("two topics", len(chosen), 2)
+    page.click(f"#chosen button[aria-label*={json.dumps(rows[0])}]")
+    hold(
+        "without the first person",
+        lambda x: rows[2] in names(x) and x["language"]["code"] in spoken and bool(subjects(x) & set(chosen)),
+    )
+    # The name of another row means exactly this one
+    r.open(ARCHIVE, "person=34446283&person=18030027")
+    page.click("#persons .off .name >> nth=0")
+    r.equal("a name chooses one person", len(r.state()["person"]), 1)
+    # Places by their names on the map and by the search
+    r.open(ARCHIVE, "place=2778067")
+    town = page.get_attribute("#map-labels .plus >> nth=0", "aria-label")
+    other = page.evaluate("document.querySelector('#map-labels .plus').nextSibling.textContent")
+    r.check("the plus names its place", other in town, town)
+    page.click("#map-labels .plus >> nth=0")
+    places = {(x["place_sent"] or {}).get("name") for x in letters}
+    r.check("a place of the source", other in places, other)
+    hold("two places", lambda x: (x["place_sent"] or {}).get("name") in {"Graz", other})
+    page.fill("#q", "Genf")
+    page.keyboard.press("Shift+Enter")
+    hold("three places", lambda x: (x["place_sent"] or {}).get("name") in {"Graz", "Genf", other})
+    # Without a central person two persons have no common side
+    source = r.source("no central person, many letters")
+    r.open(source)
+    page.click("#persons .name >> nth=0")
+    r.check(
+        "one person has two sides", page.locator(".side .big").count() == 2, page.locator(".side").count()
+    )
+    page.click("#persons .plus >> nth=0")
+    keys = set(r.state()["person"])
+    found = [x for x in Letters(r.files[source]).all if keys & set().union(*x["sent"], *x["received"])]
+    r.equal("two persons without a central one", (len(keys), r.shown()), (2, len(found)))
+    r.equal("and no side", page.locator(".side .big, .side .zero").count(), 0)
+    check_links(r, "two persons without a central one")
+
+
+def check_keeping(r: Reader) -> None:
+    """The chosen letters can be saved and collected where they are listed, in both sizes of the list."""
+    page, letters = r.page, archive()
+    wanted = {
+        x["id"]
+        for x in letters
+        if (x.get("language") or {}).get("code") == "it" and (x["date"] or "").startswith("1890")
+    }
+    for query in ("start=1890&letter-language=it", "start=1890&letter-language=it&view=letters&sort=person"):
+        r.open(ARCHIVE, query)
+        with page.expect_download() as download:
+            page.click("#letters > .keeping button:has-text('JSON')")
+        saved = json.loads(Path(download.value.path()).read_text(encoding="utf-8"))
+        r.equal(f"saved letters {query}", {x["id"] for x in saved["letters"]}, wanted)
+    page.click("#letters > .keeping .keep")
+    r.equal("all are collected", r.number("#collected"), len(wanted))
+    r.open(ARCHIVE, "letter=o:hsa.letter.5377")
+    page.click("#letter .keep")
+    r.equal("and one more letter", r.number("#collected"), len(wanted) + 1)
+    page.click("#letter .keep")
+    r.equal("and given back", r.number("#collected"), len(wanted))
+    # The addresses of the published pages
+    r.open(ARCHIVE, "person=3305")
+    named = page.inner_text("#chosen button span")
+    r.check("a person who is only mentioned", "3305" not in named and "mentions" not in r.state(), named)
+    r.equal(
+        "their letters",
+        r.shown(),
+        sum("3305" in {p.get("id") for p in (x.get("mentions") or {}).get("persons") or []} for x in letters),
+    )
+    r.open(ARCHIVE, "place=2761369")
+    vienna = sum((x["place_sent"] or {}).get("geonames_id") in ("2761369", "2761368") for x in letters)
+    r.equal("both numbers of Vienna", (page.inner_text("#chosen button span"), r.shown()), ("Wien", vienna))
+
+
+def check_ends(r: Reader) -> None:
+    """The years are chosen at both ends of the axis by hand, with the keys and in words."""
+    page, letters = r.page, archive()
+    dated = Counter(int(x["date"][:4]) for x in letters if x["date"])
+
+    def years(name: str, first: int, last: int) -> None:
+        state = r.state()
+        seen = (
+            (int(state["start"][0]), int((state.get("end") or state["start"])[0])) if "start" in state else ()
+        )
+        r.equal(f"{name}, address", seen, (first, last))
+        r.equal(f"{name}, letters", r.shown(), sum(n for y, n in dated.items() if first <= y <= last))
+        fields = [int(page.input_value(f".year >> nth={i}")) for i in (0, 1)]
+        r.equal(f"{name}, fields", fields, [first, last])
+        values = page.evaluate("[...document.querySelectorAll('.grip')].map(e => Number(e.ariaValueNow))")
+        r.equal(f"{name}, handles", values, [first, last])
+
+    r.open(ARCHIVE)
+    whole = page.url
+    first, last = min(dated), max(dated)
+    r.equal(
+        "the ends of all letters",
+        [page.input_value(f".year >> nth={i}") for i in (0, 1)],
+        [str(first), str(last)],
+    )
+    grip = page.locator(".grip").first.bounding_box()
+    r.check("the handle is large enough", grip["width"] >= 24 and grip["height"] >= 24, grip)
+    y = grip["y"] + grip["height"] - 6
+    page.mouse.move(grip["x"] + 12, y)
+    page.mouse.down()
+    page.mouse.move(grip["x"] + 120, y, steps=6)
+    page.wait_for_timeout(150)
+    start = int(page.input_value(".year >> nth=0"))
+    r.check("the page follows the hand", start > first and r.shown() < len(letters), start)
+    r.equal("no step before the end", page.url, whole)
+    page.mouse.up()
+    years("dragged", start, last)
+    there = page.locator(".grip").first.bounding_box()
+    width = page.locator(".grip").last.bounding_box()["x"] - there["x"]
+    r.check(
+        "the handle stays under the hand", abs(there["x"] - grip["x"] - 108) <= width / (last - start), there
+    )
+    r.check("what is outside stays", page.is_visible("#persons .names"), "")
+    page.go_back()
+    r.until(f"location.href === {json.dumps(whole)}", "a drag is one step")
+    page.focus(".grip >> nth=1")
+    for _ in range(3):
+        page.keyboard.press("ArrowLeft")
+    page.keyboard.press("PageDown")
+    years("with the keys", first, last - 13)
+    # The cases of readFilterYears in docs/js/tests/test-selection.js
+    for side, typed, wanted in (
+        (0, "1900", (1900, last - 13)),
+        (1, "1912", (1900, 1912)),
+        (1, "1890", (1890, 1890)),
+        (0, "3000", (1890, 1890)),
+        (1, "", (1890, 1890)),
+        (1, "1899", (1890, 1899)),
+    ):
+        page.fill(f".year >> nth={side}", typed)
+        page.keyboard.press("Enter")
+        years(f"typed {typed!r}", *wanted)
+    page.focus(".grip >> nth=0")
+    page.keyboard.press("Home")
+    page.focus(".grip >> nth=1")
+    page.keyboard.press("End")
+    r.equal("both ends mean all years", (r.state(), r.shown()), ({}, len(letters)))
+
+
+def check_sorted(r: Reader) -> None:
+    """The large list can be sorted, keeps every letter and gives a letter back."""
+    page, letters = r.page, archive()
+    dates = {x["id"]: x["date"] or "" for x in letters}
+    count = sum(x["date"].startswith("1890") for x in letters if x["date"])
+    r.open(ARCHIVE, "start=1890")
+    page.click("#letters-head .grow")
+    r.equal("the list fills the page", r.state()["view"], ["letters"])
+
+    def column(name: str) -> list[str]:
+        return page.evaluate(
+            "n => [...document.querySelectorAll('#letters-list a')].sort((a, b) => parseFloat(a.parentNode.style.top) - parseFloat(b.parentNode.style.top)).map(a => a.children[n].textContent)",
+            {"person": 1, "place": 2}[name],
+        )
+
+    seen = r.listed()
+    r.equal("all letters of the year", (len(seen), len(set(seen))), (count, count))
+    begin = [f"{dates[key]}-01-01"[:10] for key in seen]
+    r.equal("by date", begin, sorted(begin))
+    page.click("#letters-sort a >> nth=0")
+    r.equal("in the other direction", r.state()["sort"], ["-date"])
+    seen = r.listed()
+    # A year alone stands before its days, and with equal days the order stays
+    r.check("the last day first", dates[seen[0]].startswith("1890-12"), dates[seen[0]])
+    for i, name in ((1, "person"), (2, "place")):
+        page.click(f"#letters-sort a >> nth={i}")
+        r.equal(f"by {name}", r.state()["sort"], [name])
+        up = column(name)
+        page.click(f"#letters-sort a >> nth={i}")
+        r.equal(f"by {name}, turned", r.state()["sort"], [f"-{name}"])
+        down = column(name)
+        order = "([list, sign]) => list.map(s => s.replace(/^Schuchardt → | → Schuchardt$/g, '')).every((s, i, all) => !i || s === 'ohne Ort' || sign * new Intl.Collator('de').compare(all[i - 1], s) <= 0)"
+        r.check(f"by {name}, order", page.evaluate(order, [up, 1]), up)
+        r.check(f"by {name}, other order", page.evaluate(order, [down, -1]), down)
+        r.check(f"by {name}, another beginning", up[0] != down[0], up[0])
+    before = r.state()
+    page.click("#letters-list a >> nth=3")
+    r.check("a letter opens from it", page.is_visible("#letter h2"))
+    page.keyboard.press("Escape")
+    r.until("new URLSearchParams(location.search).get('view') === 'letters'", "Escape leads back to it")
+    r.equal("with its order", r.state(), before)
+    page.click("#shrink")
+    r.until("!new URLSearchParams(location.search).has('view')", "and it closes")
+    r.equal("the choice stays", r.state()["start"], ["1890"])
+
+
+def check_topic_numbers(r: Reader) -> None:
+    """Topics count letters, not how often they are named, and stand in the order of their number."""
+    counts, names = Counter(), {}
+    for letter in archive():
+        for uri, label in {
+            (s["uri"], s["label"]) for s in (letter.get("mentions") or {}).get("subjects") or []
+        }:
+            counts[uri] += 1
+            names[uri] = label
+    r.open(ARCHIVE)
+    seen = r.page.locator("#topics .name").all_inner_texts()
+    r.check("three to five topics", 3 <= len(seen) <= 5, seen)
+    r.equal(
+        "their numbers",
+        [int(text.split()[-1]) for text in seen],
+        [n for _, n in counts.most_common(len(seen))],
+    )
+    r.equal("all topics", r.number("#topics .grow"), len(counts))
+    r.open(ARCHIVE, "view=topics")
+    rows = r.page.evaluate("""() => [...document.querySelectorAll('.names > div')].slice(0, 6).map(row =>
+      [row.firstChild.title.replace(/^Sprache /, ''), [...row.querySelectorAll('a')].reduce((all, a) => all + Number(a.textContent.replace('.', '')), 0)])""")
+    r.equal("both sides together", rows, [[names[uri], n] for uri, n in counts.most_common(6)])
+
+
 def check_archive(r: Reader) -> None:
+    check_topic_numbers(r)
     check_archive_lists(r)
     check_archive_places(r)
 
@@ -947,7 +1243,11 @@ PARTS: dict[str, Callable[[Reader], None]] = {
     **{f"labels{i + 1}": partial(check_labels, part=i, parts=LABELS) for i in range(LABELS)},
     "archive": check_archive,
     "dates": check_dates,
+    "ends": check_ends,
+    "keeping": check_keeping,
     "map": check_map,
+    "several": check_several,
+    "sorted": check_sorted,
     "steps": check_steps,
     "words": check_words,
 }
@@ -962,9 +1262,9 @@ MUTATIONS = [
     (
         "the line of topics marks no language",
         "archive",
-        "explorer.js",
-        "const word = topicWord(holding, topic.key);",
-        "const word = topic.name;",
+        "explorer-rows.js",
+        "name: topicWord(m.holding, topic.key)",
+        "name: topic.name",
     ),
     (
         "regions are missing from one number",
@@ -1006,7 +1306,7 @@ MUTATIONS = [
     (
         "letters missing from the list",
         "archive",
-        "explorer.js",
+        "explorer-list.js",
         "lines = chosen;",
         "lines = chosen.slice(1);",
     ),
@@ -1044,6 +1344,58 @@ MUTATIONS = [
         "explorer-model.js",
         "place.known >= n * ENOUGH && ",
         "place.known > 0 && ",
+    ),
+    (
+        "the plus replaces what was chosen",
+        "several",
+        "explorer.js",
+        "adding(m, page.state, patch)",
+        "after(m, page.state, patch)",
+    ),
+    (
+        "a chosen region counts all",
+        "archive",
+        "explorer.js",
+        "add(placeWord(m, word), sum(own),",
+        "add(placeWord(m, word), sum(areas) + sum(own),",
+    ),
+    (
+        "the number of a chosen region takes it back",
+        "archive",
+        "explorer.js",
+        "String(state.places) === String(patch.places)",
+        "false",
+    ),
+    (
+        "topics count twice",
+        "archive",
+        "explorer-rows.js",
+        "fitted(row.name, room, isBrief() ? ` ${number(row.hits)}`",
+        "fitted(row.name, room, isBrief() ? ` ${number(row.hits + 1)}`",
+    ),
+    (
+        "a typed year beyond the other end",
+        "ends",
+        "explorer-ends.js",
+        "years[0] > years[1] ? [year, year] : years",
+        "years",
+    ),
+    (
+        "a drag leaves many steps",
+        "ends",
+        "explorer-ends.js",
+        "page.preview({ ...page.state, ...patchOf(years), letter: null, list: false });",
+        "page.go({ ...page.state, ...patchOf(years), letter: null, list: false });",
+    ),
+    ("a year too far", "ends", "explorer-ends.js", "/ geo.w) - side", "/ geo.w) - side + 1"),
+    ("the letter leads to the small list", "sorted", "explorer.js", "[plain, { ...plain, view }]", "[plain]"),
+    ("the head sorts in one direction", "sorted", "explorer-list.js", "`-${sort}` : sort", "sort : sort"),
+    (
+        "the export forgets letters",
+        "keeping",
+        "explorer.js",
+        "listControls(data, Array.from(page.chosen,",
+        "listControls(data, Array.from(page.chosen.slice(1),",
     ),
     ("an unknown place is named", "dates", "explorer-letter.js", ".filter(isKnownPlace)", ""),
     (

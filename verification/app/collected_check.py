@@ -415,7 +415,7 @@ def run(base: str, name: str) -> list[str]:
         reader = Reader(browser, base, name, reduced_motion="reduce")
         try:
             PARTS[name](reader)
-        except Exception:  # a broken part is reported and the others still run
+        except Exception:  # noqa: BLE001 - a broken part is reported and the others still run
             reader.found.append(f"stopped at {reader.page.url}\n{traceback.format_exc(limit=-3)}")
         browser.close()
     print(f"{'BAD' if reader.found else 'ok '}  {name}, {reader.checks} checks")

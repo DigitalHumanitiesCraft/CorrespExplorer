@@ -35,14 +35,15 @@ export function suggestions(m, query) {
         if (count) found.push({ list: 'dates', name: span.from === span.to ? dateText(span.from) : t.explorer.span(dateText(span.from), dateText(span.to)), count, patch: { start: span.from, end: span.to } });
     }
     const patch = {
-        persons: key => ({ person: m.personAt.get(key) }), mentioned: key => ({ mention: key }), places: key => atPlace(key),
-        topics: key => ({ topic: key }), languages: key => ({ language: key })
+        persons: key => ({ persons: [m.personAt.get(key)] }), mentioned: key => ({ mention: key }), places: key => atPlace(key),
+        topics: key => ({ topics: [key] }), languages: key => ({ languages: [key] })
     };
     for (const { list, key, name, weight } of findEntries(m.holding, query).slice(0, MOST)) found.push({ list, name: list === 'topics' ? topicWord(m.holding, key) : name, count: weight, patch: patch[list](key) });
     return found;
 }
 
-export function createSearch(m, input, list, choose) {
+/** `add` joins an entry to the choice, which `isFurther(patch)` allows where one of its kind is chosen. */
+export function createSearch(m, input, list, { choose, add, isFurther }) {
     let options = [], active = 0;
     const show = () => {
         const query = input.value.trim();
@@ -52,8 +53,10 @@ export function createSearch(m, input, list, choose) {
         // Beside a long title the field stands so far right that the list has to begin before it
         list.style.left = `${Math.min(0, innerWidth - 16 - list.offsetWidth - input.getBoundingClientRect().left)}px`;
         list.replaceChildren(...options.map((option, i) => make('li', { id: `hit-${i}`, role: 'option', 'aria-selected': String(i === active),
-            on: { pointerdown: event => { event.preventDefault(); take(i); } } },
-        make('b', { title: option.name }, option.name), make('span', {}, t.explorer.kinds[option.list]), make('span', {}, number(option.count)))));
+            'aria-keyshortcuts': isFurther(option.patch) ? 'Shift+Enter' : null,
+            on: { pointerdown: event => { event.preventDefault(); take(i, Boolean(event.target.closest('.plus'))); } } },
+        make('b', { title: option.name }, option.name), make('span', {}, t.explorer.kinds[option.list]), make('span', {}, number(option.count)),
+        isFurther(option.patch) ? make('span', { class: 'plus', title: t.explorer.plus(option.name) }, '+') : null)));
         if (query && !options.length) list.append(make('li', { class: 'nothing', role: 'option', 'aria-disabled': 'true' }, t.explorer.nothing));
         if (options.length) {
             input.setAttribute('aria-activedescendant', `hit-${active}`);
@@ -61,11 +64,11 @@ export function createSearch(m, input, list, choose) {
         } else input.removeAttribute('aria-activedescendant');
     };
     const clear = () => { input.value = ''; active = 0; show(); };
-    const take = i => {
+    const take = (i, further) => {
         const option = options[i];
         if (!option) return;
         clear();
-        choose({ ...EMPTY, ...option.patch });
+        if (further && isFurther(option.patch)) add(option.patch); else choose({ ...EMPTY, ...option.patch });
     };
     input.addEventListener('input', () => { active = 0; show(); });
     input.addEventListener('focus', () => { if (input.value) show(); });
@@ -75,7 +78,7 @@ export function createSearch(m, input, list, choose) {
             event.preventDefault();
             active = (active + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
             show();
-        } else if (event.key === 'Enter') take(active);
+        } else if (event.key === 'Enter') take(active, event.shiftKey);
         else if (event.key === 'Escape' && input.value) { event.stopPropagation(); clear(); }
     });
     return {

@@ -2,18 +2,20 @@
 // holding does not know is left out, so the rest of a link still works.
 import { NONE, datePeriod } from './holding.js';
 import { BETWEEN, FROM, OPEN, PLACE_GROUPS, REST, TO, isDate, placesOf, viewpoint } from './explorer-model.js';
-import { EARTH, placeNumbers } from './explorer-geo.js';
+import { placeNumbers, readPlace } from './explorer-geo.js';
 
-/** Persons, topics and languages by key, the persons of the figure and the letter by number. */
+/** Topics, languages and places by key, the persons of the figure and the letter by number. */
 export const EMPTY = Object.freeze({
-    person: null, mention: null, places: Object.freeze([]), around: null, beyond: null, placeNumbers: null, topic: null, language: null,
-    direction: null, start: null, end: null, undated: false, letter: null, view: null, list: false
+    persons: Object.freeze([]), mention: null, places: Object.freeze([]), beyond: null, placeNumbers: null, topics: Object.freeze([]), languages: Object.freeze([]),
+    direction: null, start: null, end: null, undated: false, letter: null, view: null, list: false, sort: null
 });
 const DIRECTIONS = { from: FROM, to: TO, between: BETWEEN, open: OPEN };
 const PARTS = {
-    person: ['person'], mention: ['mention'], place: ['places', 'around', 'beyond'], topic: ['topic'], language: ['language'],
+    person: ['persons'], mention: ['mention'], place: ['places', 'beyond'], topic: ['topics'], language: ['languages'],
     direction: ['direction'], time: ['start', 'end', 'undated']
 };
+/** What the letters can be sorted by, a minus before it turns the order. */
+export const SORTS = ['date', 'person', 'place', 'language'];
 export const PART_NAMES = Object.keys(PARTS);
 const filled = value => (Array.isArray(value) ? value.length > 0 : value !== null && value !== false);
 export const hasPart = (state, part) => PARTS[part].some(key => filled(state[key]));
@@ -21,61 +23,72 @@ export const isChosen = state => PART_NAMES.some(part => hasPart(state, part));
 /** The values a part of the choice has when it is taken away. */
 export const without = part => Object.fromEntries(PARTS[part].map(key => [key, EMPTY[key]]));
 
-export const atPlace = (key, around = null) => ({ places: [key], around, beyond: null });
-export const beyondFrame = (step, box) => ({ places: [], around: null, beyond: [step, ...box] });
+/** A place, or with a step the circle of the map that stands around it. */
+export const atPlace = (key, around = null) => ({ places: [around === null ? key : `${key}@${around}`], beyond: null });
+export const beyondFrame = (step, box) => ({ places: [], beyond: [step, ...box] });
 export const inYears = (a, b = a) => ({ start: String(a), end: String(b), undated: false });
 export const UNDATED = Object.freeze({ start: null, end: null, undated: true });
 
+/** What every change of the choice has in common. */
+function settle(m, state, next, patch) {
+    next.letter = null;
+    // Without a central person the direction belongs to the one chosen person and goes with them
+    if (m.ego === null && String(next.persons) !== String(state.persons) && !('direction' in patch)) next.direction = null;
+    if (isChosen(next)) next.list = false;
+    return next;
+}
 /** What choosing something leads to. Choosing the same again takes it back. */
 export function after(m, state, patch) {
     const keys = Object.keys(patch);
-    const next = { ...state, ...patch, letter: null };
+    const next = { ...state, ...patch };
     if (keys.every(key => String(state[key]) === String(patch[key]))) for (const key of keys) next[key] = EMPTY[key];
-    // Without a central person the direction belongs to the chosen person and goes with them
-    if (m.ego === null && next.person !== state.person && !('direction' in patch)) next.direction = null;
-    if (isChosen(next)) next.list = false;
-    return next;
+    return settle(m, state, next, patch);
+}
+/** A further person, place, topic or language beside those already chosen. */
+export function adding(m, state, patch) {
+    const next = { ...state };
+    for (const [key, value] of Object.entries(patch)) if (Array.isArray(EMPTY[key])) next[key] = [...new Set([...state[key], ...value])];
+    return settle(m, state, next, patch);
+}
+/** The choice without one of its values. */
+export function removing(m, state, key, value) {
+    return settle(m, state, { ...state, [key]: state[key].filter(one => one !== value) }, {});
 }
 
 export function writeState(m, source, s) {
     return {
         source,
-        person: s.person === null ? null : m.people[s.person].key,
+        person: s.persons.map(p => m.people[p].key),
         mentions: s.mention,
         place: s.places,
-        around: s.around,
         beyond: s.beyond && s.beyond.join(','),
-        topic: s.topic,
-        'letter-language': s.language,
+        topic: s.topics,
+        'letter-language': s.languages,
         direction: s.direction === null ? null : Object.keys(DIRECTIONS).find(word => DIRECTIONS[word] === s.direction),
         start: s.start,
         end: s.end === s.start ? null : s.end,
         undated: s.undated ? 1 : null,
         letter: s.letter === null ? null : m.keys[s.letter],
         view: s.view,
-        list: s.list ? 1 : null
+        list: s.list ? 1 : null,
+        sort: s.sort
     };
 }
 
 export function readState(m, geo, query, views) {
     const s = { ...EMPTY };
-    const known = (name, map) => { const value = query.get(name); return value !== null && map.has(value) ? value : null; };
-    const person = known('person', m.personAt);
-    s.person = person === null ? null : m.personAt.get(person);
-    const mention = known('mentions', m.holding.persons);
-    if (mention !== null && m.holding.persons.get(mention).mentions.length) s.mention = mention;
-    s.topic = query.get('topic') === NONE && m.topics.length ? NONE : known('topic', m.topicAt);
-    const language = query.get('letter-language');
-    if (m.languageAt.has(language) || ((language === NONE || language === REST) && m.languages.length)) s.language = language;
+    const all = (name, isKnown) => [...new Set(query.getAll(name))].filter(isKnown);
+    s.persons = all('person', key => m.personAt.has(key)).map(key => m.personAt.get(key));
+    // Addresses of the published pages call everybody a person, also those who are only mentioned
+    const mention = query.get('mentions') ?? (s.persons.length ? null : query.get('person'));
+    if (m.holding.persons.get(mention)?.mentions.length) s.mention = mention;
+    s.topics = all('topic', key => m.topicAt.has(key) || (key === NONE && m.topics.length));
+    s.languages = all('letter-language', key => m.languageAt.has(key) || ((key === NONE || key === REST) && m.languages.length));
 
+    s.places = [...new Set(all('place', word => { const { key } = readPlace(m, word); return placesOf(m, key).length || (PLACE_GROUPS.includes(key) && key === NONE); })
+        .map(word => { const { key, around } = readPlace(m, word); return around === null ? key : `${key}@${around}`; }))];
     const beyond = (query.get('beyond') || '').match(/^(-?\d{1,2}),(-?\d{1,5}),(-?\d{1,5}),(-?\d{1,5}),(-?\d{1,5})$/);
-    s.places = [...new Set(query.getAll('place'))].filter(word => placesOf(m, word).length || (PLACE_GROUPS.includes(word) && word === NONE));
-    if (s.places.length === 1 && m.places[m.placeAt.get(s.places[0])]?.at) {
-        const around = query.get('around');
-        if (around === EARTH) s.around = EARTH;
-        else if (/^-?\d{1,2}$/.test(around || '')) s.around = Number(around);
-    }
-    if (!s.places.length && beyond && m.mapped) s.beyond = beyond.slice(1).map(Number);
+    if (beyond && m.mapped) s.beyond = beyond.slice(1).map(Number);
     s.placeNumbers = placeNumbers(m, geo, s);
 
     const start = query.get('start');
@@ -84,11 +97,13 @@ export function readState(m, geo, query, views) {
     else if (isDate(start) && isDate(end) && start.slice(0, 4) <= end.slice(0, 4) && datePeriod(start).start <= datePeriod(end).end
         && m.span && Number(end.slice(0, 4)) >= m.span[0] && Number(start.slice(0, 4)) <= m.span[1]) Object.assign(s, { start, end });
     const direction = DIRECTIONS[query.get('direction')];
-    if (direction !== undefined && viewpoint(m, s.person).side) s.direction = direction;
+    if (direction !== undefined && viewpoint(m, s.persons).side) s.direction = direction;
 
     const letter = query.get('letter');
     if (letter !== null && m.letterAt.has(letter)) s.letter = m.letterAt.get(letter);
     if (views.includes(query.get('view')) && s.letter === null) s.view = query.get('view');
     s.list = query.get('list') === '1' && !isChosen(s);
+    const sort = query.get('sort');
+    if (sort !== 'date' && SORTS.includes(sort?.replace(/^-/, ''))) s.sort = sort;
     return s;
 }

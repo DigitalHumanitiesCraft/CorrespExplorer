@@ -2,6 +2,8 @@
 import { subjectsByKey } from '../../js/utils.js';
 import { LANGUAGES, dateText, language, languageName, number, t } from './language.js';
 import { NONE, datePeriod, isoDay, spokenName, surname } from './holding.js';
+import { readPlace } from './explorer-geo.js';
+import { PART_NAMES, hasPart, removing, without } from './explorer-state.js';
 import { AREAS, AREAS_REST, BETWEEN, FROM, INEXACT, OPEN, REST, TO, UNMAPPED, UNMAPPED_REST } from './explorer-model.js';
 
 const shortDate = iso => {
@@ -79,26 +81,31 @@ export const directionWord = (m, person, direction) => ({
     [BETWEEN]: () => t.explorer.between, [OPEN]: () => t.explorer.oneSided
 })[direction]();
 
-function placeWord(m, state) {
-    const words = t.explorer;
-    if (state.beyond) return words.beyond;
+/** A chosen place, a group of places or a circle of the map. */
+export function placeWord(m, word) {
+    const words = t.explorer, { key, around } = readPlace(m, word);
     const names = { [NONE]: words.noPlace, [REST]: words.otherPlaces, [UNMAPPED]: words.unmapped, [UNMAPPED_REST]: words.unmappedRest, [AREAS]: words.areas, [AREAS_REST]: words.otherAreas, [INEXACT]: words.inexact };
-    return state.places.map(key => names[key] || (state.around === null ? m.places[m.placeAt.get(key)].name : words.around(m.places[m.placeAt.get(key)].name))).join(', ');
+    if (names[key]) return names[key];
+    const { name } = m.places[m.placeAt.get(key)];
+    return around === null ? name : words.around(name);
 }
 const yearsWord = ({ start, end }) => (start === end ? dateText(start) : start.length === 4 && end.length === 4 ? `${start}–${end}` : t.explorer.span(dateText(start), dateText(end)));
 export const undatedWord = m => (m.undatedDates ? t.explorer.unsure : t.explorer.undated);
 
-/** One part of the choice in words. */
-export function choiceWord(m, state, part) {
+/** Every chosen value in words, each with the state that is left without it. */
+export function choices(m, state) {
     const words = t.explorer;
-    switch (part) {
-    case 'person': return m.people[state.person].name;
-    case 'mention': return words.mentions(m.holding.nameOf(state.mention));
-    case 'place': return placeWord(m, state);
-    case 'topic': return state.topic === NONE ? words.noTopic : words.topic(topicWord(m.holding, state.topic));
-    case 'language': return state.language === NONE ? words.noLanguage : state.language === REST ? words.otherLanguages : languageWord(m, state.language);
-    case 'direction': return directionWord(m, state.person, state.direction);
-    default: return state.undated ? undatedWord(m) : yearsWord(state);
-    }
+    const each = (key, word) => state[key].map(value => ({ word: word(value), rest: removing(m, state, key, value) }));
+    const one = (part, word) => ({ word, rest: { ...state, ...without(part) } });
+    const inWords = {
+        person: () => each('persons', p => m.people[p].name),
+        mention: () => [one('mention', words.mentions(m.holding.nameOf(state.mention)))],
+        place: () => [...each('places', word => placeWord(m, word)), ...(state.beyond ? [{ word: words.beyond, rest: { ...state, beyond: null } }] : [])],
+        topic: () => each('topics', key => (key === NONE ? words.noTopic : words.topic(topicWord(m.holding, key)))),
+        language: () => each('languages', key => (key === NONE ? words.noLanguage : key === REST ? words.otherLanguages : languageWord(m, key))),
+        direction: () => [one('direction', directionWord(m, state.persons[0], state.direction))],
+        time: () => [one('time', state.undated ? undatedWord(m) : yearsWord(state))]
+    };
+    return PART_NAMES.filter(part => hasPart(state, part)).flatMap(part => inWords[part]().map((choice, i) => ({ part, isFurther: i > 0, ...choice })));
 }
 export const lettersWord = n => t.explorer.letters(n, number(n));
