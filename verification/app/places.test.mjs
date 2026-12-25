@@ -9,7 +9,7 @@ import { openHolding } from '../../docs/app/js/holding.js';
 import { locate } from '../../docs/app/js/places.js';
 
 const read = path => JSON.parse(fs.readFileSync(new URL(`../../docs/${path}`, import.meta.url), 'utf8'));
-const { places } = read('app/data/places.json');
+const { places, names } = read('app/data/places.json');
 const bare = () => {
     const data = expandArchive(read('data/hsa-compact.json'));
     for (const { place_sent: place } of data.letters) if (place) { delete place.lat; delete place.lon; }
@@ -45,4 +45,12 @@ test('the two numbers of Vienna become one place only with the table', () => {
     const viennas = data => [...openHolding(data).places.values()].filter(place => place.name === 'Wien').length;
     assert.equal(viennas(bare()), 2);
     assert.equal(viennas(archive), 1);
+});
+
+test('a place is known by the names of other editions, and by no name of another town', () => {
+    assert.deepEqual(names['2660646'], ['Geneva', 'Genf', 'Genève']);
+    for (const name of ['Vienna', 'Wien']) assert.ok(names['2761369'].includes(name));
+    // A file names Gmunden with the number of Vienna
+    assert.ok(!names['2761369'].includes('Gmunden'));
+    assert.ok(Object.keys(names).every(id => places[id]));
 });

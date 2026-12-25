@@ -146,7 +146,11 @@ Four tasks need more than two steps above their present median, and the logs sho
 
 The answer on the Portuguese topic is only partly correct because the page did not say how many letters have no topic. That is a fault of the page. The other partly correct answer leaves out the third most frequent correspondent on Georgian, which the question does not ask for.
 
-The results stand in `verification/evaluation/results/tasks-app-42d7c93.json`. The faults named here are repaired before the next check, and since the builders now know these tasks, the six unknown tasks weigh more in the final judgement.
+The results stand in `verification/evaluation/results/tasks-app-42d7c93.json`.
+
+After the faults were repaired, three other fresh testers solved the tasks on state c537bbe the same day, ten in English and five in German. 14 answers are correct, one is partly correct, and none contains a wrong conclusion. The runs took 104 steps in sum, and no task needs more than two steps above its present median. The task on the Portuguese topic took 13 steps against its limit of 12. The partly correct answer sets the beginning of the mentions of Leo Spitzer at 1912, although the data do not say when it was (`verification/evaluation/results/tasks-app-c537bbe.json`).
+
+Each task was solved by one tester per round, so both sums are single runs and no medians. The testers of the second round were told to do one action at a time, those of the first bundled some. Since the builders now know these tasks, the six unknown tasks weigh more in the final judgement.
 
 ## Results so far
 

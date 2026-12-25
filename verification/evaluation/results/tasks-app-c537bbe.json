@@ -1,0 +1,1081 @@
+{
+ "summary": {
+  "state": "app-c537bbe",
+  "runs": 15,
+  "correct": 14,
+  "partly": 1,
+  "wrong_conclusions": 0,
+  "steps_total": 104,
+  "median_steps": 6,
+  "sum_of_task_medians": 104,
+  "per_task": {
+   "t01": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     5
+    ]
+   },
+   "t02": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     11
+    ]
+   },
+   "t03": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     2
+    ]
+   },
+   "t04": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     7
+    ]
+   },
+   "t05": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     4
+    ]
+   },
+   "t06": {
+    "partly": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     14
+    ]
+   },
+   "t07": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     6
+    ]
+   },
+   "t08": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     13
+    ]
+   },
+   "t09": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     11
+    ]
+   },
+   "t10": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     4
+    ]
+   },
+   "t11": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     4
+    ]
+   },
+   "t12": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     9
+    ]
+   },
+   "t13": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     6
+    ]
+   },
+   "t14": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     4
+    ]
+   },
+   "t15": {
+    "correct": 1,
+    "wrong_conclusions": 0,
+    "steps": [
+     4
+    ]
+   }
+  }
+ },
+ "runs": {
+  "d-t02": {
+   "task": "t02",
+   "steps": 11,
+   "scrolls": 0,
+   "failed_steps": 0,
+   "answer": "Two of the four have no dated letter from 1915-1918 in this holding: Julien Vinson and Resurreccion Maria de Azkue. With Vinson the exchange pauses from 22 April 1914 to 4 July 1920, with Azkue from 21 October 1914 to 3 January 1921. Most letters were exchanged with Jakob Jud, 32 in these four years, counting both directions; Jose Leite de Vasconcelos follows with 3. One letter from Schuchardt to Azkue has no year, so for Azkue a letter from the war years cannot be ruled out entirely, and the holding shows only what has survived and been recorded, not what was actually written.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "1915-1918"
+     ],
+     "target": "Person, place of writing, topic, year"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "1915 to 1918\nDate\n878"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Vinson"
+     ],
+     "target": "Person, place of writing, topic, year"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Azkue"
+     ],
+     "target": "Person, place of writing, topic, year"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Leite de Vasconcelos"
+     ],
+     "target": "Person, place of writing, topic, year"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Escape"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "16"
+     ],
+     "target": "1915–1918\n✕"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Vinson, Julien"
+     ],
+     "target": "Person, place of writing, topic, year"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Vinson, Julien\nPerson\n57"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Azkue"
+     ],
+     "target": "Person, place of writing, topic, year"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Azkue y Aberasturi, Resurrección María de\nPerson\n37\n+"
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "Vinson und Azkue ohne datierten Brief, Jud mit 32 und Leite de Vasconcelos mit 3 stimmen alle; die genannten Randdaten der Lücken und der undatierte Brief an Azkue sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "d-t05": {
+   "task": "t05",
+   "steps": 4,
+   "scrolls": 0,
+   "failed_steps": 0,
+   "answer": "The holding records no letter by Christian Cornelius Uhlenbeck and none to him; the tool lists him as 'Person, only mentioned'. He is mentioned in 134 letters, dated from 1893 to the 1920s (3 without year): 42 written by Schuchardt and 92 written to Schuchardt. As a single writer Schuchardt himself mentions him most often (42 letters, 27 of them to Georges Lacombe); among the correspondents it is Georges Lacombe, with 35 letters, so the exchange between the two accounts for 62 of the 134 mentions, well ahead of the exchange with Julio de Urquijo (11). The most frequent topic of these letters is Basque (54). Note that a different person, Wilhelmina Maria Uhlenbeck, does appear as a correspondent with 5 letters, 4 of which mention him, and that no recorded letter does not prove that none was ever written.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Uhlenbeck"
+     ],
+     "target": "Person, place of writing, topic, year"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Uhlenbeck, Christian Cornelius\nPerson, only mentioned\n134"
+    },
+    {
+     "command": "click",
+     "args": [
+      "45"
+     ],
+     "target": "Lacombe, Georges 62"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Uhlenbeck"
+     ],
+     "target": "Person, place of writing, topic, year"
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "Kein Brief von oder an ihn, 134 Nennungen, Schuchardt 42 und Lacombe 35 stimmen, und Wilhelmina Maria Uhlenbeck wird ausdrücklich als andere Person getrennt; die Angaben zu Urquijo (11), Baskisch (54) und ihren 5 Briefen sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "d-t08": {
+   "task": "t08",
+   "steps": 13,
+   "scrolls": 0,
+   "failed_steps": 0,
+   "answer": "Not lost, but Portuguese clearly takes up less room in the correspondence after the 1880s. Of the 182 letters tagged with the topic Portuguese ('Portugiesisch'), 95 date from 1880-1889, 21 from 1890-1899 and 52 from 1900-1927 (10 are earlier, 4 undated); measured against all letters that have any topic, that is about 6 per cent in the 1880s, 2 per cent in the 1890s and under 2 per cent afterwards. The topic never disappears, however: 73 letters from 1890 onwards still touch it, up to the 1920s, with new or renewed partners such as Carolina Michaelis de Vasconcelos (13), Leo Spitzer (18) and Jose Leite de Vasconcelos (5), and Schuchardt's own surviving letters on it number 18 after 1889 against 12 in the 1880s. The peak in the early 1880s comes mostly from letters written to him (83 of 95), for example by Julius Cornu and Emil Metzger, so the numbers show the intensity of exchange rather than his personal interest. They are also incomplete, since 4,941 of the 11,576 letters have no topic and related tags such as Portuguese-based creoles are counted separately.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Portug"
+     ],
+     "target": "Person, place of writing, topic, year"
+    },
+    {
+     "command": "click",
+     "args": [
+      "4"
+     ],
+     "target": "language Portugiesisch\nTopic\n182"
+    },
+    {
+     "command": "type",
+     "args": [
+      "45",
+      "1890"
+     ],
+     "target": "First year"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "44",
+      "1899"
+     ],
+     "target": "Last year"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "39",
+      "1880"
+     ],
+     "target": "First year"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "17"
+     ],
+     "target": "Topic language Portugiesisch\n✕"
+    },
+    {
+     "command": "type",
+     "args": [
+      "45",
+      "1889"
+     ],
+     "target": "Last year"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "45",
+      "1927"
+     ],
+     "target": "Last year"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "95, 21 und 73 Briefe stimmen, die Prozentwerte passen zu den Bezugszahlen der Lösung, und die Antwort schließt nicht auf nachlassendes Interesse, weil die Zahlen den Austausch zeigen und 4.941 Briefe kein Thema haben; dass die Edition die Themen vergibt, steht nur mittelbar in „tagged“, und die Zahlen zu einzelnen Briefpartnern sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "d-t11": {
+   "task": "t11",
+   "steps": 4,
+   "scrolls": 0,
+   "failed_steps": 0,
+   "answer": "The holding records 41 letters with Geneva (listed as 'Genf') as place of writing: 38 to Schuchardt and 3 written by Schuchardt there in 1867 to Reinhold Köhler. Pauline Allamand wrote from there most often, with 15 letters, all to Schuchardt and in French, followed by Albert Sechehaye with 8 and Charles Bally with 7. Three of the 41 letters have no year. The count covers only letters whose place of writing is recorded; 576 letters in the whole holding have no place and 23 no exact place, so a few more could have come from Geneva.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Geneva"
+     ],
+     "target": "Person, place of writing, topic, year"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Genf"
+     ],
+     "target": "Person, place of writing, topic, year"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Genf\nPlace of writing\n41"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Genève"
+     ],
+     "target": "Person, place of writing, topic, year"
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "41 Briefe aus Genf und Pauline Allamand mit 15 stimmen; die Angaben zu Sechehaye (8), Bally (7) und den drei Briefen Schuchardts von 1867 sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "d-t14": {
+   "task": "t14",
+   "steps": 4,
+   "scrolls": 0,
+   "failed_steps": 0,
+   "answer": "This holding cannot say which topics Charlotte von Stein wrote to Goethe about: it states 'No topics recorded', and a letter record gives only date, place, language and persons mentioned, with a link to the edition where the letters themselves would have to be read. It records 84 letters from her to Goethe, dated 1776 to 1821, all written in Weimar and in German. The total of 89 letters shown under her name is higher because it also includes 4 letters not with Goethe and 1 letter without a recorded sender or recipient. The figure is what this holding records, not necessarily all she wrote; only one of the 84 is dated before 1794.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Stein, Charlotte"
+     ],
+     "target": "Person, place of writing, year"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Stein, Charlotte Albertine Ernestine von, geb. von Schardt\nPerson\n89"
+    },
+    {
+     "command": "click",
+     "args": [
+      "33"
+     ],
+     "target": "84"
+    },
+    {
+     "command": "click",
+     "args": [
+      "14"
+     ],
+     "target": "1794-08-25Stein, Charlotte Albertine Ernestine von, geb. von Schardt, Weimar"
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "84 Briefe stimmen, und die Themenfrage wird mit Verweis auf fehlende Themenangaben als hier nicht beantwortbar bezeichnet; Zeitraum, Schreibort und die Gesamtzahl 89 sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "e-t01": {
+   "task": "t01",
+   "steps": 5,
+   "scrolls": 1,
+   "failed_steps": 0,
+   "answer": "Ja: Die längste Unterbrechung unter den 71 verzeichneten Briefen dauerte rund acht Jahre, vom 30. Juni 1912 (Baudouin de Courtenay an Schuchardt, aus Sankt Petersburg) bis zum 7. Juli 1920 (wieder Baudouin de Courtenay an Schuchardt). Ob sich die beiden entzweit haben, lässt sich daraus nicht ablesen: Das Werkzeug zeigt nur, dass aus dieser Zeit kein Brief zwischen ihnen verzeichnet ist, nicht warum, und Briefe können auch verloren oder nicht erfasst sein. Einen Beleg für ein Zerwürfnis habe ich nicht gefunden; Baudouin schrieb 1920 und 1922 wieder, und Schuchardt erwähnte ihn in der Zwischenzeit in Briefen an Dritte (3.8.1913 an Urquijo, 16.9.1917 an Jud). Dass der Erste Weltkrieg in die Lücke fällt, ist eine naheliegende, hier aber nicht belegte Erklärung. Klären ließe sich das nur am Wortlaut der Briefe, vor allem der von 1912 und 1920.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Baudouin"
+     ],
+     "target": "Person, Schreibort, Thema, Jahr"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Baudouin de Courtenay, Jan\nPerson\n71"
+    },
+    {
+     "command": "click",
+     "args": [
+      "39"
+     ],
+     "target": "Längste Pause 8 Jahre, 30.6.1912 – 7.7.1920"
+    },
+    {
+     "command": "click",
+     "args": [
+      "33"
+     ],
+     "target": "Baudouin de Courtenay erwähnt in 34 Briefen"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "10",
+      "255",
+      "600"
+     ]
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "Die Pause vom 30.6.1912 bis 7.7.1920 stimmt, eine Entzweiung gilt ausdrücklich als nicht ablesbar und der Krieg nur als unbelegte Erklärung; die Erwähnungen in Briefen an Dritte (1913, 1917) und die Gesamtzahl 71 sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "e-t04": {
+   "task": "t04",
+   "steps": 7,
+   "scrolls": 0,
+   "failed_steps": 0,
+   "answer": "Nach den sicher datierten Briefen schrieb 1896 Hugo Schuchardt mehr: 13 Briefe an Teza gegenüber 2 von Teza an Schuchardt. Ganz sicher ist das nicht, denn 17 Briefe zwischen beiden sind ohne Jahr verzeichnet, und 16 davon stammen von Teza (1 von Schuchardt). Das Verhältnis würde sich aber erst umkehren, wenn mindestens 12 dieser 16 undatierten Teza-Briefe ins Jahr 1896 gehörten; das ist möglich, aber durch nichts im Werkzeug belegt. Die Aussage gilt außerdem nur für die im Archiv verzeichneten Briefe, nicht für verlorene oder nicht erfasste. Ich würde sie daher als wahrscheinlich, aber nicht als gesichert vertreten.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Teza"
+     ],
+     "target": "Person, Schreibort, Thema, Jahr"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Teza, Emilio\nPerson\n78"
+    },
+    {
+     "command": "type",
+     "args": [
+      "39",
+      "1896"
+     ],
+     "target": "Erstes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "40",
+      "1896"
+     ],
+     "target": "Letztes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "36"
+     ],
+     "target": "17\nohne Jahr"
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "13 Briefe Schuchardts gegen 2 von Teza stimmen, und die Unsicherheit wird mit den 16 undatierten Briefen Tezas begründet; der eine undatierte Brief Schuchardts ist mit der Lösung nicht prüfbar."
+   }
+  },
+  "e-t07": {
+   "task": "t07",
+   "steps": 6,
+   "scrolls": 0,
+   "failed_steps": 0,
+   "answer": "Am häufigsten kommt das Georgische in den 1890er Jahren vor: 64 der insgesamt 117 Briefe mit dem Thema „Sprache Georgisch“ stammen aus den Jahren 1890–1899, vor allem aus 1895 bis 1897 (2 der 117 sind ohne Jahr). Am meisten Briefe dazu gibt es mit Oszkar Asbóth, nämlich 11, alle von ihm an Schuchardt und alle erst nach 1900; es folgen Carl Lehmann-Haupt mit 8 und Emilio Teza mit 7. Innerhalb der 1890er Jahre liegen Dodgson, Teza und Friedrich Müller mit je 6 Briefen gleichauf. Gezählt sind Briefe, denen das Archiv dieses Thema zugewiesen hat; 4.941 der 11.576 Briefe haben gar kein Thema, die Zahlen sind daher Mindestwerte.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Georgisch"
+     ],
+     "target": "Person, Schreibort, Thema, Jahr"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Sprache Georgisch\nThema\n117"
+    },
+    {
+     "command": "type",
+     "args": [
+      "42",
+      "1890"
+     ],
+     "target": "Erstes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    },
+    {
+     "command": "type",
+     "args": [
+      "43",
+      "1899"
+     ],
+     "target": "Letztes Jahr"
+    },
+    {
+     "command": "key",
+     "args": [
+      "Enter"
+     ]
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "1890er Jahre mit 64 Briefen, insgesamt 117, Asbóth 11, Lehmann-Haupt 8 und Teza 7 stimmen alle; die Verteilung innerhalb der 1890er Jahre und die Datierung der Asbóth-Briefe nach 1900 sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "e-t10": {
+   "task": "t10",
+   "steps": 4,
+   "scrolls": 1,
+   "failed_steps": 0,
+   "answer": "Husserl schrieb an Brentano von zwei Orten: Halle (4 Briefe, 29.12.1886 bis 29.12.1892) und Göttingen (9 Briefe, 11.10.1904 bis 31.12.1913). Der Ortswechsel lässt sich mit diesen Briefen nur auf die Zeit zwischen dem 29. Dezember 1892 (letzter Brief aus Halle) und dem 11. Oktober 1904 (erster Brief aus Göttingen) eingrenzen, also auf knapp zwölf Jahre. Aus dieser Zwischenzeit ist kein Brief Husserls an Brentano verzeichnet, ein genauerer Zeitpunkt ist daraus nicht ablesbar. Schreiborte belegen zudem nur, wo die Briefe geschrieben wurden, nicht unmittelbar den Wohnsitz.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Husserl"
+     ],
+     "target": "Person, Schreibort, Jahr"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Husserl, Edmund\nPerson\n45"
+    },
+    {
+     "command": "click",
+     "args": [
+      "38"
+     ],
+     "target": "13"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "5",
+      "255",
+      "620"
+     ]
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "Halle bis 29.12.1892 und Göttingen ab 11.10.1904 stimmen, und ein genauerer Zeitpunkt gilt ausdrücklich als nicht ablesbar; die Briefzahlen (4 und 9) sowie das erste und letzte Datum sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "e-t13": {
+   "task": "t13",
+   "steps": 6,
+   "scrolls": 0,
+   "failed_steps": 0,
+   "answer": "Verzeichnet sind 13 Briefe Strickers an Rollett aus dem Jahr 1868: je einer im März, April, Mai, Juni und Juli, je zwei im August, September, November und Dezember; aus Januar, Februar und Oktober ist keiner verzeichnet. Wie viele Tage zwischen den beiden Augustbriefen lagen, lässt sich hier nicht beantworten, denn beide sind nur mit „August 1868“ ohne Tag datiert. Ein genauerer Tag müsste, falls überliefert, am Brief in der Edition geprüft werden. Der einzige Stricker-Brief ohne sicheres Jahr ist auf 1872–1873 eingegrenzt und ändert die Zahl für 1868 nicht.",
+   "path": [
+    {
+     "command": "click",
+     "args": [
+      "48"
+     ],
+     "target": "Stricker, Salomon"
+    },
+    {
+     "command": "at",
+     "args": [
+      "739",
+      "300"
+     ]
+    },
+    {
+     "command": "back"
+    },
+    {
+     "command": "click",
+     "args": [
+      "14"
+     ],
+     "target": "8.1868Stricker, Salomon → Rollett, Wien"
+    },
+    {
+     "command": "click",
+     "args": [
+      "18"
+     ],
+     "target": "8.1868"
+    },
+    {
+     "command": "click",
+     "args": [
+      "26"
+     ],
+     "target": "1\nohne sicheres Jahr"
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "13 Briefe mit richtiger Verteilung auf alle neun Monate sind genannt, und der Tagesabstand im August gilt wegen der nur monatsgenauen Datierung als nicht bestimmbar; der auf 1872–1873 eingegrenzte Brief ist mit der Lösung nicht prüfbar."
+   }
+  },
+  "f-t03": {
+   "task": "t03",
+   "steps": 2,
+   "scrolls": 0,
+   "failed_steps": 0,
+   "answer": "The archive records 70 letters from Alois Pogatscher to Hugo Schuchardt, the first dated 1 August 1882, the last from 1927. How often Schuchardt answered cannot be determined from this collection: no letter from Schuchardt to Pogatscher is recorded. That does not mean he never replied; his replies may be lost or kept elsewhere, and a correspondence of 70 letters over some 45 years makes replies plausible, though this is my inference and not something the tool shows.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Pogatscher"
+     ],
+     "target": "Person, place of writing, topic, year"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Pogatscher, Alois\nPerson\n70"
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "70 Briefe Pogatschers und kein verzeichneter Brief Schuchardts sind genannt, mit dem ausdrücklichen Vorbehalt, dass daraus kein Ausbleiben von Antworten folgt; erster und letzter Brief (1.8.1882, 1927) sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "f-t06": {
+   "task": "t06",
+   "steps": 14,
+   "scrolls": 0,
+   "failed_steps": 0,
+   "answer": "Of the 148 letters recorded as mentioning Leo Spitzer, the earliest is Schuchardt to Bogdan Petriceicu Hasdeu, Halle, 16 April 1874, but that is thirteen years before Spitzer was born, so the letter itself cannot speak of him. The next records are hardly evidence either: Gustav Koerting, 5 April 1893 (Spitzer was about five), Schuchardt to Elise Richter, 16 June 1903 and 22 July 1904, and Wilhelm Meyer-Luebke, 16 June 1905 (he was about 16 to 18); my inference is that such entries come from editorial notes or a wrong identification, which the tool does not explain. The first credible mention is Meyer-Luebke to Schuchardt, Baden-Baden, 21 February 1912, shortly after Spitzer's own first recorded letter to Schuchardt of 3 February 1912. So Schuchardt and his correspondents wrote about him, as far as the records show, from 1912 on, with two letters by Hermann Urtel in 1913 and regularly from 1915. The doubtful early cases would have to be checked in the text of the edition, which I have not read, and one further mentioning letter has no year.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Spitzer"
+     ],
+     "target": "Person, place of writing, topic, year"
+    },
+    {
+     "command": "click",
+     "args": [
+      "4"
+     ],
+     "target": "Spitzer, Leo\nmentioned\n148"
+    },
+    {
+     "command": "click",
+     "args": [
+      "19"
+     ],
+     "target": "1874-04-16Schuchardt → Hasdeu, Bogdan Petriceicu, Halle"
+    },
+    {
+     "command": "back"
+    },
+    {
+     "command": "click",
+     "args": [
+      "20"
+     ],
+     "target": "1893-04-05Körting, Gustav → Schuchardt, Kiel"
+    },
+    {
+     "command": "hover",
+     "args": [
+      "25"
+     ],
+     "target": "Leo Spitzer"
+    },
+    {
+     "command": "click",
+     "args": [
+      "53"
+     ],
+     "target": "Sources and licences"
+    },
+    {
+     "command": "click",
+     "args": [
+      "1"
+     ],
+     "target": "×"
+    },
+    {
+     "command": "at",
+     "args": [
+      "960",
+      "176"
+     ]
+    },
+    {
+     "command": "at",
+     "args": [
+      "972",
+      "185"
+     ]
+    },
+    {
+     "command": "at",
+     "args": [
+      "1014",
+      "185"
+     ]
+    },
+    {
+     "command": "click",
+     "args": [
+      "25"
+     ],
+     "target": "Leo Spitzer"
+    },
+    {
+     "command": "click",
+     "args": [
+      "16"
+     ],
+     "target": "mentioning Spitzer, Leo\n✕"
+    },
+    {
+     "command": "click",
+     "args": [
+      "44"
+     ],
+     "target": "Spitzer, Leo"
+    }
+   ],
+   "verdict": {
+    "result": "partly",
+    "wrong_conclusion": false,
+    "reason": "Der Brief an Hasdeu vom 16.4.1874 und seine Unmöglichkeit als echte Nennung sind richtig erkannt und mit dem Kommentar der Edition erklärt, doch statt den Beginn für nicht ablesbar zu erklären, setzt die Antwort ihn auf 1912 („from 1912 on“), wenn auch mit dem Vorbehalt „as far as the records show“ und dem Hinweis auf den ungelesenen Editionstext; die weiteren Einzelnennungen von 1893 bis 1915 sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "f-t09": {
+   "task": "t09",
+   "steps": 11,
+   "scrolls": 1,
+   "failed_steps": 0,
+   "answer": "In the recorded correspondence, Schuchardt's letter of 13 July 1884 (Graz, no. 40 of 205 between the two) was preceded by Cuervo's letter from Paris of 7 July 1884 and followed by Cuervo's letter from Paris of 17 July 1884. From 10 to 16 July 1884 the archive records three letters exchanged with others, all of them addressed to Schuchardt: Wilhelm Rullmann from Warmbad-Villach on 10 July, Moritz Trautmann from Bonn on 12 July, and Vinzenz Kratochwill from Vienna on 16 July. No letter from Schuchardt to anyone other than Cuervo is recorded for that week. This covers the letters held and dated in the archive; letters that are lost or carry no full date would not appear.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "13",
+      "July",
+      "1884"
+     ],
+     "target": "Person, place of writing, topic, year"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "13 July 1884\nDate\n1"
+    },
+    {
+     "command": "click",
+     "args": [
+      "12"
+     ],
+     "target": "1884-07-13Schuchardt → Cuervo, Rufino José, Graz"
+    },
+    {
+     "command": "click",
+     "args": [
+      "16"
+     ],
+     "target": "1884-07-07"
+    },
+    {
+     "command": "click",
+     "args": [
+      "17"
+     ],
+     "target": "1884-07-13"
+    },
+    {
+     "command": "click",
+     "args": [
+      "17"
+     ],
+     "target": "1884-07-17"
+    },
+    {
+     "command": "click",
+     "args": [
+      "16"
+     ],
+     "target": "1884-07-13"
+    },
+    {
+     "command": "click",
+     "args": [
+      "18"
+     ],
+     "target": "10 to 16 July 1884, 4 letters"
+    },
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "July",
+      "1884"
+     ],
+     "target": "Person, place of writing, topic, year"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "July 1884\nDate\n18"
+    },
+    {
+     "command": "scroll",
+     "args": [
+      "down",
+      "5",
+      "255",
+      "620"
+     ]
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "Die Nachbarbriefe Cuervos vom 7. und 17.7.1884 sowie Rullmann (10.7.), Trautmann (12.7.) und Kratochwill (16.7.) stimmen in Datum und Richtung; die Schreiborte und die Zählung 40 von 205 sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "f-t12": {
+   "task": "t12",
+   "steps": 9,
+   "scrolls": 0,
+   "failed_steps": 0,
+   "answer": "For most of her letters this cannot be said: of Elise Richter's 40 letters to Schuchardt in this archive, 36 are recorded without a place of writing. The four with a place come from Vienna (19 May 1917 and 2 February 1922), Bad Gastein (28 July 1923) and Rome (27 September 1926). Graz also appears as a place in the correspondence, but only for letters from Schuchardt to her. That she usually wrote from Vienna may be likely, but the recorded data do not show it, since only two letters name it.",
+   "path": [
+    {
+     "command": "type",
+     "args": [
+      "2",
+      "Richter"
+     ],
+     "target": "Person, place of writing, topic, year"
+    },
+    {
+     "command": "click",
+     "args": [
+      "3"
+     ],
+     "target": "Richter, Elise\nPerson\n70"
+    },
+    {
+     "command": "click",
+     "args": [
+      "32"
+     ],
+     "target": "40"
+    },
+    {
+     "command": "click",
+     "args": [
+      "12"
+     ],
+     "target": "3 places of writing"
+    },
+    {
+     "command": "hover",
+     "args": [
+      "11"
+     ],
+     "target": "Wien"
+    },
+    {
+     "command": "click",
+     "args": [
+      "11"
+     ],
+     "target": "Wien"
+    },
+    {
+     "command": "click",
+     "args": [
+      "13"
+     ],
+     "target": "+"
+    },
+    {
+     "command": "click",
+     "args": [
+      "15"
+     ],
+     "target": "+"
+    },
+    {
+     "command": "click",
+     "args": [
+      "6"
+     ],
+     "target": "4 letters"
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "36 von 40 Briefen ohne Ort sowie Wien 2, Bad Gastein 1 und Rom 1 stimmen, und Wien als üblicher Schreibort gilt ausdrücklich als nicht belegt; die Einzeldaten der vier Briefe sind mit der Lösung nicht prüfbar."
+   }
+  },
+  "f-t15": {
+   "task": "t15",
+   "steps": 4,
+   "scrolls": 0,
+   "failed_steps": 0,
+   "answer": "Bessel wrote more: 119 of the 193 letters recorded in this collection are from him, 74 from Gauss. The longest pause between two exactly dated letters lasted 1 year and 8 months, from 24 September 1835 to 28 May 1837; both of these letters are from Bessel in Königsberg. The next gap, 28 May 1837 to 4 January 1839, is slightly shorter. Two letters from Bessel carry no year, so it cannot be excluded that one of them falls into the pause, and the counts describe the recorded letters, not necessarily all that were written.",
+   "path": [
+    {
+     "command": "click",
+     "args": [
+      "47"
+     ],
+     "target": "Longest pause 1 year 8 months, 1835-09-24 – 1837-05-28"
+    },
+    {
+     "command": "click",
+     "args": [
+      "34"
+     ],
+     "target": "2\nwithout year"
+    },
+    {
+     "command": "click",
+     "args": [
+      "11"
+     ],
+     "target": "without year\n✕"
+    },
+    {
+     "command": "at",
+     "args": [
+      "942",
+      "327"
+     ]
+    }
+   ],
+   "verdict": {
+    "result": "correct",
+    "wrong_conclusion": false,
+    "reason": "Bessel 119 und Gauß 74 sowie die Pause vom 24.9.1835 bis 28.5.1837 stimmen; die zweitlängste Pause bis 4.1.1839 und die zwei Briefe Bessels ohne Jahr sind mit der Lösung nicht prüfbar."
+   }
+  }
+ }
+}

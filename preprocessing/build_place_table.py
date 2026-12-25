@@ -5,6 +5,10 @@ them up in the GeoNames export. Countries, regions and other areas carry their f
 a point in their middle is no place where a letter was written. Where the file writes the name of a
 town and the number means the canton or city state around it, the town is taken.
 
+A place is also found by its other names. Those are kept that a file uses for the number and GeoNames
+knows for it, with the main name of GeoNames, because its list of names alone is not reliable ("Genua"
+stands there for Geneva).
+
 The report beside the output lists what a person has to judge: numbers without coordinates, areas,
 and numbers that contradict the name in the file.
 
@@ -74,10 +78,14 @@ def plain(name: str) -> str:
     return re.sub(r"[^\w]", "", "".join(c for c in decomposed if not unicodedata.combining(c)))
 
 
+def parts_of(written: str) -> list[str]:
+    """The name as written, and its parts beside a comma, bracket or bar."""
+    return [written, *re.split(r"[,(/\[\];|?)]", written)]
+
+
 def same_name(written: str, known: set[str]) -> bool:
-    """Whether the written name, or a part of it before a comma or bracket, is a known name."""
-    parts = [written, *re.split(r"[,(/\[\];]", written)]
-    return any(plain(part) in known for part in parts if plain(part))
+    """Whether the written name, or a part of it, is a known name."""
+    return any(plain(part) in known for part in parts_of(written) if plain(part))
 
 
 def far(a: list, b: list, degrees: float = 1) -> bool:
@@ -157,6 +165,17 @@ def main() -> None:
         elif area:  # second-level divisions are mostly towns with their surroundings
             places[number].append(row[7])
 
+    other_names: dict[str, list[str]] = {}
+    for number in places:
+        row = rows[JOINED.get(number, number)]
+        known, names = names_of(row), {plain(row[1]): row[1]}
+        for name, _ in written(number).most_common():
+            for part in (part.strip() for part in parts_of(name)):
+                if plain(part) in known:
+                    names.setdefault(plain(part), part)
+        if len(names) > 1:
+            other_names[number] = sorted(names.values())
+
     # A number contradicts its name when the name fits another used number far away and not this one
     by_name: dict[str, list[str]] = {}
     for number in places:
@@ -175,11 +194,15 @@ def main() -> None:
         "license": "CC BY 4.0",
         "license_url": "https://creativecommons.org/licenses/by/4.0/",
         "retrieved": arguments.retrieved,
-        "format": "GeoNames number: [lat, lon] or, for an area, [lat, lon, feature code]",
+        "format": "GeoNames number: [lat, lon] or, for an area, [lat, lon, feature code]. "
+        "names: the names files and GeoNames use for a number, where there are several",
     }
     arguments.output.parent.mkdir(parents=True, exist_ok=True)
     arguments.output.write_text(
-        json.dumps({"meta": meta, "places": places}, ensure_ascii=False, separators=(",", ":")) + "\n",
+        json.dumps(
+            {"meta": meta, "places": places, "names": other_names}, ensure_ascii=False, separators=(",", ":")
+        )
+        + "\n",
         encoding="utf-8",
     )
 
