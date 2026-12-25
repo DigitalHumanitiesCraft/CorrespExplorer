@@ -26,6 +26,18 @@ export function describeHolding({ meta = {}, sourceInfo }) {
     };
 }
 
+/** Letters in the holdings they belong to. Those of a person come from several editions, each with its own licence and with
+    the name the letter has there. `entries` are pairs of key and letter. */
+export function byOrigin(data, entries) {
+    if (!data.origins) return [{ data, entries }];
+    const groups = new Map();
+    for (const [, { origin, file }] of entries) {
+        if (!groups.has(file)) groups.set(file, { data: data.origins.get(file), entries: [] });
+        groups.get(file).entries.push([origin.key, origin.letter]);
+    }
+    return [...groups.values()];
+}
+
 const isHolding = one => Boolean(one && typeof one.id === 'string' && typeof one.source === 'string' && one.meta && typeof one.meta === 'object'
     && Array.isArray(one.letters) && one.letters.every(entry => Array.isArray(entry) && typeof entry[0] === 'string' && entry[1] && typeof entry[1] === 'object'));
 

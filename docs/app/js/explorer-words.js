@@ -1,5 +1,5 @@
 // How a letter, a date and a chosen value are named, in the list, in the letter and in the choice.
-import { subjectsByKey } from '../../js/utils.js';
+import { isKnownPlace, isUnnamedPerson, letterRecipients, letterSenders, placeKey, subjectsByKey } from '../../js/utils.js';
 import { LANGUAGES, dateText, language, languageName, number, t } from './language.js';
 import { NONE, datePeriod, isoDay, spokenName, surname } from './holding.js';
 import { readPlace, readWay } from './explorer-geo.js';
@@ -45,7 +45,7 @@ function plainSpan({ date, dateTo }) {
 /** The date of a letter as exact as the source gives it. Dates the edition inferred stand in brackets. */
 export function letterDate(letter, { short = false } = {}) {
     const say = short ? shortDate : dateText, words = t.explorer;
-    if (!letter.date) return letter.dateText || words.noDate;
+    if (!letter.date) return letter.dateText ? asInferred({ inferred: letter.dateInferred }, letter.dateText) : words.noDate;
     const [date, dateTo] = plainSpan(letter);
     const text = letter.dateBound === 'notBefore' ? (short ? words.shortEarliest : words.atEarliest)(say(letter.date))
         : letter.dateBound === 'notAfter' ? (short ? words.shortLatest : words.atLatest)(say(letter.date))
@@ -67,7 +67,20 @@ export function correspondents(m, i, { one }, isBrief = false) {
     if (one === 'from' && from.length === 1 && from[0] === ego) return names(to);
     return `${names(from)} → ${names(to)}`;
 }
-export const placeName = (m, i) => (m.placeOf[i] === m.noPlace ? t.explorer.noPlace : m.places[m.placeOf[i]].name);
+export const placeName = (m, i) => (m.placeOf[i] === m.noPlace ? t.explorer.noPlace : asInferred(m.holding.letters[i].place_sent, m.places[m.placeOf[i]].name));
+/** What the edition inferred stands in brackets, as in its own headings. */
+const asInferred = (one, text) => (one?.inferred ? `[${text}]` : text);
+/** What of a letter the edition inferred and what it marks as uncertain, in words. */
+export function editorial(letter) {
+    const { details } = t.explorer;
+    const parts = [
+        [details.date, { inferred: letter.dateInferred, cert: letter.dateCertainty }], [details.place, letter.place_sent],
+        ...letterSenders(letter).map(one => [details.sender, one]), ...letterRecipients(letter).map(one => [details.recipient, one]),
+        ...(letter.places_received ?? []).map(one => [details.goal, one])
+    ].filter(([word, one]) => one && !(word === details.sender || word === details.recipient ? isUnnamedPerson(one) : word !== details.date && !isKnownPlace(one)));
+    const named = test => [...new Set(parts.filter(([, one]) => test(one)).map(([word]) => word))].join(', ');
+    return { inferred: named(one => one.inferred), unsure: named(one => one.cert && one.cert !== 'high') };
+}
 
 /** The language of a letter key, also where the source has none or the key stands for the remaining ones. */
 export function languageWord(m, key) {
@@ -113,7 +126,12 @@ export function wayWord(m, word) {
     return from ? `${from} → ${to}` : words.sentTo(to);
 }
 /** The places a letter went to, by name. */
-export const goalNames = (m, i) => m.goalsOf[i].map(p => m.places[p].name).join(', ');
+export const goalNames = (m, i) => goalsWith(m, i, name => name).join(', ');
+/** The places of receipt of a letter, each as `say(name, place)` and in brackets where the edition inferred it. */
+export function goalsWith(m, i, say) {
+    const guessed = new Set(m.holding.letters[i].places_received?.filter(one => one.inferred).map(one => m.placeAt.get(placeKey(one))));
+    return m.goalsOf[i].map(p => say(guessed.has(p) ? `[${m.places[p].name}]` : m.places[p].name, p));
+}
 const yearsWord = ({ start, end }) => (start === end ? dateText(start) : start.length === 4 && end.length === 4 ? `${start}–${end}` : spanText(start, end));
 export const undatedWord = m => (m.undatedDates ? t.explorer.unsure : t.explorer.undated);
 
@@ -123,8 +141,9 @@ export function choices(m, state) {
     const each = (key, word) => state[key].map(value => ({ word: word(value), rest: removing(m, state, key, value) }));
     const one = (part, word) => ({ word, rest: { ...state, ...without(part) } });
     const inWords = {
-        person: () => each('persons', p => m.people[p].name),
+        person: () => [...each('persons', p => m.people[p].name), ...(state.partner === null ? [] : [{ word: words.withPerson(m.people[state.partner].name), isFurther: false, rest: { ...state, partner: null } }])],
         mention: () => [one('mention', words.mentions(m.holding.nameOf(state.mention)))],
+        lack: () => [one('lack', words.lacks[state.lack])],
         place: () => [...each('places', word => placeWord(m, word)), ...(state.beyond ? [{ word: words.beyond, rest: { ...state, beyond: null } }] : [])],
         route: () => each('ways', word => wayWord(m, word)),
         topic: () => each('topics', key => (key === NONE ? words.noTopic : words.topic(topicWord(m.holding, key)))),

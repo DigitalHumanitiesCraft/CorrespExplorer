@@ -72,6 +72,7 @@ class Register {
 
 /**
  * Everything the views need about a holding.
+ * `isReceived` says whether a letter names who received it, which the writer can be as well.
  * `goals` are the places of receipt. `facts[i]` holds the keys of letter i, `rowOf` the exchanges with the letters of both directions.
  */
 export function openHolding({ meta, letters }) {
@@ -124,7 +125,7 @@ export function openHolding({ meta, letters }) {
         }
         return {
             senders: [...senders.keys()], parties: [...parties.keys()], mentioned: [...mentioned], place, goals: goalKeys,
-            topics: topicKeys, language, period: letterPeriod(letter)
+            topics: topicKeys, language, period: letterPeriod(letter), isReceived: recipients.size > 0
         };
     });
 

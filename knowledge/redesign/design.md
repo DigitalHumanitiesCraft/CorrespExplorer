@@ -266,6 +266,14 @@ Rückmeldungen und Antworten zum Atlas bis zum 24. Dezember 2026 gelten einer Se
 
 Die Sätze des Operators stehen hier wörtlich und vollständig, in der Folge, in der er sie gab, damit sie jeden Umbau überleben. Die Sätze vom 2026-11-14 stammen aus diktierten Eingaben, „Fuse“ ist als „Views“ zu lesen, „Staat“ als „Start“, Namen in eckigen Klammern sind ergänzt. Jeder Satz hat eine Zeile dazu, was daraus folgte und ob es am Bildschirm steht. „Am Bildschirm“ heißt bei den Einträgen vom November im Code am Stand `65ea4b8` vorhanden. Abgenommen hat der Operator nichts davon, seine Zustimmungen sind als solche genannt.
 
+### 2026-12-25, beim Schließen der Lücken
+
+> Lücken zuerst schließen
+
+> jetzt fidne ich schaut es wirklich gut aus
+
+Der erste Satz legte die Reihenfolge vor Phase 6 fest, der zweite galt der Seite während dieser Arbeit und ist keine Abnahme. Maßstab: none. Folge: Die Lücken sind geschlossen, ohne dass die Startseite dichter wurde. Was ein Bestand nicht verzeichnet, steht in einer Zeile unter der Karte, alle Zahlen dazu in „Quellen und Lizenzen“. Am Bildschirm noch nicht gesehen.
+
 ### 2026-12-25, zur ruhigeren Seite
 
 Diese Sätze schrieb der Operator in einer anderen Session. Sie wurden von dort weitergegeben, und der letzte wurde in deren Verlauf nachgelesen:

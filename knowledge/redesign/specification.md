@@ -99,7 +99,7 @@ Acceptance criterion: from a year on, the researcher reaches the letters by othe
 
 Status: proposal (agent), 2026-12-25. It takes up US-51.
 
-Today: partly. A period combines with mentions and with topics. Nothing in the application says that mentions are incomplete.
+Today: met. A period combines with mentions and with topics. Beside the letters that mention a person stands the number of letters without any recorded mention, and the help says that most editions record mentions only in part or not at all.
 
 Derivation: FR-03, FR-05, core questions 3 and 4.
 
@@ -115,7 +115,7 @@ Acceptance criterion: the researcher names beginning, longest pause and end of a
 
 Status: proposal (agent), 2026-12-24.
 
-Today: partly. For an exchange with the central person, and in a holding of two persons, the pause is named with its two days from half a year on. In a holding without a central person the exchange of two persons cannot be opened, because a second person widens the choice. The published version narrowed it to the letters between both.
+Today: met. The pause is named with its two days from half a year on. In a holding without a central person the rows of a chosen person are those they exchanged letters with, and a click opens the letters between both.
 
 Derivation: FR-04, FR-05, counting rule 9 in [data.md](data.md#counting-rules).
 
@@ -127,7 +127,7 @@ Acceptance criterion: for an exchange with one recorded side, the researcher say
 
 Status: proposal (agent), 2026-12-24.
 
-Today: partly. The empty side of the figure reads "keine verzeichnet", in a row only "keine". Where all letters of a holding go in one direction, as with the letters to Goethe, the missing side is not named.
+Today: met. The empty side of the figure reads "keine verzeichnet", in a row only "keine". Where all letters of a holding go in one direction, as with the letters to Goethe, the line below the map names the missing side.
 
 Derivation: FR-03, FR-04, core question 2.
 
@@ -171,7 +171,7 @@ Acceptance criterion: for a topic the researcher names the correspondents with m
 
 Status: proposal (agent), 2026-12-24.
 
-Today: partly. With a topic chosen, persons stand with their letters on it by year and by side. The number of all their letters is missing beside it, and nothing orders by share. The published version has both. Persons who are only mentioned in letters on the topic are not listed.
+Today: partly. With a topic chosen, persons stand with their letters on it by year and by side. The enlarged persons add the share, the letters without a topic and all letters of each, and order by number or by share. Persons who are only mentioned in letters on the topic are not listed.
 
 Derivation: FR-03, FR-05, core question 4, counting rule 7 in [data.md](data.md#counting-rules).
 
@@ -243,7 +243,7 @@ Acceptance criterion: the editor names the number of letters without year, witho
 
 Status: proposal (agent), 2026-12-24.
 
-Today: partly. Year, place, coordinates and topic are met. A missing sender or recipient is counted only as seen from a central or chosen person, and not where that person is the other side. Persons without an authority number are not counted, which the published version does.
+Today: met. The panel of sources lists the letters without year, place, coordinates, place of receipt, sender, recipient, topic, language and mentions, and the persons without an authority number, each number with the way to its letters. What a holding lacks altogether also stands in one line below the map.
 
 Derivation: FR-03, core question 7, [uncertainty](data.md#uncertainty).
 
@@ -255,7 +255,7 @@ Acceptance criterion: at an open letter with an inferred date or place, the rese
 
 Status: proposal (agent), 2026-12-25. It takes up US-39.
 
-Today: partly. An inferred date stands in brackets, and nothing explains them. An inferred place has no sign. Many files do not record the difference.
+Today: met. An inferred date and place stand in brackets, and the open letter names what the edition inferred and what it marks as uncertain, sender and recipient included. Many files do not record the difference, and some mark every value of every letter as inferred.
 
 Derivation: FR-03, [uncertainty](data.md#uncertainty).
 
@@ -299,7 +299,7 @@ Acceptance criterion: for a person they work on, the researcher names the editio
 
 Status: proposal (agent), 2026-12-25. Operator, 24 December 2026, asked for all holdings of correspSearch to be open to choice (FR-11).
 
-Today: met for the editions listed by correspSearch. The page offers no way to open the letters of one person from several editions together, which the published search does.
+Today: met for the editions listed by correspSearch. The letters of one person from all of them can be opened together, each with its edition and licence.
 
 Derivation: FR-11, [entry page](design.md#entry-page).
 
@@ -311,7 +311,7 @@ Acceptance criterion: without a click the researcher names the period, the main 
 
 Status: proposal (agent), 2026-12-24.
 
-Today: partly. Missing topics are named, missing languages and places of receipt are not, since FR-06 lets a part without data disappear while FR-03 wants missing data named. Which of the two gives way is open. No test has put this criterion to a reader.
+Today: built. A part without data disappears (FR-06), and one line below the map names what the holding does not record (FR-03). No test has put this criterion to a reader.
 
 Derivation: FR-01, FR-03, FR-06.
 
@@ -323,7 +323,7 @@ Acceptance criterion: the editor opens a CMIF file from their computer, reaches 
 
 Status: proposal (agent), 2026-12-24. Operator, 24 December 2026, asked that other CMIF data can be loaded (FR-11).
 
-Today: met for one file. An edition that consists of many files cannot be opened, which the published version can do.
+Today: met, for one file and for several opened together.
 
 Derivation: FR-06, FR-08, FR-11, NFR-04.
 

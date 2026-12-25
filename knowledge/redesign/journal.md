@@ -57,19 +57,10 @@ Not yet asked of the sources:
 - Whether the ways between places, now built, answer a question of researchers.
 - The final criteria on steps and on unknown tasks can only be checked when all parts are built.
 
-Behind the published version, found while writing the stories:
-
-- In a holding without a central person the letters between two persons cannot be chosen (US-58).
-- With a topic chosen, the number of all letters of a person is missing beside those on the topic, and nothing orders by share (US-62).
-- Nothing says that mentions are recorded incompletely (US-57).
-- Several files cannot be opened as one holding, although plan.md names Stefan Zweig Digital as a test holding (US-71).
-- The letters of one person from several editions cannot be opened together (US-69).
-- The number of persons without an authority number is not named (US-66).
-
 Open in the new application itself:
 
-- FR-03 wants missing data named, and FR-06 lets a part without data disappear. For languages and places of receipt nothing is said (US-70), nor for the missing side of a holding in one direction (US-59).
-- Letters without a recipient are not counted where the central person wrote them (US-66), an inferred place has no sign, and the brackets of an inferred date are not explained (US-73).
+- Persons who are only mentioned in letters on a topic are not listed (US-62).
+- Some editions mark every value of every letter as inferred, so brackets stand everywhere in their lists.
 
 Candidates for removal, not removed:
 
@@ -80,6 +71,18 @@ Candidates for removal, not removed:
 Not read: the chapter "Chronologies of the Republic of Letters" in Hotson and Wallnig (2019), which probably uses rows on a shared time axis.
 
 ## Entries
+
+### 2026-12-25 The gaps against the published version closed
+
+- Trigger: the operator's order "Lücken zuerst schließen", given before Phase 6.
+- Built: the letters between any two persons, the share of a topic with each person, several files and several editions as one holding, one line for what a holding does not record, the numbers of everything missing in the panel of sources, and what of a letter the edition inferred.
+- Found: only 21 of the 512 fetched files record mentions, and 20 of these leave them out for a part of their letters. The import kept the origin of an inferred place and date, but not of a person. "anonym" and "Anonymus" counted as the name of a person, so all anonymous letters of an edition belonged to one writer. An empty box below the map took the clicks meant for the choices above it.
+- Found: 38 editions give persons without a record the address `correspSearch.net/unknown`, and both the import and the counting script took it for one person. In the letters of Mathilde Franziska Anneke six people were one, in the edition of Wieland dozens. The published application has the same error until the release. The script for the entry data had stopped working when places by name were added.
+- Decided: a part without data disappears and one line names it, which settles FR-03 against FR-06. The line is a link to the numbers, and the map of the earth names two places instead of three, because the start view stood at the density limit.
+- Corrected: letters that mention only their own writer were counted as letters without mentions. The independent count of the check found it. An independent reviewer read the difference and found 22 faults, the worst of them a stop of the page when a person was chosen beside a central person, which no check had tried. A fresh viewer read the bars of a partner in the wrong direction, because they stood opposite to the figure above, and read "Sicheres Jahr 304" as the number of dated letters. All of this is corrected, and the checks now choose a person in every test holding.
+- Rejected: licences of several own files in a saved CMIF file. They are named in the panel, and the saved file states one only where all share it.
+- Changed: `docs/app/`, `docs/js/cmif-parser.js`, `docs/js/utils.js`, `preprocessing/build_entry.py`, `preprocessing/count_cmif_directory.py`, `verification/app/`, specification.md, data.md, architecture.md, design.md.
+- Evidence: parts `pairs`, `shares`, `joined` and `gaps` of `explorer_check.py`, each compared with a count of its own in the files, and their deliberate errors in the mutation run.
 
 ### 2026-12-25 Epics and stories put in order
 

@@ -1,10 +1,10 @@
 // The one page: an address without a source shows the entry, an address with one shows its letters.
 import { collection } from './collection.js';
 import { openHolding } from './holding.js';
-import { LANGUAGES, counted, firstLanguage, language, t, useLanguage } from './language.js';
+import { LANGUAGES, counted, firstLanguage, language, number, t, useLanguage } from './language.js';
 import { stateWithout } from './over.js';
 import { follow, go, href, onRoute, query } from './route.js';
-import { OWN_FILE, openFile, openSource } from './sources.js';
+import { OWN_FILE, openFiles, openSource } from './sources.js';
 
 const $ = id => document.getElementById(id);
 const NATIVE = { de: 'Deutsch', en: 'English' };
@@ -70,7 +70,7 @@ async function showCollected() {
 async function showAbout() {
     about ??= (await import('./about.js')).createAbout();
     // A holding that could not be opened has led back to the entry meanwhile
-    if (overNow() === 'about' && shownData) about.show(shownData);
+    if (overNow() === 'about' && shownData) about.show(shownData, page.gaps?.() ?? []);
 }
 
 async function showHelp() {
@@ -110,9 +110,9 @@ function frame() {
 }
 
 /** A link can name what the holding does not have. The page then shows the rest and says so. */
-function showExplorer() {
-    const unknown = page.show();
-    if (unknown) notice(unknown, true);
+function showExplorer(missing = []) {
+    const text = [missing.length && counted(t.shell.missing, missing.length) + missing.map(one => one.name).join(', '), page.show()].filter(Boolean).join(' ');
+    if (text) notice(text, true);
 }
 
 async function drawPage() {
@@ -126,16 +126,18 @@ async function drawPage() {
 
     const run = loading = new AbortController();
     notice(t.shell.loading);
+    // Only the letters of a person come from several editions
+    const progress = source.startsWith('person:') ? (read, all) => { if (loading === run) notice(t.shell.loadingEditions(number(read), number(all))); } : null;
     try {
         if (source === OWN_FILE && !own) throw Object.assign(new Error('own file'), { code: 'gone' });
-        const [create, data] = await Promise.all([PAGES.explorer(), source === OWN_FILE ? own : openSource(source, { signal: run.signal })]);
+        const [create, data] = await Promise.all([PAGES.explorer(), source === OWN_FILE ? own : openSource(source, { signal: run.signal, progress })]);
         const holding = openHolding(data);
         if (loading !== run) return;
         mount('explorer', create, { source, data, holding });
         opened = source;
         shownData = data;
         notice('');
-        showExplorer();
+        showExplorer(data.meta.files?.skipped);
     } catch (error) {
         if (loading !== run) return;
         console.warn(error);
@@ -173,11 +175,11 @@ async function draw() {
     if (over === 'help') await showHelp();
 }
 
-/** Reads a file of the reader and opens it. The letters never leave the browser. */
-async function openOwn(file) {
+/** Reads the files of the reader and opens them as one holding. The letters never leave the browser. */
+async function openOwn(files) {
     notice(t.shell.loading);
     try {
-        own = await openFile(file);
+        own = await openFiles([...files]);
         opened = drawn = null;
         go({ source: OWN_FILE });
     } catch (error) {

@@ -55,7 +55,7 @@ Every figure, list, export and collection uses the same functions.
 
 1. A person is identified by the authority number, then by the register number of the edition, then by the name. Persons with a name only are compared with mentions by a joined key, because 79 correspondents carry an identifier only where they are mentioned.
 2. A person counts once per letter and role. An exchange joins every named sender with every named recipient, once per letter.
-3. Placeholders such as "Unbekannt", "N. N.", "?" or "s. l." are no persons and no places. Their letters count, and their number is stated.
+3. Placeholders such as "Unbekannt", "Anonymus", "N. N.", "?" or "s. l." are no persons and no places. Their letters count, and their number is stated.
 4. A person counts as mentioned only on letters of which they are no party. "Only mentioned" means neither writing nor receiving anywhere in the holding.
 5. A place is identified by its GeoNames number, then by its name. Vienna has two numbers in the archive, 2761368 with 761 letters and 2761369 with 94. Both are counted for any question about Vienna. The code joins two numbers when the names are equal and the coordinates lie less than 0.3 degrees apart, so without coordinates they stay apart. The interface does not yet explain the sum.
 6. A topic is identified by its address. The same topic occurs under several spellings, and counting by label gives other numbers (Urquijo 141 by key and 125 by label for the Revue internationale des études basques).
@@ -65,10 +65,13 @@ Every figure, list, export and collection uses the same functions.
 10. A central person is someone involved in at least half of the letters. Without one there is no "from" and "to".
 11. A letter with several places of receipt belongs to the way to each of them and counts once in every sum. A letter that arrived where it was written has no way. Letters without a place of receipt and those whose place has no point are counted apart.
 12. Totals are counted from the letters and never read from the statistics in a file.
+13. Where the letters of a person or several files are opened together, a letter recorded in several editions counts once for each, and the number of such letters is named. Nothing is merged. Persons with numbers of different authority files stay apart, even with one name. Persons without any number are joined by an equal name, as rule 1 says for one holding, so two people of one name in two editions become one. A short number of an edition (`#p7`) is read together with its edition.
+14. A person has an authority record if any of their letters gives a number of GND, VIAF, Library of Congress, BnF, Wikidata or Kalliope. The register of an edition is none. The address `correspSearch.net/unknown` and an authority file without a number name nobody, and the people behind them are told apart by their names.
+15. Letters without recorded mentions are those whose entry names no mentioned person at all. An entry that names only the writer counts as recorded, although rule 4 lists nobody for it.
 
 ## Uncertainty
 
-The application shows the uncertainty the source states and adds none. Resolution (day, month, year, span), certainty (`@cert`) and origin (inferred by the edition) are separate facts. Exact values stay unmarked. Inferred values stand in square brackets. A year is called implausible when a gap of forty years or more separates less than a twentieth of the dated letters; it leaves the axis and is never corrected. Postmark, address and shelfmark are never treated as a sending place.
+The application shows the uncertainty the source states and adds none. Resolution (day, month, year, span), certainty (`@cert`) and origin (inferred by the edition) are separate facts. Exact values stay unmarked. Inferred dates and places stand in square brackets, and the open letter names every inferred or uncertain value. `@evidence` of any kind counts as inferred, every `@cert` other than `high` as uncertain. A year is called implausible when a gap of forty years or more separates less than a twentieth of the dated letters; it leaves the axis and is never corrected. Postmark, address and shelfmark are never treated as a sending place.
 
 An interval with only a start date can still look like an exact date, which is a known fault of the parser.
 

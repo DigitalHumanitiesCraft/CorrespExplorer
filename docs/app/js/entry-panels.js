@@ -2,6 +2,7 @@
 import { button, make } from './dom.js';
 import { keyOf, lastYear, natural, offAxis, titleOf } from './entry-model.js';
 import { counted, dateText, number, t } from './language.js';
+import { PERSON } from './joined.js';
 import { ARCHIVE } from './sources.js';
 import { follow, href } from './route.js';
 
@@ -121,7 +122,8 @@ function editionList(rows, state, { hint }) {
 }
 
 export const personPanel = (person, rows, state, { hint, back }) => ({
-    nodes: [closing(back), heading(person.name), facts(letters(person.letters), editions(rows.length)), editionList(rows, state, { hint })]
+    nodes: [closing(back), heading(person.name), facts(letters(person.letters), editions(rows.length)),
+        person.named || rows.length < 2 ? null : link({ source: `${PERSON}${person.key}` }, { class: 'go' }, t.entry.openAll), editionList(rows, state, { hint })]
 });
 
 export const undatedPanel = (rows, state, { hint, back }) => ({
@@ -139,8 +141,8 @@ export const periodPanel = (from, to, n, { back }) => ({
 /** typed keeps an address that could not be opened, so that it can be corrected. */
 export function ownPanel({ openOwn, openAddress, typed, back }) {
     const file = make('input', {
-        type: 'file', accept: '.xml,application/xml,text/xml', hidden: true, ariaLabel: t.entry.choose,
-        on: { change: () => { if (file.files[0]) openOwn(file.files[0]); } }
+        type: 'file', accept: '.xml,application/xml,text/xml', hidden: true, multiple: true, ariaLabel: t.entry.choose,
+        on: { change: () => { if (file.files.length) openOwn(file.files); } }
     });
     const address = make('input', { type: 'url', name: 'address', placeholder: t.entry.address, ariaLabel: t.entry.address, required: true, value: typed });
     return {

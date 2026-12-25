@@ -96,7 +96,7 @@ for (const target of [window, document]) {
   };
 }
 """
-NUMBERS = """() => [...document.querySelectorAll('#page a.n')].filter(a => a.offsetParent && !a.closest('#letter, #extent, #letters-sort, #pause'))
+NUMBERS = """() => [...document.querySelectorAll('#page a.n')].filter(a => a.offsetParent && !a.closest('#letter, #extent, #letters-sort, #pause, #lacking'))
   .map(a => ({ text: a.innerText.replace(/\\s+/g, ' '), href: a.href, on: a.closest('.on') !== null }))"""
 # Values in lists, keys and rows have no line at rest, a link that stands alone has one
 WRONG_LINES = """() => {
@@ -125,7 +125,7 @@ OVERLAP = """() => {
 
 
 # What stands where a name is missing, in the files used here
-UNNAMED = re.compile(r"^\W*$|^\W*(unbekannt|unknown|ukjent|anonym|N\.? ?N\.?)\W*$", re.IGNORECASE)
+UNNAMED = re.compile(r"^\W*$|^\W*(unbekannt|unknown|ukjent|anonym(us|a|ous)?|N\.? ?N\.?)\W*$", re.IGNORECASE)
 
 
 NO_PLACE = re.compile(r"^\[?(unbekannt|unknown|ohne ort|(o\.\s*o|s\.\s*l)\.|\?)\]?$", re.IGNORECASE)
@@ -509,6 +509,14 @@ def check_kind(r: Reader, names: list[str]) -> None:
             check_order(r, f"{name}, beside a choice")
             check_list_word(r, f"{name}, beside a choice", total)
         r.go(start)
+        # A click on a person, with nothing else chosen, shows their exchange everywhere
+        row = page.locator("#persons .names > div").first
+        if row.count() and page.is_visible("#persons"):
+            row.locator(".name").click()
+            r.until("document.querySelector('#chosen button') !== null", f"{name}, a chosen person")
+            key = r.state().get("person", [""])[0]
+            r.equal(f"{name}, letters of {key}", r.shown(), letters.count(person=key))
+            r.go(start)
         # Persons, places and languages of the page, counted in the file
         rows = page.evaluate(
             """() => [...document.querySelectorAll('.names > div')].flatMap(row => [...row.querySelectorAll('a')].map(a => [a.href, '']))"""
@@ -765,7 +773,12 @@ def check_pauses(r: Reader) -> None:
     page.click("#topics .name")
     r.equal("beside a chosen topic there is no word for none", page.locator("#topics .aside").count(), 0)
     r.open(r.source("only from the central person"))
-    r.equal("no topics", page.inner_text("#topics"), "Keine Themen verzeichnet")
+    r.equal("no topics", page.inner_text("#topics").strip(), "")
+    r.equal(
+        "what is missing is named",
+        page.inner_text("#lacking"),
+        "Nicht verzeichnet: Briefe an Goethe, Empfangsorte, Themen, Sprachen, Erwähnungen",
+    )
 
 
 def check_few_places(r: Reader) -> None:
@@ -784,7 +797,7 @@ def check_few_places(r: Reader) -> None:
     few = [(key, places) for key, places in lacking.items() if key and key != "3301" and len(places) == 1]
     for key, places in few[:6]:
         r.open(ARCHIVE, f"person={key}")
-        texts = r.page.locator("#unmapped a").all_inner_texts()
+        texts = r.page.locator("#unmapped a:not(#lacking)").all_inner_texts()
         [(place, count)] = places.items()
         r.check(f"person {key}, {place}", f"{place} {count}" in texts, texts)
     r.check("such persons were seen", len(few) > 3, len(few))
@@ -819,7 +832,7 @@ def check_archive_places(r: Reader) -> None:
         ("view=map", {**without, **{name: regions[name] for name in ranked[:3]}, **others}),
     ):
         r.open(ARCHIVE, query)
-        texts = r.page.locator("#unmapped a").all_inner_texts()
+        texts = r.page.locator("#unmapped a:not(#lacking)").all_inner_texts()
         seen = {
             re.sub(r" [\d.]+$", "", text): int(re.search(r"[\d.]+$", text)[0].replace(".", ""))
             for text in texts
@@ -833,14 +846,14 @@ def check_archive_places(r: Reader) -> None:
     )
     for key, count in [*numbers.items(), *single.items()][:6] + list(single.items())[-1:]:
         r.open(ARCHIVE, f"place={key}")
-        texts = r.page.locator("#unmapped a").all_inner_texts()
+        texts = r.page.locator("#unmapped a:not(#lacking)").all_inner_texts()
         r.check(f"place {key}, its line", len(texts) == 1 and texts[0].endswith(f" {count}"), texts)
         r.equal(f"place {key}, its letters", r.shown(), count)
         r.page.click("#unmapped a")
         r.equal(f"place {key}, where the number leads", r.shown(), count)
     key, other = list(numbers)[:2]
     r.open(ARCHIVE, f"place={key}&place={other}&place=2778067")
-    texts = [int(text.split()[-1]) for text in r.page.locator("#unmapped a").all_inner_texts()]
+    texts = [int(text.split()[-1]) for text in r.page.locator("#unmapped a:not(#lacking)").all_inner_texts()]
     r.equal("two regions beside a town", texts, [numbers[key], numbers[other]])
 
 
@@ -1685,6 +1698,361 @@ def check_ways(r: Reader) -> None:
     r.equal("no word about it", page.locator("#unmapped a[href*='route=']").count(), 0)
 
 
+def exchanges_of(path: Path) -> tuple[Counter, Counter]:
+    """Letters by writer and recipient, and for every two persons in either direction, by authority number."""
+    ways, pairs = Counter(), Counter()
+    for desc in (n for n in ET.parse(path).iter() if local(n) == "correspDesc"):
+        sides: dict[str, set[str]] = {"sent": set(), "received": set()}
+        for action in desc:
+            if local(action) == "correspAction" and action.get("type") in sides:
+                for node in action.iter():
+                    if local(node) in ("persName", "orgName") and not UNNAMED.search(text(node)):
+                        sides[action.get("type")].add(
+                            (node.get("ref") or text(node)).rstrip("/").rsplit("/", 1)[-1]
+                        )
+        found = {(a, b) for a in sides["sent"] for b in sides["received"] if a != b}
+        ways.update(found)
+        pairs.update({frozenset(one) for one in found})
+    return ways, pairs
+
+
+def check_pairs(r: Reader) -> None:
+    """Without a central person the letters between any two persons, counted in the file."""
+    page = r.page
+    for kind in ("no central person, many letters", "no central person, few letters"):
+        source = r.source(kind)
+        ways, pairs = exchanges_of(r.files[source])
+        for pair, letters in [pairs.most_common(1)[0], pairs.most_common()[len(pairs) // 3]]:
+            a, b = sorted(pair)
+            name = f"{kind}, {a} and {b}"
+            one, other = quote(a, safe=""), quote(b, safe="")
+            r.open(source, f"person={one}")
+            partners = sum(a in found for found in pairs)
+            r.equal(f"{name}, partners", r.number("#persons .rows-head"), partners)
+            r.open(source, f"person={one}&view=persons")
+            row = page.locator(f"#persons .names > div:has(a[href*='with={other}'])")
+            if row.count():
+                r.equal(
+                    f"{name}, what the person wrote and received",
+                    [text for text in row.locator("a").all_inner_texts()],
+                    [f"{ways[way]:,}".replace(",", ".") for way in ((a, b), (b, a)) if ways[way]],
+                )
+                row.locator(".name").click()
+            else:
+                r.open(source, f"person={one}&with={other}")
+            r.equal(f"{name}, state", (r.state().get("person"), r.state().get("with")), ([a], [b]))
+            r.equal(f"{name}, letters", r.shown(), letters)
+            sides = [page.locator(f"#{side} a").all_inner_texts() for side in ("up", "down")]
+            wanted = [[f"{ways[way]:,}".replace(",", ".")] if ways[way] else [] for way in ((a, b), (b, a))]
+            r.equal(f"{name}, both sides", sides, wanted)
+            r.check(f"{name}, none outside", page.locator("#outside a[href*='direction=']").count() == 0)
+            # Without the first person the other one stands alone, and without the other the first
+            page.locator("#chosen button").last.click()
+            r.equal(f"{name}, without the partner", r.state().get("with"), None)
+            r.open(source, f"person={one}&with={other}")
+            page.locator("#chosen button").first.click()
+            r.equal(
+                f"{name}, the partner alone", (r.state().get("person"), r.state().get("with")), ([b], None)
+            )
+    # The first row leads back to all letters of its person, however the reader came to the exchange
+    many = r.source("no central person, many letters")
+    r.open(many)
+    first = page.locator("#persons .names > div .name")
+    first.nth(0).click()
+    r.until("document.querySelectorAll('#chosen button').length === 1", "a person")
+    alone = (r.state(), r.shown())
+    first.nth(1).click()
+    r.until("document.querySelectorAll('#chosen button').length === 2", "and a partner")
+    first.nth(0).click()
+    r.until("document.querySelectorAll('#chosen button').length === 1", "the person again")
+    r.equal("back to all letters of the first person", (r.state(), r.shown()), alone)
+    # A number beside a chosen partner never takes the choice back
+    first.nth(1).click()
+    pair = {key: value[0] for key, value in r.state().items()}
+    r.open(many, f"person={pair['person']}&with={pair['with']}&direction=from&view=persons")
+    number = page.locator("#persons .names .on a").last
+    count = int(number.inner_text().replace(".", ""))
+    number.click()
+    r.until("!document.body.classList.contains('large')", "the number leads to the letters")
+    r.equal("the number of a chosen partner", (r.shown(), r.state().get("with")), (count, [pair["with"]]))
+    # Two persons who never wrote to each other are no exchange, and the letters of the first are left
+    names = [one for pair in pairs for one in pair]
+    stranger = next(one for one in names if one != names[0] and frozenset((one, names[0])) not in pairs)
+    r.open(source, f"person={quote(names[0], safe='')}&with={quote(stranger, safe='')}")
+    r.equal("no exchange", (page.is_visible("#notice"), page.locator("#chosen button").count()), (True, 1))
+
+
+def check_shares(r: Reader) -> None:
+    """With a topic chosen every person has the number of letters on it, without any topic and altogether."""
+    page, words = r.page, "http://lexvo.org/id/iso639-3/eus"
+    found: dict[str, Counter] = defaultdict(Counter)
+    for letter in archive():
+        topics = {s["uri"] for s in (letter.get("mentions") or {}).get("subjects") or []}
+        for person in (letter["sender"], letter["recipient"]):
+            if person and "Schuchardt, Hugo" not in person["name"] and not UNNAMED.search(person["name"]):
+                found[person["name"]].update({"all": 1, "bare": int(not topics), "on": int(words in topics)})
+    wanted = {name: count for name, count in found.items() if count["on"]}
+    rows = """() => [...document.querySelectorAll('#persons .names > div')].map(row => [row.firstChild.title,
+      ...[...row.querySelectorAll('a, .zero, .share')].map(e => e.textContent)])"""
+
+    def number(text: str) -> float:
+        return 0 if text == "keine" else float(text.replace(".", "").replace(",", ".").rstrip("\u00a0%"))
+
+    def share(name: str) -> float:
+        count = wanted[name]
+        return count["on"] / (count["all"] - count["bare"])
+
+    for order, key in (("", lambda name: wanted[name]["on"]), ("&order=share", share)):
+        r.open(ARCHIVE, f"view=persons&topic={quote(words, safe='')}{order}")
+        r.equal(f"persons on the topic {order}", r.number("#persons .rows-head"), len(wanted))
+        seen = page.evaluate(rows)[:8]
+        r.check(f"eight rows {order}", len(seen) == 8 and all(len(row) == 5 for row in seen), seen)
+        for name, on, part, bare, every in seen:
+            count = wanted[name]
+            r.equal(
+                f"{name}",
+                [number(on), number(bare), number(every)],
+                [count["on"], count["bare"], count["all"]],
+            )
+            r.check(f"{name}, share", abs(number(part) / 100 - share(name)) < 0.0051, (part, share(name)))
+        values = [key(name) for name, *_ in seen]
+        r.equal(f"the order {order}", values, sorted(map(key, wanted), reverse=True)[:8])
+    # Both orders are one click apart, and every number leads to its letters
+    page.click("#persons .rows-head a.side-word")
+    r.equal("back to the number", r.state().get("order"), None)
+    name = page.evaluate(rows)[0][0]
+    for i, count in enumerate((wanted[name]["on"], wanted[name]["bare"], wanted[name]["all"])):
+        r.open(ARCHIVE, f"view=persons&topic={quote(words, safe='')}")
+        page.locator("#persons .names > div").first.locator("a").nth(i).click()
+        r.equal(f"{name}, letters behind number {i}", r.shown(), count)
+    # Taking the topic away takes the order with it
+    r.open(ARCHIVE, f"view=persons&order=share&topic={quote(words, safe='')}")
+    page.click("#chosen button")
+    r.equal("no topic, no share", (r.state().get("order"), page.locator(".share").count()), (None, 0))
+
+
+def check_joined(r: Reader) -> None:
+    """The letters of a person from all editions, against the index that Python counted from the files."""
+    page = r.page
+    index = json.loads((ROOT / "docs/app/data/entry/persons.json").read_text(encoding="utf-8"))
+    key = "d-nb.info/gnd/118556312"
+    _, _, *entries = next(person for person in index["persons"] if person[0] == key)
+    wanted = {index["sources"][number]: letters for number, letters, _ in entries}
+    page.goto(f"{r.base}/app/?person={quote(key, safe='')}&lang=de")
+    page.click("#info .go")
+    page.wait_for_function(
+        "document.body.dataset.page === 'explorer' && document.querySelector('#extent').textContent",
+        timeout=60000,
+    )
+    r.equal("letters from all editions", r.shown(), sum(wanted.values()))
+    r.equal("both sides", sum(map(r.number, ("#up a", "#down a"))), sum(wanted.values()))
+    r.check("nothing is missing", not page.is_visible("#notice"), page.inner_text("#notice"))
+    # A letter in two editions: the same day, writer and recipients, all of them by authority number
+    seen: dict[tuple, list[str]] = defaultdict(list)
+    ends = (key, key.rsplit("/", 1)[-1])
+    for source in wanted:
+        for desc in (n for n in ET.parse(r.files[source]).iter() if local(n) == "correspDesc"):
+            sides: dict[str, list[str]] = {"sent": [], "received": []}
+            day = None
+            for action in desc:
+                if local(action) == "correspAction" and action.get("type") in sides:
+                    for node in action.iter():
+                        if local(node) in ("persName", "orgName"):
+                            sides[action.get("type")].append(
+                                (node.get("ref") or "").rstrip("/").rsplit("/", 1)[-1]
+                            )
+                        elif local(node) == "date" and action.get("type") == "sent" and not day:
+                            day = node.get("when")
+            parties = [*sides["sent"][:1], *sorted(sides["received"])]
+            if (
+                ends[1] in parties
+                and all(parties)
+                and len(parties) > 1
+                and re.fullmatch(r"\d{4}-\d\d-\d\d", day or "")
+            ):
+                seen[(day, *parties)].append(source)
+    twice = sum(len(found) for found in seen.values() if len(set(found)) > 1)
+    r.equal("letters in several editions", r.number("#origin span:last-child"), twice)
+    page.click("#sources")
+    page.wait_for_selector("#about-parts dd span")
+    names = page.locator("#about-parts dd span").all_inner_texts()
+    r.equal(
+        "letters of every edition",
+        sorted(
+            int(re.search(r"([\d.]+) Briefnachweise?$", text)[1].replace(".", ""))
+            for text in names[: len(wanted)]
+        ),
+        sorted(wanted.values()),
+    )
+    page.keyboard.press("Escape")
+    # A kept letter belongs to its edition, with the name it has there
+    page.click("#extent .more")
+    page.click("#letters-list a >> nth=0")
+    title, who = page.inner_text("#letter .choices a[href*='source=']"), page.inner_text("#letter h2")
+    page.click("#letter .keep")
+    page.click("#collected")
+    r.equal("the collected letter is with its edition", page.inner_text("#collection h2"), title)
+    page.click("#collection li a")
+    page.wait_for_function(
+        "title => document.querySelector('#head h1').textContent === title && document.querySelector('#letter h2')",
+        arg=title,
+        timeout=60000,
+    )
+    r.equal("the same letter in its edition", page.inner_text("#letter h2"), who)
+    r.check(
+        "no edition is named inside its own",
+        page.locator("#letter .choices", has_text="Edition").count() == 0,
+    )
+    # Several own files are one holding, one that cannot be read is named
+    files = [r.files[r.source(kind)] for kind in ("two persons", "two persons, a long pause")]
+    page.goto(f"{r.base}/app/?show=own&lang=de")
+    broken = {"name": "kaputt.xml", "mimeType": "application/xml", "buffer": b"no xml"}
+    page.set_input_files(
+        "input[type=file]",
+        [{"name": f.name, "mimeType": "application/xml", "buffer": f.read_bytes()} for f in files] + [broken],
+    )
+    page.wait_for_function(
+        "document.body.dataset.page === 'explorer' && document.querySelector('#extent').textContent",
+        timeout=60000,
+    )
+    count = sum(sum(local(n) == "correspDesc" for n in ET.parse(f).iter()) for f in files)
+    r.equal("letters of both files", r.shown(), count)
+    r.check(
+        "the file without letters is named",
+        "kaputt.xml" in page.inner_text("#notice"),
+        page.inner_text("#notice"),
+    )
+    r.check(
+        "it is no part of the title",
+        "kaputt" not in page.inner_text("h1 >> nth=0"),
+        page.inner_text("h1 >> nth=0"),
+    )
+
+
+def lacks_of(path: Path) -> Counter:
+    """How many letters of a file name no sender, no recipient, no place of receipt and no other person."""
+    found = Counter()
+    for desc in (n for n in ET.parse(path).iter() if local(n) == "correspDesc"):
+        sides: dict[str, list[ET.Element]] = {"sent": [], "received": []}
+        for action in desc:
+            if local(action) == "correspAction" and action.get("type") in sides:
+                sides[action.get("type")] += action.iter()
+        people = {
+            side: [n for n in nodes if local(n) in ("persName", "orgName") and not UNNAMED.search(text(n))]
+            for side, nodes in sides.items()
+        }
+        goals = [
+            n
+            for n in sides["received"]
+            if local(n) == "placeName" and text(n) and not NO_PLACE.search(text(n))
+        ]
+        notes = [n.get("type") or "" for n in desc.iter() if local(n) == "ref"]
+        found.update(
+            {
+                "ohne Absender": not people["sent"],
+                "ohne Empfänger": not people["received"],
+                "ohne Empfangsort": not goals,
+                "ohne Erwähnungen": not any("mentionsPerson" in kind for kind in notes),
+            }
+        )
+    return found
+
+
+GAPS = "() => Object.fromEntries([...document.querySelectorAll('#about-parts dl')].slice(1, -1).flatMap(dl => [...dl.querySelectorAll('dt')].map(dt => [dt.textContent, dt.nextElementSibling.textContent])))"
+
+
+def check_gaps(r: Reader) -> None:
+    """What a holding does not record is named, counted, and every number leads to its letters."""
+    page, letters = r.page, archive()
+
+    def number(said: str, total: int) -> int:
+        return total if said == "alle Briefe" else int(said.split()[0].replace(".", ""))
+
+    bare = {
+        person["name"]
+        for x in letters
+        for person in (x["sender"], x["recipient"])
+        if person and not person.get("id") and not UNNAMED.search(person["name"])
+    }
+    wanted = {
+        "ohne Ort": sum(
+            not x["place_sent"] or bool(NO_PLACE.search(x["place_sent"]["name"])) for x in letters
+        ),
+        "ohne Empfangsort": len(letters),
+        "ohne Thema": sum(not (x.get("mentions") or {}).get("subjects") for x in letters),
+        "ohne Erwähnungen": sum(not (x.get("mentions") or {}).get("persons") for x in letters),
+        "ohne Normdaten": len(bare),
+    }
+    r.open(ARCHIVE)
+    r.equal("the line of the archive", page.inner_text("#lacking"), "Nicht verzeichnet: Empfangsorte")
+    page.click("#lacking")
+    page.wait_for_selector("#about-parts dl:nth-of-type(3) dd")
+    seen = page.evaluate(GAPS)
+    for name, count in wanted.items():
+        r.equal(f"archive, {name}", number(seen.get(name, "0"), len(letters)), count)
+    r.check(
+        "nothing else is said to be missing",
+        "ohne Absender" not in seen and "ohne Empfänger" not in seen,
+        seen,
+    )
+    letters_of = sum(any(p and p["name"] in bare for p in (x["sender"], x["recipient"])) for x in letters)
+    page.click("#about-parts dd a[href*='without=record']")
+    r.equal("letters of persons without a record", r.number("#letters-count"), letters_of)
+    r.equal("their rows", r.number("#persons .rows-head"), len(bare))
+    page.go_back()
+    r.until("document.querySelector('#about').open", "back to the numbers")
+    page.keyboard.press("Escape")
+    r.open(ARCHIVE, "without=mention")
+    r.equal("letters without mentions", r.shown(), wanted["ohne Erwähnungen"])
+    r.open(ARCHIVE, "mentions=71397982")
+    r.equal("beside a mention", page.inner_text("#chosen .silent"), "nicht erfasst in 5.025")
+
+    for kind in (
+        "https://correspsearch.net/storage/assing/band1.xml",
+        r.source("two persons"),
+        r.source("letters between others, late years"),
+    ):
+        found, total = lacks_of(r.files[kind]), 0
+        r.open(kind)
+        total = r.shown()
+        r.open(kind, "show=sources")
+        page.wait_for_selector("#about-parts dl:nth-of-type(3) dd")
+        seen = page.evaluate(GAPS)
+        for name in ("ohne Absender", "ohne Empfänger", "ohne Empfangsort", "ohne Erwähnungen"):
+            r.equal(f"{kind}, {name}", number(seen.get(name, "0"), total), found[name])
+        for name in [one for one, said in seen.items() if said != "alle Briefe"]:
+            r.open(kind, "show=sources")
+            page.wait_for_selector("#about-parts dl:nth-of-type(3) dd")
+            page.locator("#about-parts dt", has_text=re.compile(f"^{name}$")).locator("+ dd a").first.click()
+            if name == "ohne Normdaten":
+                r.equal(
+                    f"{kind}, rows without a record", r.number("#persons .rows-head"), number(seen[name], 0)
+                )
+            else:
+                r.equal(f"{kind}, letters behind {name}", r.number(), number(seen[name], total))
+
+    # An address that stands for unknown persons joins nobody. Six women and men share it here
+    anneke = "https://correspsearch.net/storage/anneke.xml"
+    names = {
+        text(node)
+        for node in ET.parse(r.files[anneke]).iter()
+        if local(node) == "persName" and "unknown" in (node.get("ref") or "")
+    }
+    r.open(anneke, "view=persons")
+    rows = page.locator("#persons .names .name").evaluate_all("all => all.map(row => row.title)")
+    r.equal("persons behind one address", sorted(names - set(rows)), [])
+    r.check("there are several", len(names) > 5, names)
+
+    # A letter whose date, place and writer the edition inferred says so
+    r.open("https://correspsearch.net/storage/schwestern_im_geiste_II.xml", "list=1")
+    page.locator("#letters-list li a").first.click()
+    page.wait_for_selector("#letter .facts")
+    said = page.locator("#letter .choices", has_text="Erschlossen").inner_text().replace("\n", " ")
+    r.equal("what was inferred", said, "Erschlossen Datum, Schreibort, Absender, Empfänger")
+    facts = page.inner_text("#letter .facts")
+    r.check("in brackets", facts.count("[") == 2 and facts.count("]") == 2, facts)
+
+
 def check_dates(r: Reader) -> None:
     """A period of a whole year or month reads as that, and a name for no place is none."""
     r.open(r.source("two persons, no map, one year"))
@@ -1714,16 +2082,120 @@ PARTS: dict[str, Callable[[Reader], None]] = {
     "colours": check_colours,
     "dates": check_dates,
     "ends": check_ends,
+    "gaps": check_gaps,
+    "joined": check_joined,
     "keeping": check_keeping,
     "map": check_map,
+    "pairs": check_pairs,
     "pauses": check_pauses,
     "several": check_several,
+    "shares": check_shares,
     "sorted": check_sorted,
     "steps": check_steps,
     "ways": check_ways,
     "words": check_words,
 }
 MUTATIONS = [
+    (
+        "an exchange beside the central person stops the page",
+        "kinds1",
+        "explorer-model.js",
+        "const [a, b] = persons.map(one => m.personAt.get(one));",
+        "const [a, b] = persons.map((one, i) => i && m.ego !== null ? undefined : m.personAt.get(one));",
+    ),
+    (
+        "a row keeps its first meaning",
+        "pairs",
+        "explorer-rows.js",
+        "page.choose(d3.select(event.currentTarget.parentNode).datum().patch)",
+        "page.choose(row.patch)",
+    ),
+    (
+        "a missing recipient is not seen",
+        "gaps",
+        "holding.js",
+        "isReceived: recipients.size > 0",
+        "isReceived: true",
+    ),
+    (
+        "persons without a record",
+        "gaps",
+        "explorer-model.js",
+        "filter(key => !known.has(key))",
+        "filter(key => known.has(key))",
+    ),
+    (
+        "the lack of mentions",
+        "gaps",
+        "explorer-model.js",
+        "!m.holding.letters[i].mentions?.persons?.length",
+        "!m.holding.facts[i].topics.length",
+    ),
+    (
+        "an inferred place without a sign",
+        "gaps",
+        "explorer-letter.js",
+        "f.place !== NONE && letter.place_sent.inferred",
+        "false",
+    ),
+    (
+        "the missing side is silent",
+        "pauses",
+        "explorer.js",
+        "about !== null && (one === 'to'",
+        "false && (one === 'to'",
+    ),
+    (
+        "letters of others in the editions of a person",
+        "joined",
+        "joined.js",
+        "if (![...letterSenders(letter), ...letterRecipients(letter)].some(isPerson)) return;",
+        "",
+    ),
+    (
+        "a kept letter belongs to the person",
+        "joined",
+        "collection.js",
+        "if (!data.origins) return",
+        "if (true) return",
+    ),
+    ("only the first of several files", "joined", "sources.js", "files.length > 1 ?", "files.length > 9 ?"),
+    (
+        "letters without topics lower the share",
+        "shares",
+        "explorer-rows.js",
+        "share: on / (all - bare || 1)",
+        "share: on / (all || 1)",
+    ),
+    ("the order by share", "shares", "explorer-rows.js", "b.share - a.share || ", ""),
+    (
+        "a share without a topic",
+        "shares",
+        "explorer-state.js",
+        "if (!hasShare(next)) next.byShare = false;",
+        "",
+    ),
+    (
+        "a second person widens the choice",
+        "pairs",
+        "explorer-model.js",
+        "if (state.partner !== null) among(",
+        "if (state.partner === -1) among(",
+    ),
+    (
+        "the numbers of a partner change sides",
+        "pairs",
+        "explorer-rows.js",
+        "side[i] = m.holding.facts[i].senders.includes(key) ? FROM : TO;",
+        "side[i] = m.holding.facts[i].senders.includes(key) ? TO : FROM;",
+    ),
+    (
+        "the partner is forgotten with the first person",
+        "pairs",
+        "explorer-state.js",
+        "if (!next.persons.length) next.persons = [next.partner];",
+        "",
+    ),
     (
         "a way counts in both directions",
         "ways",
@@ -2093,6 +2565,10 @@ def main() -> int:
         return 2
     manifest = json.loads((arguments.files / "manifest.json").read_text(encoding="utf-8"))
     files = {url: arguments.files / record["file"] for url, record in manifest.items() if record.get("file")}
+    # A browser writes the name of a host in small letters
+    files |= {
+        re.sub(r"^https?://[^/]+", lambda host: host[0].lower(), url): path for url, path in files.items()
+    }
     titles = {
         kind: next(
             (url for url, record in manifest.items() if " ".join(record["title"].split()).startswith(kind)),

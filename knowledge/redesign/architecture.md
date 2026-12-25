@@ -39,7 +39,8 @@ The application is one document, `docs/app/index.html`, with two pages. An addre
 |---|---|
 | `app.js` | mounts a page, opens sources, shows loading and errors, header and footer |
 | `route.js` | the address as state, steps forward and back, links that work inside the page |
-| `sources.js` | opens the archive, a web address, a packed copy or a file of the reader through the import of the published application |
+| `sources.js` | opens the archive, a web address, a packed copy or one or several files of the reader through the import of the published application |
+| `joined.js` | reads the editions that hold letters of one person and joins these letters into one holding. Every letter keeps its edition, its licence and its key there, and its address in the joined holding is made of both |
 | `archive.js`, `copies.js`, `places.js` | the compact archive, the packed copies, coordinates from the place table |
 | `holding.js` | identities, exchanges, choice, counts, neighbours, without the page or a language |
 | `entry*.js` | the entry: data and search, arrangement and drawing of the persons along time, the panels on the left |
@@ -83,7 +84,7 @@ Two faults are repaired on the way. The key that joins mentions with corresponde
 
 ## Addresses
 
-A link holds the source of the holding, the choice, the enlarged part, the open letter and the language. Persons, places and topics stand in it by their authority or name, never by a position in the data. A value the holding does not know is named in a message, and the rest is shown. `route` holds a way as two places joined by `~`, without the first it means every letter to the second. A file of the reader stands in the address only as `source=file`, because no link can carry it. Every choice is one step back. The language chosen last stays on the way back.
+A link holds the source of the holding, the choice, the enlarged part, the open letter and the language. Persons, places and topics stand in it by their authority or name, never by a position in the data. A value the holding does not know is named in a message, and the rest is shown. `route` holds a way as two places joined by `~`, without the first it means every letter to the second. `source=person:` with an authority record opens the letters of a person from all editions. `with` names the second person of an exchange where no central person exists, `order=share` the order by the share of a topic, `without` the letters that lack a sender, a recipient, mentions or an authority record. A file of the reader stands in the address only as `source=file`, because no link can carry it. Every choice is one step back. The language chosen last stays on the way back.
 
 Old addresses are translated by one tested function, `fromOldAddress` in `old-links.js`. No page calls it before the release, when the old pages become redirects. `person` and `partner` lead to the exchange, `subject`, `place`, `receiving`, `langs` and the year parameters to the corresponding choice, `letter` to the open letter, `view=map` and the place views to the map, `view=topics` to rows by topic, the comparison to its persons as rows, and removed views to the whole holding with the same choice. The pages `compare.html`, `briefwechsel.html`, `wissenskorb.html`, `atlas.html` and `start.html` lead to their successors. The function names every parameter that decided about letters and has no counterpart, and the page that calls it still has to show them.
 

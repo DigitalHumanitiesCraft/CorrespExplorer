@@ -434,7 +434,7 @@ test('whoever is mentioned has a hit of their own for it, also beside their lett
 });
 
 test('the longest pause lies between two letters dated to the day', () => {
-    const pause = (name, model = m) => { const found = longestPause(model, exchangeWith(model, [at(model.people, name)]).letters); return found && [isoDay(found.from), isoDay(found.to), lasting(found.from, found.to)]; };
+    const pause = (name, model = m) => { const found = longestPause(model, exchangeWith(model, { persons: [at(model.people, name)], partner: null })); return found && [isoDay(found.from), isoDay(found.to), lasting(found.from, found.to)]; };
     assert.deepEqual(pause('Baudouin de Courtenay, Jan'), ['1912-06-30', '1920-07-07', '8 Jahre']);
     // As docs/js/tests/test-mentions.js has it
     assert.deepEqual(pause('D´Ovidio, Francesco'), ['1915-01-10', '1919-11-07', '4 Jahre 9 Monate']);
@@ -442,7 +442,7 @@ test('the longest pause lies between two letters dated to the day', () => {
     const days = date => date && datePeriod(date);
     let seen = 0, vague = 0;
     for (const p of m.others.filter(p => m.people[p].letters.length > 20)) {
-        const { letters } = exchangeWith(m, [p]), found = longestPause(m, letters);
+        const letters = exchangeWith(m, { persons: [p], partner: null }), found = longestPause(m, letters);
         if (!found) continue;
         seen++;
         assert.deepEqual([found.before, found.after].map(i => m.holding.letters[i].date), [isoDay(found.from), isoDay(found.to)]);
@@ -455,7 +455,16 @@ test('the longest pause lies between two letters dated to the day', () => {
     assert.ok(seen > 50 && vague > 0, `${seen} ${vague}`);
     assert.equal(longestPause(m, m.people[LACOMBE].letters.slice(0, 1)), null);
     // Several persons or none have no pause in common
-    assert.deepEqual([[], [m.ego], [LACOMBE, URQUIJO]].map(persons => exchangeWith(m, persons)), [null, null, null]);
+    assert.deepEqual([[], [m.ego], [LACOMBE, URQUIJO]].map(persons => exchangeWith(m, { persons, partner: null })), [null, null, null]);
+});
+
+test('beside the central person one name is enough for an exchange', () => {
+    const read = text => { const unknown = [], state = readState(m, geo, new URLSearchParams(text), views, unknown); return [state.persons, state.partner, unknown]; };
+    const key = p => m.people[p].key;
+    assert.deepEqual(read(`person=${key(m.ego)}&with=${key(LACOMBE)}`), [[LACOMBE], null, []]);
+    assert.deepEqual(read(`person=${key(LACOMBE)}&with=${key(m.ego)}`), [[LACOMBE], null, []]);
+    assert.deepEqual(read(`person=${key(LACOMBE)}&with=${key(URQUIJO)}`), [[LACOMBE], null, [['exchanges', m.people[URQUIJO].name]]]);
+    assert.deepEqual(read(`with=${key(LACOMBE)}`), [[], null, [['exchanges', m.people[LACOMBE].name]]]);
 });
 
 test('the days around a letter hold the letters of all persons', () => {

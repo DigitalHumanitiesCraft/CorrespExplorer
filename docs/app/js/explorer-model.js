@@ -1,6 +1,6 @@
 // What the explorer draws of an open holding. All letters, keys and periods come from openHolding(), this
 // module puts them into arrays by number and selects from these, so that 20,000 letters answer a click at once.
-import { axisYear, placeCoordinates, placeKey } from '../../js/utils.js';
+import { axisYear, letterRecipients, letterSenders, personKey, placeCoordinates, placeKey } from '../../js/utils.js';
 import { NONE, byDate, datePeriod, isoDay } from './holding.js';
 
 // A colour, and beside it the same dark enough to be read as text on paper, land and sea. A language has one
@@ -47,7 +47,7 @@ export const PLACE_GROUPS = [NONE, REST, UNMAPPED, UNMAPPED_REST, AREAS, AREAS_R
 /** Whether a letter was sent by the person the page or row is about, received, or passed between others. */
 export const FROM = 0, TO = 1, BETWEEN = 2, OPEN = 3;
 
-export const DIM = { person: 1, place: 2, topic: 4, language: 8, time: 16, direction: 32, mention: 64, route: 128 };
+export const DIM = { person: 1, place: 2, topic: 4, language: 8, time: 16, direction: 32, mention: 64, route: 128, lack: 256 };
 
 const byWeight = (a, b) => b.letters.length - a.letters.length || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 
@@ -82,11 +82,13 @@ function coreYears(years) {
 
 /** The key of a letter in an address. Several records can share one address of the edition, their dates tell
     them apart, and only letters without any address and of the same day are told apart by their order. */
-function letterKeys(holding) {
+export function letterKeys(holding) {
     const counts = new Map();
     for (const { id } of holding.letters) counts.set(id, (counts.get(id) || 0) + 1);
     const taken = new Set();
     return holding.letters.map((letter, i) => {
+        // Among the letters of a person from several editions the edition belongs to the name of a letter
+        if (letter.origin) return `${letter.origin.key}@${letter.file.replace(/^https?:\/\//, '')}`;
         // The import numbers letters without an address, and such a number changes with the next version
         const numbered = !letter.url && /^letter-\d+$/.test(letter.id);
         const { senders, parties } = holding.facts[i];
@@ -237,11 +239,13 @@ export const lacksGoal = (m, i, word) => (word === NO_GOAL ? !m.goalsOf[i].lengt
 
 /** One bit per part of the choice a letter fails, 0 means it is chosen. */
 export function filter(m, state) {
-    const fail = new Uint8Array(m.n);
+    const fail = new Uint16Array(m.n);
     const keep = (bit, test) => { for (let i = 0; i < m.n; i++) if (!test(i)) fail[i] |= bit; };
     const among = (bit, letters) => { const inside = new Uint8Array(m.n); for (const i of letters) inside[i] = 1; keep(bit, i => inside[i]); };
     // Several values of one part are joined by "or", the parts by "and"
-    if (state.persons.length) among(DIM.person, state.persons.flatMap(p => m.people[p].letters));
+    if (state.partner !== null) among(DIM.person, partnersOf(m, state.persons[0]).get(state.partner));
+    else if (state.persons.length) among(DIM.person, state.persons.flatMap(p => m.people[p].letters));
+    if (state.lack) keep(DIM.lack, i => LACKS[state.lack](m, i));
     if (state.mention !== null) among(DIM.mention, m.holding.persons.get(state.mention).mentions);
     if (state.placeNumbers) {
         const inside = new Uint8Array(m.places.length);
@@ -262,7 +266,46 @@ export function filter(m, state) {
     return fail;
 }
 
-/** The exchange a letter belongs to, that with a chosen person where it has several recipients. */
+const unnumbered = new WeakMap();
+/** Numbers of authority files that the import keeps as an address only. */
+const OTHER_RECORD = /wikidata\.org\/(entity|wiki)\/Q\d|(lobid\.org|gnd\.network)\/gnd\/\d|lccn\.loc\.gov\/\w|catalogue\.bnf\.fr\/ark:|kalliope-verbund\.info\/\w/;
+/** The correspondents without an authority number, by key. */
+export function withoutRecord(m) {
+    if (!unnumbered.has(m)) {
+        const known = new Set(), all = new Set();
+        for (const letter of m.holding.letters) for (const person of [...letterSenders(letter), ...letterRecipients(letter)]) {
+            const key = personKey(person);
+            if (m.personAt.has(key)) ((person.id && person.authority !== 'unknown') || OTHER_RECORD.test(person.rawRef ?? person.id ?? '') ? known : all).add(key);
+        }
+        unnumbered.set(m, new Set([...all].filter(key => !known.has(key))));
+    }
+    return unnumbered.get(m);
+}
+/** What a letter can lack that no other part of the choice names. */
+export const LACKS = {
+    sender: (m, i) => !m.holding.facts[i].senders.length,
+    recipient: (m, i) => !m.holding.facts[i].isReceived,
+    // Of the letter itself, for the writer of a letter does not count as mentioned in it
+    mention: (m, i) => !m.holding.letters[i].mentions?.persons?.length,
+    record: (m, i) => m.holding.facts[i].parties.some(key => key !== m.holding.ego?.key && withoutRecord(m).has(key))
+};
+
+const partners = new WeakMap();
+/** With whom a person exchanged letters, by number, each with the letters between both. */
+export function partnersOf(m, person) {
+    if (!partners.has(m)) {
+        const of = m.people.map(() => new Map());
+        for (const { persons, letters } of m.holding.rowOf.values()) {
+            const [a, b] = persons.map(one => m.personAt.get(one));
+            of[a].set(b, letters);
+            of[b].set(a, letters);
+        }
+        partners.set(m, of);
+    }
+    return partners.get(m)[person];
+}
+
+/** The exchange a letter belongs to, that with most of the chosen persons where it has several recipients. */
 export function exchangeOf(m, i, persons = []) {
     const { senders, parties } = m.holding.facts[i];
     const ego = m.holding.ego?.key;
@@ -274,14 +317,17 @@ export function exchangeOf(m, i, persons = []) {
             if (row && row.letters.includes(i)) rows.push(row);
         }
     }
-    const wanted = persons.map(p => m.people[p].key);
-    return rows.find(row => row.persons.some(key => wanted.includes(key))) || rows[0] || null;
+    const wanted = persons.map(p => m.people[p].key), chosen = row => row.persons.filter(key => wanted.includes(key)).length;
+    return rows.sort((a, b) => chosen(b) - chosen(a))[0] || null;
 }
 
-/** The exchange that fills the figure: of the two correspondents, or of the central and the only chosen person. */
-export function exchangeWith(m, persons) {
-    const other = m.ego === null ? null : m.pair ? m.partner : persons.length === 1 && persons[0] !== m.ego ? persons[0] : null;
-    return other === null ? null : m.holding.rowOf.get(m.people[other].key) ?? null;
+/** The person on the lower side of the figure: the chosen partner, the only other correspondent, or the only one
+    chosen beside the central person. */
+export const otherSide = (m, { persons, partner }) => (m.ego === null ? partner : persons.length === 1 && persons[0] !== m.ego ? persons[0] : m.partner);
+/** The letters of the exchange that fills the figure, or null. */
+export function exchangeWith(m, state) {
+    const other = otherSide(m, state);
+    return other === null ? null : partnersOf(m, m.ego ?? state.persons[0]).get(other) ?? null;
 }
 
 /**

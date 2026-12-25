@@ -1,7 +1,7 @@
 // The large figure: all chosen letters by year, from and to the central or the chosen person.
 import { make } from './dom.js';
 import { number, t } from './language.js';
-import { BETWEEN, DIM, FROM, OPEN, TO, exchangeWith, isOutside, longestPause } from './explorer-model.js';
+import { BETWEEN, DIM, FROM, OPEN, TO, exchangeWith, isOutside, longestPause, otherSide } from './explorer-model.js';
 import { datePeriod, isoDay } from './holding.js';
 import { createEnds } from './explorer-ends.js';
 import { UNDATED, hasPart, inYears, opening } from './explorer-state.js';
@@ -39,7 +39,8 @@ export const chosenYears = ({ start, end }) => (start ? [Number(start.slice(0, 4
 
 /** First and last year the axis shows: nearly all letters, those of chosen persons, and always the chosen years. */
 export function wantedDomain(m, state) {
-    const own = state.persons.filter(p => p !== m.ego).flatMap(p => m.people[p].letters.map(i => m.year[i]).filter(Boolean));
+    const chosen = state.partner !== null ? [exchangeWith(m, state)] : state.persons.filter(p => p !== m.ego).map(p => m.people[p].letters);
+    const own = chosen.flatMap(letters => letters.map(i => m.year[i]).filter(Boolean));
     const [from, to] = own.length ? widen(d3.extent(own), FEWEST_OF_PERSON) : widen(m.core, FEWEST_YEARS);
     const years = chosenYears(state);
     return years ? [Math.min(from, years[0]), Math.max(to, years[1] + 1)] : [from, to];
@@ -62,8 +63,8 @@ export function createFigure(page) {
 
     /** The longest pause of two persons, where all letters of both sides are chosen, of any year. */
     function pauseOf(state) {
-        const exchange = ['place', 'topic', 'language', 'mention', 'direction'].some(part => hasPart(state, part)) ? null : exchangeWith(m, state.persons);
-        if (exchange && !pauses.has(exchange)) pauses.set(exchange, longestPause(m, exchange.letters));
+        const exchange = ['place', 'topic', 'language', 'mention', 'lack', 'direction'].some(part => hasPart(state, part)) ? null : exchangeWith(m, state);
+        if (exchange && !pauses.has(exchange)) pauses.set(exchange, longestPause(m, exchange));
         const pause = exchange && pauses.get(exchange);
         return pause?.days >= LEAST_PAUSE ? pause : null;
     }
@@ -130,7 +131,9 @@ export function createFigure(page) {
             sides[BETWEEN] && entry(`${number(sides[BETWEEN])} ${words.between(viewpointName(m, state.persons[0]))}`, { direction: BETWEEN }),
             sides[OPEN] && entry(`${number(sides[OPEN])} ${hasRecipient ? words.oneSided : words.noRecipient}`, { direction: OPEN }),
             // At the ends of the axis a phone has no room for them
-            ...(isNarrow() ? ends : [])
+            ...(isNarrow() ? ends : []),
+            // Beside a map it stands below the map
+            ...(m.mapped ? [] : page.lackLine())
         ].filter(Boolean));
         const height = $('outside').offsetHeight;
         $('ends').style.bottom = `${height}px`;
@@ -142,7 +145,7 @@ export function createFigure(page) {
     /** The two sides are named once, at the line they belong to. Both words stand next to it, the numbers behind them. */
     function placeSides(wanted, low) {
         const { state, look } = page, { sides } = figure, words = t.explorer;
-        const other = m.ego === null ? null : state.persons.length === 1 && state.persons[0] !== m.ego ? state.persons[0] : m.partner;
+        const other = otherSide(m, state);
         const name = viewpointName(m, state.persons[0] ?? m.ego ?? 0);
         // Between two persons each side is named by its writer
         const received = other === null ? words.to(name) : words.from(m.people[other].name.split(',')[0]);

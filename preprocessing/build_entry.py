@@ -36,8 +36,6 @@ MANY_SHARE = 0.5
 # From this share on a letter with somebody is a letter with the main person
 SOLE_SHARE = 0.95
 MAIN_PERSONS = 4
-# Addresses that name no record: unknown persons of different editions are not one person
-NO_RECORD = {"correspSearch.net/unknown", "d-nb.info/gnd", "viaf.org/viaf"}
 RULER = re.compile(r"Herzog|König|Kaiser|Kronprinz|Bischof|Kurfürst|Graf\b|Fürst")
 
 # Names on the picture where the surname alone is missing, wrong or shared with somebody larger
@@ -118,7 +116,7 @@ COLLECTIONS: dict[str, str | dict[str, str]] = {
 
 def known(key: str) -> bool:
     """Whether the key is an authority record, so that the same key in two editions means one person."""
-    return not key.startswith("name:") and key not in NO_RECORD
+    return not key.startswith("name:")
 
 
 def natural(name: str) -> str:
@@ -243,7 +241,7 @@ def main() -> None:
     work = [item for item in manifest.items() if item[1]["status"] == 200]
     with ProcessPoolExecutor(6) as pool:
         # The entry shows no places, so no coordinates are looked up
-        counted = list(pool.map(partial(count, arguments.folder, set()), work, chunksize=4))
+        counted = list(pool.map(partial(count, arguments.folder, set(), set()), work, chunksize=4))
     records = [record for record in counted if record["letters"]]
     empty = [record for record in counted if not record["letters"]]
     missing = [

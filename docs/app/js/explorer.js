@@ -3,16 +3,17 @@
 import { safeUrl } from '../../js/utils.js';
 import { keepControl, listControls } from './collected.js';
 import { button, make } from './dom.js';
-import { licenceOf } from './entry-panels.js';
+import { editions, licenceOf } from './entry-panels.js';
 import { NONE } from './holding.js';
 import { dateText, language, number, t } from './language.js';
 import { closeTo, follow, go, href, query } from './route.js';
 import {
-    AREAS, AREAS_REST, DIM, GROUPS, INEXACT, NAMED_AREAS, NO_GOAL, OFF_GOAL, REST, REST_GROUP, UNKNOWN_GROUP, UNMAPPED, UNMAPPED_REST,
-    areasOf, createModel, filter, groupColour, isOutside, lacksGoal, nameColour, placesOf, viewpoint
+    AREAS, AREAS_REST, DIM, GROUPS, INEXACT, LACKS, NAMED_AREAS, NO_GOAL, OFF_GOAL, REST, REST_GROUP, UNKNOWN_GROUP, UNMAPPED, UNMAPPED_REST,
+    areasOf, createModel, filter, groupColour, isOutside, lacksGoal, nameColour, placesOf, viewpoint, withoutRecord
 } from './explorer-model.js';
+import { stateWithout } from './over.js';
 import { createGeo, placeNumbers, readPlace, stepOf, withNumbers } from './explorer-geo.js';
-import { EMPTY, adding, after, atPlace, beyondFrame, hasPart, isChosen, onWay, opening, readState, taking, writeState } from './explorer-state.js';
+import { EMPTY, adding, after, atPlace, beyondFrame, hasPart, isChosen, onWay, opening, readState, taking, UNDATED, writeState } from './explorer-state.js';
 import { PALE } from './explorer-draw.js';
 import { PlaceMap } from './explorer-map.js';
 import { createFigure, isNarrow, wantedDomain } from './explorer-figure.js';
@@ -20,7 +21,7 @@ import { createList, createOrder } from './explorer-list.js';
 import { createRows } from './explorer-rows.js';
 import { createSearch } from './explorer-search.js';
 import { letterView } from './explorer-letter.js';
-import { choices, languageWord, lettersWord, placeWord } from './explorer-words.js';
+import { choices, languageWord, lettersWord, placeWord, undatedWord, viewpointName } from './explorer-words.js';
 
 const MOVING = 260;
 const LONG = 26;
@@ -158,14 +159,45 @@ export function createExplorer({ source, data, holding }) {
         $('strip').hidden = !parts.length;
     }
 
+    /** What the whole holding has for no letter, in words. */
+    function lackingWords() {
+        const say = t.explorer, { facts } = m.holding, { about, one } = viewpoint(m, []), none = test => !facts.some(test);
+        return [
+            about !== null && (one === 'to' ? say.lettersFrom : one === 'from' ? say.lettersTo : null)?.(viewpointName(m, about)),
+            none(f => f.period) && say.lacking.years, none(f => f.place !== NONE) && say.lacking.places, none(f => f.goals.length) && say.lacking.goals,
+            !m.topics.length && say.lacking.topics, !m.languages.length && say.lacking.languages, m.holding.letters.every((_, i) => LACKS.mention(m, i)) && say.lacking.mentions
+        ].filter(Boolean);
+    }
+    /** One line on the undivided page, which leads to the numbers of everything that is missing. */
+    page.lackLine = () => {
+        const lacking = isChosen(page.state) || page.state.view || page.state.list || page.state.letter !== null ? [] : lackingWords();
+        const over = { ...stateWithout(), show: 'sources' };
+        return lacking.length ? [make('a', { id: 'lacking', class: 'n', href: href(over), on: { click: follow(over) } }, t.explorer.lackingLine(lacking.join(', ')))] : [];
+    };
+    /** How many letters lack something, each with the way to them. */
+    function gaps() {
+        const say = t.explorer, whole = { ...EMPTY };
+        const rows = [
+            [undatedWord(m), UNDATED], [say.noPlace, atPlace(NONE)], [say.unmapped, atPlace(UNMAPPED)], [say.noGoal, { ways: [NO_GOAL] }], [say.lacks.sender, { lack: 'sender' }],
+            [say.lacks.recipient, { lack: 'recipient' }], [say.noTopic, { topics: [NONE] }], [say.noLanguage, { languages: [NONE] }], [say.lacks.mention, { lack: 'mention' }]
+        ].map(([word, patch]) => [word, taking(m, whole, patch)]).map(([word, state]) => [word, state, page.count(state)]).filter(([, , count]) => count);
+        const found = rows.map(([word, state, count]) => [word, count === m.n ? say.allLetters : page.linkTo(make('a', { class: 'n' }, lettersWord(count)), state)]);
+        const centre = m.ego === null ? null : m.people[m.ego].key, all = m.people.length - (centre === null ? 0 : 1);
+        const persons = [...withoutRecord(m)].filter(key => key !== centre).length;
+        if (persons) found.push([say.noRecord, page.linkTo(make('a', { class: 'n' }, say.someOf(number(persons), say.parts.persons(all, number(all)))), { ...whole, lack: 'record', view: m.pair ? null : 'persons' })]);
+        return found;
+    }
+
     const showsWays = () => m.mostlyWays || (m.ways && page.state.view === 'map');
     /** The line below the map: what the map cannot show. */
     function drawUnmapped(moved = false) {
         const box = $('unmapped'), before = document.body.classList.contains('mapped');
         for (let few = page.listing ? FEW_BESIDE_LIST : FEW_PLACES; few >= 0; few--) {
             const parts = unmappedParts(few);
-            document.body.classList.toggle('mapped', !parts.length);
             if (parts.length) parts.unshift(make('span', {}, t.explorer.offMap));
+            parts.push(...page.lackLine());
+            document.body.classList.toggle('lacking', parts.at(-1)?.id === 'lacking');
+            document.body.classList.toggle('mapped', !parts.length);
             box.replaceChildren(...parts);
             if (box.scrollHeight <= box.clientHeight) break;
         }
@@ -260,6 +292,11 @@ export function createExplorer({ source, data, holding }) {
         const chips = choices(m, state).map(({ word, isFurther, rest }) =>
             button([make('span', {}, isFurther ? words.further(word) : word), '✕'], () => closeTo(page.address({ ...rest, letter: null })), { 'aria-label': words.remove(word), title: word }));
         if (state.list && !state.view) chips.push(button([make('span', {}, words.all), '✕'], () => closeTo(page.address({ ...state, list: false, letter: null })), { 'aria-label': words.remove(words.all) }));
+        // Beside the letters that mention a person, how many letters have nothing recorded that they mention
+        if (state.mention !== null && !state.view && letter === null) {
+            const silent = { mention: null, lack: 'mention' }, count = page.count(after(m, state, silent));
+            if (count) chips.push(page.lettersLink(words.silent(number(count)), silent, { class: 'silent' }));
+        }
         $('chosen').replaceChildren(...chips);
         // It takes room from the chips, and these decide how many lines of the list there are
         document.querySelector('#letters-head > .grow')?.remove();
@@ -274,7 +311,8 @@ export function createExplorer({ source, data, holding }) {
         shownChoice = choice;
         if (letter !== null) {
             $('letter').replaceChildren(...letterView(m, letter, {
-                persons: state.persons, link: (text, patch) => page.linkTo(make('a', { class: 'n' }, text), { ...EMPTY, ...patch }),
+                persons: state.partner === null ? state.persons : [...state.persons, state.partner], link: (text, patch) => page.linkTo(make('a', { class: 'n' }, text), { ...EMPTY, ...patch }),
+                origin: data.origins?.get(holding.letters[letter].file), file: ownFile(holding.letters[letter].file), titleOf: file => data.origins?.get(file)?.meta.title ?? file, openIn: (text, source, letter) => make('a', { class: 'n', href: href({ source, letter }), on: { click: follow({ source, letter }) } }, text),
                 step: (text, other) => stepLink(text, page.address(opening(m, state, other)))
             }));
             $('letter').append(make('p', { class: 'keeping' }, keepControl(data, m.keys[letter], holding.letters[letter])));
@@ -307,7 +345,10 @@ export function createExplorer({ source, data, holding }) {
     }
 
     function drawMap({ first, resize, large }) {
-        const { state, fail, chosen } = page, box = $('place').getBoundingClientRect();
+        const { state, fail, chosen } = page;
+        // This line stands on the undivided page only, and it takes room from the map
+        if (!page.lackLine().length) { $('lacking')?.remove(); document.body.classList.remove('lacking'); }
+        const box = $('place').getBoundingClientRect();
         if (!map || !box.width) return;
         mapWord();
         const { placeOf } = m, narrow = isNarrow(), open = document.body.classList.contains('open');
@@ -330,7 +371,7 @@ export function createExplorer({ source, data, holding }) {
         }
         map.set({ ways: [...ways.values()], letters: chosen, shown, possible, chosen: new Set(!own.length && state.letter !== null ? [placeOf[state.letter]] : own), further: hasPart(state, 'place'), counted: large });
         // The frame follows persons, topics and languages, a chosen place or period keeps the map still
-        const key = [state.persons, state.mention, state.topics, state.languages, state.ways, state.beyond, box.width, box.height].join('|');
+        const key = [state.persons, state.partner, state.mention, state.topics, state.languages, state.ways, state.beyond, box.width, box.height].join('|');
         if (key !== drawn || resize) {
             const counts = [], kept = state.beyond ? 0 : DIM.place;
             for (let i = 0; i < m.n; i++) if (!(fail[i] & ~kept & ~DIM.time & ~DIM.direction)) counts[placeOf[i]] = (counts[placeOf[i]] || 0) + 1;
@@ -436,6 +477,12 @@ export function createExplorer({ source, data, holding }) {
         for (const [id, label] of [['place', say.places], ['letters', state.letter === null ? t.explorer.letters(2, '').trim() : say.letter], ['time', say.years], ['persons', say.persons], ['topics', say.topics]]) $(id).setAttribute('aria-label', label);
     }
 
+    /** What one of several own files says of its edition. Two files of one name cannot be told apart. */
+    function ownFile(name) {
+        const { files } = data.meta, found = files?.origins?.filter(one => one.file === name) ?? [];
+        return files?.loaded > 1 && name ? { name, meta: found.length === 1 ? found[0] : {} } : null;
+    }
+
     /** Source and licence of the open holding, and the day of the copy where the letters come from one. */
     function foot() {
         const { meta, sourceInfo } = data, say = t.explorer;
@@ -446,8 +493,10 @@ export function createExplorer({ source, data, holding }) {
         // Twenty-two files name an address of a licence that does not exist, then their word for it is shown
         const terms = /null/.test(licence.url || '') ? null : safeUrl(licence.url);
         const word = terms ? licenceOf(terms) : (licence.text || '').replace(/\s+/g, ' ').trim();
+        const twice = data.origins ? holding.letters.filter(letter => letter.parallels).length : 0;
+        if (data.origins) return $('foot-bar').replaceChildren(make('div', { id: 'origin' }, [make('span', {}, meta.files.skipped.length ? say.someOf(number(data.origins.size), editions(data.origins.size + meta.files.skipped.length)) : editions(data.origins.size)), twice ? make('span', {}, say.twice(twice, number(twice))) : null]));
         $('foot-bar').replaceChildren(make('div', { id: 'origin' }, [
-            sourceInfo?.type === 'file' ? make('span', {}, `${say.ownFile} ${sourceInfo.name}`) : publisher ? link(publisher, url) : null,
+            sourceInfo?.type === 'file' ? make('span', {}, meta.files?.loaded > 1 ? say.ownFiles(number(meta.files.loaded)) : `${say.ownFile} ${sourceInfo.name}`) : publisher ? link(publisher, url) : null,
             word ? link(word, terms) : null,
             sourceInfo?.type === 'copy' ? make('span', {}, say.copy(dateText(sourceInfo.retrieved))) : null
         ]));
@@ -494,6 +543,7 @@ export function createExplorer({ source, data, holding }) {
     const forget = () => { rows.forget(); topics.forget(); };
     let shownLanguage = null;
     return {
+        gaps,
         /** Draws the state of the address and gives back in words what of it the holding does not have. */
         show() {
             const unknown = [], first = shownLanguage === null, changed = shownLanguage !== language;
@@ -513,7 +563,7 @@ export function createExplorer({ source, data, holding }) {
             clearTimeout(timers.settle);
             clearTimeout(timers.resize);
             tip(null);
-            document.body.classList.remove('open', 'chosen', 'pair', 'two', 'large', 'mapless', 'yearless', 'single', 'complete', 'two-lines', 'topical', 'mapped');
+            document.body.classList.remove('open', 'chosen', 'pair', 'two', 'large', 'mapless', 'yearless', 'single', 'complete', 'two-lines', 'topical', 'mapped', 'lacking');
             delete document.body.dataset.view;
         }
     };

@@ -231,7 +231,7 @@ export function createEntry({ openOwn }) {
         if (!carriesFile(event)) return;
         event.preventDefault();
         endDrag();
-        if (event.dataTransfer.files[0]) openOwn(event.dataTransfer.files[0]);
+        if (event.dataTransfer.files.length) openOwn(event.dataTransfer.files);
     }, { signal });
     addEventListener('keydown', event => { if (event.key === 'Escape' && !event.defaultPrevented) back(); }, { signal });
     addEventListener('resize', () => { if (stage && fit()) show(); }, { signal });

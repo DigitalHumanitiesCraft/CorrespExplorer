@@ -1,6 +1,6 @@
 // The kept letters as a panel over both pages, and the controls with which the explorer keeps and saves letters.
 import { letterRecipients, letterSenders } from '../../js/utils.js';
-import { collection, describeHolding } from './collection.js';
+import { byOrigin, collection, describeHolding } from './collection.js';
 import { button, make } from './dom.js';
 import { licenceOf } from './entry-panels.js';
 import { letterDate } from './explorer-words.js';
@@ -23,8 +23,9 @@ function saving(groups, words) {
         lost.length ? make('span', { class: 'lost' }, say.without(lost.map(name => say.fields[name]).join(', '))) : null);
 }
 
-/** Keeps one letter or gives it back. `data` is the open holding, `key` the name of the letter in an address. */
-export function keepControl(data, key, letter) {
+/** Keeps one letter or gives it back. `open` is the open holding, the key names the letter in an address. */
+export function keepControl(open, joinedKey, joinedLetter) {
+    const [{ data, entries: [[key, letter]] }] = byOrigin(open, [[joinedKey, joinedLetter]]);
     const node = button('', () => { if (collection.has(data, key)) collection.remove(data, key); else collection.add(data, key, letter); }, { class: 'keep' });
     const show = () => {
         const kept = collection.has(data, key), full = !kept && collection.count() >= collection.limit;
@@ -40,11 +41,12 @@ export function keepControl(data, key, letter) {
 /** Keeps or saves a whole list. `entries` are pairs of key and letter, `choice` the chosen values in words. */
 export function listControls(data, entries, choice = []) {
     const state = query();
-    for (const name of ['lang', 'collected', 'letter', 'view', 'list', 'sort']) state.delete(name);
-    const group = { ...describeHolding(data), choice: choice.join('; '), at: data.sourceInfo.type === 'file' ? '' : `?${state}`, letters: entries.map(([key, letter]) => ({ key, letter })) };
-    const all = button('', () => collection.addAll(data, entries), { class: 'keep' });
+    for (const name of ['lang', 'collected', 'letter', 'view', 'list', 'sort', 'order']) state.delete(name);
+    const parts = byOrigin(data, entries);
+    const groups = parts.map(part => ({ ...describeHolding(part.data), choice: choice.join('; '), at: data.sourceInfo.type === 'file' ? '' : `?${state}`, letters: part.entries.map(([key, letter]) => ({ key, letter })) }));
+    const all = button('', () => { for (const part of parts) collection.addAll(part.data, part.entries); }, { class: 'keep' });
     const show = () => {
-        const missing = entries.filter(([key]) => !collection.has(group.id, key)).length;
+        const missing = groups.reduce((sum, { id, letters }) => sum + letters.filter(({ key }) => !collection.has(id, key)).length, 0);
         // A part of a list is never kept in place of the whole
         const full = missing > collection.limit - collection.count();
         all.textContent = full ? t.collected.room(number(collection.limit)) : t.collected[missing ? 'keepAll' : 'keptAll'];
@@ -52,7 +54,7 @@ export function listControls(data, entries, choice = []) {
     };
     show();
     whileShown(all, show);
-    return [all, saving(() => [group], () => [group.title, ...choice])];
+    return [all, saving(() => groups, () => [data.origins ? data.meta.title : groups[0].title, ...choice])];
 }
 
 const names = people => people.map(one => spokenName(one?.name || '')).filter(Boolean).join(', ') || t.collected.unknown;

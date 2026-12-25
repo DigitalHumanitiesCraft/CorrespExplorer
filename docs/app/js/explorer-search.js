@@ -46,7 +46,7 @@ export function suggestions(m, query, countOf) {
         if (m.span && Number(span.from.slice(0, 4)) <= m.span[1] && Number(span.to.slice(0, 4)) >= m.span[0]) found.push({ list: 'dates', name: span.from === span.to ? dateText(span.from) : spanText(span.from, span.to), patch: inYears(span.from, span.to) });
     }
     const patch = {
-        persons: key => ({ persons: [m.personAt.get(key)] }), mentioned: key => ({ mention: key }), alsoMentioned: key => ({ mention: key }), places: key => atPlace(key), goals: key => onWay(null, key),
+        persons: key => ({ persons: [m.personAt.get(key)], partner: null }), mentioned: key => ({ mention: key }), alsoMentioned: key => ({ mention: key }), places: key => atPlace(key), goals: key => onWay(null, key),
         topics: key => ({ topics: [key] }), languages: key => ({ languages: [key] })
     };
     for (const { list, key, name } of findEntries(m.holding, query).slice(0, MOST)) found.push({ list, name: list === 'topics' ? topicWord(m.holding, key) : name, patch: patch[list](key) });

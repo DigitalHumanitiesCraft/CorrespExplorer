@@ -352,6 +352,13 @@ export function enableModalKeyboard() {
 }
 
 /**
+ * Whether a reference names nobody: the address correspSearch offers for persons without a record, or
+ * an authority file without a number. Whole editions give it to dozens of different people, who are told
+ * apart by their names only.
+ */
+export const isNobodysRef = ref => /^(https?:\/\/)?(www\.)?(correspsearch\.net\/unknown|d-nb\.info(\/gnd)?|viaf\.org(\/viaf)?)\/?$/i.test(ref);
+
+/**
  * Parse authority reference URL (VIAF, GND, LC, BNF)
  * @param {string} url - Authority URL
  * @returns {Object|null} - { type, id } or null
@@ -359,7 +366,7 @@ export function enableModalKeyboard() {
 export function parseAuthorityRef(url) {
     // Some editions pad the value inside the XML attribute with whitespace.
     url = url?.trim();
-    if (!url) return null;
+    if (!url || isNobodysRef(url)) return null;
 
     // VIAF
     // CMIF files write both viaf.org/viaf/{id} and the short form viaf.org/{id}
@@ -567,7 +574,7 @@ export function letterParties(letter) {
 const UNKNOWN_PERSON_PATTERNS = [
     /^\[?N\.?\s*N\.?\]?$/i,
     /^\[?\?+\]?$/,
-    /^\[?(Unbekannt|Unknown|Unidentified|ukjent)\]?$/i,
+    /^\[?(Unbekannt|Unknown|Unidentified|ukjent|anonym(us|a|ous)?)\]?$/i,
     // Bilingual placeholders such as "Unbekannt/Unidentified"
     /^(Unbekannt|Unknown|Unidentified)\s*\/\s*(Unbekannt|Unknown|Unidentified)$/i,
     /^Uidentifisert (person|mann|kvinne)$/i,

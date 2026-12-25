@@ -3,7 +3,7 @@
 // Also handles correspSearch API responses (TEI-JSON format)
 
 import { isCorrespSearchUrl, fetchFromCorrespSearchUrl } from './correspsearch-api.js';
-import { parseAuthorityRef, parseGeoNamesRef, safeUrl, classifyDate, cleanId, buildIndices, isUnknownPlaceName, isUnnamedPerson, httpErrorMessage, failure, letterRecipients } from './utils.js';
+import { isNobodysRef, parseAuthorityRef, parseGeoNamesRef, safeUrl, classifyDate, cleanId, buildIndices, isUnknownPlaceName, isUnnamedPerson, httpErrorMessage, failure, letterRecipients } from './utils.js';
 import { LANGUAGE_LABELS } from './constants.js';
 import { LANGUAGE_CODES_639_2, languageCodes } from './language-codes.js';
 
@@ -406,7 +406,7 @@ function mostCommon(values) {
  * Join parsed datasets into one. The header of the joined dataset states only what all files
  * share; the title falls back to the series title, then to the number of files.
  */
-function mergeDatasets(parts, files, merge) {
+export function mergeDatasets(parts, files, merge) {
     const seen = new Map();
     let letters = [];
     for (const part of parts) {
@@ -724,12 +724,13 @@ function personFromElement(el) {
     const parsed = parseAuthorityRef(ref);
     const authority = parsed && parsed.type !== 'unknown' ? parsed : null;
     // @corresp links a person to the register of the edition, with or without an authority record
-    const local = (el.getAttribute('corresp') || '').trim() || (ref && !authority ? ref : '');
+    const local = (el.getAttribute('corresp') || '').trim() || (ref && !authority && !isNobodysRef(ref) ? ref : '');
     const cert = el.getAttribute('cert');
     const evidence = {
         ...(ref && { rawRef: ref }),
         ...(local && { localRef: local }),
-        ...(cert && { cert })
+        ...(cert && { cert }),
+        ...(isInferred(el) && { inferred: true })
     };
     if (el.localName === 'orgName') {
         return {

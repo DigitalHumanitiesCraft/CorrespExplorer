@@ -13,7 +13,7 @@ export const LANGUAGES = Object.keys(CATALOGUES);
 
 export let t = CATALOGUES.de;
 export let language = 'de';
-let numbers, dates, months, names, sorter;
+let numbers, shares, dates, months, names, sorter;
 
 export function firstLanguage(fromAddress) {
     let stored = null;
@@ -26,6 +26,7 @@ export function useLanguage(code, { remember = false } = {}) {
     t = CATALOGUES[code];
     const region = REGIONS[code];
     numbers = new Intl.NumberFormat(region);
+    shares = [0, 1].map(digits => new Intl.NumberFormat(region, { style: 'percent', maximumFractionDigits: digits }));
     dates = new Intl.DateTimeFormat(region, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
     months = new Intl.DateTimeFormat(region, { month: 'long', year: 'numeric', timeZone: 'UTC' });
     names = new Intl.DisplayNames([region], { type: 'language', fallback: 'none' });
@@ -34,6 +35,8 @@ export function useLanguage(code, { remember = false } = {}) {
 }
 
 export const number = n => numbers.format(n);
+/** A share as a percentage, a small one with one more digit so that it is not zero. */
+export const percent = share => shares[Number(share < 0.1)].format(share);
 export const compare = (a, b) => sorter.compare(a, b);
 export const counted = (form, n) => form(n, number(n));
 

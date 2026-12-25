@@ -30,7 +30,7 @@ const inferred = one => (one.inferred && !one.evidence ? '#inferred' : null);
 
 function person(one) {
     const ref = personAddress(one);
-    return element(one.isOrganization ? 'orgName' : 'persName', { ref, corresp: one.localRef === ref ? null : one.localRef, cert: one.cert }, text(one.name));
+    return element(one.isOrganization ? 'orgName' : 'persName', { ref, corresp: one.localRef === ref ? null : one.localRef, cert: one.cert, ana: inferred(one) }, text(one.name));
 }
 const place = one => element('placeName', { type: one.type, ref: placeAddress(one), evidence: one.evidence, cert: one.cert, ana: inferred(one) }, text(one.name));
 

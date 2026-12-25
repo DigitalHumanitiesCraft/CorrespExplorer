@@ -274,7 +274,7 @@ export class PlaceMap {
         let near = 0, far = 0;
         /** `must` goes on to the corners, further away and over other large circles until the name has a place. */
         const put = (circle, p, must) => {
-            if (names.some(name => name.p === p) || (circle.globe ? far >= 3 : near >= this.names)) return;
+            if (names.some(name => name.p === p) || (circle.globe ? far >= 2 : near >= this.names)) return;
             // Where the letters shown only arrive, the name leads to them and says how many they are
             const isGoal = circle.arrivals > 0 && !circle.hit, { name } = m.places[p], plus = this.further && !this.chosen.has(p) && !isGoal, text = isGoal ? `${name} ${number(circle.arrivals)}` : this.counted ? `${name} ${number(this.possible[p])}` : name, w = this.measure.measureText(text).width + 3 + (plus ? PLUS : 0);
             const r = Math.max(this.radius(circle.hit), circle.hit < circle.count ? circle.r : 0) + 3;

@@ -104,7 +104,8 @@ function readExplorer(params, source) {
     const centre = centreOf(source), person = params.get('person'), partner = params.get('partner');
     if (person) {
         parameters.person = [person === centre && partner ? partner : person];
-        if (partner && partner !== person && ![person, partner].includes(centre)) choice.lost.add('partner');
+        // Without a known centre the page decides, once it has the letters
+        if (partner && partner !== person && ![person, partner].includes(centre)) { if (centre) choice.lost.add('partner'); else parameters.with = partner; }
     }
     parameters.mentions = params.get('mention');
     parameters.topic = params.get('subject');

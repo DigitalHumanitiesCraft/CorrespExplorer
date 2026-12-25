@@ -5,6 +5,8 @@
 /* The pages have rules of their own for their h1, which must not reach in here */
 :is(#collection, #about, #help) h1 { font: 700 22px/28px var(--serif); letter-spacing: normal; outline: 0; order: 0; width: auto; padding: 0; }
 :is(#collection, #about, #help) h2 { font-size: 14px; font-weight: 600; }
+#about h2 { margin: 22px 0 10px; }
+#about .gaps { grid-template-columns: 172px 1fr; }
 :is(#collection, #about, #help) header { display: flex; justify-content: space-between; align-items: start; padding: 18px 12px 12px 22px; }
 :is(#collection, #about, #help) header button { font-size: 22px; line-height: 28px; width: 32px; text-align: center; }
 .over > .body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 18px 22px; }

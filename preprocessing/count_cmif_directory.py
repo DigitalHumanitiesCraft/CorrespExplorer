@@ -20,7 +20,7 @@ from itertools import pairwise
 from pathlib import Path
 
 UNKNOWN = re.compile(
-    r"^\W*$|^\[?(unbekannt|unknown|unidentified|ukjent|anonym|n\.? ?n\.?)\]?$"
+    r"^\W*$|^\[?(unbekannt|unknown|unidentified|ukjent|anonym(us|a|ous)?|n\.? ?n\.?)\]?$"
     r"|^(unbekannt|unknown|unidentified)\s*/\s*(unbekannt|unknown|unidentified)$"
     r"|^(einen? )?unbekannte[nr]?( person)?$",
     re.IGNORECASE,
@@ -53,6 +53,10 @@ def by_name(node: ET.Element) -> str:
     return re.sub(r"^\[([^\[\]]*)\]$", r"\1", text(node)).strip()
 
 
+# Addresses that name nobody, isNobodysRef in docs/js/utils.js. Whole editions give them to dozens of people
+NOBODY = re.compile(r"^(correspsearch\.net/unknown|d-nb\.info(/gnd)?|viaf\.org(/viaf)?)$", re.IGNORECASE)
+
+
 def person_key(node: ET.Element) -> str | None:
     """Authority address without scheme and closing slash, else the name, None for a placeholder."""
     name = text(node)
@@ -60,7 +64,7 @@ def person_key(node: ET.Element) -> str | None:
     if UNKNOWN.match(name) and (name or not ref):
         return None
     ref = re.sub(r"^https?://(www\.)?", "", ref).rstrip("/")
-    return ref if re.search(r"\w", ref) else f"name:{name}"
+    return ref if re.search(r"\w", ref) and not NOBODY.match(ref) else f"name:{name}"
 
 
 def year_of(date: ET.Element | None) -> int | None:
