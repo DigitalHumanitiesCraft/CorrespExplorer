@@ -21,7 +21,6 @@ related: [plan]
 Waiting for the operator:
 
 - The changes to the global instructions, the interface skill and the interface rules in the vault. Another session passed on a yes, which this session does not treat as given until it is confirmed here.
-- The judgement on the two built pages. The operator has added requirements to the drafts and approved neither explicitly.
 - The consent to the deletions listed in `research-artefacts/redesign-2026-12/loss-list.md`. No old knowledge document is deleted until it is given.
 - Whether small built letters may be used in tests, although the project rule forbids them. Until a decision only real files are used.
 - The rule that equal letters in different files are named and never merged. A session decided it, and nobody confirmed it.

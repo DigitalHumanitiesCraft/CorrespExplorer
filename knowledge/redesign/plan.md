@@ -19,7 +19,7 @@ related: [project, research-questions, specification, data, design, architecture
 
 # Redesign plan
 
-CorrespExplorer is rebuilt as an application that lets researchers understand a body of letters. This document holds the order of work, the gates at which the operator decides, and the evidence each phase has to leave behind. Phase 4b is built, and the operator has not yet judged the result. The concept itself stands in [design.md](design.md), the tasks and pass criteria in [evaluation.md](evaluation.md).
+CorrespExplorer is rebuilt as an application that lets researchers understand a body of letters. This document holds the order of work, the gates at which the operator decides, and the evidence each phase has to leave behind. Phase 4b is done, and the operator agreed on 25 December 2026 to build on its pages. The phase in progress is 5. The concept itself stands in [design.md](design.md), the tasks and pass criteria in [evaluation.md](evaluation.md).
 
 ## Working arrangement
 
@@ -62,7 +62,7 @@ Gate 1, operator: which earlier visualizations they valued, choice of the guidin
 1. Interface plan for the slice, then the data preparation, the shared selection, the main view, the letter list, the single letter and the way to the edition, in German and English, with the full archive.
 2. Checks: module tests with real data, density and figure checks, a fresh reader, the tasks the slice covers, keyboard path, load time.
 
-Gate 2, operator: confirms the pattern from images and the local address. The operator confirmed it on 24 December 2026 and then objected to the text and asked whether the result is better than before. The gate is open again and is passed when the operator confirms the pages of Phase 4b.
+Gate 2, operator: confirms the pattern from images and the local address. The operator confirmed it on 24 December 2026 and then objected to the text and asked whether the result is better than before. The gate was open again until the operator agreed to the pages of Phase 4b on 25 December 2026.
 
 ### Phase 4b, start page redrawn
 

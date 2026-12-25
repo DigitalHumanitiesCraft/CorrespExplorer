@@ -16,7 +16,7 @@ related: [project, research-questions, specification, data, architecture, evalua
 
 # Design
 
-This document describes the interface as it is built in `docs/app/`, the reasons for its form, what readers understood, and the operator's feedback in their own words. The design was chosen by the agent. The operator has seen its drafts, added requirements and approved neither page explicitly. What the application has to do stands in [specification.md](specification.md).
+This document describes the interface as it is built in `docs/app/`, the reasons for its form, what readers understood, and the operator's feedback in their own words. The design was chosen by the agent. The operator has seen both built pages and agreed on 25 December 2026 to build on them. The finished application is not yet accepted. What the application has to do stands in [specification.md](specification.md).
 
 The application has two places. The entry page shows all editions, the page of a holding shows its letters. Both are one document with a header and a footer of one line each.
 
@@ -211,6 +211,14 @@ Verweise auf Dokumente, die es in diesem Ordner nicht gibt, etwa `atlas.md` und 
 Rückmeldungen und Antworten zum Atlas bis zum 24. Dezember 2026 gelten einer Seite, die es nicht mehr gibt. Sie bleiben im Wortlaut stehen.
 
 Die Sätze des Operators stehen hier wörtlich und vollständig, in der Folge, in der er sie gab, damit sie jeden Umbau überleben. Die Sätze vom 2026-11-14 stammen aus diktierten Eingaben, „Fuse“ ist als „Views“ zu lesen, „Staat“ als „Start“, Namen in eckigen Klammern sind ergänzt. Jeder Satz hat eine Zeile dazu, was daraus folgte und ob es am Bildschirm steht. „Am Bildschirm“ heißt bei den Einträgen vom November im Code am Stand `65ea4b8` vorhanden. Abgenommen hat der Operator nichts davon, seine Zustimmungen sind als solche genannt.
+
+### 2026-12-25, zu den beiden eingebauten Seiten
+
+Vorgelegt waren die Startseite, das Hugo Schuchardt Archiv neben der veröffentlichten Übersicht und ein geöffneter Brief, dazu die Liste dessen, was noch schlechter ist, mit der Frage, ob auf der neuen Gestaltung weitergebaut werden soll:
+
+> Ja, weiterbauen
+
+Folge: Die Gestaltung ist die Grundlage der weiteren Teile. Zuerst kommen Themen im Zeitverlauf, mehr Personen und die Wahl der Jahre, danach Sammeln, Export und alte Links. Eine Abnahme der fertigen Anwendung oder eine Freigabe zur Veröffentlichung ist das nicht.
 
 ### 2026-12-24, zur Ortstabelle
 
