@@ -139,7 +139,7 @@ Both languages are tested with mouse and keyboard at 1280 by 800, 1440 by 900 an
 
 ## Session with researchers
 
-Two or three researchers work first on a question of their own and then on three tasks of the set. An observer notes where they look first, what they click in vain, every conclusion they state and how they get to a letter. Their judgement is recorded in their own words. The material for this session is written in Phase 6.
+Two or three researchers work first on a question of their own and then on three tasks of the set. An observer notes where they look first, what they click in vain, every conclusion they state and how they get to a letter. Their judgement is recorded in their own words. The task sheets in German and English and the guide with solutions and observation sheet stand in `research-artefacts/redesign-2026-12/research-session/`. No session has taken place.
 
 ## Interim checks of the built pages
 
