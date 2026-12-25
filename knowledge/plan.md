@@ -50,7 +50,7 @@ Diese Fragen betreffen Gestaltung und Daten und blockieren keinen der nächsten 
 
 - Ob an den [sechs Stellen, an denen die Oberfläche von den gemeinsamen Regeln abweicht](design.md#abweichungen-am-2026-12-22), die Regel oder die Ansicht gilt. Dazu gehört die schmale Schiene, die er gutgeheißen hatte und die am 29. November 2026 durch die beschriftete Filterleiste ersetzt wurde.
 - Ob die Sprachlegende auf dem Telefon kompakt wird, ob die flache Zeichnung kleiner Ausschnitte vor dem ganzen Bestand in der Zeitansicht bleibt und ob die Sprachen unter den Themen einen sichtbaren Gruppennamen erhalten.
-- Form des Netzwerks, ruht bis Ende Januar 2027, bis dahin bleibt der Korrespondenzkreis ([Festlegung der Koordination](journal.md#2026-12-23-zwei-offene-fragen-geregelt-namen-in-der-linkfarbe)). Fünf Fragen in [network-figures.md](network-figures.md).
+- Form des Netzwerks, ruht bis Ende Januar 2027, bis dahin bleibt der Korrespondenzkreis ([Festlegung der Koordination](journal-archive.md#2026-12-23-zwei-offene-fragen-geregelt-namen-in-der-linkfarbe)). Fünf Fragen in [network-figures.md](network-figures.md).
 - Raum–Zeit als Messinstrument: Sprachfarben ohne Legende, Jahresachse neben der Säule, Breite als unerklärte Wurzelskala, Draufsicht als eigene Ansicht ohne Jahr, die Grafik fängt Mausrad und Wischgeste ab (Durchsicht).
 - Ob der Dialog „Datensatz konfigurieren“ nach dem Laden eigener Daten entfällt. Er fragt vor dem ersten Blick nach der Anreicherung, und sein Schließen verwirft den Bestand.
 - Ob eine fünfte Tönungsstufe im Themenraster und die Anteile hinter einem Schalter seiner Vorstellung entsprechen, wo er „daneben“ sagte.
