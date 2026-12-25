@@ -7,8 +7,8 @@ import { NONE } from './holding.js';
 import { dateText, language, number, t } from './language.js';
 import { closeTo, follow, go, href, query } from './route.js';
 import {
-    AREAS, AREAS_REST, DIM, GROUPS, NAMED_AREAS, REST, REST_GROUP, UNKNOWN_GROUP, UNMAPPED, UNMAPPED_REST,
-    areasOf, createModel, filter, groupColour, nameColour, viewpoint
+    AREAS, AREAS_REST, DIM, GROUPS, INEXACT, NAMED_AREAS, REST, REST_GROUP, UNKNOWN_GROUP, UNMAPPED, UNMAPPED_REST,
+    areasOf, createModel, filter, groupColour, nameColour, placesOf, viewpoint
 } from './explorer-model.js';
 import { createGeo, placeNumbers, stepOf } from './explorer-geo.js';
 import { EMPTY, PART_NAMES, after, atPlace, beyondFrame, hasPart, isChosen, readState, without, writeState } from './explorer-state.js';
@@ -18,7 +18,7 @@ import { createFigure, isNarrow, wantedDomain } from './explorer-figure.js';
 import { createRows } from './explorer-rows.js';
 import { createSearch } from './explorer-search.js';
 import { letterView } from './explorer-letter.js';
-import { choiceWord, correspondents, languageWord, letterDate, lettersWord, placeName } from './explorer-words.js';
+import { choiceWord, correspondents, languageWord, letterDate, lettersWord, placeName, topicWord } from './explorer-words.js';
 
 const LINE = 28;
 const MOVING = 260;
@@ -26,8 +26,8 @@ const MOVING = 260;
 const FEW = 60;
 /** From so many places beyond Europe on they get a map of the earth of their own. */
 const MANY_REMOTE = 25;
-/** A region with a smaller share of the letters is not named on the overview. */
-const SMALL_AREA = 0.005;
+/** A region with a smaller share of the letters is not named on the overview, nor are so few letters without coordinates. */
+const SMALL = 0.005;
 const WORLD = new URL('../../vendor/natural-earth/countries-110m.geo.json', import.meta.url);
 let world;
 const $ = id => document.getElementById(id);
@@ -148,8 +148,10 @@ export function createExplorer({ source, data, holding }) {
             if (count) list.push({ topic, count });
         }
         list.sort((a, b) => (b.topic.key === state.topic) - (a.topic.key === state.topic) || b.count - a.count);
-        const holder = make('div', { id: 'topic-list' }, list.slice(0, 3).map(({ topic, count }) =>
-            page.lettersLink(`${topic.name} ${number(count)}`, { topic: topic.key }, { title: topic.name, class: topic.key === state.topic ? 'on' : '' })));
+        const holder = make('div', { id: 'topic-list' }, list.slice(0, 3).map(({ topic, count }) => {
+            const word = topicWord(holding, topic.key);
+            return page.lettersLink(`${word} ${number(count)}`, { topic: topic.key }, { title: word, class: topic.key === state.topic ? 'on' : '' });
+        }));
         const more = growLink('topics', '', '');
         const say = () => { const rest = list.length - holder.children.length + 1; more.textContent = words.more(number(rest)); more.setAttribute('aria-label', `${words.more(number(rest))} ${words.topics}`); more.hidden = rest <= 0; };
         holder.append(more);
@@ -176,18 +178,23 @@ export function createExplorer({ source, data, holding }) {
             named.push(p);
         });
         const others = lacking.filter(p => !named.includes(p));
-        if (sum(others)) parts.push(page.lettersLink(`${named.length ? words.unmappedRest : words.unmapped} ${number(sum(others))}`, atPlace(named.length ? UNMAPPED_REST : UNMAPPED)));
+        // A country or region has no point. Many small ones are one number until the map is enlarged
+        const areas = areasOf(m), small = areas.length > 0 && m.places[areas[0]].letters.length < m.n * SMALL;
+        const shown = state.view || ((areas.length <= NAMED_AREAS || !small) && !isChosen(state)) ? areas.slice(0, NAMED_AREAS) : [];
+        // With as few letters from places without coordinates both are one number. Beside a chosen place that number would lead to more letters
+        const joined = small && !shown.length && (free || state.places[0] === INEXACT) && placesOf(m, UNMAPPED).reduce((all, p) => all + totals[p], 0) < m.n * SMALL;
+        if (joined) {
+            const letters = sum([...others, ...areas]);
+            if (letters) parts.push(page.lettersLink(`${words.inexact} ${number(letters)}`, atPlace(INEXACT)));
+        } else if (sum(others)) parts.push(page.lettersLink(`${named.length ? words.unmappedRest : words.unmapped} ${number(sum(others))}`, atPlace(named.length ? UNMAPPED_REST : UNMAPPED)));
         if (map && !map.earth) {
             const step = stepOf(map.target.k), box_ = map.edges(map.target), patch = beyondFrame(step, box_);
             const outside = sum([...placeNumbers(m, geo, patch)]);
             if (outside) parts.push(page.lettersLink(`${words.beyond} ${number(outside)}`, patch));
         }
         if (count.get(m.noPlace) && !m.byPlace) parts.push(page.lettersLink(`${words.noPlace} ${number(count.get(m.noPlace))}`, atPlace(NONE)));
-        // A country or region has no point. Many small ones are one number until the map is enlarged
-        const areas = areasOf(m), few = areas.length <= NAMED_AREAS || m.places[areas[0]].letters.length >= m.n * SMALL_AREA;
-        const shown = state.view || (few && !isChosen(state)) ? areas.slice(0, NAMED_AREAS) : [];
         for (const p of shown) if (count.get(p)) parts.push(page.lettersLink(`${m.places[p].name} ${number(count.get(p))}`, atPlace(m.places[p].key)));
-        const further = sum(areas.slice(shown.length));
+        const further = joined ? 0 : sum(areas.slice(shown.length));
         if (further) parts.push(page.lettersLink(`${shown.length ? words.otherAreas : words.areas} ${number(further)}`, atPlace(shown.length ? AREAS_REST : AREAS)));
         // An open letter has a place of its own, and its text needs the room
         if (state.letter !== null) parts.length = 0;
@@ -282,7 +289,7 @@ export function createExplorer({ source, data, holding }) {
         if (!map || !box.width) return;
         const { placeOf } = m, narrow = isNarrow(), open = document.body.classList.contains('open');
         const earth = !remote || narrow || m.pair ? null : large ? 'inset' : open ? null : 'below';
-        map.resize(large ? [22, 40, 24, earth ? 480 : 40] : m.pair || narrow ? [26, 70, 26, 70] : open ? [document.body.classList.contains('chosen') ? 60 : 100, 50, 24, 40] : earth ? [104, 30, 22, 26] : [108, 40, 40, 34], earth, large ? 27 : 8);
+        map.resize(large ? [22, 40, 24, earth ? 480 : 40] : m.pair || narrow ? [26, 70, 26, 70] : open ? [document.body.classList.contains('chosen') ? 76 : 100, 50, 24, 40] : earth ? [104, 30, 22, 26] : [108, 40, 40, 34], earth, large ? 27 : 8);
         const shown = [], possible = new Array(m.places.length).fill(0);
         for (const i of chosen) (shown[placeOf[i]] ??= new Array(GROUPS).fill(0))[m.group[i]]++;
         for (let i = 0; i < m.n; i++) if (!(fail[i] & ~DIM.place)) possible[placeOf[i]]++;
@@ -370,7 +377,10 @@ export function createExplorer({ source, data, holding }) {
         others.onclick = follow({});
         const all = make('a', { class: 'n' }, lettersWord(m.n)), next = { ...EMPTY, list: !state.list && !listed };
         const years = m.span && (m.span[0] === m.span[1] ? `${m.span[0]}` : m.span.join('–'));
-        $('extent').replaceChildren(listed && !isChosen(state) && state.letter === null ? make('strong', {}, lettersWord(m.n)) : page.linkTo(all, next), ...(years ? [make('span', {}, years)] : []));
+        const here = listed && !isChosen(state) && state.letter === null;
+        // The number leads to the list of all letters, or back from it, and only the way there has a word
+        const list = !here && (next.list || listed) && page.linkTo(make('a', { class: 'more grow', 'aria-label': say.listAll }, say.list), next);
+        $('extent').replaceChildren(here ? make('strong', {}, lettersWord(m.n)) : page.linkTo(all, next), ...[years && make('span', {}, years), list].filter(Boolean));
         search.label();
         if (m.span) figure.words();
         const [nearer, further] = $('zoom').children;

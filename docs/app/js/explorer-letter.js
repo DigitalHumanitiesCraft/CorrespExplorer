@@ -5,7 +5,7 @@ import { NONE, neighbours, spokenName } from './holding.js';
 import { number, t } from './language.js';
 import { FROM, TO, exchangeOf } from './explorer-model.js';
 import { EMPTY, atPlace } from './explorer-state.js';
-import { languageWord, letterDate, partiesOf } from './explorer-words.js';
+import { languageWord, letterDate, partiesOf, topicWord } from './explorer-words.js';
 
 const spread = (nodes, between) => nodes.flatMap((node, i) => (i ? [between, node] : [node]));
 
@@ -35,7 +35,7 @@ export function letterView(m, i, { person, link, step }) {
         url ? make('a', { id: 'read', href: url, target: '_blank', rel: 'noopener' }, `${own ? words.read : words.edition} ↗`) : null,
         near && row.letters.length > 1 ? make('p', { class: 'steps' }, make('span', {}, words.position(number(near.position), number(near.of))),
             beside.map(([word, other]) => make('span', {}, `${word} `, step(letterDate(holding.letters[other], { short: true }), other)))) : null,
-        f.topics.length ? line(words.topics, spread(f.topics.map(key => link(holding.topics.get(key).name, { ...EMPTY, topic: key })), ', ')) : null,
+        f.topics.length ? line(words.topics, spread(f.topics.map(key => link(topicWord(holding, key), { ...EMPTY, topic: key })), ', ')) : null,
         f.mentioned.length ? line(words.mentioned, spread(f.mentioned.map(key => link(spokenName(holding.nameOf(key)), { ...EMPTY, mention: key })), ', ')) : null
     ].filter(Boolean);
 }

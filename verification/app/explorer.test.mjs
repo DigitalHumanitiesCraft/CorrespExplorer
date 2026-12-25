@@ -10,10 +10,10 @@ import test from 'node:test';
 import { expandArchive } from '../../docs/app/js/archive.js';
 import { countYears } from '../../docs/app/js/explorer-draw.js';
 import { EARTH, createGeo, isInside, placeNumbers } from '../../docs/app/js/explorer-geo.js';
-import { AREAS, BETWEEN, FROM, GROUPS, OPEN, REST, REST_GROUP, TO, UNMAPPED, UNMAPPED_REST, areasOf, createModel, exchangeOf, filter, viewpoint } from '../../docs/app/js/explorer-model.js';
+import { AREAS, BETWEEN, FROM, GROUPS, INEXACT, OPEN, REST, REST_GROUP, TO, UNMAPPED, UNMAPPED_REST, areasOf, createModel, exchangeOf, filter, viewpoint } from '../../docs/app/js/explorer-model.js';
 import { suggestions } from '../../docs/app/js/explorer-search.js';
 import { EMPTY, UNDATED, after, atPlace, beyondFrame, inYears, isChosen, readState, writeState } from '../../docs/app/js/explorer-state.js';
-import { letterDate } from '../../docs/app/js/explorer-words.js';
+import { choiceWord, letterDate, topicWord } from '../../docs/app/js/explorer-words.js';
 import { NONE, openHolding } from '../../docs/app/js/holding.js';
 import { useLanguage } from '../../docs/app/js/language.js';
 import { locate } from '../../docs/app/js/places.js';
@@ -51,7 +51,7 @@ test('every choice holds the letters that fit it in the source file', () => {
     const french = x => x.language?.code === 'fr';
     const cases = [
         [{}, () => true], [{ person: LACOMBE }, lacombe], [atPlace(place('Graz')), from('Graz')], [{ places: [place('Genf'), place('Wien')] }, from('Genf', 'Wien')],
-        [atPlace(NONE), unplaced], [atPlace(UNMAPPED), hasNoPoint], [{ topic }, x => subjects(x).includes(topicName)], [{ topic: NONE }, x => !subjects(x).length],
+        [atPlace(NONE), unplaced], [atPlace(UNMAPPED), hasNoPoint], [atPlace(INEXACT), x => hasNoPoint(x) || (!unplaced(x) && table[x.place_sent.geonames_id].length > 2)], [{ topic }, x => subjects(x).includes(topicName)], [{ topic: NONE }, x => !subjects(x).length],
         [{ language: 'fr' }, french], [inYears(1884), x => x.date?.startsWith('1884')], [inYears(1880, 1889), x => x.date?.startsWith('188')],
         // A letter dated to a year is not one of a month or a day in it
         [{ start: '1884-07', end: '1884-07' }, x => x.date?.startsWith('1884-07')], [{ start: '1884-07-13', end: '1884-07-13' }, x => x.date === '1884-07-13'], [UNDATED, x => !x.date],
@@ -222,6 +222,14 @@ test('the search names the number of letters it leads to', () => {
         for (const { name, patch, count } of found) assert.equal(chosen(patch).length, count, `${words}: ${name}`);
     }
     assert.deepEqual(suggestions(m, 'gibtesnicht'), []);
+});
+
+test('a language as a subject is told apart from the language of the letters', () => {
+    const topics = new Map(expandArchive(structuredClone(file)).letters.flatMap(({ mentions }) => mentions.subjects.map(({ label, category }) => [label, category])));
+    for (const { key, name } of m.topics) assert.equal(topicWord(m.holding, key), ['lexvo', 'hsa_language'].includes(topics.get(name)) ? `Sprache ${name}` : name);
+    const found = suggestions(m, 'Baskisch');
+    assert.deepEqual(['Sprache Baskisch', 'Baskisch'].map(name => found.find(entry => entry.name === name).list), ['topics', 'languages']);
+    assert.equal(choiceWord(m, complete({ topic: m.topics.find(entry => entry.name === 'Latein').key }), 'topic'), 'Thema Sprache Latein');
 });
 
 test('previous and next letter belong to the same exchange', () => {

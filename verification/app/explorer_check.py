@@ -86,6 +86,12 @@ for (const target of [window, document]) {
 """
 NUMBERS = """() => [...document.querySelectorAll('#page a.n')].filter(a => a.offsetParent && !a.closest('#letter, #extent'))
   .map(a => ({ text: a.innerText.replace(/\\s+/g, ' '), href: a.href, on: a.closest('.on') !== null }))"""
+# Names of rows without the line every other link has
+PLAIN_NAMES = """() => {
+  const line = getComputedStyle(document.querySelector('#page a.n:not(#extent a)')), names = [...document.querySelectorAll('#names button span')];
+  const same = e => ['textDecorationLine', 'textDecorationColor', 'textDecorationThickness', 'textUnderlineOffset'].every(key => getComputedStyle(e)[key] === line[key]);
+  return names.filter(e => !same(e)).map(e => e.textContent);
+}"""
 CUT = """() => {
   const seen = [...document.querySelectorAll('#page a, #page button, #page .zero, #strip span, #head *, #foot *')]
     .filter(e => e.checkVisibility() && !e.closest('#names, #letters-list, #letter, #map-labels'));
@@ -345,6 +351,25 @@ def check_links(r: Reader, name: str) -> None:
     r.check(f"{name} has numbers", bool(links))
 
 
+def check_list_word(r: Reader, name: str, total: int) -> None:
+    """The word beside the number of all letters leads to all of them, from every state but their list itself."""
+    page, word = r.page, r.page.locator("#extent .more")
+    if not word.count():
+        there = page.is_visible("#letters-list a") and page.locator("#chosen button").count() == 0
+        r.check(f"{name}, without the word the list is there", there or "list" in r.state(), page.url)
+        return
+    r.equal(f"{name}, the word for the list", word.inner_text(), "Liste")
+    r.equal(
+        f"{name}, word and number lead to the same",
+        word.get_attribute("href"),
+        page.get_attribute("#extent .n", "href"),
+    )
+    word.click()
+    r.check(f"{name}, the list is shown", page.is_visible("#letters-list a"), page.url)
+    r.equal(f"{name}, the list holds all letters", r.shown(), total)
+    r.check(f"{name}, no choice is left", set(r.state()) <= {"list"}, page.url)
+
+
 def check_kind(r: Reader, names: list[str]) -> None:
     for name in names:
         source = r.source(name)
@@ -383,6 +408,17 @@ def check_kind(r: Reader, names: list[str]) -> None:
             r.check(f"{name} says no year", not page.is_visible("#extent span"))
         check_links(r, name)
         start = page.url
+        r.equal(f"{name}, names without a line", page.evaluate(PLAIN_NAMES), [])
+        check_list_word(r, name, total)
+        beside = f"start={years.most_common(1)[0][0]}" if years else f"person={quote(central, safe='')}"
+        r.go(f"{start}&{beside}")
+        if page.locator("#chosen button").count():
+            r.check(
+                f"{name}, a word for the list beside a choice", page.is_visible("#extent .more"), page.url
+            )
+            r.equal(f"{name}, beside a choice, over another", page.evaluate(OVERLAP), [])
+            check_list_word(r, f"{name}, beside a choice", total)
+        r.go(start)
         # Persons, places and languages of the page, counted in the file
         rows = page.evaluate(
             """() => [...document.querySelectorAll('#names > div')].flatMap(row => [...row.querySelectorAll('a')].map(a => [a.href, '']))"""
@@ -474,6 +510,12 @@ def check_archive_lists(r: Reader) -> None:
         r.open(ARCHIVE, query)
         r.equal(f"archive, {query}", sorted(r.listed()), sorted(x["id"] for x in letters if test(x)))
     r.open(ARCHIVE)
+    check_list_word(r, "archive", len(letters))
+    check_list_word(r, "archive, its list", len(letters))
+    r.open(ARCHIVE, f"person={key}&letter=o:hsa.letter.5377")
+    check_list_word(r, "archive, an open letter", len(letters))
+    check_topic_names(r, letters)
+    r.open(ARCHIVE)
     page.fill("#q", "Baskisch")
     page.keyboard.press("Enter")
     r.equal(
@@ -496,6 +538,39 @@ def check_archive_lists(r: Reader) -> None:
         check_links(r, f"archive {query}")
 
 
+def check_topic_names(r: Reader, letters: list[dict]) -> None:
+    """A language as a subject is marked wherever topics are named, any other topic is not."""
+    page = r.page
+    categories = {
+        s["label"]: s["category"] for x in letters for s in (x.get("mentions") or {}).get("subjects") or []
+    }
+    marked = {
+        f"Sprache {label}" if category in ("lexvo", "hsa_language") else label
+        for label, category in categories.items()
+    }
+    r.open(ARCHIVE)
+    line = page.evaluate("[...document.querySelectorAll('#topic-list a:not(.grow)')].map(a => a.title)")
+    r.check("the line of topics", "Sprache Baskisch" in line and set(line) <= marked, line)
+    page.fill("#q", "Baskisch")
+    hits = page.evaluate(
+        "[...document.querySelectorAll('#hits li')].map(li => [li.children[0].textContent, li.children[1].textContent])"
+    )
+    r.check("the search", ["Sprache Baskisch", "Thema"] in hits and ["Baskisch", "Sprache"] in hits, hits)
+    page.keyboard.press("Enter")
+    r.equal("the choice", page.inner_text("#chosen button span"), "Thema Sprache Baskisch")
+    r.open(ARCHIVE, "view=topics")
+    rows = page.evaluate("[...document.querySelectorAll('#names button')].map(b => b.title)")
+    r.check("the rows of topics", "Sprache Französisch" in rows and set(rows) <= marked, rows)
+    r.open(ARCHIVE, "letter=o:hsa.letter.5377")
+    r.check(
+        "the topics of a letter",
+        "Sprache Etruskisch" in page.inner_text("#letter"),
+        page.inner_text("#letter"),
+    )
+    page.click("#ui a[lang=en]")
+    r.check("in English", "language Etruskisch" in page.inner_text("#letter"), page.inner_text("#letter"))
+
+
 def check_archive_places(r: Reader) -> None:
     """The line below the map names what has no point, counted from the letters and the table of places."""
     table = json.loads((ROOT / "docs/app/data/places.json").read_text(encoding="utf-8"))["places"]
@@ -516,7 +591,7 @@ def check_archive_places(r: Reader) -> None:
     without = {"ohne Koordinaten": lacking, "ohne Ort": nowhere}
     others = {"weitere Regionen": sum(regions[name] for name in ranked[3:])}
     for query, wanted in (
-        ("", {**without, "Regionen": regions.total()}),
+        ("", {"ohne genauen Ort": lacking + regions.total(), "ohne Ort": nowhere}),
         ("view=map", {**without, **{name: regions[name] for name in ranked[:3]}, **others}),
     ):
         r.open(ARCHIVE, query)
@@ -877,6 +952,27 @@ PARTS: dict[str, Callable[[Reader], None]] = {
     "words": check_words,
 }
 MUTATIONS = [
+    (
+        "the word for the list leads elsewhere",
+        "kinds5",
+        "explorer.js",
+        "say.listAll }, say.list), next)",
+        "say.listAll }, say.list), EMPTY)",
+    ),
+    (
+        "the line of topics marks no language",
+        "archive",
+        "explorer.js",
+        "const word = topicWord(holding, topic.key);",
+        "const word = topic.name;",
+    ),
+    (
+        "regions are missing from one number",
+        "archive",
+        "explorer.js",
+        "sum([...others, ...areas])",
+        "sum(others)",
+    ),
     (
         "a row leads to the other side",
         "kinds5",

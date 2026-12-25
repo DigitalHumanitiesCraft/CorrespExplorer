@@ -1,7 +1,8 @@
 // How a letter, a date and a chosen value are named, in the list, in the letter and in the choice.
+import { subjectsByKey } from '../../js/utils.js';
 import { LANGUAGES, dateText, language, languageName, number, t } from './language.js';
 import { NONE, datePeriod, isoDay, spokenName, surname } from './holding.js';
-import { AREAS, AREAS_REST, BETWEEN, FROM, OPEN, REST, TO, UNMAPPED, UNMAPPED_REST } from './explorer-model.js';
+import { AREAS, AREAS_REST, BETWEEN, FROM, INEXACT, OPEN, REST, TO, UNMAPPED, UNMAPPED_REST } from './explorer-model.js';
 
 const shortDate = iso => {
     const [year, month, day] = iso.split('-');
@@ -59,6 +60,14 @@ export function languageWord(m, key) {
     // A few files give the address of the standard instead of a language
     return /^https?:/.test(name) ? t.explorer.unknown : name;
 }
+// The same categories stand under "Sprachen als Thema" in docs/js/views/topics-view.js
+const LANGUAGE_CATEGORIES = new Set(['lexvo', 'hsa_language']);
+/** A topic as the source names it. A language as a subject says so, or it reads as the language of the letters. */
+export function topicWord(holding, key) {
+    const { name, letters } = holding.topics.get(key);
+    const { category } = subjectsByKey(holding.letters[letters[0]]).get(key);
+    return LANGUAGE_CATEGORIES.has(category) ? t.explorer.languageTopic(name) : name;
+}
 const NAMES = Object.fromEntries(LANGUAGES.map(code => [code, new Intl.DisplayNames([code], { type: 'language', fallback: 'none' })]));
 /** The names of a language in all languages of the interface, for the search. */
 export const languageNames = code => LANGUAGES.map(own => { try { return NAMES[own].of(code) || ''; } catch { return ''; } }).join(' ');
@@ -73,7 +82,7 @@ export const directionWord = (m, person, direction) => ({
 function placeWord(m, state) {
     const words = t.explorer;
     if (state.beyond) return words.beyond;
-    const names = { [NONE]: words.noPlace, [REST]: words.otherPlaces, [UNMAPPED]: words.unmapped, [UNMAPPED_REST]: words.unmappedRest, [AREAS]: words.areas, [AREAS_REST]: words.otherAreas };
+    const names = { [NONE]: words.noPlace, [REST]: words.otherPlaces, [UNMAPPED]: words.unmapped, [UNMAPPED_REST]: words.unmappedRest, [AREAS]: words.areas, [AREAS_REST]: words.otherAreas, [INEXACT]: words.inexact };
     return state.places.map(key => names[key] || (state.around === null ? m.places[m.placeAt.get(key)].name : words.around(m.places[m.placeAt.get(key)].name))).join(', ');
 }
 const yearsWord = ({ start, end }) => (start === end ? dateText(start) : start.length === 4 && end.length === 4 ? `${start}–${end}` : t.explorer.span(dateText(start), dateText(end)));
@@ -86,7 +95,7 @@ export function choiceWord(m, state, part) {
     case 'person': return m.people[state.person].name;
     case 'mention': return words.mentions(m.holding.nameOf(state.mention));
     case 'place': return placeWord(m, state);
-    case 'topic': return state.topic === NONE ? words.noTopic : words.topic(m.holding.topics.get(state.topic).name);
+    case 'topic': return state.topic === NONE ? words.noTopic : words.topic(topicWord(m.holding, state.topic));
     case 'language': return state.language === NONE ? words.noLanguage : state.language === REST ? words.otherLanguages : languageWord(m, state.language);
     case 'direction': return directionWord(m, state.person, state.direction);
     default: return state.undated ? undatedWord(m) : yearsWord(state);

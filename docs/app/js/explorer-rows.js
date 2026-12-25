@@ -6,7 +6,7 @@ import { BETWEEN, DIM, FROM, OPEN, TO } from './explorer-model.js';
 import { atPlace, hasPart, isChosen, without } from './explorer-state.js';
 import { DIVIDER, countYears, drawBars, grid, prepare, rowScale } from './explorer-draw.js';
 import { chosenYears, geometry, gutter, isNarrow } from './explorer-figure.js';
-import { languageWord, lettersWord } from './explorer-words.js';
+import { languageWord, lettersWord, topicWord } from './explorer-words.js';
 
 const SIDE = 21; // room for the number above and below the line
 const AIR = 9;
@@ -52,7 +52,7 @@ export function createRows(page) {
     const kindOf = view => (!view || view === 'map' ? 'persons' : view);
     const lists = {
         persons: () => m.others.map(p => ({ key: p, name: m.people[p].name, letters: m.people[p].letters, patch: { person: p }, isPerson: true })),
-        topics: () => m.topics.map(topic => ({ key: topic.key, name: topic.name, letters: topic.letters, patch: { topic: topic.key } })),
+        topics: () => m.topics.map(topic => ({ key: topic.key, name: topicWord(m.holding, topic.key), letters: topic.letters, patch: { topic: topic.key } })),
         places: () => m.places.filter(place => place.letters.length).map(place => ({ key: place.key, name: place.name || t.explorer.noPlace, letters: place.letters, patch: atPlace(place.key) })),
         languages: () => {
             const lacking = m.holding.facts.flatMap((f, i) => (f.language === NONE ? [i] : []));

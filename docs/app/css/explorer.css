@@ -30,10 +30,12 @@ body[data-page="explorer"] {
   #unmapped { grid-area: 4 / 1; }
   #extent { grid-area: 1 / 1 / 4 / 2; align-self: start; z-index: 2; padding: 14px 0 0 var(--edge); pointer-events: none; white-space: nowrap; text-shadow: 0 0 6px var(--land), 0 0 12px var(--land); font-weight: 600; font-size: 18px; line-height: 24px; }
   #extent a { pointer-events: auto; }
-  #extent :is(a, strong) { font: 700 36px/46px var(--serif); letter-spacing: -.02em; text-underline-offset: 6px; }
-  #extent span { display: block; margin-top: 2px; }
-  &.chosen:not(.large) #extent :is(a, strong), &.pair #extent :is(a, strong) { font: inherit; letter-spacing: 0; text-underline-offset: 4px; }
-  &.chosen:not(.large) #extent span, &.pair #extent span { display: inline; margin-left: 12px; }
+  #extent :is(.n, strong) { display: block; width: max-content; font: 700 36px/46px var(--serif); letter-spacing: -.02em; text-underline-offset: 6px; }
+  #extent span { display: inline-block; margin: 2px 12px 0 0; }
+  &.chosen:not(.large) #extent :is(.n, strong), &.pair #extent :is(.n, strong) { font: inherit; letter-spacing: 0; text-underline-offset: 4px; }
+  /* One line where no word of the map stands beside it */
+  &:is(.pair, .mapless.chosen) #extent :is(.n, strong) { display: inline; margin-right: 12px; }
+  &:is(.pair, .mapless.chosen) #extent :is(span, .grow) { margin-top: 0; }
   #strip { grid-area: 1 / 2; margin: 14px var(--edge) 0 0; min-width: 0; }
   #time { grid-area: 2 / 2; position: relative; margin-top: 14px; }
   #persons { grid-area: 3 / 2 / 5 / 3; min-height: 0; display: flex; flex-direction: column; align-items: start; padding-bottom: 8px; }
@@ -70,7 +72,8 @@ body[data-page="explorer"] {
   #names button { position: absolute; inset: 0; border-radius: 3px; width: 100%; }
   #names button:hover, #names .on button { background: var(--hover); }
   #names button:focus-visible { outline-offset: -2px; }
-  #names button span { position: absolute; left: 0; width: var(--gutter); color: var(--quiet); white-space: pre; }
+  #names button span { position: absolute; left: 0; width: var(--gutter); color: var(--quiet); white-space: pre; text-decoration: underline 1px var(--faint); text-underline-offset: 4px; }
+  #names button:hover span { text-decoration-color: currentColor; }
   #names b { display: block; font-size: 18px; line-height: 22px; font-weight: 600; color: var(--ink); letter-spacing: -.01em; }
   #names .off b { color: var(--quiet); }
   #names :is(a, .zero) { position: absolute; right: 0; z-index: 2; }
@@ -141,7 +144,7 @@ body[data-page="explorer"] {
     #strip { grid-area: 1 / 1 / 2 / 3; margin: 48px var(--edge) 0; }
     #time { grid-area: 2 / 1 / 3 / 3; margin-left: var(--edge); }
     #place { grid-area: 4 / 1; }
-    #unmapped { grid-area: 3 / 1; height: auto; align-self: center; }
+    #unmapped { grid-area: 3 / 1; height: auto; padding-bottom: 6px; align-self: center; }
     #letters { grid-area: 3 / 2 / 5 / 3; padding: 0 var(--edge) 0 0; }
   }
   &.pair.complete {

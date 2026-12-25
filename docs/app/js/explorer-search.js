@@ -4,7 +4,7 @@ import { make } from './dom.js';
 import { datePeriod } from './holding.js';
 import { EMPTY, atPlace } from './explorer-state.js';
 import { compare, dateText, languageName, number, readSpan, t, topicLanguage } from './language.js';
-import { languageNames } from './explorer-words.js';
+import { languageNames, topicWord } from './explorer-words.js';
 
 const MOST = 9;
 
@@ -38,7 +38,7 @@ export function suggestions(m, query) {
         persons: key => ({ person: m.personAt.get(key) }), mentioned: key => ({ mention: key }), places: key => atPlace(key),
         topics: key => ({ topic: key }), languages: key => ({ language: key })
     };
-    for (const { list, key, name, weight } of findEntries(m.holding, query).slice(0, MOST)) found.push({ list, name, count: weight, patch: patch[list](key) });
+    for (const { list, key, name, weight } of findEntries(m.holding, query).slice(0, MOST)) found.push({ list, name: list === 'topics' ? topicWord(m.holding, key) : name, count: weight, patch: patch[list](key) });
     return found;
 }
 

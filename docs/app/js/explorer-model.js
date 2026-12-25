@@ -33,7 +33,8 @@ export const UNMAPPED = '_unmapped';
 export const UNMAPPED_REST = '_unmapped-rest';
 export const AREAS = '_areas';
 export const AREAS_REST = '_areas-rest';
-export const PLACE_GROUPS = [NONE, REST, UNMAPPED, UNMAPPED_REST, AREAS, AREAS_REST];
+export const INEXACT = '_inexact';
+export const PLACE_GROUPS = [NONE, REST, UNMAPPED, UNMAPPED_REST, AREAS, AREAS_REST, INEXACT];
 
 /** Whether a letter was sent by the person the page or row is about, received, or passed between others. */
 export const FROM = 0, TO = 1, BETWEEN = 2, OPEN = 3;
@@ -178,6 +179,7 @@ export function placesOf(m, word) {
     case REST: return all.filter(p => !coloured.has(p));
     case UNMAPPED: return all.filter(lacking);
     case UNMAPPED_REST: return all.filter(p => lacking(p) && !coloured.has(p));
+    case INEXACT: return all.filter(p => !m.places[p].at);
     case AREAS: return [...areasOf(m)];
     case AREAS_REST: return areasOf(m).slice(NAMED_AREAS);
     default: return m.placeAt.has(word) ? [m.placeAt.get(word)] : [];
