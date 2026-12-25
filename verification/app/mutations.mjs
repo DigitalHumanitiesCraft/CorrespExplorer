@@ -69,6 +69,10 @@ const MUTATIONS = [
     ['three days around a letter', 'explorer-model.js', 'DAYS_AROUND = 3', 'DAYS_AROUND = 2'],
     ['only an exact day has days around it', 'explorer-model.js', 'if (!period || period.start !== period.end) return null;', 'if (!period) return null;'],
     ['what two dates have in common', 'explorer-words.js', 'first.length === last.length', 'first'],
+    ['an open letter belongs to the choice', 'explorer-state.js', 'if (fail & DIM[part])', 'if (false)'],
+    ['a place given up leaves no numbers', 'explorer-state.js', 'if (fail & DIM.place) next.placeNumbers = null;', ''],
+    ['an address with a letter outside its choice', 'explorer-state.js', 's.letter === null ? s : opening(m, s, s.letter)', 's'],
+    ['a place by its other names', 'explorer-search.js', 'p.letters.length, namesOf(holding, p)', "p.letters.length, ''"],
     ['a period in short', 'explorer-words.js', "from.slice(5, 7) === to.slice(5, 7) ? ''", "from ? ''"],
 ];
 

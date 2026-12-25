@@ -1,7 +1,7 @@
 // The state of the explorer as an address and back. Every value stands there by its key, and what the open
 // holding does not know is left out, so the rest of a link still works.
 import { NONE, datePeriod } from './holding.js';
-import { BETWEEN, FROM, OPEN, PLACE_GROUPS, REST, TO, isDate, placesOf, viewpoint } from './explorer-model.js';
+import { BETWEEN, DIM, FROM, OPEN, PLACE_GROUPS, REST, TO, filter, isDate, placesOf, viewpoint } from './explorer-model.js';
 import { placeNumbers, readPlace } from './explorer-geo.js';
 
 /** Topics, languages and places by key, the persons of the figure and the letter by number. */
@@ -54,6 +54,14 @@ export function adding(m, state, patch) {
     const next = { ...state };
     for (const [key, value] of Object.entries(patch)) if (Array.isArray(EMPTY[key])) next[key] = [...new Set([...state[key], ...value])];
     return settle(m, state, next, patch);
+}
+/** The state with a letter open. The parts of the choice it does not fit are given up, so it is always one of those named above it. */
+export function opening(m, state, letter) {
+    const next = { ...state, letter, view: null }, fail = filter(m, state)[letter];
+    for (const part of PART_NAMES) if (fail & DIM[part]) Object.assign(next, without(part));
+    if (fail & DIM.place) next.placeNumbers = null;
+    if (m.ego === null && !next.persons.length) next.direction = null;
+    return next;
 }
 /** The choice without one of its values. */
 export function removing(m, state, key, value) {
@@ -110,5 +118,5 @@ export function readState(m, geo, query, views) {
     s.list = query.get('list') === '1' && !isChosen(s);
     const sort = query.get('sort');
     if (sort !== 'date' && SORTS.includes(sort?.replace(/^-/, ''))) s.sort = sort;
-    return s;
+    return s.letter === null ? s : opening(m, s, s.letter);
 }

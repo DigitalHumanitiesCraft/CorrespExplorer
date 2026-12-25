@@ -4,7 +4,7 @@ import { number, t } from './language.js';
 import { BETWEEN, DIM, FROM, OPEN, TO, exchangeWith, longestPause } from './explorer-model.js';
 import { datePeriod, isoDay } from './holding.js';
 import { createEnds } from './explorer-ends.js';
-import { UNDATED, hasPart, inYears } from './explorer-state.js';
+import { UNDATED, hasPart, inYears, opening } from './explorer-state.js';
 import { DIVIDER, FONT, INK, MOST_PER_LETTER, axis, countYears, drawBars, drawTiles, grid, markPause, prepare, scaleLines, tiles } from './explorer-draw.js';
 import { correspondents, lasting, lettersWord, letterDate, placeName, undatedWord, viewpointName } from './explorer-words.js';
 
@@ -59,9 +59,9 @@ export function createFigure(page) {
         return { small, H: isNarrow() ? H : Math.min(H, wanted) };
     }
 
-    /** The longest pause of two persons, where the figure shows all their letters. */
+    /** The longest pause of two persons, where all letters of both sides are chosen, of any year. */
     function pauseOf(state) {
-        const exchange = ['place', 'topic', 'language', 'mention'].some(part => hasPart(state, part)) ? null : exchangeWith(m, state.persons);
+        const exchange = ['place', 'topic', 'language', 'mention', 'direction'].some(part => hasPart(state, part)) ? null : exchangeWith(m, state.persons);
         if (exchange && !pauses.has(exchange)) pauses.set(exchange, longestPause(m, exchange.letters));
         const pause = exchange && pauses.get(exchange);
         return pause?.days >= LEAST_PAUSE ? pause : null;
@@ -170,7 +170,7 @@ export function createFigure(page) {
         document.getElementById('pause')?.remove();
         if (!pause) return;
         const say = name => [t.explorer.pause(lasting(pause.from, pause.to), name), [pause.before, pause.after].map(i => letterDate(letters[i], { short: true })).join(' – ')].join(isNarrow() ? '\n' : ', ');
-        const link = page.linkTo(make('a', { id: 'pause', class: 'n' }, say(hasOthers && viewpointName(m, page.state.persons[0]))), { ...page.state, view: null, letter: pause.before });
+        const link = page.linkTo(make('a', { id: 'pause', class: 'n' }, say(hasOthers && viewpointName(m, page.state.persons[0]))), opening(m, page.state, pause.before));
         $('time').append(link);
         const geo = geometry(W + (isNarrow() ? 16 : 0), page.wanted, Boolean(page.state.view)), middle = (geo.x(onAxis(pause.from)) + geo.x(onAxis(pause.to))) / 2;
         // A long name of the central person would reach the numbers of the sides
@@ -236,7 +236,7 @@ export function createFigure(page) {
         // The whole drag is one step in the history
         page.state = before;
         if (years) page.go({ ...before, ...inYears(...years), letter: null, list: false });
-        else if (tile && tileAt(event) === tile) page.go({ ...before, letter: tile.i, view: null });
+        else if (tile && tileAt(event) === tile) page.go(opening(m, before, tile.i));
         else if (from !== null) page.choose(inYears(from));
     });
     canvas.addEventListener('pointercancel', () => { if (drag) { const { before } = drag; drag = null; page.preview(before); } });

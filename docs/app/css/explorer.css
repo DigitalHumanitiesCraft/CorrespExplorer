@@ -143,7 +143,7 @@ body[data-page="explorer"] {
   #letter .facts { display: flex; flex-wrap: wrap; gap: 2px 22px; margin-top: 4px; }
   #read { display: inline-block; margin: 12px 0; padding: 7px 14px; border-radius: 4px; background: var(--ink); color: #fff; font-weight: 600; }
   #read:hover { background: #2b4467; }
-  #letter .steps { display: flex; flex-wrap: wrap; gap: 2px 22px; }
+  #letter .steps { display: grid; gap: 2px; }
   #letter .around { margin-top: 2px; }
   #letter .choices { display: flex; margin-top: 8px; line-height: 22px; }
   #letter .choices > :first-child { flex: 0 0 84px; font-weight: 600; }

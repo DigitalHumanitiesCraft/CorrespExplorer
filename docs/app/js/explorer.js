@@ -12,7 +12,7 @@ import {
     areasOf, createModel, filter, groupColour, nameColour, placesOf, viewpoint
 } from './explorer-model.js';
 import { createGeo, placeNumbers, readPlace, stepOf } from './explorer-geo.js';
-import { EMPTY, adding, after, atPlace, beyondFrame, hasPart, isChosen, readState, taking, writeState } from './explorer-state.js';
+import { EMPTY, adding, after, atPlace, beyondFrame, hasPart, isChosen, opening, readState, taking, writeState } from './explorer-state.js';
 import { PALE } from './explorer-draw.js';
 import { PlaceMap } from './explorer-map.js';
 import { createFigure, isNarrow, wantedDomain } from './explorer-figure.js';
@@ -96,13 +96,6 @@ export function createExplorer({ source, data, holding }) {
         const { state } = page, before = shownView, words = t.explorer;
         shownView = state.view;
         for (const old of document.querySelectorAll('#time > .grow, #shrink')) old.remove();
-        if (m.mapped) {
-            const found = new Set();
-            for (let i = 0; i < m.n; i++) if (!(page.fail[i] & ~DIM.place) && m.placeOf[i] !== m.noPlace) found.add(m.placeOf[i]);
-            const text = words.parts.places(found.size, number(found.size));
-            $('map-word').hidden = !found.size;
-            $('map-word').replaceChildren(state.view ? text : growLink('map', text, words.enlargePart(words.map)));
-        }
         if (state.view) {
             $('letters-head').append(button(words.shrink, () => closeTo(page.address({ ...state, view: null })), { id: 'shrink' }));
             if (before === null) $('shrink').focus({ preventScroll: true });
@@ -111,6 +104,15 @@ export function createExplorer({ source, data, holding }) {
         if (m.pair && m.span) $('time').append(growLink('persons', words.enlarge, words.enlargePart(words.years)));
         // The keyboard continues at the part that was closed
         if (before) document.querySelector(`[data-grow="${before}"]`)?.focus({ preventScroll: true });
+    }
+
+    /** The number of places in the corner of the map, whose names keep clear of it. */
+    function mapWord() {
+        const words = t.explorer, found = new Set();
+        for (let i = 0; i < m.n; i++) if (!(page.fail[i] & ~DIM.place) && m.placeOf[i] !== m.noPlace) found.add(m.placeOf[i]);
+        const text = words.parts.places(found.size, number(found.size));
+        $('map-word').hidden = !found.size;
+        $('map-word').replaceChildren(page.state.view ? text : growLink('map', text, words.enlargePart(words.map)));
     }
 
     /* what the colours stand for: languages, or the places of writing where one language or none is recorded */
@@ -259,7 +261,7 @@ export function createExplorer({ source, data, holding }) {
         if (letter !== null) {
             $('letter').replaceChildren(...letterView(m, letter, {
                 persons: state.persons, link: (text, patch) => page.linkTo(make('a', { class: 'n' }, text), { ...EMPTY, ...patch }),
-                step: (text, other) => stepLink(text, page.address({ ...state, letter: other }))
+                step: (text, other) => stepLink(text, page.address(opening(m, state, other)))
             }));
             $('letter').append(make('p', { class: 'keeping' }, keepControl(data, m.keys[letter], holding.letters[letter])));
             if (shownLetter !== letter) $('letter').scrollTop = 0;
@@ -293,6 +295,7 @@ export function createExplorer({ source, data, holding }) {
     function drawMap({ first, resize, large }) {
         const { state, fail, chosen } = page, box = $('place').getBoundingClientRect();
         if (!map || !box.width) return;
+        mapWord();
         const { placeOf } = m, narrow = isNarrow(), open = document.body.classList.contains('open');
         const earth = !remote || narrow || m.pair ? null : large ? 'inset' : open ? null : 'below';
         map.resize(large ? [22, 40, 24, earth ? 480 : 40] : m.pair || narrow ? [26, 70, 26, 70] : open ? [document.body.classList.contains('chosen') ? 52 : 100, 50, 24, 40] : earth ? [104, 30, 22, 26] : [108, 40, 40, 34], earth, large ? 27 : page.listing && !narrow ? 3 : open && !narrow ? 5 : 7);
@@ -300,7 +303,7 @@ export function createExplorer({ source, data, holding }) {
         for (const i of chosen) (shown[placeOf[i]] ??= new Array(GROUPS).fill(0))[m.group[i]]++;
         for (let i = 0; i < m.n; i++) if (!(fail[i] & ~DIM.place)) possible[placeOf[i]]++;
         const own = state.places.map(word => m.placeAt.get(readPlace(m, word).key)).filter(p => p !== undefined);
-        map.set({ shown, possible, chosen: new Set(!own.length && state.letter !== null ? [placeOf[state.letter]] : own), further: hasPart(state, 'place') });
+        map.set({ shown, possible, chosen: new Set(!own.length && state.letter !== null ? [placeOf[state.letter]] : own), further: hasPart(state, 'place'), counted: large });
         // The frame follows persons, topics and languages, a chosen place or period keeps the map still
         const key = [state.persons, state.mention, state.topics, state.languages, state.beyond, box.width, box.height].join('|');
         if (key !== drawn || resize) {
@@ -353,13 +356,13 @@ export function createExplorer({ source, data, holding }) {
         if (m.span && large !== 'map') page.figureScale = figure.plan().scale;
         topics.layout();
         body.classList.toggle('topical', !$('topics').hidden);
-        // The line below the map decides how much room the letters have
+        // The line below the map decides how much room the letters have. An enlarged map takes what their head leaves
         $('letters').hidden = !showsLetters();
-        if (!large || large === 'map') drawMap({ first, resize, large });
+        if (!large) drawMap({ first, resize, large });
         drawLetters();
         rows.layout();
         sizeLinks();
-        if (large === 'map') return;
+        if (large === 'map') { drawMap({ first, resize, large }); return; }
 
         cancelAnimationFrame(animation);
         if (!m.span) { rows.draw(); topics.draw(); return; }

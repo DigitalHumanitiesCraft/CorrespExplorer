@@ -169,6 +169,8 @@ export function createRows(page, section, { kindOf, rowsOf = null }) {
     function asides(kind) {
         const { state, fail } = page, words = t.explorer;
         if (kind === 'topics') {
+            // Beside a chosen topic it would count letters outside the choice
+            if (state.topics.length) return [];
             let lacking = 0;
             m.holding.facts.forEach(({ topics }, i) => { if (!topics.length && !(fail[i] & ~DIM.topic)) lacking++; });
             return lacking ? [page.lettersLink(`${words.noTopic} ${number(lacking)}`, { topics: [NONE] }, { class: 'aside' })] : [];

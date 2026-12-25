@@ -19,7 +19,9 @@ export function createEnds(page, { figure, foot }) {
     const patchOf = ([from, to]) => { const [a, b] = free(); return from <= a && to >= b ? without('time') : inYears(from, to); };
     /** The end that moves stops at the other one. */
     const moved = (side, year) => { const years = now(); years[side] = side ? clamp(year, years[0], last) : clamp(year, first, years[1]); return years; };
-    const set = years => page.go({ ...page.state, ...patchOf(years), letter: null, list: false }, { replace: page.state.start !== null });
+    const set = (years, replace = page.state.start !== null) => page.go({ ...page.state, ...patchOf(years), letter: null, list: false }, { replace });
+    /** The field someone types into, with the years before and whether they already gave way to others. */
+    let edit = null;
 
     const ends = [0, 1].map(side => {
         const grip = make('div', { class: 'grip', role: 'slider', tabIndex: 0 });
@@ -56,19 +58,32 @@ export function createEnds(page, { figure, foot }) {
             set(moved(side, year));
         });
         field.addEventListener('keydown', event => {
-            if (event.key === 'ArrowUp' || event.key === 'ArrowDown') { event.preventDefault(); set(moved(side, now()[side] + STEPS[event.key])); }
-            else if (event.key === 'Enter') enter();
-            else if (event.key === 'Escape' && field.value !== String(now()[side])) { event.stopPropagation(); place(); }
+            if (event.key === 'ArrowUp' || event.key === 'ArrowDown') { event.preventDefault(); edit = null; set(moved(side, now()[side] + STEPS[event.key])); }
+            else if (event.key === 'Enter') leave();
+            else if (event.key === 'Escape' && field.value !== String(now()[side])) { event.stopPropagation(); edit = null; place(); }
         });
+        // A click into the field selects its year as the tab key does, or four digits would leave no room to type
+        field.addEventListener('pointerdown', event => { if (edit?.field !== field) { event.preventDefault(); field.focus(); field.select(); } });
         field.addEventListener('focus', () => field.select());
-        field.addEventListener('change', () => enter());
+        field.addEventListener('input', () => { edit ??= { field, years: now(), isStep: false }; if (/^\d{4}$/.test(field.value)) enter(); });
+        field.addEventListener('blur', leave);
         /** A year without letters changes nothing. Beyond the other end the typed year takes both. */
         function enter() {
-            const year = Number(field.value), years = now();
-            if (!/^\d{3,4}$/.test(field.value.trim()) || year < first || year > last) { place(); return; }
-            if (year === years[side]) return;
+            const year = Number(field.value), years = [...edit.years];
+            if (!/^\d{3,4}$/.test(field.value.trim()) || year < first || year > last) return;
             years[side] = year;
-            set(years[0] > years[1] ? [year, year] : years);
+            if (years[0] > years[1]) years.fill(year);
+            if (String(years) === String(now())) return;
+            // All that is typed until the field is left is one step in the history
+            const { isStep } = edit;
+            edit.isStep = true;
+            set(years, isStep);
+        }
+        function leave() {
+            if (!edit) return;
+            enter();
+            edit = null;
+            place();
         }
         return { grip, field };
     });
@@ -89,7 +104,8 @@ export function createEnds(page, { figure, foot }) {
             field.style.left = `${offsetLeft + middles[side] - FIELD / 2}px`;
             field.style.width = `${FIELD}px`;
             field.style.top = `${H - 22}px`;
-            field.value = years[side];
+            // What is being typed stays as it is while the page is drawn again
+            if (edit?.field !== field) field.value = years[side];
         });
         return middles;
     }

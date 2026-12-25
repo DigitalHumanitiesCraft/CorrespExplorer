@@ -1,7 +1,7 @@
 // One letter in the place of the list: who wrote to whom, when and where, and the way to its text.
 import { isKnownPlace, safeUrl } from '../../js/utils.js';
 import { make } from './dom.js';
-import { NONE, neighbours, spokenName } from './holding.js';
+import { NONE, neighbours, spokenName, surname } from './holding.js';
 import { number, t } from './language.js';
 import { FROM, TO, daysAround, exchangeOf } from './explorer-model.js';
 import { EMPTY, atPlace } from './explorer-state.js';
@@ -28,6 +28,9 @@ export function letterView(m, i, { persons, link, step }) {
     const row = exchangeOf(m, i, persons);
     const near = row && neighbours(holding, row, i);
     const around = daysAround(m, i);
+    // Two of one family are told apart by their full names
+    const pair = near ? row.persons.map(key => holding.nameOf(key)) : [], brief = new Set(pair.map(surname)).size === pair.length ? surname : spokenName;
+    const writer = other => holding.facts[other].senders.filter(key => row.persons.includes(key)).map(key => brief(holding.nameOf(key))).join(', ');
     const beside = [[words.previous, near?.before], [words.next, near?.after]].filter(([, other]) => typeof other === 'number');
     const line = (name, content) => make('p', { class: 'choices' }, make('span', {}, name), make('span', {}, content));
     return [
@@ -35,7 +38,7 @@ export function letterView(m, i, { persons, link, step }) {
         make('p', { class: 'facts' }, facts.map(content => make('span', {}, content))),
         url ? make('a', { id: 'read', href: url, target: '_blank', rel: 'noopener' }, `${own ? words.read : words.edition} ↗`) : null,
         near && row.letters.length > 1 ? make('p', { class: 'steps' }, make('span', {}, words.position(number(near.position), number(near.of))),
-            beside.map(([word, other]) => make('span', {}, `${word} `, step(letterDate(holding.letters[other], { short: true }), other)))) : null,
+            beside.map(([word, other]) => make('span', {}, `${word} `, step(`${letterDate(holding.letters[other], { short: true })} ${words.from(writer(other))}`, other)))) : null,
         around?.count > 1 ? make('p', { class: 'around' }, link(`${spanText(around.start, around.end)}, ${lettersWord(around.count)}`, { ...EMPTY, start: around.start, end: around.end })) : null,
         f.topics.length ? line(words.topics, spread(f.topics.map(key => link(topicWord(holding, key), { ...EMPTY, topics: [key] })), ', ')) : null,
         f.mentioned.length ? line(words.mentioned, spread(f.mentioned.map(key => link(spokenName(holding.nameOf(key)), { ...EMPTY, mention: key })), ', ')) : null

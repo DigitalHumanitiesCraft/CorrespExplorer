@@ -13,11 +13,11 @@ import { EARTH, createGeo, isInside, placeNumbers } from '../../docs/app/js/expl
 import { AREAS, BETWEEN, FROM, GROUPS, INEXACT, OPEN, REST, REST_GROUP, TO, UNMAPPED, UNMAPPED_REST, areasOf, createModel, daysAround, exchangeOf, exchangeWith, filter, longestPause, viewpoint } from '../../docs/app/js/explorer-model.js';
 import { createOrder } from '../../docs/app/js/explorer-list.js';
 import { suggestions } from '../../docs/app/js/explorer-search.js';
-import { EMPTY, UNDATED, adding, after, atPlace, beyondFrame, inYears, isChosen, readState, taking, writeState } from '../../docs/app/js/explorer-state.js';
+import { EMPTY, UNDATED, adding, after, atPlace, beyondFrame, inYears, isChosen, opening, readState, taking, writeState } from '../../docs/app/js/explorer-state.js';
 import { choices, lasting, letterDate, spanText, topicWord } from '../../docs/app/js/explorer-words.js';
 import { NONE, datePeriod, isoDay, openHolding } from '../../docs/app/js/holding.js';
 import { useLanguage } from '../../docs/app/js/language.js';
-import { locate } from '../../docs/app/js/places.js';
+import { locate, withPlaces } from '../../docs/app/js/places.js';
 import { matchesLetterFilters } from '../../docs/js/letter-filters.js';
 import { mentionKeyIn } from '../../docs/js/utils.js';
 
@@ -162,10 +162,36 @@ test('an address brings back the state it was written from', () => {
     const states = [
         {}, { persons: [LACOMBE], direction: TO, view: 'persons' }, { mention, languages: [NONE] }, { places: [place('Genf'), place('Wien')], topics: [topic] },
         atPlace(place('Graz'), 2), atPlace(place('Graz'), EARTH), atPlace(NONE), beyondFrame(1, [-300, -20, 40, 500]), { languages: [REST], topics: [NONE] },
-        { ...inYears(1880, 1889), direction: FROM, letter: 4711 }, { start: '1884-07-13', end: '1884-07-20' }, inYears(1912), UNDATED, { list: true }, { view: 'map' }, { view: 'letters', sort: '-person' }, { persons: [LACOMBE, URQUIJO], languages: ['fr', 'es'], topics: [topic, NONE] },
+        { ...inYears(1880, 1889), direction: FROM, letter: chosen({ ...inYears(1880, 1889), direction: FROM })[7] }, { start: '1884-07-13', end: '1884-07-20' }, inYears(1912), UNDATED, { list: true }, { view: 'map' }, { view: 'letters', sort: '-person' }, { persons: [LACOMBE, URQUIJO], languages: ['fr', 'es'], topics: [topic, NONE] },
         { places: [place('Genf'), `${place('Graz')}@1`, NONE], beyond: [1, -300, -20, 40, 500] }
     ].map(complete);
     for (const state of states) assert.deepEqual(readState(m, geo, query(state), views), state);
+});
+
+test('an open letter belongs to the choice, which gives up the parts it does not fit', () => {
+    // The letters between Schuchardt and Cuervo of July 1884, counted in the file: 7, 13 and 17 July
+    const cuervo = person('Cuervo, Rufino José'), of = date => chosen({ persons: [cuervo], ...inYears(date) })[0];
+    const day = { persons: [cuervo], ...inYears('1884-07-13') };
+    assert.deepEqual(opening(m, complete(day), of('1884-07-13')), complete({ ...day, letter: of('1884-07-13') }));
+    for (const date of ['1884-07-07', '1884-07-17']) assert.deepEqual(opening(m, complete(day), of(date)), complete({ persons: [cuervo], letter: of(date) }));
+    const graz = { persons: [cuervo], ...atPlace(place('Graz')), languages: ['es'] }, away = chosen({ persons: [cuervo], languages: ['es'] }).find(i => m.places[m.placeOf[i]].name === 'Paris');
+    assert.deepEqual(opening(m, complete({ ...graz, view: 'letters' }), away), complete({ persons: [cuervo], languages: ['es'], letter: away }));
+    // An address someone changed by hand says the same as the page
+    assert.deepEqual(readState(m, geo, query(complete({ ...graz, letter: away })), views), complete({ persons: [cuervo], languages: ['es'], letter: away }));
+});
+
+test('a place is found by its names in other languages and shown as the source names it', async () => {
+    const { fetch } = globalThis;
+    globalThis.fetch = async address => ({ ok: true, json: async () => JSON.parse(fs.readFileSync(address, 'utf8')) });
+    const model = createModel(openHolding(await withPlaces(expandArchive(structuredClone(file)))));
+    globalThis.fetch = fetch;
+    const { letters } = expandArchive(structuredClone(file));
+    const places = words => suggestions(model, words, patch => chosen(patch, model).length).filter(({ list }) => list === 'places').map(({ name, count: n }) => [name, n]);
+    const from = name => letters.filter(letter => letter.place_sent?.name === name).length;
+    assert.equal(from('Genf'), 41);
+    for (const words of ['Geneva', 'Genève', 'Genf']) assert.deepEqual(places(words)[0], ['Genf', 41]);
+    // Two numbers in the source, one place
+    assert.deepEqual(places('Vienna')[0], ['Wien', from('Wien')]);
 });
 
 test('what the holding does not know is ignored and the rest still holds', () => {

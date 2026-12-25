@@ -3,9 +3,16 @@ import { foldText, searchableText, wordsMatcher } from '../../js/utils.js';
 import { make } from './dom.js';
 import { atPlace, inYears } from './explorer-state.js';
 import { compare, dateText, languageName, number, readSpan, t, topicLanguage } from './language.js';
+import { placeWords } from './places.js';
 import { languageNames, spanText, topicWord } from './explorer-words.js';
 
 const MOST = 9;
+const otherNames = new WeakMap();
+/** All names of a place. One that the source knows by several numbers has those of all of them. */
+function namesOf(holding, place) {
+    if (!otherNames.has(place)) otherNames.set(place, [...new Set(place.letters.map(i => placeWords(holding.letters[i].place_sent)))].join('\n'));
+    return otherNames.get(place);
+}
 
 /** Entries that fit the words, those whose name starts with the first word before others, then by weight. */
 export function findEntries(holding, query) {
@@ -22,7 +29,7 @@ export function findEntries(holding, query) {
         // Right behind the person themselves, also where others name them more often than they wrote
         if (p.letters.length && p.mentions.length) test('alsoMentioned', p, p.name, Math.min(p.mentions.length, p.letters.length - 0.5));
     }
-    for (const p of holding.places.values()) test('places', p, p.name, p.letters.length);
+    for (const p of holding.places.values()) test('places', p, p.name, p.letters.length, namesOf(holding, p));
     for (const p of holding.topics.values()) test('topics', p, p.name, p.letters.length, topicLanguage(p.key));
     for (const p of holding.languages.values()) test('languages', p, languageName(p.key, p.name), p.letters.length, languageNames(p.key));
     return found.sort((a, b) => b.start - a.start || b.weight - a.weight || compare(a.name, b.name));

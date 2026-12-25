@@ -1,6 +1,7 @@
 // The map of the places of writing: circles by letters, divided by colour group. Uses the global d3.
 import { button, make } from './dom.js';
 import { GROUPS, groupColour, nameColour } from './explorer-model.js';
+import { number } from './language.js';
 import { BASE, EARTH, isInside, stepOf } from './explorer-geo.js';
 import { prepare } from './explorer-draw.js';
 
@@ -90,8 +91,8 @@ export class PlaceMap {
     }
 
     /** `shown` has the chosen letters of a place by colour, `possible` those it would add to the choice. */
-    /** With `further` every name has a plus that adds its place to those chosen. */
-    set({ shown, possible, chosen, further }) { Object.assign(this, { shown, possible, chosen, further }); }
+    /** With `further` every name has a plus that adds its place to those chosen, with `counted` the number of its letters. */
+    set({ shown, possible, chosen, further, counted }) { Object.assign(this, { shown, possible, chosen, further, counted }); }
 
     draw() {
         const g = prepare(this.canvas, this.w, this.full);
@@ -203,7 +204,7 @@ export class PlaceMap {
         /** `must` goes on to the corners, further away and over other large circles until the name has a place. */
         const put = (circle, p, must) => {
             if (names.some(name => name.p === p) || (circle.globe ? far >= 3 : near >= this.names)) return;
-            const { name } = m.places[p], plus = this.further && !this.chosen.has(p), w = this.measure.measureText(name).width + 3 + (plus ? PLUS : 0);
+            const { name } = m.places[p], plus = this.further && !this.chosen.has(p), text = this.counted ? `${name} ${number(this.possible[p])}` : name, w = this.measure.measureText(text).width + 3 + (plus ? PLUS : 0);
             const r = Math.max(this.radius(circle.hit), circle.hit < circle.count ? circle.r : 0) + 3;
             const beside = d => [[circle.x + d, circle.y - 8], [circle.x - d - w, circle.y - 8], [circle.x - w / 2, circle.y - d - 15], [circle.x - w / 2, circle.y + d - 2]];
             const across = d => [[circle.x + d, circle.y - d - 14], [circle.x + d, circle.y + d - 2], [circle.x - d - w, circle.y - d - 14], [circle.x - d - w, circle.y + d - 2]];
@@ -215,7 +216,7 @@ export class PlaceMap {
             if (!spot) return;
             texts.push([spot[0] - 3, spot[1] - 1, spot[2] + 3, spot[3] + 1]);
             if (circle.globe) far++; else near++;
-            names.push({ id: `${circle.globe ? 'earth' : 'map'} ${p} ${plus}`, p, name, plus, isOff: !circle.hit, x: spot[0], y: spot[1] });
+            names.push({ id: `${circle.globe ? 'earth' : 'map'} ${p} ${plus}`, p, name, text, plus, isOff: !circle.hit, x: spot[0], y: spot[1] });
         };
         // The chosen place, the places with a colour of their own and the largest circles come before all others
         for (const circle of ranked) for (const p of circle.members) if (this.chosen.has(p)) put(circle, p, true);
@@ -225,7 +226,7 @@ export class PlaceMap {
         d3.select(this.labels).selectAll('div').data(names, d => d.id).join(enter => enter.append(d => make('div', {},
             d.plus ? this.on.plus(d.name, () => this.on.pick([d.p], null, true)) : null, button(d.name, () => this.on.pick([d.p], null), { class: 'name' }))))
             .style('left', d => `${d.x}px`).style('top', d => `${d.y}px`).classed('off', d => d.isOff).style('color', d => (coloured.has(d.p) && !d.isOff ? nameColour(m, coloured.get(d.p)) : null))
-            .each((d, i, nodes) => nodes[i].lastChild.setAttribute('aria-pressed', String(this.chosen.has(d.p))));
+            .each((d, i, nodes) => { const name = nodes[i].lastChild; name.textContent = d.text; name.setAttribute('aria-pressed', String(this.chosen.has(d.p))); });
     }
 
     /** The circle at a point of the screen that would lead to letters. */

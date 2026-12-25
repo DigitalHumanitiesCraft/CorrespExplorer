@@ -611,8 +611,11 @@ def check_pauses(r: Reader) -> None:
 
     r.open(ARCHIVE, f"person={key_of('Baudouin de Courtenay')}")
     r.equal("in the archive", page.inner_text("#pause"), "Längste Pause 8 Jahre, 30.6.1912 – 7.7.1920")
-    for query in ("letter-language=de", "place=2778067"):
-        r.go(f"{page.url}&{query}")
+    whole = page.url
+    for query in ("letter-language=de", "place=2778067", "direction=from", "direction=to"):
+        r.go(whole)
+        r.equal(f"a pause before {query}", page.locator("#pause").count(), 1)
+        r.go(f"{whole}&{query}")
         r.equal(f"no pause among some letters, {query}", page.locator("#pause").count(), 0)
     # The days around a letter lead to all letters of these days
     day = next(x for x in letters if x["date"] == "1884-07-13" and name(x, "recipient").startswith("Cuervo"))
@@ -623,6 +626,29 @@ def check_pauses(r: Reader) -> None:
     r.equal(
         "the days around", page.inner_text("#letter .around"), f"10. bis 16. Juli 1884, {len(near)} Briefe"
     )
+    # The neighbours say who wrote. Outside the chosen day they take the day out of the choice
+    r.equal(
+        "the neighbours",
+        page.locator("#letter .steps a").all_inner_texts(),
+        ["7.7.1884 von Cuervo", "17.7.1884 von Cuervo"],
+    )
+    heights = page.evaluate(
+        "[...document.querySelectorAll('#letter .steps > span')].map(e => e.getBoundingClientRect()).map(b => [b.top, b.height])"
+    )
+    r.check(
+        "each on a line of its own",
+        len({top for top, _ in heights}) == 3 and max(h for _, h in heights) < 26,
+        heights,
+    )
+    r.open(ARCHIVE, f"person={key_of('Cuervo')}&start=1884-07-13&letter={day['id']}")
+    r.equal("one letter of this day", r.number(), 1)
+    for side in (0, 1):
+        page.click(f"#letter .steps a >> nth={side}")
+        r.equal(
+            "the choice named above has the letter", (set(r.state()), r.number()), ({"person", "letter"}, 205)
+        )
+        r.go(f"?source={ARCHIVE}&person={key_of('Cuervo')}&start=1884-07-13&letter={day['id']}&lang=de")
+    r.open(ARCHIVE, f"person={key_of('Cuervo')}&letter={day['id']}")
     page.click("#letter .around a")
     r.equal("without the person", (set(r.state()), sorted(r.listed())), ({"start", "end"}, near))
     # Who is mentioned, from the page of the person and by the search
@@ -656,6 +682,8 @@ def check_pauses(r: Reader) -> None:
         for x in letters
     )
     r.equal("without a topic", page.inner_text("#topics .aside"), f"ohne Thema {lacking}")
+    page.click("#topics .name")
+    r.equal("beside a chosen topic there is no word for none", page.locator("#topics .aside").count(), 0)
     r.open(r.source("only from the central person"))
     r.equal("no topics", page.inner_text("#topics"), "Keine Themen verzeichnet")
 
@@ -795,11 +823,27 @@ def check_map(r: Reader) -> None:
         label = page.locator("#map-labels .name").first
         name = label.text_content()
         label.click()
+        if "view=map" in query:
+            name, count = name.rsplit(" ", 1)
+            r.equal(f"the number of {name}", r.shown(), int(count.replace(".", "")))
         r.check(
             "the name of a place chooses it",
             name in page.text_content("#chosen"),
             page.text_content("#chosen"),
         )
+    # The map is as high as its part, however it came to fill the page. Elise Richter wrote from three places
+    size = """() => { const map = document.getElementById('map').getBoundingClientRect(), part = document.getElementById('place').getBoundingClientRect(); return Math.max(Math.abs(map.height - part.height), Math.abs(map.width - part.width)); }"""
+    for window in (page, r.window(PHONE)):
+        for query in ("person=19723742", "person=19723742&start=1905", "place=2778067", "", "list=1"):
+            r.open(ARCHIVE, query, window)
+            for step, selector in (("small", None), ("large", "#map-word .grow"), ("small again", "#shrink")):
+                if selector:
+                    window.click(selector)
+                r.check(
+                    f"the map fills its part, {query}, {step}",
+                    window.evaluate(size) < 1,
+                    window.evaluate(size),
+                )
     r.open(r.source("no central person, many letters"), "view=map")
     before = page.text_content("#unmapped")
     page.click("#zoom button")
@@ -1263,6 +1307,46 @@ def check_ends(r: Reader) -> None:
         page.fill(f".year >> nth={side}", typed)
         page.keyboard.press("Enter")
         years(f"typed {typed!r}", *wanted)
+    # Without Enter four digits are enough. All that is typed before the field is left is one step back
+    r.open(ARCHIVE)
+    page.click(".year >> nth=0")
+    page.keyboard.type("188")
+    r.equal("three digits change nothing", (r.state(), page.input_value(".year >> nth=0")), ({}, "188"))
+    page.keyboard.type("5")
+    years("four digits", 1885, last)
+    r.check("the caret stays", page.evaluate("document.activeElement.selectionStart") == 4)
+    page.keyboard.press("Backspace")
+    page.evaluate("dispatchEvent(new PopStateEvent('popstate'))")
+    r.equal("half a year stays while the page is drawn", page.input_value(".year >> nth=0"), "188")
+    page.keyboard.type("7")
+    years("typed again", 1887, last)
+    page.keyboard.press("Tab")
+    page.keyboard.press("Tab")
+    page.click(".year >> nth=1")
+    page.keyboard.type("1890", delay=40)
+    r.check(
+        "the second field keeps the keyboard", page.evaluate("document.activeElement.selectionStart") == 4
+    )
+    years("both typed", 1887, 1890)
+    page.keyboard.press("Control+a")
+    page.keyboard.type("3000")
+    years_before = r.state()
+    page.keyboard.press("Tab")
+    r.equal("a year outside changes nothing", r.state(), years_before)
+    years("and gives way to the chosen one", 1887, 1890)
+    page.go_back()
+    r.until(
+        "!new URLSearchParams(location.search).has('end') || new URLSearchParams(location.search).get('end') !== '1890'",
+        "one step back from the second year",
+    )
+    years("one step back", 1887, last)
+    page.go_back()
+    r.until(f"location.href === {json.dumps(whole)}", "and one from the first year")
+    # Digits on the way to another year may lie beyond the other end, the years before the edit count
+    r.open(ARCHIVE, "start=1880&end=1890")
+    page.fill(".year >> nth=0", "1900")
+    page.fill(".year >> nth=0", "1870")
+    years("corrected while typing", 1870, 1890)
     page.focus(".grip >> nth=0")
     page.keyboard.press("Home")
     page.focus(".grip >> nth=1")
@@ -1439,14 +1523,14 @@ MUTATIONS = [
         "the pause leads to the letter after it",
         "pauses",
         "explorer-figure.js",
-        "letter: pause.before });",
-        "letter: pause.after });",
+        "opening(m, page.state, pause.before)",
+        "opening(m, page.state, pause.after)",
     ),
     (
         "a pause among some letters",
         "pauses",
         "explorer-figure.js",
-        "['place', 'topic', 'language', 'mention'].some",
+        "['place', 'topic', 'language', 'mention', 'direction'].some",
         "[].some",
     ),
     (
@@ -1471,13 +1555,71 @@ MUTATIONS = [
         "shownLetter",
     ),
     ("few places are a number", "archive", "explorer.js", "const FEW_PLACES = 3;", "const FEW_PLACES = 0;"),
+    (
+        "the pause of one direction",
+        "pauses",
+        "explorer-figure.js",
+        "'mention', 'direction'].some",
+        "'mention'].some",
+    ),
+    (
+        "a step keeps the day of the letter before",
+        "pauses",
+        "explorer.js",
+        "page.address(opening(m, state, other))",
+        "page.address({ ...state, letter: other })",
+    ),
+    (
+        "no writer beside the neighbours",
+        "pauses",
+        "explorer-letter.js",
+        " ${words.from(writer(other))}`",
+        "`",
+    ),
+    (
+        "letters without a topic beside a topic",
+        "pauses",
+        "explorer-rows.js",
+        "if (state.topics.length) return [];",
+        "",
+    ),
+    ("a year waits for Enter", "ends", "explorer-ends.js", r"if (/^\d{4}$/.test(field.value)) enter();", ""),
+    ("every typed year is a step", "ends", "explorer-ends.js", "set(years, isStep);", "set(years, false);"),
+    (
+        "typing is overwritten",
+        "ends",
+        "explorer-ends.js",
+        "if (edit?.field !== field) field.value",
+        "field.value",
+    ),
+    (
+        "the years before an edit are lost",
+        "ends",
+        "explorer-ends.js",
+        "const year = Number(field.value), years = [...edit.years];",
+        "const year = Number(field.value), years = now();",
+    ),
+    (
+        "the enlarged map is drawn before its room is known",
+        "map",
+        "explorer.js",
+        "drawLetters();\n        rows.layout();\n        sizeLinks();\n        if (large === 'map') { drawMap({ first, resize, large }); return; }",
+        "if (large === 'map') drawMap({ first, resize, large });\n        drawLetters();\n        rows.layout();\n        sizeLinks();\n        if (large === 'map') return;",
+    ),
+    (
+        "numbers of all letters on the map",
+        "map",
+        "explorer-map.js",
+        "number(this.possible[p])",
+        "number(this.m.places[p].letters.length + 1)",
+    ),
     ("a listener stays", "steps", "explorer.js", "            windowEvents.abort();\n", ""),
     (
         "the keyboard is lost after closing",
         "steps",
         "explorer.js",
-        "?.focus({ preventScroll: true });\n    }\n\n    /* what the colours",
-        "?.blur();\n    }\n\n    /* what the colours",
+        "?.focus({ preventScroll: true });\n    }\n\n    /** The number of places in the corner",
+        "?.blur();\n    }\n\n    /** The number of places in the corner",
     ),
     (
         "letters missing from the list",
@@ -1553,8 +1695,8 @@ MUTATIONS = [
         "a typed year beyond the other end",
         "ends",
         "explorer-ends.js",
-        "years[0] > years[1] ? [year, year] : years",
-        "years",
+        "if (years[0] > years[1]) years.fill(year);",
+        "",
     ),
     (
         "a drag leaves many steps",
