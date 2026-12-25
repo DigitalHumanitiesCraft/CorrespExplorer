@@ -19,7 +19,29 @@ related: [project, research-questions, specification, data, design, architecture
 
 # Redesign plan
 
-CorrespExplorer is rebuilt as an application that lets researchers understand a body of letters. This document holds the order of work, the gates at which the operator decides, and the evidence each phase has to leave behind. Phase 4b is done, and the operator agreed on 25 December 2026 to build on its pages. Phase 5 is built except for the removal of the old interface, which belongs to the release. Phase 6 comes next. The concept itself stands in [design.md](design.md), the tasks and pass criteria in [evaluation.md](evaluation.md).
+CorrespExplorer is rebuilt as an application that lets researchers understand a body of letters. This document holds the order of work, the gates at which the operator decides, and the evidence each phase has to leave behind. Phase 4b is done, and the operator agreed on 25 December 2026 to build on its pages. Phase 5 is built except for the removal of the old interface, which belongs to the release. Phase 6 has begun and is paused (see [State at the pause](#state-at-the-pause-of-25-december-2026)). The concept itself stands in [design.md](design.md), the tasks and pass criteria in [evaluation.md](evaluation.md).
+
+## State at the pause of 25 December 2026
+
+The coordinating session passed on the operator's sentence "wir wollen jetzt alles pausieren". All reviewers, test browsers and local servers of this session are stopped, and nothing is pushed.
+
+Done:
+
+- The start view gathers missing details in two lines, and the second map appears also where a tenth of the letters come from beyond Europe (commit `27d079f`). Module tests, all parts of `explorer_check.py` and all planted faults of both runs pass on this commit.
+- "von" and "an" above the rows of persons were built, and four of four viewers read them the wrong way round at first, so "erhielt" and "schrieb" stand there again. The coordinating session names "von" and "an" as wanted by the operator. The operator has not yet decided with this finding in view.
+- The material for the session with researchers is written (`research-artefacts/redesign-2026-12/research-session/`).
+
+Not checked on this commit:
+
+- No viewer has seen the corrected start view, neither beside the version before nor beside the published page.
+- The density check, `entry_check.py`, `collected_check.py` and `check_edition_copies.py` were last run on earlier commits.
+- Loading, response and frame rate of the built page have never been measured. `frame_rate.py` now drags the handle of the time axis and scrolls the enlarged persons, and this new version has not been run.
+- Seven independent reviewers (data, visualization, usability, accessibility, code, German, English) were stopped before they reported. There are no findings of theirs.
+- None of the pass criteria in [evaluation.md](evaluation.md#pass-criteria) has been tested on this commit. The six unknown tasks are unused.
+
+Next step: show the corrected start view to fresh viewers, then start the seven reviewers again and repair what holds. Measurements and testers follow last, unlike the order in Phase 6 below, because the unknown tasks can be used only once and should meet the final state. After that come curation and distillation. Before any push of this branch, check whether its commits contain copies of editions or other files with unsettled rights, because the repository is public.
+
+The unknown tasks, the addresses for the test browsers and the brief of the reviewers lie outside the repository in `C:/Users/chris/Backups/session-staende/2026-12-25/correspexplorer-phase-6/`. Whoever builds must not open its folder `holdout`.
 
 ## Working arrangement
 
