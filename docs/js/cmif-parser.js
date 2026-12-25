@@ -3,7 +3,7 @@
 // Also handles correspSearch API responses (TEI-JSON format)
 
 import { isCorrespSearchUrl, fetchFromCorrespSearchUrl } from './correspsearch-api.js';
-import { parseAuthorityRef, parseGeoNamesRef, safeUrl, classifyDate, cleanId, buildIndices, isUnknownPlaceName, isUnnamedPerson, httpErrorMessage, letterRecipients } from './utils.js';
+import { parseAuthorityRef, parseGeoNamesRef, safeUrl, classifyDate, cleanId, buildIndices, isUnknownPlaceName, isUnnamedPerson, httpErrorMessage, failure, letterRecipients } from './utils.js';
 import { LANGUAGE_LABELS } from './constants.js';
 
 const TEI_NS = 'http://www.tei-c.org/ns/1.0';
@@ -47,7 +47,7 @@ export async function parseCMIF(source, onProgress = null, { merge = true, sourc
         try {
             const response = await fetch(source, { signal });
             if (!response.ok) {
-                throw new Error(httpErrorMessage(response.status, response.statusText));
+                throw failure('http', httpErrorMessage(response.status, response.statusText), { status: response.status });
             }
             xmlString = await response.text();
         } catch (fetchError) {
@@ -56,12 +56,12 @@ export async function parseCMIF(source, onProgress = null, { merge = true, sourc
             // the browser does not tell them apart, so the message names all three
             if (fetchError.name === 'TypeError') {
                 const hostname = new URL(source).hostname;
-                throw new Error(`${hostname} ist nicht erreichbar: Die Adresse existiert nicht, die Netzwerkverbindung fehlt oder der Server erlaubt keine Anfragen aus dem Browser (CORS). Prüfen Sie die URL, sonst laden Sie die Datei herunter und öffnen sie von Ihrem Rechner.`);
+                throw failure('unreachable', `${hostname} ist nicht erreichbar: Die Adresse existiert nicht, die Netzwerkverbindung fehlt oder der Server erlaubt keine Anfragen aus dem Browser (CORS). Prüfen Sie die URL, sonst laden Sie die Datei herunter und öffnen sie von Ihrem Rechner.`, { host: hostname });
             }
             throw fetchError;
         }
     } else if (/^[a-z][a-z0-9+.-]*:/i.test(source)) {
-        throw new Error(`Nicht unterstütztes URL-Schema: ${source.split(':')[0]}`);
+        throw failure('scheme', `Nicht unterstütztes URL-Schema: ${source.split(':')[0]}`);
     } else {
         // Relative URL (local file path like 'data/test.xml')
         try {
@@ -78,7 +78,7 @@ export async function parseCMIF(source, onProgress = null, { merge = true, sourc
 
     signal?.throwIfAborted();
     if (!xmlString || !xmlString.trim()) {
-        throw new Error('Die Datei ist leer. Bitte wählen Sie eine CMIF-Datei mit Briefdaten aus.');
+        throw failure('empty', 'Die Datei ist leer. Bitte wählen Sie eine CMIF-Datei mit Briefdaten aus.');
     }
 
     const parser = new DOMParser();
@@ -94,11 +94,11 @@ export async function parseCMIF(source, onProgress = null, { merge = true, sourc
         // The browser's parser text is English and technical; it stays in the console for debugging
         console.error('CMIF XML parser error:', parseError.textContent);
         if (/^\s*(<!doctype html|<html[\s>])/i.test(xmlString)) {
-            throw new Error('Das ist eine Webseite und keine CMIF-Datei. Gebraucht wird die Adresse der XML-Datei selbst.');
+            throw failure('webpage', 'Das ist eine Webseite und keine CMIF-Datei. Gebraucht wird die Adresse der XML-Datei selbst.');
         }
         // Chrome and Safari write "line 3", Firefox "Line Number 3"
         const line = parseError.textContent.match(/line (?:number )?(\d+)/i)?.[1];
-        throw new Error(`Die Datei ist kein gültiges XML${line ? `, der Fehler steht in Zeile ${line}` : ''}. Sie lässt sich erst lesen, wenn er in der Quelle behoben ist.`);
+        throw failure('xml', `Die Datei ist kein gültiges XML${line ? `, der Fehler steht in Zeile ${line}` : ''}. Sie lässt sich erst lesen, wenn er in der Quelle behoben ist.`, { line });
     }
 
     const records = extractLetters(doc);
@@ -304,7 +304,7 @@ function flagImplausibleYears(letters) {
  */
 export async function importCMIF(source, onProgress = null, { merge = true, signal } = {}) {
     if (source instanceof File && !/\.xml$/i.test(source.name) && !source.type.includes('xml')) {
-        throw new Error(`„${source.name}“ ist keine XML-Datei. CMIF-Dateien enden auf .xml.`);
+        throw failure('notXml', `„${source.name}“ ist keine XML-Datei. CMIF-Dateien enden auf .xml.`);
     }
     const data = await parseCMIF(source, onProgress, { merge, sourceReferences: true, signal });
     signal?.throwIfAborted();
@@ -312,7 +312,7 @@ export async function importCMIF(source, onProgress = null, { merge = true, sign
         letter.date || letter.dateText || letter.place_sent?.name || letter.places_received?.length ||
         letter.receivedDates?.length || letter.furtherActions?.length ||
         letter.sender?.name || letter.recipient?.name);
-    if (!letters.length) throw new Error('Die Quelle enthält keine nutzbaren Briefe.');
+    if (!letters.length) throw failure('noLetters', 'Die Quelle enthält keine nutzbaren Briefe.');
     if (source instanceof File) letters.forEach(letter => { letter.file = source.name; });
     const skipped = data.letters.length - letters.length;
     if (skipped) {
@@ -473,7 +473,7 @@ function extractLetters(doc) {
     const correspDescs = doc.getElementsByTagNameNS(TEI_NS, 'correspDesc');
     if (correspDescs.length === 0) {
         const root = doc.documentElement;
-        throw new Error(root.namespaceURI === TEI_NS
+        throw failure(root.namespaceURI === TEI_NS ? 'noLetters' : 'notCmif', root.namespaceURI === TEI_NS
             ? 'Die Datei ist TEI, beschreibt aber keine Briefe: Es fehlt das Element correspDesc.'
             : `Die Datei ist XML, aber kein CMIF: Gebraucht wird das Wurzelelement TEI im TEI-Namensraum, gefunden wurde ${root.nodeName}${root.namespaceURI ? '' : ' ohne Namensraum'}.`);
     }

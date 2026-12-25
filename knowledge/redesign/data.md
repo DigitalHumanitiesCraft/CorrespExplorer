@@ -107,11 +107,11 @@ Of the holdings studied, each with 600 letters or more has at least 97 percent o
 
 ## Coordinates
 
-`preprocessing/build_place_table.py` looks up every GeoNames number of a place of dispatch or receipt in the listed files. These are 7,449 numbers, and 7,446 have coordinates.
+`preprocessing/build_place_table.py` looks up every GeoNames number of a place of dispatch or receipt in the listed files. With the files of holdings that correspSearch does not list, such as Brentano, these are 7,464 numbers, and 7,461 have coordinates.
 
 - Nine numbers were joined with others by GeoNames and are missing from the export, among them the one for Wittenberg with 7,913 mentions. Their successors come from the redirects of GeoNames.
 - Three numbers are unknown to GeoNames, for Brijuni, Unterhittnau and Basel, together 30 mentions.
-- 89 numbers stand for a country, a region or a sea, for example Denmark or Palestine. They get no point, because their middle is no place where a letter was written.
+- 88 numbers stand for a country, a region or a sea, for example Denmark or Palestine. They get no point, because their middle is no place where a letter was written.
 - 62 numbers mean a canton, a province or a city state while the file writes the name of the town, for example Basel, Bremen or Zürich. The town is taken.
 - 683 numbers are also in the table of the published application, which comes from Wikidata. 659 agree within ten kilometres, and 21 of the other 24 are countries and regions.
 

@@ -2,7 +2,7 @@
 // Loads correspSearch API v2.0 TEI-JSON URLs (https://correspsearch.net/en/api.html) and
 // transforms the result into the internal format of cmif-parser.js
 
-import { parseAuthorityRef, parseGeoNamesRef, safeUrl, classifyDate, cleanId, buildIndices } from './utils.js';
+import { parseAuthorityRef, parseGeoNamesRef, safeUrl, classifyDate, cleanId, buildIndices, failure } from './utils.js';
 import { API_DEFAULTS } from './constants.js';
 
 const list = value => Array.isArray(value) ? value : value == null ? [] : [value];
@@ -39,7 +39,7 @@ export async function fetchFromCorrespSearchUrl(url, onProgress = null, { signal
     // The paging and the transform read the TEI-JSON structure; an XML endpoint would fail later
     // with an unrelated JSON error, so it is named here
     if (/tei-xml\.xql$/i.test(urlObj.pathname)) {
-        throw new Error('Diese correspSearch-URL liefert TEI-XML. CorrespExplorer liest die correspSearch-API im JSON-Format: Bitte ersetzen Sie "tei-xml.xql" durch "tei-json.xql" und laden Sie erneut.');
+        throw failure('teiXml', 'Diese correspSearch-URL liefert TEI-XML. CorrespExplorer liest die correspSearch-API im JSON-Format: Bitte ersetzen Sie "tei-xml.xql" durch "tei-json.xql" und laden Sie erneut.');
     }
 
     if (urlObj.searchParams.has('x')) {
@@ -93,13 +93,13 @@ export async function fetchFromCorrespSearchUrl(url, onProgress = null, { signal
 async function fetchPage(url, signal) {
     const response = await fetchWithRetry(url, signal);
     if (!response.ok) {
-        throw new Error(`correspSearch-API antwortet mit Fehler ${response.status}. Bitte prüfen Sie die Parameter der URL.`);
+        throw failure('http', `correspSearch-API antwortet mit Fehler ${response.status}. Bitte prüfen Sie die Parameter der URL.`, { status: response.status });
     }
     try {
         return await response.json();
     } catch (error) {
         console.error('correspSearch response is not JSON:', error);
-        throw new Error('Die Antwort der correspSearch-API ist kein JSON. Bitte verwenden Sie eine URL auf tei-json.xql.');
+        throw failure('notCmif', 'Die Antwort der correspSearch-API ist kein JSON. Bitte verwenden Sie eine URL auf tei-json.xql.');
     }
 }
 
@@ -184,7 +184,7 @@ export async function fetchWithRetry(url, signal, retries = 3) {
             if (i === retries - 1) {
                 // fetch rejects without detail on network and CORS failures (US-02 asks for a hint)
                 console.error('correspSearch request failed:', error);
-                throw new Error(`correspSearch ist nicht erreichbar (${new URL(url).hostname}). Möglich sind eine fehlende Netzwerkverbindung, eine vorübergehende Störung des Dienstes oder eine vom Browser blockierte Anfrage (CORS). Bitte versuchen Sie es später erneut oder laden Sie das Ergebnis als Datei herunter und verwenden Sie den Datei-Upload.`);
+                throw failure('unreachable', `correspSearch ist nicht erreichbar (${new URL(url).hostname}). Möglich sind eine fehlende Netzwerkverbindung, eine vorübergehende Störung des Dienstes oder eine vom Browser blockierte Anfrage (CORS). Bitte versuchen Sie es später erneut oder laden Sie das Ergebnis als Datei herunter und verwenden Sie den Datei-Upload.`, { host: new URL(url).hostname });
             }
         }
         // A refusal empties the bucket, so the retry waits for fresh capacity.
@@ -239,7 +239,7 @@ export function datasetFromPages(pages) {
     });
     // A query without hits is no dataset; the import dialog reports it instead of opening an empty explorer
     if (csLetters.length === 0) {
-        throw new Error('Die correspSearch-Abfrage liefert keine Briefe. Bitte prüfen Sie die Parameter der URL, etwa Zeitraum, Person oder Ort.');
+        throw failure('noLetters', 'Die correspSearch-Abfrage liefert keine Briefe. Bitte prüfen Sie die Parameter der URL, etwa Zeitraum, Person oder Ort.');
     }
     const result = transformToInternalFormat(csLetters, {});
     Object.assign(result.meta, headerMeta(pages[0]));

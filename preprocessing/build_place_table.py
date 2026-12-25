@@ -9,7 +9,7 @@ The report beside the output lists what a person has to judge: numbers without c
 and numbers that contradict the name in the file.
 
 Usage: python -I preprocessing/build_place_table.py <cmif folder> <allCountries.zip> <output.json>
-           <report.json> --retrieved YYYY-MM-DD
+           <report.json> --retrieved YYYY-MM-DD [--more <cmif file> ...]
 """
 
 import argparse
@@ -21,7 +21,6 @@ import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
-from functools import partial
 from pathlib import Path
 
 GEONAMES = re.compile(r"geonames\.org/(\d+)")
@@ -40,6 +39,8 @@ JOINED = {
     "8692920": "7303020",
 }
 SEAT = re.compile(rb"\tP\tPPL(C|A|A2)\t")
+# The first-level divisions of Slovenia are its municipalities
+MUNICIPALITIES = {"SI"}
 AREA = re.compile(r"^(CONT|PCL.*|ADM1H?|RGNH?|RGNE|TERR|ZN|OCN|SEA|ISLS)$")
 
 
@@ -47,11 +48,11 @@ def local(node: ET.Element) -> str:
     return node.tag.rsplit("}", 1)[-1] if isinstance(node.tag, str) else ""
 
 
-def places_of(folder: Path, record: dict) -> Counter:
+def places_of(file: Path) -> Counter:
     """Letters by GeoNames number, name in the file and side."""
     found: Counter = Counter()
     try:
-        for _, node in ET.iterparse(folder / record["file"]):
+        for _, node in ET.iterparse(file):
             if local(node) != "correspDesc":
                 continue
             for action in node:
@@ -107,14 +108,18 @@ def main() -> None:
     parser.add_argument("export", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("report", type=Path)
+    parser.add_argument(
+        "--more", type=Path, nargs="*", default=[], help="CMIF files correspSearch does not list"
+    )
     parser.add_argument("--retrieved", required=True, help="day of the GeoNames export, YYYY-MM-DD")
     arguments = parser.parse_args()
 
     manifest = json.loads((arguments.folder / "manifest.json").read_text(encoding="utf-8"))
-    work = [record for record in manifest.values() if record["status"] == 200]
+    work = [arguments.folder / record["file"] for record in manifest.values() if record["status"] == 200]
+    work += arguments.more
     used: dict[str, Counter] = {}
     with ProcessPoolExecutor(6) as pool:
-        for found in pool.map(partial(places_of, arguments.folder), work, chunksize=4):
+        for found in pool.map(places_of, work, chunksize=4):
             for (number, name, side), letters in found.items():
                 used.setdefault(number, Counter())[name, side] += letters
 
@@ -138,6 +143,7 @@ def main() -> None:
         if not row:
             continue
         places[number] = point(row)
+        area = AREA.match(row[7]) and row[8] not in MUNICIPALITIES
         if not AREA.match(row[7]) and not row[7].startswith("ADM2"):
             continue
         name = written(number).most_common(1)[0][0]
@@ -148,7 +154,7 @@ def main() -> None:
         if town:
             places[number] = point(town)
             towns.append(number)
-        elif AREA.match(row[7]):  # second-level divisions are mostly towns with their surroundings
+        elif area:  # second-level divisions are mostly towns with their surroundings
             places[number].append(row[7])
 
     # A number contradicts its name when the name fits another used number far away and not this one

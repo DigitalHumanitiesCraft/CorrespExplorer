@@ -56,6 +56,9 @@ export function isAllowedJsonPath(path) {
 // HTTP/2 responses carry no status text, so the common codes get their own German reason
 const HTTP_REASONS = { 401: 'Anmeldung erforderlich', 403: 'Zugriff verweigert', 404: 'Datei nicht gefunden', 410: 'Datei entfernt', 500: 'Fehler auf dem Server', 502: 'Server nicht erreichbar', 503: 'Dienst nicht verfügbar' };
 
+/** An error with a German text for this interface and a code by which another one finds its own words. */
+export const failure = (code, message, details = {}) => Object.assign(new Error(message), { code, ...details });
+
 /**
  * Readable message for an HTTP error status
  * @param {number} status
