@@ -1,0 +1,43 @@
+{
+ "date": "2026-12-25",
+ "question": "Two pictures of the same holding in the same size, neutral letters, changing order. Which convinces more at first sight, which would you work with?",
+ "viewers": "language-model agents in the named roles, one run each",
+ "rankings": {
+  "v1": {
+   "role": "historian",
+   "order": [
+    "published",
+    "built"
+   ],
+   "overall": [
+    "built",
+    "published"
+   ]
+  },
+  "v2": {
+   "role": "literary scholar",
+   "order": [
+    "built",
+    "published"
+   ],
+   "overall": [
+    "built",
+    "published"
+   ]
+  }
+ },
+ "named_by_both": [
+  "no visible way to a list of letters",
+  "names of persons do not look clickable",
+  "Regionen and ohne Koordinaten not understood",
+  "the topic Baskisch read as the language of letters"
+ ],
+ "published_better": [
+  "menu with named ways",
+  "time handles and filter",
+  "eight persons with one total",
+  "topics with a course over time",
+  "simple chart understood faster",
+  "export"
+ ]
+}

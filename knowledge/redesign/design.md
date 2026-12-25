@@ -9,61 +9,74 @@ method:
 status: draft
 language: en
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 authors: [Christopher Pollin]
 related: [project, research-questions, specification, data, architecture, evaluation, plan]
 ---
 
 # Design
 
-This document holds the guiding idea, the way people operate the application, the visual rules and the operator's feedback in their own words. The agent chose the guiding idea on 24 December 2026, after the operator had handed the choice back. It is doubted as a start page since the evening of that day ([Start page under revision](#start-page-under-revision)). What the application has to do stands in [specification.md](specification.md). The sketches named here are in `research-artefacts/redesign-2026-12/concept-sketches/`.
+This document describes the interface as it is built in `docs/app/`, the reasons for its form, what readers understood, and the operator's feedback in their own words. The design was chosen by the agent. The operator has seen its drafts, added requirements and approved neither page explicitly. What the application has to do stands in [specification.md](specification.md).
 
-## Start page under revision
-
-Put beside the published overview in the same size, the first slice loses at first sight. This is the judgement of the agent that built it, made after the operator had asked whether the new version is better.
-
-| The published overview does better | The slice does better |
-|---|---|
-| When, from where, with whom and about what can be seen at once | Who wrote and who received, pauses and missing sides can be seen |
-| Time and map are large and need no explanation | Choice and letters stand together |
-| The surface is filled | Tasks take fewer steps, and the page loads faster |
-
-Proposed is a start page with time, place and persons, whose parts all answer a choice, and the exchange as the second step. Its colours, proportions and arrangement are open. Three drafts were made by designers who did not know of each other's work, with the letters of Schuchardt, Goethe, Brentano, and Gauss and Bessel. Until the operator decides, the sections from Guiding idea to The first slice describe the slice as it was conceived and built.
-
-| Draft | Idea | Praised by the viewers | Criticised by the viewers |
-|---|---|---|---|
-| A, first in all five rankings | One time axis for the whole and for every person, the map beside it, one colour per language throughout | exact years, direction, comparison of persons, open numbers for what is missing | dense, small items under the map, triangles at its edge, no visible way to the letters, one colour for Brentano |
-| B | The map fills the page, a line leads from each person to a place. Without languages time takes the stage and colour means place | Brentano's change of places, the only picture that told viewers a story | crossing lines, read as residence or route, names of languages read as regions |
-| C | One silhouette of all letters, below it each person as a form at their time | calm and beautiful, names at the beginning of their curve | smoothed curves suggest values between years, labels cover the map |
-
-Draft A has been revised. It took over colour by place from B, separate numbers for written and received from B and C, and more air from C. From the published page it took the visible way to the letters, to other data and to export, the last without function so far. A holding without languages says so, which none of the four pages did. Map, persons, languages and topics open large in place, and Escape or the back button closes them. The three drafts lie outside the repository.
-
-Two fresh readers, both language-model agents, saw the revised page for Schuchardt and Brentano without any help. Both named the purpose, the meaning of above and below the line, and languages as colours for Schuchardt. They gave beginning, pause and end of the exchange with Lacombe within two years. What they did not understand has been changed in the draft, and no reader has seen the new version yet:
-
-- The pair of numbers at each person has no owner, and a missing side shows nothing where a 0 would be a statement.
-- The same five colours mean languages in one holding and places in the next. Places get a palette of their own, and the word says that the place of writing is meant.
-- Circles below the map for places without coordinates look like a legend.
-- "Andere Briefe öffnen" was read as other letters of the same person.
-- After closing an enlarged part one more person stood in the list than before.
+The application has two places. The entry page shows all editions, the page of a holding shows its letters. Both are one document with a header and a footer of one line each.
 
 ## Entry page
 
-Two drafts show all 483 editions with letters on one time axis. They were made by designers who did not know of each other's work.
+Question: which published letters are there, and when were they written?
 
-| Draft | Idea | Praised | Criticised |
-|---|---|---|---|
-| 1 | Each edition is a hill of its letters by year, small ones are discs | title, scale, visible search field, note that a file stays in the browser, example | restless, discs hide the time span, stacking reads as a sum or a ranking |
-| 2 | Each person is a form along time, as thick as the letters of the year, editions of many persons are paler | calm and memorable, one kind of form, span visible also for small holdings, more names | no scale, paler tone unexplained, Leibniz written large beside a thin form because most of his letters have no year, pale search field |
+| Part | What it does |
+|---|---|
+| Figure | Each edition is a form along time, as thick as its letters of the year. Editions around one person carry the name of that person. The largest have ink blue and a name, the others are pale and speak when pointed at |
+| Left column | number of letters and editions, the letters without a definite year, one search field for persons, editions, years and web addresses, opening of an own file, one example |
+| An edition | title, persons, provider, licence and one button. Where neither the server nor a copy lets a browser read the file, the page says so in place of the button |
 
-Three fresh readers, all language-model agents, saw one picture of each. Two preferred draft 2, one preferred draft 1. The agent chooses draft 2 as the basis and takes title, scale, search field, note on files, example and names of editions from draft 1. None of the readers used the pages. What stays open for both: the vertical position means nothing and was read as a ranking, and "CMIF" is not understood by people outside the field.
+The form comes from the second of two drafts, scale, title, search field and note on files from the first. Of three fresh readers two had preferred the second.
 
-What follows from the operator's objection for every draft:
+The height of a form means nothing. It follows from the size and the free space, and it is read as a rank. This is the known weakness of the page.
 
-- No sentence explains the figure. The first slice carried a reading line, a legend in words at the first row, the counts of both directions in every row, and captions for the band, the order and the strip. Each had been added or reworded after a question of a test reader.
-- One element is clearly dominant, and the surface of the window is used.
-- The figure is judged beside the published page, never alone.
+## Page of a holding
+
+Question: when, from where, with whom and in which languages was written, and by which side?
+
+| Part | What it does |
+|---|---|
+| Figure of the years | letters from the central person above the line, letters to them below, divided by language, with the numbers of both sides at its end and the letters without a year before its beginning. When few letters are shown each is a tile of its own that opens the letter |
+| Rows of persons | the same figure in small for the persons with most letters, on the same axis |
+| Map | places of writing as circles by number, divided by the same colours, with a second map for the rest of the world. Letters without a point stand below it with their number |
+| Languages, topics | a bar with numbers, a line with the most frequent topics |
+| List and letter | appear in the lower left after a choice, the letter with date, places, topics, the letters before and after, and a button to the edition |
+
+Rules that hold on it:
+
+- Underlined means that a click leads to what is named or counted. No other sign is used for it.
+- A click chooses, and all parts follow at once. The chosen values stand as chips that take them away. Choosing the same again, Escape and the back button undo it. Steps from letter to letter are not steps of the history, so one step leads from any letter to the list.
+- Every part opens large in place and closes again with the choice kept.
+- Colour means language. Where one language has nearly all letters or fewer than half name one, colour means the place of writing, from a palette of its own. Where fewer than half have a place either, everything has one colour and the bar is absent.
+- Without a central person the figure has no lower side until a person is chosen. With two persons their exchange fills the page.
+- A part without data does not appear.
+- Years far from nearly all letters stand as a number beside the axis, so that a few letters do not press the others together.
+- Countries and regions get no point. Their letters are counted below the map.
+
+### What viewers said
+
+Two fresh viewers, both language-model agents, compared the built page for Schuchardt with the published overview on 25 December 2026, in changing order and without knowing which was which. Both preferred the new page, for the direction of letters, the languages on the map and the names for what is missing. Both named the same weak points. What was changed because of them stands in the second column.
+
+| Criticised | Answer |
+|---|---|
+| No visible way to the list of letters | a link word beside the number of letters |
+| Names of persons do not look clickable | underlined like every other link |
+| "Regionen" and "ohne Koordinaten" are not understood | one plain label for letters without an exact place |
+| "Baskisch" as a topic is read as the language of letters | marked as a language that is written about |
+
+The published page still does better: a menu names persons, places, time and topics, eight persons with one total instead of four with two numbers, a course over time for each topic, visible handles for the years, and export. The stacked chart without direction is understood faster.
+
+### Drafts before it
+
+Three drafts were made by designers who did not know of each other's work, with the letters of Schuchardt, Goethe, Brentano, and Gauss and Bessel. Draft A, one time axis with the map beside it and one colour per language, was first in all five rankings and is what was built. From draft B, in which the map fills the page and lines lead from persons to places, came colour by place where languages are missing. Draft C, smooth silhouettes, suggested values between years.
 
 ## Guiding idea
+
+The idea of the first concept lives on in the figure of the years and in the rows. This section and the next record it, because the reasons against other forms still hold.
 
 The application is one picture, the score of the correspondences. Time runs from left to right, always. Every exchange is a line. Letters from the central person stand above the line, letters to them below it. Every letter is one mark. A reader sees at once who wrote for decades, who for one summer, where an exchange pauses and which side has survived.
 
@@ -114,54 +127,9 @@ A reader without prior knowledge saw the four revised sketches on 24 December 20
 
 The last sketches already answer the points on wording, map labels and the sign for names. They have not been shown to another reader.
 
-## Operation
-
-1. Pointing at a row and year names both and the number of letters. A click chooses these letters, and dragging across years chooses the span. A single mark is about three pixels wide, so the target is the row in that year. Close up, each letter is its own target.
-2. The chosen letters appear at once in the list on the right, in rust in the figure and in the year band. The rest stays visible in pale tones. The number in the heading, the list and the figure is the same.
-3. A click on a name chooses all letters of that exchange, a click on a place, topic, person or language does the same for that value, wherever it stands. Choices combine, and the heading states the combination in a sentence.
-4. A click on a letter in the list or figure opens it on the right and moves the figure to the days around it. The first link leads to the letter in the edition.
-5. Escape, the back button of the browser and the link "clear selection" each undo one step. Every step has an address that can be shared.
-6. The words "persons" and "number of letters" in the sentence above the figure are the only controls of its form. The first changes the rows to places, topics or languages, the second their order: number, first letter, last letter, longest pause.
-7. Rows by place put the map beside the rows. Both show the same letters. Pointing at a place marks its row, and choosing a row marks its circle. The number of letters without a place on the map stands below it.
-8. Letters can be kept from any list. The kept letters are a choice like any other and can be exported with the current selection.
-
-Where a holding lacks topics, coordinates or languages, the corresponding word is absent from the choice. Without a central person each pair is a row, the person who wrote more stands above the line, and the row names both. A holding with two persons opens with its one exchange across the whole surface.
-
-## Structure of the screen
-
-The first screen has one heading that states what is shown, one sentence with the two controls, the year band, the rows, and the strip of all exchanges. The bar on top holds the name of the holding, search, language and a menu with opening data, export, help and project. The list on the right appears with the first choice. There is no filter column, no row of tabs and no start page.
-
-Each text belongs to one of three groups. Names, numbers and labels stand at the marks. A reservation that prevents a false conclusion stands one step away at the place it concerns, reachable by pointer, touch and keyboard. Everything else belongs in the help.
-
 ## The first slice
 
-Built on 24 December 2026 under `docs/app/` with the full Schuchardt archive, in both languages. This section is the interface plan and says what stands on the screen. The operator judged it on the same day, see Rückmeldungen des Operators.
-
-| View | Question it answers | Main element |
-|---|---|---|
-| Whole holding | With whom did this person write, when, and who wrote? | the rows of exchanges |
-| Choice | In which exchanges and when do these letters lie? | the same rows, chosen letters in rust, the list on the right |
-| One letter | What surrounds this letter, and where can it be read? | the days three weeks before and after, the letter on the right |
-
-What stands on the screen, from the top:
-
-1. The name of the application, the holding with a link to its edition, one search field and the two languages. There is no menu, because the slice has nothing to put into one.
-2. A heading that names the choice in a sentence. Each part of it carries a cross that takes this part away. Below it stands one line, either the reading instruction or the reservation that applies to this choice.
-3. The year band with two years to type into. Dragging or clicking in it chooses years. The axis below it holds the decades as buttons, with the number of chosen letters under a choice. Under a choice by topic it stands beside the letters that have topics, as in "95 of 1,525", because only that shows whether a topic became rarer.
-4. The rows. A name, below it who wrote how many, the marks, the number of letters and of those without a year. Under a choice the number reads "30 of 133".
-5. The strip of all exchanges at the right edge, which shows the position in the long list. It gives way to the list of letters.
-6. The list with the most frequent writers, places, topics and languages of the choice, and then every letter with date, direction and place. Missing information stands in the ranking like a value.
-
-Decisions taken while building:
-
-- One mark is one letter in a quarter of a year. A letter dated only to a month or year is an empty frame of that width and two levels high, because a frame of one level read as a solid bar.
-- Letters from the central person are darker than letters to them, also in rust.
-- Under a choice by topic, place, language or mention single chosen marks are drawn wider than their quarter. Before that they were lost among the pale ones.
-- The time axis never changes under a choice. Only opening a letter moves to the days around it.
-- A click on a year in which nothing fits the choice chooses the whole exchange, so that no click leads to an empty list.
-- Beside a chosen person the other exchanges stay visible for comparison, and a plus sign adds one.
-- The marks need no legend row. Above and below the line is written into the first row that has room.
-- Removed after the density check: the number of letters as a second heading, the date as a second heading of a letter, noughts under decades, directions in numbers once the list shows them, a link to clear the choice while each part has its cross.
+Built on 24 December 2026 for the Schuchardt archive alone and replaced on the next day. It showed rows of exchanges, a year band and a list. It lost against the published overview at first sight, because map, languages and a clear centre were missing, and its sentences explained what the figure should have shown. The last state is commit `03ff18f`.
 
 ### What readers and testers showed
 
@@ -180,24 +148,16 @@ Changed because of them:
 
 Kept although readers asked about it: the years stand to the right of their line, the frame around a letter without an exact day is wider than a box, and the name of the application is not explained on the screen. These belong in the help of Phase 5.
 
-The density check of the desktop views stays within the limits for working surfaces. The view of a chosen person and of a topic is close to the limit for text elements, so nothing can be added there without removing something.
-
-The readers saw the pictures with the explanatory sentences. Whether the rows are understood without them is untested.
-
-Limits on this slice. The order of work puts other holdings, rows by place with the map, rows by topic, export and collecting into Phase 5. A trial with the letters of Gauss and Bessel, Brentano and Goethe showed that the rows work there and what is missing: with two persons the one row has to fill the surface and the strip has to go, and an exchange has to be chosen as a pair, because a person can also stand on letters to others.
-
 ## Visual rules
 
-- Position carries meaning first. Direction is above or below the line, and the two blues only support it.
-- Rust means chosen or clickable and nothing else. Ink blue means data. Earlier versions used red for both and languages in colours that readers took for topics. Doubted since 24 December 2026, because the revised draft A uses red for French.
-- Language is shown by choice like a topic and has no permanent colours. Doubted since 24 December 2026. Draft A gives each language one colour throughout, all viewers preferred it, and FR-01 asks for languages at first sight.
+- Position carries meaning first. Direction is above or below the line, colour is language or place and never both.
+- Ink blue is text and links. The five hues of languages and the five of places differ, so that a colour never changes its meaning between two holdings.
 - A position that encodes a value is never moved for legibility without a sign.
-- Marks of one kind have one size within a view.
 - The axis is unbroken. A year without letters stays.
 - No line may be read as continuous contact. The base line of a row runs across the whole period, in the same pale tone in every row.
-- No sentence calls a gap a deficit of the partner's data. The interface says "without a year" or "no topic recorded".
+- No sentence calls a gap a deficit of the partner's data. The interface says "ohne Jahr" or "keine verzeichnet".
 - Oblique and three-dimensional figures are excluded. In the space-time view 30 percent of clicks hit another place, and years were misread by nine years in the median.
-- Type is Merriweather for headings and Lato for everything else, at least 12 pixels, on the cream ground of the current tokens.
+- Type is Merriweather for titles and large numbers and Inter for everything else, in four sizes from 14 to 36 pixels, on white. The earlier versions used Lato on a cream ground.
 
 ## Motion
 
@@ -209,11 +169,11 @@ German and English have the same standing. The first visit follows the browser, 
 
 ## Phone
 
-The phone shows the same rows with one line of text per row and a year band, one direction of scrolling, and the list below the figure. Opening a letter fills the screen. The strip of all exchanges and the map beside the rows are left out, and the map opens on its own.
+The parts stand below each other in one direction of scrolling. After a choice the list comes first, then figure, map, persons and topics.
 
 ## Accessibility
 
-Rows are a list that can be walked with the arrow keys, up and down between rows and left and right between years with letters. Each position speaks name, year and number by direction, and Enter chooses. The list on the right is the text alternative of every selection. Text reaches a contrast of 4.5 to 1 and graphic parts 3 to 1, except the deliberately pale rest, whose content the list and the numbers repeat. Targets are at least 24 by 24 pixels or have an equivalent of that size.
+All links, tiles and circles can be reached with the keyboard, and each speaks its name and number. The list is the text alternative of every selection. Text reaches a contrast of 4.5 to 1 and graphic parts 3 to 1, except the deliberately pale rest, whose content the list and the numbers repeat. Targets are at least 24 by 24 pixels or have an equivalent of that size.
 
 ## What earlier versions did better
 

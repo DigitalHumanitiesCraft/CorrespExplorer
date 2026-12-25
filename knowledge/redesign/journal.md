@@ -9,7 +9,7 @@ method:
 status: draft
 language: en
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 authors: [Christopher Pollin]
 related: [plan]
 ---
@@ -21,7 +21,7 @@ related: [plan]
 Waiting for the operator:
 
 - The changes to the global instructions, the interface skill and the interface rules in the vault. Another session passed on a yes, which this session does not treat as given until it is confirmed here.
-- The design of draft A and of the entry page. The operator has added requirements and approved neither explicitly.
+- The judgement on the two built pages. The operator has added requirements to the drafts and approved neither explicitly.
 - The consent to the deletions listed in `research-artefacts/redesign-2026-12/loss-list.md`. No old knowledge document is deleted until it is given.
 - Whether small built letters may be used in tests, although the project rule forbids them. Until a decision only real files are used.
 - The rule that equal letters in different files are named and never merged. A session decided it, and nobody confirmed it.
@@ -29,23 +29,21 @@ Waiting for the operator:
 - The stories in specification.md, which need researchers.
 - Whether the copies of the CMIF files that a browser cannot read may be published with the application. The operator allowed them for local use ("Ja, lokal aufnehmen"), and `docs/app/data/editions/` stays out of Git until the release (data.md, Holdings listed by correspSearch).
 
-In progress:
+Known weaknesses of the built pages:
 
-- Draft A has been revised once more after two fresh readers, outside the repository (design.md, Start page under revision). A fresh reader has to see the new version, then it is built into `docs/app/`.
-- Draft 2 of the entry page is revised with what draft 1 does better, outside the repository (design.md, Entry page).
-- The slice in `docs/app/` still contains the explanatory sentences.
-
-Found on the published page during the comparison, not repaired: with the letters to Goethe the small map writes "Jena" beside the large circle of Weimar, the language code "vls" appears without a name, and Leipzig is missing from the map without being named.
-
-For Phase 5:
-
-- With two persons the one row has to fill the surface, and the strip has to go. An exchange has to be chosen as a pair, because the heading can count letters of a person that do not involve the central one (Marty 1,407 against 1,367 in the row). The name and source of the holding are still fixed.
-- Places are not found by their English names ("Geneva"), the note on letters without a year does not say who wrote them, the two year fields apply one after the other, and four persons have to be looked up one by one.
-- The Schuchardt archive still takes its coordinates from the old table. GeoNames has to be named on the page of sources.
+- The height of a form on the entry page means nothing and is read as a rank.
+- An unknown value in a link is ignored without a word, although evaluation.md asks for a report.
+- Several persons, topics or languages cannot be chosen at once, the list cannot be sorted, and pauses and the days around a letter are no longer drawn. Whether the pauses return is open, since task t01 asks for the longest one.
+- With few located letters the map takes much space for little (Munch).
+- With a single region chosen, the line below the map gives the number of its letters and leads to those of all regions. Read in the code, not tried.
+- "ohne Koordinaten" remains where it is not joined with regions, and two viewers did not understand it.
+- Places are not found by their English names ("Geneva").
+- One letter in the edition of Goethe is dated 1972 to 1792. It counts as a letter without a definite year.
 - Whether a letter whose place name contradicts its number is marked for the reader (data.md, Coordinates).
-- The Theologenbriefwechsel, a large holding without a central person, is counted and not yet tried.
-- The order by share divides by all letters of an exchange and not by those with topics (data.md, counting rule 7).
-- Module tests for holdings other than Schuchardt, for pairs without a central person, and for the traps named in evaluation.md.
+- For unnamed persons the independent count in `explorer_check.py` repeats the rule of the application.
+- The fifteen tasks of evaluation.md have not been solved with the built pages.
+
+Found on the published page, not repaired: with the letters to Goethe the small map writes "Jena" beside the large circle of Weimar, the language code "vls" appears without a name, and Leipzig is missing from the map without being named.
 
 Not yet asked of the sources:
 
@@ -60,11 +58,20 @@ Candidates for removal, not removed:
 
 - "Results so far" in evaluation.md, because design.md says the same in "Why this idea".
 - Phases 1 to 3 in plan.md, because they are done and the journal records them.
-- "Guiding idea" to "The first slice" in design.md, once the operator has decided on the start page. What the rows do well has to move into the description of the exchange first.
+- "Guiding idea" to "The first slice" in design.md, once the operator has judged the built pages.
 
 Not read: the chapter "Chronologies of the Republic of Letters" in Hotson and Wallnig (2019), which probably uses rows on a shared time axis.
 
 ## Entries
+
+### 2026-12-25 Entry and page of a holding built into one application
+
+- Trigger: the operator's requirements of 24 December 2026 for one page, enlargeable parts, a small header and footer, and an entry with all editions.
+- Found: import, entry and counting script gave some letters different years. In the letters of "unknown" places the single letter still showed the word as a place. The archive was the only holding that did not take its coordinates from the new table.
+- Decided: one rule for the year of a letter. A span whose end lies before its beginning has no year. Colour by language or place only where at least half of the letters have one. Steps between letters are no steps of the history.
+- Rejected: naming every region below the small map, because fourteen names for 22 letters broke the density limit.
+- Changed: `docs/app/`, `docs/js/utils.js`, `preprocessing/build_entry.py`, `preprocessing/count_cmif_directory.py`, all documents of this core except project.md and research-questions.md. The files of the first slice are removed.
+- Evidence: `check_edition_copies.py` finds no copy whose letters, years or places differ from the independent count. `entry_check.py`, `explorer_check.py` and the module tests pass, and `mutations.mjs` finds every planted fault. The browser tests of the published application pass. Two blind viewers preferred the new page (evaluation.md).
 
 ### 2026-12-24 Places of all listed editions have coordinates
 

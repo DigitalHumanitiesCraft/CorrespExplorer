@@ -9,7 +9,7 @@ method:
 status: draft
 language: en
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 authors: [Christopher Pollin]
 template:
   name: Vorlage Plan
@@ -19,7 +19,7 @@ related: [project, research-questions, specification, data, design, architecture
 
 # Redesign plan
 
-CorrespExplorer is rebuilt as an application that lets researchers understand a body of letters. This document holds the order of work, the gates at which the operator decides, and the evidence each phase has to leave behind. The phase in progress is 4b. The concept itself stands in [design.md](design.md), the tasks and pass criteria in [evaluation.md](evaluation.md).
+CorrespExplorer is rebuilt as an application that lets researchers understand a body of letters. This document holds the order of work, the gates at which the operator decides, and the evidence each phase has to leave behind. Phase 4b is built, and the operator has not yet judged the result. The concept itself stands in [design.md](design.md), the tasks and pass criteria in [evaluation.md](evaluation.md).
 
 ## Working arrangement
 
@@ -62,15 +62,15 @@ Gate 1, operator: which earlier visualizations they valued, choice of the guidin
 1. Interface plan for the slice, then the data preparation, the shared selection, the main view, the letter list, the single letter and the way to the edition, in German and English, with the full archive.
 2. Checks: module tests with real data, density and figure checks, a fresh reader, the tasks the slice covers, keyboard path, load time.
 
-Gate 2, operator: confirms the pattern from images and the local address. The operator confirmed it on 24 December 2026 and then objected to the text and asked whether the result is better than before. The gate is open again and is passed with the start page of Phase 4b.
+Gate 2, operator: confirms the pattern from images and the local address. The operator confirmed it on 24 December 2026 and then objected to the text and asked whether the result is better than before. The gate is open again and is passed when the operator confirms the pages of Phase 4b.
 
 ### Phase 4b, start page redrawn
 
 1. Three drafts by independent designers with real letters of Schuchardt, Goethe, Brentano, and Gauss and Bessel. Done.
 2. The comparison with the published page as described in [evaluation.md](evaluation.md#comparison-with-the-published-start-page). If no draft wins, new drafts are made. Done, draft A won and is revised with what the viewers criticised.
 3. The operator sees the best draft beside the published page. Done on 24 December 2026. The answer added the one page with enlarged parts, a small header and footer and the entry page.
-4. The entry page with all editions listed by correspSearch. Two drafts are made and read by fresh readers. The stronger one is revised with what the other does better.
-5. Built into `docs/app/` with the counting, layout and tests of the slice, without explanatory sentences, for all holdings of [specification.md](specification.md#requirements).
+4. The entry page with all editions listed by correspSearch. Two drafts are made and read by fresh readers. The stronger one is revised with what the other does better. Done.
+5. Built into `docs/app/` with the counting, layout and tests of the slice, without explanatory sentences, for all holdings of [specification.md](specification.md#requirements). Done on 25 December 2026.
 
 Beside it, and only with the operator's confirmation in this session, the general interface rules are shortened and sharpened. They live in the operator's vault and not in this repository.
 
@@ -78,12 +78,13 @@ Beside it, and only with the operator's confirmation in this session, the genera
 
 Order of parts, each ended by tests, a look in the browser and a commit:
 
-1. The exchange as second step, rows by place and topic, and holdings without a central person.
-2. Search across persons, places, topics and letters.
-3. Opening one's own files, addresses and published letters, adapting the views to what a holding contains.
-4. Collecting, export and shareable links, redirects of the old addresses.
-5. Phone version, help and project page.
-6. Removal of the old interface and its tests, update of the README and the project instructions.
+1. What the comparison with the published page still misses: a course over time for topics, more persons at once, choice of several values, a visible way to choose years.
+2. From where to where letters went, for the holdings that name places of receipt.
+3. Collecting, export and shareable links, redirects of the old addresses.
+4. Phone, help and project page.
+5. Removal of the old interface and its tests, update of the README and the project instructions.
+
+Search, opening of files, addresses and published letters, and the views for every kind of holding were planned here and are built with Phase 4b.
 
 Tests run against several real holdings: Schuchardt (topics, mentions, languages), letters to Goethe (over 15,000 records, mentions, date ranges, no topics), Hammer-Purgstall, Brentano, Rollett (almost all dates only to the month, a year 9999 in the source), Boltzmann, Gauß and Bessel (two persons), and Stefan Zweig Digital (no GeoNames identifiers, several files). Holdings without a settled licence stay outside the repository.
 

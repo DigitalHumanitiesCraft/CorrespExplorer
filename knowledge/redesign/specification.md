@@ -13,7 +13,7 @@ template:
 status: draft
 language: en
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 authors: [Christopher Pollin]
 related: [project, research-questions, data, design, architecture, evaluation, plan]
 ---
@@ -36,7 +36,7 @@ This document says what the redesigned application has to do, how a person can t
 - FR-08 Own files, web addresses and published letters can be opened, letters can be kept and exported, and every state has a link. Old addresses lead to their successor.
 - FR-09 The application is one page. Each part can be opened large and closed again, with the selection kept and more of the data visible. Criterion: enlarging, closing and the browser's back button work without a reload, and the address holds the state. Operator, 24 December 2026.
 - FR-10 A small header and a small footer stand in every state. The name of the application leads to the entry page. Criterion: from every state one click reaches the entry page. Operator, 24 December 2026.
-- FR-11 The entry page offers a file of one's own, an address, and every edition listed by correspSearch to browse, search and open. Opening one leads into the application. Criterion: any listed edition can be found, and where it cannot be loaded the entry says so before the click. Operator, 24 December 2026. With the local copies 481 of the 512 listed files can be opened ([data.md](data.md#holdings-listed-by-correspsearch)).
+- FR-11 The entry page offers a file of one's own, an address, and every edition listed by correspSearch to browse, search and open. Opening one leads into the application. Criterion: any listed edition can be found, and where it cannot be loaded the entry says so before the click. Operator, 24 December 2026. With the local copies 481 of the 483 listed files with letters can be opened ([data.md](data.md#holdings-listed-by-correspsearch)).
 - FR-12 Where a holding names places of receipt, the application can show from where to where letters went. Criterion: a letter with both places appears with both, and the number of letters without a place of receipt stands beside them. Proposal of the agent, 24 December 2026, because the assumption that no holding allows this was wrong.
 
 | Holding | What the start page has to handle |
@@ -46,7 +46,7 @@ This document says what the redesigned application has to do, how a person can t
 | Brentano | no languages, 594 letters without a GeoNames number |
 | Rollett | hardly any exact day, a year 9999 |
 | Gauss and Bessel | two persons, so the exchange is the page |
-| Theologenbriefwechsel | nobody on more than nine percent of the letters, so the strongest pairs take the place of persons. Counted, not yet tried |
+| Theologenbriefwechsel | nobody on more than nine percent of the letters, so the figure has no direction until a person is chosen |
 
 ### Qualities
 
@@ -75,7 +75,9 @@ Persona. A historian or linguist who works with the letters of one person and re
 
 ## Range of functions
 
-The loader for the copies of editions (`docs/app/js/copies.js`) is built and tested, and no view uses it yet. Otherwise built is the first slice, described in [design.md](design.md#the-first-slice). It covers FR-04, FR-05 and FR-07 for the Schuchardt archive and fails FR-01 and FR-02. FR-03 holds in part, because its reservations stand as sentences above the figure. FR-06 and FR-08 are not built.
+Built in `docs/app/` and checked by script on 25 December 2026: the entry with all listed editions (FR-11), the page of a holding for every kind of holding in the table above (FR-01 to FR-07), enlarging and closing (FR-09), header and footer (FR-10). An own file, a web address and a copy can be opened, and every state has a link.
+
+Not built: keeping and exporting letters and the redirects of old addresses (rest of FR-08), sending and receiving places together in one view (FR-12), the choice of several persons, topics or languages at once, sorting of the list.
 
 ## Decisions
 
@@ -99,11 +101,11 @@ The loader for the copies of editions (`docs/app/js/copies.js`) is built and tes
 - Context: every question of a test reader had been answered with a further sentence.
 - Choice: FR-02.
 - Justification: the operator's words in [design.md](design.md). The density check counts elements and lets a long sentence pass, so it cannot replace this rule.
-- Effect: open. The slice still contains the sentences.
+- Effect: the built pages contain no such sentence.
 
 ### D-04 Copies of editions whose server refuses a browser (operator, 24 December 2026)
 
-- Context: 229 files with letters, among them the largest, cannot be read by a page on another site.
+- Context: 234 files with letters, among them the largest, cannot be read by a page on another site.
 - Choice: the application holds unchanged, compressed copies of those with a free licence. They stay out of Git until the release.
 - Justification: the interface of correspSearch gives ten letters per request, and a server of our own is excluded ([project.md](project.md#scope)).
-- Effect: 227 editions open from a copy. A copy ages until it is prepared again, so its date has to be visible in the application.
+- Effect: 232 editions open from a copy. A copy ages until it is prepared again, so its date stands in the footer.

@@ -9,7 +9,7 @@ method:
 status: draft
 language: en
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 authors: [Christopher Pollin]
 related: [research-questions, specification, data, design, architecture, plan]
 ---
@@ -86,6 +86,8 @@ Added on 24 December 2026 after the first slice. The seven criteria above ask wh
 - The viewers are language-model agents. Their preference sorts out weak drafts and does not stand for the judgement of the operator or of researchers.
 
 Result of 24 December 2026. Five viewers in different roles saw the published page and three drafts with the letters of Schuchardt, Goethe and Brentano. All five ranked draft A first and preferred it clearly to the published page. Four of five also preferred drafts B and C to the published page. For Brentano all five ranked draft B first, because its colours show the places of writing where languages are missing. The rankings stand in `verification/evaluation/results/start-page-comparison-2026-12-24.json`, the pictures in `research-artefacts/redesign-2026-12/start-page-drafts/`. The comparison judges pictures and says nothing about use.
+
+Result of 25 December 2026. Two further viewers compared the built page for Schuchardt with the published overview, each in another order. Both preferred the built page, and both would miss the menu, the handles for the years and the longer lists of the published one ([design.md](design.md#what-viewers-said), `verification/evaluation/results/start-page-comparison-2026-12-25.json`). A third saw only the entry page and named its purpose, the meaning of a form and of its thickness, and was unsure about the pale forms and the height.
 
 ### Conditions for the later requirements
 
