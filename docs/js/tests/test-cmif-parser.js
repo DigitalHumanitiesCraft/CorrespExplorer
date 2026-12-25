@@ -573,8 +573,9 @@ export const CMIFParserTests = {
                 const p04 = letters.find(l => l.id === 'TP.P04');
                 assert(p04.sender.precision === 'named' && p04.sender.id === null && p04.sender.authority === null
                     && p04.sender.localRef === 'https://www.wikidata.org/entity/Q1', `Wikidata als Verweis erwartet, erhalten ${JSON.stringify(p04.sender)}`);
-                assert(p04.recipient.precision === 'named' && p04.recipient.id === null && p04.recipient.localRef === 'https://viaf.org/viaf/',
-                    `VIAF ohne Nummer als Verweis erwartet, erhalten ${JSON.stringify(p04.recipient)}`);
+                // Whole editions give this address to dozens of people, as a reference it would make them one
+                assert(p04.recipient.precision === 'named' && p04.recipient.id === null && p04.recipient.localRef === undefined
+                    && p04.recipient.rawRef === 'https://viaf.org/viaf/', `VIAF ohne Nummer nur im Wortlaut erwartet, erhalten ${JSON.stringify(p04.recipient)}`);
             }
         },
 

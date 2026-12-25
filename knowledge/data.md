@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-12-24
+updated: 2026-12-25
 authors: [Christopher Pollin]
 template:
   name: Vorlage Datengrundlage
@@ -179,7 +179,7 @@ Der `teiHeader` beschreibt das Briefverzeichnis selbst (`titleStmt` mit Titel un
 | `correspAction type="received"` | alle Empfänger aller empfangenden Handlungen als `recipients`, der erste als `recipient` | `extractLetter()` |
 | Empfangsdatierung | `receivedDates` bewahrt direkte Datumselemente mit Wortlaut, Attributen und Position der Empfangshandlung ab eins. Bei zusammengeführten Beschreibungen verweist `record` auf die jeweilige Beschreibung. Die Zeitachse verwendet weiterhin das Versanddatum. | `extractLetter()` |
 | weitere `correspAction` (etwa `forwarded`) | `furtherActions` mit Typ und Personen. `dateElements` und `placeElements` bewahren Wortlaut mit vereinheitlichten Leerzeichen und Attribute der eigenen direkten Datums- und Ortselemente. Nur ein gesonderter Versand- oder Empfangsbeleg macht die Person zum Briefpartner | `extractFurtherActions()` |
-| `persName/@ref` | Normdatum, wenn VIAF, GND (auch ohne `gnd/` im Pfad), Library of Congress oder BnF mit Nummer erkannt wird. Eine andere URL gilt als Verweis ohne Normdatum, auch Wikidata und eine VIAF-Adresse ohne Nummer wie `https://viaf.org/viaf/` | `parseAuthorityRef()`, `personFromElement()` |
+| `persName/@ref` | Normdatum, wenn VIAF, GND (auch ohne `gnd/` im Pfad), Library of Congress oder BnF mit Nummer erkannt wird. Eine andere URL gilt als Verweis ohne Normdatum, auch Wikidata. Eine Adresse, die niemanden nennt, wie `https://viaf.org/viaf/` ohne Nummer oder `https://correspSearch.net/unknown`, bleibt nur im Wortlaut (`rawRef`), weil ganze Editionen sie vielen Personen geben und diese sonst als eine Person zählten | `parseAuthorityRef()`, `isNobodysRef()`, `personFromElement()` |
 | `persName/@corresp`, `@ref` ohne Normdatum | `localRef`, Schlüssel der Person, Präzision `named` | `personFromElement()`, `personKey()` |
 | `placeName` im Versand | Absendeort ist das erste ungetypte `placeName`, sonst das erste, das weder Poststempel noch Wortlaut der Vorlage ist. Weitere Absendeorte anderen Namens bleiben als `placeAlternatives` (Name, GeoNames-ID, Markierung als erschlossen), die Wahl des Absendeorts ändern sie nicht. Steht nur ein `placeName type="original"`, bleibt sein Wortlaut als `placeText` und ergibt keinen Ort. Eckige Klammern um den ganzen Namen sind Markierung und nicht Teil des Namens | `extractPlace()` |
 | `placeName` im Empfang | Direkte Ortsangaben aller Empfangsaktionen bleiben als `places_received` am Brief erhalten, einschließlich Kennung, Quellverweis und Markierung als erschlossen, soweit vorhanden. Das Modell ordnet sie keiner einzelnen Person zu. Die CSV-Spalten `places_received` und `places_received_geonames` ergänzen die bisherigen Spalten. | `extractLetter()` |

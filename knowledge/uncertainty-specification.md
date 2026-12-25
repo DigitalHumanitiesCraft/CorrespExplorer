@@ -9,7 +9,7 @@ method:
 status: draft
 language: en
 created: 2025-11-27
-updated: 2026-12-24
+updated: 2026-12-25
 authors: [Christopher Pollin]
 related: [specification, data, design, architecture]
 ---
@@ -166,7 +166,7 @@ A value counts as inferred only where the source marks it, by `@evidence`, by a 
 | Wording of the place on the letter | `placeName type="original"` | never the sending place; where it is the only `placeName` besides postmarks, its text is kept as `placeText` and the letter has no sending place (since 2026-11-14) | the wording as the source gives it, not in the place list |
 | Several places of sending | further `placeName` of the sending action with another name than the chosen one, neither postmark nor wording (since 2026-11-15) | `placeAlternatives` with name, GeoNames id and inferred mark; the place of sending stays the first untyped one | labelled value "Weiterer Absendeort" or "Weitere Absendeorte" in the letter row, the letter dialog and the basket, an inferred one in square brackets (since `65ea4b8`); the views count only the place of sending; exported as `place_alternatives` |
 | Postal address | every `address` inside `correspDesc`, its parts joined with a comma; a `placeName` or `date` inside an address belongs to the address (since 2026-11-15) | `address` (the first), `addresses` (all, where there are several) | labelled value "Anschrift", never the sending place; several addresses as "Anschriften", each on its own line in the dialog and as its own "Anschrift" in the basket (since `65ea4b8`); exported as `addresses_all` |
-| Reference without authority record | `persName/@ref` or `orgName/@ref` that is no URL of a known authority with a number, such as `#ID`, a Wikidata URI or a bare `https://viaf.org/viaf/` (since 2026-11-15 also for http(s) URLs of unknown systems) | `localRef`, precision `named` | "ohne Normdatensatz" |
+| Reference without authority record | `persName/@ref` or `orgName/@ref` that is no URL of a known authority with a number, such as `#ID` or a Wikidata URI, but no address that names nobody, such as a bare `https://viaf.org/viaf/` or `https://correspSearch.net/unknown`, which many people share (since 2026-11-15 also for http(s) URLs of unknown systems) | `localRef`, precision `named` | "ohne Normdatensatz" |
 | Year far from all others | a gap of 40 years or more separates less than a twentieth of the dated letters from the rest (`flagImplausibleYears()`) | `dateImplausible`, `year` null, `date` kept | date as the source gives it with the word "unplausibel", off the time axis, sorted with the undated letters |
 | Several records of one letter | records sharing a shelfmark and a date; records without a date join where all dated records of the shelfmark agree (`mergeRecords()`) | `records`, `recordsDiffer` | "n Einträge in der Quelle", with "Angaben weichen ab" where sender, recipients or place differ by name; the dialog lists every record |
 | One shelfmark, differing dates | records of one shelfmark with different dates: one letter per date, records without a date stay single (since 2026-11-15) | `sharedSignature` with id and date of the other letters | "Gleiche Signatur wie Brief vom …" in the letter row and the basket (`sharedLetterLabel()` in `formatters.js`, a date only in words in quotation marks); the dialog lists the other letters under "Unter derselben Signatur", each opening in place (since `65ea4b8`); exported as `shared_signature` |
