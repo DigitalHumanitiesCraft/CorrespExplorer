@@ -9,7 +9,7 @@ method:
 status: draft
 language: en
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 authors: [Christopher Pollin]
 related: [project, research-questions, specification, design, architecture, evaluation]
 ---
@@ -59,8 +59,8 @@ Every figure, list, export and collection uses the same functions.
 4. A person counts as mentioned only on letters of which they are no party. "Only mentioned" means neither writing nor receiving anywhere in the holding.
 5. A place is identified by its GeoNames number, then by its name. Vienna has two numbers in the archive, 2761368 with 761 letters and 2761369 with 94. Both are counted for any question about Vienna. The code joins two numbers when the names are equal and the coordinates lie less than 0.3 degrees apart, so without coordinates they stay apart. The interface does not yet explain the sum.
 6. A topic is identified by its address. The same topic occurs under several spellings, and counting by label gives other numbers (Urquijo 141 by key and 125 by label for the Revue internationale des études basques).
-7. A share of a topic uses the letters with any topic as its base and names both numbers. The order by share in `docs/app/js/layout.js` still divides by all letters of the exchange, which is a known fault of the first slice.
-8. A date counts in a unit of time only when it lies wholly inside it. A letter dated to a year counts in the year and in no month. Spans over several years, single bounds and implausible years stand beside the axis with their number.
+7. A share of a topic uses the letters with any topic as its base and names both numbers.
+8. A date counts in a unit of time only when it lies wholly inside it. A letter dated to a year counts in the year and in no month. Spans over several years, spans whose end lies before their beginning, single bounds and implausible years stand beside the axis with their number. The import, the entry and the counting script use one rule for this, and `check_edition_copies.py` compares them on every copy.
 9. A pause is never longer than the dates allow. A letter dated to a year fills the whole year.
 10. A central person is someone involved in at least half of the letters. Without one there is no "from" and "to".
 11. Totals are counted from the letters and never read from the statistics in a file.
@@ -137,10 +137,10 @@ The bundled directory `docs/data/atlas/catalog.json`, retrieved on 28 November 2
 | Topics | the Schuchardt archive only |
 | Calendar | named for one letter in one file |
 | In several files | at least 5,490 letters, found by equal day and equal authority numbers on both sides. Letters without these numbers were not compared |
-| Readable by a page on another site | 254 files with 124,672 letters, judged by the header of the answer and not tried in a browser. Four of them have an `http` address, which a page served by `https` cannot load. The largest, among them Haeckel, Lavater, the Theologenbriefwechsel and Goethe, are not |
+| Readable by a page on another site | 249 files with 112,997 letters. The header of the answer allows it for 254, but four have an `http` address, and the server of the Carl-Maria-von-Weber-Gesamtausgabe asks browsers for a check that a script cannot pass. The largest, among them Haeckel, Lavater, the Theologenbriefwechsel and Goethe, are not |
 | Licences | CC0 or CC BY in almost every file, one CC BY-SA. 23 files name an address that does not exist (`by/null`) |
 
-For the files a browser cannot read, the interface of correspSearch delivers ten letters per request, which suits small editions only. For the others the new application holds copies, which the operator allowed on 24 December 2026 for local use. `preprocessing/build_edition_copies.py` packs the fetched files unchanged and compressed into `docs/app/data/editions/`, a folder Git ignores, so that no push publishes them. Its index names title, provider, source, licence and the day of the copy. Of the 229 files with letters that a browser cannot read, two have no copy, the Briefsammlung Trew because its licence address does not exist (`by/null`) and one edition because its XML is broken. A copy is outdated until it is prepared again. `verification/app/check_edition_copies.py` opens every copy with the application's own import and compares the letters with the counted number.
+For the files a browser cannot read, the interface of correspSearch delivers ten letters per request, which suits small editions only. For the others the new application holds copies, which the operator allowed on 24 December 2026 for local use. `preprocessing/build_edition_copies.py` packs the fetched files unchanged and compressed into `docs/app/data/editions/`, a folder Git ignores, so that no push publishes them. Its index names title, provider, source, licence and the day of the copy. Of the 234 files with letters that a browser cannot read, two have no copy, the Briefsammlung Trew because its licence address does not exist (`by/null`) and one edition because its XML is broken. A copy is outdated until it is prepared again. `verification/app/check_edition_copies.py` opens every copy with the application's own import and compares the letters with the counted number.
 
 What follows for the application:
 

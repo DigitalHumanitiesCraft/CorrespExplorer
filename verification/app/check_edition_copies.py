@@ -1,6 +1,7 @@
 """Open every packed edition copy in a browser and compare its letters with the counted number.
 
-With the output of count_cmif_directory.py it also compares how many places of dispatch and of receipt stand on the map.
+With the output of count_cmif_directory.py it also compares how many letters have
+a year on the axis and how many places of dispatch and of receipt stand on the map.
 Needs a running server for docs/.
 Usage: python verification/app/check_edition_copies.py <address of docs/> [counts.json]
 """
@@ -17,10 +18,11 @@ INDEX = Path(__file__).resolve().parents[2] / "docs" / "app" / "data" / "edition
 PAGES = 5
 OPEN = """async source => {
     const { openCopy } = await import('/app/js/copies.js');
+    const { axisYear } = await import('/js/utils.js');
     const start = performance.now();
     try {
         const data = await openCopy(source);
-        return { letters: data.letters.length,
+        return { letters: data.letters.length, dated: data.letters.filter(letter => axisYear(letter) !== null).length,
             mapped: data.letters.filter(letter => Number.isFinite(letter.place_sent?.lat)).length,
             received: data.letters.filter(letter => letter.places_received?.some(p => Number.isFinite(p.lat))).length, skipped: data.meta.skippedRecords || 0,
             merged: data.meta.mergedRecords || 0, ms: performance.now() - start };
@@ -63,6 +65,13 @@ async def main() -> None:
         len(off_map),
         "copies differ",
     )
+    dated = {
+        c["source"]: c["letters"] - c["letters_without_year"] - c["letters_in_far_years"] for c in counted
+    }
+    off_years = [
+        (c, r) for c, r in results if "error" not in r and dated.get(c["source"], r["dated"]) != r["dated"]
+    ]
+    print(sum(r.get("dated", 0) for _, r in results), "letters with a year,", len(off_years), "copies differ")
     other = [(c, r) for c, r in results if "error" not in r and r["letters"] != c["letters"]]
     print(
         total,
@@ -74,11 +83,18 @@ async def main() -> None:
         round(time.time() - start),
         "s",
     )
-    for copy, result in failed + other + off_map:
-        print(copy["file"], copy["title"][:60], copy["letters"], mapped.get(copy["source"]), result)
+    for copy, result in failed + other + off_map + off_years:
+        print(
+            copy["file"],
+            copy["title"][:60],
+            copy["letters"],
+            mapped.get(copy["source"]),
+            dated.get(copy["source"]),
+            result,
+        )
     slow = sorted((r["ms"], c["title"][:50]) for c, r in results if "ms" in r)[-5:]
     print("slowest while", PAGES, "run at once", slow)
-    sys.exit(bool(failed or other or off_map))
+    sys.exit(bool(failed or other or off_map or off_years))
 
 
 asyncio.run(main())

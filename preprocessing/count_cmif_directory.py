@@ -25,11 +25,15 @@ UNKNOWN = re.compile(
     r"|^(einen? )?unbekannte[nr]?( person)?$",
     re.IGNORECASE,
 )
-UNKNOWN_PLACE = re.compile(r"^\W*$|^\[?(unbekannt|unknown|ohne ort|o\. ?o\.|s\. ?l\.)\]?$", re.IGNORECASE)
+UNKNOWN_PLACE = re.compile(r"^\W*$|^\[?((ort )?unbekannt|unknown|ohne ort|(o\. ?o|s\. ?l)\.\??)\]?$", re.IGNORECASE)
 SPAN_START = ("from", "notBefore")
 SPAN_END = ("to", "notAfter")
 GEONAMES = re.compile(r"geonames\.org/(\d+)")
 COORDINATES = Path(__file__).resolve().parent.parent / "docs" / "app" / "data" / "places.json"
+# Its server answers a browser with a check for bots instead of the file, seen in Chromium on 25 December 2026
+BOT_CHECK = {"https://weber-gesamtausgabe.de/cmif_v2.xml"}
+FIRST_YEAR = 1400
+LAST_YEAR = 2100
 GAP_YEARS = 40
 GAP_SHARE = 0.05
 
@@ -53,31 +57,53 @@ def person_key(node: ET.Element) -> str | None:
 
 
 def year_of(date: ET.Element | None) -> int | None:
+    """The year of a letter by the rule of the import (classifyDate and axisYear in docs/js/utils.js)."""
     if date is None:
         return None
-    when = re.match(r"\d{4}", date.get("when") or "")
-    if when:
-        return int(when[0])
-    start = next((date.get(a) for a in SPAN_START if date.get(a)), "")
-    end = next((date.get(a) for a in SPAN_END if date.get(a)), "")
-    same = re.match(r"\d{4}", start) and start[:4] == end[:4]
-    return int(start[:4]) if same else None
+    start = next((date.get(a) for a in ("when", *SPAN_START) if date.get(a)), "")
+    end = "" if date.get("when") else next((date.get(a) for a in SPAN_END if date.get(a)), "")
+    if not re.match(r"\d{4}", start) or (not end and not date.get("when") and not date.get("from")):
+        return None
+    # Several years, or an end before the start: neither names one year
+    if end and end[:4] != start[:4]:
+        return None
+    year = int(start[:4])
+    return year if FIRST_YEAR <= year <= LAST_YEAR else None
 
 
-def split_years(years: Counter) -> tuple[dict[int, int], int]:
-    """Cut off a small group of years that a long gap separates from the rest."""
-    ordered = sorted(years)
-    total = sum(years.values())
-    kept = set(ordered)
-    for before, after in pairwise(ordered):
-        if after - before < GAP_YEARS:
-            continue
-        low = [y for y in ordered if y <= before]
-        high = [y for y in ordered if y >= after]
-        for group in (low, high):
-            if sum(years[y] for y in group) < total * GAP_SHARE:
-                kept -= set(group)
-    return {y: years[y] for y in ordered if y in kept}, sum(years[y] for y in ordered if y not in kept)
+def refused(source: str) -> bool:
+    """Whether a browser gets no file although the script that fetched it did.
+
+    The http: addresses lead on to https:, and that answer permits no other site. A page served by https:
+    may not ask them at all.
+    """
+    return source.startswith("http:") or source in BOT_CHECK
+
+
+def is_range(date: ET.Element | None) -> bool:
+    """Whether the date states a stretch of time, whose ends are then no slip of the pen."""
+    if date is None or date.get("when"):
+        return False
+    first, last = date.get("from"), date.get("to")
+    if first and first == last:
+        return False
+    return bool(first and last or date.get("notBefore") or date.get("notAfter"))
+
+
+def split_years(years: Counter, ranged: Counter) -> tuple[dict[int, int], int]:
+    """Cut off the small group beyond the longest gap, as flagImplausibleYears in docs/js/cmif-parser.js."""
+    exact = years - ranged
+    gaps = [(after - before, -before, after) for before, after in pairwise(sorted(exact))]
+    gap, _, above = max(gaps, default=(0, 0, 0))
+    far: Counter = Counter()
+    if gap >= GAP_YEARS:
+        upper = Counter({y: n for y, n in exact.items() if y >= above})
+        lower = exact - upper
+        tail = upper if upper.total() <= lower.total() else lower
+        if tail.total() < exact.total() * GAP_SHARE:
+            far = tail
+    kept = years - far
+    return {y: kept[y] for y in sorted(kept)}, far.total()
 
 
 def count(folder: Path, located: set[str], item: tuple[str, dict]) -> dict:
@@ -89,7 +115,7 @@ def count(folder: Path, located: set[str], item: tuple[str, dict]) -> dict:
         "file": record["file"],
         "sha256": record["sha256"],
         "bytes": record["bytes"],
-        "readable_in_browser": record["readable_in_browser"],
+        "readable_in_browser": record["readable_in_browser"] and not refused(source),
     }
     letters = 0
     placed = 0
@@ -100,6 +126,7 @@ def count(folder: Path, located: set[str], item: tuple[str, dict]) -> dict:
     to_the_day = 0
     undated = 0
     years: Counter = Counter()
+    ranged: Counter = Counter()
     persons: Counter = Counter()
     senders: Counter = Counter()
     names: dict[str, str] = {}
@@ -139,6 +166,7 @@ def count(folder: Path, located: set[str], item: tuple[str, dict]) -> dict:
                                     sent.add(key)
                         elif name == "date" and kind == "sent" and year is None:
                             year = year_of(child)
+                            stretch = is_range(child)
                             exact = bool(re.fullmatch(r"\d{4}-\d\d-\d\d", child.get("when") or ""))
                         elif name == "placeName" and kind == "received":
                             goal = goal or not UNKNOWN_PLACE.match(text(child))
@@ -155,6 +183,7 @@ def count(folder: Path, located: set[str], item: tuple[str, dict]) -> dict:
                     undated += 1
                 else:
                     years[year] += 1
+                    ranged[year] += stretch
                 number = GEONAMES.search(place.get("ref") or "") if place is not None else None
                 if number or (place is not None and not UNKNOWN_PLACE.match(text(place))):
                     placed += 1
@@ -167,7 +196,7 @@ def count(folder: Path, located: set[str], item: tuple[str, dict]) -> dict:
                 node.clear()
     except ET.ParseError as error:
         result["error"] = str(error)
-    kept, far = split_years(years)
+    kept, far = split_years(years, ranged)
     # Equal counts are ordered by key, so that two runs give the same file
     ranked = sorted(persons.items(), key=lambda item: (-item[1], item[0]))
     result |= {

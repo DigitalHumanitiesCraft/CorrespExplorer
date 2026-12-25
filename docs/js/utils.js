@@ -117,6 +117,8 @@ export function isMultiYearSpan(letter) {
 export function axisYear(letter, { includeSpans = false } = {}) {
     const year = letter?.year;
     if (!Number.isInteger(year) || year < 1400 || year > 2100 || letter.dateBound || letter.dateImplausible) return null;
+    // "1972 to 1792" contradicts itself, so neither year is the one of the letter
+    if (letter.dateTo && parseInt(String(letter.dateTo).substring(0, 4), 10) < year) return null;
     return !includeSpans && isMultiYearSpan(letter) ? null : year;
 }
 
@@ -737,11 +739,11 @@ export function subjectsByKey(letter) {
 
 // Names a source writes for an unknown place, such as the HSA placeholder "Unbekannt"
 const UNKNOWN_PLACE_PATTERNS = [
-    /^Unbekannt$/i,
+    /^(Ort )?unbekannt$/i,
     /^Unknown$/i,
     /^\[?ohne Ort\]?$/i,
     // "o. O." and "s. l." (sine loco), as editions abbreviate it
-    /^\[?(o\.\s*O|s\.\s*l)\.\]?$/i,
+    /^\[?(o\.\s*O|s\.\s*l)\.\??\]?$/i,
     /^\[?\?\]?$/
 ];
 
