@@ -9,7 +9,7 @@ method:
 status: draft
 language: de
 created: 2025-11-26
-updated: 2026-12-23
+updated: 2026-12-29
 authors: [Christopher Pollin]
 template:
   name: Vorlage Design
@@ -563,7 +563,7 @@ Zur vereinfachten Skizze:
 
 > Hier muss eigentlich das CorrespExplorer-Logo sein und nicht das Digital Humanities Craft-Logo.
 
-Bezug war der Titel des Atlas-Einstiegs. Folge: Der Titel zeigte eine verkleinerte Kopie des archivierten Werkzeuglogos (`docs/assets/correspexplorer/`), bis der Umbau `e39ae64` sie wieder entfernte, ohne dass ein Wort von ihm dazu festgehalten ist. Heute bindet keine Seite das Logo ein, die Kopie liegt noch im ausgelieferten Ordner. Urheber und Lizenz des Logos sind weiterhin nicht belegt und vor einer Veröffentlichung zu bestätigen ([plan.md](plan.md)).
+Bezug war der Titel des Atlas-Einstiegs. Folge: Der Titel zeigte eine verkleinerte Kopie des archivierten Werkzeuglogos (`docs/assets/correspexplorer/`), bis der Umbau `e39ae64` sie wieder entfernte, ohne dass ein Wort von ihm dazu festgehalten ist. Heute bindet keine Seite das Logo ein, die Kopie liegt noch im ausgelieferten Ordner. Dass das Logo von ihm stammt, hat er am 29. Dezember 2026 bestätigt.
 
 ### 2026-11-29, Symbolaktionen im Atlas
 

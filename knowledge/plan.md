@@ -9,7 +9,7 @@ method:
 status: active
 language: de
 created: 2026-10-28
-updated: 2026-12-23
+updated: 2026-12-29
 authors: [Christopher Pollin]
 template:
   name: Vorlage Plan
@@ -65,7 +65,7 @@ Diese Fragen betreffen Gestaltung und Daten und blockieren keinen der nächsten 
 - Ob der weitergereichte Brief ein Brief mit weiterer Station bleibt oder ein zweiter Brief entsteht. Die Frage ist auch im Modell von GOSSIP offen.
 - Ob die Daten von Stefan Zweig Digital mit dem Werkzeug ausgeliefert werden dürfen und ob die Datenbefunde dorthin zurückgemeldet werden. Bis dahin erscheinen sie nur lokal.
 - Ob die beiden GeoNames-Kennungen für Wien (2761368 und 2761369) an das Hugo Schuchardt Archiv gemeldet werden. Das Werkzeug korrigiert sie nicht.
-- Ob das Werkzeuglogo wieder in den Titel des Einstiegs kommt. Er hatte es am 29. November 2026 verlangt, ein späterer Umbau hat es entfernt ([Wortlaut](design.md#2026-11-29-werkzeuglogo-im-atlas-einstieg)). Davor zu klären sind Urheber und Lizenz, nachzutragen in `docs/assets/correspexplorer/PROVENANCE.md`.
+- Ob das Werkzeuglogo wieder in den Titel des Einstiegs kommt. Er hatte es am 29. November 2026 verlangt, ein späterer Umbau hat es entfernt ([Wortlaut](design.md#2026-11-29-werkzeuglogo-im-atlas-einstieg)). Die Urheberschaft steht dem nicht entgegen, das Logo stammt von ihm.
 - Löschen des entfernten Branches `ccr-f46308ce-94rr1t`. Sein Inhalt ist vollständig in `main` enthalten (geprüft am 22. Dezember 2026).
 
 ## Angenommen, nicht gebaut

@@ -9,7 +9,7 @@ method:
 status: active
 language: de
 created: 2025-11-26
-updated: 2026-12-23
+updated: 2026-12-29
 authors: [Christopher Pollin]
 template:
   name: Vorlage Journal
@@ -45,6 +45,13 @@ Ohne Entscheidung möglich:
 - Die [ausstehenden Prüfungen](plan.md#ausstehende-prüfungen), soweit der Rechner sie zulässt.
 
 ## Einträge
+
+### 2026-12-29 Herkunft des Werkzeuglogos bestätigt
+
+- Anlass: Die koordinierende Session fragte den Operator, ob die alten Logos von ihm stammen. Er antwortete mit Ja.
+- Geändert: Urheber in `docs/assets/correspexplorer/PROVENANCE.md`, `source-material/legacy-logo/README.md` und [data.md](data.md) eingetragen, der offene Punkt aus [design.md](design.md) und [plan.md](plan.md) entfernt.
+- Offen: Ob das Logo wieder in den Titel des Einstiegs kommt. Eine eigene Lizenz für das Logo ist nicht gewählt.
+- Belege: Antwort des Operators vom 2026-12-29 in der koordinierenden Session.
 
 ### 2026-12-23 Zwei offene Fragen geregelt, Namen in der Linkfarbe
 
